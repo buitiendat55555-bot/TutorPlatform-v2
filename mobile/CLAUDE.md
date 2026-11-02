@@ -5,3 +5,4 @@
 - File sinh tự động (`*.g.dart`, `*.freezed.dart`) không sửa tay.
 - Lint: `very_good_analysis` hoặc `flutter_lints` nghiêm ngặt; không để warning.
 - Skill liên quan: flutter-feature, signalr-realtime, vnpay-payment (WebView), local-ai-ollama (màn hình trợ giảng).
+- **Giao diện**: bắt buộc theo skill `ui-design-system` (token ở `lib/core/theme/`, `ColorScheme` đặt tay khớp web, font bundle offline, icon phosphor_flutter). Chụp màn hình emulator để tự kiểm tra.

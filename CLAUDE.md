@@ -63,7 +63,8 @@ cd mobile && flutter pub get && flutter analyze && flutter test && dart run buil
 7. Tiền tệ: kiểu `decimal` (C#) / số nguyên VND, không dùng `double`.
 8. Thời gian lưu UTC (`DateTimeOffset`), hiển thị theo `Asia/Ho_Chi_Minh`.
 9. Trước khi báo “xong”: chạy build + test + lint của phần đã sửa (hoặc `/check`) và báo kết quả thật.
-10. Khi thêm thư viện: tra tài liệu mới nhất qua MCP `context7` hoặc `microsoft-learn` trước, không đoán API.
+10. Giao diện web và mobile phải theo skill `ui-design-system`; tự chụp màn hình kiểm tra trước khi báo xong.
+11. Khi thêm thư viện: tra tài liệu mới nhất qua MCP `context7` hoặc `microsoft-learn` trước, không đoán API.
 
 ## Cách làm việc
 - Việc lớn: lập kế hoạch trước (skill `superpowers:brainstorming` → `superpowers:writing-plans`), lưu ở `docs/plans/`, rồi mới code.

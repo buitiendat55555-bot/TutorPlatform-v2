@@ -3,3 +3,4 @@
 - Thư mục: `src/app` (router, providers), `src/features/<feature>`, `src/components/ui` (shadcn), `src/lib`.
 - Không sửa tay file trong `src/api/generated/`.
 - Auth: access token trong bộ nhớ, refresh token ở cookie HttpOnly (backend set). Route bảo vệ theo vai trò.
+- **Giao diện**: bắt buộc theo skill `ui-design-system` (token màu/chữ trong `src/styles/tokens.css`, font Be Vietnam Pro + Lora, icon Phosphor). Không gradient tím, không để shadcn mặc định. Mỗi trang mới: chụp màn hình bằng MCP playwright (1440px + 390px, sáng + tối) và tự soi trước khi báo xong.
