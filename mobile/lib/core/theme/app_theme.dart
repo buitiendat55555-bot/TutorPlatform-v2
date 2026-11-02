@@ -18,6 +18,7 @@ abstract final class AppSpacing {
   static const double xxl = 32;
   static const double xxxl = 48;
   static const double huge = 64;
+  static const double massive = 96;
 }
 
 /// Màu riêng không có chỗ trong `ColorScheme` của Material.
@@ -80,17 +81,17 @@ ThemeData _buildTheme(AppColors c, Brightness brightness) {
   final scheme = ColorScheme(
     brightness: brightness,
     primary: c.primary,
-    onPrimary: c.onPrimary,
+    onPrimary: c.primaryForeground,
     primaryContainer: c.primarySoft,
     onPrimaryContainer: c.foreground,
     secondary: c.accent,
-    onSecondary: c.onPrimary,
+    onSecondary: c.accentForeground,
     secondaryContainer: c.primarySoft,
     onSecondaryContainer: c.foreground,
     tertiary: c.success,
-    onTertiary: c.onPrimary,
+    onTertiary: c.primaryForeground,
     error: c.danger,
-    onError: c.onPrimary,
+    onError: c.primaryForeground,
     surface: c.surface,
     onSurface: c.foreground,
     onSurfaceVariant: c.muted,
@@ -162,7 +163,7 @@ ThemeData _buildTheme(AppColors c, Brightness brightness) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: c.primary,
-        foregroundColor: c.onPrimary,
+        foregroundColor: c.primaryForeground,
         minimumSize: buttonMinSize,
         padding: buttonPadding,
         shape: controlShape,

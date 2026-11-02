@@ -97,6 +97,22 @@ void main() {
     },
   );
 
+  test('tương phản onSecondary trên secondary (accent) đạt tối thiểu 4.5:1 '
+      'ở cả hai chế độ', () {
+    for (final theme in [buildLightTheme(), buildDarkTheme()]) {
+      final s = theme.colorScheme;
+      final l1 = s.secondary.computeLuminance();
+      final l2 = s.onSecondary.computeLuminance();
+      final ratio =
+          (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
+      expect(
+        ratio,
+        greaterThanOrEqualTo(4.5),
+        reason: '${theme.brightness}: tương phản $ratio',
+      );
+    }
+  });
+
   test('không dùng sắc tím mặc định của Material 3', () {
     for (final theme in [buildLightTheme(), buildDarkTheme()]) {
       final s = theme.colorScheme;
