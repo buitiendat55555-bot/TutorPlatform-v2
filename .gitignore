@@ -1,0 +1,33 @@
+# Bí mật
+.env
+.env.*
+!.env.example
+**/appsettings.Development.json
+**/appsettings.Local.json
+*.pfx
+*.keystore
+*.jks
+mobile/android/key.properties
+mobile/android/app/google-services.json
+# Claude Code (cá nhân)
+.claude/settings.local.json
+CLAUDE.local.md
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+# Node / web
+node_modules/
+web/dist/
+web/playwright-report/
+web/test-results/
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
+# Dữ liệu chạy
+uploads/
+ai/models/
+*.log
