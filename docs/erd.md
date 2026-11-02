@@ -1,0 +1,315 @@
+# Sơ đồ thực thể – liên kết (ERD)
+
+Sơ đồ toàn hệ thống TutorPlatform (PostgreSQL 17 + pgvector). Tên bảng/cột dạng `snake_case` (EF Core + `EFCore.NamingConventions`).
+Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đoạn tương ứng — sơ đồ này là đích đến, không phải schema hiện tại.
+
+## Quy ước chung
+- Khoá chính `id uuid` (UUID v7, sinh ở ứng dụng); bảng nối dùng khoá ghép.
+- Thời gian `timestamptz` (UTC, `DateTimeOffset`), hiển thị theo `Asia/Ho_Chi_Minh`.
+- Tiền `numeric(18,2)` (`decimal`, VND nguyên) — không dùng số thực.
+- Enum lưu dạng chuỗi/số nguyên nhỏ; cột trạng thái có index khi dùng để lọc.
+- Bảng có `created_at`/`updated_at` gán tự động khi lưu (`IAuditable`).
+
+## Bảng theo giai đoạn
+
+| Giai đoạn | Bảng |
+|---|---|
+| 1 – Nền backend | `users`, `roles`, `user_roles`, `user_logins`, `user_claims`, `user_tokens`, `role_claims` (ASP.NET Identity), `refresh_tokens`, `student_profiles`, `tutor_profiles`, `subjects`, `grade_levels`, `tutor_subjects`; bật extension `vector` |
+| 2 – Nghiệp vụ gia sư | `tutor_certificates`, `tutor_availabilities`, `bookings`, `booking_sessions`, `reviews` |
+| 3 – Thanh toán | `wallets`, `wallet_transactions`, `payments`, `withdrawals` |
+| 4 – Realtime | `conversations`, `conversation_participants`, `messages`, `notifications` |
+| 7 – Trợ giảng AI | `documents`, `document_chunks` (`vector(768)`), `ai_conversations`, `ai_messages`, `ai_usage_logs` |
+
+## Sơ đồ
+
+```mermaid
+erDiagram
+    %% ===== Giai đoạn 1: người dùng, vai trò, hồ sơ, danh mục =====
+    users {
+        uuid id PK
+        string email UK
+        string full_name
+        string password_hash
+        bool email_confirmed
+        string avatar_url
+        timestamptz lockout_end
+        int access_failed_count
+        timestamptz created_at
+    }
+    roles {
+        uuid id PK
+        string name UK "Student | Tutor | Admin"
+    }
+    user_roles {
+        uuid user_id PK, FK
+        uuid role_id PK, FK
+    }
+    user_logins {
+        string login_provider PK "Google"
+        string provider_key PK
+        uuid user_id FK
+    }
+    refresh_tokens {
+        uuid id PK
+        uuid user_id FK
+        string token_hash UK "SHA-256, khong luu token goc"
+        uuid family_id "chuoi xoay vong"
+        timestamptz expires_at
+        timestamptz created_at
+        timestamptz revoked_at
+        uuid replaced_by_id FK
+    }
+    student_profiles {
+        uuid id PK
+        uuid user_id FK, UK
+        uuid grade_level_id FK
+        string learning_goals
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    tutor_profiles {
+        uuid id PK
+        uuid user_id FK, UK
+        string bio
+        numeric hourly_rate "VND, > 0"
+        int years_of_experience
+        string teaching_mode "Online | Offline | Both"
+        string area
+        string status "Pending | Approved | Rejected"
+        string rejection_reason
+        string intro_video_url "GD2"
+        numeric rating_average "GD2"
+        int review_count "GD2"
+        vector profile_embedding "GD7, vector(768)"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    subjects {
+        uuid id PK
+        string name
+        string slug UK
+        bool is_active
+    }
+    grade_levels {
+        uuid id PK
+        string name
+        string slug UK
+        int sort_order
+    }
+    tutor_subjects {
+        uuid tutor_profile_id PK, FK
+        uuid subject_id PK, FK
+        uuid grade_level_id PK, FK
+    }
+
+    %% ===== Giai đoạn 2: xác minh, lịch rảnh, đặt lịch, đánh giá =====
+    tutor_certificates {
+        uuid id PK
+        uuid tutor_profile_id FK
+        string title
+        string file_url
+        timestamptz uploaded_at
+    }
+    tutor_availabilities {
+        uuid id PK
+        uuid tutor_profile_id FK
+        int day_of_week "0-6"
+        time start_time "gio dia phuong"
+        time end_time
+    }
+    bookings {
+        uuid id PK
+        uuid student_id FK
+        uuid tutor_profile_id FK
+        uuid subject_id FK
+        uuid grade_level_id FK
+        string type "Single | Recurring"
+        string mode "Online | Offline"
+        string status "Pending | Confirmed | Cancelled | Completed"
+        numeric hourly_rate "chot gia luc dat"
+        numeric total_amount
+        string cancel_reason
+        timestamptz created_at
+    }
+    booking_sessions {
+        uuid id PK
+        uuid booking_id FK
+        timestamptz starts_at
+        timestamptz ends_at
+        string status "Scheduled | Completed | Cancelled | NoShow"
+        string meeting_url
+        bool reminder_sent
+    }
+    reviews {
+        uuid id PK
+        uuid booking_id FK, UK
+        uuid student_id FK
+        uuid tutor_profile_id FK
+        int rating "1-5"
+        string comment
+        timestamptz created_at
+    }
+
+    %% ===== Giai đoạn 3: thanh toán, ví escrow =====
+    wallets {
+        uuid id PK
+        uuid user_id FK, UK
+        numeric available_balance
+        numeric escrow_balance
+        uint xmin "concurrency token"
+    }
+    wallet_transactions {
+        uuid id PK
+        uuid wallet_id FK
+        uuid booking_id FK
+        uuid payment_id FK
+        string type "Deposit | Hold | Release | Refund | Withdraw | Fee"
+        numeric amount
+        numeric balance_after
+        timestamptz created_at
+    }
+    payments {
+        uuid id PK
+        uuid booking_id FK
+        uuid user_id FK
+        string provider "VNPay"
+        string txn_ref UK
+        numeric amount
+        string status "Pending | Succeeded | Failed"
+        string provider_txn_no
+        jsonb raw_response
+        timestamptz paid_at
+    }
+    withdrawals {
+        uuid id PK
+        uuid wallet_id FK
+        numeric amount
+        string bank_name
+        string bank_account
+        string status "Requested | Approved | Paid | Rejected"
+        timestamptz requested_at
+        timestamptz processed_at
+    }
+
+    %% ===== Giai đoạn 4: chat, thông báo =====
+    conversations {
+        uuid id PK
+        uuid booking_id FK "tuy chon"
+        timestamptz last_message_at
+    }
+    conversation_participants {
+        uuid conversation_id PK, FK
+        uuid user_id PK, FK
+        timestamptz last_read_at
+    }
+    messages {
+        uuid id PK
+        uuid conversation_id FK
+        uuid sender_id FK
+        string type "Text | Image | File"
+        string content
+        string attachment_url
+        timestamptz sent_at
+    }
+    notifications {
+        uuid id PK
+        uuid user_id FK
+        string type
+        string title
+        string body
+        jsonb data
+        timestamptz read_at
+        timestamptz created_at
+    }
+
+    %% ===== Giai đoạn 7: trợ giảng AI cục bộ, RAG =====
+    documents {
+        uuid id PK
+        uuid owner_id FK
+        uuid booking_id FK "tai lieu buoi hoc"
+        string file_name
+        string content_type
+        string storage_path
+        string status "Uploaded | Indexed | Failed"
+        timestamptz created_at
+    }
+    document_chunks {
+        uuid id PK
+        uuid document_id FK
+        int chunk_index
+        string content
+        int page_number
+        vector embedding "vector(768), HNSW cosine"
+    }
+    ai_conversations {
+        uuid id PK
+        uuid user_id FK
+        uuid subject_id FK
+        string mode "Hint | Explain"
+        string title
+        timestamptz created_at
+    }
+    ai_messages {
+        uuid id PK
+        uuid ai_conversation_id FK
+        string role "user | assistant"
+        string content
+        jsonb citations "chunk_id, trang"
+        timestamptz created_at
+    }
+    ai_usage_logs {
+        uuid id PK
+        uuid user_id FK
+        string feature "chat | quiz | summary | stt"
+        int prompt_tokens
+        int completion_tokens
+        timestamptz created_at
+    }
+
+    %% ===== Quan hệ =====
+    users ||--o{ user_roles : ""
+    roles ||--o{ user_roles : ""
+    users ||--o{ user_logins : ""
+    users ||--o{ refresh_tokens : ""
+    users ||--o| student_profiles : ""
+    users ||--o| tutor_profiles : ""
+    grade_levels |o--o{ student_profiles : ""
+    tutor_profiles ||--o{ tutor_subjects : ""
+    subjects ||--o{ tutor_subjects : ""
+    grade_levels ||--o{ tutor_subjects : ""
+
+    tutor_profiles ||--o{ tutor_certificates : ""
+    tutor_profiles ||--o{ tutor_availabilities : ""
+    users ||--o{ bookings : "hoc vien dat"
+    tutor_profiles ||--o{ bookings : "nhan"
+    subjects ||--o{ bookings : ""
+    bookings ||--|{ booking_sessions : ""
+    bookings ||--o| reviews : ""
+    tutor_profiles ||--o{ reviews : ""
+
+    users ||--|| wallets : ""
+    wallets ||--o{ wallet_transactions : ""
+    bookings ||--o{ payments : ""
+    payments |o--o{ wallet_transactions : ""
+    wallets ||--o{ withdrawals : ""
+
+    conversations ||--|{ conversation_participants : ""
+    users ||--o{ conversation_participants : ""
+    conversations ||--o{ messages : ""
+    users ||--o{ messages : "gui"
+    users ||--o{ notifications : ""
+
+    users ||--o{ documents : ""
+    bookings |o--o{ documents : ""
+    documents ||--|{ document_chunks : ""
+    users ||--o{ ai_conversations : ""
+    ai_conversations ||--o{ ai_messages : ""
+    users ||--o{ ai_usage_logs : ""
+```
+
+## Ghi chú thiết kế
+- **Identity**: bảng `users`/`roles`… do ASP.NET Identity sinh (đổi tên sang snake_case trong cấu hình EF). Domain không phụ thuộc Identity; `student_profiles`, `tutor_profiles` tham chiếu `users.id` qua `user_id` (unique, 1-1).
+- **Aggregate `TutorProfile`**: `tutor_subjects` chỉ thêm/xoá qua `TutorProfile.AddSubject/RemoveSubject`; khoá ghép chống trùng (môn, cấp học).
+- **Refresh token**: chỉ lưu SHA-256; `family_id` để thu hồi cả chuỗi khi phát hiện dùng lại token đã xoay vòng.
+- **Ví escrow**: tiền giữ ở `escrow_balance` tới khi buổi học hoàn thành; mọi biến động ghi `wallet_transactions` (sổ cái chỉ thêm, có `balance_after` để đối soát); khoá lạc quan bằng `xmin`.
+- **RAG**: `document_chunks.embedding` `vector(768)` (`nomic-embed-text`), index HNSW `vector_cosine_ops`; extension `vector` bật ngay từ migration đầu tiên.
