@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (.NET)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: backend/global.json
+      - name: Restore
+        run: |
+          dotnet tool restore
+          dotnet restore backend/TutorPlatform.slnx
+      - name: Kiểm tra định dạng (CSharpier)
+        run: dotnet csharpier check backend
+      - name: Build
+        run: dotnet build backend/TutorPlatform.slnx --no-restore -c Release -warnaserror
+      - name: Test
+        run: dotnet test backend/TutorPlatform.slnx --no-build -c Release --filter "Category!=AI"
+
+  web:
+    name: Web (React)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc -b --noEmit
+      - run: npm run test -- --run
+      - run: npm run build
+
+  mobile:
+    name: Mobile (Flutter)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9 # khớp máy dev; nâng cùng lúc với máy dev
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+
+  infra:
+    name: Infra (Docker Compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Kiểm tra cú pháp compose
+        run: |
+          docker compose -f infra/docker-compose.yml config -q
+          docker compose -f infra/docker-compose.yml -f infra/docker-compose.gpu.yml --profile ollama config -q

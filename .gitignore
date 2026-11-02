@@ -35,3 +35,4 @@ mobile/.flutter-plugins-dependencies
 web/coverage/
 *.DotSettings.user
 .superpowers/
+.playwright-mcp/
