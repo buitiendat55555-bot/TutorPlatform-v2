@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /*
+     * Luôn dành chỗ cho thanh cuộn kiểu cổ điển (Windows): bề rộng bố cục không nhảy khi trang
+     * chuyển giữa có/không có thanh cuộn, nên lề phải luôn bằng lề trái.
+     * Với thanh cuộn overlay (di động, macOS) thuộc tính này không chiếm chỗ.
+     */
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--primary-soft);
+    color: var(--foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

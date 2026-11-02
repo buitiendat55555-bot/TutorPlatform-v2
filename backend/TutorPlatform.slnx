@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TutorPlatform.Domain/TutorPlatform.Domain.csproj" />
+    <Project Path="src/TutorPlatform.Application/TutorPlatform.Application.csproj" />
+    <Project Path="src/TutorPlatform.Infrastructure/TutorPlatform.Infrastructure.csproj" />
+    <Project Path="src/TutorPlatform.Api/TutorPlatform.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TutorPlatform.UnitTests/TutorPlatform.UnitTests.csproj" />
+    <Project Path="tests/TutorPlatform.IntegrationTests/TutorPlatform.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

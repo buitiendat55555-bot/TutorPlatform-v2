@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chỉ dùng cho bản debug: cho phép HTTP (cleartext) tới backend chạy trên
+     máy host khi phát triển (Android emulator gọi host qua 10.0.2.2).
+     Bản release không có file này nên mặc định chặn cleartext. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>
