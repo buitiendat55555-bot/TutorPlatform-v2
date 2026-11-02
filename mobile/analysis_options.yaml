@@ -1,0 +1,15 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - android/**
+    - ios/**
+
+linter:
+  rules:
+    # Đây là ứng dụng, không phải package công khai trên pub.dev: tài liệu hoá
+    # mọi thành viên public chỉ tạo nhiễu. Vẫn viết doc comment ở chỗ có logic khó.
+    public_member_api_docs: false
