@@ -62,3 +62,14 @@ cd mobile && flutter analyze && flutter test
 ```
 
 CI (GitHub Actions, `.github/workflows/ci.yml`) chạy các bước trên cho cả ba phần, kèm kiểm tra định dạng (CSharpier, Prettier, `dart format`) và cú pháp Docker Compose.
+
+### Lưu ý trên Windows
+- **Smart App Control / App Control for Business** có thể chặn nạp DLL vừa build. Khi đó test báo lỗi `FileLoadException ... An Application Control policy has blocked this file`. Lỗi này do chính sách máy, không phải do code. Có hai cách:
+  - tắt Smart App Control, hoặc đặt repo trong Dev Drive;
+  - chạy test backend trong container Linux, giống CI:
+    ```bash
+    MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/src:ro" mcr.microsoft.com/dotnet/sdk:10.0 bash -c \
+      'mkdir /w && cd /src && tar --exclude="*/bin" --exclude="*/obj" -cf - backend .config global.json | tar -xf - -C /w \
+       && cd /w && dotnet tool restore && dotnet test backend/TutorPlatform.slnx --filter "Category!=AI"'
+    ```
+- Phiên bản Node của web ghi trong `web/.nvmrc` (24). Dùng `nvm use` để chạy đúng phiên bản như CI.
