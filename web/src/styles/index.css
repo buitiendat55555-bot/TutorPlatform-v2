@@ -4,6 +4,12 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    /*
+     * Luôn dành chỗ cho thanh cuộn kiểu cổ điển (Windows): bề rộng bố cục không nhảy khi trang
+     * chuyển giữa có/không có thanh cuộn, nên lề phải luôn bằng lề trái.
+     * Với thanh cuộn overlay (di động, macOS) thuộc tính này không chiếm chỗ.
+     */
+    scrollbar-gutter: stable;
   }
 
   body {
