@@ -13,3 +13,13 @@
 *.woff binary
 *.woff2 binary
 *.jar binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.gguf binary
+*.bin binary
+*.onnx binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary

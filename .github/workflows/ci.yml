@@ -23,9 +23,11 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: backend/global.json
+          global-json-file: global.json
       - name: Restore
         run: |
           dotnet tool restore
@@ -46,16 +48,18 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: web/.nvmrc
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - run: npm run format:check
       - run: npm run lint
-      - run: npx tsc -b --noEmit
       - run: npm run test -- --run
-      - run: npm run build
+      - run: npm run build # gồm tsc -b (kiểm tra kiểu)
 
   mobile:
     name: Mobile (Flutter)
@@ -66,12 +70,14 @@ jobs:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: 3.47.9 # khớp máy dev; nâng cùng lúc với máy dev
           cache: true
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
@@ -82,6 +88,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Kiểm tra cú pháp compose
         run: |
           docker compose -f infra/docker-compose.yml config -q

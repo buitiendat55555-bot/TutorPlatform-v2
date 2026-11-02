@@ -33,6 +33,7 @@ Mục tiêu: giao diện trông như do một đội thiết kế sản phẩm l
 | `--success` | `#2F7D4F` | `#5CC489` | |
 | `--warning` | `#B7791F` | `#E3A845` | |
 | `--danger` | `#B42318` | `#F06A5D` | |
+- **Tên biến trên web theo quy ước shadcn/ui** (ADR 0001): màu chữ phụ `muted` ở bảng trên là `--muted-foreground` (còn `--muted` là nền trung tính nhạt); màu nhấn cam `accent` ở bảng trên là `--highlight` (còn `--accent` là nền hover = `primary-soft`). Mobile giữ tên trong bảng (`AppColors.muted`, `accent`).
 - Quy tắc 60-30-10: nền trung tính 60%, chữ/viền 30%, `primary` + `accent` ≤10%. `accent` chỉ xuất hiện 1–2 chỗ trên một màn hình.
 - Tương phản chữ ≥ 4.5:1 (kiểm tra cả dark mode).
 

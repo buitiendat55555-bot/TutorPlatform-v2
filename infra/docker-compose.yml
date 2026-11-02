@@ -8,7 +8,7 @@ name: tutorplatform
 
 services:
   postgres:
-    image: pgvector/pgvector:pg17
+    image: pgvector/pgvector:0.8.7-pg17
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
@@ -27,7 +27,7 @@ services:
   # Bật bằng --profile ollama khi máy KHÔNG cài Ollama trực tiếp (cài trực tiếp trên Windows/macOS dùng GPU dễ hơn).
   # Hai cách đều nghe ở cổng 11434 nên backend không cần đổi cấu hình.
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.13
     profiles: ["ollama"]
     restart: unless-stopped
     environment:
@@ -44,7 +44,7 @@ services:
       start_period: 10s
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.33.0
     restart: unless-stopped
     ports:
       - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"

@@ -4,10 +4,14 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
   - package-ecosystem: nuget
     directory: /backend
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       nuget:
         patterns: ["*"]
@@ -15,6 +19,8 @@ updates:
     directory: /web
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       npm:
         patterns: ["*"]
@@ -22,7 +28,11 @@ updates:
     directory: /mobile
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
   - package-ecosystem: docker-compose
     directory: /infra
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7

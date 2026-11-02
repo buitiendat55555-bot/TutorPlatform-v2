@@ -4,11 +4,20 @@
 !.env.example
 **/appsettings.Development.json
 **/appsettings.Local.json
+**/appsettings.Production.json
+**/appsettings.Staging.json
+**/secrets.json
 *.pfx
 *.keystore
 *.jks
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
 mobile/android/key.properties
 mobile/android/app/google-services.json
+mobile/ios/Runner/GoogleService-Info.plist
 # Claude Code (cá nhân)
 .claude/settings.local.json
 CLAUDE.local.md
