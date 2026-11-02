@@ -10,6 +10,8 @@ indent_size = 2
 
 [*.{cs,csx}]
 indent_size = 4
+# CA1716: cảnh báo trùng từ khoá của VB.NET (vd. kiểu `Error`); dự án chỉ dùng C#.
+dotnet_diagnostic.CA1716.severity = none
 
 [*.{csproj,props,targets,slnx,xml}]
 indent_size = 2

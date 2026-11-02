@@ -1,0 +1,63 @@
+using System.Collections.ObjectModel;
+
+namespace TutorPlatform.Application.Common.Results;
+
+/// <summary>
+/// Lỗi nghiệp vụ trả về trong <see cref="Result"/>. <see cref="Code"/> là mã máy đọc ổn định
+/// (client dùng để dịch/hiển thị), <see cref="Description"/> là mô tả mặc định.
+/// </summary>
+public sealed record Error
+{
+    public const string ValidationCode = "validation_failed";
+
+    private Error(
+        string code,
+        string description,
+        ErrorType type,
+        IReadOnlyDictionary<string, string[]>? validationErrors = null
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+        ArgumentNullException.ThrowIfNull(description);
+        Code = code;
+        Description = description;
+        Type = type;
+        ValidationErrors = validationErrors;
+    }
+
+    public string Code { get; }
+
+    public string Description { get; }
+
+    public ErrorType Type { get; }
+
+    /// <summary>Lỗi theo từng trường (chỉ có khi <see cref="Type"/> là <see cref="ErrorType.Validation"/>).</summary>
+    public IReadOnlyDictionary<string, string[]>? ValidationErrors { get; }
+
+    public static Error Validation(IDictionary<string, string[]> errors)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+        var copy = new Dictionary<string, string[]>(errors, StringComparer.Ordinal);
+        return new Error(
+            ValidationCode,
+            "Dữ liệu gửi lên không hợp lệ.",
+            ErrorType.Validation,
+            new ReadOnlyDictionary<string, string[]>(copy)
+        );
+    }
+
+    public static Error NotFound(string code, string description) =>
+        new(code, description, ErrorType.NotFound);
+
+    public static Error Conflict(string code, string description) =>
+        new(code, description, ErrorType.Conflict);
+
+    public static Error Unauthorized(string code, string description) =>
+        new(code, description, ErrorType.Unauthorized);
+
+    public static Error Forbidden(string code, string description) =>
+        new(code, description, ErrorType.Forbidden);
+
+    public static Error Failure(string code, string description) =>
+        new(code, description, ErrorType.Failure);
+}

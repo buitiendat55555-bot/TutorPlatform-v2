@@ -1,12 +1,28 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using TutorPlatform.Application.Common.Behaviors;
 
 namespace TutorPlatform.Application;
 
 public static class DependencyInjection
 {
-    /// <summary>Đăng ký dịch vụ của lớp Application (handler, validator) — bổ sung từ giai đoạn 1.</summary>
+    /// <summary>Đăng ký dịch vụ của lớp Application: Mediator (handler + pipeline) và validator.</summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        // Scoped: handler dùng DbContext (scoped) nên mediator và handler cùng vòng đời request.
+        services.AddMediator(options =>
+        {
+            options.ServiceLifetime = ServiceLifetime.Scoped;
+            options.Assemblies = [typeof(AssemblyReference)];
+            options.PipelineBehaviors = [typeof(ValidationBehavior<,>)];
+        });
+
+        services.AddValidatorsFromAssembly(
+            typeof(AssemblyReference).Assembly,
+            ServiceLifetime.Scoped,
+            includeInternalTypes: true
+        );
+
         return services;
     }
 }
