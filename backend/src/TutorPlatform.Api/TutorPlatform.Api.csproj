@@ -1,5 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
+    <!-- Chỉ phục vụ `dotnet ef` (-s Api); không đóng gói vào bản chạy. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\TutorPlatform.Application\TutorPlatform.Application.csproj" />
     <ProjectReference Include="..\TutorPlatform.Infrastructure\TutorPlatform.Infrastructure.csproj" />
   </ItemGroup>

@@ -1,17 +1,51 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Infrastructure.Persistence;
 
 namespace TutorPlatform.Infrastructure;
 
 public static class DependencyInjection
 {
-    /// <summary>Đăng ký dịch vụ hạ tầng (EF Core, Identity, dịch vụ ngoài) — bổ sung từ giai đoạn 1.</summary>
+    public const string ConnectionStringName = "Default";
+
+    /// <summary>Đăng ký dịch vụ hạ tầng: EF Core (PostgreSQL + pgvector), truy vấn, đồng hồ hệ thống.</summary>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration
     )
     {
         ArgumentNullException.ThrowIfNull(configuration);
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<AuditableEntityInterceptor>();
+
+        // Cho phép host (vd. test) đăng ký DbContext theo cách riêng trước khi gọi hàm này.
+        if (!services.Any(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>)))
+        {
+            var connectionString = configuration.GetConnectionString(ConnectionStringName);
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
+                    $"Thiếu chuỗi kết nối 'ConnectionStrings:{ConnectionStringName}'. Đặt bằng "
+                        + "appsettings.Development.json, dotnet user-secrets hoặc biến môi trường "
+                        + $"ConnectionStrings__{ConnectionStringName}."
+                );
+            }
+
+            services.AddDbContext<AppDbContext>(
+                (sp, options) =>
+                    AppDbContextOptions
+                        .Configure(options, connectionString)
+                        .AddInterceptors(sp.GetRequiredService<AuditableEntityInterceptor>())
+            );
+        }
+
+        services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+        services.AddScoped<IQueryExecutor, EfQueryExecutor>();
+
         return services;
     }
 }

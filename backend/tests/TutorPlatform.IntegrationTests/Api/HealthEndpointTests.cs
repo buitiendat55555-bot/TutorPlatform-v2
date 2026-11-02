@@ -1,8 +1,10 @@
 using System.Net;
+using TutorPlatform.IntegrationTests.Infrastructure;
 
-namespace TutorPlatform.IntegrationTests;
+namespace TutorPlatform.IntegrationTests.Api;
 
-public class HealthEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
+[Collection(DatabaseTestGroup.Name)]
+public class HealthEndpointTests(ApiFactory factory)
 {
     [Fact]
     public async Task Get_Health_Returns200Healthy()
