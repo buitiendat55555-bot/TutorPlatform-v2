@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from 'clsx'
 import { extendTailwindMerge } from 'tailwind-merge'
 
-// Báo cho tailwind-merge biết thang cỡ chữ riêng để không nhầm `text-muted` (màu) với cỡ chữ.
+// Báo cho tailwind-merge biết thang cỡ chữ riêng để không nhầm `text-muted-foreground` (màu) với cỡ chữ.
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {

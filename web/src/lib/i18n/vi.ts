@@ -1,7 +1,7 @@
 /**
  * Chuỗi hiển thị tiếng Việt. Mọi văn bản người dùng nhìn thấy đặt ở đây, không rải trong component.
  */
-export const vi = {
+export const strings = {
   app: {
     name: 'TutorPlatform',
     skipToContent: 'Bỏ qua, tới nội dung chính',

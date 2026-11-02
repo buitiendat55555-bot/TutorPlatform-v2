@@ -1,12 +1,21 @@
 /*
  * Token thiết kế TutorPlatform — nguồn duy nhất của màu, chữ, bo góc, bóng, chuyển động.
- * Theo skill `ui-design-system` (mục 3–7). Component chỉ dùng qua tiện ích Tailwind
- * (`bg-background`, `text-primary`, `border-border`...) hoặc var(--token); không hard-code mã màu.
+ * Theo skill `ui-design-system` (mục 3–7), đặt tên theo quy ước shadcn/ui để component shadcn
+ * dùng thẳng được. Component chỉ dùng qua tiện ích Tailwind (`bg-background`, `text-primary`,
+ * `text-muted-foreground`...) hoặc var(--token); không hard-code mã màu.
+ *
+ * Ánh xạ bảng màu của skill → tên token:
+ *   background, surface (= card/popover), foreground, border (= input), primary, primary-soft,
+ *   success, warning, danger (= destructive) giữ nguyên tên;
+ *   "muted" của skill (chữ phụ)        → --muted-foreground;
+ *   "accent" của skill (cam đất nung)  → --highlight (điểm nhấn hiếm, 1–2 chỗ/màn hình);
+ *   --muted  = nền trung tính nhạt;  --accent = nền hover/nhấn nhẹ (= primary-soft) theo shadcn.
  *
  * Chế độ màu:
  *   - mặc định: sáng;
  *   - tự chuyển tối theo hệ điều hành (prefers-color-scheme), trừ khi ép `data-theme="light"`;
  *   - ép tối bằng `data-theme="dark"` (hoặc class `.dark` cho tương thích shadcn/ui).
+ * Hai khối tối phải giống hệt nhau (có test `tokens.test.ts` canh).
  */
 
 :root {
@@ -15,22 +24,32 @@
   --background: #fbf8f3;
   --surface: #ffffff;
   --foreground: #1b1f23;
-  --muted: #6b6560;
+  --muted: #f3eee6;
+  --muted-foreground: #6b6560;
   --border: #e8e1d6;
   --primary: #0f5c4d;
   --primary-foreground: #ffffff;
   --primary-soft: #e3efeb;
-  --accent: #e07a3f;
+  --highlight: #e07a3f;
   --success: #2f7d4f;
   --warning: #b7791f;
   --danger: #b42318;
 
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-avatar: 16px;
+  --tp-shadow-soft: 0 1px 2px rgb(27 31 35 / 0.06), 0 4px 12px rgb(27 31 35 / 0.04);
 
-  --shadow-soft: 0 1px 2px rgb(27 31 35 / 0.06), 0 4px 12px rgb(27 31 35 / 0.04);
-  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Bí danh theo quy ước shadcn/ui — tự đổi theo chế độ màu vì tham chiếu token gốc. */
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--primary-soft);
+  --secondary-foreground: var(--primary);
+  --accent: var(--primary-soft);
+  --accent-foreground: var(--primary);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--primary);
+  --radius: 8px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,17 +59,18 @@
     --background: #14171a;
     --surface: #1c2024;
     --foreground: #ece7df;
-    --muted: #9a948c;
+    --muted: #22272c;
+    --muted-foreground: #9a948c;
     --border: #2c3238;
     --primary: #3fb59a;
     --primary-foreground: #14171a;
     --primary-soft: #183a33;
-    --accent: #f0935c;
+    --highlight: #f0935c;
     --success: #5cc489;
     --warning: #e3a845;
     --danger: #f06a5d;
 
-    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.2);
+    --tp-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.2);
   }
 }
 
@@ -61,17 +81,18 @@
   --background: #14171a;
   --surface: #1c2024;
   --foreground: #ece7df;
-  --muted: #9a948c;
+  --muted: #22272c;
+  --muted-foreground: #9a948c;
   --border: #2c3238;
   --primary: #3fb59a;
   --primary-foreground: #14171a;
   --primary-soft: #183a33;
-  --accent: #f0935c;
+  --highlight: #f0935c;
   --success: #5cc489;
   --warning: #e3a845;
   --danger: #f06a5d;
 
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.2);
+  --tp-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.2);
 }
 
 /* Biến thể `dark:` của Tailwind khớp đúng logic trên (hệ điều hành hoặc ép bằng data-theme/.dark). */
@@ -86,34 +107,49 @@
   }
 }
 
-/* Đưa token vào theme Tailwind v4: bg-background, text-foreground, text-muted, border-border... */
+/* Đưa token màu (đổi theo chế độ sáng/tối) vào theme Tailwind v4. */
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-destructive: var(--destructive);
 
+  --shadow-soft: var(--tp-shadow-soft);
+}
+
+/* Token không đổi theo chế độ màu: font, bo góc, chuyển động, thang cỡ chữ. */
+@theme {
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Lora Variable', 'Lora', ui-serif, Georgia, serif;
 
-  --radius-control: var(--radius-control);
-  --radius-card: var(--radius-card);
-  --radius-avatar: var(--radius-avatar);
+  /* Bo góc có chủ đích (skill mục 5): nút/input 8px, thẻ 12px, ảnh đại diện 16px. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-avatar: 16px;
 
-  --shadow-soft: var(--shadow-soft);
-  --ease-standard: var(--ease-standard);
-}
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-/* Thang cỡ chữ của skill: 12 / 14 / 16 / 18 / 22 / 28 / 36 / 48 (thay thang mặc định của Tailwind). */
-@theme {
+  /* Thang cỡ chữ của skill: 12 / 14 / 16 / 18 / 22 / 28 / 36 / 48 (thay thang mặc định). */
   --text-*: initial;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.5;
