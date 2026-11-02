@@ -14,6 +14,23 @@ public class ArchitectureTests
     private static readonly Assembly DomainAssembly = typeof(Domain.AssemblyReference).Assembly;
     private static readonly Assembly ApplicationAssembly =
         typeof(Application.AssemblyReference).Assembly;
+    private static readonly Assembly InfrastructureAssembly =
+        typeof(Infrastructure.AssemblyReference).Assembly;
+
+    [Fact]
+    public void Infrastructure_ShouldNotDependOn_Api()
+    {
+        string[] forbidden = [ApiNamespace];
+
+        var result = Types
+            .InAssembly(InfrastructureAssembly)
+            .ShouldNot()
+            .HaveDependencyOnAny(forbidden)
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, FailingTypes(result));
+        AssertNoReferencedAssembly(InfrastructureAssembly, forbidden);
+    }
 
     [Fact]
     public void Domain_ShouldNotDependOn_OtherLayers()

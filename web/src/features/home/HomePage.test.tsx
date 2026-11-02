@@ -26,6 +26,31 @@ describe('HomePage', () => {
     expect(primary[0]).toHaveAccessibleName(/tìm gia sư/i)
   })
 
+  it('nút chính được mô tả bằng ghi chú "sắp ra mắt" cho trình đọc màn hình', async () => {
+    renderRoute('/')
+
+    const cta = await screen.findByTestId('primary-cta')
+    expect(cta).toHaveAccessibleDescription(/sắp ra mắt/i)
+  })
+
+  it('nút chính dẫn tới khối "Đang được xây dựng" tồn tại trên trang', async () => {
+    renderRoute('/')
+
+    const cta = await screen.findByTestId('primary-cta')
+    const targetId = cta.getAttribute('href')?.replace(/^#/, '') ?? ''
+    const target = document.getElementById(targetId)
+    expect(target).not.toBeNull()
+    expect(target).toHaveAccessibleName(/đang được xây dựng/i)
+  })
+
+  it('liên kết "bỏ qua" trỏ tới vùng nội dung chính', async () => {
+    renderRoute('/')
+
+    const skip = await screen.findByRole('link', { name: /bỏ qua, tới nội dung chính/i })
+    const targetId = skip.getAttribute('href')?.replace(/^#/, '') ?? ''
+    expect(document.getElementById(targetId)).toBe(screen.getByRole('main'))
+  })
+
   it('không hiển thị số liệu thống kê bịa đặt', async () => {
     renderRoute('/')
 
