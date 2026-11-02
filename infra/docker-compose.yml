@@ -1,0 +1,60 @@
+# Hạ tầng dev cho TutorPlatform: PostgreSQL 17 + pgvector, Ollama, Mailpit.
+# Chạy từ gốc repo:  docker compose -f infra/docker-compose.yml up -d
+# Ollama trong Docker (khi máy chưa cài Ollama):  thêm  --profile ollama
+# ... và có GPU NVIDIA:  docker compose -f infra/docker-compose.yml -f infra/docker-compose.gpu.yml --profile ollama up -d
+# Thiếu .env vẫn chạy với giá trị mặc định dev. Muốn đổi mật khẩu/port: sao chép .env.example thành .env ở gốc repo
+# rồi thêm  --env-file .env  vào lệnh (Compose mặc định chỉ đọc .env cạnh file compose, tức infra/.env).
+name: tutorplatform
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-tutorplatform}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Bật bằng --profile ollama khi máy KHÔNG cài Ollama trực tiếp (cài trực tiếp trên Windows/macOS dùng GPU dễ hơn).
+  # Hai cách đều nghe ở cổng 11434 nên backend không cần đổi cấu hình.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  pgdata:
+  ollama:

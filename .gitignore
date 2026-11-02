@@ -31,3 +31,7 @@ mobile/.flutter-plugins*
 uploads/
 ai/models/
 *.log
+mobile/.flutter-plugins-dependencies
+web/coverage/
+*.DotSettings.user
+.superpowers/
