@@ -22,10 +22,13 @@ class HomeScreen extends StatelessWidget {
             AppSpacing.xl,
           ),
           children: [
-            Icon(
-              AppIcons.bookOpenText,
-              size: 40,
-              color: theme.colorScheme.primary,
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Icon(
+                AppIcons.bookOpenText,
+                size: 40,
+                color: theme.colorScheme.primary,
+              ),
             ),
             const SizedBox(height: AppSpacing.xl),
             Text(StringsVi.appName, style: textTheme.displaySmall),
