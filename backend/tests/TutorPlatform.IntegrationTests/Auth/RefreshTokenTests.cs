@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using TutorPlatform.Application.Auth.Abstractions;
 using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Persistence;
@@ -233,5 +234,27 @@ public class RefreshTokenTests(ApiFactory factory) : DatabaseTest(factory)
         (
             await db.RefreshTokens.CountAsync(t => t.TokenHash.Contains(login.RefreshToken), Ct)
         ).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Rotate_InsideOuterTransaction_JoinsIt_AndRollsBackWithIt()
+    {
+        var login = await Api.SignUpAndLoginAsync("giaodich@example.com");
+
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var tokens = scope.ServiceProvider.GetRequiredService<ITokenService>();
+            await using var transaction = await db.Database.BeginTransactionAsync(Ct);
+
+            var rotated = await tokens.RotateRefreshTokenAsync(login.RefreshToken, Ct);
+
+            rotated.IsSuccess.ShouldBeTrue();
+            await transaction.RollbackAsync(Ct);
+        }
+
+        // Giao dịch ngoài bị huỷ → việc xoay vòng cũng bị huỷ: token cũ vẫn dùng được.
+        using var refresh = await Api.RefreshAsync(login.RefreshToken);
+        refresh.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 }

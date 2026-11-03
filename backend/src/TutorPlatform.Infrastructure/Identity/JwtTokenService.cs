@@ -149,31 +149,52 @@ public sealed partial class JwtTokenService(
 
         // Thu hồi có điều kiện "revoked_at IS NULL" trong giao dịch: với hai request song song cùng token, UPDATE
         // thứ hai chờ khoá dòng rồi thấy 0 dòng → chỉ một request nhận token mới.
-        var strategy = dbContext.Database.CreateExecutionStrategy();
-        var rotated = await strategy.ExecuteAsync(
-            async ct =>
+        async Task<bool> RevokeAndReplaceAsync(CancellationToken ct)
+        {
+            var updated = await dbContext
+                .RefreshTokens.Where(t => t.Id == current.Id && t.RevokedAt == null)
+                .ExecuteUpdateAsync(
+                    s =>
+                        s.SetProperty(t => t.RevokedAt, (DateTimeOffset?)now)
+                            .SetProperty(t => t.ReplacedByTokenId, (Guid?)replacement.Id),
+                    ct
+                );
+            if (updated == 0)
             {
-                await using var transaction = await dbContext.Database.BeginTransactionAsync(ct);
-                var updated = await dbContext
-                    .RefreshTokens.Where(t => t.Id == current.Id && t.RevokedAt == null)
-                    .ExecuteUpdateAsync(
-                        s =>
-                            s.SetProperty(t => t.RevokedAt, (DateTimeOffset?)now)
-                                .SetProperty(t => t.ReplacedByTokenId, (Guid?)replacement.Id),
+                return false;
+            }
+
+            dbContext.RefreshTokens.Add(replacement);
+            await dbContext.SaveChangesAsync(ct);
+            return true;
+        }
+
+        bool rotated;
+        if (dbContext.Database.CurrentTransaction is not null)
+        {
+            // Đã ở trong giao dịch của lời gọi ngoài (như EfUnitOfWork): chạy trong đó, lời gọi ngoài quyết định commit.
+            rotated = await RevokeAndReplaceAsync(cancellationToken);
+        }
+        else
+        {
+            var strategy = dbContext.Database.CreateExecutionStrategy();
+            rotated = await strategy.ExecuteAsync(
+                async ct =>
+                {
+                    await using var transaction = await dbContext.Database.BeginTransactionAsync(
                         ct
                     );
-                if (updated == 0)
-                {
-                    return false;
-                }
+                    if (!await RevokeAndReplaceAsync(ct))
+                    {
+                        return false;
+                    }
 
-                dbContext.RefreshTokens.Add(replacement);
-                await dbContext.SaveChangesAsync(ct);
-                await transaction.CommitAsync(ct);
-                return true;
-            },
-            cancellationToken
-        );
+                    await transaction.CommitAsync(ct);
+                    return true;
+                },
+                cancellationToken
+            );
+        }
 
         if (!rotated)
         {
