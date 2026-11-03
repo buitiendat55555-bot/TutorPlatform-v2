@@ -14,7 +14,7 @@
 
 ## Quyết định phạm vi
 - **Entity giai đoạn 1** chỉ gồm phần cốt lõi: người dùng/vai trò (Identity), `RefreshToken`, `StudentProfile`, `TutorProfile`, `Subject`, `GradeLevel`, `TutorSubject`. Các entity sau (lịch rảnh, booking, ví, giao dịch, chat, review, tài liệu/`document_chunks`…) **vẽ trong ERD tổng** nhưng tạo bằng migration ở giai đoạn tương ứng — tránh schema "chết" chưa có test. Extension `vector` bật ngay trong migration đầu.
-- **Đăng ký tự chọn vai trò** `Student` hoặc `Tutor`; `Admin` chỉ có từ seed. Tutor mới có `TutorProfile` trạng thái `Pending` (duyệt ở giai đoạn 2).
+- **Đăng ký tự chọn vai trò** `Student` hoặc `Tutor`; `Admin` chỉ có từ seed. Đăng ký Tutor chỉ gán vai trò; `TutorProfile` (trạng thái `Pending`, học phí bắt buộc > 0) tạo khi gia sư hoàn thiện hồ sơ ở giai đoạn 2 — không dùng giá trị giả. Mã lỗi có tiền tố module (`auth.email_not_confirmed`, `auth.invalid_credentials`...).
 - **Quên mật khẩu** qua email (`IEmailSender` → SMTP Mailpit) và **đăng nhập Google** (nhận Google ID token từ web/mobile, xác thực bằng `Google.Apis.Auth` sau interface `IGoogleTokenVerifier`; tắt khi chưa cấu hình `Auth:Google:ClientIds`) — thuộc nhóm "Must" về xác thực nên làm luôn.
 - **Xác nhận email bắt buộc** (người dùng chốt 2026-11-03): đăng ký gửi mail xác nhận qua Mailpit, `register` trả 201 thông tin user **không kèm token**; chưa xác nhận thì login trả 403 ProblemDetails `code=email_not_confirmed` (chỉ sau khi mật khẩu đúng, để không lộ thêm thông tin); có endpoint gửi lại mail (luôn 202). Tài khoản seed demo và tài khoản Google (email đã xác minh) được đánh dấu đã xác nhận.
 
