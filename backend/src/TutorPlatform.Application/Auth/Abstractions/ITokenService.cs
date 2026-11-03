@@ -32,6 +32,9 @@ public interface ITokenService
 
     Task RevokeFamilyAsync(Guid familyId, CancellationToken cancellationToken = default);
 
+    /// <summary>Thu hồi mọi refresh token còn hiệu lực của người dùng (đăng xuất mọi thiết bị).</summary>
+    Task RevokeAllRefreshTokensAsync(Guid userId, CancellationToken cancellationToken = default);
+
     /// <summary>Thu hồi token nếu nó thuộc <paramref name="userId"/>; trả về có thu hồi hay không.</summary>
     Task<bool> RevokeRefreshTokenAsync(
         string refreshToken,

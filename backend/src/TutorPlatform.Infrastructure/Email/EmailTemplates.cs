@@ -33,15 +33,7 @@ public sealed class EmailTemplates(IOptions<AppOptions> appOptions) : IEmailTemp
         string token
     )
     {
-        var link =
-            $"{appOptions.Value.WebBaseUrl.TrimEnd('/')}/confirm-email"
-            + $"?userId={Uri.EscapeDataString(userId.ToString())}&token={Uri.EscapeDataString(token)}";
-
-        var values = new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["FullName"] = fullName,
-            ["Link"] = link,
-        };
+        var values = Values(fullName, BuildLink("confirm-email", userId, token));
 
         return new EmailMessage(
             toEmail,
@@ -51,6 +43,27 @@ public sealed class EmailTemplates(IOptions<AppOptions> appOptions) : IEmailTemp
             Render("EmailConfirmation.txt", values, html: false)
         );
     }
+
+    public EmailMessage PasswordReset(string toEmail, string fullName, Guid userId, string token)
+    {
+        var values = Values(fullName, BuildLink("reset-password", userId, token));
+
+        return new EmailMessage(
+            toEmail,
+            fullName,
+            "Đặt lại mật khẩu tài khoản TutorPlatform",
+            Render("PasswordReset.html", values, html: true),
+            Render("PasswordReset.txt", values, html: false)
+        );
+    }
+
+    /// <summary>Link về web: <c>{WebBaseUrl}/{path}?userId=..&amp;token=..</c> (giá trị đã URL-encode).</summary>
+    private string BuildLink(string path, Guid userId, string token) =>
+        $"{appOptions.Value.WebBaseUrl.TrimEnd('/')}/{path}"
+        + $"?userId={Uri.EscapeDataString(userId.ToString())}&token={Uri.EscapeDataString(token)}";
+
+    private static Dictionary<string, string> Values(string fullName, string link) =>
+        new(StringComparer.Ordinal) { ["FullName"] = fullName, ["Link"] = link };
 
     private static string Render(
         string templateName,

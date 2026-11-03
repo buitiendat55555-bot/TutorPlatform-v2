@@ -2,15 +2,20 @@ using Mediator;
 using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Application.Auth.ConfirmEmail;
+using TutorPlatform.Application.Auth.ForgotPassword;
 using TutorPlatform.Application.Auth.Login;
 using TutorPlatform.Application.Auth.Logout;
 using TutorPlatform.Application.Auth.RefreshToken;
 using TutorPlatform.Application.Auth.Register;
 using TutorPlatform.Application.Auth.ResendConfirmation;
+using TutorPlatform.Application.Auth.ResetPassword;
 
 namespace TutorPlatform.Api.Endpoints;
 
-/// <summary><c>/api/auth</c>: đăng ký, xác nhận email, đăng nhập, làm mới token, đăng xuất.</summary>
+/// <summary>
+/// <c>/api/auth</c>: đăng ký, xác nhận email, đăng nhập (mật khẩu, Google), làm mới token, đăng xuất, quên/đặt lại
+/// mật khẩu.
+/// </summary>
 public sealed class AuthEndpoints : IEndpointGroup
 {
     public void Map(IEndpointRouteBuilder app)
@@ -93,6 +98,40 @@ public sealed class AuthEndpoints : IEndpointGroup
             .Produces<AuthResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        group
+            .MapPost(
+                "/forgot-password",
+                async (ForgotPasswordCommand command, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(command, ct)).ToHttpResult(() =>
+                        TypedResults.Accepted((string?)null)
+                    )
+            )
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithName("ForgotPassword")
+            .WithSummary(
+                "Gửi email đặt lại mật khẩu (luôn 202, không lộ email đã đăng ký hay chưa)."
+            )
+            .Produces(StatusCodes.Status202Accepted)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        group
+            .MapPost(
+                "/reset-password",
+                async (ResetPasswordCommand command, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(command, ct)).ToHttpResult()
+            )
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithName("ResetPassword")
+            .WithSummary(
+                "Đặt lại mật khẩu bằng userId + token trong link; thu hồi mọi refresh token của tài khoản."
+            )
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         group

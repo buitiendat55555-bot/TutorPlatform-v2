@@ -184,6 +184,20 @@ public sealed partial class JwtTokenService(
             );
     }
 
+    public async Task RevokeAllRefreshTokensAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var now = timeProvider.GetUtcNow();
+        await dbContext
+            .RefreshTokens.Where(t => t.UserId == userId && t.RevokedAt == null)
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(t => t.RevokedAt, (DateTimeOffset?)now),
+                cancellationToken
+            );
+    }
+
     public async Task<bool> RevokeRefreshTokenAsync(
         string refreshToken,
         Guid userId,

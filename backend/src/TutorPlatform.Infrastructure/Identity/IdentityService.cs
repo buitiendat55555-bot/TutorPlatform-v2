@@ -16,6 +16,7 @@ public sealed class IdentityService(
 ) : IIdentityService
 {
     private const string PasswordField = "Password";
+    private const string NewPasswordField = "NewPassword";
     private const string EmailField = "Email";
 
     /// <summary>
@@ -155,6 +156,55 @@ public sealed class IdentityService(
         return result.Succeeded ? Result.Success() : AuthErrors.InvalidToken;
     }
 
+    public async Task<string?> GeneratePasswordResetTokenAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null)
+        {
+            return null;
+        }
+
+        var token = await userManager.GeneratePasswordResetTokenAsync(user);
+        return Base64Url.EncodeToString(Encoding.UTF8.GetBytes(token));
+    }
+
+    public async Task<Result> ResetPasswordAsync(
+        Guid userId,
+        string token,
+        string newPassword,
+        CancellationToken cancellationToken = default
+    )
+    {
+        // Không có người dùng và token sai trả cùng một lỗi: không dò được userId nào tồn tại.
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null || !TryDecodeToken(token, out var decoded))
+        {
+            return AuthErrors.InvalidToken;
+        }
+
+        // Identity kiểm tra token (gắn với security stamp → token đã dùng hết hiệu lực vì stamp đổi sau lần đặt
+        // lại đầu), kiểm tra chính sách mật khẩu, rồi đổi hash + security stamp.
+        var reset = await userManager.ResetPasswordAsync(user, decoded, newPassword);
+        if (!reset.Succeeded)
+        {
+            return reset.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken))
+                ? AuthErrors.InvalidToken
+                : MapCreateErrors(reset.Errors, NewPasswordField);
+        }
+
+        // Người dùng vừa chứng minh sở hữu hộp thư: mở khoá do nhập sai mật khẩu.
+        await userManager.ResetAccessFailedCountAsync(user);
+        if (await userManager.GetLockoutEndDateAsync(user) is not null)
+        {
+            await userManager.SetLockoutEndDateAsync(user, null);
+        }
+
+        return Result.Success();
+    }
+
     private static bool TryDecodeToken(string token, out string decoded)
     {
         decoded = string.Empty;
@@ -174,7 +224,10 @@ public sealed class IdentityService(
         }
     }
 
-    private static Error MapCreateErrors(IEnumerable<IdentityError> errors)
+    private static Error MapCreateErrors(
+        IEnumerable<IdentityError> errors,
+        string passwordField = PasswordField
+    )
     {
         var list = errors.ToList();
         if (
@@ -189,7 +242,7 @@ public sealed class IdentityService(
         }
 
         var fields = list.GroupBy(e =>
-                e.Code.StartsWith("Password", StringComparison.Ordinal) ? PasswordField
+                e.Code.StartsWith("Password", StringComparison.Ordinal) ? passwordField
                 : e.Code.Contains("Email", StringComparison.Ordinal)
                 || e.Code.Contains("UserName", StringComparison.Ordinal)
                     ? EmailField

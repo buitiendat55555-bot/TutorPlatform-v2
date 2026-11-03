@@ -25,13 +25,20 @@ public sealed partial class FakeEmailSender : IEmailSender
             .ToList();
 
     /// <summary>Lấy <c>userId</c> và <c>token</c> từ link xác nhận trong mail (bản text).</summary>
-    public static (Guid UserId, string Token) ParseConfirmationLink(EmailMessage message)
+    public static (Guid UserId, string Token) ParseConfirmationLink(EmailMessage message) =>
+        ParseLink(message, ConfirmLinkRegex());
+
+    /// <summary>Lấy <c>userId</c> và <c>token</c> từ link đặt lại mật khẩu trong mail (bản text).</summary>
+    public static (Guid UserId, string Token) ParsePasswordResetLink(EmailMessage message) =>
+        ParseLink(message, ResetLinkRegex());
+
+    private static (Guid UserId, string Token) ParseLink(EmailMessage message, Regex regex)
     {
         ArgumentNullException.ThrowIfNull(message);
-        var match = ConfirmLinkRegex().Match(message.TextBody);
+        var match = regex.Match(message.TextBody);
         if (!match.Success)
         {
-            throw new InvalidOperationException("Mail không có link xác nhận.");
+            throw new InvalidOperationException("Mail không có link cần tìm.");
         }
 
         return (
@@ -42,4 +49,7 @@ public sealed partial class FakeEmailSender : IEmailSender
 
     [GeneratedRegex(@"/confirm-email\?userId=(?<userId>[^&\s]+)&token=(?<token>[^\s]+)")]
     private static partial Regex ConfirmLinkRegex();
+
+    [GeneratedRegex(@"/reset-password\?userId=(?<userId>[^&\s]+)&token=(?<token>[^\s]+)")]
+    private static partial Regex ResetLinkRegex();
 }

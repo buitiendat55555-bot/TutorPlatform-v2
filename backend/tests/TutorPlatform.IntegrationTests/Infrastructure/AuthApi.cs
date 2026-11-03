@@ -43,6 +43,28 @@ public sealed class AuthApi(ApiFactory factory, HttpClient client)
     public Task<HttpResponseMessage> RefreshAsync(string refreshToken) =>
         client.PostAsJsonAsync("/api/auth/refresh", new { refreshToken }, Ct);
 
+    public Task<HttpResponseMessage> ForgotPasswordAsync(string email) =>
+        client.PostAsJsonAsync("/api/auth/forgot-password", new { email }, Ct);
+
+    public Task<HttpResponseMessage> ResetPasswordAsync(
+        Guid userId,
+        string token,
+        string newPassword
+    ) =>
+        client.PostAsJsonAsync(
+            "/api/auth/reset-password",
+            new
+            {
+                userId,
+                token,
+                newPassword,
+            },
+            Ct
+        );
+
+    public Task<HttpResponseMessage> GoogleLoginAsync(string idToken, string? role = null) =>
+        client.PostAsJsonAsync("/api/auth/google", new { idToken, role }, Ct);
+
     public async Task<HttpResponseMessage> LogoutAsync(string accessToken, string refreshToken)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/logout")

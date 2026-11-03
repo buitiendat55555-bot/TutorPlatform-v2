@@ -43,4 +43,22 @@ public interface IIdentityService
         string token,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>Sinh token đặt lại mật khẩu, đã mã hoá Base64Url. <c>null</c> nếu không có người dùng.</summary>
+    Task<string?> GeneratePasswordResetTokenAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Đặt lại mật khẩu bằng token Base64Url: đổi mật khẩu + security stamp, xoá số lần sai và bỏ khoá tài khoản.
+    /// Lỗi: <see cref="AuthErrors.InvalidToken"/> (token sai/hết hạn/đã dùng hoặc không có người dùng — cùng một
+    /// lỗi), lỗi validation khi mật khẩu không đạt chính sách.
+    /// </summary>
+    Task<Result> ResetPasswordAsync(
+        Guid userId,
+        string token,
+        string newPassword,
+        CancellationToken cancellationToken = default
+    );
 }

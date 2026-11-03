@@ -9,7 +9,7 @@ public static class AuthErrors
         Error.Conflict("auth.email_taken", "Email này đã được đăng ký.");
 
     public static Error InvalidToken { get; } =
-        Error.Validation("auth.invalid_token", "Liên kết xác nhận không hợp lệ hoặc đã hết hạn.");
+        Error.Validation("auth.invalid_token", "Liên kết không hợp lệ hoặc đã hết hạn.");
 
     /// <summary>Dùng chung cho sai email và sai mật khẩu để không lộ email nào đã đăng ký.</summary>
     public static Error InvalidCredentials { get; } =

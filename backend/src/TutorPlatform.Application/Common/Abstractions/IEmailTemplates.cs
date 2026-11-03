@@ -11,4 +11,11 @@ public interface IEmailTemplates
     /// <param name="userId">Id người dùng (đưa vào link).</param>
     /// <param name="token">Token xác nhận đã mã hoá Base64Url (an toàn trong URL).</param>
     EmailMessage EmailConfirmation(string toEmail, string fullName, Guid userId, string token);
+
+    /// <summary>Email đặt lại mật khẩu, link <c>/reset-password?userId=&amp;token=</c>.</summary>
+    /// <param name="toEmail">Địa chỉ nhận.</param>
+    /// <param name="fullName">Tên hiển thị của người nhận.</param>
+    /// <param name="userId">Id người dùng (đưa vào link).</param>
+    /// <param name="token">Token đặt lại mật khẩu đã mã hoá Base64Url.</param>
+    EmailMessage PasswordReset(string toEmail, string fullName, Guid userId, string token);
 }
