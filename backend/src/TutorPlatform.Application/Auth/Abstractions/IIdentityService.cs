@@ -44,6 +44,38 @@ public interface IIdentityService
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>Người dùng đã liên kết đăng nhập ngoài này, hoặc <c>null</c>.</summary>
+    Task<UserAccount?> FindByLoginAsync(
+        string provider,
+        string providerKey,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Tạo tài khoản từ đăng nhập ngoài: email đã xác nhận, không mật khẩu, gán vai trò và liên kết login.
+    /// Lỗi: <see cref="AuthErrors.EmailTaken"/> (vd. hai request song song).
+    /// </summary>
+    Task<Result<UserAccount>> CreateExternalUserAsync(
+        NewExternalUserAccount user,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>Liên kết đăng nhập ngoài vào tài khoản. Lỗi: <see cref="AuthErrors.ExternalLoginConflict"/>.</summary>
+    Task<Result> AddLoginAsync(
+        Guid userId,
+        ExternalLogin login,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Đánh dấu email đã xác nhận (do nhà cung cấp ngoài đã xác minh), XOÁ mật khẩu hiện có và đổi security stamp.
+    /// Chỉ dùng cho tài khoản chưa xác nhận email — xem lý do ở use case đăng nhập Google.
+    /// </summary>
+    Task<UserAccount> ConfirmEmailAndRemovePasswordAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>Sinh token đặt lại mật khẩu, đã mã hoá Base64Url. <c>null</c> nếu không có người dùng.</summary>
     Task<string?> GeneratePasswordResetTokenAsync(
         Guid userId,

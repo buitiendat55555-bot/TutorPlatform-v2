@@ -33,6 +33,27 @@ public static class AuthErrors
             "Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại."
         );
 
+    /// <summary>
+    /// Chưa cấu hình <c>Auth:Google:ClientIds</c>. Chọn 404 (không phải 501): đây là trạng thái cấu hình bình thường
+    /// của một bản triển khai, không phải lỗi máy chủ — 5xx sẽ bị giám sát (Sentry/Render) tính là sự cố và client
+    /// có thể tự thử lại; với 404 + <c>code</c> riêng, client chỉ cần ẩn nút "Đăng nhập bằng Google".
+    /// </summary>
+    public static Error GoogleDisabled { get; } =
+        Error.NotFound("auth.google_disabled", "Đăng nhập bằng Google chưa được bật.");
+
+    /// <summary>Token sai/hết hạn/sai audience hoặc email chưa được Google xác minh (không phân biệt).</summary>
+    public static Error InvalidGoogleToken { get; } =
+        Error.Unauthorized(
+            "auth.invalid_google_token",
+            "Không xác thực được tài khoản Google. Vui lòng thử đăng nhập lại."
+        );
+
+    public static Error ExternalLoginConflict { get; } =
+        Error.Conflict(
+            "auth.external_login_conflict",
+            "Tài khoản Google này đã được liên kết với một tài khoản khác."
+        );
+
     public static Error Unauthenticated { get; } =
         Error.Unauthorized("auth.unauthenticated", "Bạn cần đăng nhập.");
 }

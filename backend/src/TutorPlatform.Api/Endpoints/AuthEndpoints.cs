@@ -3,6 +3,7 @@ using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Application.Auth.ConfirmEmail;
 using TutorPlatform.Application.Auth.ForgotPassword;
+using TutorPlatform.Application.Auth.GoogleLogin;
 using TutorPlatform.Application.Auth.Login;
 using TutorPlatform.Application.Auth.Logout;
 using TutorPlatform.Application.Auth.RefreshToken;
@@ -83,6 +84,26 @@ public sealed class AuthEndpoints : IEndpointGroup
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        group
+            .MapPost(
+                "/google",
+                async (GoogleLoginCommand command, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(command, ct)).ToHttpResult()
+            )
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithName("GoogleLogin")
+            .WithSummary(
+                "Đăng nhập bằng Google ID token; tự tạo tài khoản (Student/Tutor) hoặc liên kết theo email đã xác minh."
+            )
+            .Produces<AuthResponse>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         group

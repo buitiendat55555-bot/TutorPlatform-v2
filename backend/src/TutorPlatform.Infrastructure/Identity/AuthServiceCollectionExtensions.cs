@@ -83,6 +83,10 @@ public static class AuthServiceCollectionExtensions
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped<ICurrentUser, CurrentUser>();
 
+        // Không ValidateOnStart: ClientIds rỗng là hợp lệ (tắt đăng nhập Google).
+        services.AddOptions<GoogleAuthOptions>().BindConfiguration(GoogleAuthOptions.SectionName);
+        services.AddSingleton<IGoogleTokenVerifier, GoogleTokenVerifier>();
+
         services
             .AddOptions<AppOptions>()
             .BindConfiguration(AppOptions.SectionName)

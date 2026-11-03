@@ -14,6 +14,23 @@ public sealed record UserAccount(
 /// <summary>Dữ liệu tạo tài khoản mới (mật khẩu thô chỉ đi qua đây để Identity băm).</summary>
 public sealed record NewUserAccount(string Email, string Password, string FullName, string Role);
 
+/// <summary>Đăng nhập ngoài (bảng <c>user_logins</c>): nhà cung cấp + khoá của người dùng ở nhà cung cấp đó.</summary>
+public sealed record ExternalLogin(string Provider, string ProviderKey, string DisplayName)
+{
+    public const string GoogleProvider = "Google";
+
+    public static ExternalLogin Google(string subject) =>
+        new(GoogleProvider, subject, GoogleProvider);
+}
+
+/// <summary>Tài khoản tạo từ đăng nhập ngoài: email đã được nhà cung cấp xác minh, không có mật khẩu.</summary>
+public sealed record NewExternalUserAccount(
+    string Email,
+    string FullName,
+    string Role,
+    ExternalLogin Login
+);
+
 public enum PasswordCheckStatus
 {
     Success,

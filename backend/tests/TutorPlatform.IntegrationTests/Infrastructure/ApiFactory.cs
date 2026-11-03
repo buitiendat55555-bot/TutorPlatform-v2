@@ -35,6 +35,12 @@ public sealed class ApiFactory(PostgresFixture postgres)
 
     public FakeEmailSender Emails { get; } = new();
 
+    /// <summary>ID token Google giả (xem <see cref="FakeGoogleTokenVerifier"/>).</summary>
+    public FakeGoogleTokens Google { get; } = new();
+
+    /// <summary>Client id Google giả đặt trong cấu hình test để bật đăng nhập Google.</summary>
+    public const string TestGoogleClientId = "test-client-id.apps.googleusercontent.com";
+
     public async ValueTask InitializeAsync()
     {
         // Tạo server (chạy migrate + tạo vai trò) trước khi Respawn đọc danh sách bảng.
@@ -66,6 +72,7 @@ public sealed class ApiFactory(PostgresFixture postgres)
         await connection.OpenAsync();
         await _respawner.ResetAsync(connection);
         Emails.Clear();
+        Google.Clear();
     }
 
     /// <summary>Mở scope DI để lấy <see cref="AppDbContext"/> hay dịch vụ khác trong test.</summary>
@@ -106,6 +113,7 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Jwt:SigningKey", TestSigningKey);
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "100000");
+        builder.UseSetting("Auth:Google:ClientIds:0", TestGoogleClientId);
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEndpointGroup, TestEndpoints>();
@@ -113,6 +121,9 @@ public sealed class ApiFactory(PostgresFixture postgres)
             services.AddSingleton<TimeProvider>(Time);
             services.RemoveAll<IEmailSender>();
             services.AddSingleton<IEmailSender>(Emails);
+            services.RemoveAll<IGoogleTokenVerifier>();
+            services.AddSingleton(Google);
+            services.AddScoped<IGoogleTokenVerifier, FakeGoogleTokenVerifier>();
         });
     }
 

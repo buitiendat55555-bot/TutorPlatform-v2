@@ -156,6 +156,99 @@ public sealed class IdentityService(
         return result.Succeeded ? Result.Success() : AuthErrors.InvalidToken;
     }
 
+    public async Task<UserAccount?> FindByLoginAsync(
+        string provider,
+        string providerKey,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await userManager.FindByLoginAsync(provider, providerKey);
+        return user is null ? null : await ToAccountAsync(user);
+    }
+
+    public async Task<Result<UserAccount>> CreateExternalUserAsync(
+        NewExternalUserAccount user,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(user);
+
+        // Không mật khẩu (password_hash NULL): chỉ đăng nhập qua nhà cung cấp, hoặc tự đặt qua "quên mật khẩu".
+        var entity = new AppUser
+        {
+            UserName = user.Email,
+            Email = user.Email,
+            FullName = user.FullName,
+            EmailConfirmed = true,
+        };
+
+        IdentityResult created;
+        try
+        {
+            created = await userManager.CreateAsync(entity);
+        }
+        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        {
+            return AuthErrors.EmailTaken;
+        }
+
+        if (!created.Succeeded)
+        {
+            return MapCreateErrors(created.Errors);
+        }
+
+        var roleAdded = await userManager.AddToRoleAsync(entity, user.Role);
+        if (!roleAdded.Succeeded)
+        {
+            throw new InvalidOperationException(
+                $"Không gán được vai trò '{user.Role}': "
+                    + string.Join("; ", roleAdded.Errors.Select(e => e.Code))
+            );
+        }
+
+        var linked = await AddLoginAsync(entity, user.Login);
+        return linked.IsSuccess ? await ToAccountAsync(entity) : linked.Error;
+    }
+
+    public async Task<Result> AddLoginAsync(
+        Guid userId,
+        ExternalLogin login,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user =
+            await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new InvalidOperationException($"Không có người dùng {userId}.");
+        return await AddLoginAsync(user, login);
+    }
+
+    public async Task<UserAccount> ConfirmEmailAndRemovePasswordAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user =
+            await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new InvalidOperationException($"Không có người dùng {userId}.");
+
+        user.EmailConfirmed = true;
+
+        // RemovePasswordAsync / UpdateSecurityStampAsync đều đổi security stamp rồi lưu (kèm EmailConfirmed):
+        // token xác nhận/đặt lại mật khẩu phát trước đó hết hiệu lực.
+        var updated = await userManager.HasPasswordAsync(user)
+            ? await userManager.RemovePasswordAsync(user)
+            : await userManager.UpdateSecurityStampAsync(user);
+        if (!updated.Succeeded)
+        {
+            throw new InvalidOperationException(
+                "Không cập nhật được tài khoản: "
+                    + string.Join("; ", updated.Errors.Select(e => e.Code))
+            );
+        }
+
+        return await ToAccountAsync(user);
+    }
+
     public async Task<string?> GeneratePasswordResetTokenAsync(
         Guid userId,
         CancellationToken cancellationToken = default
@@ -204,6 +297,30 @@ public sealed class IdentityService(
 
         return Result.Success();
     }
+
+    private async Task<Result> AddLoginAsync(AppUser user, ExternalLogin login)
+    {
+        ArgumentNullException.ThrowIfNull(login);
+
+        IdentityResult added;
+        try
+        {
+            added = await userManager.AddLoginAsync(
+                user,
+                new UserLoginInfo(login.Provider, login.ProviderKey, login.DisplayName)
+            );
+        }
+        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        {
+            // Hai request song song cùng liên kết một login: khoá chính (provider, key) chặn lại.
+            return AuthErrors.ExternalLoginConflict;
+        }
+
+        return added.Succeeded ? Result.Success() : AuthErrors.ExternalLoginConflict;
+    }
+
+    private static bool IsUniqueViolation(DbUpdateException ex) =>
+        ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 
     private static bool TryDecodeToken(string token, out string decoded)
     {
