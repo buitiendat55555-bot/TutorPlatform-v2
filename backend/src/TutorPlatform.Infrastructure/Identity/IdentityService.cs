@@ -288,14 +288,64 @@ public sealed class IdentityService(
                 : MapCreateErrors(reset.Errors, NewPasswordField);
         }
 
-        // Người dùng vừa chứng minh sở hữu hộp thư: mở khoá do nhập sai mật khẩu.
+        // Người dùng vừa chứng minh sở hữu hộp thư: mở khoá do nhập sai mật khẩu. Khoá của admin thì giữ nguyên —
+        // nếu không, người bị khoá chỉ cần "quên mật khẩu" là tự mở được.
         await userManager.ResetAccessFailedCountAsync(user);
-        if (await userManager.GetLockoutEndDateAsync(user) is not null)
+        if (
+            await userManager.GetLockoutEndDateAsync(user) is { } lockoutEnd
+            && !IsAdminLock(lockoutEnd)
+        )
         {
             await userManager.SetLockoutEndDateAsync(user, null);
         }
 
         return Result.Success();
+    }
+
+    public async Task LockUntilUnlockedAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await FindRequiredAsync(userId);
+
+        // SetLockoutEndDate chỉ hoạt động khi LockoutEnabled; bật trước cho chắc (tài khoản cũ có thể đã tắt).
+        EnsureSucceeded(await userManager.SetLockoutEnabledAsync(user, true));
+        EnsureSucceeded(await userManager.SetLockoutEndDateAsync(user, AdminLockoutEnd));
+        EnsureSucceeded(await userManager.UpdateSecurityStampAsync(user));
+    }
+
+    public async Task UnlockAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var user = await FindRequiredAsync(userId);
+
+        EnsureSucceeded(await userManager.SetLockoutEndDateAsync(user, null));
+        EnsureSucceeded(await userManager.ResetAccessFailedCountAsync(user));
+    }
+
+    /// <summary>Hạn khoá admin đặt: vô thời hạn (Npgsql lưu <see cref="DateTimeOffset.MaxValue"/> thành <c>infinity</c>).</summary>
+    public static readonly DateTimeOffset AdminLockoutEnd = DateTimeOffset.MaxValue;
+
+    /// <summary>
+    /// Khoá do admin đặt (so theo năm thay vì bằng tuyệt đối để không phụ thuộc độ chính xác micro giây khi đọc lại
+    /// từ CSDL). Khoá do nhập sai chỉ kéo dài 15 phút nên không thể nhầm.
+    /// </summary>
+    public static bool IsAdminLock(DateTimeOffset lockoutEnd) =>
+        lockoutEnd.Year >= AdminLockoutEnd.Year;
+
+    private async Task<AppUser> FindRequiredAsync(Guid userId) =>
+        await userManager.FindByIdAsync(userId.ToString())
+        ?? throw new InvalidOperationException($"Không có người dùng {userId}.");
+
+    private static void EnsureSucceeded(IdentityResult result)
+    {
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                "Không cập nhật được tài khoản: "
+                    + string.Join("; ", result.Errors.Select(e => e.Code))
+            );
+        }
     }
 
     private async Task<Result> AddLoginAsync(AppUser user, ExternalLogin login)

@@ -83,7 +83,17 @@ public interface IIdentityService
     );
 
     /// <summary>
-    /// Đặt lại mật khẩu bằng token Base64Url: đổi mật khẩu + security stamp, xoá số lần sai và bỏ khoá tài khoản.
+    /// Admin khoá tài khoản vô thời hạn (tới khi <see cref="UnlockAsync"/>) và đổi security stamp. Khoá này không bị
+    /// gỡ bởi "đặt lại mật khẩu". Không có người dùng → <see cref="InvalidOperationException"/>.
+    /// </summary>
+    Task LockUntilUnlockedAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Bỏ khoá (do admin hoặc do nhập sai mật khẩu) và xoá số lần đăng nhập sai.</summary>
+    Task UnlockAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Đặt lại mật khẩu bằng token Base64Url: đổi mật khẩu + security stamp, xoá số lần sai và bỏ khoá do nhập sai
+    /// (khoá của admin giữ nguyên).
     /// Lỗi: <see cref="AuthErrors.InvalidToken"/> (token sai/hết hạn/đã dùng hoặc không có người dùng — cùng một
     /// lỗi), lỗi validation khi mật khẩu không đạt chính sách.
     /// </summary>

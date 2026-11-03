@@ -18,7 +18,8 @@ public static class AuthErrors
     public static Error LockedOut { get; } =
         Error.Forbidden(
             "auth.locked_out",
-            "Tài khoản tạm thời bị khoá do đăng nhập sai nhiều lần. Vui lòng thử lại sau."
+            "Tài khoản đang bị khoá (do đăng nhập sai nhiều lần hoặc bởi quản trị viên). Vui lòng thử lại sau "
+                + "hoặc liên hệ quản trị viên."
         );
 
     public static Error EmailNotConfirmed { get; } =
