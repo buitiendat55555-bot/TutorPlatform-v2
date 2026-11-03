@@ -186,4 +186,30 @@ public class RegisterLoginTests(ApiFactory factory) : DatabaseTest(factory)
         using var stillOk = await Api.LoginAsync("reset@example.com");
         stillOk.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
+
+    [Fact]
+    public async Task Login_TenConcurrentWrongPasswords_LocksAccount()
+    {
+        await Api.RegisterConfirmedAsync("songsong@example.com");
+
+        var responses = await Task.WhenAll(
+            Enumerable
+                .Range(0, 10)
+                .Select(_ =>
+                    new AuthApi(Factory, Factory.CreateClient()).LoginAsync(
+                        "songsong@example.com",
+                        "saimatkhau9"
+                    )
+                )
+        );
+        foreach (var r in responses)
+        {
+            r.Dispose();
+        }
+
+        // Mỗi lần sai đều được đếm (không mất do xung đột concurrency stamp) → đủ 5 lần → khoá.
+        using var login = await Api.LoginAsync("songsong@example.com");
+        login.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await AuthApi.ReadProblemCodeAsync(login)).ShouldBe("auth.locked_out");
+    }
 }

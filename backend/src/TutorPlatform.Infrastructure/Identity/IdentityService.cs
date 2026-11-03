@@ -1,20 +1,28 @@
 using System.Buffers.Text;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Auth.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Infrastructure.Persistence;
 
 namespace TutorPlatform.Infrastructure.Identity;
 
 /// <summary>Cài <see cref="IIdentityService"/> bằng ASP.NET Core Identity (<see cref="UserManager{TUser}"/>).</summary>
-public sealed class IdentityService(
+public sealed partial class IdentityService(
     UserManager<AppUser> userManager,
-    IPasswordHasher<AppUser> passwordHasher
+    IPasswordHasher<AppUser> passwordHasher,
+    AppDbContext dbContext,
+    ILogger<IdentityService> logger
 ) : IIdentityService
 {
+    /// <summary>Số lần thử lại khi ghi số lần sai bị xung đột concurrency stamp (nhiều request sai song song).</summary>
+    public const int MaxConcurrencyRetries = 3;
+
     private const string PasswordField = "Password";
     private const string NewPasswordField = "NewPassword";
     private const string EmailField = "Email";
@@ -368,9 +376,51 @@ public sealed class IdentityService(
     public static bool IsAdminLock(DateTimeOffset lockoutEnd) =>
         lockoutEnd.Year >= AdminLockoutEnd.Year;
 
-    /// <summary>Tăng số lần sai; đến ngưỡng (5) Identity đặt lockout_end = now + 15 phút.</summary>
-    private async Task RecordAccessFailedAsync(AppUser user) =>
-        await userManager.AccessFailedAsync(user);
+    /// <summary>
+    /// Tăng số lần sai; đến ngưỡng (5) Identity đặt lockout_end = now + 15 phút. Nhiều request sai song song cùng sửa
+    /// một dòng → UserStore trả <c>ConcurrencyFailure</c> (concurrency stamp đã đổi); nếu bỏ qua, lần sai bị mất và kẻ
+    /// dò mật khẩu song song không bao giờ bị khoá. Vì vậy tải lại người dùng và thử lại (tối đa
+    /// <see cref="MaxConcurrencyRetries"/> lần, chờ ngẫu nhiên ngắn để các request lệch nhau).
+    /// </summary>
+    private async Task RecordAccessFailedAsync(AppUser user)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            var result = await userManager.AccessFailedAsync(user);
+            if (result.Succeeded)
+            {
+                return;
+            }
+
+            var concurrency = result.Errors.Any(e =>
+                e.Code == nameof(IdentityErrorDescriber.ConcurrencyFailure)
+            );
+            if (!concurrency)
+            {
+                EnsureSucceeded(result);
+            }
+
+            if (attempt >= MaxConcurrencyRetries)
+            {
+                LogAccessFailedLost(logger, user.Id);
+                return;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(RandomNumberGenerator.GetInt32(5, 50)));
+            await dbContext.Entry(user).ReloadAsync();
+            if (await userManager.IsLockedOutAsync(user))
+            {
+                // Request song song khác đã đẩy tới ngưỡng và khoá: không cần đếm thêm.
+                return;
+            }
+        }
+    }
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Không ghi được lần đăng nhập sai cho người dùng {UserId} sau nhiều lần xung đột"
+    )]
+    private static partial void LogAccessFailedLost(ILogger logger, Guid userId);
 
     private async Task ResetAccessFailedIfAnyAsync(AppUser user)
     {
