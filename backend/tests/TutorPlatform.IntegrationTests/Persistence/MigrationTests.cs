@@ -21,6 +21,7 @@ public class MigrationTests(ApiFactory factory)
 
         pending.ShouldBeEmpty();
         applied.ShouldContain(m => m.EndsWith("_InitialSchema", StringComparison.Ordinal));
+        applied.ShouldContain(m => m.EndsWith("_UniqueNormalizedEmail", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -88,6 +89,8 @@ public class MigrationTests(ApiFactory factory)
     [InlineData("refresh_tokens", "token_hash")]
     [InlineData("student_profiles", "user_id")]
     [InlineData("tutor_profiles", "user_id")]
+    [InlineData("users", "normalized_email")]
+    [InlineData("users", "normalized_user_name")]
     public async Task Column_HasUniqueIndex(string table, string column)
     {
         var indexes = await IndexDefinitionsAsync(table);

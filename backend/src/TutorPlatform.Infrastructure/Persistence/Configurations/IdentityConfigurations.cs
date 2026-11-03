@@ -15,7 +15,12 @@ internal sealed class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
             .HasIndex(u => u.NormalizedUserName)
             .HasDatabaseName("ix_users_normalized_user_name")
             .IsUnique();
-        builder.HasIndex(u => u.NormalizedEmail).HasDatabaseName("ix_users_normalized_email");
+        // Unique: chặn ở tầng CSDL hai tài khoản cùng email (đăng ký song song, đăng nhập Google tạo tài khoản song song)
+        // — RequireUniqueEmail của Identity chỉ kiểm tra trong ứng dụng. NULL không bị coi là trùng.
+        builder
+            .HasIndex(u => u.NormalizedEmail)
+            .HasDatabaseName("ix_users_normalized_email")
+            .IsUnique();
     }
 }
 
