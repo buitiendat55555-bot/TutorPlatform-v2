@@ -1,0 +1,44 @@
+namespace TutorPlatform.Api.Infrastructure;
+
+/// <summary>
+/// Header bảo mật cho mọi response: chống đoán MIME (<c>nosniff</c>), chống nhúng iframe (clickjacking), không gửi
+/// Referer (URL có thể chứa token). Response xác thực và thông tin tài khoản thêm <c>Cache-Control: no-store</c> để
+/// token/thông tin cá nhân không nằm lại trong cache trình duyệt/proxy.
+/// Ghi trong <c>OnStarting</c> vì exception handler xoá header của response khi xử lý lỗi.
+/// </summary>
+public static class SecurityHeaders
+{
+    private static readonly PathString[] NoStorePaths = ["/api/auth", "/api/users/me"];
+
+    /// <summary>Đặt NGOÀI CÙNG pipeline để áp cho cả response lỗi, 401/403, 429.</summary>
+    public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app) =>
+        app.Use(
+            (context, next) =>
+            {
+                context.Response.OnStarting(
+                    static state =>
+                    {
+                        var ctx = (HttpContext)state;
+                        var headers = ctx.Response.Headers;
+                        headers.XContentTypeOptions = "nosniff";
+                        headers.XFrameOptions = "DENY";
+                        headers["Referrer-Policy"] = "no-referrer";
+                        if (IsNoStore(ctx.Request.Path))
+                        {
+                            headers.CacheControl = "no-store";
+                        }
+
+                        return Task.CompletedTask;
+                    },
+                    context
+                );
+                return next(context);
+            }
+        );
+
+    public static bool IsNoStore(PathString path) =>
+        Array.Exists(
+            NoStorePaths,
+            p => path.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase)
+        );
+}
