@@ -29,6 +29,13 @@ public sealed class JwtOptions
 
     [Range(1, 90)]
     public int RefreshTokenDays { get; set; } = 7;
+
+    /// <summary>
+    /// Ân hạn (giây) cho token vừa bị xoay vòng được gửi lại: trong khoảng này chỉ trả 401, KHÔNG thu hồi cả chuỗi —
+    /// thường là hai request refresh song song (hai tab, mạng chập chờn) chứ không phải token bị đánh cắp.
+    /// </summary>
+    [Range(0, 300)]
+    public int RefreshReuseGraceSeconds { get; set; } = 30;
 }
 
 /// <summary>Kiểm tra độ dài khoá ký (DataAnnotations không diễn đạt được "≥ 32 byte UTF-8").</summary>

@@ -18,7 +18,7 @@ namespace TutorPlatform.Infrastructure.Identity;
 /// <summary>
 /// Access token: JWT HMAC-SHA256 (claim <c>sub</c>, <c>email</c>, <c>name</c>, <c>role</c>, <c>jti</c>).
 /// Refresh token: 32 byte ngẫu nhiên (Base64Url), CSDL chỉ lưu SHA-256; xoay vòng mỗi lần dùng; dùng lại token đã
-/// thu hồi → thu hồi cả chuỗi (family). Thời gian lấy từ <see cref="TimeProvider"/>.
+/// xoay quá ân hạn <c>Jwt:RefreshReuseGraceSeconds</c> → thu hồi cả chuỗi (family). Thời gian lấy từ <see cref="TimeProvider"/>.
 /// </summary>
 public sealed partial class JwtTokenService(
     IOptions<JwtOptions> options,
@@ -110,6 +110,7 @@ public sealed partial class JwtTokenService(
                 t.FamilyId,
                 t.ExpiresAt,
                 t.RevokedAt,
+                t.ReplacedByTokenId,
             })
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -118,15 +119,27 @@ public sealed partial class JwtTokenService(
             return AuthErrors.InvalidRefreshToken;
         }
 
-        if (current.RevokedAt is not null)
+        var now = timeProvider.GetUtcNow();
+        if (current.RevokedAt is { } revokedAt)
         {
-            // Token đã xoay/thu hồi bị dùng lại: có thể bị đánh cắp → huỷ toàn bộ chuỗi.
+            // Thu hồi do đăng xuất/đặt lại mật khẩu/khoá (không có token thay thế): chuỗi đã chết, chỉ từ chối.
+            if (current.ReplacedByTokenId is null)
+            {
+                return AuthErrors.InvalidRefreshToken;
+            }
+
+            // Vừa xoay vòng trong ân hạn: request song song thua cuộc → từ chối nhưng giữ phiên của request thắng.
+            if (now - revokedAt <= TimeSpan.FromSeconds(_options.RefreshReuseGraceSeconds))
+            {
+                return AuthErrors.InvalidRefreshToken;
+            }
+
+            // Token đã xoay bị dùng lại muộn: có thể bị đánh cắp → huỷ toàn bộ chuỗi.
             LogReuseDetected(logger, current.UserId, current.FamilyId);
             await RevokeFamilyAsync(current.FamilyId, cancellationToken);
             return AuthErrors.InvalidRefreshToken;
         }
 
-        var now = timeProvider.GetUtcNow();
         if (current.ExpiresAt <= now)
         {
             return AuthErrors.InvalidRefreshToken;

@@ -32,12 +32,14 @@ public class RefreshTokenTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
-    public async Task Refresh_ReusingRotatedToken_Returns401_AndRevokesWholeFamily()
+    public async Task Refresh_ReusingRotatedToken_AfterGracePeriod_Returns401_AndRevokesWholeFamily()
     {
         var login = await Api.SignUpAndLoginAsync("r2@example.com");
         using var first = await Api.RefreshAsync(login.RefreshToken);
         var rotated = (await first.Content.ReadFromJsonAsync<AuthResponse>(Ct))!;
 
+        // Ngoài ân hạn (Jwt:RefreshReuseGraceSeconds = 30): coi là token bị đánh cắp.
+        Factory.Time.Advance(TimeSpan.FromSeconds(31));
         using var reuse = await Api.RefreshAsync(login.RefreshToken);
         reuse.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         (await AuthApi.ReadProblemCodeAsync(reuse)).ShouldBe("auth.invalid_refresh_token");
@@ -45,6 +47,37 @@ public class RefreshTokenTests(ApiFactory factory) : DatabaseTest(factory)
         // Token mới cùng chuỗi cũng đã bị thu hồi.
         using var afterReuse = await Api.RefreshAsync(rotated.RefreshToken);
         afterReuse.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Refresh_ReusingRotatedToken_WithinGracePeriod_Returns401_ButKeepsNewToken()
+    {
+        var login = await Api.SignUpAndLoginAsync("ankhan@example.com");
+        using var first = await Api.RefreshAsync(login.RefreshToken);
+        var rotated = (await first.Content.ReadFromJsonAsync<AuthResponse>(Ct))!;
+
+        // Hai tab/thiết bị gửi refresh gần như cùng lúc: request chậm dùng token vừa xoay.
+        Factory.Time.Advance(TimeSpan.FromSeconds(29));
+        using var reuse = await Api.RefreshAsync(login.RefreshToken);
+        reuse.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await AuthApi.ReadProblemCodeAsync(reuse)).ShouldBe("auth.invalid_refresh_token");
+
+        // Phiên hợp lệ (token mới) không bị huỷ.
+        using var next = await Api.RefreshAsync(rotated.RefreshToken);
+        next.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Refresh_LoggedOutToken_AlwaysReturns401()
+    {
+        var login = await Api.SignUpAndLoginAsync("dangxuat@example.com");
+        (await Api.LogoutAsync(login.AccessToken, login.RefreshToken)).Dispose();
+
+        using var withinGrace = await Api.RefreshAsync(login.RefreshToken);
+        withinGrace.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        Factory.Time.Advance(TimeSpan.FromSeconds(31));
+        using var afterGrace = await Api.RefreshAsync(login.RefreshToken);
+        afterGrace.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [Fact]
@@ -78,6 +111,16 @@ public class RefreshTokenTests(ApiFactory factory) : DatabaseTest(factory)
         {
             responses.Count(r => r.StatusCode == HttpStatusCode.OK).ShouldBe(1);
             responses.Count(r => r.StatusCode == HttpStatusCode.Unauthorized).ShouldBe(4);
+
+            // Request thắng giữ được phiên: token mới vẫn refresh được (các request thua trong ân hạn không huỷ
+            // cả chuỗi).
+            var winner = (
+                await responses
+                    .Single(r => r.StatusCode == HttpStatusCode.OK)
+                    .Content.ReadFromJsonAsync<AuthResponse>(Ct)
+            )!;
+            using var next = await Api.RefreshAsync(winner.RefreshToken);
+            next.StatusCode.ShouldBe(HttpStatusCode.OK);
         }
         finally
         {

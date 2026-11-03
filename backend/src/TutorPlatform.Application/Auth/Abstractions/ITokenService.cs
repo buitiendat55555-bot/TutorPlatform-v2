@@ -23,7 +23,8 @@ public interface ITokenService
 
     /// <summary>
     /// Đổi refresh token hợp lệ lấy token mới cùng chuỗi và thu hồi token cũ (chỉ một request song song thắng).
-    /// Token đã bị thu hồi mà dùng lại → thu hồi cả chuỗi. Lỗi: <see cref="AuthErrors.InvalidRefreshToken"/>.
+    /// Token đã xoay mà dùng lại: trong ân hạn chỉ từ chối, quá ân hạn → thu hồi cả chuỗi; token thu hồi do đăng xuất/
+    /// đặt lại/khoá luôn bị từ chối. Lỗi: <see cref="AuthErrors.InvalidRefreshToken"/>.
     /// </summary>
     Task<Result<RotatedRefreshToken>> RotateRefreshTokenAsync(
         string refreshToken,
