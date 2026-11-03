@@ -110,6 +110,23 @@ public class RefreshTokenCommandHandlerTests
     }
 
     [Fact]
+    public async Task TempLockedUser_StillRefreshes()
+    {
+        // Khoá tạm do người khác đoán sai mật khẩu không được cắt phiên đang có của chủ tài khoản.
+        var user = AuthTestData.User(lockedOut: true);
+        _tokens
+            .RotateRefreshTokenAsync("old", Arg.Any<CancellationToken>())
+            .Returns(new RotatedRefreshToken(user.Id, Guid.CreateVersion7(), AuthTestData.Refresh));
+        _identity.FindByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
+        _tokens.CreateAccessToken(user).Returns(AuthTestData.Access);
+
+        var result = await Handler.Handle(new RefreshTokenCommand("old"), Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+        await _tokens.DidNotReceiveWithAnyArgs().RevokeFamilyAsync(default, Ct);
+    }
+
+    [Fact]
     public async Task RotationFails_Returns401()
     {
         _tokens
@@ -123,10 +140,10 @@ public class RefreshTokenCommandHandlerTests
 
     [Theory]
     [InlineData(false, false)] // tài khoản bị xoá
-    [InlineData(true, true)] // tài khoản bị khoá
-    public async Task UnusableUser_RevokesFamily_Returns401(bool exists, bool lockedOut)
+    [InlineData(true, true)] // tài khoản bị admin khoá
+    public async Task UnusableUser_RevokesFamily_Returns401(bool exists, bool adminLocked)
     {
-        var user = AuthTestData.User(lockedOut: lockedOut);
+        var user = AuthTestData.User(adminLocked: adminLocked);
         var family = Guid.CreateVersion7();
         _tokens
             .RotateRefreshTokenAsync("old", Arg.Any<CancellationToken>())

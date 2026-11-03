@@ -205,31 +205,58 @@ public class GoogleLoginTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
-    public async Task LockedOutUser_Returns403LockedOut()
+    public async Task TempLockedByWrongPasswords_StillSignsInWithGoogle_AndRefreshes()
     {
+        // Kẻ biết email cố tình nhập sai 5 lần để khoá → không được chặn chủ tài khoản đăng nhập bằng Google.
         await Api.RegisterConfirmedAsync("bikhoa@gmail.com");
         for (var i = 0; i < 5; i++)
         {
             (await Api.LoginAsync("bikhoa@gmail.com", "saimatkhau9")).Dispose();
         }
 
+        using (var locked = await Api.LoginAsync("bikhoa@gmail.com"))
+        {
+            (await AuthApi.ReadProblemCodeAsync(locked)).ShouldBe("auth.locked_out");
+        }
+
         using var response = await Api.GoogleLoginAsync(GoogleToken("bikhoa@gmail.com", "sub-k"));
 
-        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
-        (await AuthApi.ReadProblemCodeAsync(response)).ShouldBe("auth.locked_out");
-        (await LoginsAsync("bikhoa@gmail.com")).ShouldBeEmpty();
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await LoginsAsync("bikhoa@gmail.com")).ShouldHaveSingleItem();
+        var auth = await ReadAuthAsync(response);
+        (await Api.RefreshAsync(auth.RefreshToken)).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Fact]
-    public async Task LockedOutUser_WithExistingGoogleLogin_Returns403LockedOut()
+    public async Task AdminLockedUser_SameEmail_Returns403LockedOut_WithoutLinking()
     {
-        (await Api.GoogleLoginAsync(GoogleToken("khoa2@gmail.com", "sub-k2"))).Dispose();
-        await using (var scope = Factory.CreateScope())
-        {
-            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-            var user = (await users.FindByEmailAsync("khoa2@gmail.com"))!;
-            await users.SetLockoutEndDateAsync(user, Factory.Time.GetUtcNow().AddMinutes(15));
-        }
+        var userId = await Api.RegisterConfirmedAsync("adminkhoa@gmail.com");
+        await LockByAdminAsync(userId);
+
+        using var response = await Api.GoogleLoginAsync(
+            GoogleToken("adminkhoa@gmail.com", "sub-ak")
+        );
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await AuthApi.ReadProblemCodeAsync(response)).ShouldBe("auth.locked_out");
+        (await LoginsAsync("adminkhoa@gmail.com")).ShouldBeEmpty();
+    }
+
+    private async Task LockByAdminAsync(Guid userId)
+    {
+        await using var scope = Factory.CreateScope();
+        await scope
+            .ServiceProvider.GetRequiredService<IIdentityService>()
+            .LockUntilUnlockedAsync(userId, Ct);
+    }
+
+    [Fact]
+    public async Task AdminLockedUser_WithExistingGoogleLogin_Returns403LockedOut()
+    {
+        var first = await ReadAuthAsync(
+            await Api.GoogleLoginAsync(GoogleToken("khoa2@gmail.com", "sub-k2"))
+        );
+        await LockByAdminAsync(first.User.Id);
 
         using var response = await Api.GoogleLoginAsync(GoogleToken("khoa2@gmail.com", "sub-k2"));
 

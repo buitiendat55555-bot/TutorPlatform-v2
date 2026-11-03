@@ -473,14 +473,16 @@ public sealed class IdentityService(
     private async Task<UserAccount> ToAccountAsync(AppUser user)
     {
         var roles = await userManager.GetRolesAsync(user);
+        var lockedOut = await userManager.IsLockedOutAsync(user);
         return new UserAccount(
             user.Id,
             user.Email ?? string.Empty,
             user.FullName,
             roles.Order(StringComparer.Ordinal).ToList(),
             user.EmailConfirmed,
-            await userManager.IsLockedOutAsync(user),
-            user.CreatedAt
+            lockedOut,
+            user.CreatedAt,
+            IsLockedByAdmin: lockedOut && user.LockoutEnd is { } end && IsAdminLock(end)
         );
     }
 }

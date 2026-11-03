@@ -14,7 +14,8 @@ internal static class AuthTestData
     public static UserAccount User(
         string role = "Student",
         bool emailConfirmed = true,
-        bool lockedOut = false
+        bool lockedOut = false,
+        bool adminLocked = false
     ) =>
         new(
             Guid.CreateVersion7(),
@@ -22,8 +23,9 @@ internal static class AuthTestData
             "Nguyễn Văn A",
             [role],
             emailConfirmed,
-            lockedOut,
-            Now
+            lockedOut || adminLocked,
+            Now,
+            IsLockedByAdmin: adminLocked
         );
 
     public static AccessToken Access { get; } = new("access-jwt", Now.AddMinutes(15));

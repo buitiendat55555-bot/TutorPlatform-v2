@@ -100,11 +100,24 @@ public class GoogleLoginCommandHandlerTests
     }
 
     [Fact]
-    public async Task ExistingLogin_LockedOut_Returns403_NoTokens()
+    public async Task ExistingLogin_TempLockedByWrongPasswords_StillSignsIn()
     {
+        // Khoá tạm do nhập sai mật khẩu (ai biết email cũng gây ra được) không được chặn người dùng Google.
         _identity
             .FindByLoginAsync("Google", "sub-1", Arg.Any<CancellationToken>())
             .Returns(AuthTestData.User(lockedOut: true));
+
+        var result = await Handler.Handle(new GoogleLoginCommand(IdToken, null), Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task ExistingLogin_LockedByAdmin_Returns403_NoTokens()
+    {
+        _identity
+            .FindByLoginAsync("Google", "sub-1", Arg.Any<CancellationToken>())
+            .Returns(AuthTestData.User(adminLocked: true));
 
         var result = await Handler.Handle(new GoogleLoginCommand(IdToken, null), Ct);
 
@@ -162,11 +175,25 @@ public class GoogleLoginCommandHandlerTests
     }
 
     [Fact]
-    public async Task LockedUserWithSameEmail_Returns403_WithoutLinking()
+    public async Task TempLockedUserWithSameEmail_LinksAndSignsIn()
+    {
+        var user = AuthTestData.User(lockedOut: true);
+        _identity.FindByEmailAsync("a@example.com", Arg.Any<CancellationToken>()).Returns(user);
+        _identity
+            .AddLoginAsync(user.Id, ExpectedLogin, Arg.Any<CancellationToken>())
+            .Returns(Result.Success());
+
+        var result = await Handler.Handle(new GoogleLoginCommand(IdToken, null), Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task AdminLockedUserWithSameEmail_Returns403_WithoutLinking()
     {
         _identity
             .FindByEmailAsync("a@example.com", Arg.Any<CancellationToken>())
-            .Returns(AuthTestData.User(lockedOut: true));
+            .Returns(AuthTestData.User(adminLocked: true));
 
         var result = await Handler.Handle(new GoogleLoginCommand(IdToken, null), Ct);
 

@@ -99,14 +99,18 @@ public sealed class GoogleLoginCommandHandler(
         var linked = await identityService.FindByLoginAsync(login.Provider, login.ProviderKey, ct);
         if (linked is not null)
         {
-            return linked.IsLockedOut ? AuthErrors.LockedOut : Result<UserAccount>.Success(linked);
+            // Chỉ khoá của admin chặn Google; khoá tạm do nhập sai mật khẩu (ai biết email cũng gây ra được) thì không
+            // — Google đã xác thực người dùng, không liên quan tới mật khẩu.
+            return linked.IsLockedByAdmin
+                ? AuthErrors.LockedOut
+                : Result<UserAccount>.Success(linked);
         }
 
         // 2. Có tài khoản cùng email: Google đã xác minh người này sở hữu email → liên kết.
         var existing = await identityService.FindByEmailAsync(google.Email.Trim(), ct);
         if (existing is not null)
         {
-            if (existing.IsLockedOut)
+            if (existing.IsLockedByAdmin)
             {
                 return AuthErrors.LockedOut;
             }

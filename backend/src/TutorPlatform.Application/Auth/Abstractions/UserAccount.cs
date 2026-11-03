@@ -1,6 +1,11 @@
 namespace TutorPlatform.Application.Auth.Abstractions;
 
 /// <summary>Thông tin tài khoản người dùng mà use case cần (không lộ kiểu Identity ra Application).</summary>
+/// <param name="IsLockedOut">Đang bị khoá vì bất kỳ lý do nào (nhập sai mật khẩu hoặc admin khoá).</param>
+/// <param name="IsLockedByAdmin">
+/// Bị admin khoá (vô thời hạn). Khoá tạm do nhập sai mật khẩu thì <c>false</c>: ai biết email cũng gây ra được, nên chỉ
+/// chặn đăng nhập bằng mật khẩu, không chặn Google hay phiên đang có.
+/// </param>
 public sealed record UserAccount(
     Guid Id,
     string Email,
@@ -8,7 +13,8 @@ public sealed record UserAccount(
     IReadOnlyList<string> Roles,
     bool EmailConfirmed,
     bool IsLockedOut,
-    DateTimeOffset CreatedAt
+    DateTimeOffset CreatedAt,
+    bool IsLockedByAdmin = false
 );
 
 /// <summary>Dữ liệu tạo tài khoản mới (mật khẩu thô chỉ đi qua đây để Identity băm).</summary>

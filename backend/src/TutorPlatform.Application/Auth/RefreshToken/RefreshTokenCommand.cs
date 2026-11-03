@@ -39,9 +39,10 @@ public sealed class RefreshTokenCommandHandler(
         }
 
         var user = await identityService.FindByIdAsync(rotated.Value.UserId, cancellationToken);
-        if (user is null || user.IsLockedOut || !user.EmailConfirmed)
+        if (user is null || user.IsLockedByAdmin || !user.EmailConfirmed)
         {
-            // Tài khoản không còn dùng được: huỷ cả chuỗi, không trả token mới.
+            // Tài khoản không còn dùng được: huỷ cả chuỗi, không trả token mới. Khoá tạm do nhập sai mật khẩu không
+            // tính — nếu không, người khác chỉ cần đoán sai 5 lần là cắt được phiên của chủ tài khoản.
             await tokenService.RevokeFamilyAsync(rotated.Value.FamilyId, cancellationToken);
             return AuthErrors.InvalidRefreshToken;
         }
