@@ -42,6 +42,7 @@ docker compose -f infra/docker-compose.yml up -d --wait
 ./ai/scripts/pull-models.sh          # Windows PowerShell: .\ai\scripts\pull-models.ps1
 
 # 3. Backend: http://localhost:5080  (kiểm tra: curl http://localhost:5080/health)
+#    Lần đầu: đặt khoá ký JWT (xem mục "Bí mật của backend" bên dưới), nếu không API không khởi động.
 dotnet run --project backend/src/TutorPlatform.Api
 
 # 4. Web: http://localhost:5173
@@ -52,6 +53,17 @@ cd mobile && flutter pub get && flutter run --dart-define=API_BASE_URL=http://10
 ```
 
 Không cần file `.env` để chạy với giá trị mặc định. Muốn đổi mật khẩu hay cổng: sao chép `.env.example` thành `.env` (không commit), rồi thêm `--env-file .env` vào lệnh `docker compose`. Bí mật của backend lưu bằng `dotnet user-secrets`, không ghi vào `appsettings.json`.
+
+### Bí mật của backend
+
+`Jwt:SigningKey` (khoá ký access token, ≥ 32 byte) để trống trong `appsettings.json`; thiếu hoặc quá ngắn thì API dừng ngay khi khởi động. Trên máy dev, sinh một khoá ngẫu nhiên riêng và lưu bằng user-secrets (nằm ngoài repo, chỉ đọc ở môi trường Development):
+
+```bash
+dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -base64 48)" --project backend/src/TutorPlatform.Api
+dotnet user-secrets list --project backend/src/TutorPlatform.Api   # kiểm tra (đừng chia sẻ giá trị)
+```
+
+Môi trường khác (Docker, Render) đặt bằng biến môi trường `Jwt__SigningKey`. Email xác nhận tài khoản gửi qua SMTP Mailpit (`localhost:1025`), xem hộp thư tại http://localhost:8025.
 
 ## Kiểm thử
 
