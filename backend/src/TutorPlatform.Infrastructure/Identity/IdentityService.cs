@@ -1,0 +1,219 @@
+using System.Buffers.Text;
+using System.Text;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using TutorPlatform.Application.Auth;
+using TutorPlatform.Application.Auth.Abstractions;
+using TutorPlatform.Application.Common.Results;
+
+namespace TutorPlatform.Infrastructure.Identity;
+
+/// <summary>Cài <see cref="IIdentityService"/> bằng ASP.NET Core Identity (<see cref="UserManager{TUser}"/>).</summary>
+public sealed class IdentityService(
+    UserManager<AppUser> userManager,
+    IPasswordHasher<AppUser> passwordHasher
+) : IIdentityService
+{
+    private const string PasswordField = "Password";
+    private const string EmailField = "Email";
+
+    /// <summary>
+    /// Hash giả để khi email không tồn tại vẫn tốn thời gian băm như khi sai mật khẩu (giảm lộ email qua thời gian
+    /// phản hồi).
+    /// </summary>
+    private static readonly Lazy<string> DummyPasswordHash = new(() =>
+        new PasswordHasher<AppUser>().HashPassword(new AppUser(), Guid.NewGuid().ToString())
+    );
+
+    public async Task<Result<UserAccount>> CreateUserAsync(
+        NewUserAccount user,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(user);
+
+        var entity = new AppUser
+        {
+            UserName = user.Email,
+            Email = user.Email,
+            FullName = user.FullName,
+        };
+
+        IdentityResult created;
+        try
+        {
+            created = await userManager.CreateAsync(entity, user.Password);
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException
+                    is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation }
+            )
+        {
+            // Hai request đăng ký cùng email song song: kiểm tra trùng của Identity đều qua, index unique chặn lại.
+            return AuthErrors.EmailTaken;
+        }
+
+        if (!created.Succeeded)
+        {
+            return MapCreateErrors(created.Errors);
+        }
+
+        var roleAdded = await userManager.AddToRoleAsync(entity, user.Role);
+        if (!roleAdded.Succeeded)
+        {
+            throw new InvalidOperationException(
+                $"Không gán được vai trò '{user.Role}': "
+                    + string.Join("; ", roleAdded.Errors.Select(e => e.Code))
+            );
+        }
+
+        return await ToAccountAsync(entity);
+    }
+
+    public async Task<UserAccount?> FindByIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        return user is null ? null : await ToAccountAsync(user);
+    }
+
+    public async Task<UserAccount?> FindByEmailAsync(
+        string email,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await userManager.FindByEmailAsync(email);
+        return user is null ? null : await ToAccountAsync(user);
+    }
+
+    public async Task<PasswordCheckResult> CheckPasswordAsync(
+        string email,
+        string password,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            passwordHasher.VerifyHashedPassword(new AppUser(), DummyPasswordHash.Value, password);
+            return PasswordCheckResult.Invalid;
+        }
+
+        // Đang khoá thì từ chối ngay, không kiểm tra mật khẩu: nếu kiểm tra, phản hồi khác nhau sẽ cho kẻ dò
+        // mật khẩu biết mật khẩu đúng ngay cả khi tài khoản đang khoá.
+        if (await userManager.IsLockedOutAsync(user))
+        {
+            return PasswordCheckResult.LockedOut;
+        }
+
+        if (!await userManager.CheckPasswordAsync(user, password))
+        {
+            // Tăng số lần sai; đến ngưỡng (5) Identity đặt lockout_end = now + 15 phút.
+            await userManager.AccessFailedAsync(user);
+            return PasswordCheckResult.Invalid;
+        }
+
+        if (await userManager.GetAccessFailedCountAsync(user) > 0)
+        {
+            await userManager.ResetAccessFailedCountAsync(user);
+        }
+
+        return PasswordCheckResult.Success(await ToAccountAsync(user));
+    }
+
+    public async Task<string?> GenerateEmailConfirmationTokenAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null)
+        {
+            return null;
+        }
+
+        var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+        return Base64Url.EncodeToString(Encoding.UTF8.GetBytes(token));
+    }
+
+    public async Task<Result> ConfirmEmailAsync(
+        Guid userId,
+        string token,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null || !TryDecodeToken(token, out var decoded))
+        {
+            return AuthErrors.InvalidToken;
+        }
+
+        var result = await userManager.ConfirmEmailAsync(user, decoded);
+        return result.Succeeded ? Result.Success() : AuthErrors.InvalidToken;
+    }
+
+    private static bool TryDecodeToken(string token, out string decoded)
+    {
+        decoded = string.Empty;
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return false;
+        }
+
+        try
+        {
+            decoded = Encoding.UTF8.GetString(Base64Url.DecodeFromChars(token));
+            return decoded.Length > 0;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
+
+    private static Error MapCreateErrors(IEnumerable<IdentityError> errors)
+    {
+        var list = errors.ToList();
+        if (
+            list.Exists(e =>
+                e.Code
+                    is nameof(IdentityErrorDescriber.DuplicateEmail)
+                        or nameof(IdentityErrorDescriber.DuplicateUserName)
+            )
+        )
+        {
+            return AuthErrors.EmailTaken;
+        }
+
+        var fields = list.GroupBy(e =>
+                e.Code.StartsWith("Password", StringComparison.Ordinal) ? PasswordField
+                : e.Code.Contains("Email", StringComparison.Ordinal)
+                || e.Code.Contains("UserName", StringComparison.Ordinal)
+                    ? EmailField
+                : string.Empty
+            )
+            .ToDictionary(
+                g => g.Key,
+                g => g.Select(e => e.Description).ToArray(),
+                StringComparer.Ordinal
+            );
+        return Error.Validation(fields);
+    }
+
+    private async Task<UserAccount> ToAccountAsync(AppUser user)
+    {
+        var roles = await userManager.GetRolesAsync(user);
+        return new UserAccount(
+            user.Id,
+            user.Email ?? string.Empty,
+            user.FullName,
+            roles.Order(StringComparer.Ordinal).ToList(),
+            user.EmailConfirmed,
+            await userManager.IsLockedOutAsync(user),
+            user.CreatedAt
+        );
+    }
+}

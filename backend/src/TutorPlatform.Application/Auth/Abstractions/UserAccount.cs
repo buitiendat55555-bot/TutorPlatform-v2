@@ -1,0 +1,38 @@
+namespace TutorPlatform.Application.Auth.Abstractions;
+
+/// <summary>Thông tin tài khoản người dùng mà use case cần (không lộ kiểu Identity ra Application).</summary>
+public sealed record UserAccount(
+    Guid Id,
+    string Email,
+    string FullName,
+    IReadOnlyList<string> Roles,
+    bool EmailConfirmed,
+    bool IsLockedOut,
+    DateTimeOffset CreatedAt
+);
+
+/// <summary>Dữ liệu tạo tài khoản mới (mật khẩu thô chỉ đi qua đây để Identity băm).</summary>
+public sealed record NewUserAccount(string Email, string Password, string FullName, string Role);
+
+public enum PasswordCheckStatus
+{
+    Success,
+
+    /// <summary>Email không tồn tại hoặc sai mật khẩu (không phân biệt để không lộ email).</summary>
+    InvalidCredentials,
+
+    /// <summary>Tài khoản đang bị khoá do nhập sai quá nhiều lần.</summary>
+    LockedOut,
+}
+
+/// <summary>Kết quả kiểm tra mật khẩu; <see cref="User"/> chỉ có khi <see cref="PasswordCheckStatus.Success"/>.</summary>
+public sealed record PasswordCheckResult(PasswordCheckStatus Status, UserAccount? User)
+{
+    public static PasswordCheckResult Invalid { get; } =
+        new(PasswordCheckStatus.InvalidCredentials, null);
+
+    public static PasswordCheckResult LockedOut { get; } = new(PasswordCheckStatus.LockedOut, null);
+
+    public static PasswordCheckResult Success(UserAccount user) =>
+        new(PasswordCheckStatus.Success, user);
+}

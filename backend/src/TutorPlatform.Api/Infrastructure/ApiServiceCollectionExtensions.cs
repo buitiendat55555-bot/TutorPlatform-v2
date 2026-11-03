@@ -4,7 +4,7 @@ using TutorPlatform.Infrastructure.Persistence;
 
 namespace TutorPlatform.Api.Infrastructure;
 
-/// <summary>Đăng ký các dịch vụ xuyên suốt của lớp Api (lỗi, OpenAPI, log, CORS, health).</summary>
+/// <summary>Đăng ký các dịch vụ xuyên suốt của lớp Api (lỗi, OpenAPI, log, CORS, rate limit, health).</summary>
 public static class ApiServiceCollectionExtensions
 {
     public const string TestingEnvironment = "Testing";
@@ -37,7 +37,13 @@ public static class ApiServiceCollectionExtensions
         );
         services.AddExceptionHandler<GlobalExceptionHandler>();
 
-        services.AddOpenApi(options => options.AddDocumentTransformer<OpenApiBearerTransformer>());
+        services.AddOpenApi(options =>
+        {
+            options.AddDocumentTransformer<OpenApiBearerTransformer>();
+            options.AddOperationTransformer<OpenApiSecurityRequirementTransformer>();
+        });
+
+        services.AddApiRateLimiting();
 
         var origins = configuration.GetSection(CorsOriginsKey).Get<string[]>() ?? [];
         services.AddCors(options =>

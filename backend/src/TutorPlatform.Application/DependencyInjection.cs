@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Application.Common.Behaviors;
 
 namespace TutorPlatform.Application;
@@ -22,6 +23,8 @@ public static class DependencyInjection
             ServiceLifetime.Scoped,
             includeInternalTypes: true
         );
+
+        services.AddScoped<EmailConfirmationSender>();
 
         return services;
     }

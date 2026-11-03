@@ -46,6 +46,10 @@ public sealed record Error
         );
     }
 
+    /// <summary>Lỗi 400 không gắn với trường cụ thể (vd. token không hợp lệ), có mã riêng.</summary>
+    public static Error Validation(string code, string description) =>
+        new(code, description, ErrorType.Validation);
+
     public static Error NotFound(string code, string description) =>
         new(code, description, ErrorType.NotFound);
 

@@ -14,9 +14,21 @@ public class ProblemDetailsTests(ApiFactory factory)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
+    public async Task UnknownRoute_Anonymous_Returns401ProblemDetails()
+    {
+        // FallbackPolicy áp cả cho route không tồn tại: người chưa đăng nhập không dò được route nào có thật.
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/khong-ton-tai", Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe(ProblemJson);
+    }
+
+    [Fact]
     public async Task UnknownRoute_Returns404ProblemDetails_WithTraceIdAndInstance()
     {
-        using var client = factory.CreateClient();
+        using var client = factory.CreateAuthenticatedClient();
 
         using var response = await client.GetAsync("/khong-ton-tai", Ct);
 
@@ -31,7 +43,7 @@ public class ProblemDetailsTests(ApiFactory factory)
     [Fact]
     public async Task WrongMethod_Returns405ProblemDetails()
     {
-        using var client = factory.CreateClient();
+        using var client = factory.CreateAuthenticatedClient();
 
         using var response = await client.DeleteAsync($"{TestEndpoints.Prefix}/throw", Ct);
 

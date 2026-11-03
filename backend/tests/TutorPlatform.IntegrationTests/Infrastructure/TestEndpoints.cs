@@ -4,16 +4,18 @@ using Microsoft.AspNetCore.Routing;
 using TutorPlatform.Api.Endpoints;
 using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Infrastructure.Authorization;
 
 namespace TutorPlatform.IntegrationTests.Infrastructure;
 
 /// <summary>
 /// Endpoint chỉ tồn tại trong test (đăng ký qua DI ở <see cref="ApiFactory"/>), dùng để kiểm tra
-/// xử lý lỗi toàn cục. Không nằm trong code production.
+/// xử lý lỗi toàn cục và phân quyền. Không nằm trong code production.
 /// </summary>
 public sealed class TestEndpoints : IEndpointGroup
 {
     public const string Prefix = "/__test";
+    public const string SecuredPrefix = "/__test-secured";
     public const string SecretMessage = "chuoi-bi-mat-noi-bo-khong-duoc-lo";
 
     public void Map(IEndpointRouteBuilder app)
@@ -43,6 +45,13 @@ public sealed class TestEndpoints : IEndpointGroup
                     )
                     .ToHttpResult()
         );
+
+        // Không AllowAnonymous: kiểm tra FallbackPolicy và policy theo vai trò.
+        var secured = app.MapGroup(SecuredPrefix).ExcludeFromDescription();
+        secured.MapGet("/any", () => TypedResults.Ok());
+        secured.MapGet("/admin", () => TypedResults.Ok()).RequireAuthorization(Policies.Admin);
+        secured.MapGet("/tutor", () => TypedResults.Ok()).RequireAuthorization(Policies.Tutor);
+        secured.MapGet("/student", () => TypedResults.Ok()).RequireAuthorization(Policies.Student);
     }
 
     public sealed record EchoRequest(string Name, int Age);

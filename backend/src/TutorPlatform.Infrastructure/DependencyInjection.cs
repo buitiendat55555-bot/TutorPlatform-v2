@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Persistence;
 
 namespace TutorPlatform.Infrastructure;
@@ -11,7 +12,10 @@ public static class DependencyInjection
 {
     public const string ConnectionStringName = "Default";
 
-    /// <summary>Đăng ký dịch vụ hạ tầng: EF Core (PostgreSQL + pgvector), truy vấn, đồng hồ hệ thống.</summary>
+    /// <summary>
+    /// Đăng ký dịch vụ hạ tầng: EF Core (PostgreSQL + pgvector), truy vấn, đồng hồ hệ thống, Identity + JWT,
+    /// phân quyền, email.
+    /// </summary>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration
@@ -45,6 +49,9 @@ public static class DependencyInjection
 
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IQueryExecutor, EfQueryExecutor>();
+        services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+
+        services.AddAuthInfrastructure();
 
         return services;
     }

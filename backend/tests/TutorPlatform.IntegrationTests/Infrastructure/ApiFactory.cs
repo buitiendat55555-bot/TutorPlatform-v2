@@ -1,11 +1,16 @@
+using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Time.Testing;
 using Npgsql;
 using Respawn;
 using Respawn.Graph;
 using TutorPlatform.Api.Endpoints;
+using TutorPlatform.Application.Auth.Abstractions;
+using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Infrastructure.Persistence;
 
 namespace TutorPlatform.IntegrationTests.Infrastructure;
@@ -13,18 +18,26 @@ namespace TutorPlatform.IntegrationTests.Infrastructure;
 /// <summary>
 /// Host API cho test tích hợp, nối vào container của <see cref="PostgresFixture"/>; môi trường <c>Testing</c>,
 /// migrate khi khởi động. Dùng chung trong collection <see cref="DatabaseTestGroup"/>.
+/// Đồng hồ là <see cref="FakeTimeProvider"/> (bắt đầu từ giờ thật), email đi vào <see cref="FakeEmailSender"/>.
 /// </summary>
 public sealed class ApiFactory(PostgresFixture postgres)
     : WebApplicationFactory<Program>,
         IAsyncLifetime
 {
+    /// <summary>Khoá ký JWT chỉ dùng trong test (≥ 32 byte).</summary>
+    public const string TestSigningKey = "khoa-ky-jwt-chi-dung-cho-test-tich-hop-0123456789";
+
     private Respawner? _respawner;
 
     public string ConnectionString => postgres.ConnectionString;
 
+    public FakeTimeProvider Time { get; } = new(DateTimeOffset.UtcNow);
+
+    public FakeEmailSender Emails { get; } = new();
+
     public async ValueTask InitializeAsync()
     {
-        // Tạo server (chạy migrate) trước khi Respawn đọc danh sách bảng.
+        // Tạo server (chạy migrate + tạo vai trò) trước khi Respawn đọc danh sách bảng.
         _ = Server;
 
         await using var connection = new NpgsqlConnection(ConnectionString);
@@ -35,12 +48,13 @@ public sealed class ApiFactory(PostgresFixture postgres)
             {
                 DbAdapter = DbAdapter.Postgres,
                 SchemasToInclude = ["public"],
-                TablesToIgnore = [new Table("__EFMigrationsHistory")],
+                // Vai trò được tạo lúc khởi động (RoleSeeder) → giữ lại giữa các test.
+                TablesToIgnore = [new Table("__EFMigrationsHistory"), new Table("roles")],
             }
         );
     }
 
-    /// <summary>Xoá dữ liệu mọi bảng (trừ lịch sử migration) — gọi đầu mỗi test có ghi dữ liệu.</summary>
+    /// <summary>Xoá dữ liệu mọi bảng (trừ lịch sử migration, vai trò) và hộp thư giả — gọi đầu mỗi test có ghi dữ liệu.</summary>
     public async Task ResetDatabaseAsync()
     {
         if (_respawner is null)
@@ -51,19 +65,55 @@ public sealed class ApiFactory(PostgresFixture postgres)
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync();
         await _respawner.ResetAsync(connection);
+        Emails.Clear();
     }
 
     /// <summary>Mở scope DI để lấy <see cref="AppDbContext"/> hay dịch vụ khác trong test.</summary>
     public AsyncServiceScope CreateScope() => Services.CreateAsyncScope();
+
+    /// <summary>
+    /// Client gửi kèm access token hợp lệ của một người dùng giả (không cần bản ghi trong CSDL) — cho test chỉ cần
+    /// vượt qua bước xác thực.
+    /// </summary>
+    public HttpClient CreateAuthenticatedClient(string role = "Student")
+    {
+        using var scope = CreateScope();
+        var token = scope
+            .ServiceProvider.GetRequiredService<ITokenService>()
+            .CreateAccessToken(
+                new UserAccount(
+                    Guid.CreateVersion7(),
+                    "test@example.com",
+                    "Người dùng test",
+                    [role],
+                    EmailConfirmed: true,
+                    IsLockedOut: false,
+                    Time.GetUtcNow()
+                )
+            );
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            token.Token
+        );
+        return client;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", ConnectionString);
         builder.UseSetting("Database:MigrateOnStartup", "true");
+        builder.UseSetting("Jwt:SigningKey", TestSigningKey);
+        builder.UseSetting("RateLimiting:Auth:PermitLimit", "100000");
         builder.ConfigureTestServices(services =>
-            services.AddSingleton<IEndpointGroup, TestEndpoints>()
-        );
+        {
+            services.AddSingleton<IEndpointGroup, TestEndpoints>();
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Time);
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Emails);
+        });
     }
 
     public override async ValueTask DisposeAsync()

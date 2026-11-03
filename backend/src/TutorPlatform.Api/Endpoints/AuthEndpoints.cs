@@ -1,0 +1,111 @@
+using Mediator;
+using TutorPlatform.Api.Infrastructure;
+using TutorPlatform.Application.Auth.Common;
+using TutorPlatform.Application.Auth.ConfirmEmail;
+using TutorPlatform.Application.Auth.Login;
+using TutorPlatform.Application.Auth.Logout;
+using TutorPlatform.Application.Auth.RefreshToken;
+using TutorPlatform.Application.Auth.Register;
+using TutorPlatform.Application.Auth.ResendConfirmation;
+
+namespace TutorPlatform.Api.Endpoints;
+
+/// <summary><c>/api/auth</c>: đăng ký, xác nhận email, đăng nhập, làm mới token, đăng xuất.</summary>
+public sealed class AuthEndpoints : IEndpointGroup
+{
+    public void Map(IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("/api/auth").WithTags("Auth");
+
+        group
+            .MapPost(
+                "/register",
+                async (RegisterCommand command, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(command, ct)).ToHttpResult(user =>
+                        TypedResults.Created((string?)null, user)
+                    )
+            )
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithName("Register")
+            .WithSummary("Đăng ký tài khoản (Student/Tutor); gửi email xác nhận, không trả token.")
+            .Produces<RegisteredUserDto>(StatusCodes.Status201Created)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        group
+            .MapPost(
+                "/confirm-email",
+                async (ConfirmEmailCommand command, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(command, ct)).ToHttpResult()
+            )
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithName("ConfirmEmail")
+            .WithSummary("Xác nhận email bằng userId + token trong link.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        group
+            .MapPost(
+                "/resend-confirmation",
+                async (ResendConfirmationCommand command, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(command, ct)).ToHttpResult(() =>
+                        TypedResults.Accepted((string?)null)
+                    )
+            )
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithName("ResendConfirmation")
+            .WithSummary("Gửi lại email xác nhận (luôn 202, không lộ email đã đăng ký hay chưa).")
+            .Produces(StatusCodes.Status202Accepted)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        group
+            .MapPost(
+                "/login",
+                async (LoginCommand command, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(command, ct)).ToHttpResult()
+            )
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithName("Login")
+            .WithSummary("Đăng nhập bằng email + mật khẩu.")
+            .Produces<AuthResponse>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        group
+            .MapPost(
+                "/refresh",
+                async (RefreshTokenCommand command, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(command, ct)).ToHttpResult()
+            )
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithName("RefreshToken")
+            .WithSummary("Đổi refresh token lấy cặp token mới (token cũ bị thu hồi).")
+            .Produces<AuthResponse>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        group
+            .MapPost(
+                "/logout",
+                async (LogoutCommand command, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(command, ct)).ToHttpResult()
+            )
+            .RequireAuthorization()
+            .WithName("Logout")
+            .WithSummary("Đăng xuất: thu hồi refresh token của người dùng hiện tại.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+    }
+}
