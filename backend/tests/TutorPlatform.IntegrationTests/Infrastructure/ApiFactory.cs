@@ -8,6 +8,7 @@ using Microsoft.Extensions.Time.Testing;
 using Npgsql;
 using Respawn;
 using Respawn.Graph;
+using Serilog.Core;
 using TutorPlatform.Api.Endpoints;
 using TutorPlatform.Application.Auth.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
@@ -37,6 +38,9 @@ public sealed class ApiFactory(PostgresFixture postgres)
 
     /// <summary>ID token Google giả (xem <see cref="FakeGoogleTokenVerifier"/>).</summary>
     public FakeGoogleTokens Google { get; } = new();
+
+    /// <summary>Sự kiện log Serilog phát ra trong test.</summary>
+    public CapturingLogSink Logs { get; } = new();
 
     /// <summary>Client id Google giả đặt trong cấu hình test để bật đăng nhập Google.</summary>
     public const string TestGoogleClientId = "test-client-id.apps.googleusercontent.com";
@@ -123,6 +127,7 @@ public sealed class ApiFactory(PostgresFixture postgres)
             services.AddSingleton<IEmailSender>(Emails);
             services.RemoveAll<IGoogleTokenVerifier>();
             services.AddSingleton(Google);
+            services.AddSingleton<ILogEventSink>(Logs);
             services.AddScoped<IGoogleTokenVerifier, FakeGoogleTokenVerifier>();
         });
     }
