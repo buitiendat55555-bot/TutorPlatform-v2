@@ -81,7 +81,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Xác nhận email bằng userId + token trong link. */
+        /** Xác nhận email bằng userId + token trong link + mật khẩu đã đặt lúc đăng ký (sai token hoặc mật khẩu: cùng 400 auth.invalid_token; sai mật khẩu tính vào khoá tài khoản). */
         post: operations["ConfirmEmail"];
         delete?: never;
         options?: never;
@@ -166,7 +166,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Gửi email đặt lại mật khẩu (luôn 202, không lộ email đã đăng ký hay chưa). */
+        /** Gửi email đặt lại mật khẩu, kể cả tài khoản chưa xác nhận (luôn 202, không lộ email đã đăng ký hay chưa). */
         post: operations["ForgotPassword"];
         delete?: never;
         options?: never;
@@ -183,7 +183,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Đặt lại mật khẩu bằng userId + token trong link; thu hồi mọi refresh token của tài khoản. */
+        /** Đặt lại mật khẩu bằng userId + token trong link; xác nhận email và thu hồi mọi refresh token của tài khoản. */
         post: operations["ResetPassword"];
         delete?: never;
         options?: never;
@@ -200,7 +200,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Đăng xuất: thu hồi refresh token của người dùng hiện tại. */
+        /** Đăng xuất: thu hồi phiên chứa refresh token (kể cả token cũ đã xoay) của người dùng hiện tại. */
         post: operations["Logout"];
         delete?: never;
         options?: never;
@@ -249,6 +249,7 @@ export interface components {
             /** Format: uuid */
             userId: string;
             token: string;
+            password: string;
         };
         CurrentUserDto: {
             /** Format: uuid */
@@ -583,6 +584,15 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Too Many Requests */
