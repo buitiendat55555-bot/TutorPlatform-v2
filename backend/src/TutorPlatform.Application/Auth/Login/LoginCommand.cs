@@ -13,8 +13,8 @@ public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
     public LoginCommandValidator()
     {
         // Chỉ kiểm tra có nhập; không áp chính sách mật khẩu khi đăng nhập (tránh lộ chính sách/tài khoản cũ).
-        RuleFor(x => x.Email).NotEmpty().WithMessage("Email là bắt buộc.");
-        RuleFor(x => x.Password).NotEmpty().WithMessage("Mật khẩu là bắt buộc.");
+        RuleFor(x => x.Email).RequiredEmail();
+        RuleFor(x => x.Password).RequiredPassword();
     }
 }
 

@@ -87,6 +87,14 @@ public class RegisterLoginTests(ApiFactory factory) : DatabaseTest(factory)
     [InlineData("a@example.com", "chikhongcoso", "Tên", "Student", "Password")]
     [InlineData("a@example.com", "1234567890", "Tên", "Student", "Password")]
     [InlineData("a@example.com", "matkhau123", "   ", "Student", "FullName")]
+    [InlineData(
+        "a@example.com",
+        "matkhau123",
+        "Nhận quà www.lua-dao.example",
+        "Student",
+        "FullName"
+    )]
+    [InlineData("a@example.com", "matkhau123", "Xem http://lua-dao.example", "Student", "FullName")]
     [InlineData("a@example.com", "matkhau123", "Tên", "Admin", "Role")]
     [InlineData("a@example.com", "matkhau123", "Tên", "Superuser", "Role")]
     public async Task Register_InvalidInput_Returns400_WithFieldErrors(
@@ -211,5 +219,31 @@ public class RegisterLoginTests(ApiFactory factory) : DatabaseTest(factory)
         using var login = await Api.LoginAsync("songsong@example.com");
         login.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         (await AuthApi.ReadProblemCodeAsync(login)).ShouldBe("auth.locked_out");
+    }
+
+    [Fact]
+    public async Task AuthEndpoint_BodyOver64KB_Returns413ProblemDetails()
+    {
+        var huge = new string('a', 70 * 1024);
+
+        using var response = await Api.Client.PostAsJsonAsync(
+            "/api/auth/login",
+            new { email = "a@example.com", password = huge },
+            Ct
+        );
+
+        response.StatusCode.ShouldBe(HttpStatusCode.RequestEntityTooLarge);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+        using var json = await AuthApi.ReadJsonAsync(response);
+        json.RootElement.GetProperty("status").GetInt32().ShouldBe(413);
+    }
+
+    [Fact]
+    public async Task AuthEndpoint_BodyUnderLimit_IsProcessedNormally()
+    {
+        // Mật khẩu 1000 ký tự (dưới 64 KB) vẫn tới validator → 400 thay vì 413.
+        using var response = await Api.LoginAsync("a@example.com", new string('a', 1000));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 }

@@ -1,6 +1,7 @@
 using FluentValidation;
 using Mediator;
 using TutorPlatform.Application.Auth.Abstractions;
+using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 
@@ -17,7 +18,7 @@ public sealed class LogoutCommandValidator : AbstractValidator<LogoutCommand>
 {
     public LogoutCommandValidator()
     {
-        RuleFor(x => x.RefreshToken).NotEmpty().WithMessage("Thiếu refresh token.");
+        RuleFor(x => x.RefreshToken).ValidRefreshToken();
     }
 }
 

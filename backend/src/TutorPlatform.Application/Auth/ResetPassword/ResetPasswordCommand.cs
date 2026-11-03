@@ -21,7 +21,7 @@ public sealed class ResetPasswordCommandValidator : AbstractValidator<ResetPassw
     public ResetPasswordCommandValidator()
     {
         RuleFor(x => x.UserId).NotEmpty().WithMessage("Thiếu mã người dùng.");
-        RuleFor(x => x.Token).NotEmpty().WithMessage("Thiếu mã đặt lại mật khẩu.");
+        RuleFor(x => x.Token).ValidEmailToken("Thiếu mã đặt lại mật khẩu.");
         RuleFor(x => x.NewPassword).StrongPassword();
     }
 }

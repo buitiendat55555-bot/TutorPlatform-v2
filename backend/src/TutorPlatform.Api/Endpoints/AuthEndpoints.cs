@@ -21,7 +21,9 @@ public sealed class AuthEndpoints : IEndpointGroup
 {
     public void Map(IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/auth").WithTags("Auth");
+        var group = app.MapGroup("/api/auth")
+            .WithTags("Auth")
+            .WithMaxRequestBodySize(RequestBodyLimit.AuthMaxBodyBytes);
 
         group
             .MapPost(

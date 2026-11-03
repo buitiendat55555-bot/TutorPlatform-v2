@@ -28,7 +28,7 @@ public sealed record UserSummaryDto(
 
 public sealed class ListUsersQueryValidator : AbstractValidator<ListUsersQuery>
 {
-    public const int SearchMaxLength = 200;
+    public const int SearchMaxLength = 100;
 
     public ListUsersQueryValidator()
     {

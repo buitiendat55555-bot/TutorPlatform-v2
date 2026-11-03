@@ -13,7 +13,7 @@ public sealed class RefreshTokenCommandValidator : AbstractValidator<RefreshToke
 {
     public RefreshTokenCommandValidator()
     {
-        RuleFor(x => x.RefreshToken).NotEmpty().WithMessage("Thiếu refresh token.");
+        RuleFor(x => x.RefreshToken).ValidRefreshToken();
     }
 }
 

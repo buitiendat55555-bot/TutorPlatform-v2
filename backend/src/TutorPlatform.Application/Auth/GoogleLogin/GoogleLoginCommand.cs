@@ -20,7 +20,7 @@ public sealed record GoogleLoginCommand(string IdToken, string? Role)
 public sealed class GoogleLoginCommandValidator : AbstractValidator<GoogleLoginCommand>
 {
     /// <summary>Google ID token thường ~1–1,5 KB; chặn chuỗi quá dài trước khi xử lý.</summary>
-    public const int IdTokenMaxLength = 8192;
+    public const int IdTokenMaxLength = AuthValidationRules.GoogleIdTokenMaxLength;
 
     public GoogleLoginCommandValidator()
     {
@@ -153,9 +153,11 @@ public sealed class GoogleLoginCommandHandler(
 
     private static string FullNameOf(GoogleUserInfo google)
     {
-        var name = string.IsNullOrWhiteSpace(google.Name)
-            ? google.Email.Trim().Split('@')[0]
-            : google.Name.Trim();
+        // Tên Google cũng do người dùng tự đặt: không hợp lệ theo quy tắc tên hiển thị (link, ký tự điều khiển...)
+        // thì dùng phần trước @ của email.
+        var name = AuthValidationRules.IsValidFullName(google.Name)
+            ? google.Name!.Trim()
+            : google.Email.Trim().Split('@')[0];
         return name.Length > RegisterCommandValidator.FullNameMaxLength
             ? name[..RegisterCommandValidator.FullNameMaxLength]
             : name;

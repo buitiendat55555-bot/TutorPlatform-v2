@@ -24,19 +24,13 @@ public sealed record RegisteredUserDto(
 
 public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand>
 {
-    /// <summary>Khớp độ dài cột <c>users.full_name</c>.</summary>
-    public const int FullNameMaxLength = 200;
+    public const int FullNameMaxLength = AuthValidationRules.FullNameMaxLength;
 
     public RegisterCommandValidator()
     {
         RuleFor(x => x.Email).ValidEmail();
         RuleFor(x => x.Password).StrongPassword();
-        RuleFor(x => x.FullName)
-            .Cascade(CascadeMode.Stop)
-            .Must(n => !string.IsNullOrWhiteSpace(n))
-            .WithMessage("Họ tên là bắt buộc.")
-            .Must(n => n.Trim().Length <= FullNameMaxLength)
-            .WithMessage($"Họ tên tối đa {FullNameMaxLength} ký tự.");
+        RuleFor(x => x.FullName).ValidFullName();
         RuleFor(x => x.Role)
             .Must(r => RegisterCommandHandler.NormalizeRole(r) is not null)
             .WithMessage("Vai trò phải là Student hoặc Tutor.");

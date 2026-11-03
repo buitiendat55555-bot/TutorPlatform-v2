@@ -38,7 +38,7 @@ public class AuthValidatorTests
     [Fact]
     public void Register_PasswordWithoutUppercaseOrSymbol_Passes() =>
         Register
-            .Validate(new RegisterCommand("a@example.com", "abcdefg1", "A", "Student"))
+            .Validate(new RegisterCommand("a@example.com", "abcdefg1", "Nguyễn Văn A", "Student"))
             .IsValid.ShouldBeTrue();
 
     [Theory]
