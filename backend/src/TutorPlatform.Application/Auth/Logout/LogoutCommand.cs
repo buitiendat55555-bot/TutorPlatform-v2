@@ -7,7 +7,8 @@ using TutorPlatform.Application.Common.Results;
 namespace TutorPlatform.Application.Auth.Logout;
 
 /// <summary>
-/// Đăng xuất: thu hồi refresh token gửi lên nếu nó thuộc người dùng hiện tại. Token của người khác bị bỏ qua
+/// Đăng xuất: thu hồi phiên (chuỗi refresh token) chứa token gửi lên nếu nó thuộc người dùng hiện tại — kể cả khi
+/// gửi token cũ đã xoay. Token của người khác bị bỏ qua
 /// (vẫn trả thành công, không thu hồi) để không thành công cụ huỷ phiên của người khác (IDOR).
 /// </summary>
 public sealed record LogoutCommand(string RefreshToken) : ICommand<Result>;

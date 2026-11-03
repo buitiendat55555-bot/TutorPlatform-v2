@@ -222,17 +222,20 @@ public sealed partial class JwtTokenService(
             return false;
         }
 
+        // Thu hồi cả chuỗi chứa token (kể cả khi token gửi lên là token cũ đã xoay): client có thể chỉ còn giữ token
+        // cũ, nhưng đăng xuất phải kết thúc phiên đó. Chỉ khi token thuộc người dùng hiện tại (chống IDOR).
         var hash = HashRefreshToken(refreshToken);
-        var now = timeProvider.GetUtcNow();
-        var updated = await dbContext
-            .RefreshTokens.Where(t =>
-                t.TokenHash == hash && t.UserId == userId && t.RevokedAt == null
-            )
-            .ExecuteUpdateAsync(
-                s => s.SetProperty(t => t.RevokedAt, (DateTimeOffset?)now),
-                cancellationToken
-            );
-        return updated > 0;
+        var familyId = await dbContext
+            .RefreshTokens.Where(t => t.TokenHash == hash && t.UserId == userId)
+            .Select(t => (Guid?)t.FamilyId)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (familyId is not { } family)
+        {
+            return false;
+        }
+
+        await RevokeFamilyAsync(family, cancellationToken);
+        return true;
     }
 
     private (RefreshToken Entity, IssuedRefreshToken Issued) NewRefreshToken(

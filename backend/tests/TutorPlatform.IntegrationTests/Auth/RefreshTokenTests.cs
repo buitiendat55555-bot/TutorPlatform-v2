@@ -164,6 +164,35 @@ public class RefreshTokenTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Logout_WithOldRotatedToken_RevokesWholeFamily()
+    {
+        var login = await Api.SignUpAndLoginAsync("cu@example.com");
+        using var first = await Api.RefreshAsync(login.RefreshToken);
+        var rotated = (await first.Content.ReadFromJsonAsync<AuthResponse>(Ct))!;
+
+        // Client chỉ còn giữ token cũ (vd. mất phản hồi refresh) mà vẫn muốn đăng xuất.
+        using var logout = await Api.LogoutAsync(rotated.AccessToken, login.RefreshToken);
+        logout.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        using var refresh = await Api.RefreshAsync(rotated.RefreshToken);
+        refresh.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Logout_WithOtherUsersOldRotatedToken_DoesNotRevokeTheirFamily()
+    {
+        var victim = await Api.SignUpAndLoginAsync("nannhan3@example.com");
+        using var first = await Api.RefreshAsync(victim.RefreshToken);
+        var victimRotated = (await first.Content.ReadFromJsonAsync<AuthResponse>(Ct))!;
+        var attacker = await Api.SignUpAndLoginAsync("tancong3@example.com");
+
+        (await Api.LogoutAsync(attacker.AccessToken, victim.RefreshToken)).Dispose();
+
+        using var refresh = await Api.RefreshAsync(victimRotated.RefreshToken);
+        refresh.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
     public async Task Logout_WithoutAccessToken_Returns401()
     {
         using var response = await Api.Client.PostAsJsonAsync(

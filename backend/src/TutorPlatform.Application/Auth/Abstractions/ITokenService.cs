@@ -36,7 +36,10 @@ public interface ITokenService
     /// <summary>Thu hồi mọi refresh token còn hiệu lực của người dùng (đăng xuất mọi thiết bị).</summary>
     Task RevokeAllRefreshTokensAsync(Guid userId, CancellationToken cancellationToken = default);
 
-    /// <summary>Thu hồi token nếu nó thuộc <paramref name="userId"/>; trả về có thu hồi hay không.</summary>
+    /// <summary>
+    /// Nếu token (còn hiệu lực hoặc token cũ đã xoay) thuộc <paramref name="userId"/>: thu hồi mọi token còn hiệu lực
+    /// của chuỗi chứa nó. Trả về token có thuộc người dùng hay không.
+    /// </summary>
     Task<bool> RevokeRefreshTokenAsync(
         string refreshToken,
         Guid userId,

@@ -167,7 +167,7 @@ public sealed class AuthEndpoints : IEndpointGroup
             )
             .RequireAuthorization()
             .WithName("Logout")
-            .WithSummary("Đăng xuất: thu hồi refresh token của người dùng hiện tại.")
+            .WithSummary("Đăng xuất: thu hồi phiên chứa refresh token (kể cả token cũ đã xoay) của người dùng hiện tại.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
