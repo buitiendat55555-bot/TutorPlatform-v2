@@ -103,7 +103,16 @@ public static class AuthServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddSingleton<IEmailTemplates, EmailTemplates>();
-        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services
+            .AddOptions<EmailDispatchOptions>()
+            .BindConfiguration(EmailDispatchOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<EmailOutbox>();
+        services.AddSingleton<IEmailTransport, SmtpEmailSender>();
+        // Use case gọi IEmailSender → chỉ xếp hàng, trả về ngay; dispatcher nền gửi thật qua SMTP.
+        services.AddSingleton<IEmailSender, QueuedEmailSender>();
+        services.AddHostedService<EmailDispatcherBackgroundService>();
 
         return services;
     }

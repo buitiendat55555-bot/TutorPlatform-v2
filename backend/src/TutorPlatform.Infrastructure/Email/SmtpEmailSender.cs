@@ -30,12 +30,19 @@ public sealed class SmtpOptions
     public string? User { get; set; }
 
     public string? Password { get; set; }
+
+    /// <summary>Thời gian chờ tối đa cho mỗi thao tác SMTP (kết nối, xác thực, gửi) — SMTP chết không treo mãi.</summary>
+    [Range(1, 300)]
+    public int TimeoutSeconds { get; set; } = 10;
 }
 
-/// <summary>Gửi email qua SMTP bằng MailKit (mỗi lần gửi mở một kết nối — đủ cho lưu lượng của đồ án).</summary>
-public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSender
+/// <summary>
+/// Gửi email qua SMTP bằng MailKit (mỗi lần gửi mở một kết nối — đủ cho lưu lượng của đồ án). Chỉ được
+/// <see cref="EmailDispatcherBackgroundService"/> gọi; request đi qua <see cref="QueuedEmailSender"/>.
+/// </summary>
+public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailTransport
 {
-    public async Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
+    public async Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(message);
         var smtp = options.Value;
@@ -50,7 +57,7 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSende
             TextBody = message.TextBody,
         }.ToMessageBody();
 
-        using var client = new SmtpClient();
+        using var client = new SmtpClient { Timeout = smtp.TimeoutSeconds * 1000 };
         await client.ConnectAsync(
             smtp.Host,
             smtp.Port,
