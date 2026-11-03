@@ -17,14 +17,16 @@ public static class ApiServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
-        // Serilog đăng ký qua DI (không đặt Log.Logger tĩnh) để nhiều WebApplicationFactory trong test
-        // không đụng nhau ("logger already frozen").
+        // Serilog đăng ký qua DI, KHÔNG ghi đè Log.Logger tĩnh (preserveStaticLogger): mỗi host có logger riêng, nhiều
+        // WebApplicationFactory trong test không đụng nhau. Middleware log request dùng logger này qua
+        // UseApiRequestLogging (mặc định nó dùng Log tĩnh).
         services.AddSerilog(
             (sp, lc) =>
                 lc
                     .ReadFrom.Configuration(configuration)
                     .ReadFrom.Services(sp)
-                    .Enrich.FromLogContext()
+                    .Enrich.FromLogContext(),
+            preserveStaticLogger: true
         );
 
         services.AddProblemDetails(options =>
@@ -55,6 +57,17 @@ public static class ApiServiceCollectionExtensions
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 
         return services;
+    }
+
+    /// <summary>
+    /// Log mỗi request (method, path, status, thời gian) bằng logger Serilog của host này. Đặt NGOÀI CÙNG pipeline
+    /// để ghi mã trạng thái thật sau khi exception handler đã xử lý.
+    /// </summary>
+    public static IApplicationBuilder UseApiRequestLogging(this IApplicationBuilder app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        var logger = app.ApplicationServices.GetRequiredService<Serilog.ILogger>();
+        return app.UseSerilogRequestLogging(options => options.Logger = logger);
     }
 
     public static bool IsDevelopmentOrTesting(this IHostEnvironment environment) =>
