@@ -49,9 +49,13 @@ public sealed class AuthEndpoints : IEndpointGroup
             .AllowAnonymous()
             .RequireRateLimiting(RateLimiting.AuthPolicy)
             .WithName("ConfirmEmail")
-            .WithSummary("Xác nhận email bằng userId + token trong link.")
+            .WithSummary(
+                "Xác nhận email bằng userId + token trong link + mật khẩu đã đặt lúc đăng ký (sai token hoặc mật khẩu: "
+                    + "cùng 400 auth.invalid_token; sai mật khẩu tính vào khoá tài khoản)."
+            )
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         group
@@ -133,7 +137,7 @@ public sealed class AuthEndpoints : IEndpointGroup
             .RequireRateLimiting(RateLimiting.AuthPolicy)
             .WithName("ForgotPassword")
             .WithSummary(
-                "Gửi email đặt lại mật khẩu (luôn 202, không lộ email đã đăng ký hay chưa)."
+                "Gửi email đặt lại mật khẩu, kể cả tài khoản chưa xác nhận (luôn 202, không lộ email đã đăng ký hay chưa)."
             )
             .Produces(StatusCodes.Status202Accepted)
             .ProducesValidationProblem()
@@ -149,7 +153,7 @@ public sealed class AuthEndpoints : IEndpointGroup
             .RequireRateLimiting(RateLimiting.AuthPolicy)
             .WithName("ResetPassword")
             .WithSummary(
-                "Đặt lại mật khẩu bằng userId + token trong link; thu hồi mọi refresh token của tài khoản."
+                "Đặt lại mật khẩu bằng userId + token trong link; xác nhận email và thu hồi mọi refresh token của tài khoản."
             )
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()

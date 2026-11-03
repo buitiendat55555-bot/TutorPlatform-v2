@@ -6,7 +6,11 @@ namespace TutorPlatform.Application.Auth;
 public static class AuthErrors
 {
     public static Error EmailTaken { get; } =
-        Error.Conflict("auth.email_taken", "Email này đã được đăng ký.");
+        Error.Conflict(
+            "auth.email_taken",
+            "Email này đã được đăng ký. Nếu đây là email của bạn, hãy dùng chức năng \"Quên mật khẩu\" để lấy "
+                + "lại quyền truy cập."
+        );
 
     public static Error InvalidToken { get; } =
         Error.Validation("auth.invalid_token", "Liên kết không hợp lệ hoặc đã hết hạn.");

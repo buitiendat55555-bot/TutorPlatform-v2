@@ -173,15 +173,22 @@ public class PasswordResetTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
-    public async Task Forgot_ForUnconfirmedEmail_Returns202_WithoutResetMail()
+    public async Task Forgot_ForUnconfirmedEmail_SendsResetMail_ResetConfirmsEmail()
     {
         (await Api.RegisterAsync("chuaxn@example.com")).Dispose();
-        Factory.Emails.Clear();
 
-        using var response = await Api.ForgotPasswordAsync("chuaxn@example.com");
+        var (userId, token) = await RequestResetAsync("chuaxn@example.com");
+        (await Api.ResetPasswordAsync(userId, token, NewPassword)).StatusCode.ShouldBe(
+            HttpStatusCode.NoContent
+        );
 
-        response.StatusCode.ShouldBe(HttpStatusCode.Accepted);
-        Factory.Emails.Messages.ShouldBeEmpty();
+        // Đã xác nhận nhờ đặt lại mật khẩu: đăng nhập được ngay (không còn 403 email_not_confirmed).
+        using var login = await Api.LoginAsync("chuaxn@example.com", NewPassword);
+        login.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var me = await Api.GetMeAsync(
+            (await login.Content.ReadFromJsonAsync<AuthResponse>(Ct))!.AccessToken
+        );
+        (await AuthApi.ReadMeAsync(me)).EmailConfirmed.ShouldBeTrue();
     }
 
     [Theory]

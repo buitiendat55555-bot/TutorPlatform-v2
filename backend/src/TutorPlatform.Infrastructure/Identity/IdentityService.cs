@@ -112,16 +112,11 @@ public sealed class IdentityService(
 
         if (!await userManager.CheckPasswordAsync(user, password))
         {
-            // Tăng số lần sai; đến ngưỡng (5) Identity đặt lockout_end = now + 15 phút.
-            await userManager.AccessFailedAsync(user);
+            await RecordAccessFailedAsync(user);
             return PasswordCheckResult.Invalid;
         }
 
-        if (await userManager.GetAccessFailedCountAsync(user) > 0)
-        {
-            await userManager.ResetAccessFailedCountAsync(user);
-        }
-
+        await ResetAccessFailedIfAnyAsync(user);
         return PasswordCheckResult.Success(await ToAccountAsync(user));
     }
 
@@ -143,17 +138,49 @@ public sealed class IdentityService(
     public async Task<Result> ConfirmEmailAsync(
         Guid userId,
         string token,
+        string password,
         CancellationToken cancellationToken = default
     )
     {
         var user = await userManager.FindByIdAsync(userId.ToString());
-        if (user is null || !TryDecodeToken(token, out var decoded))
+        if (user is null)
+        {
+            passwordHasher.VerifyHashedPassword(new AppUser(), DummyPasswordHash.Value, password);
+            return AuthErrors.InvalidToken;
+        }
+
+        // Tài khoản không mật khẩu (Google) đã xác nhận sẵn lúc tạo; không có gì để xác nhận bằng mật khẩu.
+        if (!await userManager.HasPasswordAsync(user))
+        {
+            return AuthErrors.InvalidToken;
+        }
+
+        if (await userManager.IsLockedOutAsync(user))
+        {
+            return AuthErrors.LockedOut;
+        }
+
+        // Mật khẩu trước, token sau: sai mật khẩu luôn bị đếm (kể cả khi token cũng sai) → không dò mật khẩu được
+        // qua endpoint này nhanh hơn qua đăng nhập. Sai mật khẩu và sai token trả cùng một lỗi.
+        if (!await userManager.CheckPasswordAsync(user, password))
+        {
+            await RecordAccessFailedAsync(user);
+            return AuthErrors.InvalidToken;
+        }
+
+        if (!TryDecodeToken(token, out var decoded))
         {
             return AuthErrors.InvalidToken;
         }
 
         var result = await userManager.ConfirmEmailAsync(user, decoded);
-        return result.Succeeded ? Result.Success() : AuthErrors.InvalidToken;
+        if (!result.Succeeded)
+        {
+            return AuthErrors.InvalidToken;
+        }
+
+        await ResetAccessFailedIfAnyAsync(user);
+        return Result.Success();
     }
 
     public async Task<UserAccount?> FindByLoginAsync(
@@ -288,8 +315,16 @@ public sealed class IdentityService(
                 : MapCreateErrors(reset.Errors, NewPasswordField);
         }
 
-        // Người dùng vừa chứng minh sở hữu hộp thư: mở khoá do nhập sai mật khẩu. Khoá của admin thì giữ nguyên —
-        // nếu không, người bị khoá chỉ cần "quên mật khẩu" là tự mở được.
+        // Người dùng vừa chứng minh sở hữu hộp thư (token chỉ gửi tới hộp thư) và thay mật khẩu bằng mật khẩu của
+        // chính mình → email coi như đã xác nhận. Đây là đường lấy lại tài khoản bị người khác đăng ký trước.
+        if (!user.EmailConfirmed)
+        {
+            user.EmailConfirmed = true;
+            EnsureSucceeded(await userManager.UpdateAsync(user));
+        }
+
+        // Mở khoá do nhập sai mật khẩu. Khoá của admin thì giữ nguyên — nếu không, người bị khoá chỉ cần "quên mật
+        // khẩu" là tự mở được.
         await userManager.ResetAccessFailedCountAsync(user);
         if (
             await userManager.GetLockoutEndDateAsync(user) is { } lockoutEnd
@@ -332,6 +367,18 @@ public sealed class IdentityService(
     /// </summary>
     public static bool IsAdminLock(DateTimeOffset lockoutEnd) =>
         lockoutEnd.Year >= AdminLockoutEnd.Year;
+
+    /// <summary>Tăng số lần sai; đến ngưỡng (5) Identity đặt lockout_end = now + 15 phút.</summary>
+    private async Task RecordAccessFailedAsync(AppUser user) =>
+        await userManager.AccessFailedAsync(user);
+
+    private async Task ResetAccessFailedIfAnyAsync(AppUser user)
+    {
+        if (await userManager.GetAccessFailedCountAsync(user) > 0)
+        {
+            await userManager.ResetAccessFailedCountAsync(user);
+        }
+    }
 
     private async Task<AppUser> FindRequiredAsync(Guid userId) =>
         await userManager.FindByIdAsync(userId.ToString())

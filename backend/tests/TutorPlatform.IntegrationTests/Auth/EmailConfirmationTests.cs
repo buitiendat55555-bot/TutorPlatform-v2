@@ -123,4 +123,72 @@ public class EmailConfirmationTests(ApiFactory factory) : DatabaseTest(factory)
         response.StatusCode.ShouldBe(HttpStatusCode.Accepted);
         Factory.Emails.Messages.ShouldBeEmpty();
     }
+
+    [Fact]
+    public async Task Confirm_WithValidToken_ButWrongPassword_Returns400InvalidToken_StaysUnconfirmed()
+    {
+        (await Api.RegisterAsync("saimk@example.com")).Dispose();
+        var (userId, token) = FakeEmailSender.ParseConfirmationLink(Factory.Emails.Messages[0]);
+
+        using var response = await Api.ConfirmAsync(userId, token, "khongphaimatkhau1");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await AuthApi.ReadProblemCodeAsync(response)).ShouldBe("auth.invalid_token");
+        using var login = await Api.LoginAsync("saimk@example.com");
+        (await AuthApi.ReadProblemCodeAsync(login)).ShouldBe("auth.email_not_confirmed");
+    }
+
+    [Fact]
+    public async Task Confirm_WrongPasswordFiveTimes_LocksAccount()
+    {
+        (await Api.RegisterAsync("khoaxn@example.com")).Dispose();
+        var (userId, token) = FakeEmailSender.ParseConfirmationLink(Factory.Emails.Messages[0]);
+        for (var i = 0; i < 5; i++)
+        {
+            (await Api.ConfirmAsync(userId, token, "saimatkhau9")).Dispose();
+        }
+
+        // Đúng cả token lẫn mật khẩu nhưng đang khoá → từ chối, vẫn chưa xác nhận.
+        using var confirm = await Api.ConfirmAsync(userId, token);
+        confirm.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await AuthApi.ReadProblemCodeAsync(confirm)).ShouldBe("auth.locked_out");
+        using var login = await Api.LoginAsync("khoaxn@example.com");
+        (await AuthApi.ReadProblemCodeAsync(login)).ShouldBe("auth.locked_out");
+    }
+
+    [Fact]
+    public async Task Confirm_WithoutPassword_Returns400WithPasswordError()
+    {
+        (await Api.RegisterAsync("thieumk@example.com")).Dispose();
+        var (userId, token) = FakeEmailSender.ParseConfirmationLink(Factory.Emails.Messages[0]);
+
+        using var response = await Api.Client.PostAsJsonAsync(
+            "/api/auth/confirm-email",
+            new { userId, token },
+            Ct
+        );
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        using var json = await AuthApi.ReadJsonAsync(response);
+        json.RootElement.GetProperty("errors").TryGetProperty("Password", out _).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task ConfirmationMail_UsesGenericGreeting_NotUserSuppliedName_AndWarnsToIgnore()
+    {
+        (
+            await Api.RegisterAsync("chao@example.com", fullName: "Nhận Thưởng Ngay Tại Đây")
+        ).Dispose();
+
+        var mail = Factory.Emails.SentTo("chao@example.com").ShouldHaveSingleItem();
+
+        mail.ToName.ShouldBeNull();
+        foreach (var body in new[] { mail.TextBody, mail.HtmlBody })
+        {
+            body.ShouldNotContain("Nhận Thưởng");
+            body.ShouldContain("Chào bạn");
+            body.ShouldContain("Nếu bạn không tạo tài khoản này");
+            body.ShouldContain("mật khẩu bạn đã đặt lúc đăng ký");
+        }
+    }
 }

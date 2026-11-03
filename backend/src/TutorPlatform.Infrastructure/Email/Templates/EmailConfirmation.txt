@@ -1,10 +1,12 @@
-Chào {{FullName}},
+Chào bạn,
 
 Cảm ơn bạn đã đăng ký tài khoản TutorPlatform. Vui lòng xác nhận địa chỉ email bằng cách mở liên kết sau:
 
 {{Link}}
 
-Liên kết có hiệu lực trong 24 giờ. Nếu bạn không đăng ký tài khoản, hãy bỏ qua email này.
+Trang xác nhận sẽ hỏi mật khẩu bạn đã đặt lúc đăng ký. Liên kết có hiệu lực trong 24 giờ.
+
+Nếu bạn không tạo tài khoản này, hãy bỏ qua email này — tài khoản sẽ không được kích hoạt. Nếu muốn dùng địa chỉ email này với TutorPlatform, hãy chọn "Quên mật khẩu" để tự đặt mật khẩu của bạn.
 
 Trân trọng,
 Đội ngũ TutorPlatform

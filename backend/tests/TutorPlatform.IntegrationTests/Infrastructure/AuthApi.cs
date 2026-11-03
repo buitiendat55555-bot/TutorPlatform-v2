@@ -34,8 +34,21 @@ public sealed class AuthApi(ApiFactory factory, HttpClient client)
             Ct
         );
 
-    public Task<HttpResponseMessage> ConfirmAsync(Guid userId, string token) =>
-        client.PostAsJsonAsync("/api/auth/confirm-email", new { userId, token }, Ct);
+    public Task<HttpResponseMessage> ConfirmAsync(
+        Guid userId,
+        string token,
+        string password = DefaultPassword
+    ) =>
+        client.PostAsJsonAsync(
+            "/api/auth/confirm-email",
+            new
+            {
+                userId,
+                token,
+                password,
+            },
+            Ct
+        );
 
     public Task<HttpResponseMessage> LoginAsync(string email, string password = DefaultPassword) =>
         client.PostAsJsonAsync("/api/auth/login", new { email, password }, Ct);
@@ -99,7 +112,7 @@ public sealed class AuthApi(ApiFactory factory, HttpClient client)
         var (userId, token) = FakeEmailSender.ParseConfirmationLink(
             factory.Emails.SentTo(email)[^1]
         );
-        using var confirm = await ConfirmAsync(userId, token);
+        using var confirm = await ConfirmAsync(userId, token, password);
         confirm.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         return userId;
     }

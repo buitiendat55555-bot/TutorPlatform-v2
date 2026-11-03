@@ -5,8 +5,14 @@ using TutorPlatform.Application.Common.Results;
 
 namespace TutorPlatform.Application.Auth.ConfirmEmail;
 
-/// <summary>Xác nhận email bằng <c>userId</c> + <c>token</c> (Base64Url) lấy từ link trong email.</summary>
-public sealed record ConfirmEmailCommand(Guid UserId, string Token) : ICommand<Result>;
+/// <summary>
+/// Xác nhận email bằng <c>userId</c> + <c>token</c> (Base64Url) lấy từ link trong email, KÈM mật khẩu đã đặt lúc đăng
+/// ký. Bắt mật khẩu để chống chiếm tài khoản đăng ký trước (pre-account takeover): kẻ xấu đăng ký bằng email của
+/// nạn nhân với mật khẩu của họ; nếu chỉ cần bấm link, nạn nhân sẽ vô tình "kích hoạt" mật khẩu của kẻ xấu. Nạn nhân
+/// không biết mật khẩu đó → dùng "Quên mật khẩu" để đặt mật khẩu của chính mình (đặt lại cũng xác nhận email).
+/// </summary>
+public sealed record ConfirmEmailCommand(Guid UserId, string Token, string Password)
+    : ICommand<Result>;
 
 public sealed class ConfirmEmailCommandValidator : AbstractValidator<ConfirmEmailCommand>
 {
@@ -14,6 +20,7 @@ public sealed class ConfirmEmailCommandValidator : AbstractValidator<ConfirmEmai
     {
         RuleFor(x => x.UserId).NotEmpty().WithMessage("Thiếu mã người dùng.");
         RuleFor(x => x.Token).NotEmpty().WithMessage("Thiếu mã xác nhận.");
+        RuleFor(x => x.Password).NotEmpty().WithMessage("Mật khẩu là bắt buộc.");
     }
 }
 
@@ -29,6 +36,7 @@ public sealed class ConfirmEmailCommandHandler(IIdentityService identityService)
         return await identityService.ConfirmEmailAsync(
             command.UserId,
             command.Token,
+            command.Password,
             cancellationToken
         );
     }

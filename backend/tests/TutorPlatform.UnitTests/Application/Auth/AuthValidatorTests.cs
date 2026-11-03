@@ -77,9 +77,11 @@ public class AuthValidatorTests
     public void ConfirmEmail_Empty_Fails()
     {
         var errors = new ConfirmEmailCommandValidator()
-            .Validate(new ConfirmEmailCommand(Guid.Empty, ""))
+            .Validate(new ConfirmEmailCommand(Guid.Empty, "", ""))
             .Errors;
-        errors.Select(e => e.PropertyName).ShouldBe(["UserId", "Token"], ignoreOrder: true);
+        errors
+            .Select(e => e.PropertyName)
+            .ShouldBe(["UserId", "Token", "Password"], ignoreOrder: true);
     }
 
     [Fact]

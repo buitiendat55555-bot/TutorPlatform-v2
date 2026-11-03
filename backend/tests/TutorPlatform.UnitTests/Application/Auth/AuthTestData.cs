@@ -40,18 +40,13 @@ internal static class AuthTestData
         {
             templates = Substitute.For<IEmailTemplates>();
             templates
-                .EmailConfirmation(
-                    Arg.Any<string>(),
-                    Arg.Any<string>(),
-                    Arg.Any<Guid>(),
-                    Arg.Any<string>()
-                )
+                .EmailConfirmation(Arg.Any<string>(), Arg.Any<Guid>(), Arg.Any<string>())
                 .Returns(ci => new EmailMessage(
                     ci.ArgAt<string>(0),
-                    ci.ArgAt<string>(1),
+                    null,
                     "subject",
-                    "html " + ci.ArgAt<string>(3),
-                    "text " + ci.ArgAt<string>(3)
+                    "html " + ci.ArgAt<string>(2),
+                    "text " + ci.ArgAt<string>(2)
                 ));
         }
 

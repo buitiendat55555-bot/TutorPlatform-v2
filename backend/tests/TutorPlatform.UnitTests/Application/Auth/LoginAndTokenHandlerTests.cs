@@ -214,17 +214,19 @@ public class EmailConfirmationHandlerTests
     {
         var userId = Guid.CreateVersion7();
         _identity
-            .ConfirmEmailAsync(userId, "tok", Arg.Any<CancellationToken>())
+            .ConfirmEmailAsync(userId, "tok", "matkhau123", Arg.Any<CancellationToken>())
             .Returns(Result.Success());
         _identity
-            .ConfirmEmailAsync(userId, "sai", Arg.Any<CancellationToken>())
+            .ConfirmEmailAsync(userId, "sai", "matkhau123", Arg.Any<CancellationToken>())
             .Returns(Result.Failure(AuthErrors.InvalidToken));
         var handler = new ConfirmEmailCommandHandler(_identity);
 
-        (await handler.Handle(new ConfirmEmailCommand(userId, "tok"), Ct)).IsSuccess.ShouldBeTrue();
-        (await handler.Handle(new ConfirmEmailCommand(userId, "sai"), Ct)).Error.ShouldBe(
-            AuthErrors.InvalidToken
-        );
+        (
+            await handler.Handle(new ConfirmEmailCommand(userId, "tok", "matkhau123"), Ct)
+        ).IsSuccess.ShouldBeTrue();
+        (
+            await handler.Handle(new ConfirmEmailCommand(userId, "sai", "matkhau123"), Ct)
+        ).Error.ShouldBe(AuthErrors.InvalidToken);
     }
 
     [Fact]

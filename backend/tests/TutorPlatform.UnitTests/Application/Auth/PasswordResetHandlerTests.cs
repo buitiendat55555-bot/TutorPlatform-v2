@@ -19,13 +19,13 @@ public class ForgotPasswordCommandHandlerTests
     public ForgotPasswordCommandHandlerTests()
     {
         _templates
-            .PasswordReset(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<Guid>(), Arg.Any<string>())
+            .PasswordReset(Arg.Any<string>(), Arg.Any<Guid>(), Arg.Any<string>())
             .Returns(ci => new EmailMessage(
                 ci.ArgAt<string>(0),
-                ci.ArgAt<string>(1),
+                null,
                 "subject",
-                "html " + ci.ArgAt<string>(3),
-                "text " + ci.ArgAt<string>(3)
+                "html " + ci.ArgAt<string>(2),
+                "text " + ci.ArgAt<string>(2)
             ));
     }
 
@@ -34,10 +34,12 @@ public class ForgotPasswordCommandHandlerTests
     private ForgotPasswordCommandHandler Handler =>
         new(_identity, _templates, _email, NullLogger<ForgotPasswordCommandHandler>.Instance);
 
-    [Fact]
-    public async Task ConfirmedUser_SendsResetMailWithToken()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)] // chưa xác nhận: chủ email thật lấy lại tài khoản người khác đăng ký trước
+    public async Task ExistingUser_SendsResetMailWithToken(bool emailConfirmed)
     {
-        var user = AuthTestData.User();
+        var user = AuthTestData.User(emailConfirmed: emailConfirmed);
         _identity.FindByEmailAsync("a@example.com", Arg.Any<CancellationToken>()).Returns(user);
         _identity
             .GeneratePasswordResetTokenAsync(user.Id, Arg.Any<CancellationToken>())
@@ -46,7 +48,7 @@ public class ForgotPasswordCommandHandlerTests
         var result = await Handler.Handle(new ForgotPasswordCommand(" a@example.com "), Ct);
 
         result.IsSuccess.ShouldBeTrue();
-        _templates.Received(1).PasswordReset(user.Email, user.FullName, user.Id, "reset-tok");
+        _templates.Received(1).PasswordReset(user.Email, user.Id, "reset-tok");
         await _email
             .Received(1)
             .SendAsync(
@@ -55,14 +57,12 @@ public class ForgotPasswordCommandHandlerTests
             );
     }
 
-    [Theory]
-    [InlineData(false)] // không tồn tại
-    [InlineData(true)] // tồn tại nhưng chưa xác nhận email
-    public async Task UnknownOrUnconfirmed_SucceedsWithoutMail(bool exists)
+    [Fact]
+    public async Task UnknownEmail_SucceedsWithoutMail()
     {
         _identity
             .FindByEmailAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(exists ? AuthTestData.User(emailConfirmed: false) : null);
+            .Returns((UserAccount?)null);
 
         var result = await Handler.Handle(new ForgotPasswordCommand("a@example.com"), Ct);
 

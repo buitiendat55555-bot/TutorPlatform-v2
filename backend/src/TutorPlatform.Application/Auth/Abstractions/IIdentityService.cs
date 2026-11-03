@@ -37,10 +37,15 @@ public interface IIdentityService
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>Xác nhận email bằng token Base64Url. Lỗi: <see cref="AuthErrors.InvalidToken"/>.</summary>
+    /// <summary>
+    /// Xác nhận email bằng token Base64Url KÈM mật khẩu hiện tại của tài khoản. Sai mật khẩu tính vào số lần sai
+    /// (khoá như đăng nhập). Lỗi: <see cref="AuthErrors.InvalidToken"/> (token sai/hết hạn, sai mật khẩu, không có
+    /// người dùng hoặc tài khoản không có mật khẩu — cùng một lỗi), <see cref="AuthErrors.LockedOut"/>.
+    /// </summary>
     Task<Result> ConfirmEmailAsync(
         Guid userId,
         string token,
+        string password,
         CancellationToken cancellationToken = default
     );
 
@@ -92,8 +97,8 @@ public interface IIdentityService
     Task UnlockAsync(Guid userId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Đặt lại mật khẩu bằng token Base64Url: đổi mật khẩu + security stamp, xoá số lần sai và bỏ khoá do nhập sai
-    /// (khoá của admin giữ nguyên).
+    /// Đặt lại mật khẩu bằng token Base64Url: đổi mật khẩu + security stamp, xoá số lần sai, bỏ khoá do nhập sai
+    /// (khoá của admin giữ nguyên) và đánh dấu email đã xác nhận (người dùng vừa chứng minh sở hữu hộp thư).
     /// Lỗi: <see cref="AuthErrors.InvalidToken"/> (token sai/hết hạn/đã dùng hoặc không có người dùng — cùng một
     /// lỗi), lỗi validation khi mật khẩu không đạt chính sách.
     /// </summary>

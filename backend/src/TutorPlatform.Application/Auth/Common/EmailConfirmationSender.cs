@@ -28,7 +28,7 @@ public sealed partial class EmailConfirmationSender(
             return;
         }
 
-        var message = emailTemplates.EmailConfirmation(user.Email, user.FullName, user.Id, token);
+        var message = emailTemplates.EmailConfirmation(user.Email, user.Id, token);
         try
         {
             await emailSender.SendAsync(message, cancellationToken);

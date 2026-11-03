@@ -16,7 +16,7 @@ public sealed class AppOptions
 
 /// <summary>
 /// Dựng email từ file mẫu nhúng (<c>Email/Templates/*.html|*.txt</c>), thay <c>{{Tên}}</c> bằng giá trị (bản HTML được
-/// mã hoá HTML để chống chèn mã qua họ tên).
+/// mã hoá HTML). Không chèn dữ liệu người dùng tự nhập (họ tên) — xem <see cref="IEmailTemplates"/>.
 /// </summary>
 public sealed class EmailTemplates(IOptions<AppOptions> appOptions) : IEmailTemplates
 {
@@ -26,31 +26,26 @@ public sealed class EmailTemplates(IOptions<AppOptions> appOptions) : IEmailTemp
         StringComparer.Ordinal
     );
 
-    public EmailMessage EmailConfirmation(
-        string toEmail,
-        string fullName,
-        Guid userId,
-        string token
-    )
+    public EmailMessage EmailConfirmation(string toEmail, Guid userId, string token)
     {
-        var values = Values(fullName, BuildLink("confirm-email", userId, token));
+        var values = Values(BuildLink("confirm-email", userId, token));
 
         return new EmailMessage(
             toEmail,
-            fullName,
+            null,
             "Xác nhận email tài khoản TutorPlatform",
             Render("EmailConfirmation.html", values, html: true),
             Render("EmailConfirmation.txt", values, html: false)
         );
     }
 
-    public EmailMessage PasswordReset(string toEmail, string fullName, Guid userId, string token)
+    public EmailMessage PasswordReset(string toEmail, Guid userId, string token)
     {
-        var values = Values(fullName, BuildLink("reset-password", userId, token));
+        var values = Values(BuildLink("reset-password", userId, token));
 
         return new EmailMessage(
             toEmail,
-            fullName,
+            null,
             "Đặt lại mật khẩu tài khoản TutorPlatform",
             Render("PasswordReset.html", values, html: true),
             Render("PasswordReset.txt", values, html: false)
@@ -62,8 +57,8 @@ public sealed class EmailTemplates(IOptions<AppOptions> appOptions) : IEmailTemp
         $"{appOptions.Value.WebBaseUrl.TrimEnd('/')}/{path}"
         + $"?userId={Uri.EscapeDataString(userId.ToString())}&token={Uri.EscapeDataString(token)}";
 
-    private static Dictionary<string, string> Values(string fullName, string link) =>
-        new(StringComparer.Ordinal) { ["FullName"] = fullName, ["Link"] = link };
+    private static Dictionary<string, string> Values(string link) =>
+        new(StringComparer.Ordinal) { ["Link"] = link };
 
     private static string Render(
         string templateName,

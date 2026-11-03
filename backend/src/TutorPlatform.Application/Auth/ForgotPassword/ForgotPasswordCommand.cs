@@ -9,8 +9,9 @@ using TutorPlatform.Application.Common.Results;
 namespace TutorPlatform.Application.Auth.ForgotPassword;
 
 /// <summary>
-/// Yêu cầu đặt lại mật khẩu. Luôn thành công (API trả 202) để không lộ email nào đã đăng ký; chỉ thực sự gửi
-/// mail khi tài khoản tồn tại và đã xác nhận email (tài khoản chưa xác nhận thì chưa chứng minh sở hữu hộp thư).
+/// Yêu cầu đặt lại mật khẩu. Luôn thành công (API trả 202) để không lộ email nào đã đăng ký; gửi mail khi tài khoản
+/// tồn tại, KỂ CẢ khi chưa xác nhận email: đó là đường để chủ email thật lấy lại tài khoản mà người khác đã đăng ký
+/// trước bằng email của họ (mail chỉ tới hộp thư thật; đặt lại thành công thì email được xác nhận).
 /// </summary>
 public sealed record ForgotPasswordCommand(string Email) : ICommand<Result>;
 
@@ -37,7 +38,7 @@ public sealed partial class ForgotPasswordCommandHandler(
         ArgumentNullException.ThrowIfNull(command);
 
         var user = await identityService.FindByEmailAsync(command.Email.Trim(), cancellationToken);
-        if (user is not { EmailConfirmed: true })
+        if (user is null)
         {
             return Result.Success();
         }
@@ -51,7 +52,7 @@ public sealed partial class ForgotPasswordCommandHandler(
             return Result.Success();
         }
 
-        var message = emailTemplates.PasswordReset(user.Email, user.FullName, user.Id, token);
+        var message = emailTemplates.PasswordReset(user.Email, user.Id, token);
         try
         {
             await emailSender.SendAsync(message, cancellationToken);
