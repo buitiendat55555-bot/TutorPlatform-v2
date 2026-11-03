@@ -138,7 +138,7 @@ Giao: `backend-dotnet`.
 **Files:** `Application/Admin/Users/{ListUsers,SetUserLock}/*`, `Api/Endpoints/AdminUserEndpoints.cs`.
 - `GET /api/admin/users?page=&pageSize=&search=&role=` → `PagedResult<UserSummaryDto>` (Admin).
 - `POST /api/admin/users/{id}/lock` / `unlock` (Admin; không tự khoá chính mình).
-- [ ] Test trước: Student/Tutor → 403; Admin → 200 đúng phân trang/lọc; khoá user → user đó login 401 và refresh 401.
+- [ ] Test trước: Student/Tutor → 403; Admin → 200 đúng phân trang/lọc; khoá user → user đó login 403 `auth.locked_out` và refresh 401.
 - [ ] Commit `feat(admin): danh sach va khoa nguoi dung`.
 
 ### Task 9: Seed dữ liệu
