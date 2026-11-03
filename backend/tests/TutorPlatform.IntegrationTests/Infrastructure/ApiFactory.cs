@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Respawn;
 using Respawn.Graph;
+using TutorPlatform.Api.Endpoints;
 using TutorPlatform.Infrastructure.Persistence;
 
 namespace TutorPlatform.IntegrationTests.Infrastructure;
@@ -59,6 +61,9 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", ConnectionString);
         builder.UseSetting("Database:MigrateOnStartup", "true");
+        builder.ConfigureTestServices(services =>
+            services.AddSingleton<IEndpointGroup, TestEndpoints>()
+        );
     }
 
     public override async ValueTask DisposeAsync()

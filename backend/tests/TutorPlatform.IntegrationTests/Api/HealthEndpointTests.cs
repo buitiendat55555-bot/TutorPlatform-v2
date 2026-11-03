@@ -1,4 +1,8 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
+using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.IntegrationTests.Infrastructure;
 
 namespace TutorPlatform.IntegrationTests.Api;
@@ -19,6 +23,17 @@ public class HealthEndpointTests(ApiFactory factory)
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("Healthy", body);
+    }
+
+    // /health phải phản ánh cả kết nối PostgreSQL, không chỉ tiến trình còn sống.
+    [Fact]
+    public void HealthChecks_IncludeDatabaseCheck()
+    {
+        var options = factory
+            .Services.GetRequiredService<IOptions<HealthCheckServiceOptions>>()
+            .Value;
+
+        options.Registrations.Select(r => r.Name).ShouldContain(nameof(AppDbContext));
     }
 
     // Render/Docker healthcheck đọc body dạng văn bản thuần; đổi sang JSON phải là quyết định có chủ đích.
