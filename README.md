@@ -65,6 +65,32 @@ dotnet user-secrets list --project backend/src/TutorPlatform.Api   # kiểm tra 
 
 Môi trường khác (Docker, Render) đặt bằng biến môi trường `Jwt__SigningKey`. Email xác nhận tài khoản gửi qua SMTP Mailpit (`localhost:1025`), xem hộp thư tại http://localhost:8025.
 
+### Seed dữ liệu
+
+Mỗi lần khởi động, sau bước migrate (nếu `Database:MigrateOnStartup=true`), API chạy seed. Seed không trùng lặp: chạy lại không tạo thêm bản ghi.
+
+| Cờ | Mặc định | Nội dung |
+|---|---|---|
+| `Seed:ReferenceData` | `true` (cả production) | 3 vai trò, 12 môn học, 6 cấp học |
+| `Seed:Demo` | `false`; profile `http` trong `launchSettings.json` bật `true` | 1 admin, 3 học viên, 6 gia sư (4 đã duyệt, 2 chờ duyệt), mọi tài khoản đã xác nhận email |
+
+Tài khoản demo không có mật khẩu mặc định. Trước lần chạy đầu, đặt mật khẩu ngẫu nhiên bằng user-secrets (≥ 8 ký tự, có chữ và số). Thiếu mật khẩu thì API ghi cảnh báo và bỏ qua phần demo tương ứng:
+
+```bash
+dotnet user-secrets set "Seed:AdminPassword" "$(openssl rand -base64 18)" --project backend/src/TutorPlatform.Api
+dotnet user-secrets set "Seed:DemoPassword"  "$(openssl rand -base64 18)" --project backend/src/TutorPlatform.Api
+dotnet user-secrets list --project backend/src/TutorPlatform.Api   # xem lại mật khẩu để đăng nhập
+```
+
+| Vai trò | Email | Ghi chú |
+|---|---|---|
+| Admin | `admin@tutorplatform.local` (đổi bằng `Seed:AdminEmail`) | mật khẩu `Seed:AdminPassword` |
+| Học viên | `minhanh.nguyen@`, `giabao.tran@`, `khanhlinh.le@demo.tutorplatform.local` | mật khẩu `Seed:DemoPassword` |
+| Gia sư đã duyệt | `lan.nguyen@` (Toán, Hà Nội), `quan.tran@` (IELTS, online), `phuc.le@` (Lý/Hoá, TP. Hồ Chí Minh), `ha.pham@` (Ngữ văn, Đà Nẵng) `demo.tutorplatform.local` | mật khẩu `Seed:DemoPassword` |
+| Gia sư chờ duyệt | `ducanh.vo@` (Lập trình), `mai.dang@` (Tiếng Anh tiểu học) `demo.tutorplatform.local` | mật khẩu `Seed:DemoPassword` |
+
+Nếu một email demo đã thuộc tài khoản có vai trò khác (ví dụ ai đó tự đăng ký `admin@tutorplatform.local` làm học viên), seed bỏ qua email đó và không cấp thêm vai trò. Nếu CSDL chưa có bảng (chưa migrate), API ghi lỗi Critical rồi dừng.
+
 ## Kiểm thử
 
 ```bash

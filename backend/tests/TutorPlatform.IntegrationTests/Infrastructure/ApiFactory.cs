@@ -13,6 +13,7 @@ using TutorPlatform.Api.Endpoints;
 using TutorPlatform.Application.Auth.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Infrastructure.Persistence;
+using TutorPlatform.Infrastructure.Persistence.Seeding;
 
 namespace TutorPlatform.IntegrationTests.Infrastructure;
 
@@ -58,7 +59,9 @@ public sealed class ApiFactory(PostgresFixture postgres)
             {
                 DbAdapter = DbAdapter.Postgres,
                 SchemasToInclude = ["public"],
-                // Vai trò được tạo lúc khởi động (RoleSeeder) → giữ lại giữa các test.
+                // Vai trò được tạo lúc khởi động (ReferenceDataSeeder) → giữ lại giữa các test. Danh mục môn/cấp học
+                // thì bị xoá như dữ liệu thường để test tự tạo môn riêng (vd. slug "toan"); test cần danh mục chuẩn
+                // gọi SeedReferenceDataAsync.
                 TablesToIgnore = [new Table("__EFMigrationsHistory"), new Table("roles")],
             }
         );
@@ -77,6 +80,15 @@ public sealed class ApiFactory(PostgresFixture postgres)
         await _respawner.ResetAsync(connection);
         Emails.Clear();
         Google.Clear();
+    }
+
+    /// <summary>Chạy lại seed danh mục chuẩn (vai trò, môn học, cấp học) — idempotent.</summary>
+    public async Task SeedReferenceDataAsync()
+    {
+        await using var scope = CreateScope();
+        await scope
+            .ServiceProvider.GetRequiredService<ReferenceDataSeeder>()
+            .SeedAsync(TestContext.Current.CancellationToken);
     }
 
     /// <summary>Mở scope DI để lấy <see cref="AppDbContext"/> hay dịch vụ khác trong test.</summary>

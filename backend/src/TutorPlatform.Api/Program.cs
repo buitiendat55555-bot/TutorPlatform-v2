@@ -3,8 +3,8 @@ using TutorPlatform.Api.Endpoints;
 using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application;
 using TutorPlatform.Infrastructure;
-using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Persistence;
+using TutorPlatform.Infrastructure.Persistence.Seeding;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,13 +15,19 @@ builder.Services.AddEndpointGroups(typeof(Program).Assembly);
 
 var app = builder.Build();
 
-// Development/Testing: tự áp dụng migration khi khởi động rồi tạo vai trò (idempotent). Production để false,
-// migrate + seed bằng bước triển khai (Task 9).
+// Khởi tạo CSDL lúc khởi động, theo thứ tự:
+//   1. Migrate — chỉ khi Database:MigrateOnStartup=true (Development/Testing). Production để false: migration áp dụng
+//      ở bước triển khai.
+//   2. Seed danh mục — Seed:ReferenceData (mặc định true, chạy cả production): vai trò, môn học, cấp học; idempotent.
+//   3. Seed demo — Seed:Demo=true (chỉ bật ở profile http): admin, học viên, gia sư mẫu; cần Seed:AdminPassword và
+//      Seed:DemoPassword (user-secrets), thiếu thì bỏ qua.
+// CSDL chưa có bảng (quên migrate) → seed log Critical và ném exception, app dừng thay vì chạy với CSDL rỗng.
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     await app.Services.MigrateDatabaseAsync(app.Lifetime.ApplicationStopping);
-    await app.Services.SeedRolesAsync();
 }
+
+await app.Services.SeedDatabaseAsync(app.Lifetime.ApplicationStopping);
 
 // Thứ tự middleware: log request → lỗi → status code pages → routing → CORS → rate limit → xác thực → phân quyền
 // → endpoint. Log request ngoài cùng để ghi mã trạng thái THẬT sau khi exception handler đã xử lý (nằm trong thì

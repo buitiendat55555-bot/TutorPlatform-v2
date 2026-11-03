@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Persistence;
+using TutorPlatform.Infrastructure.Persistence.Seeding;
 
 namespace TutorPlatform.Infrastructure;
 
@@ -14,7 +15,7 @@ public static class DependencyInjection
 
     /// <summary>
     /// Đăng ký dịch vụ hạ tầng: EF Core (PostgreSQL + pgvector), truy vấn, đồng hồ hệ thống, Identity + JWT,
-    /// phân quyền, email.
+    /// phân quyền, email, seed dữ liệu.
     /// </summary>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
@@ -52,6 +53,10 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
 
         services.AddAuthInfrastructure();
+
+        services.AddOptions<SeedOptions>().BindConfiguration(SeedOptions.SectionName);
+        services.AddScoped<ReferenceDataSeeder>();
+        services.AddScoped<DemoSeeder>();
 
         return services;
     }
