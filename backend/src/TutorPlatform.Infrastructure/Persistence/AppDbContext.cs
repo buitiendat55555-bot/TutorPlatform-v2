@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
@@ -65,6 +66,26 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     void IAppDbContext.Add<TEntity>(TEntity entity) => Add(entity);
 
     void IAppDbContext.Remove<TEntity>(TEntity entity) => Remove(entity);
+
+    /// <summary>
+    /// Lưu qua cổng của Application: vi phạm unique (PostgreSQL <c>23505</c>) → <see cref="UniqueConstraintViolationException"/>
+    /// để handler trả 409 mà không biết Npgsql. Lời gọi trực tiếp <see cref="DbContext.SaveChangesAsync(CancellationToken)"/>
+    /// (Identity, seed) giữ nguyên <see cref="DbUpdateException"/>.
+    /// </summary>
+    async Task<int> IAppDbContext.SaveChangesAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException
+                    is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg
+            )
+        {
+            throw new UniqueConstraintViolationException(pg.ConstraintName, ex.Message, ex);
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -57,6 +57,7 @@ public sealed class TutorMeEndpoints : IEndpointGroup
             .Produces<MyTutorProfileDto>()
             .Produces<MyTutorProfileDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden);
 

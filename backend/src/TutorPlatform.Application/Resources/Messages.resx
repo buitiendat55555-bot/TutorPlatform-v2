@@ -255,4 +255,8 @@
     <value>File không còn trên máy chủ.</value>
     <comment>file.not_found</comment>
   </data>
+  <data name="TutorProfileAlreadyExists" xml:space="preserve">
+    <value>Hồ sơ gia sư vừa được tạo bởi một yêu cầu khác. Vui lòng tải lại hồ sơ rồi thử lại.</value>
+    <comment>tutor.profile_conflict</comment>
+  </data>
 </root>

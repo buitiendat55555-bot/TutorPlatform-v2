@@ -21,6 +21,10 @@ public static class TutorErrors
     public static Error CertificateNotFound { get; } =
         Error.NotFound("tutor.certificate_not_found", Messages.TutorCertificateNotFound);
 
+    /// <summary>Hồ sơ vừa được tạo bởi request song song khác (unique <c>user_id</c>) → 409.</summary>
+    public static Error ProfileConflict { get; } =
+        Error.Conflict("tutor.profile_conflict", Messages.TutorProfileAlreadyExists);
+
     public static Error InvalidStatusForReview { get; } =
         Error.Conflict("tutor.invalid_status", Messages.TutorReviewInvalidStatus);
 
@@ -33,10 +37,7 @@ public static class TutorErrors
     public static Error TooManyCertificates { get; } =
         Error.Validation(
             "tutor.too_many_certificates",
-            TutorValidation.Format(
-                Messages.TutorTooManyCertificates,
-                TutorProfile.MaxCertificates
-            )
+            TutorValidation.Format(Messages.TutorTooManyCertificates, TutorProfile.MaxCertificates)
         );
 
     public static Error FileRequired { get; } =

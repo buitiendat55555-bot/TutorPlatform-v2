@@ -159,7 +159,16 @@ public sealed class UpsertMyTutorProfileCommandHandler(
             return TutorErrors.FromDomain(ex);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintViolationException) when (created)
+        {
+            // Hai PUT tạo hồ sơ song song: cả hai không thấy hồ sơ, index unique user_id chặn request đến sau.
+            return TutorErrors.ProfileConflict;
+        }
+
         var dto = await TutorProfileMapper.ToMyDtoAsync(profile, db, executor, cancellationToken);
         return new UpsertTutorProfileResult(dto, created);
     }
