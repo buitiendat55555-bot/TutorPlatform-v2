@@ -24,6 +24,13 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+    ignore:
+      # Giữ TypeScript 5.x: typescript-eslint và openapi-typescript chưa hỗ trợ TypeScript 7 (ADR 0001).
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # @types/node đi theo phiên bản Node đang dùng (web/.nvmrc = 24), không nâng major tự động.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: pub
     directory: /mobile
     schedule:
