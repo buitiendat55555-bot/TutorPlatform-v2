@@ -91,6 +91,26 @@ dotnet user-secrets list --project backend/src/TutorPlatform.Api   # xem lại m
 
 Nếu một email demo đã thuộc tài khoản có vai trò khác (ví dụ ai đó tự đăng ký `admin@tutorplatform.local` làm học viên), seed bỏ qua email đó và không cấp thêm vai trò. Nếu CSDL chưa có bảng (chưa migrate), API ghi lỗi Critical rồi dừng.
 
+### API hiện có
+
+Tài liệu đầy đủ và gọi thử trực tiếp tại http://localhost:5080/scalar (chỉ ở Development). Lỗi luôn trả `application/problem+json` có `code` (mã ổn định để client xử lý, vd. `auth.invalid_credentials`), `detail` (tiếng Việt) và `traceId`; lỗi validate có thêm `errors` theo tên trường camelCase.
+
+| Method | Route | Quyền |
+|---|---|---|
+| POST | `/api/auth/register` | ẩn danh — 201, gửi mail xác nhận, **không** trả token |
+| POST | `/api/auth/confirm-email` | ẩn danh — `{ userId, token, password }` (phải nhập mật khẩu đã đăng ký) |
+| POST | `/api/auth/resend-confirmation`, `/forgot-password` | ẩn danh — luôn 202 |
+| POST | `/api/auth/reset-password` | ẩn danh — link trong mail, hạn 1 giờ |
+| POST | `/api/auth/login`, `/refresh`, `/google` | ẩn danh — trả access token (15 phút) + refresh token (7 ngày, xoay vòng) |
+| POST | `/api/auth/logout` | đã đăng nhập |
+| GET | `/api/users/me` | đã đăng nhập |
+| GET | `/api/admin/users?page=&pageSize=&search=&role=` | Admin |
+| POST | `/api/admin/users/{id}/lock`, `/unlock` | Admin |
+
+Nhóm `/api/auth` giới hạn 10 request/phút/IP (`RateLimiting:Auth`). Đăng nhập Google tắt cho tới khi đặt `Auth:Google:ClientIds:0` bằng user-secrets. Thiết kế xác thực và các rủi ro chấp nhận: [ADR 0002](docs/adr/0002-xac-thuc-jwt-refresh-token.md); cấu trúc use case: [ADR 0003](docs/adr/0003-cqrs-mediator-result.md); sơ đồ CSDL: [docs/erd.md](docs/erd.md).
+
+Thử nhanh luồng đăng ký: gọi `register` trong Scalar → mở Mailpit (http://localhost:8025) lấy `userId` và `token` từ link → gọi `confirm-email` kèm mật khẩu → `login` → bấm *Authorize* trong Scalar, dán `accessToken` → gọi `GET /api/users/me`.
+
 ## Kiểm thử
 
 ```bash
