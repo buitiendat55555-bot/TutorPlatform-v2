@@ -80,4 +80,113 @@
   <data name="TutorInvalidStatus" xml:space="preserve">
     <value>Chỉ hồ sơ đang chờ duyệt mới được duyệt hoặc từ chối.</value>
   </data>
+  <data name="TutorResubmitInvalidStatus" xml:space="preserve">
+    <value>Chỉ hồ sơ bị từ chối mới được nộp lại.</value>
+  </data>
+  <data name="TutorInvalidIntroVideo" xml:space="preserve">
+    <value>Video giới thiệu phải là đường dẫn https của YouTube hoặc Vimeo, tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="TutorInvalidRating" xml:space="preserve">
+    <value>Điểm đánh giá không hợp lệ.</value>
+  </data>
+  <data name="TutorTooManyCertificates" xml:space="preserve">
+    <value>Mỗi gia sư tải lên tối đa {0} bằng cấp.</value>
+    <comment>{0}: số bằng cấp tối đa</comment>
+  </data>
+  <data name="TutorInvalidCertificateTitle" xml:space="preserve">
+    <value>Tên bằng cấp bắt buộc, tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="TutorInvalidCertificateFile" xml:space="preserve">
+    <value>File bằng cấp không hợp lệ.</value>
+  </data>
+  <data name="TutorTooManyAvailabilitySlots" xml:space="preserve">
+    <value>Lịch rảnh tối đa {0} khung giờ.</value>
+    <comment>{0}: số khung tối đa</comment>
+  </data>
+  <data name="TutorInvalidAvailabilitySlot" xml:space="preserve">
+    <value>Khung giờ rảnh phải có giờ bắt đầu trước giờ kết thúc, theo bước {0} phút.</value>
+    <comment>{0}: bước thời gian (phút)</comment>
+  </data>
+  <data name="TutorOverlappingAvailability" xml:space="preserve">
+    <value>Các khung giờ rảnh trong cùng một ngày không được chồng lấn.</value>
+  </data>
+  <data name="BookingInvalidStudent" xml:space="preserve">
+    <value>Thiếu học viên của lịch đặt.</value>
+  </data>
+  <data name="BookingTutorNotAvailable" xml:space="preserve">
+    <value>Gia sư chưa được duyệt nên chưa nhận đặt lịch.</value>
+  </data>
+  <data name="BookingSelfBooking" xml:space="preserve">
+    <value>Không thể tự đặt lịch với chính mình.</value>
+  </data>
+  <data name="BookingSubjectNotOffered" xml:space="preserve">
+    <value>Gia sư không dạy môn này cho cấp học này.</value>
+  </data>
+  <data name="BookingModeNotSupported" xml:space="preserve">
+    <value>Gia sư không dạy theo hình thức này.</value>
+  </data>
+  <data name="BookingInvalidDuration" xml:space="preserve">
+    <value>Thời lượng buổi học từ {0} đến {1} phút, theo bước 30 phút.</value>
+    <comment>{0}: số phút tối thiểu, {1}: số phút tối đa</comment>
+  </data>
+  <data name="BookingInvalidWeeks" xml:space="preserve">
+    <value>Số tuần học từ 1 (buổi lẻ) đến {0}.</value>
+    <comment>{0}: số tuần tối đa</comment>
+  </data>
+  <data name="BookingInvalidStart" xml:space="preserve">
+    <value>Giờ bắt đầu phải sau thời điểm hiện tại ít nhất {0} giờ, trong vòng {1} ngày tới và vào mốc tròn 30 phút.</value>
+    <comment>{0}: số giờ tối thiểu, {1}: số ngày tối đa</comment>
+  </data>
+  <data name="BookingOutsideAvailability" xml:space="preserve">
+    <value>Có buổi học nằm ngoài lịch rảnh của gia sư.</value>
+  </data>
+  <data name="BookingExpired" xml:space="preserve">
+    <value>Lịch đặt đã quá giờ bắt đầu nên không thể xác nhận.</value>
+  </data>
+  <data name="BookingCancelReasonRequired" xml:space="preserve">
+    <value>Gia sư huỷ lịch cần nêu lý do (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="BookingCancellationWindowPassed" xml:space="preserve">
+    <value>Chỉ được huỷ lịch đã xác nhận trước buổi học ít nhất {0} giờ.</value>
+    <comment>{0}: số giờ</comment>
+  </data>
+  <data name="BookingInvalidParty" xml:space="preserve">
+    <value>Bên thực hiện không hợp lệ.</value>
+  </data>
+  <data name="BookingNotExpired" xml:space="preserve">
+    <value>Lịch đặt chưa quá hạn.</value>
+  </data>
+  <data name="BookingInvalidReason" xml:space="preserve">
+    <value>Lý do tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="BookingSessionNotFound" xml:space="preserve">
+    <value>Không tìm thấy buổi học trong lịch đặt.</value>
+  </data>
+  <data name="BookingSessionNotScheduled" xml:space="preserve">
+    <value>Buổi học không còn ở trạng thái chờ học.</value>
+  </data>
+  <data name="BookingSessionNotEnded" xml:space="preserve">
+    <value>Buổi học chưa kết thúc.</value>
+  </data>
+  <data name="BookingInvalidStatus" xml:space="preserve">
+    <value>Trạng thái lịch đặt không cho phép thao tác này.</value>
+  </data>
+  <data name="ReviewNotOwner" xml:space="preserve">
+    <value>Chỉ học viên của lịch đặt mới được đánh giá.</value>
+  </data>
+  <data name="ReviewNotAllowed" xml:space="preserve">
+    <value>Chỉ được đánh giá khi lịch đặt có ít nhất một buổi đã hoàn thành.</value>
+  </data>
+  <data name="ReviewInvalidRating" xml:space="preserve">
+    <value>Số sao từ {0} đến {1}.</value>
+    <comment>{0}: số sao tối thiểu, {1}: số sao tối đa</comment>
+  </data>
+  <data name="ReviewInvalidComment" xml:space="preserve">
+    <value>Nhận xét tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
 </root>

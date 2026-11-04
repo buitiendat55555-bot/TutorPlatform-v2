@@ -107,47 +107,58 @@ erDiagram
         uuid id PK
         uuid tutor_profile_id FK
         string title
-        string file_url
+        string storage_key "ten GUID trong kho file, khong cong khai"
+        string file_name "ten goc"
+        string content_type "application/pdf | image/png | image/jpeg"
+        bigint size_bytes "<= 5 MB"
         timestamptz uploaded_at
     }
     tutor_availabilities {
         uuid id PK
         uuid tutor_profile_id FK
-        int day_of_week "0-6"
-        time start_time "gio dia phuong"
+        int day_of_week "0-6, 0 = Chu nhat"
+        time start_time "gio dia phuong, buoc 30 phut"
         time end_time
     }
     bookings {
         uuid id PK
-        uuid student_id FK
+        uuid student_id FK "users.id"
         uuid tutor_profile_id FK
         uuid subject_id FK
         uuid grade_level_id FK
         string type "Single | Recurring"
         string mode "Online | Offline"
-        string status "Pending | Confirmed | Cancelled | Completed"
+        string status "Pending | Confirmed | Rejected | Cancelled | Completed | Expired"
         numeric hourly_rate "chot gia luc dat"
         numeric total_amount
+        string rejection_reason
         string cancel_reason
+        string cancelled_by "Student | Tutor"
+        timestamptz cancelled_at
         timestamptz created_at
+        timestamptz updated_at
     }
     booking_sessions {
         uuid id PK
         uuid booking_id FK
+        uuid tutor_profile_id FK "phi chuan hoa cho exclusion constraint"
         timestamptz starts_at
         timestamptz ends_at
+        numeric amount "tien buoi, VND"
         string status "Scheduled | Completed | Cancelled | NoShow"
         string meeting_url
         bool reminder_sent
+        timestamptz completed_at
     }
     reviews {
         uuid id PK
         uuid booking_id FK, UK
-        uuid student_id FK
+        uuid student_id FK "users.id"
         uuid tutor_profile_id FK
         int rating "1-5"
-        string comment
+        string comment "<= 2000"
         timestamptz created_at
+        timestamptz updated_at
     }
 
     %% ===== Giai đoạn 3: thanh toán, ví escrow =====
@@ -284,6 +295,7 @@ erDiagram
     tutor_profiles ||--o{ bookings : "nhan"
     subjects ||--o{ bookings : ""
     bookings ||--|{ booking_sessions : ""
+    tutor_profiles ||--o{ booking_sessions : "chiem lich"
     bookings ||--o| reviews : ""
     tutor_profiles ||--o{ reviews : ""
 
@@ -313,3 +325,6 @@ erDiagram
 - **Refresh token**: chỉ lưu SHA-256; `family_id` để thu hồi cả chuỗi khi phát hiện dùng lại token đã xoay vòng.
 - **Ví escrow**: tiền giữ ở `escrow_balance` tới khi buổi học hoàn thành; mọi biến động ghi `wallet_transactions` (sổ cái chỉ thêm, có `balance_after` để đối soát); khoá lạc quan bằng `xmin`.
 - **RAG**: `document_chunks.embedding` `vector(768)` (`nomic-embed-text`), index HNSW `vector_cosine_ops`; extension `vector` bật ngay từ migration đầu tiên.
+- **Chống đặt trùng giờ (GD2, D1)**: `booking_sessions` có exclusion constraint `EXCLUDE USING gist (tutor_profile_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE (status = 'Scheduled')` (extension `btree_gist`); vi phạm trả SQLSTATE `23P01`. Index `booking_sessions(starts_at) WHERE status = 'Scheduled'` cho job nhắc lịch.
+- **Lịch rảnh**: khung hằng tuần theo giờ địa phương `Asia/Ho_Chi_Minh`; buổi học lưu UTC, quy đổi khi kiểm tra.
+- **Đánh giá**: `rating_average numeric(3,2)` và `review_count` trên `tutor_profiles` tính lại bằng aggregate từ `reviews` mỗi khi có đánh giá mới.

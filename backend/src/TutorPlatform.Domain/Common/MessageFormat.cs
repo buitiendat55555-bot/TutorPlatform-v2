@@ -18,6 +18,9 @@ internal static class MessageFormat
         }
     );
 
+    public static string Format(string template, object? arg0, object? arg1) =>
+        string.Format(CultureInfo.InvariantCulture, template, arg0, arg1);
+
     public static string Format(string template, object? arg) =>
         string.Format(CultureInfo.InvariantCulture, template, arg);
 

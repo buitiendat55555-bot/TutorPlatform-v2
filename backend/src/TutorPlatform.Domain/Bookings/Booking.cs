@@ -1,0 +1,407 @@
+using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Resources;
+using TutorPlatform.Domain.Tutors;
+
+namespace TutorPlatform.Domain.Bookings;
+
+/// <summary>
+/// Lịch đặt (aggregate root) của học viên với gia sư: một hoặc nhiều <see cref="BookingSession"/> (định kỳ hằng tuần —
+/// D3). Giá/giờ chốt lúc đặt (D4). Kiểm tra trùng lịch với buổi khác cần truy vấn CSDL nên nằm ở handler, chốt cuối là
+/// exclusion constraint (D1).
+/// </summary>
+public sealed class Booking : AuditableEntity
+{
+    private readonly List<BookingSession> _sessions = [];
+
+    private Booking() { }
+
+    private Booking(
+        Guid studentId,
+        TutorProfile tutor,
+        Guid subjectId,
+        Guid gradeLevelId,
+        BookingMode mode,
+        BookingType type
+    )
+    {
+        StudentId = studentId;
+        TutorProfileId = tutor.Id;
+        SubjectId = subjectId;
+        GradeLevelId = gradeLevelId;
+        Mode = mode;
+        Type = type;
+        HourlyRate = tutor.HourlyRate;
+        Status = BookingStatus.Pending;
+    }
+
+    /// <summary>Id tài khoản học viên (<c>users.id</c>).</summary>
+    public Guid StudentId { get; private set; }
+
+    public Guid TutorProfileId { get; private set; }
+
+    public Guid SubjectId { get; private set; }
+
+    public Guid GradeLevelId { get; private set; }
+
+    public BookingType Type { get; private set; }
+
+    public BookingMode Mode { get; private set; }
+
+    public BookingStatus Status { get; private set; }
+
+    /// <summary>Học phí/giờ chốt lúc đặt (VND).</summary>
+    public decimal HourlyRate { get; private set; }
+
+    /// <summary>Tổng tiền các buổi (VND).</summary>
+    public decimal TotalAmount { get; private set; }
+
+    public string? RejectionReason { get; private set; }
+
+    public string? CancelReason { get; private set; }
+
+    public BookingParty? CancelledBy { get; private set; }
+
+    public DateTimeOffset? CancelledAt { get; private set; }
+
+    public IReadOnlyCollection<BookingSession> Sessions => _sessions.AsReadOnly();
+
+    /// <summary>Có ít nhất một buổi đã hoàn thành ⇒ học viên được đánh giá (D8), kể cả khi sau đó lịch bị huỷ.</summary>
+    public bool CanBeReviewed => _sessions.Exists(s => s.Status == SessionStatus.Completed);
+
+    /// <summary>Giờ bắt đầu buổi sớm nhất (mọi trạng thái).</summary>
+    public DateTimeOffset FirstStartsAt => _sessions.Min(s => s.StartsAt);
+
+    /// <summary>
+    /// Tạo lịch đặt <see cref="BookingStatus.Pending"/>. <paramref name="weeks"/> = 1 là đơn lẻ, 2–12 là định kỳ mỗi tuần
+    /// cùng giờ địa phương. Kiểm tra: gia sư đã duyệt, không tự đặt mình, dạy môn + cấp, hình thức phù hợp, thời lượng
+    /// 60–180 phút bước 30, bắt đầu ≥ 2 giờ sau <paramref name="now"/> và trong 60 ngày tới (mốc 30 phút), mọi buổi nằm
+    /// trọn trong lịch rảnh (cần nạp <see cref="TutorProfile.Subjects"/> và <see cref="TutorProfile.Availability"/>).
+    /// </summary>
+    public static Booking Create(
+        Guid studentId,
+        TutorProfile tutor,
+        Guid subjectId,
+        Guid gradeLevelId,
+        BookingMode mode,
+        DateTimeOffset firstStart,
+        int durationMinutes,
+        int weeks,
+        DateTimeOffset now,
+        TimeZoneInfo timeZone
+    )
+    {
+        ArgumentNullException.ThrowIfNull(tutor);
+        ArgumentNullException.ThrowIfNull(timeZone);
+        DomainGuard.NotEmpty(
+            studentId,
+            "booking.invalid_student",
+            DomainMessages.BookingInvalidStudent
+        );
+
+        if (tutor.Status != TutorStatus.Approved)
+        {
+            throw new DomainException(
+                "booking.tutor_not_available",
+                DomainMessages.BookingTutorNotAvailable
+            );
+        }
+
+        if (tutor.UserId == studentId)
+        {
+            throw new DomainException("booking.self_booking", DomainMessages.BookingSelfBooking);
+        }
+
+        if (!tutor.Teaches(subjectId, gradeLevelId))
+        {
+            throw new DomainException(
+                "booking.subject_not_offered",
+                DomainMessages.BookingSubjectNotOffered
+            );
+        }
+
+        if (!IsModeSupported(mode, tutor.TeachingMode))
+        {
+            throw new DomainException(
+                "booking.mode_not_supported",
+                DomainMessages.BookingModeNotSupported
+            );
+        }
+
+        if (
+            durationMinutes < BookingPolicy.MinDurationMinutes
+            || durationMinutes > BookingPolicy.MaxDurationMinutes
+            || durationMinutes % BookingPolicy.DurationStepMinutes != 0
+        )
+        {
+            throw new DomainException(
+                "booking.invalid_duration",
+                MessageFormat.Format(
+                    DomainMessages.BookingInvalidDuration,
+                    BookingPolicy.MinDurationMinutes,
+                    BookingPolicy.MaxDurationMinutes
+                )
+            );
+        }
+
+        if (weeks is < 1 or > BookingPolicy.MaxWeeks)
+        {
+            throw new DomainException(
+                "booking.invalid_weeks",
+                MessageFormat.Format(DomainMessages.BookingInvalidWeeks, BookingPolicy.MaxWeeks)
+            );
+        }
+
+        var localFirst = TimeZoneInfo.ConvertTime(firstStart, timeZone);
+        if (
+            firstStart < now.AddHours(BookingPolicy.MinLeadTimeHours)
+            || firstStart > now.AddDays(BookingPolicy.MaxAdvanceDays)
+            || localFirst.TimeOfDay.Ticks
+                % TimeSpan.FromMinutes(BookingPolicy.DurationStepMinutes).Ticks
+                != 0
+        )
+        {
+            throw new DomainException(
+                "booking.invalid_start",
+                MessageFormat.Format(
+                    DomainMessages.BookingInvalidStart,
+                    BookingPolicy.MinLeadTimeHours,
+                    BookingPolicy.MaxAdvanceDays
+                )
+            );
+        }
+
+        var booking = new Booking(
+            studentId,
+            tutor,
+            subjectId,
+            gradeLevelId,
+            mode,
+            weeks == 1 ? BookingType.Single : BookingType.Recurring
+        );
+        var amount = SessionAmount(tutor.HourlyRate, durationMinutes);
+
+        for (var week = 0; week < weeks; week++)
+        {
+            // Lặp theo giờ địa phương (đúng cả với múi giờ có giờ mùa hè), lưu UTC.
+            var localStart = localFirst.DateTime.AddDays(7 * week);
+            var start = new DateTimeOffset(
+                localStart,
+                timeZone.GetUtcOffset(localStart)
+            ).ToUniversalTime();
+            var end = start.AddMinutes(durationMinutes);
+            if (!tutor.IsAvailable(start, end, timeZone))
+            {
+                throw new DomainException(
+                    "booking.outside_availability",
+                    DomainMessages.BookingOutsideAvailability
+                );
+            }
+
+            booking._sessions.Add(new BookingSession(booking.Id, tutor.Id, start, end, amount));
+        }
+
+        booking.TotalAmount = booking._sessions.Sum(s => s.Amount);
+        return booking;
+    }
+
+    /// <summary>Tiền một buổi: round(giá/giờ × phút / 60) VND, làm tròn AwayFromZero (D4).</summary>
+    public static decimal SessionAmount(decimal hourlyRate, int durationMinutes) =>
+        Math.Round(hourlyRate * durationMinutes / 60m, 0, MidpointRounding.AwayFromZero);
+
+    /// <summary>Gia sư xác nhận lịch chờ; không xác nhận được khi buổi đầu đã tới giờ (lịch đó sẽ hết hạn).</summary>
+    public void Confirm(DateTimeOffset now)
+    {
+        EnsureStatus(BookingStatus.Pending);
+        if (FirstStartsAt <= now)
+        {
+            throw new DomainException("booking.expired", DomainMessages.BookingExpired);
+        }
+
+        Status = BookingStatus.Confirmed;
+    }
+
+    /// <summary>Gia sư từ chối lịch chờ (lý do tuỳ chọn); mọi buổi bị huỷ.</summary>
+    public void Reject(string? reason)
+    {
+        EnsureStatus(BookingStatus.Pending);
+        RejectionReason = ValidReason(reason);
+        CancelScheduledSessions();
+        Status = BookingStatus.Rejected;
+    }
+
+    /// <summary>
+    /// Huỷ lịch (D6). Học viên: lịch chờ huỷ bất kỳ lúc nào; lịch đã xác nhận chỉ khi buổi chờ học sớm nhất còn ≥
+    /// <see cref="BookingPolicy.FreeCancellationWindow"/>. Gia sư: bất kỳ lúc nào nhưng bắt buộc lý do. Mọi buổi
+    /// <see cref="SessionStatus.Scheduled"/> → <see cref="SessionStatus.Cancelled"/>; buổi đã học giữ nguyên.
+    /// </summary>
+    public void Cancel(BookingParty by, string? reason, DateTimeOffset now, BookingPolicy policy)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        if (Status is not (BookingStatus.Pending or BookingStatus.Confirmed))
+        {
+            throw InvalidStatus();
+        }
+
+        string? validReason;
+        switch (by)
+        {
+            case BookingParty.Tutor:
+                validReason = DomainGuard.RequiredText(
+                    reason,
+                    BookingPolicy.ReasonMaxLength,
+                    "booking.cancel_reason_required",
+                    MessageFormat.Format(
+                        DomainMessages.BookingCancelReasonRequired,
+                        BookingPolicy.ReasonMaxLength
+                    )
+                );
+                break;
+            case BookingParty.Student:
+                validReason = ValidReason(reason);
+                if (
+                    Status == BookingStatus.Confirmed
+                    && NextScheduledStartsAt() is { } next
+                    && next - now < policy.FreeCancellationWindow
+                )
+                {
+                    throw new DomainException(
+                        "booking.cancellation_window_passed",
+                        MessageFormat.Format(
+                            DomainMessages.BookingCancellationWindowPassed,
+                            policy.FreeCancellationHours
+                        )
+                    );
+                }
+
+                break;
+            default:
+                throw new DomainException(
+                    "booking.invalid_party",
+                    DomainMessages.BookingInvalidParty
+                );
+        }
+
+        CancelScheduledSessions();
+        CancelReason = validReason;
+        CancelledBy = by;
+        CancelledAt = now;
+        Status = BookingStatus.Cancelled;
+    }
+
+    /// <summary>Gia sư đánh dấu buổi đã học (lịch đã xác nhận, sau giờ kết thúc — D7).</summary>
+    public BookingSession CompleteSession(Guid sessionId, DateTimeOffset now)
+    {
+        var session = EndedScheduledSession(sessionId, now);
+        session.Complete(now);
+        CompleteIfFinished();
+        return session;
+    }
+
+    /// <summary>Gia sư đánh dấu học viên vắng mặt (lịch đã xác nhận, sau giờ kết thúc — D7).</summary>
+    public BookingSession MarkNoShow(Guid sessionId, DateTimeOffset now)
+    {
+        var session = EndedScheduledSession(sessionId, now);
+        session.MarkNoShow(now);
+        CompleteIfFinished();
+        return session;
+    }
+
+    /// <summary>Lịch chờ mà buổi đầu đã tới giờ bắt đầu ⇒ cần chuyển <see cref="BookingStatus.Expired"/>.</summary>
+    public bool IsExpiredAt(DateTimeOffset now) =>
+        Status == BookingStatus.Pending && FirstStartsAt <= now;
+
+    /// <summary>Hết hạn lịch chờ quá giờ (job nền — D5, D9); mọi buổi bị huỷ.</summary>
+    public void Expire(DateTimeOffset now)
+    {
+        EnsureStatus(BookingStatus.Pending);
+        if (!IsExpiredAt(now))
+        {
+            throw new DomainException("booking.not_expired", DomainMessages.BookingNotExpired);
+        }
+
+        CancelScheduledSessions();
+        Status = BookingStatus.Expired;
+    }
+
+    /// <summary>Giờ bắt đầu của buổi <see cref="SessionStatus.Scheduled"/> sớm nhất, nếu còn.</summary>
+    public DateTimeOffset? NextScheduledStartsAt() =>
+        _sessions
+            .Where(s => s.Status == SessionStatus.Scheduled)
+            .Select(s => (DateTimeOffset?)s.StartsAt)
+            .Min();
+
+    private static bool IsModeSupported(BookingMode mode, TeachingMode tutorMode) =>
+        mode switch
+        {
+            BookingMode.Online => tutorMode is TeachingMode.Online or TeachingMode.Both,
+            BookingMode.Offline => tutorMode is TeachingMode.Offline or TeachingMode.Both,
+            _ => false,
+        };
+
+    private static string? ValidReason(string? reason) =>
+        DomainGuard.OptionalText(
+            reason,
+            BookingPolicy.ReasonMaxLength,
+            "booking.invalid_reason",
+            MessageFormat.Format(DomainMessages.BookingInvalidReason, BookingPolicy.ReasonMaxLength)
+        );
+
+    private BookingSession EndedScheduledSession(Guid sessionId, DateTimeOffset now)
+    {
+        EnsureStatus(BookingStatus.Confirmed);
+        var session =
+            _sessions.Find(s => s.Id == sessionId)
+            ?? throw new DomainException(
+                "booking.session_not_found",
+                DomainMessages.BookingSessionNotFound
+            );
+        if (session.Status != SessionStatus.Scheduled)
+        {
+            throw new DomainException(
+                "booking.session_not_scheduled",
+                DomainMessages.BookingSessionNotScheduled
+            );
+        }
+
+        if (now < session.EndsAt)
+        {
+            throw new DomainException(
+                "booking.session_not_ended",
+                DomainMessages.BookingSessionNotEnded
+            );
+        }
+
+        return session;
+    }
+
+    /// <summary>
+    /// Hết buổi chờ học ⇒ <see cref="BookingStatus.Completed"/>: mọi buổi còn lại đã được gia sư chốt (đã học hoặc
+    /// học viên vắng mặt).
+    /// </summary>
+    private void CompleteIfFinished()
+    {
+        if (!_sessions.Exists(s => s.Status == SessionStatus.Scheduled))
+        {
+            Status = BookingStatus.Completed;
+        }
+    }
+
+    private void CancelScheduledSessions()
+    {
+        foreach (var session in _sessions.Where(s => s.Status == SessionStatus.Scheduled))
+        {
+            session.Cancel();
+        }
+    }
+
+    private void EnsureStatus(BookingStatus expected)
+    {
+        if (Status != expected)
+        {
+            throw InvalidStatus();
+        }
+    }
+
+    private static DomainException InvalidStatus() =>
+        new("booking.invalid_status", DomainMessages.BookingInvalidStatus);
+}
