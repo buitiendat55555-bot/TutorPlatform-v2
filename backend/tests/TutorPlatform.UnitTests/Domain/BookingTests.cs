@@ -375,6 +375,131 @@ public class BookingTests
     }
 
     [Fact]
+    public void StudentCancel_PastUnresolvedSession_IsIgnoredByWindow_AndStaysScheduled()
+    {
+        // Buổi 1 đã qua giờ, gia sư chưa chốt; buổi 2 còn ~7 ngày → vẫn trong hạn huỷ miễn phí.
+        var booking = NewBooking(weeks: 2);
+        booking.Confirm(Now);
+        var sessions = booking.Sessions.OrderBy(s => s.StartsAt).ToList();
+        var now = sessions[0].EndsAt.AddHours(1);
+
+        booking.Cancel(BookingParty.Student, null, now, BookingPolicy.Default);
+
+        booking.Status.ShouldBe(BookingStatus.Cancelled);
+        sessions[0].Status.ShouldBe(SessionStatus.Scheduled);
+        sessions[1].Status.ShouldBe(SessionStatus.Cancelled);
+        booking.NextScheduledStartsAt(now).ShouldBeNull();
+        booking.NextScheduledStartsAt().ShouldBe(sessions[0].StartsAt);
+    }
+
+    [Fact]
+    public void StudentCancel_SessionInProgress_NextWithin24h_Throws_AndNothingChanges()
+    {
+        // Buổi đang diễn ra không tính; buổi sắp tới (tuần sau, còn ~167 giờ) < hạn 200 giờ → hết hạn huỷ.
+        var booking = NewBooking(weeks: 2);
+        booking.Confirm(Now);
+        var first = booking.Sessions.OrderBy(s => s.StartsAt).First();
+        var policy = new BookingPolicy { FreeCancellationHours = 200 };
+
+        ShouldFail(
+            () => booking.Cancel(BookingParty.Student, null, first.StartsAt.AddMinutes(30), policy),
+            "booking.cancellation_window_passed"
+        );
+        booking.Status.ShouldBe(BookingStatus.Confirmed);
+        booking.Sessions.ShouldAllBe(s => s.Status == SessionStatus.Scheduled);
+    }
+
+    [Fact]
+    public void Cancel_Confirmed_NoUpcomingSession_StudentWindowPassed_TutorNoUpcoming()
+    {
+        var booking = NewBooking();
+        booking.Confirm(Now);
+        var at = NextMonday18.AddMinutes(10);
+
+        ShouldFail(
+            () => booking.Cancel(BookingParty.Student, null, at, BookingPolicy.Default),
+            "booking.cancellation_window_passed"
+        );
+        ShouldFail(
+            () => booking.Cancel(BookingParty.Tutor, "Ốm", at, BookingPolicy.Default),
+            "booking.no_upcoming_sessions"
+        );
+        booking.Status.ShouldBe(BookingStatus.Confirmed);
+    }
+
+    [Fact]
+    public void TutorCancel_SessionInProgress_KeepsIt_ThenCompleteOnCancelledBooking_StaysCancelled()
+    {
+        var booking = NewBooking(weeks: 3);
+        booking.Confirm(Now);
+        var sessions = booking.Sessions.OrderBy(s => s.StartsAt).ToList();
+
+        booking.Cancel(
+            BookingParty.Tutor,
+            "Chuyển công tác",
+            sessions[0].StartsAt.AddMinutes(15),
+            BookingPolicy.Default
+        );
+        sessions
+            .Select(s => s.Status)
+            .ShouldBe([SessionStatus.Scheduled, SessionStatus.Cancelled, SessionStatus.Cancelled]);
+
+        booking.CompleteSession(sessions[0].Id, sessions[0].EndsAt);
+
+        sessions[0].Status.ShouldBe(SessionStatus.Completed);
+        booking.Status.ShouldBe(BookingStatus.Cancelled);
+        booking.CanBeReviewed.ShouldBeTrue();
+        ShouldFail(
+            () => booking.CompleteSession(sessions[1].Id, sessions[1].EndsAt),
+            "booking.session_not_scheduled"
+        );
+    }
+
+    [Fact]
+    public void MarkNoShow_PastSessionOfCancelledBooking_StaysCancelled()
+    {
+        var booking = NewBooking(weeks: 2);
+        booking.Confirm(Now);
+        var first = booking.Sessions.OrderBy(s => s.StartsAt).First();
+        booking.Cancel(BookingParty.Student, null, first.EndsAt, BookingPolicy.Default);
+
+        booking.MarkNoShow(first.Id, first.EndsAt.AddMinutes(5));
+
+        first.Status.ShouldBe(SessionStatus.NoShow);
+        booking.Status.ShouldBe(BookingStatus.Cancelled);
+        booking.CanBeReviewed.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Cancel_PendingAfterFirstStart_CancelsAllSessions()
+    {
+        // Lịch chờ không hoàn thành được nên không giữ buổi quá giờ nào.
+        var booking = NewBooking(weeks: 2);
+
+        booking.Cancel(
+            BookingParty.Student,
+            null,
+            NextMonday18.AddMinutes(30),
+            BookingPolicy.Default
+        );
+
+        booking.Sessions.ShouldAllBe(s => s.Status == SessionStatus.Cancelled);
+    }
+
+    [Fact]
+    public void CompleteSession_RejectedBooking_Throws()
+    {
+        var booking = NewBooking();
+        booking.Reject(null);
+        var session = booking.Sessions.Single();
+
+        ShouldFail(
+            () => booking.CompleteSession(session.Id, session.EndsAt),
+            "booking.invalid_status"
+        );
+    }
+
+    [Fact]
     public void TutorCancel_Confirmed_AnyTime_WithReason()
     {
         var booking = NewBooking();

@@ -230,9 +230,17 @@ public sealed class Booking : AuditableEntity
     }
 
     /// <summary>
-    /// Huỷ lịch (D6). Học viên: lịch chờ huỷ bất kỳ lúc nào; lịch đã xác nhận chỉ khi buổi chờ học sớm nhất còn ≥
-    /// <see cref="BookingPolicy.FreeCancellationWindow"/>. Gia sư: bất kỳ lúc nào nhưng bắt buộc lý do. Mọi buổi
-    /// <see cref="SessionStatus.Scheduled"/> → <see cref="SessionStatus.Cancelled"/>; buổi đã học giữ nguyên.
+    /// Huỷ lịch (D6). Học viên: lịch chờ huỷ bất kỳ lúc nào; lịch đã xác nhận chỉ khi buổi
+    /// <see cref="SessionStatus.Scheduled"/> <b>sắp tới</b> sớm nhất (bắt đầu sau <paramref name="now"/>) còn ≥
+    /// <see cref="BookingPolicy.FreeCancellationWindow"/> — buổi đã qua giờ mà gia sư chưa chốt không tính. Gia sư: bất
+    /// kỳ lúc nào nhưng bắt buộc lý do.
+    /// <para>
+    /// Lịch chờ: mọi buổi bị huỷ. Lịch đã xác nhận: chỉ buổi <see cref="SessionStatus.Scheduled"/> bắt đầu sau
+    /// <paramref name="now"/> bị huỷ; buổi đã tới/qua giờ mà chưa chốt giữ <see cref="SessionStatus.Scheduled"/> để gia
+    /// sư vẫn đánh dấu hoàn thành/vắng mặt được (booking vẫn <see cref="BookingStatus.Cancelled"/>). Lịch đã xác nhận
+    /// không còn buổi sắp tới nào thì không có gì để huỷ (học viên: hết hạn huỷ; gia sư:
+    /// <c>booking.no_upcoming_sessions</c>).
+    /// </para>
     /// </summary>
     public void Cancel(BookingParty by, string? reason, DateTimeOffset now, BookingPolicy policy)
     {
@@ -242,6 +250,7 @@ public sealed class Booking : AuditableEntity
             throw InvalidStatus();
         }
 
+        var upcoming = NextScheduledStartsAt(now);
         string? validReason;
         switch (by)
         {
@@ -260,8 +269,7 @@ public sealed class Booking : AuditableEntity
                 validReason = ValidReason(reason);
                 if (
                     Status == BookingStatus.Confirmed
-                    && NextScheduledStartsAt() is { } next
-                    && next - now < policy.FreeCancellationWindow
+                    && (upcoming is not { } next || next - now < policy.FreeCancellationWindow)
                 )
                 {
                     throw new DomainException(
@@ -281,14 +289,33 @@ public sealed class Booking : AuditableEntity
                 );
         }
 
-        CancelScheduledSessions();
+        if (Status == BookingStatus.Confirmed)
+        {
+            if (upcoming is null)
+            {
+                throw new DomainException(
+                    "booking.no_upcoming_sessions",
+                    DomainMessages.BookingNoUpcomingSessions
+                );
+            }
+
+            CancelScheduledSessions(startingAfter: now);
+        }
+        else
+        {
+            CancelScheduledSessions();
+        }
+
         CancelReason = validReason;
         CancelledBy = by;
         CancelledAt = now;
         Status = BookingStatus.Cancelled;
     }
 
-    /// <summary>Gia sư đánh dấu buổi đã học (lịch đã xác nhận, sau giờ kết thúc — D7).</summary>
+    /// <summary>
+    /// Gia sư đánh dấu buổi đã học (sau giờ kết thúc — D7). Lịch đã xác nhận, hoặc lịch đã huỷ nhưng buổi này đã tới giờ
+    /// trước lúc huỷ nên vẫn <see cref="SessionStatus.Scheduled"/> (xem <see cref="Cancel"/>).
+    /// </summary>
     public BookingSession CompleteSession(Guid sessionId, DateTimeOffset now)
     {
         var session = EndedScheduledSession(sessionId, now);
@@ -297,7 +324,10 @@ public sealed class Booking : AuditableEntity
         return session;
     }
 
-    /// <summary>Gia sư đánh dấu học viên vắng mặt (lịch đã xác nhận, sau giờ kết thúc — D7).</summary>
+    /// <summary>
+    /// Gia sư đánh dấu học viên vắng mặt (sau giờ kết thúc — D7); như <see cref="CompleteSession"/>, chạy được cả trên
+    /// lịch đã huỷ cho buổi đã qua giờ chưa chốt.
+    /// </summary>
     public BookingSession MarkNoShow(Guid sessionId, DateTimeOffset now)
     {
         var session = EndedScheduledSession(sessionId, now);
@@ -323,10 +353,15 @@ public sealed class Booking : AuditableEntity
         Status = BookingStatus.Expired;
     }
 
-    /// <summary>Giờ bắt đầu của buổi <see cref="SessionStatus.Scheduled"/> sớm nhất, nếu còn.</summary>
-    public DateTimeOffset? NextScheduledStartsAt() =>
+    /// <summary>
+    /// Giờ bắt đầu của buổi <see cref="SessionStatus.Scheduled"/> sớm nhất, nếu còn; có <paramref name="after"/> thì chỉ
+    /// xét buổi bắt đầu SAU mốc đó (buổi sắp tới, bỏ qua buổi đã tới giờ mà gia sư chưa chốt).
+    /// </summary>
+    public DateTimeOffset? NextScheduledStartsAt(DateTimeOffset? after = null) =>
         _sessions
-            .Where(s => s.Status == SessionStatus.Scheduled)
+            .Where(s =>
+                s.Status == SessionStatus.Scheduled && (after is null || s.StartsAt > after)
+            )
             .Select(s => (DateTimeOffset?)s.StartsAt)
             .Min();
 
@@ -348,7 +383,12 @@ public sealed class Booking : AuditableEntity
 
     private BookingSession EndedScheduledSession(Guid sessionId, DateTimeOffset now)
     {
-        EnsureStatus(BookingStatus.Confirmed);
+        // Lịch đã huỷ chỉ còn buổi Scheduled là buổi đã tới giờ trước lúc huỷ (Cancel huỷ mọi buổi sắp tới).
+        if (Status is not (BookingStatus.Confirmed or BookingStatus.Cancelled))
+        {
+            throw InvalidStatus();
+        }
+
         var session =
             _sessions.Find(s => s.Id == sessionId)
             ?? throw new DomainException(
@@ -376,19 +416,28 @@ public sealed class Booking : AuditableEntity
 
     /// <summary>
     /// Hết buổi chờ học ⇒ <see cref="BookingStatus.Completed"/>: mọi buổi còn lại đã được gia sư chốt (đã học hoặc
-    /// học viên vắng mặt).
+    /// học viên vắng mặt). Lịch đã huỷ giữ nguyên <see cref="BookingStatus.Cancelled"/>.
     /// </summary>
     private void CompleteIfFinished()
     {
-        if (!_sessions.Exists(s => s.Status == SessionStatus.Scheduled))
+        if (
+            Status == BookingStatus.Confirmed
+            && !_sessions.Exists(s => s.Status == SessionStatus.Scheduled)
+        )
         {
             Status = BookingStatus.Completed;
         }
     }
 
-    private void CancelScheduledSessions()
+    /// <summary>Huỷ buổi <see cref="SessionStatus.Scheduled"/> (chỉ buổi bắt đầu sau <paramref name="startingAfter"/> nếu có).</summary>
+    private void CancelScheduledSessions(DateTimeOffset? startingAfter = null)
     {
-        foreach (var session in _sessions.Where(s => s.Status == SessionStatus.Scheduled))
+        foreach (
+            var session in _sessions.Where(s =>
+                s.Status == SessionStatus.Scheduled
+                && (startingAfter is null || s.StartsAt > startingAfter)
+            )
+        )
         {
             session.Cancel();
         }

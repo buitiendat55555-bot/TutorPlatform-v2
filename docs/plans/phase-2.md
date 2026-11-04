@@ -29,7 +29,7 @@
 
 ### Điều chỉnh khi thực thi (tự duyệt)
 - D5: booking hết buổi `Scheduled` → `Completed` kể cả khi toàn `NoShow` (tránh ngõ cụt), nhưng khi đó không đánh giá được (`CanBeReviewed` cần ≥ 1 buổi `Completed`). `Confirm(now)` từ chối nếu buổi đầu đã tới giờ. `weeks = 1` là lịch đơn lẻ.
-- D6: huỷ booking huỷ mọi buổi `Scheduled` còn lại (kể cả buổi quá giờ chưa chốt); gia sư cũng được huỷ `Pending` (bắt buộc lý do).
+- D6 (sửa sau review): huỷ lịch `Confirmed` chỉ huỷ buổi `Scheduled` bắt đầu sau thời điểm huỷ; buổi đã tới/qua giờ mà gia sư chưa chốt giữ `Scheduled` để gia sư vẫn `complete`/`no-show` được trên booking `Cancelled` (booking giữ `Cancelled`, không chuyển `Completed`). Cửa sổ 24h tính từ buổi `Scheduled` sắp tới sớm nhất (`StartsAt > now`). Lịch đã xác nhận không còn buổi sắp tới: học viên → 400 `booking.cancellation_window_passed`, gia sư → 409 `booking.no_upcoming_sessions`. Huỷ lịch `Pending` vẫn huỷ mọi buổi. Gia sư cũng được huỷ `Pending` (bắt buộc lý do).
 - `FileSignature` đặt ở Application (handler cần kiểm magic bytes).
 
 ## Ràng buộc chung (giữ như giai đoạn 1)

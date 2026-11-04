@@ -479,6 +479,69 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         again.StatusCode.ShouldBe(HttpStatusCode.Conflict);
     }
 
+    [Fact]
+    public async Task Cancel_AfterPastUnresolvedSession_KeepsItScheduled_TutorStillCompletes_StaysCancelled()
+    {
+        MoveClockToLocalMorning();
+        var tutor = await TutorAsync();
+        var (_, studentEmail) = await StudentWithEmailAsync();
+        var id = await ConfirmedAsync(
+            tutor,
+            await LoginAsync(studentEmail),
+            StartInHours(3),
+            weeks: 2
+        );
+
+        // Buổi 1 đã kết thúc, gia sư chưa chốt; buổi 2 còn ~7 ngày → học viên vẫn được huỷ miễn phí.
+        Factory.Time.Advance(TimeSpan.FromHours(6));
+        var student = await LoginAsync(studentEmail);
+        var tutorToken = await LoginAsync(tutor.Email);
+
+        using (var cancel = await PostAsync(student, $"{Url}/{id}/cancel", new { reason = "Bận" }))
+        {
+            cancel.StatusCode.ShouldBe(HttpStatusCode.OK, await Text(cancel));
+            var json = await TutorApi.ReadAsync(cancel);
+            json.GetProperty("status").GetString().ShouldBe("Cancelled");
+            json.GetProperty("sessions")
+                .EnumerateArray()
+                .Select(s => s.GetProperty("status").GetString())
+                .ShouldBe(["Scheduled", "Cancelled"]);
+        }
+
+        var sessionId = await FirstSessionIdAsync(student, id);
+        using var complete = await PostAsync(
+            tutorToken,
+            $"{Url}/{id}/sessions/{sessionId}/complete"
+        );
+        complete.StatusCode.ShouldBe(HttpStatusCode.OK, await Text(complete));
+        var after = await TutorApi.ReadAsync(complete);
+        after.GetProperty("status").GetString().ShouldBe("Cancelled");
+        after.GetProperty("sessions")[0].GetProperty("status").GetString().ShouldBe("Completed");
+
+        // Buổi hoàn thành ⇒ học viên đánh giá được dù lịch đã huỷ (D8).
+        using var review = await PostAsync(
+            student,
+            $"{Url}/{id}/review",
+            new { rating = 5, comment = "Tốt" }
+        );
+        review.StatusCode.ShouldBe(HttpStatusCode.Created, await Text(review));
+    }
+
+    [Fact]
+    public async Task Cancel_ConfirmedOnlySessionInProgress_TutorGets409NoUpcoming()
+    {
+        MoveClockToLocalMorning();
+        var tutor = await TutorAsync();
+        var student = await StudentAsync();
+        var id = await ConfirmedAsync(tutor, student, StartInHours(3));
+
+        Factory.Time.Advance(TimeSpan.FromHours(3.5));
+        var tutorToken = await LoginAsync(tutor.Email);
+
+        using var cancel = await PostAsync(tutorToken, $"{Url}/{id}/cancel", new { reason = "Ốm" });
+        await ShouldBeProblem(cancel, HttpStatusCode.Conflict, "booking.no_upcoming_sessions");
+    }
+
     // ---------- Biên múi giờ / nửa đêm ----------
 
     [Fact]
@@ -875,8 +938,9 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
                 .GetByIdAsync(id, Ct)
         )!;
 
-        // A: gia sư huỷ. B (đọc trước khi A lưu): hoàn thành buổi 1 — chỉ đổi dòng buổi học, booking vẫn Confirmed.
-        a.Cancel(BookingParty.Tutor, "Ốm", start.AddHours(2), BookingPolicy.Default);
+        // A: gia sư huỷ trước giờ học (mọi buổi bị huỷ). B (đọc trước khi A lưu, với đồng hồ đã sau buổi 1): hoàn thành
+        // buổi 1 — chỉ đổi dòng buổi học, booking vẫn Confirmed.
+        a.Cancel(BookingParty.Tutor, "Ốm", start.AddHours(-1), BookingPolicy.Default);
         await dbA.SaveChangesAsync(Ct);
         b.CompleteSession(b.Sessions.OrderBy(s => s.StartsAt).First().Id, start.AddHours(2));
 
@@ -1139,10 +1203,11 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     private async Task<Guid> ConfirmedAsync(
         TutorAccount tutor,
         string student,
-        DateTimeOffset start
+        DateTimeOffset start,
+        int? weeks = null
     )
     {
-        var id = await CreateOkAsync(student, Body(tutor.Profile.Id, start));
+        var id = await CreateOkAsync(student, Body(tutor.Profile.Id, start, weeks: weeks));
         using var confirm = await PostAsync(tutor.Token, $"{Url}/{id}/confirm");
         confirm.StatusCode.ShouldBe(HttpStatusCode.OK, await Text(confirm));
         return id;

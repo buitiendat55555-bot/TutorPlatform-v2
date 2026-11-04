@@ -139,7 +139,9 @@ public sealed class BookingEndpoints : IEndpointGroup
             .WithName("CancelBooking")
             .WithSummary(
                 "Học viên hoặc gia sư huỷ lịch. Học viên huỷ lịch đã xác nhận cần còn ≥ Booking:FreeCancellationHours giờ "
-                    + "(400 booking.cancellation_window_passed); gia sư bắt buộc lý do (400 booking.cancel_reason_required)."
+                    + "(400 booking.cancellation_window_passed); gia sư bắt buộc lý do (400 booking.cancel_reason_required). Chỉ "
+                    + "huỷ buổi sắp tới; buổi đã qua giờ chưa chốt giữ Scheduled để gia sư complete/no-show (409 "
+                    + "booking.no_upcoming_sessions khi không còn buổi sắp tới)."
             )
             .Produces<BookingDto>()
             .ProducesActionErrors();

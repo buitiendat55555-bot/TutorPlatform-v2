@@ -160,6 +160,9 @@
   <data name="BookingInvalidParty" xml:space="preserve">
     <value>Bên thực hiện không hợp lệ.</value>
   </data>
+  <data name="BookingNoUpcomingSessions" xml:space="preserve">
+    <value>Lịch không còn buổi nào sắp tới để huỷ; hãy đánh dấu hoàn thành hoặc vắng mặt cho các buổi đã qua giờ.</value>
+  </data>
   <data name="BookingNotExpired" xml:space="preserve">
     <value>Lịch đặt chưa quá hạn.</value>
   </data>

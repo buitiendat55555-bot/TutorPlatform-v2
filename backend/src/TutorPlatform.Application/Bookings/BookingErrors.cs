@@ -13,6 +13,7 @@ public static class BookingErrors
         "booking.invalid_status",
         "booking.expired",
         "booking.session_not_scheduled",
+        "booking.no_upcoming_sessions",
     };
 
     /// <summary>Booking không tồn tại HOẶC người gọi không phải học viên/gia sư của nó — cùng 404 (chống IDOR).</summary>
