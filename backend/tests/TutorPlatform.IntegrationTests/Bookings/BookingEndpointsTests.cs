@@ -366,6 +366,7 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     [Fact]
     public async Task Cancel_ConfirmedWithin24h_ByStudent400_ByTutorWithoutReason400_WithReason200()
     {
+        MoveClockToLocalMorning();
         var tutor = await TutorAsync();
         var student = await StudentAsync();
         // Bắt đầu sau 20 giờ (đủ mốc tối thiểu 2 giờ, nhưng trong cửa sổ huỷ 24 giờ).
@@ -414,6 +415,7 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     [Fact]
     public async Task Cancel_PendingByStudent_WithoutBody_Returns200()
     {
+        MoveClockToLocalMorning();
         var tutor = await TutorAsync();
         var student = await StudentAsync();
         var id = await CreateOkAsync(student, Body(tutor.Profile.Id, StartInHours(5)));
@@ -429,6 +431,7 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     [Fact]
     public async Task Complete_BeforeEnd400_AfterEnd200_ThenBookingCompleted()
     {
+        MoveClockToLocalMorning();
         var tutor = await TutorAsync();
         var student = await StudentAsync();
         var id = await CreateOkAsync(student, Body(tutor.Profile.Id, StartInHours(3)));
@@ -665,6 +668,20 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     {
         var local = TimeZoneInfo.ConvertTime(Factory.Time.GetUtcNow(), Vn).Date.AddDays(2);
         return new DateTimeOffset(local.AddHours(18), TimeSpan.FromHours(7)).ToUniversalTime();
+    }
+
+    /// <summary>
+    /// Tiến đồng hồ giả (dùng chung cả collection, chỉ tiến) tới 08:00 giờ VN kế tiếp — gọi ĐẦU test, trước khi lấy
+    /// token. Các test dùng <see cref="StartInHours"/> cần "bây giờ + vài giờ" rơi vào khung rảnh; nếu đồng hồ đang ở
+    /// buổi tối (giờ thật hoặc do test khác tiến giờ), mốc bị dời sang sáng hôm sau và lệch khoảng giờ mà test giả định.
+    /// </summary>
+    private void MoveClockToLocalMorning()
+    {
+        var now = Factory.Time.GetUtcNow();
+        var local = TimeZoneInfo.ConvertTime(now, Vn);
+        var day = local.Hour < 8 ? local.Date : local.Date.AddDays(1);
+        var morning = new DateTimeOffset(day.AddHours(8), TimeSpan.FromHours(7));
+        Factory.Time.Advance(morning - now);
     }
 
     /// <summary>Mốc 30 phút đầu tiên sau "bây giờ" + <paramref name="hours"/> giờ, kẹp vào 06:00–20:00 giờ VN.</summary>
