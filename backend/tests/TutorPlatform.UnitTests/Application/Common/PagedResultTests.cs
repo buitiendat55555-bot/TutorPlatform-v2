@@ -19,6 +19,39 @@ public class PagedResultTests
     }
 
     [Theory]
+    [InlineData(int.MaxValue, 1, int.MaxValue)]
+    [InlineData(int.MaxValue, 100, 21_474_837)]
+    [InlineData(int.MaxValue, int.MaxValue, 1)]
+    [InlineData(5, 0, 0)]
+    public void TotalPages_LargeOrZeroInputs_DoesNotOverflowOrThrow(
+        int total,
+        int pageSize,
+        int expected
+    )
+    {
+        var paged = new PagedResult<int>([], 1, pageSize, total);
+
+        paged.TotalPages.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData(int.MinValue, int.MinValue, 1, 1)]
+    [InlineData(int.MaxValue, int.MaxValue, int.MaxValue, PageRequest.MaxPageSize)]
+    public void PageRequest_ExtremeValues_AreClamped(
+        int page,
+        int pageSize,
+        int expectedPage,
+        int expectedSize
+    )
+    {
+        var request = new PageRequest(page, pageSize);
+
+        request.Page.ShouldBe(expectedPage);
+        request.PageSize.ShouldBe(expectedSize);
+        request.Skip.ShouldBeGreaterThanOrEqualTo(0);
+    }
+
+    [Theory]
     [InlineData(1, 20, 1, 20)]
     [InlineData(0, 20, 1, 20)]
     [InlineData(-5, 20, 1, 20)]
