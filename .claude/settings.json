@@ -30,16 +30,18 @@
       "Bash(git switch *)",
       "Bash(git checkout -b *)",
       "Bash(curl http://localhost*)",
+      "Bash(git push *)",
+      "Bash(gh pr *)",
+      "Bash(gh run *)",
+      "Bash(npm install *)",
+      "Bash(dotnet add *)",
+      "Bash(flutter pub add *)",
+      "Bash(dotnet ef database update *)",
       "mcp__context7",
       "mcp__microsoft-learn"
     ],
     "ask": [
-      "Bash(git push *)",
-      "Bash(dotnet ef database update *)",
-      "Bash(docker compose down *)",
-      "Bash(npm install *)",
-      "Bash(dotnet add *)",
-      "Bash(flutter pub add *)"
+      "Bash(docker compose down *)"
     ],
     "deny": [
       "Read(./.env)",
