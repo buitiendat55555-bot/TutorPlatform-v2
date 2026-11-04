@@ -232,6 +232,21 @@ public class GoogleLoginCommandHandlerTests
                 Arg.Any<CancellationToken>()
             )
             .Returns(created);
+        _identity
+            .When(i =>
+                i.CreateExternalUserAsync(
+                    Arg.Any<NewExternalUserAccount>(),
+                    Arg.Any<CancellationToken>()
+                )
+            )
+            .Do(_ => _uow.Observe("CreateUser"));
+        _db.When(d => d.Add(Arg.Any<StudentProfile>())).Do(_ => _uow.Observe("Add"));
+        _db.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                _uow.Observe("SaveChanges");
+                return 1;
+            });
 
         var result = await Handler.Handle(new GoogleLoginCommand(IdToken, role), Ct);
 
@@ -252,11 +267,13 @@ public class GoogleLoginCommandHandlerTests
         {
             _db.Received(1).Add(Arg.Is<StudentProfile>(p => p.UserId == created.Id));
             await _db.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+            _uow.ShouldHaveRunInTransaction("CreateUser", "Add", "SaveChanges");
         }
         else
         {
             _db.DidNotReceive().Add(Arg.Any<StudentProfile>());
             await _db.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+            _uow.ShouldHaveRunInTransaction("CreateUser");
         }
     }
 

@@ -35,6 +35,12 @@ public class SetUserLockCommandHandlerTests
     public async Task Lock_Student_LocksAndRevokesAllRefreshTokens_InTransaction()
     {
         var user = UserFound("Student");
+        _identity
+            .When(i => i.LockUntilUnlockedAsync(user.Id, Arg.Any<CancellationToken>()))
+            .Do(_ => _unitOfWork.Observe("Lock"));
+        _tokens
+            .When(t => t.RevokeAllRefreshTokensAsync(user.Id, Arg.Any<CancellationToken>()))
+            .Do(_ => _unitOfWork.Observe("RevokeAll"));
 
         var result = await Handler.Handle(new SetUserLockCommand(user.Id, Lock: true), Ct);
 
@@ -44,6 +50,7 @@ public class SetUserLockCommandHandlerTests
         await _tokens
             .Received(1)
             .RevokeAllRefreshTokensAsync(user.Id, Arg.Any<CancellationToken>());
+        _unitOfWork.ShouldHaveRunInTransaction("Lock", "RevokeAll");
     }
 
     [Fact]

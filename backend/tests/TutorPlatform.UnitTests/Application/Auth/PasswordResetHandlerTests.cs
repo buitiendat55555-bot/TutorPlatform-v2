@@ -106,6 +106,14 @@ public class ResetPasswordCommandHandlerTests
         _identity
             .ResetPasswordAsync(userId, "tok", "matkhaumoi1", Arg.Any<CancellationToken>())
             .Returns(Result.Success());
+        _identity
+            .When(i =>
+                i.ResetPasswordAsync(userId, "tok", "matkhaumoi1", Arg.Any<CancellationToken>())
+            )
+            .Do(_ => _uow.Observe("ResetPassword"));
+        _tokens
+            .When(t => t.RevokeAllRefreshTokensAsync(userId, Arg.Any<CancellationToken>()))
+            .Do(_ => _uow.Observe("RevokeAll"));
 
         var result = await Handler.Handle(
             new ResetPasswordCommand(userId, "tok", "matkhaumoi1"),
@@ -115,6 +123,7 @@ public class ResetPasswordCommandHandlerTests
         result.IsSuccess.ShouldBeTrue();
         await _tokens.Received(1).RevokeAllRefreshTokensAsync(userId, Arg.Any<CancellationToken>());
         _uow.Calls.ShouldBe(1);
+        _uow.ShouldHaveRunInTransaction("ResetPassword", "RevokeAll");
     }
 
     [Fact]

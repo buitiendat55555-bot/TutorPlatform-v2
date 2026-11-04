@@ -31,6 +31,16 @@ public class RegisterCommandHandlerTests
         _identity
             .GenerateEmailConfirmationTokenAsync(user.Id, Arg.Any<CancellationToken>())
             .Returns("tok");
+        _identity
+            .When(i => i.CreateUserAsync(Arg.Any<NewUserAccount>(), Arg.Any<CancellationToken>()))
+            .Do(_ => _uow.Observe("CreateUser"));
+        _db.When(d => d.Add(Arg.Any<StudentProfile>())).Do(_ => _uow.Observe("Add"));
+        _db.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                _uow.Observe("SaveChanges");
+                return 1;
+            });
 
         var result = await Handler.Handle(
             new RegisterCommand(" a@example.com ", "matkhau123", "  Nguyễn Văn A ", "student"),
@@ -49,6 +59,7 @@ public class RegisterCommandHandlerTests
         _db.Received(1).Add(Arg.Is<StudentProfile>(p => p.UserId == user.Id));
         await _db.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
         _uow.Calls.ShouldBe(1);
+        _uow.ShouldHaveRunInTransaction("CreateUser", "Add", "SaveChanges");
         await _email
             .Received(1)
             .SendAsync(
