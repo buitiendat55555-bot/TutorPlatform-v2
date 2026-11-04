@@ -288,4 +288,61 @@
     <value>Hồ sơ gia sư vừa được tạo bởi một yêu cầu khác. Vui lòng tải lại hồ sơ rồi thử lại.</value>
     <comment>tutor.profile_conflict</comment>
   </data>
+  <data name="BookingNotFound" xml:space="preserve">
+    <value>Không tìm thấy lịch đặt.</value>
+    <comment>booking.not_found</comment>
+  </data>
+  <data name="BookingTutorNotFound" xml:space="preserve">
+    <value>Không tìm thấy gia sư hoặc gia sư hiện không nhận đặt lịch.</value>
+    <comment>booking.tutor_not_found</comment>
+  </data>
+  <data name="BookingSlotTaken" xml:space="preserve">
+    <value>Khung giờ này gia sư đã có lịch. Vui lòng chọn giờ khác.</value>
+    <comment>booking.slot_taken</comment>
+  </data>
+  <data name="BookingStudentConflict" xml:space="preserve">
+    <value>Bạn đã có buổi học khác trùng giờ này.</value>
+    <comment>booking.student_conflict</comment>
+  </data>
+  <data name="BookingConcurrencyConflict" xml:space="preserve">
+    <value>Lịch đặt vừa được cập nhật bởi thao tác khác. Vui lòng tải lại rồi thử lại.</value>
+    <comment>booking.concurrency_conflict</comment>
+  </data>
+  <data name="BookingTutorRoleRequired" xml:space="preserve">
+    <value>Chỉ gia sư mới xem được danh sách lịch dạy.</value>
+    <comment>booking.tutor_role_required</comment>
+  </data>
+  <data name="BookingListAsInvalid" xml:space="preserve">
+    <value>Tham số as phải là student hoặc tutor.</value>
+  </data>
+  <data name="BookingStatusInvalid" xml:space="preserve">
+    <value>Trạng thái lịch đặt không hợp lệ.</value>
+  </data>
+  <data name="BookingTutorRequired" xml:space="preserve">
+    <value>Cần chọn gia sư.</value>
+  </data>
+  <data name="BookingSubjectRequired" xml:space="preserve">
+    <value>Cần chọn môn học.</value>
+  </data>
+  <data name="BookingGradeLevelRequired" xml:space="preserve">
+    <value>Cần chọn cấp học.</value>
+  </data>
+  <data name="BookingModeInvalid" xml:space="preserve">
+    <value>Hình thức học phải là Online hoặc Offline.</value>
+  </data>
+  <data name="BookingStartRequired" xml:space="preserve">
+    <value>Cần thời điểm bắt đầu buổi học.</value>
+  </data>
+  <data name="BookingDurationInvalid" xml:space="preserve">
+    <value>Thời lượng buổi học phải từ {0} đến {1} phút và là bội số của 30 phút.</value>
+    <comment>{0}: tối thiểu, {1}: tối đa (bước 30 phút = BookingPolicy.DurationStepMinutes)</comment>
+  </data>
+  <data name="BookingWeeksInvalid" xml:space="preserve">
+    <value>Số tuần phải từ 1 đến {0}.</value>
+    <comment>{0}: số tuần tối đa</comment>
+  </data>
+  <data name="BookingReasonTooLong" xml:space="preserve">
+    <value>Lý do tối đa {0} ký tự.</value>
+    <comment>{0}: độ dài tối đa</comment>
+  </data>
 </root>

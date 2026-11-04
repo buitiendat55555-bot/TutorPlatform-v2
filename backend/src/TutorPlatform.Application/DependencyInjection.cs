@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using TutorPlatform.Application.Auth.Common;
+using TutorPlatform.Application.Bookings.Actions;
 using TutorPlatform.Application.Common.Behaviors;
 
 namespace TutorPlatform.Application;
@@ -25,6 +26,7 @@ public static class DependencyInjection
         );
 
         services.AddScoped<EmailConfirmationSender>();
+        services.AddScoped<BookingActionContext>();
 
         return services;
     }

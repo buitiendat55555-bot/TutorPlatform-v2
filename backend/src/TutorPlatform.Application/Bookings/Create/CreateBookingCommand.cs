@@ -1,0 +1,182 @@
+using FluentValidation;
+using Mediator;
+using TutorPlatform.Application.Auth;
+using TutorPlatform.Application.Bookings.Common;
+using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Resources;
+using TutorPlatform.Application.Tutors.Abstractions;
+using TutorPlatform.Application.Tutors.Common;
+using TutorPlatform.Application.Tutors.Public;
+using TutorPlatform.Domain.Bookings;
+using TutorPlatform.Domain.Common;
+
+namespace TutorPlatform.Application.Bookings.Create;
+
+/// <summary>
+/// Học viên đặt lịch với gia sư đã duyệt (D3): <see cref="Weeks"/> bỏ trống/1 là đơn lẻ, 2–12 là định kỳ mỗi tuần cùng
+/// giờ địa phương. Lịch tạo ở trạng thái <c>Pending</c> chờ gia sư xác nhận.
+/// </summary>
+/// <param name="TutorId">Id hồ sơ gia sư (như trong kết quả tìm kiếm).</param>
+/// <param name="StartsAt">Giờ bắt đầu buổi đầu (ISO 8601, có offset).</param>
+public sealed record CreateBookingCommand(
+    Guid TutorId,
+    Guid SubjectId,
+    Guid GradeLevelId,
+    BookingMode Mode,
+    DateTimeOffset StartsAt,
+    int DurationMinutes,
+    int? Weeks
+) : ICommand<Result<BookingDto>>;
+
+public sealed class CreateBookingCommandValidator : AbstractValidator<CreateBookingCommand>
+{
+    public CreateBookingCommandValidator()
+    {
+        RuleFor(x => x.TutorId).NotEmpty().WithMessage(Messages.BookingTutorRequired);
+        RuleFor(x => x.SubjectId).NotEmpty().WithMessage(Messages.BookingSubjectRequired);
+        RuleFor(x => x.GradeLevelId).NotEmpty().WithMessage(Messages.BookingGradeLevelRequired);
+        RuleFor(x => x.Mode).IsInEnum().WithMessage(Messages.BookingModeInvalid);
+        RuleFor(x => x.StartsAt)
+            .NotEqual(default(DateTimeOffset))
+            .WithMessage(Messages.BookingStartRequired);
+        RuleFor(x => x.DurationMinutes)
+            .Must(d =>
+                d >= BookingPolicy.MinDurationMinutes
+                && d <= BookingPolicy.MaxDurationMinutes
+                && d % BookingPolicy.DurationStepMinutes == 0
+            )
+            .WithMessage(
+                TutorValidation.Format(
+                    Messages.BookingDurationInvalid,
+                    BookingPolicy.MinDurationMinutes,
+                    BookingPolicy.MaxDurationMinutes
+                )
+            );
+        RuleFor(x => x.Weeks)
+            .InclusiveBetween(1, BookingPolicy.MaxWeeks)
+            .When(x => x.Weeks is not null)
+            .WithMessage(
+                TutorValidation.Format(Messages.BookingWeeksInvalid, BookingPolicy.MaxWeeks)
+            );
+    }
+}
+
+public sealed class CreateBookingCommandHandler(
+    ITutorProfileRepository tutors,
+    IAppDbContext db,
+    IUserDirectory users,
+    IQueryExecutor executor,
+    ICurrentUser currentUser,
+    TimeProvider timeProvider,
+    BookingSettings settings
+) : ICommandHandler<CreateBookingCommand, Result<BookingDto>>
+{
+    public async ValueTask<Result<BookingDto>> Handle(
+        CreateBookingCommand command,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        if (currentUser.UserId is not { } studentId)
+        {
+            return AuthErrors.Unauthenticated;
+        }
+
+        // Chỉ gia sư công khai (đã duyệt, tài khoản không bị khoá) nhận đặt lịch; còn lại 404 như hồ sơ công khai.
+        if (
+            !await PublicTutors.ExistsAsync(db, users, executor, command.TutorId, cancellationToken)
+        )
+        {
+            return BookingErrors.TutorNotFound;
+        }
+
+        var tutor = await tutors.GetByIdAsync(command.TutorId, cancellationToken);
+        if (tutor is null)
+        {
+            return BookingErrors.TutorNotFound;
+        }
+
+        Booking booking;
+        try
+        {
+            booking = Booking.Create(
+                studentId,
+                tutor,
+                command.SubjectId,
+                command.GradeLevelId,
+                command.Mode,
+                command.StartsAt.ToUniversalTime(),
+                command.DurationMinutes,
+                command.Weeks ?? 1,
+                timeProvider.GetUtcNow(),
+                settings.TimeZone
+            );
+        }
+        catch (DomainException ex)
+        {
+            return BookingErrors.FromDomain(ex);
+        }
+
+        var sessions = booking.Sessions.Select(s => new Interval(s.StartsAt, s.EndsAt)).ToList();
+        var rangeStart = sessions.Min(s => s.StartsAt);
+        var rangeEnd = sessions.Max(s => s.EndsAt);
+
+        // Kiểm trước để trả lỗi rõ ràng; chốt cuối chống race là exclusion constraint (D1).
+        var tutorBusy = await executor.ToListAsync(
+            db.BookingSessions.Where(s =>
+                    s.TutorProfileId == tutor.Id
+                    && s.Status == SessionStatus.Scheduled
+                    && s.StartsAt < rangeEnd
+                    && s.EndsAt > rangeStart
+                )
+                .Select(s => new Interval(s.StartsAt, s.EndsAt)),
+            cancellationToken
+        );
+        if (Overlaps(sessions, tutorBusy))
+        {
+            return BookingErrors.SlotTaken;
+        }
+
+        var studentBusy = await executor.ToListAsync(
+            from s in db.BookingSessions
+            join b in db.Bookings on s.BookingId equals b.Id
+            where
+                b.StudentId == studentId
+                && s.Status == SessionStatus.Scheduled
+                && s.StartsAt < rangeEnd
+                && s.EndsAt > rangeStart
+            select new Interval(s.StartsAt, s.EndsAt),
+            cancellationToken
+        );
+        if (Overlaps(sessions, studentBusy))
+        {
+            return BookingErrors.StudentConflict;
+        }
+
+        db.Add(booking);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (ExclusionConstraintViolationException)
+        {
+            // Hai học viên đặt cùng khung giờ song song: cả hai qua bước kiểm trước, CSDL chặn bên lưu sau.
+            return BookingErrors.SlotTaken;
+        }
+
+        var loaded = await BookingReader.LoadAsync(
+            db,
+            users,
+            executor,
+            booking.Id,
+            cancellationToken
+        );
+        return loaded!.Value.Dto;
+    }
+
+    private static bool Overlaps(List<Interval> wanted, List<Interval> busy) =>
+        wanted.Exists(w => busy.Exists(b => w.StartsAt < b.EndsAt && b.StartsAt < w.EndsAt));
+
+    private sealed record Interval(DateTimeOffset StartsAt, DateTimeOffset EndsAt);
+}

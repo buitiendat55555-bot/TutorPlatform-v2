@@ -1,0 +1,157 @@
+using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Domain.Bookings;
+
+namespace TutorPlatform.Application.Bookings.Common;
+
+/// <summary>Truy vấn đọc lịch đặt (chiếu sẵn tên hai bên, môn, cấp) dùng chung cho query và kết quả của command.</summary>
+internal static class BookingReader
+{
+    public static IQueryable<BookingRow> Rows(IAppDbContext db, IUserDirectory users) =>
+        from b in db.Bookings
+        join t in db.TutorProfiles on b.TutorProfileId equals t.Id
+        join tu in users.Users on t.UserId equals tu.Id
+        join su in users.Users on b.StudentId equals su.Id
+        join s in db.Subjects on b.SubjectId equals s.Id
+        join g in db.GradeLevels on b.GradeLevelId equals g.Id
+        select new BookingRow
+        {
+            Id = b.Id,
+            Type = b.Type,
+            Mode = b.Mode,
+            Status = b.Status,
+            StudentId = b.StudentId,
+            StudentName = su.FullName,
+            TutorId = b.TutorProfileId,
+            TutorUserId = t.UserId,
+            TutorName = tu.FullName,
+            SubjectId = b.SubjectId,
+            SubjectName = s.Name,
+            GradeLevelId = b.GradeLevelId,
+            GradeLevelName = g.Name,
+            HourlyRate = b.HourlyRate,
+            TotalAmount = b.TotalAmount,
+            RejectionReason = b.RejectionReason,
+            CancelReason = b.CancelReason,
+            CancelledBy = b.CancelledBy,
+            CancelledAt = b.CancelledAt,
+            CreatedAt = b.CreatedAt,
+            NextSessionStartsAt = db
+                .BookingSessions.Where(x =>
+                    x.BookingId == b.Id && x.Status == SessionStatus.Scheduled
+                )
+                .Min(x => (DateTimeOffset?)x.StartsAt),
+            SessionCount = db.BookingSessions.Count(x => x.BookingId == b.Id),
+        };
+
+    /// <summary>Chi tiết một booking kèm buổi học; <c>null</c> nếu không có.</summary>
+    public static async Task<(BookingRow Row, BookingDto Dto)?> LoadAsync(
+        IAppDbContext db,
+        IUserDirectory users,
+        IQueryExecutor executor,
+        Guid bookingId,
+        CancellationToken cancellationToken
+    )
+    {
+        var row = await executor.FirstOrDefaultAsync(
+            Rows(db, users).Where(r => r.Id == bookingId),
+            cancellationToken
+        );
+        if (row is null)
+        {
+            return null;
+        }
+
+        var sessions = await executor.ToListAsync(
+            db.BookingSessions.Where(s => s.BookingId == bookingId)
+                .OrderBy(s => s.StartsAt)
+                .Select(s => new BookingSessionDto(
+                    s.Id,
+                    s.StartsAt,
+                    s.EndsAt,
+                    0,
+                    s.Amount,
+                    s.Status,
+                    s.CompletedAt
+                )),
+            cancellationToken
+        );
+
+        // Thời lượng tính trong bộ nhớ (không dịch phép trừ thời gian sang SQL).
+        var withDuration = sessions
+            .Select(s => s with { DurationMinutes = (int)(s.EndsAt - s.StartsAt).TotalMinutes })
+            .ToList();
+        return (row, ToDto(row, withDuration));
+    }
+
+    private static BookingDto ToDto(BookingRow r, IReadOnlyList<BookingSessionDto> sessions) =>
+        new(
+            r.Id,
+            r.Type,
+            r.Mode,
+            r.Status,
+            r.StudentId,
+            r.StudentName,
+            r.TutorId,
+            r.TutorName,
+            r.SubjectId,
+            r.SubjectName,
+            r.GradeLevelId,
+            r.GradeLevelName,
+            r.HourlyRate,
+            r.TotalAmount,
+            r.RejectionReason,
+            r.CancelReason,
+            r.CancelledBy,
+            r.CancelledAt,
+            r.CreatedAt,
+            sessions
+        );
+}
+
+/// <summary>Dòng chiếu dạng member-init để EF lọc/sắp xếp tiếp được theo thuộc tính.</summary>
+internal sealed class BookingRow
+{
+    public Guid Id { get; init; }
+
+    public BookingType Type { get; init; }
+
+    public BookingMode Mode { get; init; }
+
+    public BookingStatus Status { get; init; }
+
+    public Guid StudentId { get; init; }
+
+    public string StudentName { get; init; } = string.Empty;
+
+    public Guid TutorId { get; init; }
+
+    public Guid TutorUserId { get; init; }
+
+    public string TutorName { get; init; } = string.Empty;
+
+    public Guid SubjectId { get; init; }
+
+    public string SubjectName { get; init; } = string.Empty;
+
+    public Guid GradeLevelId { get; init; }
+
+    public string GradeLevelName { get; init; } = string.Empty;
+
+    public decimal HourlyRate { get; init; }
+
+    public decimal TotalAmount { get; init; }
+
+    public string? RejectionReason { get; init; }
+
+    public string? CancelReason { get; init; }
+
+    public BookingParty? CancelledBy { get; init; }
+
+    public DateTimeOffset? CancelledAt { get; init; }
+
+    public DateTimeOffset CreatedAt { get; init; }
+
+    public DateTimeOffset? NextSessionStartsAt { get; init; }
+
+    public int SessionCount { get; init; }
+}

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Infrastructure.Files;
@@ -55,6 +56,10 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         services.AddScoped<IUserDirectory, UserDirectory>();
         services.AddScoped<ITutorProfileRepository, TutorProfileRepository>();
+        services.AddScoped<IBookingRepository, BookingRepository>();
+        services.TryAddSingleton(sp =>
+            BookingSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
+        );
 
         services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);
         services.TryAddSingleton<IFileStorage, LocalFileStorage>();

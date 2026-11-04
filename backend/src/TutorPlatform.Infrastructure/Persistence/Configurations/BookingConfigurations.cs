@@ -9,6 +9,9 @@ namespace TutorPlatform.Infrastructure.Persistence.Configurations;
 
 internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
 {
+    /// <summary>Shadow property ánh xạ cột hệ thống <c>xmin</c> (concurrency token).</summary>
+    public const string RowVersionProperty = "Version";
+
     public void Configure(EntityTypeBuilder<Booking> builder)
     {
         builder.ToTable("bookings");
@@ -24,6 +27,10 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.Property(b => b.TotalAmount).HasPrecision(18, 2);
         builder.Property(b => b.RejectionReason).HasMaxLength(BookingPolicy.ReasonMaxLength);
         builder.Property(b => b.CancelReason).HasMaxLength(BookingPolicy.ReasonMaxLength);
+
+        // Concurrency token = cột hệ thống xmin của PostgreSQL (uint + IsRowVersion → xid "xmin", không thêm cột thật).
+        // Hai thao tác song song (vd. xác nhận và huỷ) trên cùng booking: UPDATE của bên đến sau không khớp xmin → 409.
+        builder.Property<uint>(RowVersionProperty).IsRowVersion();
 
         // Danh sách "của tôi" lọc theo học viên/gia sư + trạng thái.
         builder.HasIndex(b => new { b.StudentId, b.Status });

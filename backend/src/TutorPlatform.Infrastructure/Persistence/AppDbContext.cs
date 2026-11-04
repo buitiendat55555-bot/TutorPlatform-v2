@@ -68,9 +68,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     void IAppDbContext.Remove<TEntity>(TEntity entity) => Remove(entity);
 
     /// <summary>
-    /// Lưu qua cổng của Application: vi phạm unique (PostgreSQL <c>23505</c>) → <see cref="UniqueConstraintViolationException"/>
-    /// để handler trả 409 mà không biết Npgsql. Lời gọi trực tiếp <see cref="DbContext.SaveChangesAsync(CancellationToken)"/>
-    /// (Identity, seed) giữ nguyên <see cref="DbUpdateException"/>.
+    /// Lưu qua cổng của Application, dịch lỗi provider sang exception của Application (handler trả 409 mà không biết
+    /// Npgsql): unique (<c>23505</c>) → <see cref="UniqueConstraintViolationException"/>, exclusion (<c>23P01</c>) →
+    /// <see cref="ExclusionConstraintViolationException"/>, concurrency token lệch →
+    /// <see cref="ConcurrencyConflictException"/>. Lời gọi trực tiếp
+    /// <see cref="DbContext.SaveChangesAsync(CancellationToken)"/> (Identity, seed) giữ nguyên exception của EF.
     /// </summary>
     async Task<int> IAppDbContext.SaveChangesAsync(CancellationToken cancellationToken)
     {
@@ -78,12 +80,67 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             return await SaveChangesAsync(cancellationToken);
         }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new ConcurrencyConflictException(ex.Message, ex);
+        }
         catch (DbUpdateException ex)
             when (ex.InnerException
                     is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg
             )
         {
             throw new UniqueConstraintViolationException(pg.ConstraintName, ex.Message, ex);
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException
+                    is PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation } pg
+            )
+        {
+            throw new ExclusionConstraintViolationException(pg.ConstraintName, ex.Message, ex);
+        }
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        TouchModifiedBookings();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default
+    )
+    {
+        TouchModifiedBookings();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>
+    /// <see cref="Booking"/> là aggregate: đổi một buổi học (hoàn thành, vắng mặt, huỷ) cũng là đổi booking. Đánh dấu
+    /// booking cha đã sửa để câu UPDATE <c>bookings</c> luôn chạy kèm kiểm tra <c>xmin</c> — hai thao tác song song
+    /// trên cùng booking (vd. huỷ và hoàn thành buổi) không ghi đè nhau mà bên đến sau nhận 409.
+    /// </summary>
+    private void TouchModifiedBookings()
+    {
+        ChangeTracker.DetectChanges();
+        var bookingIds = ChangeTracker
+            .Entries<BookingSession>()
+            .Where(e => e.State == EntityState.Modified)
+            .Select(e => e.Entity.BookingId)
+            .ToHashSet();
+        if (bookingIds.Count == 0)
+        {
+            return;
+        }
+
+        foreach (
+            var entry in ChangeTracker
+                .Entries<Booking>()
+                .Where(e => e.State == EntityState.Unchanged && bookingIds.Contains(e.Entity.Id))
+        )
+        {
+            // AuditableEntityInterceptor gán giá trị thật cho UpdatedAt khi entry ở trạng thái Modified.
+            entry.Property(b => b.UpdatedAt).IsModified = true;
         }
     }
 
