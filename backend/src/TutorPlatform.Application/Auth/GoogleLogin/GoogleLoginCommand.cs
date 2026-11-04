@@ -5,6 +5,7 @@ using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Application.Auth.Register;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Resources;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Users;
 
@@ -27,14 +28,14 @@ public sealed class GoogleLoginCommandValidator : AbstractValidator<GoogleLoginC
         RuleFor(x => x.IdToken)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Thiếu Google ID token.")
+            .WithMessage(Messages.GoogleIdTokenRequired)
             .MaximumLength(IdTokenMaxLength)
-            .WithMessage("Google ID token không hợp lệ.");
+            .WithMessage(Messages.GoogleIdTokenInvalid);
         RuleFor(x => x.Role)
             .Must(r =>
                 string.IsNullOrWhiteSpace(r) || RegisterCommandHandler.NormalizeRole(r) is not null
             )
-            .WithMessage("Vai trò phải là Student hoặc Tutor.");
+            .WithMessage(Messages.RoleSelfRegistrable);
     }
 }
 

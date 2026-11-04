@@ -1,4 +1,5 @@
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Resources;
 
 namespace TutorPlatform.Domain.Catalog;
 
@@ -37,7 +38,7 @@ public sealed class Subject : Entity
             name,
             NameMaxLength,
             "subject.invalid_name",
-            $"Tên môn học bắt buộc, tối đa {NameMaxLength} ký tự."
+            MessageFormat.Format(DomainMessages.SubjectInvalidName, NameMaxLength)
         );
 
     private static string ValidSlug(string slug) =>
@@ -45,6 +46,6 @@ public sealed class Subject : Entity
             slug,
             SlugMaxLength,
             "subject.invalid_slug",
-            "Slug môn học chỉ gồm chữ thường không dấu, số và dấu gạch ngang."
+            DomainMessages.SubjectInvalidSlug
         );
 }

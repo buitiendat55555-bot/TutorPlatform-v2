@@ -1,4 +1,5 @@
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Resources;
 
 namespace TutorPlatform.Domain.Students;
 
@@ -22,11 +23,7 @@ public sealed class StudentProfile : AuditableEntity
 
     public static StudentProfile Create(Guid userId)
     {
-        DomainGuard.NotEmpty(
-            userId,
-            "student.invalid_user",
-            "Thiếu người dùng của hồ sơ học viên."
-        );
+        DomainGuard.NotEmpty(userId, "student.invalid_user", DomainMessages.StudentInvalidUser);
         return new StudentProfile(userId);
     }
 
@@ -34,14 +31,17 @@ public sealed class StudentProfile : AuditableEntity
     {
         if (gradeLevelId == Guid.Empty)
         {
-            throw new DomainException("student.invalid_grade_level", "Cấp học không hợp lệ.");
+            throw new DomainException(
+                "student.invalid_grade_level",
+                DomainMessages.InvalidGradeLevel
+            );
         }
 
         LearningGoals = DomainGuard.OptionalText(
             learningGoals,
             LearningGoalsMaxLength,
             "student.invalid_learning_goals",
-            $"Mục tiêu học tập tối đa {LearningGoalsMaxLength} ký tự."
+            MessageFormat.Format(DomainMessages.StudentInvalidLearningGoals, LearningGoalsMaxLength)
         );
         GradeLevelId = gradeLevelId;
     }

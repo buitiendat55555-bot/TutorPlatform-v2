@@ -4,6 +4,7 @@ using TutorPlatform.Application.Auth.Abstractions;
 using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Resources;
 
 namespace TutorPlatform.Application.Auth.ResetPassword;
 
@@ -20,8 +21,8 @@ public sealed class ResetPasswordCommandValidator : AbstractValidator<ResetPassw
 {
     public ResetPasswordCommandValidator()
     {
-        RuleFor(x => x.UserId).NotEmpty().WithMessage("Thiếu mã người dùng.");
-        RuleFor(x => x.Token).ValidEmailToken("Thiếu mã đặt lại mật khẩu.");
+        RuleFor(x => x.UserId).NotEmpty().WithMessage(Messages.UserIdRequired);
+        RuleFor(x => x.Token).ValidEmailToken(Messages.ResetTokenRequired);
         RuleFor(x => x.NewPassword).StrongPassword();
     }
 }

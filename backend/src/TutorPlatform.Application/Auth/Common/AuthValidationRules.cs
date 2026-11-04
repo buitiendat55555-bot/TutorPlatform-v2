@@ -1,4 +1,6 @@
+using System.Globalization;
 using FluentValidation;
+using TutorPlatform.Application.Resources;
 
 namespace TutorPlatform.Application.Auth.Common;
 
@@ -33,9 +35,9 @@ internal static class AuthValidationRules
     ) =>
         rule.Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Email là bắt buộc.")
+            .WithMessage(Messages.EmailRequired)
             .MaximumLength(EmailMaxLength)
-            .WithMessage($"Email tối đa {EmailMaxLength} ký tự.");
+            .WithMessage(Format(Messages.EmailMaxLength, EmailMaxLength));
 
     /// <summary>Mật khẩu hiện có (đăng nhập, xác nhận email): chỉ bắt buộc + giới hạn độ dài, không áp chính sách.</summary>
     public static IRuleBuilderOptions<T, string> RequiredPassword<T>(
@@ -43,18 +45,18 @@ internal static class AuthValidationRules
     ) =>
         rule.Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Mật khẩu là bắt buộc.")
+            .WithMessage(Messages.PasswordRequired)
             .MaximumLength(PasswordMaxLength)
-            .WithMessage($"Mật khẩu tối đa {PasswordMaxLength} ký tự.");
+            .WithMessage(Format(Messages.PasswordMaxLength, PasswordMaxLength));
 
     public static IRuleBuilderOptions<T, string> ValidRefreshToken<T>(
         this IRuleBuilderInitial<T, string> rule
     ) =>
         rule.Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Thiếu refresh token.")
+            .WithMessage(Messages.RefreshTokenRequired)
             .MaximumLength(RefreshTokenMaxLength)
-            .WithMessage("Refresh token không hợp lệ.");
+            .WithMessage(Messages.RefreshTokenInvalid);
 
     /// <summary>Token trong link email (xác nhận / đặt lại mật khẩu).</summary>
     public static IRuleBuilderOptions<T, string> ValidEmailToken<T>(
@@ -65,7 +67,7 @@ internal static class AuthValidationRules
             .NotEmpty()
             .WithMessage(missingMessage)
             .MaximumLength(EmailTokenMaxLength)
-            .WithMessage("Liên kết không hợp lệ hoặc đã hết hạn.");
+            .WithMessage(Messages.AuthInvalidToken);
 
     /// <summary>
     /// Họ tên hiển thị: 2–100 ký tự (sau khi bỏ khoảng trắng đầu/cuối), không có ký tự điều khiển, không chứa link
@@ -77,19 +79,23 @@ internal static class AuthValidationRules
     ) =>
         rule.Cascade(CascadeMode.Stop)
             .Must(n => !string.IsNullOrWhiteSpace(n))
-            .WithMessage("Họ tên là bắt buộc.")
+            .WithMessage(Messages.FullNameRequired)
             .Must(n => n.Trim().Length is >= FullNameMinLength and <= FullNameMaxLength)
-            .WithMessage($"Họ tên phải từ {FullNameMinLength} đến {FullNameMaxLength} ký tự.")
+            .WithMessage(Format(Messages.FullNameLength, FullNameMinLength, FullNameMaxLength))
             .Must(n => !n.Any(char.IsControl))
-            .WithMessage("Họ tên chứa ký tự không hợp lệ.")
+            .WithMessage(Messages.FullNameInvalidCharacters)
             .Must(n => !ContainsLink(n))
-            .WithMessage("Họ tên không được chứa đường dẫn website.");
+            .WithMessage(Messages.FullNameContainsLink);
 
     public static bool IsValidFullName(string? name) =>
         !string.IsNullOrWhiteSpace(name)
         && name.Trim().Length is >= FullNameMinLength and <= FullNameMaxLength
         && !name.Any(char.IsControl)
         && !ContainsLink(name);
+
+    /// <summary>Điền tham số vào mẫu thông điệp (số nguyên, không phụ thuộc culture máy chủ).</summary>
+    internal static string Format(string template, params object[] args) =>
+        string.Format(CultureInfo.InvariantCulture, template, args);
 
     private static bool ContainsLink(string value) =>
         value.Contains("://", StringComparison.Ordinal)
@@ -100,11 +106,11 @@ internal static class AuthValidationRules
     ) =>
         rule.Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Email là bắt buộc.")
+            .WithMessage(Messages.EmailRequired)
             .MaximumLength(EmailMaxLength)
-            .WithMessage($"Email tối đa {EmailMaxLength} ký tự.")
+            .WithMessage(Format(Messages.EmailMaxLength, EmailMaxLength))
             .EmailAddress()
-            .WithMessage("Email không hợp lệ.");
+            .WithMessage(Messages.EmailInvalid);
 
     /// <summary>
     /// Chính sách mật khẩu: ≥ 8 ký tự, có ít nhất một chữ cái và một chữ số. Không bắt buộc chữ hoa hay ký tự
@@ -116,13 +122,13 @@ internal static class AuthValidationRules
     ) =>
         rule.Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Mật khẩu là bắt buộc.")
+            .WithMessage(Messages.PasswordRequired)
             .MinimumLength(PasswordMinLength)
-            .WithMessage($"Mật khẩu phải có ít nhất {PasswordMinLength} ký tự.")
+            .WithMessage(Format(Messages.PasswordMinLength, PasswordMinLength))
             .MaximumLength(PasswordMaxLength)
-            .WithMessage($"Mật khẩu tối đa {PasswordMaxLength} ký tự.")
+            .WithMessage(Format(Messages.PasswordMaxLength, PasswordMaxLength))
             .Must(p => p.Any(char.IsLetter))
-            .WithMessage("Mật khẩu phải có ít nhất một chữ cái.")
+            .WithMessage(Messages.PasswordRequiresLetter)
             .Must(p => p.Any(char.IsAsciiDigit))
-            .WithMessage("Mật khẩu phải có ít nhất một chữ số.");
+            .WithMessage(Messages.PasswordRequiresDigit);
 }

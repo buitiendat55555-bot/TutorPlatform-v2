@@ -4,6 +4,7 @@ using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Auth.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Resources;
 using TutorPlatform.Domain.Users;
 
 namespace TutorPlatform.Application.Admin.Users.SetUserLock;
@@ -19,7 +20,7 @@ public sealed class SetUserLockCommandValidator : AbstractValidator<SetUserLockC
 {
     public SetUserLockCommandValidator()
     {
-        RuleFor(x => x.UserId).NotEmpty().WithMessage("Thiếu mã người dùng.");
+        RuleFor(x => x.UserId).NotEmpty().WithMessage(Messages.UserIdRequired);
     }
 }
 

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Mvc;
+using TutorPlatform.Api.Resources;
 
 namespace TutorPlatform.Api.Infrastructure;
 
@@ -39,7 +40,7 @@ public static class RequestBodyLimit
                             ProblemDetails = new ProblemDetails
                             {
                                 Status = StatusCodes.Status413PayloadTooLarge,
-                                Detail = "Dữ liệu gửi lên quá lớn.",
+                                Detail = ApiMessages.RequestTooLarge,
                                 Extensions =
                                 {
                                     [ResultExtensions.CodeExtension] = "request_too_large",

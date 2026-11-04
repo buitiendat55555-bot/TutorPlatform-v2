@@ -1,44 +1,71 @@
+using System.Globalization;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
+using TutorPlatform.Infrastructure.Resources;
 
 namespace TutorPlatform.Infrastructure.Identity;
 
 /// <summary>
-/// Thông báo lỗi Identity bằng tiếng Việt (các lỗi có thể tới tay người dùng qua ProblemDetails). Mã lỗi
-/// (<see cref="IdentityError.Code"/>) giữ nguyên để code ánh xạ.
+/// Thông báo lỗi Identity bằng tiếng Việt, lấy từ <c>Resources/InfrastructureMessages.resx</c> (các lỗi có thể tới
+/// tay người dùng qua ProblemDetails). Mã lỗi (<see cref="IdentityError.Code"/>) giữ nguyên để code ánh xạ.
 /// </summary>
 public sealed class VietnameseIdentityErrorDescriber : IdentityErrorDescriber
 {
+    private static readonly CompositeFormat PasswordTooShortFormat = CompositeFormat.Parse(
+        InfrastructureMessages.IdentityPasswordTooShort
+    );
+
     public override IdentityError PasswordTooShort(int length) =>
         new()
         {
             Code = nameof(PasswordTooShort),
-            Description = $"Mật khẩu phải có ít nhất {length} ký tự.",
+            Description = string.Format(
+                CultureInfo.InvariantCulture,
+                PasswordTooShortFormat,
+                length
+            ),
         };
 
     public override IdentityError PasswordRequiresDigit() =>
         new()
         {
             Code = nameof(PasswordRequiresDigit),
-            Description = "Mật khẩu phải có ít nhất một chữ số.",
+            Description = InfrastructureMessages.IdentityPasswordRequiresDigit,
         };
 
     public override IdentityError DuplicateEmail(string email) =>
-        new() { Code = nameof(DuplicateEmail), Description = "Email này đã được đăng ký." };
+        new()
+        {
+            Code = nameof(DuplicateEmail),
+            Description = InfrastructureMessages.IdentityDuplicateEmail,
+        };
 
     public override IdentityError DuplicateUserName(string userName) =>
-        new() { Code = nameof(DuplicateUserName), Description = "Email này đã được đăng ký." };
+        new()
+        {
+            Code = nameof(DuplicateUserName),
+            Description = InfrastructureMessages.IdentityDuplicateEmail,
+        };
 
     public override IdentityError InvalidEmail(string? email) =>
-        new() { Code = nameof(InvalidEmail), Description = "Email không hợp lệ." };
+        new()
+        {
+            Code = nameof(InvalidEmail),
+            Description = InfrastructureMessages.IdentityInvalidEmail,
+        };
 
     public override IdentityError InvalidUserName(string? userName) =>
-        new() { Code = nameof(InvalidUserName), Description = "Email không hợp lệ." };
+        new()
+        {
+            Code = nameof(InvalidUserName),
+            Description = InfrastructureMessages.IdentityInvalidEmail,
+        };
 
     public override IdentityError InvalidToken() =>
         new()
         {
             Code = nameof(InvalidToken),
-            Description = "Mã xác nhận không hợp lệ hoặc đã hết hạn.",
+            Description = InfrastructureMessages.IdentityInvalidToken,
         };
 }
 
@@ -59,7 +86,7 @@ public sealed class LetterRequiredPasswordValidator : IPasswordValidator<AppUser
                     new IdentityError
                     {
                         Code = ErrorCode,
-                        Description = "Mật khẩu phải có ít nhất một chữ cái.",
+                        Description = InfrastructureMessages.IdentityPasswordRequiresLetter,
                     }
                 )
         );

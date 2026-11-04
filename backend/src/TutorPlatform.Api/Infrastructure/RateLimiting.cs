@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using TutorPlatform.Api.Resources;
 
 namespace TutorPlatform.Api.Infrastructure;
 
@@ -79,7 +80,7 @@ public static class RateLimiting
                 ProblemDetails = new ProblemDetails
                 {
                     Status = StatusCodes.Status429TooManyRequests,
-                    Detail = "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+                    Detail = ApiMessages.RateLimited,
                     Extensions = { [ResultExtensions.CodeExtension] = "rate_limited" },
                 },
             }

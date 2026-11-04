@@ -1,8 +1,10 @@
 using FluentValidation;
 using Mediator;
 using TutorPlatform.Application.Admin.Users.Abstractions;
+using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Resources;
 using TutorPlatform.Domain.Users;
 
 namespace TutorPlatform.Application.Admin.Users.ListUsers;
@@ -34,13 +36,15 @@ public sealed class ListUsersQueryValidator : AbstractValidator<ListUsersQuery>
     {
         RuleFor(x => x.Search)
             .MaximumLength(SearchMaxLength)
-            .WithMessage($"Từ khoá tìm kiếm tối đa {SearchMaxLength} ký tự.");
+            .WithMessage(AuthValidationRules.Format(Messages.SearchMaxLength, SearchMaxLength));
         RuleFor(x => x.Role)
             .Must(role =>
                 string.IsNullOrWhiteSpace(role)
                 || ListUsersQueryHandler.CanonicalRole(role) is not null
             )
-            .WithMessage($"Vai trò phải là một trong: {string.Join(", ", Roles.All)}.");
+            .WithMessage(
+                AuthValidationRules.Format(Messages.RoleOneOf, string.Join(", ", Roles.All))
+            );
     }
 }
 

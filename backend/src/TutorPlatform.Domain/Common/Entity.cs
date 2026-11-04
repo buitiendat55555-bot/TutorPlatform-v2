@@ -1,3 +1,5 @@
+using TutorPlatform.Domain.Resources;
+
 namespace TutorPlatform.Domain.Common;
 
 /// <summary>Lớp gốc của entity có khoá <see cref="Guid"/> (UUID v7: tăng dần theo thời gian, thân thiện index).</summary>
@@ -8,7 +10,7 @@ public abstract class Entity
 
     protected Entity(Guid id)
     {
-        DomainGuard.NotEmpty(id, "entity.invalid_id", "Id không hợp lệ.");
+        DomainGuard.NotEmpty(id, "entity.invalid_id", DomainMessages.EntityInvalidId);
         Id = id;
     }
 

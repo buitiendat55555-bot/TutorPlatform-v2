@@ -1,4 +1,5 @@
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Resources;
 
 namespace TutorPlatform.Domain.Catalog;
 
@@ -29,17 +30,20 @@ public sealed class GradeLevel : Entity
             name,
             NameMaxLength,
             "grade_level.invalid_name",
-            $"Tên cấp học bắt buộc, tối đa {NameMaxLength} ký tự."
+            MessageFormat.Format(DomainMessages.GradeLevelInvalidName, NameMaxLength)
         );
         var validSlug = DomainGuard.Slug(
             slug,
             SlugMaxLength,
             "grade_level.invalid_slug",
-            "Slug cấp học chỉ gồm chữ thường không dấu, số và dấu gạch ngang."
+            DomainMessages.GradeLevelInvalidSlug
         );
         if (sortOrder < 0)
         {
-            throw new DomainException("grade_level.invalid_sort_order", "Thứ tự không được âm.");
+            throw new DomainException(
+                "grade_level.invalid_sort_order",
+                DomainMessages.GradeLevelInvalidSortOrder
+            );
         }
 
         return new GradeLevel(validName, validSlug, sortOrder);

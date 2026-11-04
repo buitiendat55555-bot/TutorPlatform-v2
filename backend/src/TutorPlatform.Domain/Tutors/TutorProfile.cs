@@ -1,4 +1,5 @@
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Resources;
 
 namespace TutorPlatform.Domain.Tutors;
 
@@ -54,7 +55,7 @@ public sealed class TutorProfile : AuditableEntity
         string? area = null
     )
     {
-        DomainGuard.NotEmpty(userId, "tutor.invalid_user", "Thiếu người dùng của hồ sơ gia sư.");
+        DomainGuard.NotEmpty(userId, "tutor.invalid_user", DomainMessages.TutorInvalidUser);
 
         var profile = new TutorProfile(userId);
         profile.ChangeHourlyRate(hourlyRate);
@@ -72,7 +73,10 @@ public sealed class TutorProfile : AuditableEntity
         {
             throw new DomainException(
                 "tutor.invalid_hourly_rate",
-                $"Học phí/giờ phải là số VND nguyên, lớn hơn 0 và không quá {MaxHourlyRate:N0}."
+                MessageFormat.Format(
+                    DomainMessages.TutorInvalidHourlyRate,
+                    MessageFormat.Vnd(MaxHourlyRate)
+                )
             );
         }
 
@@ -88,14 +92,17 @@ public sealed class TutorProfile : AuditableEntity
     {
         if (!Enum.IsDefined(teachingMode))
         {
-            throw new DomainException("tutor.invalid_teaching_mode", "Hình thức dạy không hợp lệ.");
+            throw new DomainException(
+                "tutor.invalid_teaching_mode",
+                DomainMessages.TutorInvalidTeachingMode
+            );
         }
 
         if (yearsOfExperience is < 0 or > MaxYearsOfExperience)
         {
             throw new DomainException(
                 "tutor.invalid_experience",
-                $"Số năm kinh nghiệm phải trong khoảng 0..{MaxYearsOfExperience}."
+                MessageFormat.Format(DomainMessages.TutorInvalidExperience, MaxYearsOfExperience)
             );
         }
 
@@ -103,17 +110,17 @@ public sealed class TutorProfile : AuditableEntity
             bio,
             BioMaxLength,
             "tutor.invalid_bio",
-            $"Giới thiệu tối đa {BioMaxLength} ký tự."
+            MessageFormat.Format(DomainMessages.TutorInvalidBio, BioMaxLength)
         );
         var validArea = DomainGuard.OptionalText(
             area,
             AreaMaxLength,
             "tutor.invalid_area",
-            $"Khu vực tối đa {AreaMaxLength} ký tự."
+            MessageFormat.Format(DomainMessages.TutorInvalidArea, AreaMaxLength)
         );
         if (teachingMode != TeachingMode.Online && validArea is null)
         {
-            throw new DomainException("tutor.area_required", "Dạy trực tiếp cần nhập khu vực.");
+            throw new DomainException("tutor.area_required", DomainMessages.TutorAreaRequired);
         }
 
         Bio = validBio;
@@ -136,20 +143,27 @@ public sealed class TutorProfile : AuditableEntity
             reason,
             RejectionReasonMaxLength,
             "tutor.rejection_reason_required",
-            $"Cần lý do từ chối (tối đa {RejectionReasonMaxLength} ký tự)."
+            MessageFormat.Format(
+                DomainMessages.TutorRejectionReasonRequired,
+                RejectionReasonMaxLength
+            )
         );
         Status = TutorStatus.Rejected;
     }
 
     public void AddSubject(Guid subjectId, Guid gradeLevelId)
     {
-        DomainGuard.NotEmpty(subjectId, "tutor.invalid_subject", "Môn học không hợp lệ.");
-        DomainGuard.NotEmpty(gradeLevelId, "tutor.invalid_grade_level", "Cấp học không hợp lệ.");
+        DomainGuard.NotEmpty(subjectId, "tutor.invalid_subject", DomainMessages.InvalidSubject);
+        DomainGuard.NotEmpty(
+            gradeLevelId,
+            "tutor.invalid_grade_level",
+            DomainMessages.InvalidGradeLevel
+        );
         if (_subjects.Exists(s => s.SubjectId == subjectId && s.GradeLevelId == gradeLevelId))
         {
             throw new DomainException(
                 "tutor.duplicate_subject",
-                "Gia sư đã đăng ký môn này cho cấp học này."
+                DomainMessages.TutorDuplicateSubject
             );
         }
 
@@ -163,10 +177,7 @@ public sealed class TutorProfile : AuditableEntity
     {
         if (Status != TutorStatus.Pending)
         {
-            throw new DomainException(
-                "tutor.invalid_status",
-                "Chỉ hồ sơ đang chờ duyệt mới được duyệt hoặc từ chối."
-            );
+            throw new DomainException("tutor.invalid_status", DomainMessages.TutorInvalidStatus);
         }
     }
 }

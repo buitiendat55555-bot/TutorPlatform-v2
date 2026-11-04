@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ValidationFailed" xml:space="preserve">
+    <value>Dữ liệu gửi lên không hợp lệ.</value>
+    <comment>detail của lỗi 400 validation_failed</comment>
+  </data>
+  <data name="AuthEmailTaken" xml:space="preserve">
+    <value>Email này đã được đăng ký. Nếu đây là email của bạn, hãy dùng chức năng "Quên mật khẩu" để lấy lại quyền truy cập.</value>
+    <comment>auth.email_taken</comment>
+  </data>
+  <data name="AuthInvalidToken" xml:space="preserve">
+    <value>Liên kết không hợp lệ hoặc đã hết hạn.</value>
+    <comment>auth.invalid_token; cũng dùng khi token trong link quá dài</comment>
+  </data>
+  <data name="AuthInvalidCredentials" xml:space="preserve">
+    <value>Email hoặc mật khẩu không đúng.</value>
+    <comment>auth.invalid_credentials</comment>
+  </data>
+  <data name="AuthLockedOut" xml:space="preserve">
+    <value>Tài khoản đang bị khoá (do đăng nhập sai nhiều lần hoặc bởi quản trị viên). Vui lòng thử lại sau hoặc liên hệ quản trị viên.</value>
+    <comment>auth.locked_out</comment>
+  </data>
+  <data name="AuthEmailNotConfirmed" xml:space="preserve">
+    <value>Email chưa được xác nhận. Vui lòng kiểm tra hộp thư hoặc yêu cầu gửi lại email xác nhận.</value>
+    <comment>auth.email_not_confirmed</comment>
+  </data>
+  <data name="AuthInvalidRefreshToken" xml:space="preserve">
+    <value>Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.</value>
+    <comment>auth.invalid_refresh_token</comment>
+  </data>
+  <data name="AuthGoogleDisabled" xml:space="preserve">
+    <value>Đăng nhập bằng Google chưa được bật.</value>
+    <comment>auth.google_disabled</comment>
+  </data>
+  <data name="AuthInvalidGoogleToken" xml:space="preserve">
+    <value>Không xác thực được tài khoản Google. Vui lòng thử đăng nhập lại.</value>
+    <comment>auth.invalid_google_token</comment>
+  </data>
+  <data name="AuthExternalLoginConflict" xml:space="preserve">
+    <value>Tài khoản Google này đã được liên kết với một tài khoản khác.</value>
+    <comment>auth.external_login_conflict</comment>
+  </data>
+  <data name="AuthUnauthenticated" xml:space="preserve">
+    <value>Bạn cần đăng nhập.</value>
+    <comment>auth.unauthenticated</comment>
+  </data>
+  <data name="AdminUserNotFound" xml:space="preserve">
+    <value>Không tìm thấy người dùng.</value>
+    <comment>admin.user_not_found</comment>
+  </data>
+  <data name="AdminCannotLockSelf" xml:space="preserve">
+    <value>Không thể tự khoá tài khoản của chính mình.</value>
+    <comment>admin.cannot_lock_self</comment>
+  </data>
+  <data name="AdminCannotLockAdmin" xml:space="preserve">
+    <value>Không thể khoá tài khoản quản trị viên khác.</value>
+    <comment>admin.cannot_lock_admin</comment>
+  </data>
+  <data name="EmailRequired" xml:space="preserve">
+    <value>Email là bắt buộc.</value>
+  </data>
+  <data name="EmailMaxLength" xml:space="preserve">
+    <value>Email tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="EmailInvalid" xml:space="preserve">
+    <value>Email không hợp lệ.</value>
+  </data>
+  <data name="PasswordRequired" xml:space="preserve">
+    <value>Mật khẩu là bắt buộc.</value>
+  </data>
+  <data name="PasswordMinLength" xml:space="preserve">
+    <value>Mật khẩu phải có ít nhất {0} ký tự.</value>
+    <comment>{0}: số ký tự tối thiểu</comment>
+  </data>
+  <data name="PasswordMaxLength" xml:space="preserve">
+    <value>Mật khẩu tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="PasswordRequiresLetter" xml:space="preserve">
+    <value>Mật khẩu phải có ít nhất một chữ cái.</value>
+  </data>
+  <data name="PasswordRequiresDigit" xml:space="preserve">
+    <value>Mật khẩu phải có ít nhất một chữ số.</value>
+  </data>
+  <data name="RefreshTokenRequired" xml:space="preserve">
+    <value>Thiếu refresh token.</value>
+  </data>
+  <data name="RefreshTokenInvalid" xml:space="preserve">
+    <value>Refresh token không hợp lệ.</value>
+  </data>
+  <data name="FullNameRequired" xml:space="preserve">
+    <value>Họ tên là bắt buộc.</value>
+  </data>
+  <data name="FullNameLength" xml:space="preserve">
+    <value>Họ tên phải từ {0} đến {1} ký tự.</value>
+    <comment>{0}: tối thiểu, {1}: tối đa</comment>
+  </data>
+  <data name="FullNameInvalidCharacters" xml:space="preserve">
+    <value>Họ tên chứa ký tự không hợp lệ.</value>
+  </data>
+  <data name="FullNameContainsLink" xml:space="preserve">
+    <value>Họ tên không được chứa đường dẫn website.</value>
+  </data>
+  <data name="UserIdRequired" xml:space="preserve">
+    <value>Thiếu mã người dùng.</value>
+  </data>
+  <data name="ConfirmationTokenRequired" xml:space="preserve">
+    <value>Thiếu mã xác nhận.</value>
+  </data>
+  <data name="ResetTokenRequired" xml:space="preserve">
+    <value>Thiếu mã đặt lại mật khẩu.</value>
+  </data>
+  <data name="GoogleIdTokenRequired" xml:space="preserve">
+    <value>Thiếu Google ID token.</value>
+  </data>
+  <data name="GoogleIdTokenInvalid" xml:space="preserve">
+    <value>Google ID token không hợp lệ.</value>
+  </data>
+  <data name="RoleSelfRegistrable" xml:space="preserve">
+    <value>Vai trò phải là Student hoặc Tutor.</value>
+  </data>
+  <data name="SearchMaxLength" xml:space="preserve">
+    <value>Từ khoá tìm kiếm tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="RoleOneOf" xml:space="preserve">
+    <value>Vai trò phải là một trong: {0}.</value>
+    <comment>{0}: danh sách vai trò, cách nhau bởi dấu phẩy</comment>
+  </data>
+</root>

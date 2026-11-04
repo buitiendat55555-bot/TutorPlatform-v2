@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="EmailConfirmationSubject" xml:space="preserve">
+    <value>Xác nhận email tài khoản TutorPlatform</value>
+    <comment>Tiêu đề email xác nhận</comment>
+  </data>
+  <data name="PasswordResetSubject" xml:space="preserve">
+    <value>Đặt lại mật khẩu tài khoản TutorPlatform</value>
+    <comment>Tiêu đề email đặt lại mật khẩu</comment>
+  </data>
+  <data name="IdentityPasswordTooShort" xml:space="preserve">
+    <value>Mật khẩu phải có ít nhất {0} ký tự.</value>
+    <comment>{0}: số ký tự tối thiểu</comment>
+  </data>
+  <data name="IdentityPasswordRequiresDigit" xml:space="preserve">
+    <value>Mật khẩu phải có ít nhất một chữ số.</value>
+  </data>
+  <data name="IdentityPasswordRequiresLetter" xml:space="preserve">
+    <value>Mật khẩu phải có ít nhất một chữ cái.</value>
+  </data>
+  <data name="IdentityDuplicateEmail" xml:space="preserve">
+    <value>Email này đã được đăng ký.</value>
+  </data>
+  <data name="IdentityInvalidEmail" xml:space="preserve">
+    <value>Email không hợp lệ.</value>
+  </data>
+  <data name="IdentityInvalidToken" xml:space="preserve">
+    <value>Mã xác nhận không hợp lệ hoặc đã hết hạn.</value>
+  </data>
+</root>

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using TutorPlatform.Application.Resources;
 
 namespace TutorPlatform.Application.Common.Results;
 
@@ -40,7 +41,7 @@ public sealed record Error
         var copy = new Dictionary<string, string[]>(errors, StringComparer.Ordinal);
         return new Error(
             ValidationCode,
-            "Dữ liệu gửi lên không hợp lệ.",
+            Messages.ValidationFailed,
             ErrorType.Validation,
             new ReadOnlyDictionary<string, string[]>(copy)
         );

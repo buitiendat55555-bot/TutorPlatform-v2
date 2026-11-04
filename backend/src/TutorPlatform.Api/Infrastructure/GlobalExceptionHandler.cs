@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using TutorPlatform.Api.Resources;
 
 namespace TutorPlatform.Api.Infrastructure;
 
@@ -37,7 +38,7 @@ public sealed partial class GlobalExceptionHandler(
             problem = new ProblemDetails
             {
                 Status = badRequest.StatusCode,
-                Detail = "Yêu cầu không hợp lệ (dữ liệu hoặc định dạng gửi lên sai).",
+                Detail = ApiMessages.BadRequest,
             };
         }
         else
@@ -46,7 +47,7 @@ public sealed partial class GlobalExceptionHandler(
             problem = new ProblemDetails
             {
                 Status = StatusCodes.Status500InternalServerError,
-                Detail = "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau.",
+                Detail = ApiMessages.UnexpectedError,
             };
         }
 

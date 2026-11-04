@@ -3,6 +3,7 @@ using Mediator;
 using TutorPlatform.Application.Auth.Abstractions;
 using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Resources;
 
 namespace TutorPlatform.Application.Auth.ConfirmEmail;
 
@@ -19,8 +20,8 @@ public sealed class ConfirmEmailCommandValidator : AbstractValidator<ConfirmEmai
 {
     public ConfirmEmailCommandValidator()
     {
-        RuleFor(x => x.UserId).NotEmpty().WithMessage("Thiếu mã người dùng.");
-        RuleFor(x => x.Token).ValidEmailToken("Thiếu mã xác nhận.");
+        RuleFor(x => x.UserId).NotEmpty().WithMessage(Messages.UserIdRequired);
+        RuleFor(x => x.Token).ValidEmailToken(Messages.ConfirmationTokenRequired);
         RuleFor(x => x.Password).RequiredPassword();
     }
 }

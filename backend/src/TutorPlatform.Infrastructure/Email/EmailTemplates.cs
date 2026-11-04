@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using Microsoft.Extensions.Options;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Infrastructure.Resources;
 
 namespace TutorPlatform.Infrastructure.Email;
 
@@ -33,7 +34,7 @@ public sealed class EmailTemplates(IOptions<AppOptions> appOptions) : IEmailTemp
         return new EmailMessage(
             toEmail,
             null,
-            "Xác nhận email tài khoản TutorPlatform",
+            InfrastructureMessages.EmailConfirmationSubject,
             Render("EmailConfirmation.html", values, html: true),
             Render("EmailConfirmation.txt", values, html: false)
         );
@@ -46,7 +47,7 @@ public sealed class EmailTemplates(IOptions<AppOptions> appOptions) : IEmailTemp
         return new EmailMessage(
             toEmail,
             null,
-            "Đặt lại mật khẩu tài khoản TutorPlatform",
+            InfrastructureMessages.PasswordResetSubject,
             Render("PasswordReset.html", values, html: true),
             Render("PasswordReset.txt", values, html: false)
         );
