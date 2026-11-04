@@ -1,0 +1,123 @@
+using System.Net;
+using System.Text.Json;
+using TutorPlatform.IntegrationTests.Infrastructure;
+
+namespace TutorPlatform.IntegrationTests.Api;
+
+/// <summary>
+/// Mọi operation trong tài liệu OpenAPI: yêu cầu Bearer đúng khi endpoint cần đăng nhập, không có khi ẩn danh — client
+/// sinh từ OpenAPI (web/mobile) dựa vào đây để gắn access token.
+/// </summary>
+[Collection(DatabaseTestGroup.Name)]
+public class OpenApiSecurityTests(ApiFactory factory)
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static readonly HashSet<string> Protected =
+    [
+        "GET /api/users/me",
+        "POST /api/auth/logout",
+        "GET /api/admin/users",
+        "POST /api/admin/users/{id}/lock",
+        "POST /api/admin/users/{id}/unlock",
+    ];
+
+    private static readonly HashSet<string> Anonymous =
+    [
+        "POST /api/auth/register",
+        "POST /api/auth/confirm-email",
+        "POST /api/auth/resend-confirmation",
+        "POST /api/auth/login",
+        "POST /api/auth/google",
+        "POST /api/auth/refresh",
+        "POST /api/auth/forgot-password",
+        "POST /api/auth/reset-password",
+    ];
+
+    private async Task<JsonDocument> ReadDocumentAsync()
+    {
+        using var client = factory.CreateClient();
+        using var response = await client.GetAsync("/openapi/v1.json", Ct);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        return JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
+    }
+
+    private static Dictionary<string, JsonElement> Operations(JsonDocument doc)
+    {
+        var result = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        foreach (var path in doc.RootElement.GetProperty("paths").EnumerateObject())
+        {
+            foreach (var op in path.Value.EnumerateObject())
+            {
+                result[$"{op.Name.ToUpperInvariant()} {path.Name}"] = op.Value;
+            }
+        }
+
+        return result;
+    }
+
+    [Fact]
+    public async Task Document_ListsExactlyThePhase1Operations()
+    {
+        using var doc = await ReadDocumentAsync();
+
+        Operations(doc).Keys.ShouldBe(Protected.Union(Anonymous), ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task ProtectedOperations_RequireBearerScheme()
+    {
+        using var doc = await ReadDocumentAsync();
+        var operations = Operations(doc);
+
+        foreach (var key in Protected)
+        {
+            var op = operations[key];
+            op.TryGetProperty("security", out var security).ShouldBeTrue(key);
+            var requirement = security.EnumerateArray().ShouldHaveSingleItem();
+            requirement
+                .EnumerateObject()
+                .Select(p => p.Name)
+                .ShouldBe(["Bearer"], customMessage: key);
+        }
+    }
+
+    [Fact]
+    public async Task AnonymousOperations_HaveNoSecurityRequirement()
+    {
+        using var doc = await ReadDocumentAsync();
+        var operations = Operations(doc);
+
+        foreach (var key in Anonymous)
+        {
+            operations[key].TryGetProperty("security", out _).ShouldBeFalse(key);
+        }
+
+        // Không có yêu cầu bảo mật toàn cục làm mọi operation (kể cả ẩn danh) đòi token.
+        doc.RootElement.TryGetProperty("security", out _).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task ProtectedOperations_Document401()
+    {
+        using var doc = await ReadDocumentAsync();
+        var operations = Operations(doc);
+
+        foreach (var key in Protected)
+        {
+            operations[key].GetProperty("responses").TryGetProperty("401", out _).ShouldBeTrue(key);
+        }
+    }
+
+    [Fact]
+    public async Task RateLimitedOperations_Document429()
+    {
+        using var doc = await ReadDocumentAsync();
+        var operations = Operations(doc);
+
+        foreach (var key in Anonymous)
+        {
+            operations[key].GetProperty("responses").TryGetProperty("429", out _).ShouldBeTrue(key);
+        }
+    }
+}
