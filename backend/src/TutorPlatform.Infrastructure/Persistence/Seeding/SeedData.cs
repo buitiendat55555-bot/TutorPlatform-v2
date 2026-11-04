@@ -1,3 +1,4 @@
+using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Tutors;
 
 namespace TutorPlatform.Infrastructure.Persistence.Seeding;
@@ -20,7 +21,42 @@ public sealed record DemoTutorSeed(
     int YearsOfExperience,
     string Bio,
     bool Approved,
-    IReadOnlyList<TeachingSeed> Teaches
+    IReadOnlyList<TeachingSeed> Teaches,
+    IReadOnlyList<AvailabilitySeed> Availability,
+    string? IntroVideoUrl
+);
+
+/// <summary>Một khung rảnh hằng tuần (giờ địa phương Asia/Ho_Chi_Minh).</summary>
+public sealed record AvailabilitySeed(DayOfWeek Day, TimeOnly Start, TimeOnly End);
+
+/// <summary>Trạng thái đích của một lịch đặt demo.</summary>
+public enum DemoBookingOutcome
+{
+    /// <summary>Đã học xong mọi buổi (trong quá khứ), có đánh giá nếu <see cref="DemoBookingSeed.Rating"/> có giá trị.</summary>
+    Completed,
+
+    /// <summary>Gia sư đã xác nhận, các buổi ở tương lai.</summary>
+    Confirmed,
+
+    /// <summary>Chờ gia sư xác nhận, buổi đầu ở tương lai.</summary>
+    Pending,
+}
+
+/// <summary>
+/// Lịch đặt demo giữa học viên và gia sư demo (theo email). Ngày buổi đầu tính tương đối với "hôm nay" theo giờ Việt
+/// Nam (<see cref="StartDayOffset"/> âm = quá khứ); giờ bắt đầu là đầu khung rảnh đầu tiên của ngày đó đủ dài.
+/// </summary>
+public sealed record DemoBookingSeed(
+    string StudentEmail,
+    string TutorEmail,
+    TeachingSeed Teaching,
+    BookingMode Mode,
+    int StartDayOffset,
+    int DurationMinutes,
+    int Weeks,
+    DemoBookingOutcome Outcome,
+    int? Rating = null,
+    string? Comment = null
 );
 
 /// <summary>
@@ -76,7 +112,9 @@ public static class SeedData
             6,
             "Giáo viên Toán THPT, 6 năm luyện thi đại học, chú trọng phương pháp tư duy.",
             Approved: true,
-            [new("toan", "thcs"), new("toan", "thpt"), new("toan", "luyen-thi-dai-hoc")]
+            [new("toan", "thcs"), new("toan", "thpt"), new("toan", "luyen-thi-dai-hoc")],
+            Evenings(18, 21, weekendMorning: true),
+            "https://www.youtube.com/watch?v=lanToanDemo1"
         ),
         new(
             Demo("quan.tran"),
@@ -87,7 +125,9 @@ public static class SeedData
             5,
             "IELTS 8.0, kinh nghiệm luyện thi IELTS và tiếng Anh giao tiếp cho người đi làm.",
             Approved: true,
-            [new("ielts", "thpt"), new("ielts", "nguoi-di-lam"), new("tieng-anh", "nguoi-di-lam")]
+            [new("ielts", "thpt"), new("ielts", "nguoi-di-lam"), new("tieng-anh", "nguoi-di-lam")],
+            Evenings(19, 22, weekendMorning: true),
+            "https://youtu.be/quanIeltsDm1"
         ),
         new(
             Demo("phuc.le"),
@@ -98,7 +138,9 @@ public static class SeedData
             4,
             "Thạc sĩ Vật lý, dạy Lý và Hoá THPT, nhiều học sinh đạt giải cấp thành phố.",
             Approved: true,
-            [new("vat-ly", "thpt"), new("hoa-hoc", "thpt")]
+            [new("vat-ly", "thpt"), new("hoa-hoc", "thpt")],
+            Evenings(17, 21, weekendMorning: false),
+            "https://www.youtube.com/watch?v=phucVatLyDm1"
         ),
         new(
             Demo("ha.pham"),
@@ -109,7 +151,9 @@ public static class SeedData
             3,
             "Sinh viên năm cuối sư phạm Ngữ văn, kiên nhẫn, dạy chắc kiến thức nền.",
             Approved: true,
-            [new("ngu-van", "tieu-hoc"), new("ngu-van", "thcs")]
+            [new("ngu-van", "tieu-hoc"), new("ngu-van", "thcs")],
+            Evenings(18, 20, weekendMorning: true),
+            "https://www.youtube.com/watch?v=haNguVanDm01"
         ),
         new(
             Demo("ducanh.vo"),
@@ -120,7 +164,9 @@ public static class SeedData
             8,
             "Kỹ sư phần mềm 8 năm, hướng dẫn lập trình C#, Python cho sinh viên và người đi làm.",
             Approved: false,
-            [new("lap-trinh", "dai-hoc"), new("lap-trinh", "nguoi-di-lam")]
+            [new("lap-trinh", "dai-hoc"), new("lap-trinh", "nguoi-di-lam")],
+            Evenings(20, 22, weekendMorning: true),
+            null
         ),
         new(
             Demo("mai.dang"),
@@ -131,9 +177,113 @@ public static class SeedData
             2,
             "Dạy tiếng Anh cho học sinh tiểu học qua trò chơi và bài hát.",
             Approved: false,
-            [new("tieng-anh", "tieu-hoc")]
+            [new("tieng-anh", "tieu-hoc")],
+            Evenings(17, 19, weekendMorning: true),
+            null
+        ),
+    ];
+
+    /// <summary>
+    /// Lịch đặt mẫu: 3 lịch đã hoàn thành có đánh giá (gia sư Lan 2, Quân 1), 1 lịch định kỳ đã xác nhận ở tương lai,
+    /// 2 lịch chờ xác nhận. Không trùng giờ của cùng gia sư hay cùng học viên.
+    /// </summary>
+    public static IReadOnlyList<DemoBookingSeed> Bookings { get; } =
+    [
+        new(
+            Demo("minhanh.nguyen"),
+            Demo("lan.nguyen"),
+            new("toan", "thpt"),
+            BookingMode.Online,
+            StartDayOffset: -16,
+            DurationMinutes: 90,
+            Weeks: 2,
+            DemoBookingOutcome.Completed,
+            Rating: 5,
+            Comment: "Cô Lan giảng rất dễ hiểu, em đã nắm chắc phần hàm số và biết cách trình bày bài."
+        ),
+        new(
+            Demo("khanhlinh.le"),
+            Demo("lan.nguyen"),
+            new("toan", "luyen-thi-dai-hoc"),
+            BookingMode.Offline,
+            StartDayOffset: -4,
+            DurationMinutes: 120,
+            Weeks: 1,
+            DemoBookingOutcome.Completed,
+            Rating: 4,
+            Comment: "Buổi ôn thi hiệu quả, nhiều dạng bài hay. Mong cô cho thêm bài tập về nhà."
+        ),
+        new(
+            Demo("giabao.tran"),
+            Demo("quan.tran"),
+            new("ielts", "thpt"),
+            BookingMode.Online,
+            StartDayOffset: -6,
+            DurationMinutes: 90,
+            Weeks: 1,
+            DemoBookingOutcome.Completed,
+            Rating: 5,
+            Comment: "Thầy sửa bài Speaking rất kỹ, chỉ ra đúng lỗi phát âm của em."
+        ),
+        new(
+            Demo("minhanh.nguyen"),
+            Demo("phuc.le"),
+            new("vat-ly", "thpt"),
+            BookingMode.Offline,
+            StartDayOffset: 3,
+            DurationMinutes: 90,
+            Weeks: 4,
+            DemoBookingOutcome.Confirmed
+        ),
+        new(
+            Demo("giabao.tran"),
+            Demo("ha.pham"),
+            new("ngu-van", "thcs"),
+            BookingMode.Online,
+            StartDayOffset: 5,
+            DurationMinutes: 60,
+            Weeks: 1,
+            DemoBookingOutcome.Pending
+        ),
+        new(
+            Demo("khanhlinh.le"),
+            Demo("quan.tran"),
+            new("ielts", "thpt"),
+            BookingMode.Online,
+            StartDayOffset: 2,
+            DurationMinutes: 60,
+            Weeks: 1,
+            DemoBookingOutcome.Pending
         ),
     ];
 
     private static string Demo(string localPart) => $"{localPart}@{DemoEmailDomain}";
+
+    /// <summary>
+    /// Lịch rảnh hằng tuần: thứ Hai–Sáu từ <paramref name="fromHour"/> tới <paramref name="toHour"/>; cuối tuần
+    /// 8:00–11:00 và 14:00–17:00 (hoặc chỉ 14:00–18:00). Ngày nào cũng có ít nhất một khung ≥ 2 giờ.
+    /// </summary>
+    private static List<AvailabilitySeed> Evenings(int fromHour, int toHour, bool weekendMorning)
+    {
+        var slots = new List<AvailabilitySeed>();
+        for (var day = DayOfWeek.Monday; day <= DayOfWeek.Friday; day++)
+        {
+            slots.Add(new(day, new TimeOnly(fromHour, 0), new TimeOnly(toHour, 0)));
+        }
+
+        foreach (var day in new[] { DayOfWeek.Saturday, DayOfWeek.Sunday })
+        {
+            if (weekendMorning)
+            {
+                slots.Add(new(day, new TimeOnly(8, 0), new TimeOnly(11, 0)));
+                slots.Add(new(day, new TimeOnly(14, 0), new TimeOnly(17, 0)));
+            }
+            else
+            {
+                slots.Add(new(day, new TimeOnly(14, 0), new TimeOnly(18, 0)));
+            }
+        }
+
+        return slots;
+    }
 }

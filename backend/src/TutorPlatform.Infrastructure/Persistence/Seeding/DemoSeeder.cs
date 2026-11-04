@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using TutorPlatform.Domain.Bookings;
+using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Domain.Users;
@@ -19,6 +21,7 @@ public sealed partial class DemoSeeder(
     AppDbContext db,
     UserManager<AppUser> userManager,
     IOptions<SeedOptions> options,
+    TimeProvider timeProvider,
     ILogger<DemoSeeder> logger
 )
 {
@@ -99,6 +102,217 @@ public sealed partial class DemoSeeder(
 
         await db.SaveChangesAsync(cancellationToken);
         LogSeeded(students, tutors);
+
+        await SeedBookingDataAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Phần giai đoạn 2 (qua Domain API, thời gian tương đối theo <see cref="TimeProvider"/>):
+    /// <list type="number">
+    /// <item>Gia sư demo chưa có lịch rảnh/video giới thiệu thì bổ sung (nâng cấp được CSDL seed từ giai đoạn 1).</item>
+    /// <item>Lịch đặt mẫu (<see cref="SeedData.Bookings"/>) chỉ tạo khi giữa học viên và gia sư demo chưa có lịch nào.</item>
+    /// <item>Điểm đánh giá của gia sư demo luôn tính lại từ bảng đánh giá (D8) — nhất quán kể cả khi lần chạy trước dừng
+    /// giữa chừng.</item>
+    /// </list>
+    /// </summary>
+    private async Task SeedBookingDataAsync(CancellationToken cancellationToken)
+    {
+        var emails = SeedData
+            .Tutors.Select(t => t.Email)
+            .Concat(SeedData.Students.Select(s => s.Email))
+            .ToList();
+        var userIds = await db
+            .Users.Where(u => u.Email != null && emails.Contains(u.Email))
+            .ToDictionaryAsync(u => u.Email!, u => u.Id, cancellationToken);
+
+        var tutorUserIds = SeedData
+            .Tutors.Where(t => userIds.ContainsKey(t.Email))
+            .Select(t => userIds[t.Email])
+            .ToList();
+        var tutors = await db
+            .TutorProfiles.Include(t => t.Subjects)
+            .Include(t => t.Availability)
+            .Where(t => tutorUserIds.Contains(t.UserId))
+            .ToDictionaryAsync(t => t.UserId, cancellationToken);
+        if (tutors.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var seed in SeedData.Tutors)
+        {
+            if (
+                !userIds.TryGetValue(seed.Email, out var userId)
+                || !tutors.TryGetValue(userId, out var profile)
+            )
+            {
+                continue;
+            }
+
+            if (profile.Availability.Count == 0)
+            {
+                profile.ReplaceAvailability(seed.Availability.Select(a => (a.Day, a.Start, a.End)));
+            }
+
+            if (profile.IntroVideoUrl is null && seed.IntroVideoUrl is not null)
+            {
+                profile.SetIntroVideo(seed.IntroVideoUrl);
+            }
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+
+        var studentUserIds = await db
+            .StudentProfiles.Where(p => userIds.Values.Contains(p.UserId))
+            .Select(p => p.UserId)
+            .ToListAsync(cancellationToken);
+        var tutorProfileIds = tutors.Values.Select(t => t.Id).ToList();
+        var hasBookings = await db.Bookings.AnyAsync(
+            b => studentUserIds.Contains(b.StudentId) && tutorProfileIds.Contains(b.TutorProfileId),
+            cancellationToken
+        );
+        if (!hasBookings && studentUserIds.Count > 0)
+        {
+            await CreateBookingsAsync(userIds, studentUserIds, tutors, cancellationToken);
+        }
+
+        await RecalculateRatingsAsync(tutors.Values, cancellationToken);
+    }
+
+    private async Task CreateBookingsAsync(
+        Dictionary<string, Guid> userIds,
+        List<Guid> studentUserIds,
+        Dictionary<Guid, TutorProfile> tutors,
+        CancellationToken cancellationToken
+    )
+    {
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(BookingPolicy.TimeZoneId);
+        var now = timeProvider.GetUtcNow();
+        var today = TimeZoneInfo.ConvertTime(now, timeZone).Date;
+        var subjects = await db.Subjects.ToDictionaryAsync(
+            s => s.Slug,
+            s => s.Id,
+            cancellationToken
+        );
+        var grades = await db.GradeLevels.ToDictionaryAsync(
+            g => g.Slug,
+            g => g.Id,
+            cancellationToken
+        );
+
+        var created = 0;
+        var reviews = 0;
+        foreach (var seed in SeedData.Bookings)
+        {
+            if (
+                !userIds.TryGetValue(seed.StudentEmail, out var studentId)
+                || !studentUserIds.Contains(studentId)
+                || !userIds.TryGetValue(seed.TutorEmail, out var tutorUserId)
+                || !tutors.TryGetValue(tutorUserId, out var tutor)
+                || tutor.Status != TutorStatus.Approved
+            )
+            {
+                continue;
+            }
+
+            var firstStart = FirstSlotStart(
+                tutor,
+                today.AddDays(seed.StartDayOffset),
+                seed.DurationMinutes,
+                timeZone
+            );
+            // Lịch trong quá khứ: "đặt" 3 ngày trước buổi đầu để qua được quy tắc đặt trước (D3).
+            var bookedAt =
+                seed.Outcome == DemoBookingOutcome.Completed ? firstStart.AddDays(-3) : now;
+            var booking = Booking.Create(
+                studentId,
+                tutor,
+                subjects[seed.Teaching.SubjectSlug],
+                grades[seed.Teaching.GradeLevelSlug],
+                seed.Mode,
+                firstStart,
+                seed.DurationMinutes,
+                seed.Weeks,
+                bookedAt,
+                timeZone
+            );
+
+            if (seed.Outcome != DemoBookingOutcome.Pending)
+            {
+                booking.Confirm(bookedAt);
+            }
+
+            if (seed.Outcome == DemoBookingOutcome.Completed)
+            {
+                foreach (var session in booking.Sessions.ToList())
+                {
+                    booking.CompleteSession(session.Id, session.EndsAt.AddMinutes(30));
+                }
+            }
+
+            db.Bookings.Add(booking);
+            created++;
+
+            if (seed.Outcome == DemoBookingOutcome.Completed && seed.Rating is { } rating)
+            {
+                db.Reviews.Add(Review.Create(booking, studentId, rating, seed.Comment));
+                reviews++;
+            }
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        LogBookingsSeeded(created, reviews);
+    }
+
+    /// <summary>Điểm trung bình + số đánh giá tính lại bằng aggregate trên bảng đánh giá (như handler đánh giá — D8).</summary>
+    private async Task RecalculateRatingsAsync(
+        IEnumerable<TutorProfile> tutors,
+        CancellationToken cancellationToken
+    )
+    {
+        var list = tutors.ToList();
+        var ids = list.Select(t => t.Id).ToList();
+        var stats = await db
+            .Reviews.Where(r => ids.Contains(r.TutorProfileId))
+            .GroupBy(r => r.TutorProfileId)
+            .Select(g => new
+            {
+                TutorProfileId = g.Key,
+                Count = g.Count(),
+                Average = g.Average(r => (decimal)r.Rating),
+            })
+            .ToDictionaryAsync(s => s.TutorProfileId, cancellationToken);
+
+        foreach (var tutor in list)
+        {
+            var stat = stats.GetValueOrDefault(tutor.Id);
+            tutor.ApplyRating(stat?.Average ?? 0m, stat?.Count ?? 0);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Đầu khung rảnh sớm nhất của ngày <paramref name="localDate"/> (giờ địa phương) đủ dài cho buổi học.</summary>
+    private static DateTimeOffset FirstSlotStart(
+        TutorProfile tutor,
+        DateTime localDate,
+        int durationMinutes,
+        TimeZoneInfo timeZone
+    )
+    {
+        var slot =
+            tutor
+                .Availability.Where(a =>
+                    a.DayOfWeek == localDate.DayOfWeek
+                    && (a.EndTime - a.StartTime) >= TimeSpan.FromMinutes(durationMinutes)
+                )
+                .OrderBy(a => a.StartTime)
+                .FirstOrDefault()
+            ?? throw new InvalidOperationException(
+                $"Gia sư demo không có khung rảnh {durationMinutes} phút vào {localDate.DayOfWeek}."
+            );
+        var local = localDate.Add(slot.StartTime.ToTimeSpan());
+        return new DateTimeOffset(local, timeZone.GetUtcOffset(local)).ToUniversalTime();
     }
 
     private static TutorProfile CreateTutorProfile(
@@ -211,4 +425,10 @@ public sealed partial class DemoSeeder(
         Message = "Seed demo: thêm {Students} hồ sơ học viên, {Tutors} hồ sơ gia sư."
     )]
     private partial void LogSeeded(int students, int tutors);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Seed demo: thêm {Bookings} lịch đặt mẫu, {Reviews} đánh giá."
+    )]
+    private partial void LogBookingsSeeded(int bookings, int reviews);
 }
