@@ -55,7 +55,21 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/catalog/grade-levels",
     ];
 
-    private static readonly HashSet<string> Anonymous = [.. AnonymousAuth, .. AnonymousPublic];
+    /// <summary>Tra cứu gia sư công khai — rate limit policy "public" (429).</summary>
+    private static readonly HashSet<string> AnonymousTutorLookup =
+    [
+        "GET /api/tutors",
+        "GET /api/tutors/{id}",
+        "GET /api/tutors/{id}/reviews",
+        "GET /api/tutors/{id}/busy",
+    ];
+
+    private static readonly HashSet<string> Anonymous =
+    [
+        .. AnonymousAuth,
+        .. AnonymousPublic,
+        .. AnonymousTutorLookup,
+    ];
 
     private async Task<JsonDocument> ReadDocumentAsync()
     {
@@ -138,7 +152,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         using var doc = await ReadDocumentAsync();
         var operations = Operations(doc);
 
-        foreach (var key in AnonymousAuth)
+        foreach (var key in AnonymousAuth.Union(AnonymousTutorLookup))
         {
             operations[key].GetProperty("responses").TryGetProperty("429", out _).ShouldBeTrue(key);
         }

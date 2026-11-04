@@ -9,6 +9,12 @@ public sealed class DirectoryUser
 
     /// <summary>Email — chỉ dùng nội bộ (gửi mail, admin), không đưa ra API công khai.</summary>
     public string Email { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Tài khoản bị admin khoá (vô thời hạn) — ẩn khỏi dữ liệu công khai. Khoá tạm 15 phút do nhập sai mật khẩu
+    /// không tính, để người lạ không thể ẩn hồ sơ gia sư bằng cách cố tình đăng nhập sai.
+    /// </summary>
+    public bool IsDisabled { get; init; }
 }
 
 /// <summary>

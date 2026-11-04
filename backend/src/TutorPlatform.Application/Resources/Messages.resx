@@ -255,6 +255,35 @@
     <value>File không còn trên máy chủ.</value>
     <comment>file.not_found</comment>
   </data>
+  <data name="TutorSearchRateInvalid" xml:space="preserve">
+    <value>Học phí lọc phải từ 0 đến {0} đ/giờ.</value>
+    <comment>{0}: học phí tối đa (VND)</comment>
+  </data>
+  <data name="TutorSearchRateRange" xml:space="preserve">
+    <value>Học phí tối thiểu không được lớn hơn học phí tối đa.</value>
+  </data>
+  <data name="TutorSearchMinRatingRange" xml:space="preserve">
+    <value>Điểm đánh giá tối thiểu phải từ 0 đến 5.</value>
+  </data>
+  <data name="TutorSearchKeywordTooLong" xml:space="preserve">
+    <value>Từ khoá tìm kiếm tối đa {0} ký tự.</value>
+    <comment>{0}: độ dài tối đa</comment>
+  </data>
+  <data name="TutorSearchAreaTooLong" xml:space="preserve">
+    <value>Khu vực tìm kiếm tối đa {0} ký tự.</value>
+    <comment>{0}: độ dài tối đa</comment>
+  </data>
+  <data name="TutorSearchSortInvalid" xml:space="preserve">
+    <value>Kiểu sắp xếp không hợp lệ. Chọn một trong: {0}.</value>
+    <comment>{0}: danh sách giá trị hợp lệ</comment>
+  </data>
+  <data name="TutorBusyRangeRequired" xml:space="preserve">
+    <value>Cần khoảng thời gian from và to.</value>
+  </data>
+  <data name="TutorBusyRangeInvalid" xml:space="preserve">
+    <value>Khoảng thời gian không hợp lệ: from phải trước to và dài tối đa {0} ngày.</value>
+    <comment>{0}: số ngày tối đa</comment>
+  </data>
   <data name="TutorProfileAlreadyExists" xml:space="preserve">
     <value>Hồ sơ gia sư vừa được tạo bởi một yêu cầu khác. Vui lòng tải lại hồ sơ rồi thử lại.</value>
     <comment>tutor.profile_conflict</comment>

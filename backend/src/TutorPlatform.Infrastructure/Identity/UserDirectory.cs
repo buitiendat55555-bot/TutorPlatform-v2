@@ -10,6 +10,20 @@ namespace TutorPlatform.Infrastructure.Identity;
 /// </summary>
 public sealed class UserDirectory(AppDbContext db) : IUserDirectory
 {
+    /// <summary>
+    /// Mốc nhận diện khoá của admin (<see cref="IdentityService.AdminLockoutEnd"/>, cùng quy tắc theo năm như
+    /// <see cref="IdentityService.IsAdminLock"/>); so "≥" để không phụ thuộc độ chính xác khi đọc lại từ CSDL.
+    /// </summary>
+    private static readonly DateTimeOffset AdminLockThreshold = new(
+        IdentityService.AdminLockoutEnd.Year,
+        1,
+        1,
+        0,
+        0,
+        0,
+        TimeSpan.Zero
+    );
+
     public IQueryable<DirectoryUser> Users =>
         db
             .Users.AsNoTracking()
@@ -18,6 +32,8 @@ public sealed class UserDirectory(AppDbContext db) : IUserDirectory
                 Id = u.Id,
                 FullName = u.FullName,
                 Email = u.Email ?? string.Empty,
+                IsDisabled =
+                    u.LockoutEnabled && u.LockoutEnd != null && u.LockoutEnd >= AdminLockThreshold,
             });
 
     public async Task<IReadOnlyDictionary<Guid, DirectoryUser>> GetByIdsAsync(

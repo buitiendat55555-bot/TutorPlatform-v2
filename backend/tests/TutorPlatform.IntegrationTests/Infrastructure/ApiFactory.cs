@@ -137,6 +137,7 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Jwt:SigningKey", TestSigningKey);
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:Public:PermitLimit", "100000");
         builder.UseSetting("Auth:Google:ClientIds:0", TestGoogleClientId);
         builder.UseSetting("FileStorage:RootPath", UploadRoot);
         builder.ConfigureTestServices(services =>
