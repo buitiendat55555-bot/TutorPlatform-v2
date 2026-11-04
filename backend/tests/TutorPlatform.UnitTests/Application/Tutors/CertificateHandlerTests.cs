@@ -182,10 +182,49 @@ public class CertificateHandlerTests
     [InlineData("../../etc/passwd.pdf", "passwd.pdf")]
     [InlineData("a\"b.pdf", "ab.pdf")]
     [InlineData(".pdf", "certificate.pdf")]
+    [InlineData(@"..\..\windows\win.ini.pdf", "win.ini.pdf")]
+    [InlineData(@"C:\fakepath\Bằng cử nhân.pdf", "Bằng cử nhân.pdf")]
+    [InlineData("/etc/../bang.pdf", "bang.pdf")]
+    [InlineData("bang\r\nSet-Cookie: x=1.pdf", "bangSet-Cookie: x=1.pdf")]
+    [InlineData("a\0b\tc.pdf", "abc.pdf")]
+    [InlineData("  ../  ", "certificate.pdf")]
     public void SafeFileName_StripsPathAndUnsafeChars(string input, string expected) =>
         UploadTutorCertificateCommandHandler
             .SafeFileName(input, FileSignature.Pdf)
             .ShouldBe(expected);
+
+    [Theory]
+    [InlineData("..")]
+    [InlineData("../..")]
+    [InlineData("...")]
+    public void SafeFileName_DotsOnly_FallsBackToDefaultName(string input) =>
+        UploadTutorCertificateCommandHandler
+            .SafeFileName(input, FileSignature.Pdf)
+            .ShouldBe("certificate.pdf");
+
+    [Fact]
+    public void SafeFileName_LongName_IsTruncatedTo255_KeepingExtension()
+    {
+        var name = UploadTutorCertificateCommandHandler.SafeFileName(
+            new string('ắ', 400) + ".pdf",
+            FileSignature.Pdf
+        );
+
+        name.Length.ShouldBe(TutorCertificate.FileNameMaxLength);
+        name.ShouldEndWith(".pdf");
+    }
+
+    [Fact]
+    public void SafeFileName_ExtensionLongerThanLimit_DoesNotThrow_AndFitsLimit()
+    {
+        // Tên do client gửi: "a." + 300 ký tự → phần "đuôi" dài hơn giới hạn 255.
+        var name = UploadTutorCertificateCommandHandler.SafeFileName(
+            "a." + new string('x', 300),
+            FileSignature.Pdf
+        );
+
+        name.Length.ShouldBeLessThanOrEqualTo(TutorCertificate.FileNameMaxLength);
+    }
 
     [Fact]
     public void UploadValidator_TitleRequired() =>

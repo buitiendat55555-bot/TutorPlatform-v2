@@ -53,6 +53,9 @@ public sealed partial class UploadTutorCertificateCommandHandler(
 {
     public const string StorageCategory = "certificates";
 
+    /// <summary>Đuôi file dài hơn mức này coi là bất thường khi cắt tên (vd. ".docx" dài 5).</summary>
+    private const int MaxExtensionLength = 16;
+
     public async ValueTask<Result<TutorCertificateDto>> Handle(
         UploadTutorCertificateCommand command,
         CancellationToken cancellationToken
@@ -148,14 +151,25 @@ public sealed partial class UploadTutorCertificateCommandHandler(
     {
         var name = Path.GetFileName(fileName.Replace('\\', '/').Trim());
         name = new string(name.Where(c => !char.IsControl(c) && c != '"').ToArray());
-        if (string.IsNullOrWhiteSpace(Path.GetFileNameWithoutExtension(name)))
+        // "..", "..." là thành phần đường dẫn chứ không phải tên file.
+        if (
+            string.IsNullOrWhiteSpace(Path.GetFileNameWithoutExtension(name))
+            || name.Trim().Trim('.').Length == 0
+        )
         {
             name = "certificate" + kind.Extension;
         }
 
         if (name.Length > TutorCertificate.FileNameMaxLength)
         {
+            // Đuôi do client gửi có thể dài bất thường ("a." + 300 ký tự) → thay bằng đuôi chuẩn của loại file để
+            // phép cắt không âm (trước đây ném ArgumentOutOfRangeException → 500).
             var extension = Path.GetExtension(name);
+            if (extension.Length > MaxExtensionLength)
+            {
+                extension = kind.Extension;
+            }
+
             name = name[..(TutorCertificate.FileNameMaxLength - extension.Length)] + extension;
         }
 

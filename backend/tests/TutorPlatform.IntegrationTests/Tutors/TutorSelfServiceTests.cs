@@ -256,6 +256,74 @@ public class TutorSelfServiceTests(ApiFactory factory) : DatabaseTest(factory)
         ).ShouldBe(TutorApi.PdfBytes);
     }
 
+    [Theory]
+    [InlineData("../../../../etc/passwd.pdf", "passwd.pdf")]
+    [InlineData(@"..\..\Windows\win.ini.pdf", "win.ini.pdf")]
+    [InlineData("Bằng cử nhân; loại A.pdf", "Bằng cử nhân; loại A.pdf")]
+    public async Task UploadCertificate_PathTraversalOrOddFileName_StoresInsideUploadRoot_WithSafeName(
+        string fileName,
+        string expected
+    )
+    {
+        var token = await TutorTokenAsync();
+        await Tutors.CreateProfileAsync(token);
+
+        using var upload = await Tutors.UploadAsync(token, TutorApi.PdfBytes, fileName);
+
+        upload.StatusCode.ShouldBe(
+            HttpStatusCode.Created,
+            await upload.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)
+        );
+        var json = await TutorApi.ReadAsync(upload);
+        json.GetProperty("fileName").GetString().ShouldBe(expected);
+        using var download = await Tutors.SendAsync(
+            HttpMethod.Get,
+            $"/api/tutors/me/certificates/{json.GetProperty("id").GetGuid()}/file",
+            token
+        );
+        download.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var disposition = download.Content.Headers.ContentDisposition!;
+        (disposition.FileNameStar ?? disposition.FileName!.Trim('"')).ShouldBe(expected);
+        // Tên client gửi không quyết định chỗ lưu: file nằm dưới thư mục upload với khoá do server sinh.
+        Directory
+            .EnumerateFiles(Factory.UploadRoot, "*", SearchOption.AllDirectories)
+            .Select(Path.GetFileName)
+            .ShouldAllBe(n => !n!.Contains("passwd") && !n.Contains("win.ini") && !n.Contains("Bằng"));
+    }
+
+    [Fact]
+    public async Task UploadCertificate_HugeFileNames_LongPdfTruncated201_HugeExtension400_Never500()
+    {
+        var token = await TutorTokenAsync();
+        await Tutors.CreateProfileAsync(token);
+
+        using (
+            var longName = await Tutors.UploadAsync(
+                token,
+                TutorApi.PdfBytes,
+                new string('ắ', 400) + ".pdf"
+            )
+        )
+        {
+            longName.StatusCode.ShouldBe(
+                HttpStatusCode.Created,
+                await longName.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)
+            );
+            var name = (await TutorApi.ReadAsync(longName)).GetProperty("fileName").GetString()!;
+            name.Length.ShouldBe(255);
+            name.ShouldEndWith(".pdf");
+        }
+
+        // Đuôi dài bất thường không khớp loại file → bị chặn ở bước kiểm đuôi (400), không lọt tới bước cắt tên.
+        using var hugeExtension = await Tutors.UploadAsync(
+            token,
+            TutorApi.PdfBytes,
+            "bang." + new string('x', 300)
+        );
+        hugeExtension.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await AuthApi.ReadProblemCodeAsync(hugeExtension)).ShouldBe("file.invalid_type");
+    }
+
     [Fact]
     public async Task UploadCertificate_ExeRenamedPdf_Returns400InvalidType_AndStoresNothing()
     {
