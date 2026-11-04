@@ -24,6 +24,7 @@ public class RegisterLoginTests(ApiFactory factory) : DatabaseTest(factory)
         );
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        response.Headers.Location?.OriginalString.ShouldBe("/api/users/me");
         var body = await response.Content.ReadAsStringAsync(Ct);
         body.ShouldNotContain("accessToken", Case.Insensitive);
         body.ShouldNotContain("refreshToken", Case.Insensitive);

@@ -30,7 +30,7 @@ public sealed class AuthEndpoints : IEndpointGroup
                 "/register",
                 async (RegisterCommand command, ISender sender, CancellationToken ct) =>
                     (await sender.Send(command, ct)).ToHttpResult(user =>
-                        TypedResults.Created((string?)null, user)
+                        TypedResults.Created(UserEndpoints.MePath, user)
                     )
             )
             .AllowAnonymous()
