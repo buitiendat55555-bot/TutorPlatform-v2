@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Infrastructure.Files;
 using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Persistence;
@@ -53,6 +54,7 @@ public static class DependencyInjection
         services.AddScoped<IQueryExecutor, EfQueryExecutor>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         services.AddScoped<IUserDirectory, UserDirectory>();
+        services.AddScoped<ITutorProfileRepository, TutorProfileRepository>();
 
         services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);
         services.TryAddSingleton<IFileStorage, LocalFileStorage>();

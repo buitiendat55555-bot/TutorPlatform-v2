@@ -90,6 +90,10 @@
   <data name="TutorInvalidRating" xml:space="preserve">
     <value>Điểm đánh giá không hợp lệ.</value>
   </data>
+  <data name="TutorTooManySubjects" xml:space="preserve">
+    <value>Mỗi gia sư đăng ký tối đa {0} cặp môn – cấp học.</value>
+    <comment>{0}: số cặp tối đa</comment>
+  </data>
   <data name="TutorTooManyCertificates" xml:space="preserve">
     <value>Mỗi gia sư tải lên tối đa {0} bằng cấp.</value>
     <comment>{0}: số bằng cấp tối đa</comment>

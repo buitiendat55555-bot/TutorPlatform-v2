@@ -20,6 +20,19 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/admin/users",
         "POST /api/admin/users/{id}/lock",
         "POST /api/admin/users/{id}/unlock",
+        "GET /api/tutors/me/profile",
+        "PUT /api/tutors/me/profile",
+        "PUT /api/tutors/me/subjects",
+        "GET /api/tutors/me/availability",
+        "PUT /api/tutors/me/availability",
+        "POST /api/tutors/me/certificates",
+        "DELETE /api/tutors/me/certificates/{id}",
+        "GET /api/tutors/me/certificates/{id}/file",
+        "GET /api/admin/tutors",
+        "GET /api/admin/tutors/{id}",
+        "GET /api/admin/tutors/{id}/certificates/{certId}/file",
+        "POST /api/admin/tutors/{id}/approve",
+        "POST /api/admin/tutors/{id}/reject",
     ];
 
     /// <summary>Endpoint xác thực ẩn danh — đều có rate limit (429).</summary>

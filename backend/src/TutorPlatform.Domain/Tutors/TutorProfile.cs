@@ -18,6 +18,7 @@ public sealed class TutorProfile : AuditableEntity
     public const int IntroVideoUrlMaxLength = 500;
     public const int MaxCertificates = 10;
     public const int MaxAvailabilitySlots = 50;
+    public const int MaxSubjects = 20;
 
     /// <summary>Bước thời gian của khung rảnh và giờ học (phút).</summary>
     public const int SlotStepMinutes = 30;
@@ -237,14 +238,7 @@ public sealed class TutorProfile : AuditableEntity
             return;
         }
 
-        if (
-            trimmed.Length > IntroVideoUrlMaxLength
-            || !Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)
-            || uri.Scheme != Uri.UriSchemeHttps
-            || !uri.IsDefaultPort
-            || !string.IsNullOrEmpty(uri.UserInfo)
-            || !AllowedVideoHosts.Contains(uri.Host)
-        )
+        if (!IsAllowedIntroVideoUrl(trimmed))
         {
             throw new DomainException(
                 "tutor.invalid_intro_video",
@@ -253,6 +247,53 @@ public sealed class TutorProfile : AuditableEntity
         }
 
         IntroVideoUrl = trimmed;
+    }
+
+    /// <summary>
+    /// URL (đã cắt khoảng trắng) hợp lệ cho video giới thiệu: tuyệt đối, https, cổng mặc định, không user-info, máy chủ
+    /// YouTube/Vimeo, không vượt <see cref="IntroVideoUrlMaxLength"/>. Dùng chung cho validator tầng ứng dụng.
+    /// </summary>
+    public static bool IsAllowedIntroVideoUrl(string? url) =>
+        url is not null
+        && url.Length <= IntroVideoUrlMaxLength
+        && Uri.TryCreate(url, UriKind.Absolute, out var uri)
+        && uri.Scheme == Uri.UriSchemeHttps
+        && uri.IsDefaultPort
+        && string.IsNullOrEmpty(uri.UserInfo)
+        && AllowedVideoHosts.Contains(uri.Host);
+
+    /// <summary>
+    /// Thay toàn bộ tập môn–cấp học (tối đa <see cref="MaxSubjects"/>, không trùng). Cặp đã có được giữ nguyên, chỉ
+    /// thêm cặp mới và gỡ cặp không còn (không gỡ rồi thêm lại cùng khoá trong một lần lưu).
+    /// </summary>
+    public void ReplaceSubjects(IEnumerable<(Guid SubjectId, Guid GradeLevelId)> subjects)
+    {
+        ArgumentNullException.ThrowIfNull(subjects);
+        var list = subjects.ToList();
+        if (list.Count > MaxSubjects)
+        {
+            throw new DomainException(
+                "tutor.too_many_subjects",
+                MessageFormat.Format(DomainMessages.TutorTooManySubjects, MaxSubjects)
+            );
+        }
+
+        if (list.Distinct().Count() != list.Count)
+        {
+            throw new DomainException(
+                "tutor.duplicate_subject",
+                DomainMessages.TutorDuplicateSubject
+            );
+        }
+
+        _subjects.RemoveAll(s => !list.Contains((s.SubjectId, s.GradeLevelId)));
+        foreach (var (subjectId, gradeLevelId) in list)
+        {
+            if (!Teaches(subjectId, gradeLevelId))
+            {
+                AddSubject(subjectId, gradeLevelId);
+            }
+        }
     }
 
     /// <summary>

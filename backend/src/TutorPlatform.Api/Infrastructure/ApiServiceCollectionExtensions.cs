@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json.Serialization;
 using Serilog;
 using TutorPlatform.Infrastructure.Persistence;
 
@@ -44,6 +45,11 @@ public static class ApiServiceCollectionExtensions
             options.AddDocumentTransformer<OpenApiBearerTransformer>();
             options.AddOperationTransformer<OpenApiSecurityRequirementTransformer>();
         });
+
+        // Enum trong JSON là chuỗi (vd. "Online", "Pending", "Monday") — dễ đọc cho client web/mobile.
+        services.ConfigureHttpJsonOptions(options =>
+            options.SerializerOptions.Converters.Add(new JsonStringEnumConverter())
+        );
 
         services.AddApiRateLimiting();
 

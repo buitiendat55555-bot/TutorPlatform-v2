@@ -140,4 +140,119 @@
     <value>Vai trò phải là một trong: {0}.</value>
     <comment>{0}: danh sách vai trò, cách nhau bởi dấu phẩy</comment>
   </data>
+  <data name="TutorProfileNotFound" xml:space="preserve">
+    <value>Bạn chưa có hồ sơ gia sư.</value>
+    <comment>tutor.profile_not_found</comment>
+  </data>
+  <data name="TutorNotFound" xml:space="preserve">
+    <value>Không tìm thấy hồ sơ gia sư.</value>
+    <comment>tutor.not_found</comment>
+  </data>
+  <data name="TutorCertificateNotFound" xml:space="preserve">
+    <value>Không tìm thấy bằng cấp.</value>
+    <comment>tutor.certificate_not_found</comment>
+  </data>
+  <data name="TutorReviewInvalidStatus" xml:space="preserve">
+    <value>Chỉ hồ sơ đang chờ duyệt mới được duyệt hoặc từ chối.</value>
+    <comment>tutor.invalid_status</comment>
+  </data>
+  <data name="TutorSubjectNotFound" xml:space="preserve">
+    <value>Môn học không tồn tại hoặc đã ngừng hoạt động.</value>
+    <comment>tutor.invalid_subject</comment>
+  </data>
+  <data name="TutorGradeLevelNotFound" xml:space="preserve">
+    <value>Cấp học không tồn tại.</value>
+    <comment>tutor.invalid_grade_level</comment>
+  </data>
+  <data name="TutorTooManyCertificates" xml:space="preserve">
+    <value>Mỗi gia sư tải lên tối đa {0} bằng cấp.</value>
+    <comment>tutor.too_many_certificates; {0}: số bằng cấp tối đa</comment>
+  </data>
+  <data name="TutorHourlyRateInvalid" xml:space="preserve">
+    <value>Học phí/giờ phải là số VND nguyên, lớn hơn 0 và không quá {0}.</value>
+    <comment>{0}: học phí tối đa (VND)</comment>
+  </data>
+  <data name="TutorTeachingModeInvalid" xml:space="preserve">
+    <value>Hình thức dạy không hợp lệ.</value>
+  </data>
+  <data name="TutorBioMaxLength" xml:space="preserve">
+    <value>Giới thiệu tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="TutorExperienceRange" xml:space="preserve">
+    <value>Số năm kinh nghiệm phải từ 0 đến {0}.</value>
+    <comment>{0}: số năm tối đa</comment>
+  </data>
+  <data name="TutorAreaMaxLength" xml:space="preserve">
+    <value>Khu vực tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="TutorAreaRequired" xml:space="preserve">
+    <value>Cần nhập khu vực khi có dạy trực tiếp (offline).</value>
+  </data>
+  <data name="TutorIntroVideoInvalid" xml:space="preserve">
+    <value>Video giới thiệu phải là đường dẫn https của YouTube hoặc Vimeo, tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="TutorSubjectsCount" xml:space="preserve">
+    <value>Chọn từ {0} đến {1} cặp môn – cấp học.</value>
+    <comment>{0}: tối thiểu, {1}: tối đa</comment>
+  </data>
+  <data name="TutorSubjectsDuplicate" xml:space="preserve">
+    <value>Danh sách môn – cấp học bị trùng.</value>
+  </data>
+  <data name="SubjectIdRequired" xml:space="preserve">
+    <value>Thiếu mã môn học.</value>
+  </data>
+  <data name="GradeLevelIdRequired" xml:space="preserve">
+    <value>Thiếu mã cấp học.</value>
+  </data>
+  <data name="AvailabilityTooMany" xml:space="preserve">
+    <value>Tối đa {0} khung giờ rảnh.</value>
+    <comment>{0}: số khung tối đa</comment>
+  </data>
+  <data name="AvailabilitySlotsRequired" xml:space="preserve">
+    <value>Thiếu danh sách khung giờ rảnh (gửi danh sách rỗng để tạm ngưng nhận lịch).</value>
+  </data>
+  <data name="AvailabilityDayInvalid" xml:space="preserve">
+    <value>Ngày trong tuần không hợp lệ.</value>
+  </data>
+  <data name="AvailabilitySlotInvalid" xml:space="preserve">
+    <value>Khung giờ phải có giờ bắt đầu trước giờ kết thúc, theo bước {0} phút.</value>
+    <comment>{0}: bước phút</comment>
+  </data>
+  <data name="AvailabilityOverlap" xml:space="preserve">
+    <value>Các khung giờ rảnh trong cùng một ngày không được chồng lấn.</value>
+  </data>
+  <data name="CertificateTitleRequired" xml:space="preserve">
+    <value>Tên bằng cấp là bắt buộc, tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="RejectionReasonRequired" xml:space="preserve">
+    <value>Lý do từ chối là bắt buộc, tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="TutorStatusInvalid" xml:space="preserve">
+    <value>Trạng thái hồ sơ không hợp lệ.</value>
+  </data>
+  <data name="FileRequired" xml:space="preserve">
+    <value>Vui lòng chọn file.</value>
+    <comment>file.required</comment>
+  </data>
+  <data name="FileEmpty" xml:space="preserve">
+    <value>File rỗng.</value>
+    <comment>file.empty</comment>
+  </data>
+  <data name="FileTooLarge" xml:space="preserve">
+    <value>File vượt quá {0} MB.</value>
+    <comment>file.too_large; {0}: dung lượng tối đa (MB)</comment>
+  </data>
+  <data name="FileInvalidType" xml:space="preserve">
+    <value>Chỉ chấp nhận file PDF, JPEG hoặc PNG (nội dung và đuôi tên file phải khớp).</value>
+    <comment>file.invalid_type</comment>
+  </data>
+  <data name="FileNotFound" xml:space="preserve">
+    <value>File không còn trên máy chủ.</value>
+    <comment>file.not_found</comment>
+  </data>
 </root>
