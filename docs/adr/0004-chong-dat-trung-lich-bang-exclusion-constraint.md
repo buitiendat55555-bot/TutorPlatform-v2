@@ -1,0 +1,40 @@
+# ADR 0004 — Chống đặt trùng lịch gia sư bằng exclusion constraint của PostgreSQL
+
+- Trạng thái: Chấp nhận
+- Ngày: 2026-11-05
+- Giai đoạn: 2 (Nghiệp vụ gia sư) — quyết định D1 trong `docs/plans/phase-2.md`
+
+## Bối cảnh
+Học viên đặt lịch theo khung rảnh hằng tuần của gia sư; một lịch định kỳ sinh tới 12 buổi (`booking_sessions`). Hai học viên có thể gửi yêu cầu cùng lúc cho cùng một khung giờ. Nếu chỉ kiểm tra trùng giờ bằng code ("đọc các buổi `Scheduled` chồng khoảng → không có thì chèn"), hai giao dịch READ COMMITTED đều không thấy bản ghi của nhau và cùng chèn thành công — gia sư bị đặt hai lịch một giờ. Đây là race condition kinh điển "check-then-act", không phát hiện được bằng test tuần tự.
+
+Yêu cầu: chặn chắc chắn ở mọi đường ghi (API, seed, job nền, code viết sau này), trả lỗi rõ ràng cho client, và vẫn tuân thủ quy tắc "schema chỉ đổi bằng EF Core migration".
+
+## Quyết định
+1. `booking_sessions` lưu thêm `tutor_profile_id` (phi chuẩn hoá từ `bookings`) để ràng buộc nằm trên một bảng.
+2. Migration `Phase2TutorBusiness` bật extension `btree_gist` và tạo ràng buộc loại trừ bằng `migrationBuilder.Sql` (Npgsql EF Core chưa có API cho exclusion constraint):
+   ```sql
+   ALTER TABLE booking_sessions
+       ADD CONSTRAINT ex_booking_sessions_tutor_no_overlap
+       EXCLUDE USING gist (
+           tutor_profile_id WITH =,
+           tstzrange(starts_at, ends_at, '[)') WITH &&
+       )
+       WHERE (status = 'Scheduled');
+   ```
+   Khoảng nửa mở `[)` cho phép hai buổi chạm mép (16:00–17:30 và 17:30–19:00). Chỉ buổi `Scheduled` bị ràng buộc: buổi đã huỷ/hoàn thành/vắng mặt không giữ chỗ.
+3. Handler `CreateBooking` vẫn **kiểm trước** bằng truy vấn để trả lỗi đẹp trong trường hợp thường gặp (409 `booking.slot_taken`); ràng buộc CSDL là **chốt cuối**. Vi phạm (SQLSTATE `23P01`) được Infrastructure dịch thành exception riêng rồi handler trả cùng mã 409 `booking.slot_taken`.
+4. Test tích hợp: chèn hai buổi chồng giờ cùng gia sư → `23P01`; buổi `Cancelled` chồng giờ được; hai request `POST /api/bookings` song song cùng khung → đúng một 201, một 409.
+
+## Phương án đã loại
+- **Chỉ kiểm bằng code:** race condition như trên.
+- **Khoá advisory (`pg_advisory_xact_lock(tutor_id)`)**: đúng nhưng mọi đường ghi phải nhớ lấy khoá; quên một chỗ (seed, job, tính năng đổi lịch sau này) là hỏng âm thầm.
+- **Mức cô lập SERIALIZABLE**: đúng nhưng phải viết vòng thử lại cho lỗi `40001` ở mọi handler liên quan, tăng xung đột giả với tải đọc lớn.
+- **Khoá dòng `tutor_profiles … FOR UPDATE`**: tuần tự hoá mọi lượt đặt của một gia sư, cùng nhược điểm "phải nhớ" như khoá advisory.
+- **Unique index trên (`tutor_profile_id`, `starts_at`)**: chỉ chặn trùng giờ bắt đầu, không chặn chồng khoảng (90 phút lúc 17:00 và 60 phút lúc 17:30).
+
+## Hệ quả
+- Bảo đảm toàn vẹn nằm ở CSDL, độc lập với code ứng dụng; vẫn qua migration (có `Down` xoá ràng buộc và extension).
+- Cần extension `btree_gist` — có sẵn trên PostgreSQL 17 Docker và Neon.
+- Cập nhật trạng thái buổi (huỷ → `Cancelled`) giải phóng chỗ ngay vì ràng buộc có điều kiện `WHERE`.
+- **Lỗ hổng còn lại:** quy tắc "học viên không có hai buổi `Scheduled` chồng giờ" (D3, mã `booking.student_conflict`) **chỉ kiểm ở handler**, không có ràng buộc CSDL. Hai request song song của cùng một học viên tới hai gia sư khác nhau cùng giờ có thể cùng thành công. Rủi ro thấp (chính học viên tự gây ra, không ảnh hưởng người khác, gia sư vẫn phải xác nhận) nên chấp nhận ở giai đoạn này. Nếu cần chặn tuyệt đối: thêm `student_id` vào `booking_sessions` và ràng buộc loại trừ thứ hai tương tự.
+- Thêm cột phi chuẩn hoá `tutor_profile_id` phải luôn khớp `bookings.tutor_profile_id`; chỉ aggregate `Booking` tạo buổi nên giữ được bất biến này.

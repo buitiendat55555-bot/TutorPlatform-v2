@@ -1,7 +1,7 @@
 # Sơ đồ thực thể – liên kết (ERD)
 
 Sơ đồ toàn hệ thống TutorPlatform (PostgreSQL 17 + pgvector). Tên bảng/cột dạng `snake_case` (EF Core + `EFCore.NamingConventions`).
-Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đoạn tương ứng — sơ đồ này là đích đến, không phải schema hiện tại.
+Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đoạn tương ứng. Bảng giai đoạn 1–2 khớp schema thực tế (migration `InitialSchema`, `UniqueNormalizedEmail`, `Phase2TutorBusiness`, `BookingConcurrencyToken`); bảng giai đoạn 3 trở đi là thiết kế đích, sẽ chỉnh khi làm.
 
 ## Quy ước chung
 - Khoá chính `id uuid` (UUID v7, sinh ở ứng dụng); bảng nối dùng khoá ghép.
@@ -78,9 +78,9 @@ erDiagram
         string status "Pending | Approved | Rejected"
         string rejection_reason
         string intro_video_url "GD2"
-        numeric rating_average "GD2"
+        numeric rating_average "GD2, numeric(3,2), 0 khi chua co danh gia"
         int review_count "GD2"
-        vector profile_embedding "GD7, vector(768)"
+        vector profile_embedding "GD7 (chua tao), vector(768)"
         timestamptz created_at
         timestamptz updated_at
     }
@@ -116,9 +116,9 @@ erDiagram
     tutor_availabilities {
         uuid id PK
         uuid tutor_profile_id FK
-        int day_of_week "0-6, 0 = Chu nhat"
+        int day_of_week "0-6, 0 = Chu nhat, CHECK"
         time start_time "gio dia phuong, buoc 30 phut"
-        time end_time
+        time end_time "CHECK start_time < end_time"
     }
     bookings {
         uuid id PK
@@ -137,6 +137,7 @@ erDiagram
         timestamptz cancelled_at
         timestamptz created_at
         timestamptz updated_at
+        xid xmin "concurrency token, cot he thong PostgreSQL"
     }
     booking_sessions {
         uuid id PK
@@ -325,6 +326,10 @@ erDiagram
 - **Refresh token**: chỉ lưu SHA-256; `family_id` để thu hồi cả chuỗi khi phát hiện dùng lại token đã xoay vòng.
 - **Ví escrow**: tiền giữ ở `escrow_balance` tới khi buổi học hoàn thành; mọi biến động ghi `wallet_transactions` (sổ cái chỉ thêm, có `balance_after` để đối soát); khoá lạc quan bằng `xmin`.
 - **RAG**: `document_chunks.embedding` `vector(768)` (`nomic-embed-text`), index HNSW `vector_cosine_ops`; extension `vector` bật ngay từ migration đầu tiên.
-- **Chống đặt trùng giờ (GD2, D1)**: `booking_sessions` có exclusion constraint `EXCLUDE USING gist (tutor_profile_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE (status = 'Scheduled')` (extension `btree_gist`); vi phạm trả SQLSTATE `23P01`. Index `booking_sessions(starts_at) WHERE status = 'Scheduled'` cho job nhắc lịch.
+- **Chống đặt trùng giờ (GD2, D1)**: `booking_sessions` có exclusion constraint `EXCLUDE USING gist (tutor_profile_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&) WHERE (status = 'Scheduled')` (tên `ex_booking_sessions_tutor_no_overlap`, extension `btree_gist`); vi phạm trả SQLSTATE `23P01` → 409 `booking.slot_taken` — xem [ADR 0004](adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md). Index `booking_sessions(starts_at) WHERE status = 'Scheduled'` cho job nhắc lịch.
 - **Lịch rảnh**: khung hằng tuần theo giờ địa phương `Asia/Ho_Chi_Minh`; buổi học lưu UTC, quy đổi khi kiểm tra.
 - **Đánh giá**: `rating_average numeric(3,2)` và `review_count` trên `tutor_profiles` tính lại bằng aggregate từ `reviews` mỗi khi có đánh giá mới.
+- **Ràng buộc CHECK (GD2)**: `ck_tutor_availabilities_day_of_week` (0–6), `ck_tutor_availabilities_time_range` (`start_time < end_time`), `ck_booking_sessions_time_range` (`starts_at < ends_at`), `ck_reviews_rating` (1–5). Unique: `reviews.booking_id`, `tutor_certificates.storage_key`.
+- **Index (GD2)**: `tutor_profiles(hourly_rate)`, `tutor_profiles(rating_average)`, `bookings(status)`, `bookings(student_id, status)`, `bookings(tutor_profile_id, status)`, `reviews(tutor_profile_id, created_at)`, `tutor_availabilities(tutor_profile_id, day_of_week)`.
+- **Concurrency**: `bookings` dùng cột hệ thống `xmin` làm concurrency token (migration `BookingConcurrencyToken` chỉ ghi vào model, không thêm cột thật); đổi một buổi học cũng "chạm" booking cha nên mọi thao tác song song trên cùng booking (xác nhận/huỷ/hoàn thành, job nhắc lịch) bên đến sau nhận 409 — xem [ADR 0005](adr/0005-background-job-nhac-lich.md).
+- **Enum** lưu dạng chuỗi `varchar(32)` (`status`, `type`, `mode`, `teaching_mode`, `cancelled_by`); riêng `day_of_week` là số nguyên (`System.DayOfWeek`).
