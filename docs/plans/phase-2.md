@@ -27,6 +27,11 @@
 | D13 | Tìm kiếm | Lọc bằng LINQ/SQL thường (index `status`, `hourly_rate`, `rating_average`); từ khoá `q` dùng `ILIKE` trên họ tên/giới thiệu với `unaccent` **không** dùng (giữ đơn giản) — tìm theo ngôn ngữ tự nhiên bằng embedding để giai đoạn 7. Sắp xếp: `rating` (mặc định), `price_asc`, `price_desc`, `experience`, `newest`. | Full-text tiếng Việt cần extension/cấu hình thêm, không đáng ở giai đoạn này. |
 | D14 | Họ tên gia sư trong kết quả | Đọc qua interface `IUserDirectory` (Application) — Infrastructure join bảng `users` — giữ Application không phụ thuộc Identity. | Theo ADR 0003. |
 
+### Điều chỉnh khi thực thi (tự duyệt)
+- D5: booking hết buổi `Scheduled` → `Completed` kể cả khi toàn `NoShow` (tránh ngõ cụt), nhưng khi đó không đánh giá được (`CanBeReviewed` cần ≥ 1 buổi `Completed`). `Confirm(now)` từ chối nếu buổi đầu đã tới giờ. `weeks = 1` là lịch đơn lẻ.
+- D6: huỷ booking huỷ mọi buổi `Scheduled` còn lại (kể cả buổi quá giờ chưa chốt); gia sư cũng được huỷ `Pending` (bắt buộc lý do).
+- `FileSignature` đặt ở Application (handler cần kiểm magic bytes).
+
 ## Ràng buộc chung (giữ như giai đoạn 1)
 - Endpoint chỉ gửi Command/Query; nghiệp vụ trong Domain/handler. Mọi endpoint có `RequireAuthorization` + policy hoặc `AllowAnonymous()` rõ ràng; kiểm tra sở hữu (IDOR): gia sư chỉ thao tác booking của mình, học viên chỉ của mình, Admin xem được tất cả.
 - Lỗi `ProblemDetails`, mã lỗi tiền tố module (`tutor.*`, `booking.*`, `review.*`, `file.*`). Chuỗi hiển thị trong file resx.
