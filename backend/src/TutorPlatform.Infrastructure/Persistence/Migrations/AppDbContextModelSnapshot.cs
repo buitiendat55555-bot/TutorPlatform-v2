@@ -153,6 +153,169 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Bookings.Booking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<string>("CancelledBy")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("cancelled_by");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("GradeLevelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("grade_level_id");
+
+                    b.Property<decimal>("HourlyRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("hourly_rate");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("mode");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("rejection_reason");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_id");
+
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_id");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("total_amount");
+
+                    b.Property<Guid>("TutorProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_profile_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bookings");
+
+                    b.HasIndex("GradeLevelId")
+                        .HasDatabaseName("ix_bookings_grade_level_id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_bookings_status");
+
+                    b.HasIndex("SubjectId")
+                        .HasDatabaseName("ix_bookings_subject_id");
+
+                    b.HasIndex("StudentId", "Status")
+                        .HasDatabaseName("ix_bookings_student_id_status");
+
+                    b.HasIndex("TutorProfileId", "Status")
+                        .HasDatabaseName("ix_bookings_tutor_profile_id_status");
+
+                    b.ToTable("bookings", (string)null);
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Bookings.BookingSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<string>("MeetingUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("meeting_url");
+
+                    b.Property<bool>("ReminderSent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("reminder_sent");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TutorProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_profile_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_booking_sessions");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("ix_booking_sessions_booking_id");
+
+                    b.HasIndex("StartsAt")
+                        .HasDatabaseName("ix_booking_sessions_starts_at_scheduled")
+                        .HasFilter("status = 'Scheduled'");
+
+                    b.HasIndex("TutorProfileId")
+                        .HasDatabaseName("ix_booking_sessions_tutor_profile_id");
+
+                    b.ToTable("booking_sessions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_booking_sessions_time_range", "starts_at < ends_at");
+                        });
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Catalog.GradeLevel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -217,6 +380,60 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("subjects", (string)null);
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Reviews.Review", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("comment");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer")
+                        .HasColumnName("rating");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_id");
+
+                    b.Property<Guid>("TutorProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_profile_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reviews");
+
+                    b.HasIndex("BookingId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_reviews_booking_id");
+
+                    b.HasIndex("StudentId")
+                        .HasDatabaseName("ix_reviews_student_id");
+
+                    b.HasIndex("TutorProfileId", "CreatedAt")
+                        .HasDatabaseName("ix_reviews_tutor_profile_id_created_at");
+
+                    b.ToTable("reviews", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_reviews_rating", "rating BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Students.StudentProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -257,6 +474,97 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("student_profiles", (string)null);
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Tutors.TutorAvailability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("integer")
+                        .HasColumnName("day_of_week");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("end_time");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_time");
+
+                    b.Property<Guid>("TutorProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_profile_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tutor_availabilities");
+
+                    b.HasIndex("TutorProfileId", "DayOfWeek")
+                        .HasDatabaseName("ix_tutor_availabilities_tutor_profile_id_day_of_week");
+
+                    b.ToTable("tutor_availabilities", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_tutor_availabilities_day_of_week", "day_of_week BETWEEN 0 AND 6");
+
+                            t.HasCheckConstraint("ck_tutor_availabilities_time_range", "start_time < end_time");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Tutors.TutorCertificate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("file_name");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("storage_key");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<Guid>("TutorProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_profile_id");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tutor_certificates");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tutor_certificates_storage_key");
+
+                    b.HasIndex("TutorProfileId")
+                        .HasDatabaseName("ix_tutor_certificates_tutor_profile_id");
+
+                    b.ToTable("tutor_certificates", (string)null);
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Tutors.TutorProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -282,10 +590,24 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("hourly_rate");
 
+                    b.Property<string>("IntroVideoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("intro_video_url");
+
+                    b.Property<decimal>("RatingAverage")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("numeric(3,2)")
+                        .HasColumnName("rating_average");
+
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
                         .HasColumnName("rejection_reason");
+
+                    b.Property<int>("ReviewCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("review_count");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -313,6 +635,12 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_tutor_profiles");
+
+                    b.HasIndex("HourlyRate")
+                        .HasDatabaseName("ix_tutor_profiles_hourly_rate");
+
+                    b.HasIndex("RatingAverage")
+                        .HasDatabaseName("ix_tutor_profiles_rating_average");
 
                     b.HasIndex("Status")
                         .HasDatabaseName("ix_tutor_profiles_status");
@@ -592,6 +920,78 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_user_tokens_users_user_id");
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Bookings.Booking", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Catalog.GradeLevel", null)
+                        .WithMany()
+                        .HasForeignKey("GradeLevelId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookings_grade_levels_grade_level_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookings_users_student_id");
+
+                    b.HasOne("TutorPlatform.Domain.Catalog.Subject", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookings_subjects_subject_id");
+
+                    b.HasOne("TutorPlatform.Domain.Tutors.TutorProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TutorProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookings_tutor_profiles_tutor_profile_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Bookings.BookingSession", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Bookings.Booking", null)
+                        .WithMany("Sessions")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_booking_sessions_bookings_booking_id");
+
+                    b.HasOne("TutorPlatform.Domain.Tutors.TutorProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TutorProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_booking_sessions_tutor_profiles_tutor_profile_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Reviews.Review", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Bookings.Booking", null)
+                        .WithOne()
+                        .HasForeignKey("TutorPlatform.Domain.Reviews.Review", "BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reviews_bookings_booking_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reviews_users_student_id");
+
+                    b.HasOne("TutorPlatform.Domain.Tutors.TutorProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TutorProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_reviews_tutor_profiles_tutor_profile_id");
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Students.StudentProfile", b =>
                 {
                     b.HasOne("TutorPlatform.Domain.Catalog.GradeLevel", null)
@@ -606,6 +1006,26 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_student_profiles_users_user_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Tutors.TutorAvailability", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Tutors.TutorProfile", null)
+                        .WithMany("Availability")
+                        .HasForeignKey("TutorProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tutor_availabilities_tutor_profiles_tutor_profile_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Tutors.TutorCertificate", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Tutors.TutorProfile", null)
+                        .WithMany("Certificates")
+                        .HasForeignKey("TutorProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tutor_certificates_tutor_profiles_tutor_profile_id");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Tutors.TutorProfile", b =>
@@ -652,8 +1072,17 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_refresh_tokens_users_user_id");
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Bookings.Booking", b =>
+                {
+                    b.Navigation("Sessions");
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Tutors.TutorProfile", b =>
                 {
+                    b.Navigation("Availability");
+
+                    b.Navigation("Certificates");
+
                     b.Navigation("Subjects");
                 });
 #pragma warning restore 612, 618

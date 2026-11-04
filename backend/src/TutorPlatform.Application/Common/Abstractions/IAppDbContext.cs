@@ -1,4 +1,6 @@
+using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
 
@@ -20,6 +22,19 @@ public interface IAppDbContext
 
     /// <summary>Chỉ để truy vấn/lọc; thêm/xoá đi qua <see cref="TutorProfile.AddSubject"/>.</summary>
     IQueryable<TutorSubject> TutorSubjects { get; }
+
+    /// <summary>Chỉ để truy vấn; thêm/xoá qua <see cref="TutorProfile.AddCertificate"/>.</summary>
+    IQueryable<TutorCertificate> TutorCertificates { get; }
+
+    /// <summary>Chỉ để truy vấn; thay qua <see cref="TutorProfile.ReplaceAvailability"/>.</summary>
+    IQueryable<TutorAvailability> TutorAvailabilities { get; }
+
+    IQueryable<Booking> Bookings { get; }
+
+    /// <summary>Chỉ để truy vấn (vd. kiểm trùng lịch); đổi trạng thái qua <see cref="Booking"/>.</summary>
+    IQueryable<BookingSession> BookingSessions { get; }
+
+    IQueryable<Review> Reviews { get; }
 
     void Add<TEntity>(TEntity entity)
         where TEntity : class;

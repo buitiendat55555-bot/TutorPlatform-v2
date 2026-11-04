@@ -22,7 +22,8 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/admin/users/{id}/unlock",
     ];
 
-    private static readonly HashSet<string> Anonymous =
+    /// <summary>Endpoint xác thực ẩn danh — đều có rate limit (429).</summary>
+    private static readonly HashSet<string> AnonymousAuth =
     [
         "POST /api/auth/register",
         "POST /api/auth/confirm-email",
@@ -33,6 +34,15 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/auth/forgot-password",
         "POST /api/auth/reset-password",
     ];
+
+    /// <summary>Dữ liệu công khai (danh mục) — không rate limit riêng.</summary>
+    private static readonly HashSet<string> AnonymousPublic =
+    [
+        "GET /api/catalog/subjects",
+        "GET /api/catalog/grade-levels",
+    ];
+
+    private static readonly HashSet<string> Anonymous = [.. AnonymousAuth, .. AnonymousPublic];
 
     private async Task<JsonDocument> ReadDocumentAsync()
     {
@@ -57,7 +67,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Document_ListsExactlyThePhase1Operations()
+    public async Task Document_ListsExactlyTheKnownOperations()
     {
         using var doc = await ReadDocumentAsync();
 
@@ -115,7 +125,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         using var doc = await ReadDocumentAsync();
         var operations = Operations(doc);
 
-        foreach (var key in Anonymous)
+        foreach (var key in AnonymousAuth)
         {
             operations[key].GetProperty("responses").TryGetProperty("429", out _).ShouldBeTrue(key);
         }

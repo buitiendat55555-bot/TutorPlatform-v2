@@ -1,0 +1,29 @@
+namespace TutorPlatform.Application.Common.Abstractions;
+
+/// <summary>Thông tin công khai tối thiểu của một tài khoản (đọc từ bảng <c>users</c> của Identity).</summary>
+public sealed class DirectoryUser
+{
+    public Guid Id { get; init; }
+
+    public string FullName { get; init; } = string.Empty;
+
+    /// <summary>Email — chỉ dùng nội bộ (gửi mail, admin), không đưa ra API công khai.</summary>
+    public string Email { get; init; } = string.Empty;
+}
+
+/// <summary>
+/// Đọc họ tên/email người dùng mà không để Application phụ thuộc Identity (D14, ADR 0003). Infrastructure cài bằng
+/// bảng <c>users</c> trong cùng DbContext nên <see cref="Users"/> ghép (join) được với các tập của
+/// <see cref="IAppDbContext"/> trong một câu SQL.
+/// </summary>
+public interface IUserDirectory
+{
+    /// <summary>Tập người dùng dạng truy vấn được (lọc/ghép/chiếu), thực thi qua <see cref="IQueryExecutor"/>.</summary>
+    IQueryable<DirectoryUser> Users { get; }
+
+    /// <summary>Tra nhiều người dùng theo id (id không tồn tại thì không có trong kết quả).</summary>
+    Task<IReadOnlyDictionary<Guid, DirectoryUser>> GetByIdsAsync(
+        IReadOnlyCollection<Guid> ids,
+        CancellationToken cancellationToken = default
+    );
+}

@@ -70,6 +70,26 @@ internal sealed class TutorProfileConfiguration : IEntityTypeConfiguration<Tutor
             .HasForeignKey(s => s.TutorProfileId)
             .OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(p => p.Subjects).HasField("_subjects");
+
+        builder.Property(p => p.IntroVideoUrl).HasMaxLength(TutorProfile.IntroVideoUrlMaxLength);
+        builder.Property(p => p.RatingAverage).HasPrecision(3, 2);
+        // Sắp xếp/lọc tìm kiếm (D13).
+        builder.HasIndex(p => p.HourlyRate);
+        builder.HasIndex(p => p.RatingAverage);
+
+        builder
+            .HasMany(p => p.Certificates)
+            .WithOne()
+            .HasForeignKey(c => c.TutorProfileId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(p => p.Certificates).HasField("_certificates");
+
+        builder
+            .HasMany(p => p.Availability)
+            .WithOne()
+            .HasForeignKey(a => a.TutorProfileId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(p => p.Availability).HasField("_availability");
     }
 }
 

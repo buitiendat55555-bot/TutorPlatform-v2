@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Infrastructure.Identity;
@@ -28,6 +30,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<TutorSubject> TutorSubjects => Set<TutorSubject>();
 
+    public DbSet<TutorCertificate> TutorCertificates => Set<TutorCertificate>();
+
+    public DbSet<TutorAvailability> TutorAvailabilities => Set<TutorAvailability>();
+
+    public DbSet<Booking> Bookings => Set<Booking>();
+
+    public DbSet<BookingSession> BookingSessions => Set<BookingSession>();
+
+    public DbSet<Review> Reviews => Set<Review>();
+
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     IQueryable<Subject> IAppDbContext.Subjects => Subjects;
@@ -39,6 +51,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<TutorProfile> IAppDbContext.TutorProfiles => TutorProfiles;
 
     IQueryable<TutorSubject> IAppDbContext.TutorSubjects => TutorSubjects;
+
+    IQueryable<TutorCertificate> IAppDbContext.TutorCertificates => TutorCertificates;
+
+    IQueryable<TutorAvailability> IAppDbContext.TutorAvailabilities => TutorAvailabilities;
+
+    IQueryable<Booking> IAppDbContext.Bookings => Bookings;
+
+    IQueryable<BookingSession> IAppDbContext.BookingSessions => BookingSessions;
+
+    IQueryable<Review> IAppDbContext.Reviews => Reviews;
 
     void IAppDbContext.Add<TEntity>(TEntity entity) => Add(entity);
 

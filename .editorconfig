@@ -26,3 +26,7 @@ end_of_line = crlf
 # CA1707: tên method test theo quy ước Method_Scenario_Expected cần dấu gạch dưới
 # để dễ đọc trong kết quả test; chỉ tắt cho project test, code sản phẩm vẫn bật.
 dotnet_diagnostic.CA1707.severity = none
+
+[backend/src/TutorPlatform.Infrastructure/Persistence/Migrations/*.cs]
+# Migration do EF sinh: mảng hằng (tên cột của index ghép) chỉ chạy một lần khi migrate.
+dotnet_diagnostic.CA1861.severity = none

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Infrastructure.Files;
 using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.Infrastructure.Persistence.Seeding;
@@ -15,7 +16,7 @@ public static class DependencyInjection
 
     /// <summary>
     /// Đăng ký dịch vụ hạ tầng: EF Core (PostgreSQL + pgvector), truy vấn, đồng hồ hệ thống, Identity + JWT,
-    /// phân quyền, email, seed dữ liệu.
+    /// phân quyền, email, lưu file cục bộ, danh bạ người dùng, seed dữ liệu.
     /// </summary>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
@@ -51,6 +52,10 @@ public static class DependencyInjection
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IQueryExecutor, EfQueryExecutor>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        services.AddScoped<IUserDirectory, UserDirectory>();
+
+        services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);
+        services.TryAddSingleton<IFileStorage, LocalFileStorage>();
 
         services.AddAuthInfrastructure();
 

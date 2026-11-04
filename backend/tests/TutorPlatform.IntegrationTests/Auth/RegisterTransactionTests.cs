@@ -4,7 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Infrastructure.Persistence;
@@ -70,6 +72,16 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
         public IQueryable<TutorProfile> TutorProfiles => inner.TutorProfiles;
 
         public IQueryable<TutorSubject> TutorSubjects => inner.TutorSubjects;
+
+        public IQueryable<TutorCertificate> TutorCertificates => inner.TutorCertificates;
+
+        public IQueryable<TutorAvailability> TutorAvailabilities => inner.TutorAvailabilities;
+
+        public IQueryable<Booking> Bookings => inner.Bookings;
+
+        public IQueryable<BookingSession> BookingSessions => inner.BookingSessions;
+
+        public IQueryable<Review> Reviews => inner.Reviews;
 
         public void Add<TEntity>(TEntity entity)
             where TEntity : class => inner.Add(entity);
