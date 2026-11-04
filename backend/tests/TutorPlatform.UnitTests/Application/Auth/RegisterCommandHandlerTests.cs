@@ -74,7 +74,7 @@ public class RegisterCommandHandlerTests
         );
 
         result.IsSuccess.ShouldBeTrue();
-        _db.DidNotReceiveWithAnyArgs().Add<object>(default!);
+        _db.DidNotReceive().Add(Arg.Any<StudentProfile>());
         await _db.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
@@ -91,7 +91,8 @@ public class RegisterCommandHandlerTests
         );
 
         result.Error.ShouldBe(AuthErrors.EmailTaken);
-        _db.DidNotReceiveWithAnyArgs().Add<object>(default!);
+        _db.DidNotReceive().Add(Arg.Any<StudentProfile>());
+        await _db.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
         await _email.DidNotReceiveWithAnyArgs().SendAsync(default!, Ct);
     }
 

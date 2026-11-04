@@ -255,7 +255,8 @@ public class GoogleLoginCommandHandlerTests
         }
         else
         {
-            _db.DidNotReceiveWithAnyArgs().Add<object>(default!);
+            _db.DidNotReceive().Add(Arg.Any<StudentProfile>());
+            await _db.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
         }
     }
 
