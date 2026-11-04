@@ -581,6 +581,17 @@ public class BookingTests
         session.ReminderSent.ShouldBeTrue();
     }
 
+    [Fact]
+    public void ClearReminderSent_ResetsFlag_ForRetry()
+    {
+        var session = NewBooking().Sessions.Single();
+        session.MarkReminderSent();
+
+        session.ClearReminderSent();
+
+        session.ReminderSent.ShouldBeFalse();
+    }
+
     private static void ShouldFail(Action action, string code) =>
         Should.Throw<DomainException>(action).Code.ShouldBe(code);
 

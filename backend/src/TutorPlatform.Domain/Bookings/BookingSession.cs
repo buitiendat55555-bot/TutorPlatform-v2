@@ -58,6 +58,12 @@ public sealed class BookingSession : Entity
     /// <summary>Đánh dấu đã nhắc lịch (gọi sau khi gửi email thành công).</summary>
     public void MarkReminderSent() => ReminderSent = true;
 
+    /// <summary>
+    /// Bỏ đánh dấu khi gửi email nhắc thất bại sau khi job đã "giữ chỗ" buổi này (đánh dấu trước khi gửi để nhiều
+    /// instance không gửi đôi) — lần chạy sau sẽ thử lại.
+    /// </summary>
+    public void ClearReminderSent() => ReminderSent = false;
+
     internal void Complete(DateTimeOffset now)
     {
         Status = SessionStatus.Completed;

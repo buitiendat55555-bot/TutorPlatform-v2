@@ -1,0 +1,289 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+using TutorPlatform.Application.Bookings.ExpirePending;
+using TutorPlatform.Application.Bookings.Reminders;
+using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Domain.Bookings;
+using TutorPlatform.Domain.Tutors;
+using TutorPlatform.Infrastructure.Email;
+using static TutorPlatform.UnitTests.Domain.DomainTestData;
+
+namespace TutorPlatform.UnitTests.Application.Bookings;
+
+/// <summary>
+/// Job nhắc lịch / hết hạn lịch chờ (D9) với <c>FakeTimeProvider</c>: nhắc đúng một lần cho cả hai bên trong 24 giờ
+/// tới; không nhắc buổi xa hơn, lịch chờ, buổi đã nhắc hay đã qua; gửi lỗi thì không giữ cờ; xung đột xmin thì bỏ lô;
+/// lịch chờ quá giờ → Expired.
+/// </summary>
+public class BookingMaintenanceTests
+{
+    private static readonly TimeSpan LeadTime = TimeSpan.FromHours(24);
+
+    private readonly BookingTestContext _ctx = new();
+    private readonly RecordingEmailSender _emails = new();
+    private readonly TutorProfile _tutor;
+    private readonly Guid _studentId;
+
+    public BookingMaintenanceTests()
+    {
+        _tutor = _ctx.AddTutor("Gia sư Minh");
+        _studentId = _ctx.NewUser("Học viên Lan");
+        _ctx.BookingRepository.GetDueForReminderAsync(
+                Arg.Any<DateTimeOffset>(),
+                Arg.Any<DateTimeOffset>(),
+                Arg.Any<int>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(ci =>
+            {
+                var from = ci.ArgAt<DateTimeOffset>(0);
+                var to = ci.ArgAt<DateTimeOffset>(1);
+                return _ctx
+                    .Bookings.Where(b =>
+                        b.Status == BookingStatus.Confirmed
+                        && b.Sessions.Any(s =>
+                            s.Status == SessionStatus.Scheduled
+                            && !s.ReminderSent
+                            && s.StartsAt >= from
+                            && s.StartsAt <= to
+                        )
+                    )
+                    .Take(ci.ArgAt<int>(2))
+                    .ToList();
+            });
+        _ctx.BookingRepository.GetExpiredPendingAsync(
+                Arg.Any<DateTimeOffset>(),
+                Arg.Any<int>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(ci =>
+                _ctx.Bookings.Where(b =>
+                        b.Status == BookingStatus.Pending
+                        && b.Sessions.Any(s => s.StartsAt <= ci.ArgAt<DateTimeOffset>(0))
+                    )
+                    .ToList()
+            );
+        _ctx.Users.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(ci =>
+                (IReadOnlyDictionary<Guid, DirectoryUser>)
+                    _ctx
+                        .DirectoryUsers.Where(u =>
+                            ci.Arg<IReadOnlyCollection<Guid>>().Contains(u.Id)
+                        )
+                        .ToDictionary(u => u.Id)
+            );
+    }
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private string StudentEmail => _ctx.DirectoryUsers.Single(u => u.Id == _studentId).Email;
+
+    private string TutorEmail => _ctx.DirectoryUsers.Single(u => u.Id == _tutor.UserId).Email;
+
+    private SendSessionRemindersCommandHandler RemindersHandler() =>
+        new(
+            _ctx.BookingRepository,
+            _ctx.Db,
+            _ctx.Users,
+            _ctx.Executor,
+            new EmailTemplates(Options.Create(new AppOptions { WebBaseUrl = "https://web.test" })),
+            _emails,
+            _ctx.Time,
+            _ctx.Settings,
+            NullLogger<SendSessionRemindersCommandHandler>.Instance
+        );
+
+    private Task<SessionRemindersResult> RemindAsync() =>
+        RemindersHandler().Handle(new SendSessionRemindersCommand(LeadTime), Ct).AsTask();
+
+    /// <summary>Booking đã xác nhận, buổi đầu thứ Hai 09/11 18:00 giờ VN.</summary>
+    private Booking ConfirmedBooking(int weeks = 1)
+    {
+        var booking = _ctx.AddBooking(_tutor, _studentId, weeks: weeks);
+        booking.Confirm(_ctx.Time.GetUtcNow());
+        return booking;
+    }
+
+    /// <summary>Tới <paramref name="hoursBefore"/> giờ trước buổi đầu (thứ Hai 18:00 giờ VN).</summary>
+    private void MoveTo(double hoursBefore) =>
+        _ctx.Time.SetUtcNow(NextMonday18.AddHours(-hoursBefore));
+
+    [Fact]
+    public async Task SessionWithin24h_RemindsStudentAndTutorOnce_InVietnamTime()
+    {
+        var booking = ConfirmedBooking();
+        MoveTo(hoursBefore: 20);
+
+        var first = await RemindAsync();
+        var second = await RemindAsync();
+
+        first.ShouldBe(new SessionRemindersResult(1, 0, false));
+        second.ShouldBe(new SessionRemindersResult(0, 0, false));
+        _emails.Sent.Select(m => m.To).ShouldBe([StudentEmail, TutorEmail], ignoreOrder: true);
+        booking.Sessions.Single().ReminderSent.ShouldBeTrue();
+
+        var toStudent = _emails.Sent.Single(m => m.To == StudentEmail);
+        toStudent.Subject.ShouldContain("18:00 ngày 09/11/2026");
+        toStudent.Subject.ShouldContain("Toán");
+        toStudent.TextBody.ShouldContain("Gia sư: Gia sư Minh");
+        toStudent.TextBody.ShouldContain($"https://web.test/bookings/{booking.Id}");
+        toStudent.TextBody.ShouldContain("90 phút");
+        _emails
+            .Sent.Single(m => m.To == TutorEmail)
+            .TextBody.ShouldContain("Học viên: Học viên Lan");
+        await _ctx.Db.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task RecurringBooking_OnlySessionInsideWindowIsReminded()
+    {
+        var booking = ConfirmedBooking(weeks: 2);
+        MoveTo(hoursBefore: 1);
+
+        (await RemindAsync()).Reminded.ShouldBe(1);
+
+        var sessions = booking.Sessions.OrderBy(s => s.StartsAt).ToList();
+        sessions[0].ReminderSent.ShouldBeTrue();
+        sessions[1].ReminderSent.ShouldBeFalse();
+        _emails.Sent.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task SessionMoreThan24hAway_NotReminded()
+    {
+        ConfirmedBooking();
+        MoveTo(hoursBefore: 25);
+
+        (await RemindAsync()).Reminded.ShouldBe(0);
+
+        _emails.Sent.ShouldBeEmpty();
+        await _ctx.Db.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task PendingBooking_NotReminded()
+    {
+        _ctx.AddBooking(_tutor, _studentId);
+        MoveTo(hoursBefore: 20);
+
+        (await RemindAsync()).Reminded.ShouldBe(0);
+
+        _emails.Sent.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AlreadyReminded_NotRemindedAgain()
+    {
+        ConfirmedBooking().Sessions.Single().MarkReminderSent();
+        MoveTo(hoursBefore: 20);
+
+        (await RemindAsync()).Reminded.ShouldBe(0);
+
+        _emails.Sent.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task SessionAlreadyStarted_NotReminded()
+    {
+        ConfirmedBooking();
+        MoveTo(hoursBefore: -0.5);
+
+        (await RemindAsync()).Reminded.ShouldBe(0);
+
+        _emails.Sent.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task SendFails_FlagCleared_RetriedNextRun()
+    {
+        var booking = ConfirmedBooking();
+        MoveTo(hoursBefore: 20);
+        _emails.FailFor = TutorEmail;
+
+        var failed = await RemindAsync();
+
+        failed.ShouldBe(new SessionRemindersResult(0, 1, false));
+        booking.Sessions.Single().ReminderSent.ShouldBeFalse();
+        // Giữ chỗ + bỏ cờ sau khi lỗi.
+        await _ctx.Db.Received(2).SaveChangesAsync(Arg.Any<CancellationToken>());
+
+        _emails.FailFor = null;
+        (await RemindAsync()).Reminded.ShouldBe(1);
+        booking.Sessions.Single().ReminderSent.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task ClaimConflictsWithAnotherInstance_SkipsBatch_SendsNothing()
+    {
+        ConfirmedBooking();
+        MoveTo(hoursBefore: 20);
+        _ctx.Db.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .ThrowsAsync(new ConcurrencyConflictException("xmin"));
+
+        var result = await RemindAsync();
+
+        result.ShouldBe(new SessionRemindersResult(0, 0, true));
+        _emails.Sent.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task ExpirePending_FirstSessionStarted_BecomesExpired()
+    {
+        var pending = _ctx.AddBooking(_tutor, _studentId, weeks: 2);
+        var future = _ctx.AddBooking(
+            _tutor,
+            _ctx.NewUser("Học viên khác"),
+            NextMonday18.AddDays(14)
+        );
+        MoveTo(hoursBefore: -0.5);
+
+        var expired = await new ExpirePendingBookingsCommandHandler(
+            _ctx.BookingRepository,
+            _ctx.Db,
+            _ctx.Time,
+            NullLogger<ExpirePendingBookingsCommandHandler>.Instance
+        ).Handle(new ExpirePendingBookingsCommand(), Ct);
+
+        expired.ShouldBe(1);
+        pending.Status.ShouldBe(BookingStatus.Expired);
+        pending.Sessions.ShouldAllBe(s => s.Status == SessionStatus.Cancelled);
+        future.Status.ShouldBe(BookingStatus.Pending);
+        await _ctx.Db.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ExpirePending_NothingDue_DoesNotSave()
+    {
+        _ctx.AddBooking(_tutor, _studentId);
+
+        var expired = await new ExpirePendingBookingsCommandHandler(
+            _ctx.BookingRepository,
+            _ctx.Db,
+            _ctx.Time,
+            NullLogger<ExpirePendingBookingsCommandHandler>.Instance
+        ).Handle(new ExpirePendingBookingsCommand(), Ct);
+
+        expired.ShouldBe(0);
+        await _ctx.Db.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    private sealed class RecordingEmailSender : IEmailSender
+    {
+        public List<EmailMessage> Sent { get; } = [];
+
+        public string? FailFor { get; set; }
+
+        public Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
+        {
+            if (message.To == FailFor)
+            {
+                return Task.FromException(new InvalidOperationException("Hàng đợi email đã đầy."));
+            }
+
+            Sent.Add(message);
+            return Task.CompletedTask;
+        }
+    }
+}

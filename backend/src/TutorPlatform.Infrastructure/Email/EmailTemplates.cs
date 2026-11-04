@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Net;
+using System.Text;
 using Microsoft.Extensions.Options;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Infrastructure.Resources;
@@ -17,11 +19,15 @@ public sealed class AppOptions
 
 /// <summary>
 /// Dựng email từ file mẫu nhúng (<c>Email/Templates/*.html|*.txt</c>), thay <c>{{Tên}}</c> bằng giá trị (bản HTML được
-/// mã hoá HTML). Không chèn dữ liệu người dùng tự nhập (họ tên) — xem <see cref="IEmailTemplates"/>.
+/// mã hoá HTML). Mail xác thực/đặt lại mật khẩu không chèn họ tên; mail nhắc lịch thì có — xem <see cref="IEmailTemplates"/>.
 /// </summary>
 public sealed class EmailTemplates(IOptions<AppOptions> appOptions) : IEmailTemplates
 {
     private const string ResourcePrefix = "TutorPlatform.Infrastructure.Email.Templates.";
+
+    private static readonly CompositeFormat SessionReminderSubjectFormat = CompositeFormat.Parse(
+        InfrastructureMessages.SessionReminderSubject
+    );
 
     private static readonly ConcurrentDictionary<string, string> Cache = new(
         StringComparer.Ordinal
@@ -50,6 +56,44 @@ public sealed class EmailTemplates(IOptions<AppOptions> appOptions) : IEmailTemp
             InfrastructureMessages.PasswordResetSubject,
             Render("PasswordReset.html", values, html: true),
             Render("PasswordReset.txt", values, html: false)
+        );
+    }
+
+    public EmailMessage SessionReminder(SessionReminderEmail reminder)
+    {
+        ArgumentNullException.ThrowIfNull(reminder);
+        var time = reminder.LocalStartsAt.ToString(
+            InfrastructureMessages.SessionReminderTimeFormat,
+            CultureInfo.InvariantCulture
+        );
+        var values = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["Name"] = string.IsNullOrWhiteSpace(reminder.ToName)
+                ? InfrastructureMessages.SessionReminderNameFallback
+                : reminder.ToName,
+            ["Subject"] = reminder.SubjectName,
+            ["Time"] = time,
+            ["Duration"] = reminder.DurationMinutes.ToString(CultureInfo.InvariantCulture),
+            ["CounterpartRole"] = reminder.ToTutor
+                ? InfrastructureMessages.SessionReminderRoleStudent
+                : InfrastructureMessages.SessionReminderRoleTutor,
+            ["CounterpartName"] = reminder.CounterpartName,
+            ["Link"] =
+                $"{appOptions.Value.WebBaseUrl.TrimEnd('/')}/bookings/"
+                + Uri.EscapeDataString(reminder.BookingId.ToString()),
+        };
+
+        return new EmailMessage(
+            reminder.ToEmail,
+            reminder.ToName,
+            string.Format(
+                CultureInfo.InvariantCulture,
+                SessionReminderSubjectFormat,
+                reminder.SubjectName,
+                time
+            ),
+            Render("SessionReminder.html", values, html: true),
+            Render("SessionReminder.txt", values, html: false)
         );
     }
 

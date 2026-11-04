@@ -140,6 +140,8 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("RateLimiting:Public:PermitLimit", "100000");
         builder.UseSetting("Auth:Google:ClientIds:0", TestGoogleClientId);
         builder.UseSetting("FileStorage:RootPath", UploadRoot);
+        // Job nhắc lịch/hết hạn lịch chờ tắt: test gọi command trực tiếp, không để job nền sửa dữ liệu giữa chừng.
+        builder.UseSetting("Reminders:Enabled", "false");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEndpointGroup, TestEndpoints>();

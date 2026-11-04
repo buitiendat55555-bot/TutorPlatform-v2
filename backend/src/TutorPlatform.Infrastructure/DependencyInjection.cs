@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Tutors.Abstractions;
+using TutorPlatform.Infrastructure.BackgroundJobs;
 using TutorPlatform.Infrastructure.Files;
 using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Persistence;
@@ -60,6 +61,17 @@ public static class DependencyInjection
         services.TryAddSingleton(sp =>
             BookingSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );
+
+        services
+            .AddOptions<ReminderOptions>()
+            .BindConfiguration(ReminderOptions.SectionName)
+            .ValidateDataAnnotations()
+            .Validate(
+                o => o.HasValidDurations,
+                "Reminders:Interval phải từ 10 giây tới 1 giờ và Reminders:LeadTime từ 1 giờ tới 7 ngày."
+            )
+            .ValidateOnStart();
+        services.AddHostedService<BookingMaintenanceWorker>();
 
         services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);
         services.TryAddSingleton<IFileStorage, LocalFileStorage>();

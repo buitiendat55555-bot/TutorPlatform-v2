@@ -1,0 +1,14 @@
+Chào {{Name}},
+
+Bạn có một buổi học sắp diễn ra:
+
+- Môn học: {{Subject}}
+- Thời gian: {{Time}} (giờ Việt Nam), {{Duration}} phút
+- {{CounterpartRole}}: {{CounterpartName}}
+
+Xem lịch học: {{Link}}
+
+Nếu không thể tham gia, hãy huỷ hoặc liên hệ với bên kia sớm theo chính sách huỷ lịch.
+
+Trân trọng,
+Đội ngũ TutorPlatform
