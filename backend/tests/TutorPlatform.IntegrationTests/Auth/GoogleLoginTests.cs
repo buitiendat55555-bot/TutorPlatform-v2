@@ -90,7 +90,7 @@ public class GoogleLoginTests(ApiFactory factory) : DatabaseTest(factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         using var json = await AuthApi.ReadJsonAsync(response);
-        json.RootElement.GetProperty("errors").TryGetProperty("Role", out _).ShouldBeTrue();
+        json.RootElement.GetProperty("errors").TryGetProperty("role", out _).ShouldBeTrue();
         (await FindUserAsync("ad@gmail.com")).ShouldBeNull();
     }
 
@@ -201,7 +201,7 @@ public class GoogleLoginTests(ApiFactory factory) : DatabaseTest(factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         using var json = await AuthApi.ReadJsonAsync(response);
-        json.RootElement.GetProperty("errors").TryGetProperty("IdToken", out _).ShouldBeTrue();
+        json.RootElement.GetProperty("errors").TryGetProperty("idToken", out _).ShouldBeTrue();
     }
 
     [Fact]

@@ -49,6 +49,7 @@ public sealed class ValidationBehavior<TMessage, TResponse>(
             return await next(message, cancellationToken);
         }
 
+        // Khoá được chuẩn hoá camelCase (kể cả đường dẫn lồng items[0].name) trong Error.Validation.
         var errors = failures
             .GroupBy(f => f.PropertyName, StringComparer.Ordinal)
             .ToDictionary(

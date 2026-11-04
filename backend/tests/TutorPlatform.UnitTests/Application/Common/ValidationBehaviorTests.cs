@@ -38,6 +38,23 @@ public class ValidationBehaviorTests
         }
     }
 
+    public sealed record Line(string ProductName);
+
+    public sealed record CreateOrder(string CustomerIdToken, IReadOnlyList<Line> Lines)
+        : ICommand<Result>;
+
+    private sealed class CreateOrderValidator : AbstractValidator<CreateOrder>
+    {
+        public CreateOrderValidator()
+        {
+            RuleFor(x => x.CustomerIdToken).NotEmpty().WithMessage("Bắt buộc.");
+            RuleForEach(x => x.Lines)
+                .ChildRules(line =>
+                    line.RuleFor(l => l.ProductName).NotEmpty().WithMessage("Tên bắt buộc.")
+                );
+        }
+    }
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -62,8 +79,25 @@ public class ValidationBehaviorTests
         result.IsFailure.ShouldBeTrue();
         result.Error!.Type.ShouldBe(ErrorType.Validation);
         result.Error.ValidationErrors.ShouldNotBeNull();
-        result.Error.ValidationErrors["Name"].ShouldBe(["Tên bắt buộc."]);
-        result.Error.ValidationErrors["Quantity"].ShouldBe(["Số lượng phải > 0."]);
+        result.Error.ValidationErrors["name"].ShouldBe(["Tên bắt buộc."]);
+        result.Error.ValidationErrors["quantity"].ShouldBe(["Số lượng phải > 0."]);
+    }
+
+    [Fact]
+    public async Task ErrorKeys_AreCamelCase_IncludingNestedPaths()
+    {
+        var behavior = new ValidationBehavior<CreateOrder, Result>([new CreateOrderValidator()]);
+
+        var result = await behavior.Handle(
+            new CreateOrder("", [new Line("ok"), new Line("")]),
+            (_, _) => ValueTask.FromResult(Result.Success()),
+            Ct
+        );
+
+        result.Error!.ValidationErrors!.Keys.ShouldBe(
+            ["customerIdToken", "lines[1].productName"],
+            ignoreOrder: true
+        );
     }
 
     [Fact]
@@ -80,8 +114,8 @@ public class ValidationBehaviorTests
             Ct
         );
 
-        result.Error!.ValidationErrors!.Keys.ShouldBe(["Name", "Quantity"], ignoreOrder: true);
-        result.Error.ValidationErrors["Name"].ShouldBe(["Tên tối đa 3 ký tự."]);
+        result.Error!.ValidationErrors!.Keys.ShouldBe(["name", "quantity"], ignoreOrder: true);
+        result.Error.ValidationErrors["name"].ShouldBe(["Tên tối đa 3 ký tự."]);
     }
 
     [Fact]

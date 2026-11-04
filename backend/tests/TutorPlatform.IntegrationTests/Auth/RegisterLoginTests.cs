@@ -82,21 +82,21 @@ public class RegisterLoginTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Theory]
-    [InlineData("khong-phai-email", "matkhau123", "Tên", "Student", "Email")]
-    [InlineData("a@example.com", "ngan1", "Tên", "Student", "Password")]
-    [InlineData("a@example.com", "chikhongcoso", "Tên", "Student", "Password")]
-    [InlineData("a@example.com", "1234567890", "Tên", "Student", "Password")]
-    [InlineData("a@example.com", "matkhau123", "   ", "Student", "FullName")]
+    [InlineData("khong-phai-email", "matkhau123", "Tên", "Student", "email")]
+    [InlineData("a@example.com", "ngan1", "Tên", "Student", "password")]
+    [InlineData("a@example.com", "chikhongcoso", "Tên", "Student", "password")]
+    [InlineData("a@example.com", "1234567890", "Tên", "Student", "password")]
+    [InlineData("a@example.com", "matkhau123", "   ", "Student", "fullName")]
     [InlineData(
         "a@example.com",
         "matkhau123",
         "Nhận quà www.lua-dao.example",
         "Student",
-        "FullName"
+        "fullName"
     )]
-    [InlineData("a@example.com", "matkhau123", "Xem http://lua-dao.example", "Student", "FullName")]
-    [InlineData("a@example.com", "matkhau123", "Tên", "Admin", "Role")]
-    [InlineData("a@example.com", "matkhau123", "Tên", "Superuser", "Role")]
+    [InlineData("a@example.com", "matkhau123", "Xem http://lua-dao.example", "Student", "fullName")]
+    [InlineData("a@example.com", "matkhau123", "Tên", "Admin", "role")]
+    [InlineData("a@example.com", "matkhau123", "Tên", "Superuser", "role")]
     public async Task Register_InvalidInput_Returns400_WithFieldErrors(
         string email,
         string password,

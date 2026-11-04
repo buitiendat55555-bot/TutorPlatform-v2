@@ -62,7 +62,31 @@ public class ResultTests
         error.Type.ShouldBe(ErrorType.Validation);
         error.Code.ShouldBe(Error.ValidationCode);
         error.ValidationErrors.ShouldNotBeNull();
-        error.ValidationErrors["Email"].ShouldBe(["Email không hợp lệ."]);
+        error.ValidationErrors["email"].ShouldBe(["Email không hợp lệ."]);
+    }
+
+    [Theory]
+    [InlineData("Email", "email")]
+    [InlineData("IdToken", "idToken")]
+    [InlineData("Items[0].ProductName", "items[0].productName")]
+    [InlineData("Address.City", "address.city")]
+    [InlineData("password", "password")]
+    public void ValidationError_KeysAreCamelCase(string key, string expected)
+    {
+        var error = Error.Validation(new Dictionary<string, string[]> { [key] = ["x"] });
+
+        error.ValidationErrors!.Keys.ShouldBe([expected]);
+    }
+
+    [Fact]
+    public void ValidationError_KeysCollidingAfterCamelCase_AreMerged()
+    {
+        var error = Error.Validation(
+            new Dictionary<string, string[]> { ["Email"] = ["a", "b"], ["email"] = ["b", "c"] }
+        );
+
+        error.ValidationErrors!["email"].ShouldBe(["a", "b", "c"], ignoreOrder: true);
+        error.ValidationErrors.Count.ShouldBe(1);
     }
 
     [Theory]

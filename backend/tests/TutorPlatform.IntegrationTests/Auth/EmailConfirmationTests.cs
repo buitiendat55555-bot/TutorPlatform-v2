@@ -170,7 +170,7 @@ public class EmailConfirmationTests(ApiFactory factory) : DatabaseTest(factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         using var json = await AuthApi.ReadJsonAsync(response);
-        json.RootElement.GetProperty("errors").TryGetProperty("Password", out _).ShouldBeTrue();
+        json.RootElement.GetProperty("errors").TryGetProperty("password", out _).ShouldBeTrue();
     }
 
     [Fact]

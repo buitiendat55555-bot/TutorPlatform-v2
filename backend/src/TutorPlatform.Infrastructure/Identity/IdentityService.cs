@@ -23,10 +23,6 @@ public sealed partial class IdentityService(
     /// <summary>Số lần thử lại khi ghi số lần sai bị xung đột concurrency stamp (nhiều request sai song song).</summary>
     public const int MaxConcurrencyRetries = 3;
 
-    private const string PasswordField = "Password";
-    private const string NewPasswordField = "NewPassword";
-    private const string EmailField = "Email";
-
     /// <summary>
     /// Hash giả để khi email không tồn tại vẫn tốn thời gian băm như khi sai mật khẩu (giảm lộ email qua thời gian
     /// phản hồi).
@@ -65,7 +61,7 @@ public sealed partial class IdentityService(
 
         if (!created.Succeeded)
         {
-            return MapCreateErrors(created.Errors);
+            return IdentityErrorMapper.ToError(created.Errors, IdentityErrorMapper.PasswordField);
         }
 
         var roleAdded = await userManager.AddToRoleAsync(entity, user.Role);
@@ -229,7 +225,7 @@ public sealed partial class IdentityService(
 
         if (!created.Succeeded)
         {
-            return MapCreateErrors(created.Errors);
+            return IdentityErrorMapper.ToError(created.Errors, IdentityErrorMapper.PasswordField);
         }
 
         var roleAdded = await userManager.AddToRoleAsync(entity, user.Role);
@@ -320,7 +316,7 @@ public sealed partial class IdentityService(
         {
             return reset.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken))
                 ? AuthErrors.InvalidToken
-                : MapCreateErrors(reset.Errors, NewPasswordField);
+                : IdentityErrorMapper.ToError(reset.Errors, IdentityErrorMapper.NewPasswordField);
         }
 
         // Người dùng vừa chứng minh sở hữu hộp thư (token chỉ gửi tới hộp thư) và thay mật khẩu bằng mật khẩu của
@@ -486,38 +482,6 @@ public sealed partial class IdentityService(
         {
             return false;
         }
-    }
-
-    private static Error MapCreateErrors(
-        IEnumerable<IdentityError> errors,
-        string passwordField = PasswordField
-    )
-    {
-        var list = errors.ToList();
-        if (
-            list.Exists(e =>
-                e.Code
-                    is nameof(IdentityErrorDescriber.DuplicateEmail)
-                        or nameof(IdentityErrorDescriber.DuplicateUserName)
-            )
-        )
-        {
-            return AuthErrors.EmailTaken;
-        }
-
-        var fields = list.GroupBy(e =>
-                e.Code.StartsWith("Password", StringComparison.Ordinal) ? passwordField
-                : e.Code.Contains("Email", StringComparison.Ordinal)
-                || e.Code.Contains("UserName", StringComparison.Ordinal)
-                    ? EmailField
-                : string.Empty
-            )
-            .ToDictionary(
-                g => g.Key,
-                g => g.Select(e => e.Description).ToArray(),
-                StringComparer.Ordinal
-            );
-        return Error.Validation(fields);
     }
 
     private async Task<UserAccount> ToAccountAsync(AppUser user)

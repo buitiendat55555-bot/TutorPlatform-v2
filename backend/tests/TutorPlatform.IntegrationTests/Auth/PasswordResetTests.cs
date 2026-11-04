@@ -158,7 +158,7 @@ public class PasswordResetTests(ApiFactory factory) : DatabaseTest(factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         using var json = await AuthApi.ReadJsonAsync(response);
-        json.RootElement.GetProperty("errors").TryGetProperty("NewPassword", out _).ShouldBeTrue();
+        json.RootElement.GetProperty("errors").TryGetProperty("newPassword", out _).ShouldBeTrue();
         // Mật khẩu chưa đổi.
         (await Api.LoginAsync("yeu@example.com")).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
@@ -200,6 +200,6 @@ public class PasswordResetTests(ApiFactory factory) : DatabaseTest(factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         using var json = await AuthApi.ReadJsonAsync(response);
-        json.RootElement.GetProperty("errors").TryGetProperty("Email", out _).ShouldBeTrue();
+        json.RootElement.GetProperty("errors").TryGetProperty("email", out _).ShouldBeTrue();
     }
 }

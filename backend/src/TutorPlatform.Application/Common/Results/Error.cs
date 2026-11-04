@@ -32,13 +32,22 @@ public sealed record Error
 
     public ErrorType Type { get; }
 
-    /// <summary>Lỗi theo từng trường (chỉ có khi <see cref="Type"/> là <see cref="ErrorType.Validation"/>).</summary>
+    /// <summary>
+    /// Lỗi theo từng trường (chỉ có khi <see cref="Type"/> là <see cref="ErrorType.Validation"/>). Khoá là đường dẫn
+    /// trường camelCase giống body JSON (<c>email</c>, <c>items[0].name</c>).
+    /// </summary>
     public IReadOnlyDictionary<string, string[]>? ValidationErrors { get; }
 
     public static Error Validation(IDictionary<string, string[]> errors)
     {
         ArgumentNullException.ThrowIfNull(errors);
-        var copy = new Dictionary<string, string[]>(errors, StringComparer.Ordinal);
+        var copy = errors
+            .GroupBy(e => FieldPath.ToCamelCase(e.Key), StringComparer.Ordinal)
+            .ToDictionary(
+                g => g.Key,
+                g => g.SelectMany(e => e.Value).Distinct(StringComparer.Ordinal).ToArray(),
+                StringComparer.Ordinal
+            );
         return new Error(
             ValidationCode,
             Messages.ValidationFailed,

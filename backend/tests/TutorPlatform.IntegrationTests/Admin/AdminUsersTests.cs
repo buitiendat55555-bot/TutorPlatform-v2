@@ -140,7 +140,7 @@ public class AdminUsersTests(ApiFactory factory) : DatabaseTest(factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         using var json = await AuthApi.ReadJsonAsync(response);
-        json.RootElement.GetProperty("errors").TryGetProperty("Role", out _).ShouldBeTrue();
+        json.RootElement.GetProperty("errors").TryGetProperty("role", out _).ShouldBeTrue();
     }
 
     [Fact]
