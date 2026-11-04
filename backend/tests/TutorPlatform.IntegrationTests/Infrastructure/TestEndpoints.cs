@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Routing;
 using TutorPlatform.Api.Endpoints;
 using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Domain.Common;
 using TutorPlatform.Infrastructure.Authorization;
 
 namespace TutorPlatform.IntegrationTests.Infrastructure;
@@ -17,12 +18,20 @@ public sealed class TestEndpoints : IEndpointGroup
     public const string Prefix = "/__test";
     public const string SecuredPrefix = "/__test-secured";
     public const string SecretMessage = "chuoi-bi-mat-noi-bo-khong-duoc-lo";
+    public const string DomainErrorCode = "tutor.invalid_status";
+    public const string DomainErrorMessage =
+        "Chỉ hồ sơ đang chờ duyệt mới được duyệt hoặc từ chối.";
 
     public void Map(IEndpointRouteBuilder app)
     {
         var group = app.MapGroup(Prefix).AllowAnonymous().ExcludeFromDescription();
 
         group.MapGet("/throw", IResult () => throw new InvalidOperationException(SecretMessage));
+
+        group.MapGet(
+            "/throw-domain",
+            IResult () => throw new DomainException(DomainErrorCode, DomainErrorMessage)
+        );
 
         group.MapPost("/echo", (EchoRequest request) => TypedResults.Ok(request));
 

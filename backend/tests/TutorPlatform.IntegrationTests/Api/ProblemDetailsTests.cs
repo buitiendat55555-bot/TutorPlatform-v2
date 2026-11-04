@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Serilog.Events;
 using TutorPlatform.IntegrationTests.Infrastructure;
 
 namespace TutorPlatform.IntegrationTests.Api;
@@ -68,6 +69,35 @@ public class ProblemDetailsTests(ApiFactory factory)
         json.RootElement.GetProperty("status").GetInt32().ShouldBe(500);
         json.RootElement.GetProperty("traceId").GetString().ShouldNotBeNullOrWhiteSpace();
         json.RootElement.TryGetProperty("exception", out _).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task DomainException_Returns400ProblemDetails_WithDomainCode_LoggedAsWarning()
+    {
+        factory.Logs.Clear();
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync($"{TestEndpoints.Prefix}/throw-domain", Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe(ProblemJson);
+        using var json = await ReadJsonAsync(response);
+        json.RootElement.GetProperty("status").GetInt32().ShouldBe(400);
+        json.RootElement.GetProperty("code").GetString().ShouldBe(TestEndpoints.DomainErrorCode);
+        json.RootElement.GetProperty("detail")
+            .GetString()
+            .ShouldBe(TestEndpoints.DomainErrorMessage);
+        json.RootElement.GetProperty("traceId").GetString().ShouldNotBeNullOrWhiteSpace();
+        json.RootElement.TryGetProperty("exception", out _).ShouldBeFalse();
+
+        var handlerLogs = factory
+            .Logs.Events.Where(e =>
+                e.Properties.TryGetValue("SourceContext", out var source)
+                && source.ToString().Contains("GlobalExceptionHandler", StringComparison.Ordinal)
+            )
+            .ToList();
+        handlerLogs.ShouldContain(e => e.Level == LogEventLevel.Warning);
+        handlerLogs.ShouldNotContain(e => e.Level >= LogEventLevel.Error);
     }
 
     [Fact]

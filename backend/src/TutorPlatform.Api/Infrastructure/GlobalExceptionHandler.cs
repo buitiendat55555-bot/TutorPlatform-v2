@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using TutorPlatform.Api.Resources;
+using TutorPlatform.Domain.Common;
 
 namespace TutorPlatform.Api.Infrastructure;
 
 /// <summary>
-/// Bắt mọi exception chưa xử lý và trả ProblemDetails. Ngoài Development không bao giờ lộ tên exception,
+/// Bắt mọi exception chưa xử lý và trả ProblemDetails. <see cref="DomainException"/> → 400 (<c>code</c> = mã miền,
+/// <c>detail</c> = thông điệp), log Warning; lỗi khác → 500. Ngoài Development không bao giờ lộ tên exception,
 /// thông điệp hay stack trace — chỉ có <c>traceId</c> để đối chiếu với log.
 /// </summary>
 public sealed partial class GlobalExceptionHandler(
@@ -32,7 +34,19 @@ public sealed partial class GlobalExceptionHandler(
         }
 
         ProblemDetails problem;
-        if (exception is BadHttpRequestException badRequest)
+        if (exception is DomainException domain)
+        {
+            // Vi phạm bất biến miền (chốt chặn cuối sau validator): lỗi dữ liệu của client, không phải sự cố máy chủ.
+            // Thông điệp là chuỗi tiếng Việt từ DomainMessages.resx, an toàn để trả cho người dùng.
+            LogDomainViolation(logger, httpContext.Request.Path, domain.Code, domain.Message);
+            problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Detail = domain.Message,
+                Extensions = { [ResultExtensions.CodeExtension] = domain.Code },
+            };
+        }
+        else if (exception is BadHttpRequestException badRequest)
         {
             LogBadRequest(logger, httpContext.Request.Path, badRequest.Message);
             problem = new ProblemDetails
@@ -85,6 +99,17 @@ public sealed partial class GlobalExceptionHandler(
         Message = "Yêu cầu không hợp lệ tại {Path}: {Reason}"
     )]
     private static partial void LogBadRequest(ILogger logger, PathString path, string reason);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Vi phạm quy tắc miền tại {Path}: {DomainCode} - {Reason}"
+    )]
+    private static partial void LogDomainViolation(
+        ILogger logger,
+        PathString path,
+        string domainCode,
+        string reason
+    );
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Client huỷ yêu cầu {Path}")]
     private static partial void LogRequestAborted(ILogger logger, PathString path);
