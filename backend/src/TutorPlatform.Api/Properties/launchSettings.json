@@ -7,7 +7,10 @@
       "launchBrowser": false,
       "applicationUrl": "http://localhost:5080",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__Default": "Host=localhost;Port=5432;Database=tutorplatform;Username=postgres;Password=changeme",
+        "Database__MigrateOnStartup": "true",
+        "Seed__Demo": "true"
       }
     }
   }

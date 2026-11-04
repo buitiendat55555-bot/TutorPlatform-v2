@@ -1,0 +1,152 @@
+using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Time.Testing;
+using Npgsql;
+using Respawn;
+using Respawn.Graph;
+using Serilog.Core;
+using TutorPlatform.Api.Endpoints;
+using TutorPlatform.Application.Auth.Abstractions;
+using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Infrastructure.Persistence;
+using TutorPlatform.Infrastructure.Persistence.Seeding;
+
+namespace TutorPlatform.IntegrationTests.Infrastructure;
+
+/// <summary>
+/// Host API cho test tích hợp, nối vào container của <see cref="PostgresFixture"/>; môi trường <c>Testing</c>,
+/// migrate khi khởi động. Dùng chung trong collection <see cref="DatabaseTestGroup"/>.
+/// Đồng hồ là <see cref="FakeTimeProvider"/> (bắt đầu từ giờ thật), email đi vào <see cref="FakeEmailSender"/>.
+/// </summary>
+public sealed class ApiFactory(PostgresFixture postgres)
+    : WebApplicationFactory<Program>,
+        IAsyncLifetime
+{
+    /// <summary>Khoá ký JWT chỉ dùng trong test (≥ 32 byte).</summary>
+    public const string TestSigningKey = "khoa-ky-jwt-chi-dung-cho-test-tich-hop-0123456789";
+
+    private Respawner? _respawner;
+
+    public string ConnectionString => postgres.ConnectionString;
+
+    public FakeTimeProvider Time { get; } = new(DateTimeOffset.UtcNow);
+
+    public FakeEmailSender Emails { get; } = new();
+
+    /// <summary>ID token Google giả (xem <see cref="FakeGoogleTokenVerifier"/>).</summary>
+    public FakeGoogleTokens Google { get; } = new();
+
+    /// <summary>Sự kiện log Serilog phát ra trong test.</summary>
+    public CapturingLogSink Logs { get; } = new();
+
+    /// <summary>Client id Google giả đặt trong cấu hình test để bật đăng nhập Google.</summary>
+    public const string TestGoogleClientId = "test-client-id.apps.googleusercontent.com";
+
+    public async ValueTask InitializeAsync()
+    {
+        // Tạo server (chạy migrate + tạo vai trò) trước khi Respawn đọc danh sách bảng.
+        _ = Server;
+
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        await connection.OpenAsync();
+        _respawner = await Respawner.CreateAsync(
+            connection,
+            new RespawnerOptions
+            {
+                DbAdapter = DbAdapter.Postgres,
+                SchemasToInclude = ["public"],
+                // Vai trò được tạo lúc khởi động (ReferenceDataSeeder) → giữ lại giữa các test. Danh mục môn/cấp học
+                // thì bị xoá như dữ liệu thường để test tự tạo môn riêng (vd. slug "toan"); test cần danh mục chuẩn
+                // gọi SeedReferenceDataAsync.
+                TablesToIgnore = [new Table("__EFMigrationsHistory"), new Table("roles")],
+            }
+        );
+    }
+
+    /// <summary>Xoá dữ liệu mọi bảng (trừ lịch sử migration, vai trò) và hộp thư giả — gọi đầu mỗi test có ghi dữ liệu.</summary>
+    public async Task ResetDatabaseAsync()
+    {
+        if (_respawner is null)
+        {
+            throw new InvalidOperationException("ApiFactory chưa được khởi tạo.");
+        }
+
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        await connection.OpenAsync();
+        await _respawner.ResetAsync(connection);
+        Emails.Clear();
+        Google.Clear();
+    }
+
+    /// <summary>Chạy lại seed danh mục chuẩn (vai trò, môn học, cấp học) — idempotent.</summary>
+    public async Task SeedReferenceDataAsync()
+    {
+        await using var scope = CreateScope();
+        await scope
+            .ServiceProvider.GetRequiredService<ReferenceDataSeeder>()
+            .SeedAsync(TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Mở scope DI để lấy <see cref="AppDbContext"/> hay dịch vụ khác trong test.</summary>
+    public AsyncServiceScope CreateScope() => Services.CreateAsyncScope();
+
+    /// <summary>
+    /// Client gửi kèm access token hợp lệ của một người dùng giả (không cần bản ghi trong CSDL) — cho test chỉ cần
+    /// vượt qua bước xác thực.
+    /// </summary>
+    public HttpClient CreateAuthenticatedClient(string role = "Student")
+    {
+        using var scope = CreateScope();
+        var token = scope
+            .ServiceProvider.GetRequiredService<ITokenService>()
+            .CreateAccessToken(
+                new UserAccount(
+                    Guid.CreateVersion7(),
+                    "test@example.com",
+                    "Người dùng test",
+                    [role],
+                    EmailConfirmed: true,
+                    IsLockedOut: false,
+                    Time.GetUtcNow()
+                )
+            );
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            token.Token
+        );
+        return client;
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.UseSetting("ConnectionStrings:Default", ConnectionString);
+        builder.UseSetting("Database:MigrateOnStartup", "true");
+        builder.UseSetting("Jwt:SigningKey", TestSigningKey);
+        builder.UseSetting("RateLimiting:Auth:PermitLimit", "100000");
+        builder.UseSetting("Auth:Google:ClientIds:0", TestGoogleClientId);
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<IEndpointGroup, TestEndpoints>();
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Time);
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Emails);
+            services.RemoveAll<IGoogleTokenVerifier>();
+            services.AddSingleton(Google);
+            services.AddSingleton<ILogEventSink>(Logs);
+            services.AddScoped<IGoogleTokenVerifier, FakeGoogleTokenVerifier>();
+        });
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        GC.SuppressFinalize(this);
+    }
+}

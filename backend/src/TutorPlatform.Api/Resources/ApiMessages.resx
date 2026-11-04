@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BadRequest" xml:space="preserve">
+    <value>Yêu cầu không hợp lệ (dữ liệu hoặc định dạng gửi lên sai).</value>
+    <comment>400 do body/định dạng sai (BadHttpRequestException)</comment>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau.</value>
+    <comment>500</comment>
+  </data>
+  <data name="RateLimited" xml:space="preserve">
+    <value>Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.</value>
+    <comment>429 rate_limited</comment>
+  </data>
+  <data name="RequestTooLarge" xml:space="preserve">
+    <value>Dữ liệu gửi lên quá lớn.</value>
+    <comment>413 request_too_large</comment>
+  </data>
+</root>

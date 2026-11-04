@@ -11,11 +11,12 @@ public class ArchitectureTests
     private const string EfCoreNamespace = "Microsoft.EntityFrameworkCore";
     private const string AspNetCoreNamespace = "Microsoft.AspNetCore";
 
-    private static readonly Assembly DomainAssembly = typeof(Domain.AssemblyReference).Assembly;
+    private static readonly Assembly DomainAssembly =
+        typeof(global::TutorPlatform.Domain.AssemblyReference).Assembly;
     private static readonly Assembly ApplicationAssembly =
-        typeof(Application.AssemblyReference).Assembly;
+        typeof(global::TutorPlatform.Application.AssemblyReference).Assembly;
     private static readonly Assembly InfrastructureAssembly =
-        typeof(Infrastructure.AssemblyReference).Assembly;
+        typeof(global::TutorPlatform.Infrastructure.AssemblyReference).Assembly;
 
     [Fact]
     public void Infrastructure_ShouldNotDependOn_Api()

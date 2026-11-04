@@ -1,0 +1,83 @@
+using System.Net;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.Students;
+using TutorPlatform.Domain.Tutors;
+using TutorPlatform.Infrastructure.Persistence;
+using TutorPlatform.IntegrationTests.Infrastructure;
+
+namespace TutorPlatform.IntegrationTests.Auth;
+
+/// <summary>Tài khoản và hồ sơ học viên tạo trong cùng giao dịch: lỗi khi lưu hồ sơ thì tài khoản cũng không còn.</summary>
+public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory)
+{
+    private const string Email = "rollback@example.com";
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task ProfileSaveFails_RollsBackUser_AndSendsNoEmail()
+    {
+        await using var failing = Factory.WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<IAppDbContext>();
+                services.AddScoped<IAppDbContext>(sp => new FailingSaveDbContext(
+                    sp.GetRequiredService<AppDbContext>()
+                ));
+            })
+        );
+        var api = new AuthApi(Factory, failing.CreateClient());
+
+        using var response = await api.RegisterAsync(Email);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        (await db.Users.AnyAsync(u => u.Email == Email, Ct)).ShouldBeFalse();
+        (await db.Set<StudentProfile>().AnyAsync(Ct)).ShouldBeFalse();
+        Factory.Emails.Messages.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task WithoutFailure_SameRequest_CreatesUserAndProfile()
+    {
+        // Đối chứng: cùng request với IAppDbContext thật thì cả hai bản ghi đều được lưu.
+        using var response = await new AuthApi(Factory, Factory.CreateClient()).RegisterAsync(
+            Email
+        );
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        (await db.Users.AnyAsync(u => u.Email == Email, Ct)).ShouldBeTrue();
+        (await db.Set<StudentProfile>().CountAsync(Ct)).ShouldBe(1);
+    }
+
+    /// <summary>Giả lập lỗi CSDL khi lưu hồ sơ học viên (sau khi UserManager đã ghi tài khoản trong giao dịch).</summary>
+    private sealed class FailingSaveDbContext(AppDbContext inner) : IAppDbContext
+    {
+        public IQueryable<Subject> Subjects => inner.Subjects;
+
+        public IQueryable<GradeLevel> GradeLevels => inner.GradeLevels;
+
+        public IQueryable<StudentProfile> StudentProfiles => inner.StudentProfiles;
+
+        public IQueryable<TutorProfile> TutorProfiles => inner.TutorProfiles;
+
+        public IQueryable<TutorSubject> TutorSubjects => inner.TutorSubjects;
+
+        public void Add<TEntity>(TEntity entity)
+            where TEntity : class => inner.Add(entity);
+
+        public void Remove<TEntity>(TEntity entity)
+            where TEntity : class => inner.Remove(entity);
+
+        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
+            throw new DbUpdateException("Lỗi giả lập khi lưu hồ sơ học viên.");
+    }
+}

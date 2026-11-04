@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    Chuỗi hiển thị cho người dùng: mỗi project để trong Resources/<Ten>.resx (culture trung lập = tiếng Việt,
+    xem NeutralLanguage ở Directory.Build.props). MSBuild (task GenerateResource, chạy được bằng `dotnet build` CLI,
+    không cần Visual Studio) sinh lớp truy cập strongly-typed `internal` <RootNamespace>.Resources.<Ten> vào obj/ —
+    không commit file .Designer.cs. Bản dịch theo culture (vd. Messages.en.resx) nếu thêm sau này cần loại khỏi
+    mẫu này để không sinh trùng lớp.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\*.resx">
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>$(RootNamespace).Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>%(Filename)</StronglyTypedClassName>
+      <StronglyTypedManifestPrefix>$(RootNamespace).Resources</StronglyTypedManifestPrefix>
+      <StronglyTypedFileName>$(IntermediateOutputPath)%(Filename).Designer.cs</StronglyTypedFileName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

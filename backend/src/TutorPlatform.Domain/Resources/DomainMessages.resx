@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="EntityInvalidId" xml:space="preserve">
+    <value>Id không hợp lệ.</value>
+  </data>
+  <data name="SubjectInvalidName" xml:space="preserve">
+    <value>Tên môn học bắt buộc, tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="SubjectInvalidSlug" xml:space="preserve">
+    <value>Slug môn học chỉ gồm chữ thường không dấu, số và dấu gạch ngang.</value>
+  </data>
+  <data name="GradeLevelInvalidName" xml:space="preserve">
+    <value>Tên cấp học bắt buộc, tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="GradeLevelInvalidSlug" xml:space="preserve">
+    <value>Slug cấp học chỉ gồm chữ thường không dấu, số và dấu gạch ngang.</value>
+  </data>
+  <data name="GradeLevelInvalidSortOrder" xml:space="preserve">
+    <value>Thứ tự không được âm.</value>
+  </data>
+  <data name="StudentInvalidUser" xml:space="preserve">
+    <value>Thiếu người dùng của hồ sơ học viên.</value>
+  </data>
+  <data name="StudentInvalidLearningGoals" xml:space="preserve">
+    <value>Mục tiêu học tập tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="InvalidGradeLevel" xml:space="preserve">
+    <value>Cấp học không hợp lệ.</value>
+  </data>
+  <data name="InvalidSubject" xml:space="preserve">
+    <value>Môn học không hợp lệ.</value>
+  </data>
+  <data name="TutorInvalidUser" xml:space="preserve">
+    <value>Thiếu người dùng của hồ sơ gia sư.</value>
+  </data>
+  <data name="TutorInvalidHourlyRate" xml:space="preserve">
+    <value>Học phí/giờ phải là số VND nguyên, lớn hơn 0 và không quá {0}.</value>
+    <comment>{0}: số tiền tối đa, đã định dạng kiểu vi-VN (10.000.000)</comment>
+  </data>
+  <data name="TutorInvalidTeachingMode" xml:space="preserve">
+    <value>Hình thức dạy không hợp lệ.</value>
+  </data>
+  <data name="TutorInvalidExperience" xml:space="preserve">
+    <value>Số năm kinh nghiệm phải trong khoảng 0..{0}.</value>
+    <comment>{0}: số năm tối đa</comment>
+  </data>
+  <data name="TutorInvalidBio" xml:space="preserve">
+    <value>Giới thiệu tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="TutorInvalidArea" xml:space="preserve">
+    <value>Khu vực tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="TutorAreaRequired" xml:space="preserve">
+    <value>Dạy trực tiếp cần nhập khu vực.</value>
+  </data>
+  <data name="TutorRejectionReasonRequired" xml:space="preserve">
+    <value>Cần lý do từ chối (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="TutorDuplicateSubject" xml:space="preserve">
+    <value>Gia sư đã đăng ký môn này cho cấp học này.</value>
+  </data>
+  <data name="TutorInvalidStatus" xml:space="preserve">
+    <value>Chỉ hồ sơ đang chờ duyệt mới được duyệt hoặc từ chối.</value>
+  </data>
+</root>
