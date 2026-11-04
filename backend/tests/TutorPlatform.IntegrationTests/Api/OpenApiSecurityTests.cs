@@ -41,6 +41,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/bookings/{id}/cancel",
         "POST /api/bookings/{id}/sessions/{sessionId}/complete",
         "POST /api/bookings/{id}/sessions/{sessionId}/no-show",
+        "POST /api/bookings/{id}/review",
     ];
 
     /// <summary>Endpoint xác thực ẩn danh — đều có rate limit (429).</summary>

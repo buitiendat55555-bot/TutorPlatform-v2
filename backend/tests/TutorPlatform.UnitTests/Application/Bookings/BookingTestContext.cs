@@ -9,6 +9,7 @@ using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Domain.Users;
 using TutorPlatform.Infrastructure.Persistence;
@@ -39,6 +40,8 @@ internal sealed class BookingTestContext
         Db.Bookings.Returns(_ => Bookings.AsQueryable());
         Db.BookingSessions.Returns(_ => Bookings.SelectMany(b => b.Sessions).AsQueryable());
         Db.When(d => d.Add(Arg.Any<Booking>())).Do(ci => Bookings.Add(ci.Arg<Booking>()));
+        Db.Reviews.Returns(_ => Reviews.AsQueryable());
+        Db.When(d => d.Add(Arg.Any<Review>())).Do(ci => Reviews.Add(ci.Arg<Review>()));
         Users.Users.Returns(_ => DirectoryUsers.AsQueryable());
         TutorRepository
             .GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
@@ -78,6 +81,8 @@ internal sealed class BookingTestContext
     public List<DirectoryUser> DirectoryUsers { get; } = [];
 
     public List<Booking> Bookings { get; } = [];
+
+    public List<Review> Reviews { get; } = [];
 
     public Guid NewUser(string fullName, bool disabled = false)
     {

@@ -20,6 +20,25 @@ public sealed class TutorProfileRepository(AppDbContext db) : ITutorProfileRepos
         CancellationToken cancellationToken = default
     ) => Aggregate().FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
+    /// <summary>
+    /// <c>FOR NO KEY UPDATE</c> (không phải <c>FOR UPDATE</c>): INSERT vào <c>reviews</c> giữ khoá <c>KEY SHARE</c> trên
+    /// dòng gia sư (khoá ngoại); <c>FOR UPDATE</c> xung đột với khoá đó nên hai giao dịch đánh giá song song có thể
+    /// deadlock, còn <c>NO KEY UPDATE</c> thì không mà vẫn tuần tự hoá các lần tính lại điểm của cùng gia sư.
+    /// </summary>
+    public async Task<TutorProfile?> GetForRatingUpdateAsync(
+        Guid id,
+        CancellationToken cancellationToken = default
+    )
+    {
+        // Không ghép thêm toán tử LINQ để câu SQL giữ nguyên mệnh đề khoá.
+        var rows = await db
+            .TutorProfiles.FromSql(
+                $"SELECT * FROM tutor_profiles WHERE id = {id} FOR NO KEY UPDATE"
+            )
+            .ToListAsync(cancellationToken);
+        return rows.SingleOrDefault();
+    }
+
     private IQueryable<TutorProfile> Aggregate() =>
         db
             .TutorProfiles.Include(p => p.Subjects)

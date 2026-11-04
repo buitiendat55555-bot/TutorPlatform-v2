@@ -6,6 +6,7 @@ using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Bookings.Create;
 using TutorPlatform.Application.Bookings.Queries;
 using TutorPlatform.Application.Common.Paging;
+using TutorPlatform.Application.Reviews.CreateReview;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Infrastructure.Authorization;
 
@@ -13,7 +14,7 @@ namespace TutorPlatform.Api.Endpoints;
 
 /// <summary>
 /// <c>/api/bookings</c>: đặt lịch (học viên), xem lịch của tôi, xác nhận/từ chối/huỷ, hoàn thành buổi. Quyền sở hữu
-/// kiểm ở handler: không phải học viên/gia sư của booking → 404.
+/// kiểm ở handler: không phải học viên/gia sư của booking → 404. Đánh giá sau buổi học: <c>POST {id}/review</c>.
 /// </summary>
 public sealed class BookingEndpoints : IEndpointGroup
 {
@@ -171,6 +172,31 @@ public sealed class BookingEndpoints : IEndpointGroup
             .WithName("MarkBookingSessionNoShow")
             .WithSummary("Gia sư đánh dấu học viên vắng mặt (sau giờ kết thúc, lịch đã xác nhận).")
             .Produces<BookingDto>()
+            .ProducesActionErrors();
+
+        group
+            .MapPost(
+                "/{id:guid}/review",
+                async (
+                    Guid id,
+                    CreateReviewRequest request,
+                    ISender sender,
+                    CancellationToken ct
+                ) =>
+                    (
+                        await sender.Send(
+                            new CreateReviewCommand(id, request.Rating, request.Comment),
+                            ct
+                        )
+                    ).ToHttpResult(dto => TypedResults.Created((string?)null, dto))
+            )
+            .RequireAuthorization(Policies.Student)
+            .WithName("CreateBookingReview")
+            .WithSummary(
+                "Học viên đánh giá gia sư (1–5 sao, nhận xét ≤ 2000 ký tự) khi lịch có ≥ 1 buổi đã hoàn thành (400 "
+                    + "review.not_allowed); mỗi lịch một đánh giá (409 review.already_exists)."
+            )
+            .Produces<ReviewDto>(StatusCodes.Status201Created)
             .ProducesActionErrors();
     }
 }

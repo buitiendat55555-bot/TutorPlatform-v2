@@ -37,12 +37,14 @@ public sealed record BookingDto(
     BookingParty? CancelledBy,
     DateTimeOffset? CancelledAt,
     DateTimeOffset CreatedAt,
-    IReadOnlyList<BookingSessionDto> Sessions
+    IReadOnlyList<BookingSessionDto> Sessions,
+    bool HasReview
 );
 
 /// <summary>Một dòng trong danh sách lịch đặt của tôi.</summary>
 /// <param name="CounterpartName">Họ tên bên kia: gia sư (khi xem với tư cách học viên) hoặc học viên.</param>
 /// <param name="NextSessionStartsAt">Buổi chờ học sớm nhất; <c>null</c> khi không còn.</param>
+/// <param name="HasReview">Học viên đã đánh giá lịch này (client ẩn nút đánh giá).</param>
 public sealed record BookingSummaryDto(
     Guid Id,
     BookingType Type,
@@ -54,5 +56,6 @@ public sealed record BookingSummaryDto(
     DateTimeOffset? NextSessionStartsAt,
     int SessionCount,
     decimal TotalAmount,
-    DateTimeOffset CreatedAt
+    DateTimeOffset CreatedAt,
+    bool HasReview
 );

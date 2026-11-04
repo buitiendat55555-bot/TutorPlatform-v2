@@ -41,6 +41,7 @@ internal static class BookingReader
                 )
                 .Min(x => (DateTimeOffset?)x.StartsAt),
             SessionCount = db.BookingSessions.Count(x => x.BookingId == b.Id),
+            HasReview = db.Reviews.Any(r => r.BookingId == b.Id),
         };
 
     /// <summary>Chi tiết một booking kèm buổi học; <c>null</c> nếu không có.</summary>
@@ -104,7 +105,8 @@ internal static class BookingReader
             r.CancelledBy,
             r.CancelledAt,
             r.CreatedAt,
-            sessions
+            sessions,
+            r.HasReview
         );
 }
 
@@ -154,4 +156,6 @@ internal sealed class BookingRow
     public DateTimeOffset? NextSessionStartsAt { get; init; }
 
     public int SessionCount { get; init; }
+
+    public bool HasReview { get; init; }
 }

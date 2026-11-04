@@ -345,4 +345,18 @@
     <value>Lý do tối đa {0} ký tự.</value>
     <comment>{0}: độ dài tối đa</comment>
   </data>
+  <data name="ReviewNotAllowed" xml:space="preserve">
+    <value>Chỉ được đánh giá khi lịch đặt có ít nhất một buổi đã hoàn thành.</value>
+  </data>
+  <data name="ReviewAlreadyExists" xml:space="preserve">
+    <value>Bạn đã đánh giá lịch đặt này.</value>
+  </data>
+  <data name="ReviewRatingInvalid" xml:space="preserve">
+    <value>Số sao phải từ {0} đến {1}.</value>
+    <comment>{0}: số sao tối thiểu, {1}: số sao tối đa</comment>
+  </data>
+  <data name="ReviewCommentTooLong" xml:space="preserve">
+    <value>Nhận xét tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
 </root>

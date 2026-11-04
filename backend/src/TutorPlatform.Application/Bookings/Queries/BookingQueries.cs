@@ -162,7 +162,8 @@ public sealed class ListMyBookingsQueryHandler(
                 r.NextSessionStartsAt,
                 r.SessionCount,
                 r.TotalAmount,
-                r.CreatedAt
+                r.CreatedAt,
+                r.HasReview
             ))
             .ToList();
         return new PagedResult<BookingSummaryDto>(items, page.Page, page.PageSize, page.TotalCount);

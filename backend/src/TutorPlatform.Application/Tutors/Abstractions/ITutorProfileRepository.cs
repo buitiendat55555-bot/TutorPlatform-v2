@@ -15,4 +15,13 @@ public interface ITutorProfileRepository
     );
 
     Task<TutorProfile?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Nạp hồ sơ (không kèm tập con) và KHOÁ dòng tới hết giao dịch hiện tại (PostgreSQL <c>FOR NO KEY UPDATE</c>) để
+    /// tính lại điểm đánh giá tuần tự theo từng gia sư (D8). Phải gọi trong <c>IUnitOfWork.ExecuteInTransactionAsync</c>.
+    /// </summary>
+    Task<TutorProfile?> GetForRatingUpdateAsync(
+        Guid id,
+        CancellationToken cancellationToken = default
+    );
 }
