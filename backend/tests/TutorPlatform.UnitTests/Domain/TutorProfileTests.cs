@@ -36,16 +36,23 @@ public class TutorProfileTests
         profile.Subjects.ShouldBeEmpty();
     }
 
+    /// <summary>Tiền dùng decimal cả trong dữ liệu test (InlineData không nhận decimal → TheoryData).</summary>
+    public static TheoryData<decimal> InvalidHourlyRates =>
+        [0m, -1m, 150_000.5m, 0.1m, TutorProfile.MaxHourlyRate + 1m, 100_000_001m];
+
     [Theory]
-    [InlineData(0)]
-    [InlineData(-1)]
-    [InlineData(150_000.5)]
-    [InlineData(100_000_001)]
-    public void Create_InvalidHourlyRate_Throws(double rate)
+    [MemberData(nameof(InvalidHourlyRates))]
+    public void Create_InvalidHourlyRate_Throws(decimal rate)
     {
-        var ex = Should.Throw<DomainException>(() => CreateValid(hourlyRate: (decimal)rate));
+        var ex = Should.Throw<DomainException>(() => CreateValid(hourlyRate: rate));
 
         ex.Code.ShouldBe("tutor.invalid_hourly_rate");
+    }
+
+    [Fact]
+    public void Create_AtMaxHourlyRate_Succeeds()
+    {
+        CreateValid(hourlyRate: TutorProfile.MaxHourlyRate).HourlyRate.ShouldBe(10_000_000m);
     }
 
     [Fact]
