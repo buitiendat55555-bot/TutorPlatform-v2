@@ -1,6 +1,7 @@
 using FluentValidation;
 using Mediator;
 using TutorPlatform.Application.Auth;
+using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
@@ -64,6 +65,8 @@ public sealed class CreateBookingCommandValidator : AbstractValidator<CreateBook
 
 public sealed class CreateBookingCommandHandler(
     ITutorProfileRepository tutors,
+    IBookingRepository bookings,
+    IUnitOfWork unitOfWork,
     IAppDbContext db,
     IUserDirectory users,
     IQueryExecutor executor,
@@ -118,14 +121,67 @@ public sealed class CreateBookingCommandHandler(
             return BookingErrors.FromDomain(ex);
         }
 
+        // Khoá lịch của gia sư + học viên (advisory lock tới hết giao dịch) rồi mới kiểm trùng và lưu: các lệnh đặt song
+        // song cho cùng gia sư/học viên chạy tuần tự nên bên sau thấy buổi đã commit của bên trước → 409 rõ ràng. Không
+        // khoá thì nhiều INSERT cùng khung giờ chờ nhau trên index GiST của exclusion constraint và PostgreSQL huỷ
+        // bằng deadlock 40P01 (trước đây lọt ra 500). Exclusion constraint (D1) vẫn là chốt cuối.
+        var saved = await unitOfWork.ExecuteInTransactionAsync(
+            async ct =>
+            {
+                await bookings.LockSchedulesAsync(tutor.Id, studentId, ct);
+                if (await FindConflictAsync(booking, tutor.Id, studentId, ct) is { } conflict)
+                {
+                    return Result.Failure(conflict);
+                }
+
+                db.Add(booking);
+                try
+                {
+                    await db.SaveChangesAsync(ct);
+                }
+                catch (ExclusionConstraintViolationException)
+                {
+                    return Result.Failure(BookingErrors.SlotTaken);
+                }
+                catch (TransientDatabaseConflictException)
+                {
+                    // Deadlock/serialization còn sót (vd. đụng thao tác khác trên cùng dòng): 409 để client thử lại.
+                    return Result.Failure(BookingErrors.ConcurrencyConflict);
+                }
+
+                return Result.Success();
+            },
+            cancellationToken
+        );
+        if (saved.Error is { } error)
+        {
+            return error;
+        }
+
+        var loaded = await BookingReader.LoadAsync(
+            db,
+            users,
+            executor,
+            booking.Id,
+            cancellationToken
+        );
+        return loaded!.Value.Dto;
+    }
+
+    private async Task<Error?> FindConflictAsync(
+        Booking booking,
+        Guid tutorId,
+        Guid studentId,
+        CancellationToken cancellationToken
+    )
+    {
         var sessions = booking.Sessions.Select(s => new Interval(s.StartsAt, s.EndsAt)).ToList();
         var rangeStart = sessions.Min(s => s.StartsAt);
         var rangeEnd = sessions.Max(s => s.EndsAt);
 
-        // Kiểm trước để trả lỗi rõ ràng; chốt cuối chống race là exclusion constraint (D1).
         var tutorBusy = await executor.ToListAsync(
             db.BookingSessions.Where(s =>
-                    s.TutorProfileId == tutor.Id
+                    s.TutorProfileId == tutorId
                     && s.Status == SessionStatus.Scheduled
                     && s.StartsAt < rangeEnd
                     && s.EndsAt > rangeStart
@@ -149,30 +205,7 @@ public sealed class CreateBookingCommandHandler(
             select new Interval(s.StartsAt, s.EndsAt),
             cancellationToken
         );
-        if (Overlaps(sessions, studentBusy))
-        {
-            return BookingErrors.StudentConflict;
-        }
-
-        db.Add(booking);
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-        }
-        catch (ExclusionConstraintViolationException)
-        {
-            // Hai học viên đặt cùng khung giờ song song: cả hai qua bước kiểm trước, CSDL chặn bên lưu sau.
-            return BookingErrors.SlotTaken;
-        }
-
-        var loaded = await BookingReader.LoadAsync(
-            db,
-            users,
-            executor,
-            booking.Id,
-            cancellationToken
-        );
-        return loaded!.Value.Dto;
+        return Overlaps(sessions, studentBusy) ? BookingErrors.StudentConflict : null;
     }
 
     private static bool Overlaps(List<Interval> wanted, List<Interval> busy) =>

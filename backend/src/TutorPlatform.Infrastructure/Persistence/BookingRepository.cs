@@ -12,6 +12,35 @@ public sealed class BookingRepository(AppDbContext db) : IBookingRepository
             .Bookings.Include(b => b.Sessions)
             .FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
 
+    /// <summary>
+    /// <c>pg_advisory_xact_lock</c> theo khoá băm từ id (tiền tố tách không gian gia sư/học viên); tự nhả khi giao dịch
+    /// commit/rollback. Không khoá dòng <c>tutor_profiles</c> để không tranh với khoá tính điểm đánh giá (D8).
+    /// </summary>
+    public async Task LockSchedulesAsync(
+        Guid tutorProfileId,
+        Guid studentId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (db.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException(
+                "LockSchedulesAsync phải chạy trong giao dịch (IUnitOfWork.ExecuteInTransactionAsync)."
+            );
+        }
+
+        var tutorKey = $"booking:tutor:{tutorProfileId}";
+        var studentKey = $"booking:student:{studentId}";
+        await db.Database.ExecuteSqlAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({tutorKey}, 0))",
+            cancellationToken
+        );
+        await db.Database.ExecuteSqlAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({studentKey}, 0))",
+            cancellationToken
+        );
+    }
+
     public async Task<IReadOnlyList<Booking>> GetDueForReminderAsync(
         DateTimeOffset from,
         DateTimeOffset to,

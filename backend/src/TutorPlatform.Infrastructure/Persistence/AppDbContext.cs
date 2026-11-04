@@ -71,7 +71,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     /// Lưu qua cổng của Application, dịch lỗi provider sang exception của Application (handler trả 409 mà không biết
     /// Npgsql): unique (<c>23505</c>) → <see cref="UniqueConstraintViolationException"/>, exclusion (<c>23P01</c>) →
     /// <see cref="ExclusionConstraintViolationException"/>, concurrency token lệch →
-    /// <see cref="ConcurrencyConflictException"/>. Lời gọi trực tiếp
+    /// <see cref="ConcurrencyConflictException"/>, deadlock/serialization (<c>40P01</c>/<c>40001</c>) →
+    /// <see cref="TransientDatabaseConflictException"/>. Lời gọi trực tiếp
     /// <see cref="DbContext.SaveChangesAsync(CancellationToken)"/> (Identity, seed) giữ nguyên exception của EF.
     /// </summary>
     async Task<int> IAppDbContext.SaveChangesAsync(CancellationToken cancellationToken)
@@ -98,6 +99,34 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             throw new ExclusionConstraintViolationException(pg.ConstraintName, ex.Message, ex);
         }
+        catch (Exception ex) when (IsTransientConflict(ex))
+        {
+            throw new TransientDatabaseConflictException(ex.Message, ex);
+        }
+    }
+
+    /// <summary>
+    /// Deadlock/serialization failure khi lưu. Execution strategy mặc định của Npgsql (không thử lại) bọc lỗi tạm thời
+    /// trong <see cref="InvalidOperationException"/> ("likely due to a transient failure") quanh
+    /// <see cref="DbUpdateException"/>, nên phải xét cả hai dạng.
+    /// </summary>
+    private static bool IsTransientConflict(Exception ex)
+    {
+        var update = ex as DbUpdateException;
+        if (
+            update is null
+            && ex is InvalidOperationException { InnerException: DbUpdateException inner }
+        )
+        {
+            update = inner;
+        }
+
+        return update?.InnerException
+            is PostgresException
+            {
+                SqlState: PostgresErrorCodes.DeadlockDetected
+                    or PostgresErrorCodes.SerializationFailure
+            };
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

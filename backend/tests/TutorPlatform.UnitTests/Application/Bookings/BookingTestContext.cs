@@ -13,6 +13,7 @@ using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Domain.Users;
 using TutorPlatform.Infrastructure.Persistence;
+using TutorPlatform.UnitTests.Application.Auth;
 using TutorPlatform.UnitTests.Domain;
 
 namespace TutorPlatform.UnitTests.Application.Bookings;
@@ -71,6 +72,8 @@ internal sealed class BookingTestContext
         Substitute.For<ITutorProfileRepository>();
 
     public IBookingRepository BookingRepository { get; } = Substitute.For<IBookingRepository>();
+
+    public PassThroughUnitOfWork UnitOfWork { get; } = new();
 
     public IQueryExecutor Executor { get; } = new EfQueryExecutor();
 
@@ -174,7 +177,17 @@ internal sealed class BookingTestContext
         );
 
     public CreateBookingCommandHandler CreateHandler() =>
-        new(TutorRepository, Db, Users, Executor, CurrentUser, Time, Settings);
+        new(
+            TutorRepository,
+            BookingRepository,
+            UnitOfWork,
+            Db,
+            Users,
+            Executor,
+            CurrentUser,
+            Time,
+            Settings
+        );
 
     public GetBookingQueryHandler GetHandler() => new(Db, Users, Executor, CurrentUser);
 

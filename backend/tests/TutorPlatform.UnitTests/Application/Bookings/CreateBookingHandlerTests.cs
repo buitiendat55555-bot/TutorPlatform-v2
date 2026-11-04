@@ -202,6 +202,79 @@ public class CreateBookingHandlerTests
     }
 
     [Fact]
+    public async Task LocksTutorAndStudentSchedules_InTransaction_BeforeCheckingAndSaving()
+    {
+        var tutor = _ctx.AddTutor();
+        var order = new List<string>();
+        _ctx.BookingRepository.LockSchedulesAsync(
+                Arg.Any<Guid>(),
+                Arg.Any<Guid>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(_ =>
+            {
+                order.Add("lock");
+                _ctx.UnitOfWork.Observe("lock");
+                return Task.CompletedTask;
+            });
+        _ctx.Db.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                order.Add("save");
+                _ctx.UnitOfWork.Observe("save");
+                return Task.FromResult(1);
+            });
+
+        var result = await _ctx.CreateHandler().Handle(_ctx.CreateCommand(tutor), Ct);
+
+        result.IsSuccess.ShouldBeTrue(result.Error?.Code);
+        await _ctx
+            .BookingRepository.Received(1)
+            .LockSchedulesAsync(tutor.Id, _studentId, Arg.Any<CancellationToken>());
+        order.ShouldBe(["lock", "save"]);
+        _ctx.UnitOfWork.ShouldHaveRunInTransaction("lock", "save");
+    }
+
+    [Fact]
+    public async Task SlotTakenWhileWaitingForLock_Returns409SlotTaken_WithoutSaving()
+    {
+        var tutor = _ctx.AddTutor();
+        var winner = _ctx.NewUser("Học viên thắng");
+        // Bên thắng commit trong lúc request này chờ khoá → bước kiểm (sau khoá) thấy buổi của bên thắng.
+        _ctx.BookingRepository.LockSchedulesAsync(
+                Arg.Any<Guid>(),
+                Arg.Any<Guid>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(_ =>
+            {
+                _ctx.AddBooking(tutor, winner);
+                return Task.CompletedTask;
+            });
+
+        var result = await _ctx.CreateHandler().Handle(_ctx.CreateCommand(tutor), Ct);
+
+        result.Error!.Code.ShouldBe("booking.slot_taken");
+        await _ctx.Db.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+        _ctx.Bookings.ShouldHaveSingleItem().StudentId.ShouldBe(winner);
+    }
+
+    [Theory]
+    [InlineData("40P01: deadlock detected")]
+    [InlineData("40001: serialization failure")]
+    public async Task TransientConflictOnSave_Returns409ConcurrencyConflict_Not500(string message)
+    {
+        var tutor = _ctx.AddTutor();
+        _ctx.Db.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .ThrowsAsync(new TransientDatabaseConflictException(message));
+
+        var result = await _ctx.CreateHandler().Handle(_ctx.CreateCommand(tutor), Ct);
+
+        result.Error!.Code.ShouldBe("booking.concurrency_conflict");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+    }
+
+    [Fact]
     public async Task TooSoon_ReturnsInvalidStart()
     {
         var tutor = _ctx.AddTutor();

@@ -479,6 +479,275 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         again.StatusCode.ShouldBe(HttpStatusCode.Conflict);
     }
 
+    // ---------- Biên múi giờ / nửa đêm ----------
+
+    [Fact]
+    public async Task Create_LocalEarlyMorning_IsPreviousDayInUtc_UsesLocalDayOfWeek()
+    {
+        // 06:00 giờ VN ngày D = 23:00 UTC ngày D-1: khung rảnh chỉ có ở ngày D (giờ địa phương) vẫn phải nhận.
+        var day = TimeZoneInfo.ConvertTime(Factory.Time.GetUtcNow(), Vn).Date.AddDays(3);
+        var tutor = await TutorAsync(
+            availability: [(day.DayOfWeek, new TimeOnly(6, 0), new TimeOnly(8, 0))]
+        );
+        var student = await StudentAsync();
+        var start = new DateTimeOffset(day.AddHours(6), TimeSpan.FromHours(7));
+        start.UtcDateTime.Date.ShouldBe(day.AddDays(-1));
+
+        using var response = await CreateAsync(student, Body(tutor.Profile.Id, start));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created, await Text(response));
+        (await TutorApi.ReadAsync(response))
+            .GetProperty("sessions")[0]
+            .GetProperty("startsAt")
+            .GetDateTimeOffset()
+            .ShouldBe(start);
+    }
+
+    [Fact]
+    public async Task Create_AcrossLocalMidnight_Returns400_EvenWithAdjacentSlots_ButEndingAtSlotEndIsAllowed()
+    {
+        var day = TimeZoneInfo.ConvertTime(Factory.Time.GetUtcNow(), Vn).Date.AddDays(3);
+        var tutor = await TutorAsync(
+            availability:
+            [
+                (day.DayOfWeek, new TimeOnly(21, 30), new TimeOnly(23, 30)),
+                (day.AddDays(1).DayOfWeek, new TimeOnly(0, 0), new TimeOnly(2, 0)),
+            ]
+        );
+        var student = await StudentAsync();
+        var lateEvening = new DateTimeOffset(day.AddHours(23), TimeSpan.FromHours(7));
+
+        // 23:00–00:00 vắt qua nửa đêm: hai khung chạm nhau nhưng một buổi phải nằm trọn trong một khung.
+        using (
+            var across = await CreateAsync(
+                student,
+                Body(tutor.Profile.Id, lateEvening, duration: 60)
+            )
+        )
+        {
+            await ShouldBeProblem(
+                across,
+                HttpStatusCode.BadRequest,
+                "booking.outside_availability"
+            );
+        }
+
+        // 22:30–23:30 kết thúc đúng mép khung → nhận; 00:00–01:00 hôm sau → nhận.
+        await CreateOkAsync(
+            student,
+            Body(tutor.Profile.Id, lateEvening.AddMinutes(-30), duration: 60)
+        );
+        await CreateOkAsync(
+            await StudentAsync(),
+            Body(tutor.Profile.Id, lateEvening.AddHours(1), duration: 60)
+        );
+    }
+
+    // ---------- Chính sách huỷ đúng mốc ----------
+
+    [Fact]
+    public async Task Cancel_ConfirmedByStudent_ExactlyAtFreeCancellationDeadline_Returns200()
+    {
+        MoveClockToLocalMorning();
+        var tutor = await TutorAsync();
+        var (student, studentEmail) = await StudentWithEmailAsync();
+        var start = StartInHours(30);
+        var id = await ConfirmedAsync(tutor, student, start);
+
+        // Còn đúng 24 giờ (Booking:FreeCancellationHours trong appsettings) → vẫn được huỷ miễn phí.
+        Factory.Time.Advance(start.AddHours(-24) - Factory.Time.GetUtcNow());
+        var fresh = await LoginAsync(studentEmail);
+
+        using var ok = await PostAsync(fresh, $"{Url}/{id}/cancel", new { reason = "Bận" });
+
+        ok.StatusCode.ShouldBe(HttpStatusCode.OK, await Text(ok));
+        (await TutorApi.ReadAsync(ok)).GetProperty("status").GetString().ShouldBe("Cancelled");
+    }
+
+    [Fact]
+    public async Task Cancel_ConfirmedByStudent_OneSecondAfterDeadline_Returns400()
+    {
+        MoveClockToLocalMorning();
+        var tutor = await TutorAsync();
+        var (student, studentEmail) = await StudentWithEmailAsync();
+        var start = StartInHours(30);
+        var id = await ConfirmedAsync(tutor, student, start);
+
+        Factory.Time.Advance(start.AddHours(-24).AddSeconds(1) - Factory.Time.GetUtcNow());
+        var fresh = await LoginAsync(studentEmail);
+
+        using var late = await PostAsync(fresh, $"{Url}/{id}/cancel", new { reason = "Bận" });
+
+        await ShouldBeProblem(
+            late,
+            HttpStatusCode.BadRequest,
+            "booking.cancellation_window_passed"
+        );
+    }
+
+    // ---------- Quyền sở hữu (IDOR) ----------
+
+    [Fact]
+    public async Task Get_UnknownId_Returns404()
+    {
+        using var response = await _api.SendAsync(
+            HttpMethod.Get,
+            $"{Url}/{Guid.CreateVersion7()}",
+            await StudentAsync()
+        );
+
+        await ShouldBeProblem(response, HttpStatusCode.NotFound, "booking.not_found");
+    }
+
+    [Fact]
+    public async Task Reject_ByOtherTutor404_ByStudent403_ByAdmin403_BookingStaysPending()
+    {
+        var tutor = await TutorAsync();
+        var student = await StudentAsync();
+        var id = await CreateOkAsync(student, Body(tutor.Profile.Id, Start()));
+        var otherTutor = await TutorAsync("Gia sư khác");
+        var admin = await Factory.CreateAdminAndLoginAsync(_auth);
+
+        using (var other = await PostAsync(otherTutor.Token, $"{Url}/{id}/reject", new { }))
+        {
+            await ShouldBeProblem(other, HttpStatusCode.NotFound, "booking.not_found");
+        }
+
+        foreach (var token in new[] { student, admin })
+        {
+            using var forbidden = await PostAsync(token, $"{Url}/{id}/reject", new { });
+            forbidden.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        }
+
+        (await GetJsonAsync(student, $"{Url}/{id}"))
+            .GetProperty("status")
+            .GetString()
+            .ShouldBe("Pending");
+    }
+
+    [Fact]
+    public async Task Cancel_ByOtherTutor_Returns404_BookingUnchanged()
+    {
+        var tutor = await TutorAsync();
+        var student = await StudentAsync();
+        var id = await ConfirmedAsync(tutor, student, Start());
+        var otherTutor = await TutorAsync("Gia sư khác");
+
+        using var other = await PostAsync(
+            otherTutor.Token,
+            $"{Url}/{id}/cancel",
+            new { reason = "Phá" }
+        );
+
+        await ShouldBeProblem(other, HttpStatusCode.NotFound, "booking.not_found");
+        (await GetJsonAsync(student, $"{Url}/{id}"))
+            .GetProperty("status")
+            .GetString()
+            .ShouldBe("Confirmed");
+    }
+
+    [Fact]
+    public async Task CompleteAndNoShow_OtherTutor404_Student403_SessionOfAnotherBooking404()
+    {
+        MoveClockToLocalMorning();
+        var tutor = await TutorAsync();
+        var (studentA, studentAEmail) = await StudentWithEmailAsync();
+        var studentB = await StudentAsync();
+        var start = StartInHours(3);
+        var bookingA = await ConfirmedAsync(tutor, studentA, start);
+        var bookingB = await ConfirmedAsync(tutor, studentB, start.AddHours(2));
+        var sessionA = await FirstSessionIdAsync(studentA, bookingA);
+        var sessionB = await FirstSessionIdAsync(studentB, bookingB);
+        var otherTutor = await TutorAsync("Gia sư khác");
+
+        // Sau giờ kết thúc cả hai buổi: chỉ còn quyền sở hữu quyết định kết quả.
+        Factory.Time.Advance(TimeSpan.FromHours(8));
+        var tutorToken = await LoginAsync(tutor.Email);
+        var otherToken = await LoginAsync(otherTutor.Email);
+        var studentToken = await LoginAsync(studentAEmail);
+
+        foreach (var action in new[] { "complete", "no-show" })
+        {
+            var urlA = $"{Url}/{bookingA}/sessions/{sessionA}/{action}";
+            using (var other = await PostAsync(otherToken, urlA))
+            {
+                await ShouldBeProblem(other, HttpStatusCode.NotFound, "booking.not_found");
+            }
+
+            using (var byStudent = await PostAsync(studentToken, urlA))
+            {
+                byStudent.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+            }
+
+            // Buổi của booking B (cùng gia sư) gắn dưới id booking A → không được đụng tới buổi của B.
+            using var crossed = await PostAsync(
+                tutorToken,
+                $"{Url}/{bookingA}/sessions/{sessionB}/{action}"
+            );
+            await ShouldBeProblem(crossed, HttpStatusCode.NotFound, "booking.session_not_found");
+        }
+
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        (
+            await db
+                .BookingSessions.Where(s => s.Id == sessionA || s.Id == sessionB)
+                .Select(s => s.Status)
+                .ToListAsync(Ct)
+        ).ShouldAllBe(s => s == SessionStatus.Scheduled);
+    }
+
+    // ---------- Phân trang ----------
+
+    [Fact]
+    public async Task List_Paging_Edges_ClampAndEmptyPages()
+    {
+        var tutor = await TutorAsync();
+        var student = await StudentAsync();
+        var start = Start();
+        for (var i = 0; i < 3; i++)
+        {
+            await CreateOkAsync(student, Body(tutor.Profile.Id, start.AddHours(-2 * i)));
+            Factory.Time.Advance(TimeSpan.FromSeconds(1));
+        }
+
+        async Task<(int Count, int Page, int PageSize, int Total)> PageAsync(string query)
+        {
+            var json = await GetJsonAsync(student, Url + query);
+            return (
+                json.GetProperty("items").GetArrayLength(),
+                json.GetProperty("page").GetInt32(),
+                json.GetProperty("pageSize").GetInt32(),
+                json.GetProperty("totalCount").GetInt32()
+            );
+        }
+
+        (await PageAsync("?page=1&pageSize=2")).ShouldBe((2, 1, 2, 3));
+        (await PageAsync("?page=2&pageSize=2")).ShouldBe((1, 2, 2, 3));
+        (await PageAsync("?page=3&pageSize=2")).ShouldBe((0, 3, 2, 3));
+        // page/pageSize ngoài khoảng bị kẹp (PageRequest): page ≥ 1, 1 ≤ pageSize ≤ 100.
+        (await PageAsync("?page=0&pageSize=0")).ShouldBe((1, 1, 1, 3));
+        (await PageAsync("?page=-5&pageSize=1000")).ShouldBe((3, 1, 100, 3));
+        (await PageAsync($"?page={int.MaxValue}&pageSize=100")).ShouldBe((0, int.MaxValue, 100, 3));
+
+        // Các trang liên tiếp không trùng, không sót.
+        var ids = new List<Guid>();
+        for (var page = 1; page <= 3; page++)
+        {
+            var json = await GetJsonAsync(student, $"{Url}?page={page}&pageSize=1");
+            ids.AddRange(
+                json.GetProperty("items")
+                    .EnumerateArray()
+                    .Select(i => i.GetProperty("id").GetGuid())
+            );
+        }
+
+        ids.Distinct().Count().ShouldBe(3);
+
+        using var invalid = await _api.SendAsync(HttpMethod.Get, $"{Url}?page=abc", student);
+        invalid.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
     // ---------- Chốt ở CSDL ----------
 
     [Fact]
@@ -514,6 +783,68 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
             db.SaveChangesAsync(Ct)
         );
         ex.ConstraintName.ShouldBe("ex_booking_sessions_tutor_no_overlap");
+    }
+
+    [Theory]
+    [InlineData("40P01")] // deadlock_detected
+    [InlineData("40001")] // serialization_failure
+    public async Task AppDbContextPort_DeadlockOrSerializationFailure_TranslatesToTransientConflict(
+        string sqlState
+    )
+    {
+        // Nhiều INSERT song song cùng khung giờ chờ nhau trên index GiST của exclusion constraint → PostgreSQL huỷ một
+        // bên bằng 40P01 ("while checking exclusion constraint"). Execution strategy của Npgsql bọc lỗi tạm thời trong
+        // InvalidOperationException; cổng IAppDbContext phải dịch được cả dạng đó để handler thử lại thay vì trả 500.
+        var tutor = await TutorAsync();
+        var studentId = await Factory.CreateUserAsync(
+            $"c-{Guid.NewGuid():N}@example.com",
+            "Student"
+        );
+        var options = AppDbContextOptions
+            .Configure(new DbContextOptionsBuilder<AppDbContext>(), Factory.ConnectionString)
+            .AddInterceptors(new FailInsertInterceptor("booking_sessions", sqlState))
+            .Options;
+        await using var context = new AppDbContext(options);
+        IAppDbContext db = context;
+        db.Add(
+            Booking.Create(
+                studentId,
+                tutor.Profile,
+                _math.Id,
+                _grade.Id,
+                BookingMode.Online,
+                Start(),
+                90,
+                1,
+                Factory.Time.GetUtcNow(),
+                Vn
+            )
+        );
+
+        var ex = await Should.ThrowAsync<TransientDatabaseConflictException>(() =>
+            db.SaveChangesAsync(Ct)
+        );
+        ex.InnerException.ShouldNotBeNull();
+
+        await using var scope = Factory.CreateScope();
+        (
+            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Bookings.CountAsync(Ct)
+        ).ShouldBe(0);
+    }
+
+    /// <summary>Giả lập PostgreSQL huỷ lệnh INSERT vào <paramref name="table"/> với SQLSTATE cho trước.</summary>
+    private sealed class FailInsertInterceptor(string table, string sqlState)
+        : Microsoft.EntityFrameworkCore.Diagnostics.DbCommandInterceptor
+    {
+        public override ValueTask<Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<System.Data.Common.DbDataReader>> ReaderExecutingAsync(
+            System.Data.Common.DbCommand command,
+            Microsoft.EntityFrameworkCore.Diagnostics.CommandEventData eventData,
+            Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<System.Data.Common.DbDataReader> result,
+            CancellationToken cancellationToken = default
+        ) =>
+            command.CommandText.Contains($"INSERT INTO {table}", StringComparison.Ordinal)
+                ? throw new Npgsql.PostgresException("giả lập", "ERROR", "ERROR", sqlState)
+                : base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
     }
 
     // ---------- Concurrency token ----------
@@ -597,6 +928,101 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         // Hai thao tác đều thành công chỉ khi tuần tự (xác nhận rồi huỷ): trạng thái cuối luôn nhất quán.
         var final = (await GetJsonAsync(student, $"{Url}/{id}")).GetProperty("status").GetString();
         final.ShouldBeOneOf("Confirmed", "Cancelled");
+    }
+
+    [Fact]
+    public async Task Create_ParallelSameSlot_RepeatedRounds_NeverReturns500()
+    {
+        // Hồi quy cho test chập chờn: 6–8 INSERT song song cùng khung giờ thỉnh thoảng làm PostgreSQL báo deadlock
+        // (40P01, "while checking exclusion constraint") thay vì 23P01 → trước đây lọt ra 500. Lặp vài vòng để tăng xác
+        // suất gặp lại. Handler khoá lịch gia sư/học viên (advisory lock) trước khi kiểm + lưu nên không còn deadlock: đúng
+        // một 201, còn lại 409 slot_taken.
+        var summaries = new List<string>();
+        for (var round = 0; round < 5; round++)
+        {
+            var tutor = await TutorAsync();
+            var students = new List<string>();
+            for (var i = 0; i < 8; i++)
+            {
+                students.Add(await StudentAsync());
+            }
+
+            var start = Start().AddHours(-round);
+            Factory.Logs.Clear();
+            var responses = await Task.WhenAll(
+                students.Select(token =>
+                    new TutorApi(Factory.CreateClient()).SendAsync(
+                        HttpMethod.Post,
+                        Url,
+                        token,
+                        JsonContent.Create(WithCatalog(Body(tutor.Profile.Id, start)))
+                    )
+                )
+            );
+            try
+            {
+                var outcome = await Task.WhenAll(
+                    responses.Select(async r =>
+                        r.StatusCode == HttpStatusCode.Created
+                            ? "201"
+                            : $"{(int)r.StatusCode} {await AuthApi.ReadProblemCodeAsync(r)}"
+                    )
+                );
+                summaries.Add(
+                    $"vòng {round}: {string.Join(", ", outcome.Order(StringComparer.Ordinal))}"
+                );
+                outcome.Count(o => o == "201").ShouldBe(1, string.Join("\n", summaries));
+                outcome
+                    .Where(o => o != "201")
+                    .ShouldAllBe(o => o == "409 booking.slot_taken", string.Join("\n", summaries));
+                Factory
+                    .Logs.Events.Select(e => e.Exception?.GetBaseException().Message ?? "")
+                    .ShouldNotContain(
+                        m => m.Contains("40P01", StringComparison.Ordinal),
+                        $"vòng {round}: PostgreSQL vẫn báo deadlock"
+                    );
+            }
+            finally
+            {
+                foreach (var r in responses)
+                {
+                    r.Dispose();
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Create_SameStudentParallelToDifferentTutorsSameTime_OneSucceeds_Other409StudentConflict()
+    {
+        // Không có ràng buộc CSDL cho phía học viên (ADR 0004); khoá lịch theo học viên phải tuần tự hoá hai request.
+        var student = await StudentAsync();
+        var tutors = new[] { await TutorAsync("Gia sư A"), await TutorAsync("Gia sư B") };
+        var start = Start();
+
+        var responses = await Task.WhenAll(
+            tutors.Select(t =>
+                new TutorApi(Factory.CreateClient()).SendAsync(
+                    HttpMethod.Post,
+                    Url,
+                    student,
+                    JsonContent.Create(WithCatalog(Body(t.Profile.Id, start)))
+                )
+            )
+        );
+        try
+        {
+            responses.Count(r => r.StatusCode == HttpStatusCode.Created).ShouldBe(1);
+            var loser = responses.Single(r => r.StatusCode != HttpStatusCode.Created);
+            await ShouldBeProblem(loser, HttpStatusCode.Conflict, "booking.student_conflict");
+        }
+        finally
+        {
+            foreach (var r in responses)
+            {
+                r.Dispose();
+            }
+        }
     }
 
     // ---------- Hỗ trợ ----------
@@ -702,6 +1128,32 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         return target;
     }
 
+    private async Task<(string Token, string Email)> StudentWithEmailAsync()
+    {
+        var email = $"hv-{Guid.NewGuid():N}@example.com";
+        await Factory.CreateUserAsync(email, "Student", "Học viên");
+        return (await LoginAsync(email), email);
+    }
+
+    /// <summary>Đặt lịch rồi để gia sư xác nhận; trả id booking.</summary>
+    private async Task<Guid> ConfirmedAsync(
+        TutorAccount tutor,
+        string student,
+        DateTimeOffset start
+    )
+    {
+        var id = await CreateOkAsync(student, Body(tutor.Profile.Id, start));
+        using var confirm = await PostAsync(tutor.Token, $"{Url}/{id}/confirm");
+        confirm.StatusCode.ShouldBe(HttpStatusCode.OK, await Text(confirm));
+        return id;
+    }
+
+    private async Task<Guid> FirstSessionIdAsync(string token, Guid bookingId) =>
+        (await GetJsonAsync(token, $"{Url}/{bookingId}"))
+            .GetProperty("sessions")[0]
+            .GetProperty("id")
+            .GetGuid();
+
     private async Task<string> StudentAsync(string fullName = "Học viên")
     {
         var email = $"hv-{Guid.NewGuid():N}@example.com";
@@ -713,7 +1165,8 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         string fullName = "Gia sư Toán",
         decimal rate = 200_000m,
         TeachingMode mode = TeachingMode.Online,
-        bool approved = true
+        bool approved = true,
+        IEnumerable<(DayOfWeek Day, TimeOnly Start, TimeOnly End)>? availability = null
     )
     {
         var email = $"gs-{Guid.NewGuid():N}@example.com";
@@ -726,7 +1179,9 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         );
         profile.AddSubject(_math.Id, _grade.Id);
         profile.ReplaceAvailability(
-            Enum.GetValues<DayOfWeek>().Select(d => (d, new TimeOnly(6, 0), new TimeOnly(22, 0)))
+            availability
+                ?? Enum.GetValues<DayOfWeek>()
+                    .Select(d => (d, new TimeOnly(6, 0), new TimeOnly(22, 0)))
         );
         if (approved)
         {
