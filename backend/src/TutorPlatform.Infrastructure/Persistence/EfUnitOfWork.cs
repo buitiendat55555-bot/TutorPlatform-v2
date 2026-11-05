@@ -26,7 +26,19 @@ public sealed class EfUnitOfWork(AppDbContext dbContext) : IUnitOfWork
             async ct =>
             {
                 await using var transaction = await dbContext.Database.BeginTransactionAsync(ct);
-                var result = await operation(ct);
+                TResult result;
+                try
+                {
+                    result = await operation(ct);
+                }
+                catch
+                {
+                    // Giao dịch rollback khi dispose; bỏ thay đổi dở trong DbContext để lời gọi sau trên cùng scope (vd.
+                    // phần tử kế tiếp của job nền) không lưu nhầm chúng.
+                    dbContext.ChangeTracker.Clear();
+                    throw;
+                }
+
                 if (result.IsSuccess)
                 {
                     await transaction.CommitAsync(ct);

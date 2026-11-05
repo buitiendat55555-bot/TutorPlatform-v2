@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Jobs;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Bookings;
@@ -19,22 +20,26 @@ namespace TutorPlatform.Application.Bookings.ExpirePending;
 public sealed record ExpirePendingBookingsCommand(int BatchSize = 100) : ICommand<int>;
 
 /// <summary>
+/// Lô chỉ đọc Id (không theo dõi, không nạp buổi học — tránh nạp aggregate dở dang khi booking đổi giữa hai câu truy vấn).
 /// Mỗi booking một giao dịch: nạp lại booking, <c>Expire</c>, lưu (kiểm <c>xmin</c>) rồi ghi journal hoàn tiền
-/// (Escrow → Available học viên) — trạng thái và tiền cùng commit. Booking vừa bị instance/thao tác khác sửa
-/// (<see cref="ConcurrencyConflictException"/>) hoặc lỗi sổ cái ⇒ rollback riêng booking đó (DbContext được dọn), các
-/// booking khác trong lô vẫn xử lý; lần chạy sau đọc lại trạng thái mới. Không gộp cả lô vào một giao dịch để không giữ
-/// khoá tài khoản của nhiều học viên cùng lúc (nguy cơ deadlock với giao dịch tiền khác).
+/// (Escrow → Available học viên) — trạng thái và tiền cùng commit. Xung đột, lỗi sổ cái hay exception của một booking
+/// chỉ rollback booking đó (DbContext được dọn), được log và ghi nhận ở <see cref="JobFailureTracker"/>; các booking
+/// khác trong lô vẫn xử lý, booking lỗi liên tiếp bị tạm bỏ qua để không chặn lô sau. Không gộp cả lô vào một giao dịch
+/// để không giữ khoá tài khoản của nhiều học viên cùng lúc.
 /// </summary>
-public sealed partial class ExpirePendingBookingsCommandHandler(
+public sealed class ExpirePendingBookingsCommandHandler(
     IBookingRepository bookings,
     IAppDbContext db,
     IUnitOfWork unitOfWork,
     EscrowLedger escrow,
     TimeProvider timeProvider,
     BookingSettings settings,
+    JobFailureTracker failures,
     ILogger<ExpirePendingBookingsCommandHandler> logger
 ) : ICommandHandler<ExpirePendingBookingsCommand, int>
 {
+    public const string JobName = "ExpirePendingBookings";
+
     public async ValueTask<int> Handle(
         ExpirePendingBookingsCommand command,
         CancellationToken cancellationToken
@@ -44,37 +49,27 @@ public sealed partial class ExpirePendingBookingsCommandHandler(
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(command.BatchSize);
 
         var now = timeProvider.GetUtcNow();
-        var due = (
-            await bookings.GetExpiredUnconfirmedAsync(
-                now,
-                now - settings.Policy.PaymentTimeout,
-                now - settings.Policy.PendingTtl,
-                command.BatchSize,
-                cancellationToken
-            )
-        )
-            .Where(b => b.IsExpiredAt(now, settings.Policy))
-            .Select(b => b.Id)
-            .ToList();
+        var due = await bookings.GetExpiredUnconfirmedIdsAsync(
+            now,
+            now - settings.Policy.PaymentTimeout,
+            now - settings.Policy.PendingTtl,
+            failures.Skipped(JobName),
+            command.BatchSize,
+            cancellationToken
+        );
 
-        var expired = 0;
-        foreach (var bookingId in due)
-        {
-            var result = await unitOfWork.ExecuteInTransactionAsync(
-                ct => ExpireOneAsync(bookingId, now, ct),
-                cancellationToken
-            );
-            if (result.IsFailure)
-            {
-                LogSkipped(logger, bookingId, result.Error!.Code);
-            }
-            else if (result.Value)
-            {
-                expired++;
-            }
-        }
-
-        return expired;
+        return await failures.ProcessAsync(
+            JobName,
+            due,
+            id => id,
+            (bookingId, ct) =>
+                unitOfWork.ExecuteInTransactionAsync(
+                    inner => ExpireOneAsync(bookingId, now, inner),
+                    ct
+                ),
+            logger,
+            cancellationToken
+        );
     }
 
     /// <summary>
@@ -110,10 +105,4 @@ public sealed partial class ExpirePendingBookingsCommandHandler(
         var refunded = await escrow.RefundAsync(booking, refund, cancellationToken);
         return refunded.IsSuccess ? true : Result<bool>.Failure(refunded.Error!);
     }
-
-    [LoggerMessage(
-        Level = LogLevel.Warning,
-        Message = "Bỏ qua hết hạn lịch {BookingId} ({Code}); lần chạy sau sẽ thử lại"
-    )]
-    private static partial void LogSkipped(ILogger logger, Guid bookingId, string code);
 }

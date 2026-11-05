@@ -5,6 +5,7 @@ using NSubstitute.ExceptionExtensions;
 using TutorPlatform.Application.Bookings.ExpirePending;
 using TutorPlatform.Application.Bookings.Reminders;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Jobs;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Infrastructure.Email;
@@ -53,10 +54,11 @@ public class BookingMaintenanceTests
                     .Take(ci.ArgAt<int>(2))
                     .ToList();
             });
-        _ctx.BookingRepository.GetExpiredUnconfirmedAsync(
+        _ctx.BookingRepository.GetExpiredUnconfirmedIdsAsync(
                 Arg.Any<DateTimeOffset>(),
                 Arg.Any<DateTimeOffset>(),
                 Arg.Any<DateTimeOffset>(),
+                Arg.Any<IReadOnlyCollection<Guid>>(),
                 Arg.Any<int>(),
                 Arg.Any<CancellationToken>()
             )
@@ -73,6 +75,8 @@ public class BookingMaintenanceTests
                                     && (b.PaidAt ?? b.CreatedAt) <= ci.ArgAt<DateTimeOffset>(2)
                                 )
                     )
+                    .Where(b => !ci.ArgAt<IReadOnlyCollection<Guid>>(3).Contains(b.Id))
+                    .Select(b => b.Id)
                     .ToList()
             );
         _ctx.Users.GetByIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
@@ -330,6 +334,7 @@ public class BookingMaintenanceTests
             _ctx.Escrow(),
             _ctx.Time,
             _ctx.Settings,
+            new JobFailureTracker(_ctx.Time),
             NullLogger<ExpirePendingBookingsCommandHandler>.Instance
         )
             .Handle(new ExpirePendingBookingsCommand(), Ct)

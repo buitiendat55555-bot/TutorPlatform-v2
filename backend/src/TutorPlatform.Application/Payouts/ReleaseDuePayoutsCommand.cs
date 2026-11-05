@@ -3,17 +3,18 @@ using Microsoft.Extensions.Logging;
 using TutorPlatform.Application.Bookings;
 using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Jobs;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Common;
-using TutorPlatform.Domain.Disputes;
 
 namespace TutorPlatform.Application.Payouts;
 
 /// <summary>
-/// Giải ngân các buổi <see cref="PayoutStatus.ReleasePending"/> đã hết cửa sổ khiếu nại (<c>ReleaseAfter ≤ now</c>), không
-/// có khiếu nại mở (P3/P4) — job nền. Tối đa <see cref="BatchSize"/> buổi (bỏ trống = <c>Payments:ReleaseBatchSize</c>),
-/// buổi đến hạn sớm nhất trước. Trả về số buổi đã giải ngân.
+/// Giải ngân các buổi <see cref="PayoutStatus.ReleasePending"/> đã hết cửa sổ khiếu nại (<c>ReleaseAfter ≤ now</c>) —
+/// job nền (P3/P4). Buổi bị khiếu nại đã chuyển <see cref="PayoutStatus.Disputed"/> nên không cần lọc khiếu nại riêng.
+/// Tối đa <see cref="BatchSize"/> buổi (bỏ trống = <c>Payments:ReleaseBatchSize</c>), buổi đến hạn sớm nhất trước. Trả về
+/// số buổi đã giải ngân.
 /// </summary>
 public sealed record ReleaseDuePayoutsCommand(int? BatchSize = null) : ICommand<int>;
 
@@ -22,8 +23,10 @@ public sealed record ReleaseDuePayoutsCommand(int? BatchSize = null) : ICommand<
 /// nên UPDATE <c>bookings</c> kiểm <c>xmin</c> — rồi ghi journal <c>Release</c>. Hai lần chạy song song cùng buổi: bên
 /// sau chờ khoá dòng booking, thấy <c>xmin</c> đã đổi ⇒ <see cref="ConcurrencyConflictException"/> ⇒ rollback (không ghi
 /// sổ); bên đọc sau khi bên kia commit thấy buổi đã <see cref="PayoutStatus.Released"/> ⇒ bỏ qua. Không bao giờ trả đôi.
+/// Lỗi/exception của một buổi được log và ghi nhận ở <see cref="JobFailureTracker"/>, lô chạy tiếp; buổi lỗi liên tiếp
+/// bị tạm bỏ qua để không chiếm chỗ của buổi khác trong lô sau.
 /// </summary>
-public sealed partial class ReleaseDuePayoutsCommandHandler(
+public sealed class ReleaseDuePayoutsCommandHandler(
     IBookingRepository bookings,
     IAppDbContext db,
     IQueryExecutor executor,
@@ -31,9 +34,12 @@ public sealed partial class ReleaseDuePayoutsCommandHandler(
     EscrowLedger escrow,
     PayoutSettings settings,
     TimeProvider timeProvider,
+    JobFailureTracker failures,
     ILogger<ReleaseDuePayoutsCommandHandler> logger
 ) : ICommandHandler<ReleaseDuePayoutsCommand, int>
 {
+    public const string JobName = "ReleaseDuePayouts";
+
     public async ValueTask<int> Handle(
         ReleaseDuePayoutsCommand command,
         CancellationToken cancellationToken
@@ -44,13 +50,12 @@ public sealed partial class ReleaseDuePayoutsCommandHandler(
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(batchSize);
 
         var now = timeProvider.GetUtcNow();
+        var skipped = failures.Skipped(JobName);
         var due = await executor.ToListAsync(
             db.BookingSessions.Where(s =>
                     s.PayoutStatus == PayoutStatus.ReleasePending
                     && s.ReleaseAfter <= now
-                    && !db.SessionDisputes.Any(d =>
-                        d.SessionId == s.Id && d.Status == DisputeStatus.Open
-                    )
+                    && !skipped.Contains(s.Id)
                 )
                 .OrderBy(s => s.ReleaseAfter)
                 .ThenBy(s => s.Id)
@@ -59,24 +64,18 @@ public sealed partial class ReleaseDuePayoutsCommandHandler(
             cancellationToken
         );
 
-        var released = 0;
-        foreach (var session in due)
-        {
-            var result = await unitOfWork.ExecuteInTransactionAsync(
-                ct => ReleaseOneAsync(session, now, ct),
-                cancellationToken
-            );
-            if (result.IsFailure)
-            {
-                LogSkipped(logger, session.SessionId, result.Error!.Code);
-            }
-            else if (result.Value)
-            {
-                released++;
-            }
-        }
-
-        return released;
+        return await failures.ProcessAsync(
+            JobName,
+            due,
+            s => s.SessionId,
+            (session, ct) =>
+                unitOfWork.ExecuteInTransactionAsync(
+                    inner => ReleaseOneAsync(session, now, inner),
+                    ct
+                ),
+            logger,
+            cancellationToken
+        );
     }
 
     private async Task<Result<bool>> ReleaseOneAsync(
@@ -120,10 +119,4 @@ public sealed partial class ReleaseDuePayoutsCommandHandler(
     }
 
     private sealed record DueSession(Guid SessionId, Guid BookingId);
-
-    [LoggerMessage(
-        Level = LogLevel.Warning,
-        Message = "Bỏ qua giải ngân buổi {SessionId} ({Code}); lần chạy sau sẽ thử lại"
-    )]
-    private static partial void LogSkipped(ILogger logger, Guid sessionId, string code);
 }

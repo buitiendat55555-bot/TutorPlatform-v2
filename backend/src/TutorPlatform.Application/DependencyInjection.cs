@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<BookingActionContext>();
         services.AddScoped<EscrowLedger>();
         services.AddScoped<Withdrawals.WithdrawalTransitions>();
+        services.AddSingleton<Common.Jobs.JobFailureTracker>();
 
         return services;
     }

@@ -4,6 +4,7 @@ using NSubstitute.ExceptionExtensions;
 using TutorPlatform.Application.Bookings.Actions;
 using TutorPlatform.Application.Bookings.ExpirePending;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Jobs;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Disputes;
 using TutorPlatform.Application.Ledger;
@@ -130,14 +131,15 @@ public class EscrowHandlerTests
             .Returns(_ =>
                 ++calls == 1 ? throw new ConcurrencyConflictException("xmin") : Task.FromResult(1)
             );
-        _ctx.BookingRepository.GetExpiredUnconfirmedAsync(
+        _ctx.BookingRepository.GetExpiredUnconfirmedIdsAsync(
                 Arg.Any<DateTimeOffset>(),
                 Arg.Any<DateTimeOffset>(),
                 Arg.Any<DateTimeOffset>(),
+                Arg.Any<IReadOnlyCollection<Guid>>(),
                 Arg.Any<int>(),
                 Arg.Any<CancellationToken>()
             )
-            .Returns(_ => _ctx.Bookings.ToList());
+            .Returns(_ => _ctx.Bookings.Select(b => b.Id).ToList());
         _ctx.Time.SetUtcNow(Now.AddHours(49));
 
         var expired = await ExpireHandler().Handle(new ExpirePendingBookingsCommand(), Ct);
@@ -180,6 +182,53 @@ public class EscrowHandlerTests
         (await ReleaseAsync()).ShouldBe(0);
         _ctx.Posted.Count.ShouldBe(1);
     }
+
+    [Fact]
+    public async Task Release_OneSessionThrows_OthersStillReleased_FailingSessionSkippedAfterRepeatedFailures()
+    {
+        var failing = _ctx.CompleteFirstSession(_ctx.AddBooking(_tutor, _studentId));
+        var healthy = _ctx.CompleteFirstSession(
+            _ctx.AddBooking(_tutor, _ctx.NewUser("HV 2"), NextMonday18.AddDays(7))
+        );
+        _ctx.Time.SetUtcNow(healthy.ReleaseAfter!.Value.AddHours(1));
+        // Buổi lỗi đến hạn sớm hơn nên luôn là lần lưu đầu tiên của mỗi lần chạy.
+        var firstSaveOfRun = true;
+        _ctx.Db.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                if (firstSaveOfRun)
+                {
+                    firstSaveOfRun = false;
+                    throw new InvalidOperationException("lỗi CSDL bất ngờ");
+                }
+
+                return Task.FromResult(1);
+            });
+        var tracker = new JobFailureTracker(_ctx.Time);
+
+        (await ReleaseAsync(tracker)).ShouldBe(1);
+
+        healthy.PayoutStatus.ShouldBe(PayoutStatus.Released);
+        _ctx.Posted.ShouldHaveSingleItem()
+            .AmountOf(LedgerAccountKey.Available(_tutor.UserId))
+            .ShouldBe(270_000m);
+        tracker.FailureCount(ReleaseDuePayoutsCommandHandler.JobName, failing.Id).ShouldBe(1);
+
+        // Lỗi liên tiếp tới ngưỡng ⇒ tạm bỏ qua buổi lỗi để không chiếm chỗ trong lô.
+        for (var i = 1; i < JobFailureTracker.MaxConsecutiveFailures; i++)
+        {
+            ResetPayout(failing);
+            firstSaveOfRun = true;
+            (await ReleaseAsync(tracker)).ShouldBe(0);
+        }
+
+        tracker.Skipped(ReleaseDuePayoutsCommandHandler.JobName).ShouldBe([failing.Id]);
+    }
+
+    private static void ResetPayout(BookingSession session) =>
+        typeof(BookingSession)
+            .GetProperty(nameof(BookingSession.PayoutStatus))!
+            .SetValue(session, PayoutStatus.ReleasePending);
 
     [Fact]
     public async Task Release_ZeroFee_OmitsPlatformLine()
@@ -351,10 +400,11 @@ public class EscrowHandlerTests
             _ctx.Escrow(),
             _ctx.Time,
             _ctx.Settings,
+            new JobFailureTracker(_ctx.Time),
             NullLogger<ExpirePendingBookingsCommandHandler>.Instance
         );
 
-    private async Task<int> ReleaseAsync() =>
+    private async Task<int> ReleaseAsync(JobFailureTracker? tracker = null) =>
         await new ReleaseDuePayoutsCommandHandler(
             _ctx.BookingRepository,
             _ctx.Db,
@@ -363,6 +413,7 @@ public class EscrowHandlerTests
             _ctx.Escrow(),
             _ctx.Payouts,
             _ctx.Time,
+            tracker ?? new JobFailureTracker(_ctx.Time),
             NullLogger<ReleaseDuePayoutsCommandHandler>.Instance
         ).Handle(new ReleaseDuePayoutsCommand(), Ct);
 
