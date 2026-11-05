@@ -735,6 +735,12 @@
   <data name="ClassroomRateLimited" xml:space="preserve">
     <value>Thao tác quá nhanh, vui lòng thử lại.</value>
   </data>
+  <data name="ClassroomSnapshotTooLarge" xml:space="preserve">
+    <value>Bảng trắng quá lớn để lưu ảnh chụp, hãy xoá bớt nét vẽ.</value>
+  </data>
+  <data name="ClassroomTooManyConnections" xml:space="preserve">
+    <value>Bạn đã mở phòng học trên quá nhiều thiết bị/tab, hãy đóng bớt rồi thử lại.</value>
+  </data>
   <data name="ClassroomStrokeIdInvalid" xml:space="preserve">
     <value>Mã nét vẽ không hợp lệ (1–64 ký tự chữ, số, _ . : -).</value>
   </data>

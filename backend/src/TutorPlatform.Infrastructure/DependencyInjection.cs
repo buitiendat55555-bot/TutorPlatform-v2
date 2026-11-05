@@ -82,7 +82,9 @@ public static class DependencyInjection
         services.TryAddSingleton(sp =>
             ChatSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );
-        services.TryAddSingleton<IPresenceTracker, InMemoryPresenceTracker>();
+        services.TryAddSingleton<IPresenceTracker>(sp =>
+            RealtimeSettingsFactory.CreatePresenceTracker(sp.GetRequiredService<IConfiguration>())
+        );
         services.TryAddSingleton(sp =>
             ClassroomSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );

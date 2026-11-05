@@ -136,17 +136,23 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        // Không dùng Context.ConnectionAborted (đã huỷ khi ngắt); vẫn lưu ảnh chụp nếu là người cuối rời.
-        var left = await sender.Send(
-            new LeaveClassroomCommand(Context.ConnectionId),
-            CancellationToken.None
-        );
-        if (left.IsSuccess)
+        try
         {
-            await AfterLeaveAsync(left.Value, removeFromGroup: false);
+            // Không dùng Context.ConnectionAborted (đã huỷ khi ngắt); vẫn lưu ảnh chụp nếu là người cuối rời.
+            var left = await sender.Send(
+                new LeaveClassroomCommand(Context.ConnectionId),
+                CancellationToken.None
+            );
+            if (left.IsSuccess)
+            {
+                await AfterLeaveAsync(left.Value, removeFromGroup: false);
+            }
         }
-
-        await base.OnDisconnectedAsync(exception);
+        finally
+        {
+            // Lỗi khi rời phòng/gửi PeerLeft không được làm presence giữ kết nối "ma".
+            await base.OnDisconnectedAsync(exception);
+        }
     }
 
     private async Task AfterLeaveAsync(LeaveClassroomResult left, bool removeFromGroup)

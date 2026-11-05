@@ -5,22 +5,48 @@ namespace TutorPlatform.Infrastructure.Realtime;
 /// <summary><see cref="IPresenceTracker"/> trong bộ nhớ (singleton) — đủ cho một instance (R7).</summary>
 public sealed class InMemoryPresenceTracker : IPresenceTracker
 {
+    public const int DefaultMaxConnectionsPerUser = 5;
+
     private readonly Lock _lock = new();
     private readonly Dictionary<(RealtimeHub Hub, Guid UserId), HashSet<string>> _connections = [];
+
+    public InMemoryPresenceTracker(int maxConnectionsPerUser = DefaultMaxConnectionsPerUser)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxConnectionsPerUser, 1);
+        MaxConnectionsPerUser = maxConnectionsPerUser;
+    }
+
+    public int MaxConnectionsPerUser { get; }
 
     public bool Connected(RealtimeHub hub, Guid userId, string connectionId)
     {
         ArgumentException.ThrowIfNullOrEmpty(connectionId);
         lock (_lock)
         {
-            if (!_connections.TryGetValue((hub, userId), out var set))
+            var set = SetOf(hub, userId);
+            set.Add(connectionId);
+            return set.Count == 1;
+        }
+    }
+
+    public bool TryConnect(RealtimeHub hub, Guid userId, string connectionId)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(connectionId);
+        lock (_lock)
+        {
+            var set = SetOf(hub, userId);
+            if (!set.Contains(connectionId) && set.Count >= MaxConnectionsPerUser)
             {
-                set = new HashSet<string>(StringComparer.Ordinal);
-                _connections[(hub, userId)] = set;
+                if (set.Count == 0)
+                {
+                    _connections.Remove((hub, userId));
+                }
+
+                return false;
             }
 
             set.Add(connectionId);
-            return set.Count == 1;
+            return true;
         }
     }
 
@@ -53,5 +79,16 @@ public sealed class InMemoryPresenceTracker : IPresenceTracker
         {
             return _connections.TryGetValue((hub, userId), out var set) ? set.Count : 0;
         }
+    }
+
+    private HashSet<string> SetOf(RealtimeHub hub, Guid userId)
+    {
+        if (!_connections.TryGetValue((hub, userId), out var set))
+        {
+            set = new HashSet<string>(StringComparer.Ordinal);
+            _connections[(hub, userId)] = set;
+        }
+
+        return set;
     }
 }

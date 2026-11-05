@@ -5,6 +5,7 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using TutorPlatform.Application.Classroom;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.UnitTests.Domain;
@@ -26,6 +27,8 @@ public class ClassroomHandlerTests
     private readonly WhiteboardStore _store = new();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
     private readonly IAppDbContext _db = Substitute.For<IAppDbContext>();
+    private readonly FakeAvailability _availability = new();
+    private readonly List<WhiteboardSnapshot> _snapshots = [];
     private readonly ClassroomRateLimiter _limiter;
     private readonly Guid _session = Guid.NewGuid();
     private readonly ClassroomParticipantDto _student = new(Guid.NewGuid(), "Học viên");
@@ -37,6 +40,11 @@ public class ClassroomHandlerTests
             new ClassroomSettings(drawEventsPerSecond: 3, signalEventsPerSecond: 2),
             _time
         );
+        _db.WhiteboardSnapshots.Returns(_ => _snapshots.AsQueryable());
+        _db.When(d => d.Add(Arg.Any<WhiteboardSnapshot>()))
+            .Do(ci => _snapshots.Add(ci.Arg<WhiteboardSnapshot>()));
+        _db.When(d => d.Remove(Arg.Any<WhiteboardSnapshot>()))
+            .Do(ci => _snapshots.Remove(ci.Arg<WhiteboardSnapshot>()));
     }
 
     private void As(ClassroomParticipantDto who) => _currentUser.UserId.Returns(who.UserId);
@@ -46,70 +54,82 @@ public class ClassroomHandlerTests
             .Join(session ?? _session, Until, connection, who, null)
             .Status.ShouldBe(JoinRoomStatus.Joined);
 
-    private ClassroomRoomGuard Guard() => new(_store, _limiter, _currentUser, _time);
+    private ClassroomRoomGuard Guard() => new(_store, _limiter, _availability, _currentUser, _time);
 
-    private WhiteboardSnapshots Snapshots() =>
-        new(_db, new EfQueryExecutor(), _time, NullLogger<WhiteboardSnapshots>.Instance);
+    private Task<Result<ClassroomMembership>> Require(
+        string connection,
+        ClassroomEventKind kind = ClassroomEventKind.Draw,
+        Guid? session = null
+    ) => Guard().RequireAsync(session ?? _session, connection, kind, Ct).AsTask();
+
+    private WhiteboardSnapshots Snapshots(ClassroomSettings? settings = null) =>
+        new(_db, new EfQueryExecutor(), _time, NullLogger<WhiteboardSnapshots>.Instance, settings);
 
     [Fact]
-    public void Guard_RequiresSameConnectionSameSessionSameUser()
+    public async Task Guard_RequiresSameConnectionSameSessionSameUser()
     {
         Join("s1", _student);
         var otherSession = Guid.NewGuid();
         As(_student);
 
-        Guard().Require(_session, "s1", ClassroomEventKind.Draw).IsSuccess.ShouldBeTrue();
-        Guard()
-            .Require(otherSession, "s1", ClassroomEventKind.Draw)
-            .Error.ShouldBe(ClassroomErrors.NotJoined);
-        Guard()
-            .Require(_session, "khong-co", ClassroomEventKind.Draw)
-            .Error.ShouldBe(ClassroomErrors.NotJoined);
-        Guard()
-            .Require(_session, string.Empty, ClassroomEventKind.Draw)
-            .Error.ShouldBe(ClassroomErrors.NotJoined);
+        (await Require("s1")).IsSuccess.ShouldBeTrue();
+        (await Require("s1", session: otherSession)).Error.ShouldBe(ClassroomErrors.NotJoined);
+        (await Require("khong-co")).Error.ShouldBe(ClassroomErrors.NotJoined);
+        (await Require(string.Empty)).Error.ShouldBe(ClassroomErrors.NotJoined);
 
         // Người khác dùng connectionId của học viên (không thể qua hub, nhưng guard vẫn phải chặn).
         As(_tutor);
-        Guard()
-            .Require(_session, "s1", ClassroomEventKind.Draw)
-            .Error.ShouldBe(ClassroomErrors.NotJoined);
+        (await Require("s1")).Error.ShouldBe(ClassroomErrors.NotJoined);
 
         _currentUser.UserId.Returns((Guid?)null);
-        Guard().Require(_session, "s1", ClassroomEventKind.Draw).IsSuccess.ShouldBeFalse();
+        (await Require("s1")).IsSuccess.ShouldBeFalse();
     }
 
     [Fact]
-    public void Guard_WindowEndIsInclusive_ThenOutsideWindow()
+    public async Task Guard_WindowEndIsInclusive_ThenOutsideWindow()
     {
         Join("s1", _student);
         As(_student);
 
         _time.SetUtcNow(Until);
-        Guard().Require(_session, "s1", ClassroomEventKind.Signal).IsSuccess.ShouldBeTrue();
+        (await Require("s1", ClassroomEventKind.Signal)).IsSuccess.ShouldBeTrue();
 
         _time.Advance(TimeSpan.FromMilliseconds(1));
-        Guard()
-            .Require(_session, "s1", ClassroomEventKind.Signal)
-            .Error.ShouldBe(ClassroomErrors.OutsideWindow);
+        (await Require("s1", ClassroomEventKind.Signal)).Error.ShouldBe(
+            ClassroomErrors.OutsideWindow
+        );
     }
 
     [Fact]
-    public void Guard_RateLimitsPerConnection_NotPerUser()
+    public async Task Guard_RateLimitsPerUserAndSession_SharedAcrossConnections()
     {
         Join("s1", _student);
         Join("s2", _student);
+        Join("t1", _tutor);
         As(_student);
 
         for (var i = 0; i < 3; i++)
         {
-            Guard().Require(_session, "s1", ClassroomEventKind.Draw).IsSuccess.ShouldBeTrue();
+            (await Require("s1")).IsSuccess.ShouldBeTrue();
         }
 
-        Guard()
-            .Require(_session, "s1", ClassroomEventKind.Draw)
-            .Error.ShouldBe(ClassroomErrors.RateLimited);
-        Guard().Require(_session, "s2", ClassroomEventKind.Draw).IsSuccess.ShouldBeTrue();
+        // Kết nối thứ hai của cùng người không có hạn mức riêng.
+        (await Require("s1")).Error.ShouldBe(ClassroomErrors.RateLimited);
+        (await Require("s2")).Error.ShouldBe(ClassroomErrors.RateLimited);
+
+        // Người khác trong phòng có hạn mức riêng.
+        As(_tutor);
+        (await Require("t1")).IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Guard_BookingNoLongerAvailable_IsRejected()
+    {
+        Join("s1", _student);
+        As(_student);
+        _availability.Unavailable.Add(_session);
+
+        (await Require("s1")).Error.ShouldBe(ClassroomErrors.SessionUnavailable);
     }
 
     [Fact]
@@ -236,6 +256,8 @@ public class ClassroomHandlerTests
         (await handler.Handle(new ClearBoardCommand(_session, "t1"), Ct)).IsSuccess.ShouldBeTrue();
         _db.DidNotReceive().Add(Arg.Any<WhiteboardSnapshot>());
 
+        // Lưu/xoá bảng: 1 lần mỗi 10 giây mỗi người mỗi phòng.
+        _time.Advance(TimeSpan.FromSeconds(10));
         _store.AddStroke("t1", _session, Strokes.Pen("a"));
         (await handler.Handle(new ClearBoardCommand(_session, "t1"), Ct)).IsSuccess.ShouldBeTrue();
         _db.Received(1)
@@ -290,4 +312,202 @@ public class ClassroomHandlerTests
         ).Error.ShouldBe(ClassroomErrors.NotJoined);
         _store.GetState(_session)!.Strokes.ShouldBeEmpty();
     }
+
+    private SaveWhiteboardSnapshotCommandHandler SaveHandler(ClassroomSettings? settings = null) =>
+        new(Guard(), _store, Snapshots(settings));
+
+    [Fact]
+    public async Task SaveSnapshot_Unchanged_ReturnsLatestWithoutWriting_RateLimitedPerUser()
+    {
+        Join("s1", _student);
+        Join("s2", _student);
+        As(_student);
+        _store.AddStroke("s1", _session, Strokes.Pen("a"));
+
+        var first = await SaveHandler()
+            .Handle(new SaveWhiteboardSnapshotCommand(_session, "s1"), Ct);
+        first.Value.StrokeCount.ShouldBe(1);
+
+        // Kết nối khác của cùng người trong 10 giây ⇒ bị chặn (không nhân hạn mức theo kết nối).
+        (
+            await SaveHandler().Handle(new SaveWhiteboardSnapshotCommand(_session, "s2"), Ct)
+        ).Error.ShouldBe(ClassroomErrors.RateLimited);
+
+        _time.Advance(TimeSpan.FromSeconds(10));
+        var again = await SaveHandler()
+            .Handle(new SaveWhiteboardSnapshotCommand(_session, "s2"), Ct);
+        again.Value.ShouldBe(first.Value);
+        _snapshots.ShouldHaveSingleItem();
+        await _db.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+
+        _time.Advance(TimeSpan.FromSeconds(10));
+        _store.AddStroke("s1", _session, Strokes.Pen("b"));
+        var changed = await SaveHandler()
+            .Handle(new SaveWhiteboardSnapshotCommand(_session, "s1"), Ct);
+        changed.Value.Id.ShouldNotBe(first.Value.Id);
+        changed.Value.StrokeCount.ShouldBe(2);
+        _snapshots.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task SaveSnapshot_AtCap_DeletesOldestManualFirst()
+    {
+        var settings = new ClassroomSettings(maxSnapshotsPerSession: 3, persistIntervalSeconds: 1);
+        Join("s1", _student);
+        As(_student);
+        var snapshots = Snapshots(settings);
+        var cleared = (
+            await snapshots.SaveAsync(
+                _session,
+                _student.UserId,
+                WhiteboardSnapshotReason.Cleared,
+                [Strokes.Pen("c")],
+                Ct
+            )
+        ).Value;
+        _time.Advance(TimeSpan.FromSeconds(1));
+        var manualOld = (
+            await snapshots.SaveAsync(
+                _session,
+                _student.UserId,
+                WhiteboardSnapshotReason.Manual,
+                [Strokes.Pen("m1")],
+                Ct
+            )
+        ).Value;
+        _time.Advance(TimeSpan.FromSeconds(1));
+        var manualNew = (
+            await snapshots.SaveAsync(
+                _session,
+                _student.UserId,
+                WhiteboardSnapshotReason.Manual,
+                [Strokes.Pen("m2")],
+                Ct
+            )
+        ).Value;
+        _time.Advance(TimeSpan.FromSeconds(1));
+
+        _store.AddStroke("s1", _session, Strokes.Pen("x"));
+        var saved = await SaveHandler(settings)
+            .Handle(new SaveWhiteboardSnapshotCommand(_session, "s1"), Ct);
+
+        saved.IsSuccess.ShouldBeTrue();
+        _snapshots
+            .Select(s => s.Id)
+            .ShouldBe([cleared.Id, manualNew.Id, saved.Value.Id], ignoreOrder: true);
+        _snapshots.ShouldNotContain(manualOld);
+    }
+
+    [Fact]
+    public async Task SaveSnapshot_OverByteCap_IsRejected_WithoutWriting()
+    {
+        var settings = new ClassroomSettings(
+            maxSnapshotKilobytes: ClassroomSettings.MinSnapshotKilobytes
+        );
+        var result = await Snapshots(settings)
+            .SaveAsync(
+                _session,
+                _student.UserId,
+                WhiteboardSnapshotReason.Manual,
+                [.. Enumerable.Range(0, 10).Select(i => Strokes.Pen($"p{i}", 2000))],
+                Ct
+            );
+
+        result.Error.ShouldBe(ClassroomErrors.SnapshotTooLarge);
+        _snapshots.ShouldBeEmpty();
+        await _db.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task DrawStroke_RoundsCoordinatesTo4Decimals_BeforeStoringAndBroadcasting()
+    {
+        Join("s1", _student);
+        As(_student);
+        var stroke = Strokes.Pen("r") with
+        {
+            Points = [Strokes.Pt(0.123456789, 0.99995), Strokes.Pt(1, 0)],
+        };
+
+        var drawn = await new DrawStrokeCommandHandler(Guard(), _store).Handle(
+            new DrawStrokeCommand(_session, "s1", stroke),
+            Ct
+        );
+
+        drawn.Value.Stroke.Points[0].ShouldBe([0.1235, 1.0]);
+        drawn.Value.Stroke.Points[1].ShouldBe([1.0, 0.0]);
+        _store.GetState(_session)!.Strokes.Single().Points[0].ShouldBe([0.1235, 1.0]);
+    }
+
+    [Fact]
+    public async Task ClearBoard_SavesExactlyTheStrokesTaken_AndMarksBoardSaved()
+    {
+        Join("t1", _tutor);
+        As(_tutor);
+        _store.AddStroke("t1", _session, Strokes.Pen("a"));
+        _store.AddStroke("t1", _session, Strokes.Pen("b"));
+
+        (
+            await new ClearBoardCommandHandler(Guard(), _store, Snapshots()).Handle(
+                new ClearBoardCommand(_session, "t1"),
+                Ct
+            )
+        ).IsSuccess.ShouldBeTrue();
+
+        var snapshot = _snapshots.ShouldHaveSingleItem();
+        snapshot.Reason.ShouldBe(WhiteboardSnapshotReason.Cleared);
+        snapshot.StrokeCount.ShouldBe(2);
+        // Bảng trống tương đương ảnh chụp Cleared ⇒ người cuối rời không lưu thêm RoomClosed.
+        var left = _store.Leave("t1")!;
+        left.UnsavedStrokes.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Sweep_SavesUnsavedExpiredRooms_WithoutAnyJoin()
+    {
+        Join("t1", _tutor);
+        _store.AddStroke("t1", _session, Strokes.Pen("a"));
+        var other = Guid.NewGuid();
+        _store.Join(other, Until.AddHours(5), "s1", _student, null);
+
+        _time.SetUtcNow(Until.AddSeconds(1));
+        var swept = await new SweepExpiredClassroomsCommandHandler(
+            new ClassroomSweeper(_store, Snapshots(), _time)
+        ).Handle(new SweepExpiredClassroomsCommand(), Ct);
+
+        swept.ShouldBe(1);
+        _snapshots.ShouldHaveSingleItem().Reason.ShouldBe(WhiteboardSnapshotReason.RoomClosed);
+        _store.HasRoom(_session).ShouldBeFalse();
+        _store.HasRoom(other).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Leave_LastConnectionOfUser_ForgetsRateLimit()
+    {
+        Join("s1", _student);
+        Join("t1", _tutor);
+        As(_student);
+        for (var i = 0; i < 3; i++)
+        {
+            (await Require("s1")).IsSuccess.ShouldBeTrue();
+        }
+
+        (await Require("s1")).Error.ShouldBe(ClassroomErrors.RateLimited);
+        await new LeaveClassroomCommandHandler(_store, _limiter, Snapshots()).Handle(
+            new LeaveClassroomCommand("s1"),
+            Ct
+        );
+        Join("s3", _student);
+        (await Require("s3")).IsSuccess.ShouldBeTrue();
+    }
+}
+
+/// <summary>Buổi học còn hiệu lực trừ các id trong <see cref="Unavailable"/>.</summary>
+internal sealed class FakeAvailability : IClassroomAvailability
+{
+    public HashSet<Guid> Unavailable { get; } = [];
+
+    public ValueTask<bool> IsAvailableAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        ValueTask.FromResult(!Unavailable.Contains(sessionId));
+
+    public void Remember(Guid sessionId, bool available) { }
 }

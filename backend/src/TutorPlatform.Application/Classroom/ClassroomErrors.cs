@@ -38,4 +38,15 @@ public static class ClassroomErrors
 
     public static Error RateLimited { get; } =
         Error.TooManyRequests("classroom.rate_limited", Messages.ClassroomRateLimited);
+
+    /// <summary>Ảnh chụp vượt <see cref="ClassroomSettings.MaxSnapshotBytes"/>.</summary>
+    public static Error SnapshotTooLarge { get; } =
+        Error.Validation("classroom.snapshot_too_large", Messages.ClassroomSnapshotTooLarge);
+
+    /// <summary>Người này đã mở đủ <see cref="ClassroomSettings.MaxConnectionsPerUserInRoom"/> kết nối trong phòng.</summary>
+    public static Error TooManyConnections { get; } =
+        Error.TooManyRequests(
+            "classroom.too_many_connections",
+            Messages.ClassroomTooManyConnections
+        );
 }

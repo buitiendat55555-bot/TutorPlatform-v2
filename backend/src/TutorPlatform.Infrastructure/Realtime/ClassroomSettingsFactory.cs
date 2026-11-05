@@ -45,13 +45,35 @@ internal static class ClassroomSettingsFactory
                 section.GetValue(
                     "SignalEventsPerSecond",
                     ClassroomSettings.DefaultSignalEventsPerSecond
+                ),
+                section.GetValue(
+                    "PersistIntervalSeconds",
+                    ClassroomSettings.DefaultPersistIntervalSeconds
+                ),
+                section.GetValue(
+                    "MaxSnapshotsPerSession",
+                    ClassroomSettings.DefaultMaxSnapshotsPerSession
+                ),
+                section.GetValue(
+                    "MaxSnapshotKilobytes",
+                    ClassroomSettings.DefaultMaxSnapshotKilobytes
+                ),
+                section.GetValue(
+                    "MaxConnectionsPerUserInRoom",
+                    ClassroomSettings.DefaultMaxConnectionsPerUserInRoom
+                ),
+                section.GetValue(
+                    "AvailabilityRecheckSeconds",
+                    ClassroomSettings.DefaultAvailabilityRecheckSeconds
                 )
             );
         }
         catch (ArgumentException ex)
         {
             throw new InvalidOperationException(
-                "Cấu hình Classroom:* không hợp lệ (JoinBefore/AfterMinutes 0–1440, *EventsPerSecond ≥ 1, "
+                "Cấu hình Classroom:* không hợp lệ (JoinBefore/AfterMinutes 0–1440, *EventsPerSecond, PersistIntervalSeconds, "
+                    + "MaxSnapshotsPerSession, MaxConnectionsPerUserInRoom, AvailabilityRecheckSeconds ≥ 1, "
+                    + "MaxSnapshotKilobytes 64–16384, "
                     + "IceServers URL stun:/turn:, FallbackMeetingBaseUrl http(s)): "
                     + ex.Message,
                 ex

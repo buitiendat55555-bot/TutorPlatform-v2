@@ -1,7 +1,9 @@
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Classroom;
 
@@ -85,17 +87,23 @@ public sealed class ClassroomAccess(
 /// <summary>
 /// Ảnh chụp bảng trắng dạng JSON <c>{"version":1,"strokes":[...]}</c> (R10): lưu vào <c>whiteboard_snapshots</c> và nạp
 /// lại ảnh chụp mới nhất khi phòng được mở lại. Ảnh chụp mới nhất là loại <c>Cleared</c> (nét trước khi xoá) ⇒ bảng trống.
+/// Mỗi ảnh chụp ≤ <see cref="ClassroomSettings.MaxSnapshotBytes"/>; mỗi buổi giữ tối đa
+/// <see cref="ClassroomSettings.MaxSnapshotsPerSession"/> ảnh chụp — đầy thì xoá ảnh <c>Manual</c> cũ nhất (không còn
+/// <c>Manual</c> thì ảnh cũ nhất bất kỳ) trong cùng lần lưu.
 /// </summary>
 public sealed partial class WhiteboardSnapshots(
     IAppDbContext db,
     IQueryExecutor executor,
     TimeProvider time,
-    ILogger<WhiteboardSnapshots> logger
+    ILogger<WhiteboardSnapshots> logger,
+    ClassroomSettings? settings = null
 )
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions Json = WhiteboardLimits.Json;
 
-    public async Task<WhiteboardSnapshot> SaveAsync(
+    private readonly ClassroomSettings _settings = settings ?? ClassroomSettings.Default;
+
+    public async Task<Result<WhiteboardSnapshot>> SaveAsync(
         Guid sessionId,
         Guid createdBy,
         WhiteboardSnapshotReason reason,
@@ -103,14 +111,42 @@ public sealed partial class WhiteboardSnapshots(
         CancellationToken cancellationToken
     )
     {
+        var data = JsonSerializer.Serialize(new WhiteboardDocument(1, strokes), Json);
+        if (Encoding.UTF8.GetByteCount(data) > _settings.MaxSnapshotBytes)
+        {
+            return ClassroomErrors.SnapshotTooLarge;
+        }
+
         var snapshot = WhiteboardSnapshot.Create(
             sessionId,
             createdBy,
             reason,
-            JsonSerializer.Serialize(new WhiteboardDocument(1, strokes), Json),
+            data,
             strokes.Count,
             time.GetUtcNow()
         );
+
+        var existing = await executor.CountAsync(
+            db.WhiteboardSnapshots.Where(s => s.BookingSessionId == sessionId),
+            cancellationToken
+        );
+        var excess = existing - _settings.MaxSnapshotsPerSession + 1;
+        if (excess > 0)
+        {
+            var oldest = await executor.ToListAsync(
+                db.WhiteboardSnapshots.Where(s => s.BookingSessionId == sessionId)
+                    .OrderBy(s => s.Reason == WhiteboardSnapshotReason.Manual ? 0 : 1)
+                    .ThenBy(s => s.CreatedAt)
+                    .ThenBy(s => s.Id)
+                    .Take(excess),
+                cancellationToken
+            );
+            foreach (var old in oldest)
+            {
+                db.Remove(old);
+            }
+        }
+
         db.Add(snapshot);
         try
         {
@@ -137,8 +173,13 @@ public sealed partial class WhiteboardSnapshots(
     {
         try
         {
-            await SaveAsync(sessionId, createdBy, reason, strokes, cancellationToken);
-            return true;
+            var saved = await SaveAsync(sessionId, createdBy, reason, strokes, cancellationToken);
+            if (!saved.IsSuccess)
+            {
+                LogTooLarge(logger, sessionId);
+            }
+
+            return saved.IsSuccess;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -146,6 +187,19 @@ public sealed partial class WhiteboardSnapshots(
             return false;
         }
     }
+
+    /// <summary>Thông tin ảnh chụp mới nhất của buổi (id, số nét, thời điểm, lý do); <c>null</c> nếu chưa có.</summary>
+    public Task<LatestSnapshotInfo?> LatestInfoAsync(
+        Guid sessionId,
+        CancellationToken cancellationToken
+    ) =>
+        executor.FirstOrDefaultAsync(
+            db.WhiteboardSnapshots.Where(s => s.BookingSessionId == sessionId)
+                .OrderByDescending(s => s.CreatedAt)
+                .ThenByDescending(s => s.Id)
+                .Select(s => new LatestSnapshotInfo(s.Id, s.StrokeCount, s.CreatedAt, s.Reason)),
+            cancellationToken
+        );
 
     public async Task<IReadOnlyList<StrokeDto>> LoadLatestAsync(
         Guid sessionId,
@@ -188,7 +242,109 @@ public sealed partial class WhiteboardSnapshots(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Ảnh chụp bảng trắng buổi {SessionId} hỏng")]
     private static partial void LogCorrupt(ILogger logger, Exception exception, Guid sessionId);
 
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Ảnh chụp bảng trắng buổi {SessionId} vượt trần dung lượng, không lưu"
+    )]
+    private static partial void LogTooLarge(ILogger logger, Guid sessionId);
+
     private sealed record WhiteboardDocument(int Version, IReadOnlyList<StrokeDto> Strokes);
+}
+
+/// <summary>Ảnh chụp mới nhất của một buổi (không kèm dữ liệu).</summary>
+public sealed record LatestSnapshotInfo(
+    Guid Id,
+    int StrokeCount,
+    DateTimeOffset CreatedAt,
+    WhiteboardSnapshotReason Reason
+);
+
+/// <summary>Kiểm booking/buổi của phòng còn hiệu lực (<c>Confirmed</c> + <c>Scheduled</c>) trong lúc đang học.</summary>
+public interface IClassroomAvailability
+{
+    /// <summary><c>true</c> nếu buổi <paramref name="sessionId"/> còn học được; kết quả có thể được giữ ngắn hạn.</summary>
+    ValueTask<bool> IsAvailableAsync(Guid sessionId, CancellationToken cancellationToken);
+
+    /// <summary>Ghi nhận kết quả vừa kiểm (vd. lúc <c>JoinSession</c>) để khỏi truy vấn lại ngay.</summary>
+    void Remember(Guid sessionId, bool available);
+}
+
+/// <summary>
+/// Bộ nhớ đệm (singleton) kết quả kiểm buổi học theo <see cref="ClassroomSettings.AvailabilityRecheck"/> — booking bị huỷ,
+/// từ chối, hoàn tiền giữa giờ thì sau tối đa khoảng đó các thao tác trong phòng bị chặn (<c>classroom.session_unavailable</c>).
+/// </summary>
+public sealed class ClassroomAvailabilityCache(ClassroomSettings settings, TimeProvider time)
+{
+    private const int CompactThreshold = 10_000;
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<
+        Guid,
+        (bool Available, DateTimeOffset CheckedAt)
+    > _entries = new();
+
+    public bool TryGet(Guid sessionId, out bool available)
+    {
+        if (
+            _entries.TryGetValue(sessionId, out var entry)
+            && time.GetUtcNow() - entry.CheckedAt < settings.AvailabilityRecheck
+        )
+        {
+            available = entry.Available;
+            return true;
+        }
+
+        available = false;
+        return false;
+    }
+
+    public void Set(Guid sessionId, bool available)
+    {
+        var now = time.GetUtcNow();
+        if (_entries.Count > CompactThreshold)
+        {
+            foreach (var (key, value) in _entries)
+            {
+                if (now - value.CheckedAt >= settings.AvailabilityRecheck)
+                {
+                    _entries.TryRemove(key, out _);
+                }
+            }
+        }
+
+        _entries[sessionId] = (available, now);
+    }
+}
+
+/// <summary><see cref="IClassroomAvailability"/> đọc CSDL khi kết quả trong <see cref="ClassroomAvailabilityCache"/> đã cũ.</summary>
+public sealed class CachedClassroomAvailability(
+    IAppDbContext db,
+    IQueryExecutor executor,
+    ClassroomAvailabilityCache cache
+) : IClassroomAvailability
+{
+    public async ValueTask<bool> IsAvailableAsync(
+        Guid sessionId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (cache.TryGet(sessionId, out var cached))
+        {
+            return cached;
+        }
+
+        var available = await executor.AnyAsync(
+            from s in db.BookingSessions
+            where s.Id == sessionId && s.Status == SessionStatus.Scheduled
+            join b in db.Bookings on s.BookingId equals b.Id
+            where b.Status == BookingStatus.Confirmed
+            select s.Id,
+            cancellationToken
+        );
+        cache.Set(sessionId, available);
+        return available;
+    }
+
+    public void Remember(Guid sessionId, bool available) => cache.Set(sessionId, available);
 }
 
 /// <summary>Sinh link phòng dự phòng: gốc cấu hình + tên phòng ngẫu nhiên 128 bit (khó đoán).</summary>

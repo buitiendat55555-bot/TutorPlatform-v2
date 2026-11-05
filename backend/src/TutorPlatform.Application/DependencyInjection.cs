@@ -40,6 +40,12 @@ public static class DependencyInjection
         services.AddScoped<Classroom.ClassroomRoomGuard>();
         services.AddSingleton<Classroom.IWhiteboardStore, Classroom.WhiteboardStore>();
         services.AddSingleton<Classroom.ClassroomRateLimiter>();
+        services.AddSingleton<Classroom.ClassroomAvailabilityCache>();
+        services.AddScoped<
+            Classroom.IClassroomAvailability,
+            Classroom.CachedClassroomAvailability
+        >();
+        services.AddScoped<Classroom.ClassroomSweeper>();
 
         return services;
     }

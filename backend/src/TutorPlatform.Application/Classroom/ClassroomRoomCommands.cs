@@ -11,18 +11,24 @@ namespace TutorPlatform.Application.Classroom;
 // Lệnh của ClassroomHub (R8–R10). ConnectionId do hub truyền từ Context.ConnectionId (server cấp) — phòng của kết nối
 // đọc từ IWhiteboardStore, KHÔNG tin sessionId client gửi: sessionId chỉ phải khớp phòng kết nối đã join.
 
-/// <summary>Kiểm người gọi đã join phòng <c>sessionId</c> bằng chính kết nối này, còn trong cửa sổ giờ, chưa vượt tần suất.</summary>
+/// <summary>
+/// Kiểm người gọi đã join phòng <c>sessionId</c> bằng chính kết nối này, còn trong cửa sổ giờ, chưa vượt tần suất (theo
+/// người + phòng + loại), và booking/buổi vẫn còn hiệu lực (kiểm lại CSDL tối đa mỗi
+/// <see cref="ClassroomSettings.AvailabilityRecheck"/> — huỷ/từ chối/hoàn tiền giữa giờ ⇒ <c>classroom.session_unavailable</c>).
+/// </summary>
 public sealed class ClassroomRoomGuard(
     IWhiteboardStore store,
     ClassroomRateLimiter limiter,
+    IClassroomAvailability availability,
     ICurrentUser currentUser,
     TimeProvider time
 )
 {
-    public Result<ClassroomMembership> Require(
+    public async ValueTask<Result<ClassroomMembership>> RequireAsync(
         Guid sessionId,
         string connectionId,
-        ClassroomEventKind kind
+        ClassroomEventKind kind,
+        CancellationToken cancellationToken
     )
     {
         if (currentUser.UserId is not { } userId)
@@ -43,8 +49,58 @@ public sealed class ClassroomRoomGuard(
             return ClassroomErrors.OutsideWindow;
         }
 
-        return limiter.TryAcquire(connectionId, kind) ? membership : ClassroomErrors.RateLimited;
+        if (!limiter.TryAcquire(userId, sessionId, kind))
+        {
+            return ClassroomErrors.RateLimited;
+        }
+
+        return await availability.IsAvailableAsync(sessionId, cancellationToken)
+            ? membership
+            : ClassroomErrors.SessionUnavailable;
     }
+}
+
+/// <summary>
+/// Dọn các phòng đã quá cửa sổ giờ (lưu ảnh chụp <c>RoomClosed</c> nếu còn thay đổi chưa lưu) — gọi khi có người
+/// <c>JoinSession</c> và định kỳ từ job nền (<see cref="SweepExpiredClassroomsCommand"/>).
+/// </summary>
+public sealed class ClassroomSweeper(
+    IWhiteboardStore store,
+    WhiteboardSnapshots snapshots,
+    TimeProvider time
+)
+{
+    public async Task<int> SweepAsync(CancellationToken cancellationToken)
+    {
+        var expired = store.TakeExpired(time.GetUtcNow());
+        foreach (var room in expired)
+        {
+            if (room.UnsavedStrokes is { } unsaved)
+            {
+                await snapshots.TrySaveAsync(
+                    room.SessionId,
+                    room.LastUserId,
+                    WhiteboardSnapshotReason.RoomClosed,
+                    unsaved,
+                    cancellationToken
+                );
+            }
+        }
+
+        return expired.Count;
+    }
+}
+
+/// <summary>Job nền: dọn phòng học quá giờ kể cả khi không ai vào phòng mới. Trả số phòng đã dọn.</summary>
+public sealed record SweepExpiredClassroomsCommand : ICommand<int>;
+
+public sealed class SweepExpiredClassroomsCommandHandler(ClassroomSweeper sweeper)
+    : ICommandHandler<SweepExpiredClassroomsCommand, int>
+{
+    public async ValueTask<int> Handle(
+        SweepExpiredClassroomsCommand command,
+        CancellationToken cancellationToken
+    ) => await sweeper.SweepAsync(cancellationToken);
 }
 
 /// <summary>Vào phòng: kết quả có <see cref="PeerJoined"/> khi đây là kết nối đầu tiên của người này trong phòng.</summary>
@@ -52,8 +108,9 @@ public sealed record JoinClassroomResult(PeerJoinedDto? PeerJoined);
 
 /// <summary>
 /// <c>JoinSession</c>: học viên/gia sư của booking <c>Confirmed</c>, buổi <c>Scheduled</c>, trong cửa sổ
-/// [StartsAt − JoinBefore, EndsAt + JoinAfter]. Phòng chưa có trong bộ nhớ ⇒ nạp ảnh chụp mới nhất. Dọn các phòng đã quá
-/// giờ (lưu ảnh chụp nếu còn thay đổi). Mỗi kết nối chỉ ở một phòng.
+/// [StartsAt − JoinBefore, EndsAt + JoinAfter]. Phòng chưa có trong bộ nhớ ⇒ nạp ảnh chụp mới nhất; phòng vừa bị gỡ song
+/// song (tạo lại mà chưa nạp) ⇒ nạp rồi <see cref="IWhiteboardStore.Seed"/>. Dọn các phòng đã quá giờ. Mỗi kết nối chỉ ở
+/// một phòng; mỗi người tối đa <see cref="ClassroomSettings.MaxConnectionsPerUserInRoom"/> kết nối trong phòng.
 /// </summary>
 public sealed record JoinClassroomCommand(Guid SessionId, string ConnectionId)
     : ICommand<Result<JoinClassroomResult>>;
@@ -63,6 +120,8 @@ public sealed class JoinClassroomCommandHandler(
     ClassroomSettings settings,
     IWhiteboardStore store,
     WhiteboardSnapshots snapshots,
+    ClassroomSweeper sweeper,
+    IClassroomAvailability availability,
     ICurrentUser currentUser,
     TimeProvider time
 ) : ICommandHandler<JoinClassroomCommand, Result<JoinClassroomResult>>
@@ -84,6 +143,7 @@ public sealed class JoinClassroomCommandHandler(
             return ClassroomErrors.SessionNotFound;
         }
 
+        availability.Remember(session.SessionId, session.IsAvailable);
         if (!session.IsAvailable)
         {
             return ClassroomErrors.SessionUnavailable;
@@ -95,19 +155,7 @@ public sealed class JoinClassroomCommandHandler(
             return ClassroomErrors.OutsideWindow;
         }
 
-        foreach (var expired in store.TakeExpired(now))
-        {
-            if (expired.UnsavedStrokes is { } unsaved)
-            {
-                await snapshots.TrySaveAsync(
-                    expired.SessionId,
-                    expired.LastUserId,
-                    WhiteboardSnapshotReason.RoomClosed,
-                    unsaved,
-                    cancellationToken
-                );
-            }
-        }
+        await sweeper.SweepAsync(cancellationToken);
 
         IReadOnlyList<StrokeDto>? initial = null;
         if (!store.HasRoom(session.SessionId))
@@ -127,15 +175,30 @@ public sealed class JoinClassroomCommandHandler(
             participant,
             initial
         );
-        return joined.Status switch
+        switch (joined.Status)
         {
-            JoinRoomStatus.InAnotherRoom => ClassroomErrors.AlreadyInAnotherSession,
-            _ => new JoinClassroomResult(
-                joined.FirstConnectionOfUser
-                    ? new PeerJoinedDto(session.SessionId, userId, participant.FullName)
-                    : null
-            ),
-        };
+            case JoinRoomStatus.InAnotherRoom:
+                return ClassroomErrors.AlreadyInAnotherSession;
+            case JoinRoomStatus.TooManyConnections:
+                return ClassroomErrors.TooManyConnections;
+            default:
+                break;
+        }
+
+        if (joined.NeedsSeed)
+        {
+            // Phòng được tạo lại mà chưa nạp (vừa bị gỡ giữa HasRoom và Join): nạp ảnh chụp, lần nạp đầu thắng.
+            store.Seed(
+                session.SessionId,
+                await snapshots.LoadLatestAsync(session.SessionId, cancellationToken)
+            );
+        }
+
+        return new JoinClassroomResult(
+            joined.FirstConnectionOfUser
+                ? new PeerJoinedDto(session.SessionId, userId, participant.FullName)
+                : null
+        );
     }
 }
 
@@ -173,7 +236,8 @@ public sealed record LeaveClassroomResult(Guid? SessionId, PeerLeftDto? PeerLeft
 
 /// <summary>
 /// <c>LeaveSession</c> / ngắt kết nối: rời phòng của kết nối (có <see cref="SessionId"/> thì phải khớp). Người cuối rời ⇒
-/// lưu ảnh chụp <c>RoomClosed</c> nếu còn thay đổi chưa lưu rồi gỡ phòng khỏi bộ nhớ (lưu lỗi ⇒ giữ phòng, đã log).
+/// lưu ảnh chụp <c>RoomClosed</c> nếu còn thay đổi chưa lưu rồi gỡ phòng khỏi bộ nhớ (lưu lỗi ⇒ giữ phòng, đã log). Kết
+/// nối cuối của một người rời ⇒ gỡ hạn mức tần suất của người đó trong phòng.
 /// </summary>
 public sealed record LeaveClassroomCommand(string ConnectionId, Guid? SessionId = null)
     : ICommand<Result<LeaveClassroomResult>>;
@@ -199,7 +263,6 @@ public sealed class LeaveClassroomCommandHandler(
             }
         }
 
-        limiter.Forget(command.ConnectionId);
         var left = store.Leave(command.ConnectionId);
         if (left is null)
         {
@@ -207,6 +270,11 @@ public sealed class LeaveClassroomCommandHandler(
         }
 
         var sessionId = left.Membership.SessionId;
+        if (!left.UserStillPresent)
+        {
+            limiter.Forget(left.Membership.UserId, sessionId);
+        }
+
         if (left.RoomEmpty)
         {
             if (
@@ -232,7 +300,10 @@ public sealed class LeaveClassroomCommandHandler(
     }
 }
 
-/// <summary><c>DrawStroke</c>: thêm nét (đã kiểm hợp lệ) vào bảng; trùng id ⇒ 409, bảng đầy ⇒ <c>classroom.board_full</c>.</summary>
+/// <summary>
+/// <c>DrawStroke</c>: thêm nét (đã kiểm hợp lệ, toạ độ làm tròn <see cref="WhiteboardLimits.CoordinateDecimals"/> chữ số)
+/// vào bảng; trùng id ⇒ 409, bảng đầy (số nét/điểm/dung lượng) ⇒ <c>classroom.board_full</c>.
+/// </summary>
 public sealed record DrawStrokeCommand(Guid SessionId, string ConnectionId, StrokeDto? Stroke)
     : ICommand<Result<StrokeDrawnDto>>;
 
@@ -247,28 +318,25 @@ public sealed class DrawStrokeCommandValidator : AbstractValidator<DrawStrokeCom
 public sealed class DrawStrokeCommandHandler(ClassroomRoomGuard guard, IWhiteboardStore store)
     : ICommandHandler<DrawStrokeCommand, Result<StrokeDrawnDto>>
 {
-    public ValueTask<Result<StrokeDrawnDto>> Handle(
+    public async ValueTask<Result<StrokeDrawnDto>> Handle(
         DrawStrokeCommand command,
         CancellationToken cancellationToken
     )
     {
         ArgumentNullException.ThrowIfNull(command);
-        var member = guard.Require(
+        var member = await guard.RequireAsync(
             command.SessionId,
             command.ConnectionId,
-            ClassroomEventKind.Draw
+            ClassroomEventKind.Draw,
+            cancellationToken
         );
         if (!member.IsSuccess)
         {
-            return ValueTask.FromResult<Result<StrokeDrawnDto>>(member.Error);
+            return member.Error;
         }
 
-        var stroke = command.Stroke!;
-        Result<StrokeDrawnDto> result = store.AddStroke(
-            command.ConnectionId,
-            command.SessionId,
-            stroke
-        ) switch
+        var stroke = WhiteboardLimits.RoundCoordinates(command.Stroke!);
+        return store.AddStroke(command.ConnectionId, command.SessionId, stroke) switch
         {
             AddStrokeStatus.Added => new StrokeDrawnDto(
                 command.SessionId,
@@ -279,7 +347,6 @@ public sealed class DrawStrokeCommandHandler(ClassroomRoomGuard guard, IWhiteboa
             AddStrokeStatus.Full => ClassroomErrors.BoardFull,
             _ => ClassroomErrors.NotJoined,
         };
-        return ValueTask.FromResult(result);
     }
 }
 
@@ -300,27 +367,30 @@ public sealed class UndoStrokeCommandValidator : AbstractValidator<UndoStrokeCom
 public sealed class UndoStrokeCommandHandler(ClassroomRoomGuard guard, IWhiteboardStore store)
     : ICommandHandler<UndoStrokeCommand, Result<StrokeUndoneDto>>
 {
-    public ValueTask<Result<StrokeUndoneDto>> Handle(
+    public async ValueTask<Result<StrokeUndoneDto>> Handle(
         UndoStrokeCommand command,
         CancellationToken cancellationToken
     )
     {
         ArgumentNullException.ThrowIfNull(command);
-        var member = guard.Require(
+        var member = await guard.RequireAsync(
             command.SessionId,
             command.ConnectionId,
-            ClassroomEventKind.Draw
+            ClassroomEventKind.Draw,
+            cancellationToken
         );
-        Result<StrokeUndoneDto> result =
-            !member.IsSuccess ? member.Error
+        return !member.IsSuccess ? member.Error
             : store.RemoveStroke(command.ConnectionId, command.SessionId, command.StrokeId!)
                 ? new StrokeUndoneDto(command.SessionId, member.Value.UserId, command.StrokeId!)
             : ClassroomErrors.StrokeNotFound;
-        return ValueTask.FromResult(result);
     }
 }
 
-/// <summary><c>ClearBoard</c>: lưu ảnh chụp <c>Cleared</c> (nếu bảng có nét) rồi xoá sạch bảng.</summary>
+/// <summary>
+/// <c>ClearBoard</c>: lấy-và-xoá bảng trong một khoá rồi lưu chính các nét đó thành ảnh chụp <c>Cleared</c> (nếu có nét) —
+/// nét vẽ chen giữa không bị mất. Lưu lỗi ⇒ đặt lại các nét rồi ném lỗi (bảng không đổi với người khác). Giới hạn 1 lần lưu/
+/// xoá mỗi <see cref="ClassroomSettings.PersistInterval"/> mỗi người mỗi phòng.
+/// </summary>
 public sealed record ClearBoardCommand(Guid SessionId, string ConnectionId)
     : ICommand<Result<BoardClearedDto>>;
 
@@ -336,43 +406,60 @@ public sealed class ClearBoardCommandHandler(
     )
     {
         ArgumentNullException.ThrowIfNull(command);
-        var member = guard.Require(
+        var member = await guard.RequireAsync(
             command.SessionId,
             command.ConnectionId,
-            ClassroomEventKind.Draw
+            ClassroomEventKind.Persist,
+            cancellationToken
         );
         if (!member.IsSuccess)
         {
             return member.Error;
         }
 
-        var before = store.Snapshot(command.ConnectionId, command.SessionId);
-        if (before is null)
+        var cleared = store.Clear(command.ConnectionId, command.SessionId);
+        if (cleared is null)
         {
             return ClassroomErrors.NotJoined;
         }
 
-        if (before.Strokes.Count > 0)
+        if (cleared.Strokes.Count > 0)
         {
-            await snapshots.SaveAsync(
-                command.SessionId,
-                member.Value.UserId,
-                WhiteboardSnapshotReason.Cleared,
-                before.Strokes,
-                cancellationToken
-            );
+            Result<WhiteboardSnapshot> saved;
+            try
+            {
+                saved = await snapshots.SaveAsync(
+                    command.SessionId,
+                    member.Value.UserId,
+                    WhiteboardSnapshotReason.Cleared,
+                    cleared.Strokes,
+                    cancellationToken
+                );
+            }
+            catch
+            {
+                store.Restore(command.SessionId, cleared.Strokes);
+                throw;
+            }
+
+            if (!saved.IsSuccess)
+            {
+                store.Restore(command.SessionId, cleared.Strokes);
+                return saved.Error;
+            }
         }
 
-        if (!store.Clear(command.ConnectionId, command.SessionId))
-        {
-            return ClassroomErrors.NotJoined;
-        }
-
+        // Bảng trống tương đương ảnh chụp mới nhất (Cleared ⇒ nạp lại là bảng trống): không cần lưu RoomClosed nữa.
+        store.MarkSaved(command.SessionId, cleared.Version);
         return new BoardClearedDto(command.SessionId, member.Value.UserId);
     }
 }
 
-/// <summary><c>SaveSnapshot</c>: lưu ảnh chụp <c>Manual</c> trạng thái hiện tại.</summary>
+/// <summary>
+/// <c>SaveSnapshot</c>: lưu ảnh chụp <c>Manual</c> trạng thái hiện tại. Bảng không đổi từ lần lưu gần nhất ⇒ trả ảnh chụp
+/// gần nhất, không ghi CSDL. Giới hạn 1 lần lưu/xoá mỗi <see cref="ClassroomSettings.PersistInterval"/> mỗi người mỗi
+/// phòng; ảnh chụp vượt trần dung lượng ⇒ <c>classroom.snapshot_too_large</c>.
+/// </summary>
 public sealed record SaveWhiteboardSnapshotCommand(Guid SessionId, string ConnectionId)
     : ICommand<Result<WhiteboardSnapshotDto>>;
 
@@ -388,10 +475,11 @@ public sealed class SaveWhiteboardSnapshotCommandHandler(
     )
     {
         ArgumentNullException.ThrowIfNull(command);
-        var member = guard.Require(
+        var member = await guard.RequireAsync(
             command.SessionId,
             command.ConnectionId,
-            ClassroomEventKind.Draw
+            ClassroomEventKind.Persist,
+            cancellationToken
         );
         if (!member.IsSuccess)
         {
@@ -404,6 +492,15 @@ public sealed class SaveWhiteboardSnapshotCommandHandler(
             return ClassroomErrors.NotJoined;
         }
 
+        if (
+            !current.HasUnsavedChanges
+            && await snapshots.LatestInfoAsync(command.SessionId, cancellationToken)
+                is { Reason: not WhiteboardSnapshotReason.Cleared } latest
+        )
+        {
+            return new WhiteboardSnapshotDto(latest.Id, latest.StrokeCount, latest.CreatedAt);
+        }
+
         var saved = await snapshots.SaveAsync(
             command.SessionId,
             member.Value.UserId,
@@ -411,8 +508,17 @@ public sealed class SaveWhiteboardSnapshotCommandHandler(
             current.Strokes,
             cancellationToken
         );
+        if (!saved.IsSuccess)
+        {
+            return saved.Error;
+        }
+
         store.MarkSaved(command.SessionId, current.Version);
-        return new WhiteboardSnapshotDto(saved.Id, saved.StrokeCount, saved.CreatedAt);
+        return new WhiteboardSnapshotDto(
+            saved.Value.Id,
+            saved.Value.StrokeCount,
+            saved.Value.CreatedAt
+        );
     }
 }
 
@@ -442,18 +548,19 @@ public sealed class SendSignalCommandValidator : AbstractValidator<SendSignalCom
 public sealed class SendSignalCommandHandler(ClassroomRoomGuard guard, IWhiteboardStore store)
     : ICommandHandler<SendSignalCommand, Result<SignalDelivery>>
 {
-    public ValueTask<Result<SignalDelivery>> Handle(
+    public async ValueTask<Result<SignalDelivery>> Handle(
         SendSignalCommand command,
         CancellationToken cancellationToken
     )
     {
         ArgumentNullException.ThrowIfNull(command);
-        var member = guard.Require(
+        var member = await guard.RequireAsync(
             command.SessionId,
             command.ConnectionId,
-            ClassroomEventKind.Signal
+            ClassroomEventKind.Signal,
+            cancellationToken
         );
-        Result<SignalDelivery> result = member.IsSuccess
+        return member.IsSuccess
             ? new SignalDelivery(
                 store.PeerConnections(command.SessionId, member.Value.UserId),
                 new SignalReceivedDto(
@@ -466,6 +573,5 @@ public sealed class SendSignalCommandHandler(ClassroomRoomGuard guard, IWhiteboa
                 )
             )
             : member.Error;
-        return ValueTask.FromResult(result);
     }
 }

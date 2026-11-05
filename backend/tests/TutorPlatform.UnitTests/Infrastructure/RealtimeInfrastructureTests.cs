@@ -75,6 +75,26 @@ public class InMemoryPresenceTrackerTests
         _tracker.IsConnected(RealtimeHub.Chat, _user).ShouldBeFalse();
         _tracker.Disconnected(RealtimeHub.Chat, _user, "c2").ShouldBeFalse();
     }
+
+    [Fact]
+    public void TryConnect_CapsConnectionsPerUserPerHub()
+    {
+        var tracker = new InMemoryPresenceTracker(maxConnectionsPerUser: 2);
+        var other = Guid.CreateVersion7();
+
+        tracker.TryConnect(RealtimeHub.Chat, _user, "c1").ShouldBeTrue();
+        tracker.TryConnect(RealtimeHub.Chat, _user, "c2").ShouldBeTrue();
+        tracker.TryConnect(RealtimeHub.Chat, _user, "c3").ShouldBeFalse();
+        // Kết nối đã có: gọi lại vẫn được; hub khác và người khác có trần riêng.
+        tracker.TryConnect(RealtimeHub.Chat, _user, "c2").ShouldBeTrue();
+        tracker.TryConnect(RealtimeHub.Classroom, _user, "k1").ShouldBeTrue();
+        tracker.TryConnect(RealtimeHub.Chat, other, "o1").ShouldBeTrue();
+        tracker.ConnectionCount(RealtimeHub.Chat, _user).ShouldBe(2);
+
+        tracker.Disconnected(RealtimeHub.Chat, _user, "c1");
+        tracker.TryConnect(RealtimeHub.Chat, _user, "c3").ShouldBeTrue();
+        Should.Throw<ArgumentOutOfRangeException>(() => new InMemoryPresenceTracker(0));
+    }
 }
 
 public class PostCommitActionsTests

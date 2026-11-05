@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.JsonWebTokens;
 using TutorPlatform.Application.Common.Realtime;
+using TutorPlatform.Infrastructure.Authorization;
 using TutorPlatform.Infrastructure.Realtime;
 
 namespace TutorPlatform.Api.Hubs;
@@ -41,7 +42,10 @@ public static class RealtimeServiceCollectionExtensions
 
     public static IEndpointRouteBuilder MapRealtimeHubs(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapHub<ChatHub>(ChatHub.Path, ConfigureConnection).RequireAuthorization();
+        // Chat chỉ cho học viên/gia sư — cùng policy với REST /api/conversations.
+        endpoints
+            .MapHub<ChatHub>(ChatHub.Path, ConfigureConnection)
+            .RequireAuthorization(Policies.ChatUser);
         endpoints
             .MapHub<NotificationHub>(NotificationHub.Path, ConfigureConnection)
             .RequireAuthorization();

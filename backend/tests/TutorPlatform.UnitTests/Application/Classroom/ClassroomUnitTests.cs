@@ -137,8 +137,9 @@ public class WhiteboardStoreTests
     [Fact]
     public void Join_TracksMembershipByConnection_AndFirstConnectionPerUser()
     {
-        Join("a1", _a).ShouldBe(new JoinRoomResult(JoinRoomStatus.Joined, true));
-        Join("a2", _a).ShouldBe(new JoinRoomResult(JoinRoomStatus.Joined, false));
+        // initialStrokes null ⇒ phòng chờ nạp ảnh chụp (NeedsSeed) tới khi Seed.
+        Join("a1", _a).ShouldBe(new JoinRoomResult(JoinRoomStatus.Joined, true, NeedsSeed: true));
+        Join("a2", _a).ShouldBe(new JoinRoomResult(JoinRoomStatus.Joined, false, NeedsSeed: true));
         Join("a1", _a).Status.ShouldBe(JoinRoomStatus.AlreadyJoined);
         Join("b1", _b).FirstConnectionOfUser.ShouldBeTrue();
         _store
@@ -169,8 +170,8 @@ public class WhiteboardStoreTests
         _store.RemoveStroke("a1", _session, "s2").ShouldBeFalse();
         _store.GetState(_session)!.Strokes.Select(s => s.Id).ShouldBe(["s1", "s3"]);
 
-        _store.Clear("x", _session).ShouldBeFalse();
-        _store.Clear("a1", _session).ShouldBeTrue();
+        _store.Clear("x", _session).ShouldBeNull();
+        _store.Clear("a1", _session)!.Strokes.Select(s => s.Id).ShouldBe(["s1", "s3"]);
         _store.GetState(_session)!.Strokes.ShouldBeEmpty();
     }
 
@@ -254,6 +255,87 @@ public class WhiteboardStoreTests
         _store.GetMembership("a1").ShouldBeNull();
         _store.AddStroke("a1", _session, Strokes.Pen("s2")).ShouldBe(AddStrokeStatus.NotJoined);
     }
+
+    [Fact]
+    public void Join_RejectsBeyondMaxConnectionsPerUserInRoom()
+    {
+        var store = new WhiteboardStore(new ClassroomSettings(maxConnectionsPerUserInRoom: 2));
+        store.Join(_session, Until, "a1", _a, []).Status.ShouldBe(JoinRoomStatus.Joined);
+        store.Join(_session, Until, "a2", _a, []).Status.ShouldBe(JoinRoomStatus.Joined);
+        store
+            .Join(_session, Until, "a3", _a, [])
+            .Status.ShouldBe(JoinRoomStatus.TooManyConnections);
+        store.GetMembership("a3").ShouldBeNull();
+        // Gọi lại trên kết nối đã vào vẫn idempotent; người khác không bị ảnh hưởng.
+        store.Join(_session, Until, "a1", _a, []).Status.ShouldBe(JoinRoomStatus.AlreadyJoined);
+        store.Join(_session, Until, "b1", _b, []).Status.ShouldBe(JoinRoomStatus.Joined);
+
+        store.Leave("a2");
+        store.Join(_session, Until, "a3", _a, []).Status.ShouldBe(JoinRoomStatus.Joined);
+    }
+
+    [Fact]
+    public void RoomCreatedWithoutInitial_NeedsSeed_SeedPrependsOnce_ClearCancelsSeed()
+    {
+        Join("a1", _a).NeedsSeed.ShouldBeTrue();
+        _store.AddStroke("a1", _session, Strokes.Pen("new")).ShouldBe(AddStrokeStatus.Added);
+
+        _store.Seed(_session, [Strokes.Pen("old"), Strokes.Pen("new")]).ShouldBeTrue();
+        _store.GetState(_session)!.Strokes.Select(s => s.Id).ShouldBe(["old", "new"]);
+        _store.Seed(_session, [Strokes.Pen("again")]).ShouldBeFalse();
+        Join("b1", _b).NeedsSeed.ShouldBeFalse();
+
+        var other = Guid.NewGuid();
+        _store.Join(other, Until, "a9", _a, null).NeedsSeed.ShouldBeTrue();
+        _store.Clear("a9", other).ShouldNotBeNull();
+        _store.Seed(other, [Strokes.Pen("old")]).ShouldBeFalse();
+        _store.GetState(other)!.Strokes.ShouldBeEmpty();
+
+        // Phòng tạo kèm ảnh chụp đã nạp ⇒ không chờ nạp.
+        _store.Join(Guid.NewGuid(), Until, "a8", _a, []).NeedsSeed.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Clear_TakesAllStrokesAtomically_RestorePutsThemBeforeNewOnes()
+    {
+        Join("a1", _a);
+        _store.AddStroke("a1", _session, Strokes.Pen("s1"));
+        _store.AddStroke("a1", _session, Strokes.Pen("s2"));
+
+        var taken = _store.Clear("a1", _session)!;
+        taken.Strokes.Select(s => s.Id).ShouldBe(["s1", "s2"]);
+        _store.AddStroke("a1", _session, Strokes.Pen("s3"));
+
+        _store.Restore(_session, taken.Strokes);
+        _store.GetState(_session)!.Strokes.Select(s => s.Id).ShouldBe(["s1", "s2", "s3"]);
+        _store.Snapshot("a1", _session)!.HasUnsavedChanges.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Full_WhenBoardJsonWouldExceedSnapshotCap()
+    {
+        var store = new WhiteboardStore(
+            new ClassroomSettings(maxSnapshotKilobytes: ClassroomSettings.MinSnapshotKilobytes)
+        );
+        store.Join(_session, Until, "a1", _a, []);
+        var added = 0;
+        while (
+            store.AddStroke("a1", _session, Strokes.Pen($"p{added}", 500)) == AddStrokeStatus.Added
+        )
+        {
+            added++;
+        }
+
+        added.ShouldBeGreaterThan(0);
+        var total = store.GetState(_session)!.Strokes.Sum(WhiteboardLimits.StrokeBytes);
+        total.ShouldBeLessThanOrEqualTo(store.MaxBoardBytes);
+        total.ShouldBeGreaterThan(
+            store.MaxBoardBytes - WhiteboardLimits.StrokeBytes(Strokes.Pen($"p{added}", 500))
+        );
+        // Gỡ một nét ⇒ trả lại dung lượng.
+        store.RemoveStroke("a1", _session, "p0").ShouldBeTrue();
+        store.AddStroke("a1", _session, Strokes.Pen("again", 500)).ShouldBe(AddStrokeStatus.Added);
+    }
 }
 
 public class ClassroomSettingsTests
@@ -310,24 +392,40 @@ public class ClassroomSettingsTests
 public class ClassroomRateLimiterTests
 {
     [Fact]
-    public void PerConnectionPerKind_FixedOneSecondWindow()
+    public void PerUserPerSessionPerKind_FixedWindows_PersistOncePerInterval()
     {
         var time = new FakeTimeProvider(DomainTestData.Now);
         var limiter = new ClassroomRateLimiter(
-            new ClassroomSettings(drawEventsPerSecond: 2, signalEventsPerSecond: 1),
+            new ClassroomSettings(
+                drawEventsPerSecond: 2,
+                signalEventsPerSecond: 1,
+                persistIntervalSeconds: 10
+            ),
             time
         );
-        limiter.TryAcquire("c1", ClassroomEventKind.Draw).ShouldBeTrue();
-        limiter.TryAcquire("c1", ClassroomEventKind.Draw).ShouldBeTrue();
-        limiter.TryAcquire("c1", ClassroomEventKind.Draw).ShouldBeFalse();
-        limiter.TryAcquire("c2", ClassroomEventKind.Draw).ShouldBeTrue();
-        limiter.TryAcquire("c1", ClassroomEventKind.Signal).ShouldBeTrue();
-        limiter.TryAcquire("c1", ClassroomEventKind.Signal).ShouldBeFalse();
+        var u1 = Guid.NewGuid();
+        var u2 = Guid.NewGuid();
+        var room = Guid.NewGuid();
+        var otherRoom = Guid.NewGuid();
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Draw).ShouldBeTrue();
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Draw).ShouldBeTrue();
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Draw).ShouldBeFalse();
+        limiter.TryAcquire(u2, room, ClassroomEventKind.Draw).ShouldBeTrue();
+        limiter.TryAcquire(u1, otherRoom, ClassroomEventKind.Draw).ShouldBeTrue();
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Signal).ShouldBeTrue();
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Signal).ShouldBeFalse();
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Persist).ShouldBeTrue();
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Persist).ShouldBeFalse();
 
         time.Advance(TimeSpan.FromSeconds(1));
-        limiter.TryAcquire("c1", ClassroomEventKind.Draw).ShouldBeTrue();
-        limiter.Forget("c1");
-        limiter.TryAcquire("c1", ClassroomEventKind.Signal).ShouldBeTrue();
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Draw).ShouldBeTrue();
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Persist).ShouldBeFalse();
+        time.Advance(TimeSpan.FromSeconds(9));
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Persist).ShouldBeTrue();
+
+        limiter.Forget(u1, room);
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Signal).ShouldBeTrue();
+        limiter.TryAcquire(u1, room, ClassroomEventKind.Persist).ShouldBeTrue();
     }
 }
 

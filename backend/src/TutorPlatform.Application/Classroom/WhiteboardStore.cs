@@ -15,10 +15,21 @@ public enum JoinRoomStatus
 
     /// <summary>Kết nối đang ở phòng khác.</summary>
     InAnotherRoom = 2,
+
+    /// <summary>Người này đã có đủ <see cref="ClassroomSettings.MaxConnectionsPerUserInRoom"/> kết nối trong phòng.</summary>
+    TooManyConnections = 3,
 }
 
-/// <summary>Kết quả vào phòng: <see cref="FirstConnectionOfUser"/> ⇒ cần báo <c>PeerJoined</c> cho người kia.</summary>
-public sealed record JoinRoomResult(JoinRoomStatus Status, bool FirstConnectionOfUser);
+/// <summary>
+/// Kết quả vào phòng: <see cref="FirstConnectionOfUser"/> ⇒ cần báo <c>PeerJoined</c> cho người kia; <see cref="NeedsSeed"/>
+/// ⇒ phòng được tạo mà chưa nạp ảnh chụp (vd. phòng vừa bị gỡ song song lúc kiểm <see cref="IWhiteboardStore.HasRoom"/>) —
+/// bên gọi nạp ảnh chụp mới nhất rồi gọi <see cref="IWhiteboardStore.Seed"/>.
+/// </summary>
+public sealed record JoinRoomResult(
+    JoinRoomStatus Status,
+    bool FirstConnectionOfUser,
+    bool NeedsSeed = false
+);
 
 public enum AddStrokeStatus
 {
@@ -41,8 +52,14 @@ public sealed record LeaveRoomResult(
     long Version
 );
 
-/// <summary>Bản sao trạng thái phòng (để lưu ảnh chụp): nét theo thứ tự vẽ + phiên bản.</summary>
-public sealed record RoomSnapshot(IReadOnlyList<StrokeDto> Strokes, long Version);
+/// <summary>
+/// Bản sao trạng thái phòng (để lưu ảnh chụp): nét theo thứ tự vẽ + phiên bản; <see cref="SavedVersion"/> = phiên bản đã
+/// lưu gần nhất (bằng <see cref="Version"/> ⇒ không có gì mới để lưu).
+/// </summary>
+public sealed record RoomSnapshot(IReadOnlyList<StrokeDto> Strokes, long Version, long SavedVersion)
+{
+    public bool HasUnsavedChanges => Version != SavedVersion;
+}
 
 /// <summary>Phòng bị dọn vì quá cửa sổ giờ; còn thay đổi chưa lưu thì <see cref="UnsavedStrokes"/> khác <c>null</c>.</summary>
 public sealed record ExpiredRoom(
@@ -53,8 +70,10 @@ public sealed record ExpiredRoom(
 
 /// <summary>
 /// Trạng thái bảng trắng trong bộ nhớ theo buổi học (R10, singleton — đủ cho một instance như presence R7): nét theo thứ
-/// tự vẽ (≤ <see cref="WhiteboardSnapshot.MaxStrokes"/> nét và ≤ <see cref="WhiteboardStore.MaxTotalPoints"/> điểm mỗi
-/// phòng), kết nối nào đang trong phòng. Mọi thao tác trong phòng xác định phòng theo <b>connectionId</b> của server.
+/// tự vẽ (≤ <see cref="WhiteboardSnapshot.MaxStrokes"/> nét, ≤ <see cref="WhiteboardStore.MaxTotalPoints"/> điểm và JSON ≤
+/// trần dung lượng ảnh chụp mỗi phòng — ảnh chụp của bảng luôn lưu được), kết nối nào đang trong phòng (≤
+/// <see cref="ClassroomSettings.MaxConnectionsPerUserInRoom"/> mỗi người). Mọi thao tác trong phòng xác định phòng theo
+/// <b>connectionId</b> của server.
 /// </summary>
 public interface IWhiteboardStore
 {
@@ -62,7 +81,7 @@ public interface IWhiteboardStore
 
     /// <summary>
     /// Vào phòng (tạo phòng nếu chưa có, nạp <paramref name="initialStrokes"/> — thường từ ảnh chụp mới nhất — chỉ khi
-    /// phòng vừa được tạo).
+    /// phòng vừa được tạo; <c>null</c> ⇒ phòng tạo ra ở trạng thái "chờ nạp", xem <see cref="JoinRoomResult.NeedsSeed"/>).
     /// </summary>
     JoinRoomResult Join(
         Guid sessionId,
@@ -71,6 +90,12 @@ public interface IWhiteboardStore
         ClassroomParticipantDto participant,
         IReadOnlyList<StrokeDto>? initialStrokes
     );
+
+    /// <summary>
+    /// Nạp ảnh chụp vào phòng đang chờ nạp (đặt trước các nét đã vẽ, bỏ trùng id); lần đầu thắng. <c>false</c> nếu phòng
+    /// không còn hoặc đã nạp/đã xoá bảng.
+    /// </summary>
+    bool Seed(Guid sessionId, IReadOnlyList<StrokeDto> strokes);
 
     ClassroomMembership? GetMembership(string connectionId);
 
@@ -85,8 +110,14 @@ public interface IWhiteboardStore
     /// <summary>Bản sao nét hiện tại; <c>null</c> nếu kết nối không ở phòng này.</summary>
     RoomSnapshot? Snapshot(string connectionId, Guid sessionId);
 
-    /// <summary>Xoá sạch bảng; <c>false</c> nếu kết nối không ở phòng này.</summary>
-    bool Clear(string connectionId, Guid sessionId);
+    /// <summary>
+    /// Lấy-và-xoá sạch bảng trong cùng một khoá: trả đúng các nét đã bị xoá (<see cref="RoomSnapshot.Version"/> là phiên
+    /// bản SAU khi xoá); <c>null</c> nếu kết nối không ở phòng này.
+    /// </summary>
+    RoomSnapshot? Clear(string connectionId, Guid sessionId);
+
+    /// <summary>Đặt lại các nét vừa xoá (lưu ảnh chụp <c>Cleared</c> thất bại) trước các nét vẽ sau đó, bỏ trùng id.</summary>
+    void Restore(Guid sessionId, IReadOnlyList<StrokeDto> strokes);
 
     /// <summary>Kết nối đối phương (người dùng khác <paramref name="exceptUserId"/>) trong phòng.</summary>
     IReadOnlyList<string> PeerConnections(Guid sessionId, Guid exceptUserId);
@@ -105,13 +136,20 @@ public interface IWhiteboardStore
 }
 
 /// <inheritdoc />
-public sealed class WhiteboardStore : IWhiteboardStore
+public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhiteboardStore
 {
     /// <summary>Tổng số điểm tối đa mỗi phòng (chặn phình bộ nhớ/ảnh chụp: 5000 nét × 2000 điểm là quá lớn).</summary>
     public const int MaxTotalPoints = 200_000;
 
+    /// <summary>Dự phòng cho vỏ JSON <c>{"version":1,"strokes":[...]}</c> của ảnh chụp.</summary>
+    public const int SnapshotEnvelopeBytes = 64;
+
+    private readonly ClassroomSettings _settings = settings ?? ClassroomSettings.Default;
     private readonly ConcurrentDictionary<Guid, Room> _rooms = new();
     private readonly ConcurrentDictionary<string, Guid> _connections = new(StringComparer.Ordinal);
+
+    /// <summary>Tổng byte JSON tối đa của các nét trong một phòng (để ảnh chụp không vượt trần dung lượng).</summary>
+    public int MaxBoardBytes => _settings.MaxSnapshotBytes - SnapshotEnvelopeBytes;
 
     public bool HasRoom(Guid sessionId) => _rooms.ContainsKey(sessionId);
 
@@ -129,14 +167,27 @@ public sealed class WhiteboardStore : IWhiteboardStore
         {
             if (_connections.TryGetValue(connectionId, out var current))
             {
-                return current == sessionId
-                    ? new JoinRoomResult(JoinRoomStatus.AlreadyJoined, false)
-                    : new JoinRoomResult(JoinRoomStatus.InAnotherRoom, false);
+                if (current != sessionId)
+                {
+                    return new JoinRoomResult(JoinRoomStatus.InAnotherRoom, false);
+                }
+
+                var joinedRoom = _rooms.GetValueOrDefault(sessionId);
+                var needsSeed = false;
+                if (joinedRoom is not null)
+                {
+                    lock (joinedRoom.Gate)
+                    {
+                        needsSeed = !joinedRoom.Closed && joinedRoom.NeedsSeed;
+                    }
+                }
+
+                return new JoinRoomResult(JoinRoomStatus.AlreadyJoined, false, needsSeed);
             }
 
             var room = _rooms.GetOrAdd(
                 sessionId,
-                id => new Room(id, joinUntil, initialStrokes ?? [])
+                id => new Room(id, joinUntil, initialStrokes, MaxBoardBytes)
             );
             lock (room.Gate)
             {
@@ -147,16 +198,42 @@ public sealed class WhiteboardStore : IWhiteboardStore
                     continue;
                 }
 
+                var ofUser = room.Participants.Values.Count(p => p.UserId == participant.UserId);
+                if (ofUser >= _settings.MaxConnectionsPerUserInRoom)
+                {
+                    return new JoinRoomResult(JoinRoomStatus.TooManyConnections, false);
+                }
+
                 if (!_connections.TryAdd(connectionId, sessionId))
                 {
                     continue;
                 }
 
-                var first = !room.Participants.Values.Any(p => p.UserId == participant.UserId);
                 room.Participants[connectionId] = participant;
                 room.LastUserId = participant.UserId;
-                return new JoinRoomResult(JoinRoomStatus.Joined, first);
+                return new JoinRoomResult(JoinRoomStatus.Joined, ofUser == 0, room.NeedsSeed);
             }
+        }
+    }
+
+    public bool Seed(Guid sessionId, IReadOnlyList<StrokeDto> strokes)
+    {
+        ArgumentNullException.ThrowIfNull(strokes);
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return false;
+        }
+
+        lock (room.Gate)
+        {
+            if (room.Closed || !room.NeedsSeed)
+            {
+                return false;
+            }
+
+            room.NeedsSeed = false;
+            room.Prepend(strokes, MaxBoardBytes);
+            return true;
         }
     }
 
@@ -196,6 +273,7 @@ public sealed class WhiteboardStore : IWhiteboardStore
     public AddStrokeStatus AddStroke(string connectionId, Guid sessionId, StrokeDto stroke)
     {
         ArgumentNullException.ThrowIfNull(stroke);
+        var bytes = WhiteboardLimits.StrokeBytes(stroke);
         return WithMember(
             connectionId,
             sessionId,
@@ -209,13 +287,13 @@ public sealed class WhiteboardStore : IWhiteboardStore
                 if (
                     room.Strokes.Count >= WhiteboardSnapshot.MaxStrokes
                     || room.TotalPoints + stroke.Points.Count > MaxTotalPoints
+                    || room.TotalBytes + bytes > MaxBoardBytes
                 )
                 {
                     return AddStrokeStatus.Full;
                 }
 
-                room.Strokes.Add(stroke.Id, stroke);
-                room.TotalPoints += stroke.Points.Count;
+                room.Append(stroke, bytes);
                 room.Version++;
                 return AddStrokeStatus.Added;
             },
@@ -235,6 +313,7 @@ public sealed class WhiteboardStore : IWhiteboardStore
                 }
 
                 room.TotalPoints -= removed.Points.Count;
+                room.TotalBytes -= WhiteboardLimits.StrokeBytes(removed);
                 room.Version++;
                 return true;
             },
@@ -245,23 +324,47 @@ public sealed class WhiteboardStore : IWhiteboardStore
         WithMember(
             connectionId,
             sessionId,
-            room => new RoomSnapshot([.. room.Strokes.Values], room.Version),
+            room => new RoomSnapshot([.. room.Strokes.Values], room.Version, room.SavedVersion),
             (RoomSnapshot?)null
         );
 
-    public bool Clear(string connectionId, Guid sessionId) =>
+    public RoomSnapshot? Clear(string connectionId, Guid sessionId) =>
         WithMember(
             connectionId,
             sessionId,
             room =>
             {
+                IReadOnlyList<StrokeDto> taken = [.. room.Strokes.Values];
                 room.Strokes.Clear();
                 room.TotalPoints = 0;
+                room.TotalBytes = 0;
+                room.NeedsSeed = false;
                 room.Version++;
-                return true;
+                return new RoomSnapshot(taken, room.Version, room.SavedVersion);
             },
-            false
+            (RoomSnapshot?)null
         );
+
+    public void Restore(Guid sessionId, IReadOnlyList<StrokeDto> strokes)
+    {
+        ArgumentNullException.ThrowIfNull(strokes);
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return;
+        }
+
+        lock (room.Gate)
+        {
+            if (room.Closed)
+            {
+                return;
+            }
+
+            // Không áp trần: các nét này vốn đã nằm trên bảng (chỉ có thể vượt trần một lần, tạm thời).
+            room.Prepend(strokes, int.MaxValue);
+            room.Version++;
+        }
+    }
 
     public IReadOnlyList<string> PeerConnections(Guid sessionId, Guid exceptUserId)
     {
@@ -400,23 +503,19 @@ public sealed class WhiteboardStore : IWhiteboardStore
 
     private sealed class Room
     {
-        public Room(Guid sessionId, DateTimeOffset joinUntil, IReadOnlyList<StrokeDto> initial)
+        public Room(
+            Guid sessionId,
+            DateTimeOffset joinUntil,
+            IReadOnlyList<StrokeDto>? initial,
+            int maxBytes
+        )
         {
             SessionId = sessionId;
             JoinUntil = joinUntil;
-            foreach (
-                var stroke in initial
-                    .DistinctBy(s => s.Id, StringComparer.Ordinal)
-                    .Take(WhiteboardSnapshot.MaxStrokes)
-            )
+            NeedsSeed = initial is null;
+            if (initial is not null)
             {
-                if (TotalPoints + stroke.Points.Count > MaxTotalPoints)
-                {
-                    break;
-                }
-
-                Strokes.Add(stroke.Id, stroke);
-                TotalPoints += stroke.Points.Count;
+                Prepend(initial, maxBytes);
             }
         }
 
@@ -433,6 +532,8 @@ public sealed class WhiteboardStore : IWhiteboardStore
 
         public int TotalPoints { get; set; }
 
+        public long TotalBytes { get; set; }
+
         /// <summary>Tăng sau mỗi thay đổi; bằng <see cref="SavedVersion"/> ⇒ không có gì chưa lưu.</summary>
         public long Version { get; set; }
 
@@ -441,5 +542,52 @@ public sealed class WhiteboardStore : IWhiteboardStore
         public Guid LastUserId { get; set; }
 
         public bool Closed { get; set; }
+
+        /// <summary>Phòng tạo ra mà chưa nạp ảnh chụp mới nhất.</summary>
+        public bool NeedsSeed { get; set; }
+
+        public void Append(StrokeDto stroke, int bytes)
+        {
+            Strokes.Add(stroke.Id, stroke);
+            TotalPoints += stroke.Points.Count;
+            TotalBytes += bytes;
+        }
+
+        /// <summary>Chèn <paramref name="strokes"/> lên trước các nét hiện có (bỏ trùng id), dừng khi chạm trần.</summary>
+        public void Prepend(IReadOnlyList<StrokeDto> strokes, int maxBytes)
+        {
+            var existing = Strokes.ToList();
+            var existingIds = new HashSet<string>(Strokes.Keys, StringComparer.Ordinal);
+            Strokes.Clear();
+            TotalPoints = 0;
+            TotalBytes = 0;
+            var limited = maxBytes != int.MaxValue;
+            foreach (
+                var stroke in strokes
+                    .Where(s => !existingIds.Contains(s.Id))
+                    .DistinctBy(s => s.Id, StringComparer.Ordinal)
+            )
+            {
+                var bytes = WhiteboardLimits.StrokeBytes(stroke);
+                if (
+                    limited
+                    && (
+                        Strokes.Count >= WhiteboardSnapshot.MaxStrokes
+                        || TotalPoints + stroke.Points.Count > MaxTotalPoints
+                        || TotalBytes + bytes > maxBytes
+                    )
+                )
+                {
+                    break;
+                }
+
+                Append(stroke, bytes);
+            }
+
+            foreach (var (_, stroke) in existing)
+            {
+                Append(stroke, WhiteboardLimits.StrokeBytes(stroke));
+            }
+        }
     }
 }

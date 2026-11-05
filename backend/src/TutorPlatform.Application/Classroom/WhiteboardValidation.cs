@@ -42,6 +42,36 @@ public static partial class WhiteboardLimits
 
     public static bool IsValidStrokeId(string? id) =>
         id is not null && StrokeIdPattern().IsMatch(id);
+
+    /// <summary>Số chữ số thập phân giữ lại của toạ độ (đủ chính xác cho khung 10 000 px, giảm dung lượng ảnh chụp).</summary>
+    public const int CoordinateDecimals = 4;
+
+    /// <summary>Tuỳ chọn JSON của ảnh chụp/nét (camelCase như hub).</summary>
+    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    /// <summary>Số byte UTF-8 của nét trong JSON ảnh chụp (kèm dấu phẩy phân tách).</summary>
+    public static int StrokeBytes(StrokeDto stroke) =>
+        JsonSerializer.SerializeToUtf8Bytes(stroke, Json).Length + 1;
+
+    /// <summary>Làm tròn toạ độ về <see cref="CoordinateDecimals"/> chữ số (nét đã kiểm hợp lệ: số trong [0, 1]).</summary>
+    public static StrokeDto RoundCoordinates(StrokeDto stroke)
+    {
+        ArgumentNullException.ThrowIfNull(stroke);
+        return stroke with
+        {
+            Points =
+            [
+                .. stroke.Points.Select(p =>
+                    (IReadOnlyList<double>)
+                        [
+                            .. p.Select(v =>
+                                Math.Round(v, CoordinateDecimals, MidpointRounding.AwayFromZero)
+                            ),
+                        ]
+                ),
+            ],
+        };
+    }
 }
 
 /// <summary>
