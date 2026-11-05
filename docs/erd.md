@@ -1,7 +1,7 @@
 # Sơ đồ thực thể – liên kết (ERD)
 
 Sơ đồ toàn hệ thống TutorPlatform (PostgreSQL 17 + pgvector). Tên bảng/cột dạng `snake_case` (EF Core + `EFCore.NamingConventions`).
-Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đoạn tương ứng. Bảng giai đoạn 1–2 khớp schema thực tế (migration `InitialSchema`, `UniqueNormalizedEmail`, `Phase2TutorBusiness`, `BookingConcurrencyToken`, `TutorProfileConcurrencyToken`), giai đoạn 3 khớp migration `Phase3Payments`; bảng giai đoạn 4 trở đi là thiết kế đích, sẽ chỉnh khi làm.
+Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đoạn tương ứng. Bảng giai đoạn 1–2 khớp schema thực tế (migration `InitialSchema`, `UniqueNormalizedEmail`, `Phase2TutorBusiness`, `BookingConcurrencyToken`, `TutorProfileConcurrencyToken`), giai đoạn 3 khớp migration `Phase3Payments`, `PaymentProviderResponse`, `WithdrawalPayoutReference`; bảng giai đoạn 4 trở đi là thiết kế đích, sẽ chỉnh khi làm.
 
 ## Quy ước chung
 - Khoá chính `id uuid` (UUID v7, sinh ở ứng dụng); bảng nối dùng khoá ghép.
@@ -186,7 +186,7 @@ erDiagram
         uuid id PK
         uuid journal_id FK
         uuid account_id FK
-        numeric amount "khac 0; tong moi journal = 0"
+        numeric amount "CHECK <> 0; tong moi journal = 0"
         numeric balance_after
     }
     payments {
@@ -195,28 +195,31 @@ erDiagram
         uuid user_id FK
         string provider "VnPay | Simulated"
         string txn_ref UK "vnp_TxnRef, 32 ky tu"
-        numeric amount "> 0"
+        numeric amount "CHECK > 0"
         string status "Pending | Succeeded | Failed"
         timestamptz expires_at
         string provider_txn_no
         string response_code
         timestamptz processed_at
-        jsonb provider_response
+        jsonb provider_response "tham so goc cua cong, khong kem chu ky"
         timestamptz created_at
+        timestamptz updated_at
         xid xmin "concurrency token"
     }
     withdrawals {
         uuid id PK
         uuid user_id FK
-        numeric amount "> 0"
+        numeric amount "CHECK > 0"
         string bank_name
         string bank_account "tra ra ngoai da che"
         string account_holder
         string status "Requested | Paid | Rejected | Cancelled"
         uuid processed_by FK "admin"
         string rejection_reason
+        string payout_reference "ma chuyen khoan khi duyet"
         timestamptz processed_at
         timestamptz created_at
+        timestamptz updated_at
         xid xmin "concurrency token"
     }
     session_disputes {
@@ -230,6 +233,7 @@ erDiagram
         uuid resolved_by FK "admin"
         timestamptz resolved_at
         timestamptz created_at
+        timestamptz updated_at
         xid xmin "concurrency token"
     }
 
@@ -338,8 +342,10 @@ erDiagram
     withdrawals |o--o{ ledger_journals : ""
     bookings ||--o{ payments : ""
     users ||--o{ payments : ""
-    users ||--o{ withdrawals : ""
+    users ||--o{ withdrawals : "nguoi rut, admin duyet"
     booking_sessions ||--o| session_disputes : ""
+    bookings ||--o{ session_disputes : ""
+    users ||--o{ session_disputes : "hoc vien mo, admin xu ly"
 
     conversations ||--|{ conversation_participants : ""
     users ||--o{ conversation_participants : ""

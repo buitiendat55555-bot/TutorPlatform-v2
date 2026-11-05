@@ -72,7 +72,7 @@ Mỗi lần khởi động, sau bước migrate (nếu `Database:MigrateOnStartu
 | Cờ | Mặc định | Nội dung |
 |---|---|---|
 | `Seed:ReferenceData` | `true` (cả production) | 3 vai trò, 12 môn học, 6 cấp học |
-| `Seed:Demo` | `false`; profile `http` trong `launchSettings.json` bật `true` | 1 admin, 3 học viên, 6 gia sư (4 đã duyệt, 2 chờ duyệt), mọi tài khoản đã xác nhận email; gia sư có môn/cấp, lịch rảnh hằng tuần (tối các ngày thường + cuối tuần), video giới thiệu; 6 lịch đặt mẫu tính tương đối theo ngày chạy seed (3 đã hoàn thành có đánh giá, 1 định kỳ 4 tuần đã xác nhận, 2 chờ xác nhận) — lịch mẫu chỉ tạo khi giữa học viên và gia sư demo chưa có lịch nào, điểm đánh giá luôn tính lại từ bảng `reviews` |
+| `Seed:Demo` | `false`; profile `http` trong `launchSettings.json` bật `true` | 1 admin, 3 học viên, 6 gia sư (4 đã duyệt, 2 chờ duyệt), mọi tài khoản đã xác nhận email; gia sư có môn/cấp, lịch rảnh hằng tuần (tối các ngày thường + cuối tuần), video giới thiệu; 7 lịch đặt mẫu tính tương đối theo ngày chạy seed (3 đã hoàn thành có đánh giá và đã giải ngân, 1 định kỳ 4 tuần đã xác nhận, 2 chờ xác nhận, 1 buổi hôm qua đang bị khiếu nại) — lịch mẫu chỉ tạo khi giữa học viên và gia sư demo chưa có lịch nào, điểm đánh giá luôn tính lại từ bảng `reviews`; mọi lịch mẫu đã trả qua cổng giả lập (payment + bút toán sổ cái), kèm 1 yêu cầu rút tiền chờ duyệt của gia sư Lan — sổ cái qua kiểm tra toàn vẹn sau seed |
 
 Tài khoản demo không có mật khẩu mặc định. Trước lần chạy đầu, đặt mật khẩu ngẫu nhiên bằng user-secrets (≥ 8 ký tự, có chữ và số). Thiếu mật khẩu thì API ghi cảnh báo và bỏ qua phần demo tương ứng:
 
@@ -174,6 +174,72 @@ Enum trong JSON là chuỗi (`"Online"`, `"Pending"`, `"Monday"`…); thời gia
 | `RateLimiting:BookingCreate:PermitLimit`, `:WindowSeconds` | `10`, `60` | giới hạn `POST /api/bookings` theo người dùng (chưa xác thực: theo IP) |
 
 Thử nhanh với dữ liệu demo: đăng nhập `minhanh.nguyen@demo.tutorplatform.local` → `GET /api/tutors?sort=rating` → `GET /api/tutors/{id}/busy` → `POST /api/bookings` → đăng nhập gia sư tương ứng → `POST /api/bookings/{id}/confirm`.
+
+### Thanh toán — giai đoạn 3
+
+Lịch đặt mới ở `AwaitingPayment`, giữ chỗ 15 phút; học viên trả trước (qua cổng hoặc bằng số dư ví) ⇒ `Pending`, tiền nằm trong **escrow** cho tới khi gia sư xác nhận và buổi học hoàn thành. Hết cửa sổ khiếu nại 24 giờ, job nền giải ngân cho gia sư (trừ phí nền tảng 10%). Huỷ hợp lệ, gia sư từ chối, lịch hết hạn ⇒ hoàn 100% vào ví nội bộ; người dùng rút về ngân hàng, admin duyệt và chuyển khoản thủ công. Mọi biến động tiền là bút toán ghi sổ kép ([ADR 0006](docs/adr/0006-vi-escrow-so-cai-ghi-so-kep.md)); quyết định trả trước và cổng giả lập: [ADR 0007](docs/adr/0007-thanh-toan-truoc-va-cong-gia-lap.md).
+
+**Chọn cổng** (`Payments:Provider`)
+
+| Giá trị | Khi nào | Hành vi |
+|---|---|---|
+| bỏ trống | mặc định | `Simulated` ở Development/Testing, `VnPay` ở môi trường khác |
+| `Simulated` | dev/demo không cần tài khoản VNPay | URL thanh toán trỏ tới trang giả lập của chính API (`/api/payments/simulator`, có nút "thành công"/"thất bại"); trang tự ký tham số rồi gọi **cùng handler IPN** như VNPay thật và chuyển về `App:WebBaseUrl/payments/result`. Bị chặn ở Production |
+| `VnPay` | sandbox VNPay thật | cần `VnPay:TmnCode`, `VnPay:HashSecret`, `VnPay:ReturnUrl` (API không khởi động nếu thiếu) |
+
+Dùng trang giả lập: chạy API như bình thường (profile `http`) → đăng nhập học viên → `POST /api/bookings` → `POST /api/bookings/{id}/payments` → mở `paymentUrl` trong trình duyệt → bấm *Thanh toán thành công* → `GET /api/payments/{txnRef}` trả `Succeeded`, lịch chuyển `Pending`.
+
+**Thử sandbox VNPay thật**: đăng ký merchant sandbox tại https://sandbox.vnpayment.vn/devreg/ để nhận mã website và khoá ký, rồi đặt bằng user-secrets (giá trị dưới đây là giả — **không commit khoá thật**):
+
+```bash
+dotnet user-secrets set "Payments:Provider" "VnPay" --project backend/src/TutorPlatform.Api
+dotnet user-secrets set "VnPay:TmnCode" "ABCD1234" --project backend/src/TutorPlatform.Api
+dotnet user-secrets set "VnPay:HashSecret" "KHOA-GIA-THAY-BANG-KHOA-SANDBOX" --project backend/src/TutorPlatform.Api
+dotnet user-secrets set "VnPay:ReturnUrl" "http://localhost:5080/api/payments/vnpay/return" --project backend/src/TutorPlatform.Api
+```
+
+VNPay gọi IPN từ Internet nên máy dev cần URL công khai: chạy `cloudflared tunnel --url http://localhost:5080` (hoặc `ngrok http 5080`), rồi khai báo `https://<ten-mien-tam>/api/payments/vnpay/ipn` làm IPN URL trong trang quản trị merchant sandbox. Không có URL công khai thì thanh toán vẫn hiện thành công trên trang VNPay nhưng lịch không đổi trạng thái (return URL chỉ để hiển thị, không ghi DB). Môi trường Render/Docker đặt bằng biến môi trường `Payments__Provider`, `VnPay__TmnCode`, `VnPay__HashSecret`, `VnPay__ReturnUrl`.
+
+**Endpoint** — ví và rút tiền dành cho `Student`/`Tutor` (chỉ dữ liệu của chính mình; của người khác ⇒ 404)
+
+| Method | Route | Quyền / ghi chú |
+|---|---|---|
+| POST | `/api/bookings/{id}/payments` | `Student` chủ lịch `AwaitingPayment` → `{paymentUrl, txnRef, expiresAt}`; giới hạn `RateLimiting:PaymentCreate` |
+| POST | `/api/bookings/{id}/pay-with-wallet` | `Student` chủ lịch — trả bằng số dư Available (thiếu ⇒ 400 `wallet.insufficient_funds`) |
+| GET | `/api/payments/{txnRef}` | chủ giao dịch — trạng thái thật của thanh toán |
+| GET | `/api/payments/vnpay/ipn` | ẩn danh (VNPay gọi) — kiểm chữ ký HMAC-SHA512, trả `{RspCode, Message}` |
+| GET | `/api/payments/vnpay/return` | ẩn danh — kiểm chữ ký rồi chuyển về trang kết quả web |
+| GET, POST | `/api/payments/simulator` | ẩn danh, chỉ khi `Provider=Simulated` và không phải Production |
+| POST | `/api/bookings/{id}/sessions/{sessionId}/dispute` (`{reason}`) | `Student` chủ lịch, trong 24 giờ sau khi buổi hoàn thành ⇒ dừng giải ngân |
+| GET | `/api/wallet` | số dư `available`, `escrow`, `withdrawalHold` |
+| GET | `/api/wallet/transactions?page=&pageSize=` | lịch sử bút toán của mình |
+| POST | `/api/withdrawals` (`{amount, bankName, bankAccount, accountHolder}`) | ≥ `Payments:MinWithdrawal`, ≤ Available, tối đa 1 yêu cầu chờ duyệt; giới hạn `RateLimiting:WithdrawalCreate` |
+| GET | `/api/withdrawals?page=&pageSize=` | yêu cầu rút của mình (số tài khoản đã che) |
+| POST | `/api/withdrawals/{id}/cancel` | chủ yêu cầu, khi còn `Requested` |
+| GET | `/api/admin/withdrawals?status=&page=&pageSize=`, `/api/admin/withdrawals/{id}` | `Admin` (chi tiết có số tài khoản đầy đủ) |
+| POST | `/api/admin/withdrawals/{id}/approve` (`{reference?}`), `/reject` (`{reason}`) | `Admin` — xác nhận đã chuyển khoản / trả lại số dư |
+| GET | `/api/admin/disputes?status=&page=&pageSize=` | `Admin` |
+| POST | `/api/admin/disputes/{id}/resolve` (`{action: release\|refund, note}`) | `Admin` — trả gia sư hoặc hoàn học viên |
+| GET | `/api/admin/payments?status=&from=&to=&page=&pageSize=` | `Admin` — giao dịch cổng |
+| GET | `/api/admin/finance/summary?from=&to=` | `Admin` — tiền vào, trả bằng ví, đang giữ, giải ngân, phí, hoàn, rút |
+| GET | `/api/admin/finance/integrity` | `Admin` — kiểm bất biến sổ cái (tổng số dư = 0, số dư = tổng bút toán, journal cân bằng, payment thành công có journal nạp, không tài khoản người dùng âm, escrow = tiền các buổi đang giữ) |
+
+**Cấu hình** (mục `Payments`, khoá VNPay chỉ qua user-secrets/biến môi trường; `appsettings.json` để trống)
+
+| Khoá | Mặc định | Ý nghĩa |
+|---|---|---|
+| `Payments:Provider` | trống | `Simulated` hoặc `VnPay` (xem trên) |
+| `Payments:PaymentTimeoutMinutes` | `15` | thời gian giữ chỗ lịch chờ thanh toán |
+| `Payments:DisputeWindowHours` | `24` | cửa sổ khiếu nại sau khi buổi hoàn thành/vắng mặt |
+| `Payments:PlatformFeePercent` | `10` | phí nền tảng mỗi buổi giải ngân (làm tròn VND, AwayFromZero) |
+| `Payments:ReleaseBatchSize` | `100` | số buổi tối đa mỗi lần chạy job giải ngân |
+| `Payments:MinWithdrawal` | `50000` | số tiền rút tối thiểu (VND) |
+| `Payments:Simulator:HashSecret`, `:BaseUrl` | trống (sinh ngẫu nhiên mỗi lần chạy), `http://localhost:5080` | khoá ký và gốc URL của cổng giả lập (khoá giả lập không phải bí mật thật) |
+| `VnPay:TmnCode`, `VnPay:HashSecret`, `VnPay:ReturnUrl` | trống | user-secrets / biến môi trường |
+| `VnPay:BaseUrl` | `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html` | trang thanh toán VNPay |
+| `App:WebBaseUrl` | `http://localhost:5173` | trang kết quả thanh toán của web |
+
+Dữ liệu demo đã có sẵn tiền: đăng nhập admin → `GET /api/admin/finance/integrity` (đạt), `GET /api/admin/disputes?status=Open` (1 khiếu nại), `GET /api/admin/withdrawals?status=Requested` (yêu cầu rút của gia sư Lan).
 
 ## Kiểm thử
 
