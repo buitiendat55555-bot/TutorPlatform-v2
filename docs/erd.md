@@ -201,6 +201,7 @@ erDiagram
         string provider_txn_no
         string response_code
         timestamptz processed_at
+        jsonb provider_response
         timestamptz created_at
         xid xmin "concurrency token"
     }

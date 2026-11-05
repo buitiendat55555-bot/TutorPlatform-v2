@@ -29,6 +29,14 @@ public sealed class ApiFactory(PostgresFixture postgres)
     /// <summary>Khoá ký JWT chỉ dùng trong test (≥ 32 byte).</summary>
     public const string TestSigningKey = "khoa-ky-jwt-chi-dung-cho-test-tich-hop-0123456789";
 
+    /// <summary>Mã website VNPay giả (8 ký tự) dùng trong test.</summary>
+    public const string TestVnPayTmnCode = "TESTTMN1";
+
+    /// <summary>HashSecret VNPay GIẢ chỉ dùng trong test — test tự ký IPN/return bằng khoá này.</summary>
+    public const string TestVnPayHashSecret = "khoa-ky-vnpay-gia-chi-dung-cho-test-0123456789";
+
+    public const string TestVnPayReturnUrl = "http://localhost/api/payments/vnpay/return";
+
     private Respawner? _respawner;
 
     public string ConnectionString => postgres.ConnectionString;
@@ -139,6 +147,12 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:Public:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:BookingCreate:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:PaymentCreate:PermitLimit", "100000");
+        // Cổng VNPay với khoá giả (giống production); test cổng giả lập dựng host riêng với Provider=Simulated.
+        builder.UseSetting("Payments:Provider", "VnPay");
+        builder.UseSetting("VnPay:TmnCode", TestVnPayTmnCode);
+        builder.UseSetting("VnPay:HashSecret", TestVnPayHashSecret);
+        builder.UseSetting("VnPay:ReturnUrl", TestVnPayReturnUrl);
         // Giới hạn lịch chờ nới rộng cho các test đặt nhiều lịch; test riêng dựng host với giá trị mặc định.
         builder.UseSetting("Booking:MaxPendingPerStudent", "1000");
         builder.UseSetting("Booking:MaxPendingPerTutor", "1000");

@@ -649,6 +649,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("provider");
 
+                    b.Property<string>("ProviderResponse")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("provider_response");
+
                     b.Property<string>("ProviderTxnNo")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")

@@ -60,6 +60,12 @@ public sealed class Payment : AuditableEntity
     /// <summary>Thời điểm chốt trạng thái (thành công/thất bại).</summary>
     public DateTimeOffset? ProcessedAt { get; private set; }
 
+    /// <summary>
+    /// Tham số phản hồi gốc của cổng (JSON object, lưu jsonb) để đối soát — <b>không</b> kèm chữ ký
+    /// (<c>vnp_SecureHash</c>).
+    /// </summary>
+    public string? ProviderResponse { get; private set; }
+
     public static Payment Create(
         Guid bookingId,
         Guid userId,
@@ -109,9 +115,15 @@ public sealed class Payment : AuditableEntity
         Status == PaymentStatus.Pending && ExpiresAt <= now;
 
     /// <summary>IPN báo thành công (P7). Đã chốt ⇒ <c>payment.already_processed</c>.</summary>
-    public void MarkSucceeded(string? providerTxnNo, string? responseCode, DateTimeOffset now)
+    public void MarkSucceeded(
+        string? providerTxnNo,
+        string? responseCode,
+        DateTimeOffset now,
+        string? providerResponse = null
+    )
     {
         EnsurePending();
+        ProviderResponse = providerResponse;
         ProviderTxnNo = Clip(providerTxnNo, ProviderTxnNoMaxLength);
         ResponseCode = Clip(responseCode, ResponseCodeMaxLength);
         ProcessedAt = now.ToUniversalTime();
@@ -119,9 +131,15 @@ public sealed class Payment : AuditableEntity
     }
 
     /// <summary>IPN báo thất bại/huỷ (<c>vnp_ResponseCode != 00</c>). Đã chốt ⇒ <c>payment.already_processed</c>.</summary>
-    public void MarkFailed(string? providerTxnNo, string? responseCode, DateTimeOffset now)
+    public void MarkFailed(
+        string? providerTxnNo,
+        string? responseCode,
+        DateTimeOffset now,
+        string? providerResponse = null
+    )
     {
         EnsurePending();
+        ProviderResponse = providerResponse;
         ProviderTxnNo = Clip(providerTxnNo, ProviderTxnNoMaxLength);
         ResponseCode = Clip(responseCode, ResponseCodeMaxLength);
         ProcessedAt = now.ToUniversalTime();

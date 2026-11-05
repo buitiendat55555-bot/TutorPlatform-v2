@@ -10,6 +10,7 @@ using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Infrastructure.BackgroundJobs;
 using TutorPlatform.Infrastructure.Files;
 using TutorPlatform.Infrastructure.Identity;
+using TutorPlatform.Infrastructure.Payments;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.Infrastructure.Persistence.Seeding;
 
@@ -62,6 +63,7 @@ public static class DependencyInjection
         services.AddScoped<IBookingRepository, BookingRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<ILedgerService, LedgerService>();
+        services.AddPayments();
         services.TryAddSingleton(sp =>
             BookingSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );

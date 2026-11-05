@@ -153,7 +153,7 @@ public class Phase2FlowTests(ApiFactory factory) : DatabaseTest(factory)
         (await AnonymousJsonAsync(busyUrl)).GetArrayLength().ShouldBe(2);
 
         // 4b. Thanh toán (GD3, P1): lịch chờ thanh toán → đã trả, chờ gia sư.
-        // TODO(GD3 Task 7): thay bằng tạo thanh toán + IPN giả lập khi có endpoint thanh toán.
+        // Luồng thật: POST /api/bookings/{id}/payments rồi IPN VNPay ký bằng khoá test (TestPayments).
         await Factory.MarkBookingPaidAsync(bookingId);
 
         // 5. Gia sư xác nhận.

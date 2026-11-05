@@ -44,6 +44,19 @@ public sealed class BookingCreateRateLimitOptions
     public int WindowSeconds { get; set; } = 60;
 }
 
+/// <summary>
+/// Giới hạn tần suất tạo thanh toán (<c>POST /api/bookings/{id}/payments</c>, <c>pay-with-wallet</c>; mục
+/// <c>RateLimiting:PaymentCreate</c>) theo người dùng: chặn spam tạo giao dịch/URL cổng.
+/// </summary>
+public sealed class PaymentCreateRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:PaymentCreate";
+
+    public int PermitLimit { get; set; } = 10;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
 public static class RateLimiting
 {
     /// <summary>Policy cho đăng ký/đăng nhập/làm mới/gửi lại mail/xác nhận: fixed window theo IP.</summary>
@@ -54,6 +67,9 @@ public static class RateLimiting
 
     /// <summary>Policy cho tạo lịch đặt: fixed window theo id người dùng (claim <c>sub</c>), chưa xác thực thì theo IP.</summary>
     public const string BookingCreatePolicy = "booking-create";
+
+    /// <summary>Policy cho tạo thanh toán: fixed window theo id người dùng.</summary>
+    public const string PaymentCreatePolicy = "payment-create";
 
     public static IServiceCollection AddApiRateLimiting(this IServiceCollection services)
     {
@@ -77,6 +93,15 @@ public static class RateLimiting
             .Validate(
                 o => o.PermitLimit > 0 && o.WindowSeconds > 0,
                 "RateLimiting:BookingCreate phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<PaymentCreateRateLimitOptions>()
+            .BindConfiguration(PaymentCreateRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:PaymentCreate phải > 0."
             )
             .ValidateOnStart();
 
@@ -110,6 +135,18 @@ public static class RateLimiting
                     var limits = httpContext
                         .RequestServices.GetRequiredService<
                             IOptions<BookingCreateRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                PaymentCreatePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<PaymentCreateRateLimitOptions>
                         >()
                         .Value;
                     return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);

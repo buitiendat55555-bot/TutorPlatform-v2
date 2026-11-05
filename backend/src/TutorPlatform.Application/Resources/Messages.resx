@@ -381,4 +381,16 @@
   <data name="WalletConcurrencyConflict" xml:space="preserve">
     <value>Số dư ví vừa thay đổi, vui lòng thử lại.</value>
   </data>
+  <data name="PaymentNotFound" xml:space="preserve">
+    <value>Không tìm thấy giao dịch thanh toán.</value>
+  </data>
+  <data name="PaymentBookingNotPayable" xml:space="preserve">
+    <value>Lịch đặt này không ở trạng thái chờ thanh toán.</value>
+  </data>
+  <data name="PaymentBookingExpired" xml:space="preserve">
+    <value>Lịch đặt đã quá hạn thanh toán, vui lòng đặt lại.</value>
+  </data>
+  <data name="PaymentConcurrencyConflict" xml:space="preserve">
+    <value>Lịch đặt vừa được cập nhật bởi thao tác khác, vui lòng tải lại rồi thử lại.</value>
+  </data>
 </root>

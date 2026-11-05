@@ -142,6 +142,8 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(p => p.Amount).HasPrecision(MoneyColumn.Precision, MoneyColumn.Scale);
         builder.Property(p => p.ProviderTxnNo).HasMaxLength(Payment.ProviderTxnNoMaxLength);
         builder.Property(p => p.ResponseCode).HasMaxLength(Payment.ResponseCodeMaxLength);
+        // Tham số phản hồi gốc của cổng (không kèm chữ ký) để đối soát.
+        builder.Property(p => p.ProviderResponse).HasColumnType("jsonb");
         builder.Property<uint>(BookingConfiguration.RowVersionProperty).IsRowVersion();
 
         builder.HasIndex(p => p.TxnRef).IsUnique();

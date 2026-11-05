@@ -32,4 +32,23 @@
     <value>Dữ liệu gửi lên quá lớn.</value>
     <comment>413 request_too_large</comment>
   </data>
+  <data name="SimulatorTitle" xml:space="preserve">
+    <value>Cổng thanh toán giả lập</value>
+  </data>
+  <data name="SimulatorNotice" xml:space="preserve">
+    <value>Trang này chỉ dùng khi phát triển — không có tiền thật nào được chuyển.</value>
+  </data>
+  <data name="SimulatorOrder" xml:space="preserve">
+    <value>Mã giao dịch: {0} — Số tiền: {1} VND</value>
+    <comment>{0}: mã giao dịch, {1}: số tiền đã định dạng</comment>
+  </data>
+  <data name="SimulatorSucceed" xml:space="preserve">
+    <value>Thanh toán thành công</value>
+  </data>
+  <data name="SimulatorFail" xml:space="preserve">
+    <value>Thanh toán thất bại</value>
+  </data>
+  <data name="SimulatorInvalidOrder" xml:space="preserve">
+    <value>Liên kết thanh toán không hợp lệ hoặc đã hết hiệu lực.</value>
+  </data>
 </root>

@@ -1280,7 +1280,7 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     /// <summary>
-    /// Đặt lịch (201) rồi mặc định đánh dấu đã thanh toán (<see cref="TestPayments.MarkBookingPaidAsync"/>) ⇒ lịch
+    /// Đặt lịch (201) rồi mặc định thanh toán qua tạo giao dịch + IPN ký bằng khoá test (<see cref="TestPayments.MarkBookingPaidAsync"/>) ⇒ lịch
     /// <c>Pending</c> chờ gia sư như luồng GD2; <paramref name="paid"/> = false giữ <c>AwaitingPayment</c>.
     /// </summary>
     private async Task<Guid> CreateOkAsync(string token, object body, bool paid = true)
