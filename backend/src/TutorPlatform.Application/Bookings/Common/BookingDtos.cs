@@ -16,7 +16,8 @@ public sealed record BookingSessionDto(
     SessionStatus Status,
     PayoutStatus PayoutStatus,
     DateTimeOffset? ReleaseAfter,
-    DateTimeOffset? CompletedAt
+    DateTimeOffset? CompletedAt,
+    bool CompletedAutomatically
 );
 
 /// <summary>

@@ -373,6 +373,35 @@ public sealed class Booking : AuditableEntity
     }
 
     /// <summary>
+    /// Job nền tự hoàn thành buổi gia sư không chốt: buổi <see cref="SessionStatus.Scheduled"/> đang
+    /// <see cref="PayoutStatus.Held"/> của lịch đã xác nhận (hoặc đã huỷ nhưng buổi này qua giờ trước lúc huỷ), kết thúc từ
+    /// <see cref="BookingPolicy.AutoCompleteAfter"/> trở lên ⇒ <see cref="SessionStatus.Completed"/> với
+    /// <see cref="BookingSession.CompletedAutomatically"/>, tiền chuyển <see cref="PayoutStatus.ReleasePending"/> với cửa sổ
+    /// khiếu nại như thường (học viên vẫn khiếu nại được). Lịch xác nhận hết buổi chờ ⇒ <see cref="BookingStatus.Completed"/>.
+    /// Chưa tới hạn ⇒ <c>booking.auto_complete_not_due</c>.
+    /// </summary>
+    public BookingSession AutoCompleteSession(
+        Guid sessionId,
+        DateTimeOffset now,
+        BookingPolicy? policy = null
+    )
+    {
+        var p = policy ?? BookingPolicy.Default;
+        var session = EndedScheduledSession(sessionId, now);
+        if (session.PayoutStatus != PayoutStatus.Held || session.EndsAt + p.AutoCompleteAfter > now)
+        {
+            throw new DomainException(
+                "booking.auto_complete_not_due",
+                DomainMessages.BookingAutoCompleteNotDue
+            );
+        }
+
+        session.CompleteAutomatically(now, p.DisputeWindow);
+        CompleteIfFinished();
+        return session;
+    }
+
+    /// <summary>
     /// Gia sư đánh dấu học viên vắng mặt (sau giờ kết thúc — D7); như <see cref="CompleteSession"/>, chạy được cả trên
     /// lịch đã huỷ cho buổi đã qua giờ chưa chốt. Gia sư vẫn được trả tiền buổi (P3).
     /// </summary>

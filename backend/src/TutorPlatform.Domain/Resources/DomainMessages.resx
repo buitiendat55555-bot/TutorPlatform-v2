@@ -176,6 +176,9 @@
   <data name="BookingSessionNotScheduled" xml:space="preserve">
     <value>Buổi học không còn ở trạng thái chờ học.</value>
   </data>
+  <data name="BookingAutoCompleteNotDue" xml:space="preserve">
+    <value>Buổi học chưa tới hạn tự động hoàn thành.</value>
+  </data>
   <data name="BookingSessionNotEnded" xml:space="preserve">
     <value>Buổi học chưa kết thúc.</value>
   </data>

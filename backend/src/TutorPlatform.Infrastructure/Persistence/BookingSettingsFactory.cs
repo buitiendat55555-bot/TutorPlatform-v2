@@ -13,6 +13,7 @@ internal static class BookingSettingsFactory
     public const string MaxPendingPerTutorKey = "Booking:MaxPendingPerTutor";
     public const string PaymentTimeoutMinutesKey = "Payments:PaymentTimeoutMinutes";
     public const string DisputeWindowHoursKey = "Payments:DisputeWindowHours";
+    public const string AutoCompleteAfterHoursKey = "Payments:AutoCompleteAfterHours";
 
     public static BookingSettings Create(IConfiguration configuration) =>
         BookingSettings.CreateDefault(
@@ -53,6 +54,12 @@ internal static class BookingSettingsFactory
                     DisputeWindowHoursKey,
                     BookingPolicy.DefaultDisputeWindowHours,
                     min: 0
+                ),
+                AutoCompleteAfterHours = Read(
+                    configuration,
+                    AutoCompleteAfterHoursKey,
+                    BookingPolicy.DefaultAutoCompleteAfterHours,
+                    min: 1
                 ),
             }
         );

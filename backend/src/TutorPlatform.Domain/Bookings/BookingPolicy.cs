@@ -19,6 +19,7 @@ public sealed record BookingPolicy
     public const int DefaultMaxPendingPerTutor = 1;
     public const int DefaultPaymentTimeoutMinutes = 15;
     public const int DefaultDisputeWindowHours = 24;
+    public const int DefaultAutoCompleteAfterHours = 48;
     public const int ReasonMaxLength = 1000;
 
     /// <summary>Múi giờ hiển thị và quy đổi lịch rảnh (IANA, chạy cả Windows/Linux trên .NET 10).</summary>
@@ -60,4 +61,13 @@ public sealed record BookingPolicy
     public int DisputeWindowHours { get; init; } = DefaultDisputeWindowHours;
 
     public TimeSpan DisputeWindow => TimeSpan.FromHours(DisputeWindowHours);
+
+    /// <summary>
+    /// Buổi <see cref="SessionStatus.Scheduled"/> đã trả tiền mà gia sư không chốt (hoàn thành/vắng mặt) sau ngần này giờ
+    /// kể từ giờ kết thúc (<c>Payments:AutoCompleteAfterHours</c>) được hệ thống tự đánh dấu hoàn thành — tiền escrow không
+    /// kẹt mãi; học viên vẫn khiếu nại được trong <see cref="DisputeWindow"/>.
+    /// </summary>
+    public int AutoCompleteAfterHours { get; init; } = DefaultAutoCompleteAfterHours;
+
+    public TimeSpan AutoCompleteAfter => TimeSpan.FromHours(AutoCompleteAfterHours);
 }

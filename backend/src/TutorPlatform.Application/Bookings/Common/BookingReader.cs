@@ -74,7 +74,8 @@ internal static class BookingReader
                     s.Status,
                     s.PayoutStatus,
                     s.ReleaseAfter,
-                    s.CompletedAt
+                    s.CompletedAt,
+                    s.CompletedAutomatically
                 )),
             cancellationToken
         );

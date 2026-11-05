@@ -280,6 +280,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("completed_at");
 
+                    b.Property<bool>("CompletedAutomatically")
+                        .HasColumnType("boolean")
+                        .HasColumnName("completed_automatically");
+
                     b.Property<DateTimeOffset>("EndsAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ends_at");
@@ -322,6 +326,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BookingId")
                         .HasDatabaseName("ix_booking_sessions_booking_id");
+
+                    b.HasIndex("EndsAt")
+                        .HasDatabaseName("ix_booking_sessions_ends_at_scheduled_held")
+                        .HasFilter("status = 'Scheduled' AND payout_status = 'Held'");
 
                     b.HasIndex("StartsAt")
                         .HasDatabaseName("ix_booking_sessions_starts_at_scheduled")

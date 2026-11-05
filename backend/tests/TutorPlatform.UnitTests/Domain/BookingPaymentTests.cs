@@ -405,6 +405,84 @@ public class BookingPaymentTests
         return (booking, session);
     }
 
+    // ---------- Tự hoàn thành buổi gia sư không chốt ----------
+
+    [Fact]
+    public void AutoCompleteSession_ConfirmedAfterDelay_CompletedAutomatically_ReleasePending_BookingCompleted()
+    {
+        var booking = NewPaidBooking();
+        booking.Confirm(Now);
+        var session = booking.Sessions.Single();
+        var policy = BookingPolicy.Default;
+        var now = session.EndsAt + policy.AutoCompleteAfter;
+
+        booking.AutoCompleteSession(session.Id, now, policy);
+
+        session.Status.ShouldBe(SessionStatus.Completed);
+        session.CompletedAutomatically.ShouldBeTrue();
+        session.CompletedAt.ShouldBe(now);
+        session.PayoutStatus.ShouldBe(PayoutStatus.ReleasePending);
+        session.ReleaseAfter.ShouldBe(now + policy.DisputeWindow);
+        booking.Status.ShouldBe(BookingStatus.Completed);
+    }
+
+    [Fact]
+    public void AutoCompleteSession_BeforeDelay_NotDue_AndTutorCompletionIsNotAutomatic()
+    {
+        var booking = NewPaidBooking();
+        booking.Confirm(Now);
+        var session = booking.Sessions.Single();
+        var almost =
+            session.EndsAt + BookingPolicy.Default.AutoCompleteAfter - TimeSpan.FromSeconds(1);
+
+        ShouldFail(
+            () => booking.AutoCompleteSession(session.Id, almost),
+            "booking.auto_complete_not_due"
+        );
+
+        booking.CompleteSession(session.Id, almost);
+        session.CompletedAutomatically.ShouldBeFalse();
+        ShouldFail(
+            () => booking.AutoCompleteSession(session.Id, almost.AddDays(10)),
+            "booking.invalid_status"
+        );
+    }
+
+    [Fact]
+    public void AutoCompleteSession_CancelledBookingWithPastUnsettledSession_CompletesThatSession_StaysCancelled()
+    {
+        var booking = NewPaidBooking(weeks: 2);
+        booking.Confirm(Now);
+        var first = booking.Sessions.OrderBy(s => s.StartsAt).First();
+        var second = booking.Sessions.OrderBy(s => s.StartsAt).Last();
+        // Gia sư huỷ sau buổi đầu (chưa chốt): buổi sau hoàn tiền, buổi đầu vẫn Scheduled + Held.
+        booking.Cancel(BookingParty.Tutor, "Bận", first.EndsAt.AddHours(1), BookingPolicy.Default);
+
+        booking.AutoCompleteSession(
+            first.Id,
+            first.EndsAt + BookingPolicy.Default.AutoCompleteAfter
+        );
+
+        first.Status.ShouldBe(SessionStatus.Completed);
+        first.PayoutStatus.ShouldBe(PayoutStatus.ReleasePending);
+        second.PayoutStatus.ShouldBe(PayoutStatus.Refunded);
+        booking.Status.ShouldBe(BookingStatus.Cancelled);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AutoCompleteSession_PendingOrUnpaid_Refused(bool paid)
+    {
+        var booking = paid ? NewPaidBooking() : NewBooking();
+        var session = booking.Sessions.Single();
+
+        ShouldFail(
+            () => booking.AutoCompleteSession(session.Id, session.EndsAt.AddDays(5)),
+            "booking.invalid_status"
+        );
+    }
+
     private static void ShouldFail(Action action, string code) =>
         Should.Throw<DomainException>(action).Code.ShouldBe(code);
 }

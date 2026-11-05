@@ -64,6 +64,12 @@ public sealed class BookingSession : Entity
     /// <summary>Thời điểm gia sư đánh dấu hoàn thành/vắng mặt.</summary>
     public DateTimeOffset? CompletedAt { get; private set; }
 
+    /// <summary>
+    /// Hệ thống tự đánh dấu hoàn thành vì gia sư không chốt buổi đã qua giờ (xem
+    /// <see cref="BookingPolicy.AutoCompleteAfter"/>), không phải gia sư xác nhận.
+    /// </summary>
+    public bool CompletedAutomatically { get; private set; }
+
     public int DurationMinutes => (int)(EndsAt - StartsAt).TotalMinutes;
 
     /// <summary>Đánh dấu đã nhắc lịch (gọi sau khi gửi email thành công).</summary>
@@ -81,6 +87,13 @@ public sealed class BookingSession : Entity
         Status = SessionStatus.Completed;
         CompletedAt = now;
         StartReleaseWindow(now, disputeWindow);
+    }
+
+    /// <summary>Hệ thống tự hoàn thành buổi gia sư bỏ quên: như <see cref="Complete"/>, kèm cờ <see cref="CompletedAutomatically"/>.</summary>
+    internal void CompleteAutomatically(DateTimeOffset now, TimeSpan disputeWindow)
+    {
+        Complete(now, disputeWindow);
+        CompletedAutomatically = true;
     }
 
     internal void MarkNoShow(DateTimeOffset now, TimeSpan disputeWindow)

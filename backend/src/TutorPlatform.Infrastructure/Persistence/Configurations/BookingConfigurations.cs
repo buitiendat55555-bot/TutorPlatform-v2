@@ -92,6 +92,12 @@ internal sealed class BookingSessionConfiguration : IEntityTypeConfiguration<Boo
         // Job giải ngân quét buổi chờ giải ngân đã hết cửa sổ khiếu nại (P3).
         builder.HasIndex(s => new { s.PayoutStatus, s.ReleaseAfter });
 
+        // Job tự hoàn thành quét buổi chờ học đã trả tiền theo giờ kết thúc.
+        builder
+            .HasIndex(s => s.EndsAt)
+            .HasDatabaseName("ix_booking_sessions_ends_at_scheduled_held")
+            .HasFilter("status = 'Scheduled' AND payout_status = 'Held'");
+
         // Job nhắc lịch / tìm buổi sắp tới chỉ quét buổi còn chờ học.
         builder
             .HasIndex(s => s.StartsAt)
