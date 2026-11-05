@@ -416,6 +416,243 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("subjects", (string)null);
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Chat.ChatAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AttachedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("attached_at");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("file_name");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("storage_key");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at");
+
+                    b.Property<Guid>("UploaderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uploader_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_chat_attachments");
+
+                    b.HasIndex("ConversationId")
+                        .HasDatabaseName("ix_chat_attachments_conversation_id");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_chat_attachments_storage_key");
+
+                    b.HasIndex("UploadedAt")
+                        .HasDatabaseName("ix_chat_attachments_uploaded_at")
+                        .HasFilter("attached_at IS NULL");
+
+                    b.HasIndex("UploaderId")
+                        .HasDatabaseName("ix_chat_attachments_uploader_id");
+
+                    b.ToTable("chat_attachments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_chat_attachments_size", "size_bytes > 0 AND size_bytes <= 10485760");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Chat.Conversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("LastMessageAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_message_at");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_id");
+
+                    b.Property<Guid>("TutorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_conversations");
+
+                    b.HasIndex("TutorId")
+                        .HasDatabaseName("ix_conversations_tutor_id");
+
+                    b.HasIndex("StudentId", "TutorId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_conversations_student_id_tutor_id");
+
+                    b.ToTable("conversations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_conversations_distinct_participants", "student_id <> tutor_id");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Chat.ConversationParticipant", b =>
+                {
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("joined_at");
+
+                    b.Property<DateTimeOffset?>("LastReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_read_at");
+
+                    b.HasKey("ConversationId", "UserId")
+                        .HasName("pk_conversation_participants");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_conversation_participants_user_id");
+
+                    b.ToTable("conversation_participants", (string)null);
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Chat.Message", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AttachmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("attachment_id");
+
+                    b.Property<string>("Content")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("content");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sender_id");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_messages");
+
+                    b.HasIndex("AttachmentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_messages_attachment_id");
+
+                    b.HasIndex("SenderId")
+                        .HasDatabaseName("ix_messages_sender_id");
+
+                    b.HasIndex("ConversationId", "SentAt", "Id")
+                        .IsDescending(false, true, true)
+                        .HasDatabaseName("ix_messages_conversation_id_sent_at_id");
+
+                    b.ToTable("messages", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_messages_type_payload", "(type = 'Text' AND content IS NOT NULL AND attachment_id IS NULL) OR (type IN ('Image', 'File') AND attachment_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Classroom.WhiteboardSnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BookingSessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_session_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("reason");
+
+                    b.Property<int>("StrokeCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("stroke_count");
+
+                    b.HasKey("Id")
+                        .HasName("pk_whiteboard_snapshots");
+
+                    b.HasIndex("CreatedBy")
+                        .HasDatabaseName("ix_whiteboard_snapshots_created_by");
+
+                    b.HasIndex("BookingSessionId", "CreatedAt")
+                        .HasDatabaseName("ix_whiteboard_snapshots_booking_session_id_created_at");
+
+                    b.ToTable("whiteboard_snapshots", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_whiteboard_snapshots_stroke_count", "stroke_count BETWEEN 0 AND 5000");
+                        });
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Disputes.SessionDispute", b =>
                 {
                     b.Property<Guid>("Id")
@@ -627,6 +864,56 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_ledger_entries_amount_non_zero", "amount <> 0");
                         });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Notifications.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Data")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notifications");
+
+                    b.HasIndex("UserId", "ReadAt", "CreatedAt")
+                        .IsDescending(false, false, true)
+                        .HasDatabaseName("ix_notifications_user_id_read_at_created_at");
+
+                    b.ToTable("notifications", (string)null);
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Payments.Payment", b =>
@@ -1412,6 +1699,97 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_booking_sessions_tutor_profiles_tutor_profile_id");
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Chat.ChatAttachment", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Chat.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_chat_attachments_conversations_conversation_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UploaderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_chat_attachments_users_uploader_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Chat.Conversation", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversations_users_student_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("TutorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversations_users_tutor_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Chat.ConversationParticipant", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Chat.Conversation", null)
+                        .WithMany("Participants")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversation_participants_conversations_conversation_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversation_participants_users_user_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Chat.Message", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Chat.ChatAttachment", null)
+                        .WithOne()
+                        .HasForeignKey("TutorPlatform.Domain.Chat.Message", "AttachmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_messages_chat_attachments_attachment_id");
+
+                    b.HasOne("TutorPlatform.Domain.Chat.Conversation", null)
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_messages_conversations_conversation_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_messages_users_sender_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Classroom.WhiteboardSnapshot", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Bookings.BookingSession", null)
+                        .WithMany()
+                        .HasForeignKey("BookingSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_whiteboard_snapshots_booking_sessions_booking_session_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_whiteboard_snapshots_users_created_by");
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Disputes.SessionDispute", b =>
                 {
                     b.HasOne("TutorPlatform.Domain.Bookings.Booking", null)
@@ -1487,6 +1865,16 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_ledger_entries_journals_journal_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Notifications.Notification", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_notifications_users_user_id");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Payments.Payment", b =>
@@ -1629,6 +2017,11 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("TutorPlatform.Domain.Bookings.Booking", b =>
                 {
                     b.Navigation("Sessions");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Chat.Conversation", b =>
+                {
+                    b.Navigation("Participants");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Ledger.Journal", b =>

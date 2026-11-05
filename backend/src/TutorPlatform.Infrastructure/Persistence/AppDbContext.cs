@@ -5,9 +5,12 @@ using Npgsql;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.Chat;
+using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Domain.Disputes;
 using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
@@ -57,6 +60,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<SessionDispute> SessionDisputes => Set<SessionDispute>();
 
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+
+    public DbSet<ConversationParticipant> ConversationParticipants =>
+        Set<ConversationParticipant>();
+
+    public DbSet<Message> Messages => Set<Message>();
+
+    public DbSet<ChatAttachment> ChatAttachments => Set<ChatAttachment>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<WhiteboardSnapshot> WhiteboardSnapshots => Set<WhiteboardSnapshot>();
+
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     IQueryable<Subject> IAppDbContext.Subjects => Subjects;
@@ -90,6 +106,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<Withdrawal> IAppDbContext.Withdrawals => Withdrawals;
 
     IQueryable<SessionDispute> IAppDbContext.SessionDisputes => SessionDisputes;
+
+    IQueryable<Conversation> IAppDbContext.Conversations => Conversations;
+
+    IQueryable<ConversationParticipant> IAppDbContext.ConversationParticipants =>
+        ConversationParticipants;
+
+    IQueryable<Message> IAppDbContext.Messages => Messages;
+
+    IQueryable<ChatAttachment> IAppDbContext.ChatAttachments => ChatAttachments;
+
+    IQueryable<Notification> IAppDbContext.Notifications => Notifications;
+
+    IQueryable<WhiteboardSnapshot> IAppDbContext.WhiteboardSnapshots => WhiteboardSnapshots;
 
     void IAppDbContext.Add<TEntity>(TEntity entity) => Add(entity);
 

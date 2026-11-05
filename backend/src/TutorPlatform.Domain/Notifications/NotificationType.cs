@@ -1,0 +1,24 @@
+namespace TutorPlatform.Domain.Notifications;
+
+/// <summary>Loại thông báo (R5) — nội dung tiếng Việt dựng từ resx theo loại; lưu dạng chuỗi.</summary>
+public enum NotificationType
+{
+    /// <summary>Gia sư: có lịch đặt mới đã thanh toán, chờ xác nhận.</summary>
+    BookingPaid = 0,
+    BookingConfirmed = 1,
+    BookingRejected = 2,
+    BookingCancelled = 3,
+    BookingExpired = 4,
+    SessionReminder = 5,
+    SessionAutoCompleted = 6,
+    PayoutReleased = 7,
+    DisputeOpened = 8,
+    DisputeResolved = 9,
+    WithdrawalPaid = 10,
+    WithdrawalRejected = 11,
+    TutorProfileApproved = 12,
+    TutorProfileRejected = 13,
+
+    /// <summary>Tin nhắn mới khi người nhận không mở kết nối chat.</summary>
+    NewMessage = 14,
+}

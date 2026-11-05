@@ -1,7 +1,7 @@
 # Sơ đồ thực thể – liên kết (ERD)
 
 Sơ đồ toàn hệ thống TutorPlatform (PostgreSQL 17 + pgvector). Tên bảng/cột dạng `snake_case` (EF Core + `EFCore.NamingConventions`).
-Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đoạn tương ứng. Bảng giai đoạn 1–2 khớp schema thực tế (migration `InitialSchema`, `UniqueNormalizedEmail`, `Phase2TutorBusiness`, `BookingConcurrencyToken`, `TutorProfileConcurrencyToken`), giai đoạn 3 khớp migration `Phase3Payments`, `PaymentProviderResponse`, `WithdrawalPayoutReference`; bảng giai đoạn 4 trở đi là thiết kế đích, sẽ chỉnh khi làm.
+Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đoạn tương ứng. Bảng giai đoạn 1–2 khớp schema thực tế (migration `InitialSchema`, `UniqueNormalizedEmail`, `Phase2TutorBusiness`, `BookingConcurrencyToken`, `TutorProfileConcurrencyToken`), giai đoạn 3 khớp migration `Phase3Payments`, `PaymentProviderResponse`, `WithdrawalPayoutReference`, giai đoạn 4 khớp migration `Phase4Realtime`; bảng giai đoạn 7 trở đi là thiết kế đích, sẽ chỉnh khi làm.
 
 ## Quy ước chung
 - Khoá chính `id uuid` (UUID v7, sinh ở ứng dụng); bảng nối dùng khoá ghép.
@@ -17,7 +17,7 @@ Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đ
 | 1 – Nền backend | `users`, `roles`, `user_roles`, `user_logins`, `user_claims`, `user_tokens`, `role_claims` (ASP.NET Identity), `refresh_tokens`, `student_profiles`, `tutor_profiles`, `subjects`, `grade_levels`, `tutor_subjects`; bật extension `vector` |
 | 2 – Nghiệp vụ gia sư | `tutor_certificates`, `tutor_availabilities`, `bookings`, `booking_sessions`, `reviews` |
 | 3 – Thanh toán | `ledger_accounts`, `ledger_journals`, `ledger_entries`, `payments`, `withdrawals`, `session_disputes` |
-| 4 – Realtime | `conversations`, `conversation_participants`, `messages`, `notifications` |
+| 4 – Realtime | `conversations`, `conversation_participants`, `messages`, `chat_attachments`, `notifications`, `whiteboard_snapshots` |
 | 7 – Trợ giảng AI | `documents`, `document_chunks` (`vector(768)`), `ai_conversations`, `ai_messages`, `ai_usage_logs` |
 
 ## Sơ đồ
@@ -239,34 +239,58 @@ erDiagram
         xid xmin "concurrency token"
     }
 
-    %% ===== Giai đoạn 4: chat, thông báo =====
+    %% ===== Giai đoạn 4: chat, thông báo, bảng trắng =====
     conversations {
         uuid id PK
-        uuid booking_id FK "tuy chon"
+        uuid student_id FK "users.id; UK (student_id, tutor_id)"
+        uuid tutor_id FK "users.id cua gia su; CHECK <> student_id"
         timestamptz last_message_at
+        timestamptz created_at
+        timestamptz updated_at
     }
     conversation_participants {
         uuid conversation_id PK, FK
         uuid user_id PK, FK
-        timestamptz last_read_at
+        timestamptz joined_at
+        timestamptz last_read_at "chi tien len"
     }
     messages {
         uuid id PK
         uuid conversation_id FK
         uuid sender_id FK
         string type "Text | Image | File"
-        string content
-        string attachment_url
+        string content "<= 4000, luu nguyen van"
+        uuid attachment_id FK, UK "CHECK theo type"
         timestamptz sent_at
+    }
+    chat_attachments {
+        uuid id PK
+        uuid conversation_id FK
+        uuid uploader_id FK
+        string storage_key UK
+        string file_name
+        string content_type "tu magic bytes"
+        bigint size_bytes "<= 10 MB"
+        timestamptz uploaded_at
+        timestamptz attached_at "null = mo coi"
     }
     notifications {
         uuid id PK
         uuid user_id FK
-        string type
+        string type "BookingPaid | BookingConfirmed | ... | NewMessage"
         string title
         string body
         jsonb data
         timestamptz read_at
+        timestamptz created_at
+    }
+    whiteboard_snapshots {
+        uuid id PK
+        uuid booking_session_id FK
+        uuid created_by FK
+        string reason "Manual | Cleared | RoomClosed"
+        jsonb data "danh sach net ve"
+        int stroke_count "0-5000"
         timestamptz created_at
     }
 
@@ -353,7 +377,10 @@ erDiagram
     users ||--o{ conversation_participants : ""
     conversations ||--o{ messages : ""
     users ||--o{ messages : "gui"
+    conversations ||--o{ chat_attachments : ""
+    chat_attachments |o--o| messages : "dinh kem"
     users ||--o{ notifications : ""
+    booking_sessions ||--o{ whiteboard_snapshots : ""
 
     users ||--o{ documents : ""
     bookings |o--o{ documents : ""
@@ -377,3 +404,6 @@ erDiagram
 - **Index (GD2)**: `tutor_profiles(hourly_rate)`, `tutor_profiles(rating_average)`, `bookings(status)`, `bookings(student_id, status)`, `bookings(tutor_profile_id, status)`, `reviews(tutor_profile_id, created_at)`, `tutor_availabilities(tutor_profile_id, day_of_week)`.
 - **Concurrency**: `bookings` dùng cột hệ thống `xmin` làm concurrency token (migration `BookingConcurrencyToken` chỉ ghi vào model, không thêm cột thật); đổi một buổi học cũng "chạm" booking cha nên mọi thao tác song song trên cùng booking (xác nhận/huỷ/hoàn thành, job nhắc lịch) bên đến sau nhận 409 — xem [ADR 0005](adr/0005-background-job-nhac-lich.md).
 - **Enum** lưu dạng chuỗi `varchar(32)` (`status`, `type`, `mode`, `teaching_mode`, `cancelled_by`); riêng `day_of_week` là số nguyên (`System.DayOfWeek`).
+- **Chat (GD4, R1–R4)**: mỗi cặp (học viên, gia sư) một hội thoại — unique `conversations(student_id, tutor_id)` (id tài khoản, không phải id hồ sơ), CHECK `ck_conversations_distinct_participants`. `conversation_participants` (khoá ghép) giữ `last_read_at` chỉ tiến lên. Lịch sử phân trang con trỏ theo index `messages(conversation_id, sent_at DESC, id DESC)`; CHECK `ck_messages_type_payload` (Text có nội dung, không đính kèm; Image/File có đính kèm). Đính kèm tải trước (`chat_attachments`, ≤ 10 MB, `storage_key` unique), gắn vào tối đa một tin (`messages.attachment_id` unique, `attached_at`); index một phần `chat_attachments(uploaded_at) WHERE attached_at IS NULL` cho job dọn tệp mồ côi. Tin nhắn/đính kèm không xoá dây chuyền.
+- **Thông báo (GD4, R5)**: `notifications` lưu trong cùng giao dịch nghiệp vụ rồi mới đẩy SignalR sau commit; `data jsonb` là đối tượng JSON nhỏ; index `notifications(user_id, read_at, created_at DESC)` cho danh sách/đếm chưa đọc. Xoá theo người dùng (cascade).
+- **Bảng trắng (GD4, R10)**: trạng thái nét vẽ giữ trong bộ nhớ theo phòng; `whiteboard_snapshots` lưu ảnh chụp JSON (`jsonb`, ≤ 5000 nét) khi xoá bảng/lưu/hết phòng, index `(booking_session_id, created_at)`.

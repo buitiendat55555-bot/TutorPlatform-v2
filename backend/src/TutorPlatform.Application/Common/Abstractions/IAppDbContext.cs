@@ -1,7 +1,10 @@
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.Chat;
+using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Disputes;
 using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
@@ -54,6 +57,20 @@ public interface IAppDbContext
     IQueryable<Withdrawal> Withdrawals { get; }
 
     IQueryable<SessionDispute> SessionDisputes { get; }
+
+    IQueryable<Conversation> Conversations { get; }
+
+    /// <summary>Chỉ để truy vấn; thêm qua <see cref="Conversation.Start"/>, đổi mốc đọc qua <see cref="Conversation.MarkRead"/>.</summary>
+    IQueryable<ConversationParticipant> ConversationParticipants { get; }
+
+    /// <summary>Tạo qua <see cref="Conversation.PostMessage"/> rồi <c>Add</c>.</summary>
+    IQueryable<Message> Messages { get; }
+
+    IQueryable<ChatAttachment> ChatAttachments { get; }
+
+    IQueryable<Notification> Notifications { get; }
+
+    IQueryable<WhiteboardSnapshot> WhiteboardSnapshots { get; }
 
     void Add<TEntity>(TEntity entity)
         where TEntity : class;
