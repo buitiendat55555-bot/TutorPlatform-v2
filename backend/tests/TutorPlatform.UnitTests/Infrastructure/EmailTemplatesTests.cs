@@ -153,4 +153,31 @@ public class EmailTemplatesTests
         message.TextBody.ShouldContain("Chào bạn,");
         message.TextBody.ShouldContain("Học viên: Lan");
     }
+
+    [Fact]
+    public void SessionReminder_NameContainingPlaceholder_IsNotReplacedAgain()
+    {
+        var bookingId = Guid.NewGuid();
+        var message = Create("https://web.test")
+            .SessionReminder(
+                new TutorPlatform.Application.Common.Abstractions.SessionReminderEmail(
+                    "hv@example.com",
+                    "{{Link}} {{Time}}",
+                    ToTutor: false,
+                    "GS {{Subject}}",
+                    "Toán",
+                    new DateTimeOffset(2026, 11, 9, 18, 0, 0, TimeSpan.FromHours(7)),
+                    60,
+                    bookingId
+                )
+            );
+
+        message.TextBody.ShouldContain("Chào {{Link}} {{Time}}");
+        message.TextBody.ShouldContain("GS {{Subject}}");
+        message.HtmlBody.ShouldContain("{{Link}} {{Time}}");
+        // Link thật chỉ xuất hiện ở chỗ của mẫu.
+        message
+            .TextBody.Split($"https://web.test/bookings/{bookingId}")
+            .Length.ShouldBe(2);
+    }
 }

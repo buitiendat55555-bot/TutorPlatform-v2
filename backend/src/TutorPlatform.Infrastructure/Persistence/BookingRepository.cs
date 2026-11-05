@@ -58,7 +58,17 @@ public sealed class BookingRepository(AppDbContext db) : IBookingRepository
                     && s.StartsAt <= to
                 )
             )
-            .OrderBy(b => b.Id)
+            // Lô theo buổi đến hạn sớm nhất: khi tồn đọng nhiều hơn max, buổi gần giờ nhất được nhắc trước.
+            .OrderBy(b =>
+                b.Sessions.Where(s =>
+                        s.Status == SessionStatus.Scheduled
+                        && !s.ReminderSent
+                        && s.StartsAt >= from
+                        && s.StartsAt <= to
+                    )
+                    .Min(s => s.StartsAt)
+            )
+            .ThenBy(b => b.Id)
             .Take(max)
             .AsSplitQuery()
             .ToListAsync(cancellationToken);

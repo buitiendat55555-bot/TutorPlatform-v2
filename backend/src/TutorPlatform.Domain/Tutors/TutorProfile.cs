@@ -455,8 +455,8 @@ public sealed class TutorProfile : AuditableEntity
     }
 
     /// <summary>
-    /// Khoảng [<paramref name="start"/>, <paramref name="end"/>) nằm trọn trong một khung rảnh khi quy đổi sang giờ
-    /// địa phương <paramref name="timeZone"/> (cùng một ngày). Không xét lịch đã đặt — việc đó cần dữ liệu ngoài
+    /// Khoảng [<paramref name="start"/>, <paramref name="end"/>) nằm trọn trong một khung rảnh — hoặc một dải khung liền
+    /// kề — khi quy đổi sang giờ địa phương <paramref name="timeZone"/> (cùng một ngày). Không xét lịch đã đặt — việc đó cần dữ liệu ngoài
     /// aggregate.
     /// </summary>
     public bool IsAvailable(DateTimeOffset start, DateTimeOffset end, TimeZoneInfo timeZone)
@@ -476,7 +476,30 @@ public sealed class TutorProfile : AuditableEntity
 
         var from = TimeOnly.FromTimeSpan(localStart.TimeOfDay);
         var to = TimeOnly.FromTimeSpan(localEnd.TimeOfDay);
-        return _availability.Exists(a => a.Covers(localStart.DayOfWeek, from, to));
+        // Gộp các khung liền kề cùng ngày (08–10 + 10–12 = 08–12): buổi 09:00–11:00 vắt qua mép hai khung vẫn hợp lệ.
+        // Khung không chồng lấn (bất biến của ReplaceAvailability) nên chỉ cần nối khi đầu khung sau = cuối khung trước.
+        var day = localStart.DayOfWeek;
+        TimeOnly? blockStart = null;
+        var blockEnd = TimeOnly.MinValue;
+        foreach (var slot in _availability.Where(a => a.DayOfWeek == day).OrderBy(a => a.StartTime))
+        {
+            if (blockStart is null || slot.StartTime > blockEnd)
+            {
+                if (blockStart is { } s && from >= s && to <= blockEnd)
+                {
+                    return true;
+                }
+
+                blockStart = slot.StartTime;
+            }
+
+            if (slot.EndTime > blockEnd)
+            {
+                blockEnd = slot.EndTime;
+            }
+        }
+
+        return blockStart is { } last && from >= last && to <= blockEnd;
     }
 
     private static bool IsOnStep(TimeOnly time) =>

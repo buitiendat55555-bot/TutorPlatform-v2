@@ -283,6 +283,22 @@ public class BookingMaintenanceTests
         confirmed.Status.ShouldBe(BookingStatus.Confirmed);
     }
 
+    [Fact]
+    public async Task Reminder_MissingParty_KeepsFlag_NotRetriedForever()
+    {
+        var booking = ConfirmedBooking();
+        _ctx.DirectoryUsers.RemoveAll(u => u.Id == _studentId);
+        MoveTo(hoursBefore: 20);
+
+        var first = await RemindAsync();
+        var second = await RemindAsync();
+
+        first.ShouldBe(new SessionRemindersResult(0, 0, false, Abandoned: 1));
+        second.ShouldBe(new SessionRemindersResult(0, 0, false));
+        booking.Sessions.Single().ReminderSent.ShouldBeTrue();
+        _emails.Sent.ShouldBeEmpty();
+    }
+
     private Task<int> ExpireAsync() =>
         new ExpirePendingBookingsCommandHandler(
             _ctx.BookingRepository,

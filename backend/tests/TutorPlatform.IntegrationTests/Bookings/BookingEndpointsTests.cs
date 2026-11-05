@@ -994,6 +994,16 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         // Hai thao tác đều thành công chỉ khi tuần tự (xác nhận rồi huỷ): trạng thái cuối luôn nhất quán.
         var final = (await GetJsonAsync(student, $"{Url}/{id}")).GetProperty("status").GetString();
         final.ShouldBeOneOf("Confirmed", "Cancelled");
+        // Huỷ thành công (một mình hoặc sau xác nhận) ⇒ cuối cùng là Cancelled; chỉ xác nhận thành công ⇒ Confirmed.
+        if (r2.StatusCode == HttpStatusCode.OK)
+        {
+            final.ShouldBe("Cancelled");
+        }
+        else
+        {
+            r1.StatusCode.ShouldBe(HttpStatusCode.OK);
+            final.ShouldBe("Confirmed");
+        }
     }
 
     [Fact]

@@ -61,6 +61,28 @@ public class BookingActionHandlerTests
     }
 
     [Fact]
+    public async Task Confirm_TutorAccountLocked_Returns409_BookingStaysPending()
+    {
+        AsTutor();
+        var index = _ctx.DirectoryUsers.FindIndex(u => u.Id == _tutor.UserId);
+        var old = _ctx.DirectoryUsers[index];
+        _ctx.DirectoryUsers[index] = new DirectoryUser
+        {
+            Id = old.Id,
+            FullName = old.FullName,
+            Email = old.Email,
+            IsDisabled = true,
+        };
+
+        var result = await ConfirmAsync();
+
+        result.Error!.Code.ShouldBe("booking.tutor_not_available");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+        _booking.Status.ShouldBe(BookingStatus.Pending);
+        await _ctx.Db.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Confirm_ByOtherTutor_ReturnsNotFound()
     {
         var other = _ctx.AddTutor("Gia sư khác");

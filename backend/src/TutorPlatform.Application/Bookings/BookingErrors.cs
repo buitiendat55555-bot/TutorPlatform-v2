@@ -33,6 +33,10 @@ public static class BookingErrors
     public static Error StudentConflict { get; } =
         Error.Conflict("booking.student_conflict", Messages.BookingStudentConflict);
 
+    /// <summary>Gia sư xác nhận lịch khi hồ sơ không còn công khai (chưa duyệt/bị khoá) → 409.</summary>
+    public static Error TutorNotPublic { get; } =
+        Error.Conflict("booking.tutor_not_available", Messages.BookingTutorNotPublic);
+
     /// <summary>Học viên đã giữ đủ <paramref name="max"/> lịch chờ xác nhận (chống chiếm giữ lịch gia sư).</summary>
     public static Error TooManyPending(int max) =>
         Error.Conflict(

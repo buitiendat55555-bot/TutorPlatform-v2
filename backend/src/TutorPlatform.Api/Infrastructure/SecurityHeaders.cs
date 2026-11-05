@@ -15,6 +15,8 @@ public static class SecurityHeaders
         // Hồ sơ gia sư, bằng cấp (dữ liệu cá nhân).
         "/api/tutors/me",
         "/api/admin/tutors",
+        // Lịch đặt (tên, lịch học, tiền của người dùng).
+        "/api/bookings",
     ];
 
     /// <summary>Đặt NGOÀI CÙNG pipeline để áp cho cả response lỗi, 401/403, 429.</summary>

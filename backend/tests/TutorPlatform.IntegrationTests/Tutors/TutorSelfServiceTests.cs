@@ -251,6 +251,7 @@ public class TutorSelfServiceTests(ApiFactory factory) : DatabaseTest(factory)
         download.Content.Headers.ContentType!.MediaType.ShouldBe("application/pdf");
         download.Content.Headers.ContentDisposition!.DispositionType.ShouldBe("attachment");
         download.Headers.GetValues("X-Content-Type-Options").ShouldBe(["nosniff"]);
+        download.Headers.GetValues("Content-Security-Policy").ShouldBe(["sandbox"]);
         (
             await download.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken)
         ).ShouldBe(TutorApi.PdfBytes);

@@ -19,7 +19,15 @@ public sealed record SendSessionRemindersCommand(TimeSpan LeadTime, int BatchSiz
 /// <param name="Reminded">Số buổi đã gửi đủ email cho cả hai bên.</param>
 /// <param name="Failed">Số buổi gửi lỗi (bỏ đánh dấu để lần sau thử lại).</param>
 /// <param name="Skipped">Lô bị bỏ qua vì instance khác/thao tác khác vừa sửa cùng booking.</param>
-public sealed record SessionRemindersResult(int Reminded, int Failed, bool Skipped);
+/// <param name="Abandoned">
+/// Số buổi bỏ nhắc hẳn vì thiếu thông tin học viên/gia sư (tài khoản/hồ sơ đã mất): giữ cờ đã nhắc để không thử lại vô hạn.
+/// </param>
+public sealed record SessionRemindersResult(
+    int Reminded,
+    int Failed,
+    bool Skipped,
+    int Abandoned = 0
+);
 
 /// <summary>
 /// Chống gửi đôi khi chạy nhiều instance: đánh dấu <see cref="BookingSession.ReminderSent"/> cho cả lô và LƯU TRƯỚC
@@ -86,12 +94,21 @@ public sealed partial class SendSessionRemindersCommandHandler(
         );
 
         var failed = 0;
+        var abandoned = 0;
         foreach (var (booking, session) in due)
         {
-            if (!await SendBothAsync(booking, session, details, cancellationToken))
+            switch (await SendBothAsync(booking, session, details, cancellationToken))
             {
-                session.ClearReminderSent();
-                failed++;
+                case SendOutcome.Failed:
+                    session.ClearReminderSent();
+                    failed++;
+                    break;
+                case SendOutcome.MissingParty:
+                    // Lần sau cũng không có dữ liệu: giữ cờ đã nhắc, không chọn lại buổi này mãi.
+                    abandoned++;
+                    break;
+                default:
+                    break;
             }
         }
 
@@ -108,7 +125,12 @@ public sealed partial class SendSessionRemindersCommandHandler(
             }
         }
 
-        return new SessionRemindersResult(due.Count - failed, failed, false);
+        return new SessionRemindersResult(
+            due.Count - failed - abandoned,
+            failed,
+            false,
+            abandoned
+        );
     }
 
     private static bool IsDue(
@@ -123,7 +145,14 @@ public sealed partial class SendSessionRemindersCommandHandler(
         && session.StartsAt >= from
         && session.StartsAt <= to;
 
-    private async Task<bool> SendBothAsync(
+    private enum SendOutcome
+    {
+        Sent,
+        Failed,
+        MissingParty,
+    }
+
+    private async Task<SendOutcome> SendBothAsync(
         Booking booking,
         BookingSession session,
         ReminderDetails details,
@@ -137,7 +166,7 @@ public sealed partial class SendSessionRemindersCommandHandler(
         )
         {
             LogMissingParty(logger, booking.Id);
-            return false;
+            return SendOutcome.MissingParty;
         }
 
         var subject = details.Subjects.GetValueOrDefault(booking.SubjectId, string.Empty);
@@ -185,7 +214,7 @@ public sealed partial class SendSessionRemindersCommandHandler(
             }
         }
 
-        return ok;
+        return ok ? SendOutcome.Sent : SendOutcome.Failed;
     }
 
     private async Task<ReminderDetails> LoadDetailsAsync(
@@ -244,7 +273,7 @@ public sealed partial class SendSessionRemindersCommandHandler(
 
     [LoggerMessage(
         Level = LogLevel.Warning,
-        Message = "Thiếu thông tin học viên/gia sư của booking {BookingId}, không gửi nhắc lịch"
+        Message = "Thiếu thông tin học viên/gia sư của booking {BookingId}, bỏ nhắc lịch (không thử lại)"
     )]
     private static partial void LogMissingParty(ILogger logger, Guid bookingId);
 }

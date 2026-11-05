@@ -304,6 +304,10 @@
     <value>Bạn đã có buổi học khác trùng giờ này.</value>
     <comment>booking.student_conflict</comment>
   </data>
+  <data name="BookingTutorNotPublic" xml:space="preserve">
+    <value>Hồ sơ gia sư hiện không công khai (chưa được duyệt hoặc tài khoản bị khoá) nên không thể xác nhận lịch.</value>
+    <comment>booking.tutor_not_available</comment>
+  </data>
   <data name="BookingTooManyPending" xml:space="preserve">
     <value>Bạn đã có đủ {0} lịch đang chờ gia sư xác nhận (mức tối đa). Hãy chờ phản hồi hoặc huỷ bớt lịch chờ rồi đặt tiếp.</value>
     <comment>booking.too_many_pending; {0}: số lịch chờ tối đa</comment>

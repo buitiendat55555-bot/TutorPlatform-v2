@@ -7,6 +7,7 @@ using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Application.Tutors.Common;
+using TutorPlatform.Application.Tutors.Public;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Common;
 
@@ -94,6 +95,11 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
             party = BookingParty.Tutor;
         }
 
+        if (await CheckAsync(booking, party, cancellationToken) is { } rejected)
+        {
+            return rejected;
+        }
+
         try
         {
             Apply(booking, party, command, Context.TimeProvider.GetUtcNow());
@@ -122,6 +128,13 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
         return loaded!.Value.Dto;
     }
 
+    /// <summary>Kiểm tra cần dữ liệu ngoài aggregate trước khi gọi phương thức miền (mặc định không có).</summary>
+    protected virtual ValueTask<Error?> CheckAsync(
+        Booking booking,
+        BookingParty party,
+        CancellationToken cancellationToken
+    ) => ValueTask.FromResult<Error?>(null);
+
     protected abstract void Apply(
         Booking booking,
         BookingParty party,
@@ -136,6 +149,25 @@ public sealed record ConfirmBookingCommand(Guid BookingId) : IBookingCommand;
 public sealed class ConfirmBookingCommandHandler(BookingActionContext context)
     : BookingActionHandler<ConfirmBookingCommand>(context)
 {
+    /// <summary>
+    /// Gia sư chỉ xác nhận được khi hồ sơ vẫn công khai (đã duyệt, tài khoản không bị khoá) — access token cũ của tài
+    /// khoản vừa bị khoá vẫn còn hạn tới 15 phút.
+    /// </summary>
+    protected override async ValueTask<Error?> CheckAsync(
+        Booking booking,
+        BookingParty party,
+        CancellationToken cancellationToken
+    ) =>
+        await PublicTutors.ExistsAsync(
+            Context.Db,
+            Context.Users,
+            Context.Executor,
+            booking.TutorProfileId,
+            cancellationToken
+        )
+            ? null
+            : BookingErrors.TutorNotPublic;
+
     protected override void Apply(
         Booking booking,
         BookingParty party,

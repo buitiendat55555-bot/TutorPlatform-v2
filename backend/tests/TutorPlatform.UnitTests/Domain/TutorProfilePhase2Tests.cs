@@ -335,6 +335,28 @@ public class TutorProfilePhase2Tests
     }
 
     [Fact]
+    public void IsAvailable_SpansAdjacentSlotsSameDay_ButNotAGap()
+    {
+        var tutor = NewTutor();
+        tutor.ReplaceAvailability([
+            (DayOfWeek.Monday, T(10), T(12)),
+            (DayOfWeek.Monday, T(8), T(10)),
+            (DayOfWeek.Monday, T(12, 30), T(14)),
+            (DayOfWeek.Monday, T(14), T(15)),
+        ]);
+        var monday = new DateTimeOffset(2026, 11, 9, 0, 0, 0, TimeSpan.FromHours(7));
+
+        // 09:00–11:00 vắt qua 08–10 và 10–12.
+        tutor.IsAvailable(monday.AddHours(9), monday.AddHours(11), Vn).ShouldBeTrue();
+        tutor.IsAvailable(monday.AddHours(8), monday.AddHours(12), Vn).ShouldBeTrue();
+        // Khối sau: 13:00–15:00 vắt qua 12:30–14 và 14–15.
+        tutor.IsAvailable(monday.AddHours(13), monday.AddHours(15), Vn).ShouldBeTrue();
+        // 11:00–13:00 dính khoảng trống 12:00–12:30.
+        tutor.IsAvailable(monday.AddHours(11), monday.AddHours(13), Vn).ShouldBeFalse();
+        tutor.IsAvailable(monday.AddHours(14), monday.AddHours(16), Vn).ShouldBeFalse();
+    }
+
+    [Fact]
     public void IsAvailable_DoesNotSpanTwoAdjacentSlots_AcrossMidnight()
     {
         var tutor = NewTutor();
