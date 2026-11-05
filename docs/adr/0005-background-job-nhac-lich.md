@@ -23,3 +23,9 @@ Cần hai việc định kỳ: (1) gửi email nhắc cho học viên và gia s�
 - **Đánh đổi at-most-once**: nếu tiến trình chết giữa bước "giữ chỗ" (đã lưu `reminder_sent = true`) và bước gửi, buổi đó không được nhắc. Chấp nhận được với email nhắc (không phải dữ liệu tiền); thông báo realtime/push ở giai đoạn 4 bổ sung kênh khác.
 - Xung đột `xmin` làm bỏ cả lô của nhịp đó; nhịp sau (5 phút) xử lý lại các buổi còn `reminder_sent = false`.
 - Job hết hạn lịch chờ dùng cùng cơ chế concurrency: nếu gia sư vừa xác nhận đúng lúc job chạy, một bên nhận xung đột và trạng thái cuối nhất quán.
+
+## Bổ sung (2026-11-05, sau review)
+- **Hết hạn lịch chờ** có thêm điều kiện thời hạn phản hồi: `Pending` quá `Booking:PendingTtlHours` (mặc định 48) giờ kể từ lúc đặt cũng chuyển `Expired`, kể cả khi buổi đầu còn xa (`GetExpiredPendingAsync(now, createdBefore, max)`). Xem bổ sung của ADR 0004.
+- **Chọn lô nhắc lịch** theo buổi đến hạn sớm nhất (trước đây theo id booking) để khi tồn đọng nhiều hơn `BatchSize`, buổi gần giờ nhất được nhắc trước.
+- **Thiếu thông tin bên tham gia** (tài khoản/hồ sơ không còn): giữ cờ `reminder_sent` và đếm vào `Abandoned`, không bỏ cờ để thử lại vô hạn mỗi nhịp; chỉ lỗi gửi mail mới bỏ cờ để thử lại.
+- Buổi `Scheduled` còn lại trên booking `Cancelled` luôn đã qua giờ nên không lọt vào cửa sổ nhắc (job chỉ xét booking `Confirmed`).

@@ -1,4 +1,4 @@
-# TutorPlatform
+trùng giờ ⇒ 409 `booking.slot_taken` ([ADR 0004](docs/adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md)); tối đa `Booking:MaxPendingPerStudent` lịch chờ và 1 lịch chờ/gia sư ⇒ 409 `booking.too_many_pending`; rate limit `RateLimiting:BookingCreate` theo người dùng ⇒ 429 |# TutorPlatform
 
 [![CI](https://github.com/buitiendat55555-bot/TutorPlatform-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/buitiendat55555-bot/TutorPlatform-v2/actions/workflows/ci.yml)
 
@@ -152,9 +152,9 @@ Enum trong JSON là chuỗi (`"Online"`, `"Pending"`, `"Monday"`…); thời gia
 | POST | `/api/bookings` | `Student` — `{tutorId, subjectId, gradeLevelId, mode, startsAt, durationMinutes, weeks?}`; `weeks` 1 = đơn lẻ, 2–12 = định kỳ hằng tuần; trùng giờ ⇒ 409 `booking.slot_taken` ([ADR 0004](docs/adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md)) |
 | GET | `/api/bookings?as=student\|tutor&status=&page=&pageSize=` | lịch của tôi |
 | GET | `/api/bookings/{id}` | học viên, gia sư của booking hoặc Admin |
-| POST | `/api/bookings/{id}/confirm`, `/reject` | `Tutor` chủ booking |
-| POST | `/api/bookings/{id}/cancel` (`{reason}`) | học viên (lịch đã xác nhận: chỉ khi buổi gần nhất còn ≥ `Booking:FreeCancellationHours` giờ) hoặc gia sư (bắt buộc lý do) |
-| POST | `/api/bookings/{id}/sessions/{sessionId}/complete`, `/no-show` | `Tutor` chủ booking, sau giờ kết thúc buổi |
+| POST | `/api/bookings/{id}/confirm`, `/reject` | `Tutor` chủ booking; xác nhận cần hồ sơ còn công khai (409 `booking.tutor_not_available`) và lịch chưa hết hạn chờ (409 `booking.expired`) |
+| POST | `/api/bookings/{id}/cancel` (`{reason}`) | học viên (lịch đã xác nhận: chỉ khi buổi **sắp tới** gần nhất còn ≥ `Booking:FreeCancellationHours` giờ) hoặc gia sư (bắt buộc lý do). Chỉ huỷ buổi sắp tới; buổi đã qua giờ chưa chốt giữ `Scheduled` để gia sư `complete`/`no-show` (booking vẫn `Cancelled`); không còn buổi sắp tới ⇒ gia sư 409 `booking.no_upcoming_sessions` |
+| POST | `/api/bookings/{id}/sessions/{sessionId}/complete`, `/no-show` | `Tutor` chủ booking, sau giờ kết thúc buổi (cả trên booking `Cancelled` cho buổi đã qua giờ trước lúc huỷ) |
 | POST | `/api/bookings/{id}/review` (`{rating, comment}`) | `Student` chủ booking, khi có ≥ 1 buổi đã hoàn thành; mỗi booking một đánh giá |
 
 **Cấu hình** (`appsettings.json`, ghi đè bằng biến môi trường dạng `Reminders__Interval`)
@@ -162,12 +162,16 @@ Enum trong JSON là chuỗi (`"Online"`, `"Pending"`, `"Monday"`…); thời gia
 | Khoá | Mặc định | Ý nghĩa |
 |---|---|---|
 | `FileStorage:RootPath` | `uploads` | thư mục lưu bằng cấp (tương đối theo content root, ngoài wwwroot, đã gitignore) |
-| `Booking:FreeCancellationHours` | `24` | học viên huỷ lịch đã xác nhận trước buổi gần nhất ít nhất bấy nhiêu giờ |
+| `Booking:FreeCancellationHours` | `24` | học viên huỷ lịch đã xác nhận trước buổi sắp tới gần nhất ít nhất bấy nhiêu giờ |
+| `Booking:PendingTtlHours` | `48` | lịch chờ hết hạn (`Expired`) nếu gia sư không phản hồi sau bấy nhiêu giờ, hoặc khi buổi đầu đã tới |
+| `Booking:MaxPendingPerStudent` | `3` | số lịch chờ tối đa của một học viên |
+| `Booking:MaxPendingPerTutor` | `1` | số lịch chờ tối đa của một học viên với cùng gia sư |
 | `Reminders:Enabled` | `true` | bật job nền nhắc lịch + hết hạn lịch chờ ([ADR 0005](docs/adr/0005-background-job-nhac-lich.md)) |
 | `Reminders:Interval` | `00:05:00` | chu kỳ chạy (10 giây – 1 giờ) |
 | `Reminders:LeadTime` | `1.00:00:00` | gửi email nhắc cho buổi bắt đầu trong khoảng này (1 giờ – 7 ngày) |
 | `Reminders:BatchSize` | `100` | số buổi tối đa mỗi lần chạy |
 | `RateLimiting:Public:PermitLimit`, `:WindowSeconds` | `120`, `60` | giới hạn request ẩn danh cho nhóm `/api/tutors` |
+| `RateLimiting:BookingCreate:PermitLimit`, `:WindowSeconds` | `10`, `60` | giới hạn `POST /api/bookings` theo người dùng (chưa xác thực: theo IP) |
 
 Thử nhanh với dữ liệu demo: đăng nhập `minhanh.nguyen@demo.tutorplatform.local` → `GET /api/tutors?sort=rating` → `GET /api/tutors/{id}/busy` → `POST /api/bookings` → đăng nhập gia sư tương ứng → `POST /api/bookings/{id}/confirm`.
 
