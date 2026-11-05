@@ -473,7 +473,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Học viên khiếu nại buổi đã hoàn thành/vắng mặt trước khi hết cửa sổ khiếu nại (Payments:DisputeWindowHours) — buổi chuyển Disputed, dừng giải ngân. Lý do bắt buộc ≤ 2000 ký tự (400). Buổi không chờ giải ngân/hết cửa sổ → 409 dispute.window_closed; đã có khiếu nại → 409 dispute.already_exists. */
+        /** Học viên khiếu nại buổi đã hoàn thành/vắng mặt trước khi hết cửa sổ khiếu nại (Payments:DisputeWindowHours) — buổi chuyển Disputed, dừng giải ngân. Lý do bắt buộc ≤ 2000 ký tự (400). Buổi không chờ giải ngân/hết cửa sổ → 409 dispute.window_closed; đã có khiếu nại → 409 dispute.already_exists; rate limit theo người dùng (429). */
         post: operations["OpenSessionDispute"];
         delete?: never;
         options?: never;
@@ -607,7 +607,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** IPN của VNPay (server-to-server, ẩn danh, kiểm chữ ký). Luôn trả 200 JSON {RspCode, Message}: 00 xử lý xong, 01 không thấy giao dịch, 02 đã xử lý, 04 sai số tiền, 97 sai chữ ký, 99 lỗi khác. */
+        /** IPN của VNPay (server-to-server, ẩn danh, kiểm chữ ký). Luôn trả 200 JSON {RspCode, Message}: 00 xử lý xong, 01 không thấy giao dịch, 02 đã xử lý, 04 sai số tiền, 97 sai chữ ký hoặc không phải kết quả giao dịch, 99 lỗi khác. Rate limit theo IP (RateLimiting:PaymentCallback) → 429. */
         get: operations["VnPayIpn"];
         put?: never;
         post?: never;
@@ -1164,6 +1164,7 @@ export interface components {
             releaseAfter: null | string;
             /** Format: date-time */
             completedAt: null | string;
+            completedAutomatically: boolean;
         };
         /** @enum {unknown} */
         BookingStatus: "Pending" | "Confirmed" | "Rejected" | "Cancelled" | "Completed" | "Expired" | "AwaitingPayment";
@@ -3315,6 +3316,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     AdminListDisputes: {
@@ -3750,6 +3760,15 @@ export interface operations {
                     "application/json": components["schemas"]["IpnResponse"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     VnPayReturn: {
@@ -3767,6 +3786,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };
