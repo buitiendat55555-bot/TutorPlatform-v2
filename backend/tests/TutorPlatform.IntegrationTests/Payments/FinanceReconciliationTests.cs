@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.IntegrationTests.Infrastructure;
@@ -143,6 +144,69 @@ public class FinanceReconciliationTests(ApiFactory factory) : DatabaseTest(facto
         checks["succeeded_payments_have_deposit"].GetProperty("ok").GetBoolean().ShouldBeTrue();
         checks["no_negative_user_accounts"].GetProperty("ok").GetBoolean().ShouldBeTrue();
         checks["escrow_matches_held_sessions"].GetProperty("ok").GetBoolean().ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task IntegrityFacts_ReadInOneReadOnlySnapshot_AndLeaveNoTransactionOpen()
+    {
+        var student = await _s.StudentAsync();
+        await _s.BookPaidAsync(student);
+        await using var scope = Factory.CreateScope();
+        var services = scope.ServiceProvider;
+        var db =
+            services.GetRequiredService<TutorPlatform.Infrastructure.Persistence.AppDbContext>();
+
+        var facts = await services
+            .GetRequiredService<TutorPlatform.Application.Admin.Finance.IFinanceReadService>()
+            .GetIntegrityFactsAsync(Ct);
+
+        facts.TotalBalance.ShouldBe(0m);
+        facts.MismatchedAccountCount.ShouldBe(0);
+        facts.UnbalancedJournalCount.ShouldBe(0);
+        facts.PaymentsWithoutDepositCount.ShouldBe(0);
+        facts.EscrowBalance.ShouldBe(Amount);
+        facts.HeldSessionAmount.ShouldBe(Amount);
+        db.Database.CurrentTransaction.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Integrity_DetectsEmptyJournal_AndSucceededPaymentWithoutDeposit()
+    {
+        // Nhánh "không có nhóm" của GROUP BY + LEFT JOIN: journal không bút toán, payment thành công không còn journal nạp.
+        var student = await _s.StudentAsync();
+        var booking = await _s.BookPaidAsync(student);
+        var emptyJournal = Guid.CreateVersion7();
+        await using (var connection = new NpgsqlConnection(Factory.ConnectionString))
+        {
+            await connection.OpenAsync(Ct);
+            await using var insert = new NpgsqlCommand(
+                "INSERT INTO ledger_journals (id, type, created_at) VALUES (@id, 'Refund', now())",
+                connection
+            );
+            insert.Parameters.AddWithValue("id", emptyJournal);
+            (await insert.ExecuteNonQueryAsync(Ct)).ShouldBe(1);
+            await using var detach = new NpgsqlCommand(
+                "UPDATE ledger_journals SET payment_id = NULL WHERE booking_id = @b AND type = 'Deposit'",
+                connection
+            );
+            detach.Parameters.AddWithValue("b", booking);
+            (await detach.ExecuteNonQueryAsync(Ct)).ShouldBe(1);
+        }
+
+        var report = await IntegrityAsync(_s.AdminToken(await _s.AdminAsync()));
+
+        var checks = report
+            .GetProperty("checks")
+            .EnumerateArray()
+            .ToDictionary(c => c.GetProperty("name").GetString()!, c => c);
+        checks["journals_balanced"].GetProperty("ok").GetBoolean().ShouldBeFalse();
+        checks["journals_balanced"]
+            .GetProperty("detail")
+            .GetString()!
+            .ShouldContain(emptyJournal.ToString());
+        checks["succeeded_payments_have_deposit"].GetProperty("ok").GetBoolean().ShouldBeFalse();
+        checks["account_balances_match_entries"].GetProperty("ok").GetBoolean().ShouldBeTrue();
+        checks["total_balance_zero"].GetProperty("ok").GetBoolean().ShouldBeTrue();
     }
 
     [Fact]

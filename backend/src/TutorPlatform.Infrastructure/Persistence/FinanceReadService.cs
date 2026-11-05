@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using TutorPlatform.Application.Admin.Finance;
 using TutorPlatform.Application.Common.Abstractions;
@@ -10,8 +11,8 @@ using TutorPlatform.Domain.Withdrawals;
 namespace TutorPlatform.Infrastructure.Persistence;
 
 /// <summary>
-/// Đối soát tài chính (P13) bằng truy vấn EF dịch thành SQL aggregate (GROUP BY/SUM/COUNT, subquery tương quan) — không
-/// nạp bút toán lên bộ nhớ. Chỉ đọc (<c>AsNoTracking</c>), không khoá.
+/// Đối soát tài chính (P13) bằng truy vấn EF dịch thành SQL aggregate (GROUP BY/SUM/COUNT + LEFT JOIN) — không nạp bút
+/// toán lên bộ nhớ. Chỉ đọc (<c>AsNoTracking</c>), không khoá; kiểm toàn vẹn chạy trong một ảnh chụp REPEATABLE READ.
 /// </summary>
 public sealed class FinanceReadService(
     AppDbContext db,
@@ -135,56 +136,98 @@ public sealed class FinanceReadService(
         );
     }
 
+    /// <summary>
+    /// Mọi truy vấn chạy trong MỘT giao dịch <c>REPEATABLE READ READ ONLY</c>: cùng một ảnh chụp CSDL, nên giao dịch tiền
+    /// commit giữa hai truy vấn không tạo "lệch" giả (vd. tổng số dư đọc trước, bút toán đọc sau). Đối chiếu số dư/bút
+    /// toán/journal/payment bằng GROUP BY rồi LEFT JOIN thay cho subquery tương quan theo từng dòng.
+    /// </summary>
     public async Task<IntegrityFacts> GetIntegrityFactsAsync(
         CancellationToken cancellationToken = default
     )
     {
+        if (db.Database.CurrentTransaction is not null)
+        {
+            return await ReadIntegrityFactsAsync(cancellationToken);
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(
+            IsolationLevel.RepeatableRead,
+            cancellationToken
+        );
+        await db.Database.ExecuteSqlAsync($"SET TRANSACTION READ ONLY", cancellationToken);
+        var facts = await ReadIntegrityFactsAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return facts;
+    }
+
+    private async Task<IntegrityFacts> ReadIntegrityFactsAsync(CancellationToken cancellationToken)
+    {
         const int max = IFinanceReadService.MaxListedItems;
         var accounts = db.LedgerAccounts.AsNoTracking();
+        var entries = db.LedgerEntries.AsNoTracking();
 
         var totalBalance = await accounts.SumAsync(a => a.Balance, cancellationToken);
 
-        var mismatched = accounts
-            .Select(a => new
+        var entryTotals = entries
+            .GroupBy(e => e.AccountId)
+            .Select(g => new { AccountId = g.Key, Total = (decimal?)g.Sum(e => e.Amount) });
+        var mismatched =
+            from a in accounts
+            join t in entryTotals on a.Id equals t.AccountId into totals
+            from t in totals.DefaultIfEmpty()
+            // LEFT JOIN không có nhóm ⇒ cột NULL (EF lan truyền null khi truy cập thành viên của t).
+            let entriesTotal = t.Total ?? 0m
+            where a.Balance != entriesTotal
+            select new
             {
                 a.Id,
                 a.OwnerUserId,
                 a.Type,
                 a.Balance,
-                EntriesTotal = db.LedgerEntries.Where(e => e.AccountId == a.Id)
-                    .Sum(e => (decimal?)e.Amount)
-                    ?? 0m,
-            })
-            .Where(a => a.Balance != a.EntriesTotal);
+                EntriesTotal = entriesTotal,
+            };
         var mismatchedCount = await mismatched.CountAsync(cancellationToken);
         var mismatchedList = await mismatched
             .OrderBy(a => a.Id)
             .Take(max)
             .ToListAsync(cancellationToken);
 
-        // Journal không bút toán nào (tổng 0 nhưng < 2 dòng) cũng tính là lỗi.
-        var unbalanced = db
-            .Journals.AsNoTracking()
-            .Where(j =>
-                db.LedgerEntries.Where(e => e.JournalId == j.Id).Sum(e => (decimal?)e.Amount) != 0m
-                || db.LedgerEntries.Count(e => e.JournalId == j.Id) < 2
-            )
-            .Select(j => j.Id);
+        // Journal không bút toán nào (không có nhóm) hoặc < 2 dòng cũng tính là lỗi.
+        var journalTotals = entries
+            .GroupBy(e => e.JournalId)
+            .Select(g => new
+            {
+                JournalId = g.Key,
+                Total = (decimal?)g.Sum(e => e.Amount),
+                Count = (int?)g.Count(),
+            });
+        var unbalanced =
+            from j in db.Journals.AsNoTracking()
+            join t in journalTotals on j.Id equals t.JournalId into totals
+            from t in totals.DefaultIfEmpty()
+            where t.Count == null || t.Total != 0m || t.Count < 2
+            select j.Id;
         var unbalancedCount = await unbalanced.CountAsync(cancellationToken);
         var unbalancedList = await unbalanced
             .OrderBy(id => id)
             .Take(max)
             .ToListAsync(cancellationToken);
 
-        var paymentsWithoutDeposit = db
-            .Payments.AsNoTracking()
-            .Where(p =>
-                p.Status == PaymentStatus.Succeeded
-                && db.Journals.Count(j =>
-                    j.PaymentId == p.Id
-                    && (j.Type == JournalType.Deposit || j.Type == JournalType.DepositToWallet)
-                ) != 1
-            );
+        var depositCounts = db
+            .Journals.AsNoTracking()
+            .Where(j =>
+                j.PaymentId != null
+                && (j.Type == JournalType.Deposit || j.Type == JournalType.DepositToWallet)
+            )
+            .GroupBy(j => j.PaymentId)
+            .Select(g => new { PaymentId = g.Key, Count = (int?)g.Count() });
+        var paymentsWithoutDeposit =
+            from p in db.Payments.AsNoTracking()
+            where p.Status == PaymentStatus.Succeeded
+            join d in depositCounts on (Guid?)p.Id equals d.PaymentId into deposits
+            from d in deposits.DefaultIfEmpty()
+            where d.Count == null || d.Count != 1
+            select p;
         var paymentsCount = await paymentsWithoutDeposit.CountAsync(cancellationToken);
         var paymentsList = await paymentsWithoutDeposit
             .OrderBy(p => p.Id)
