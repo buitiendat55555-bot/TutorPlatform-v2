@@ -194,7 +194,7 @@ internal sealed class BookingTestContext
         );
         if (paid)
         {
-            booking.MarkPaid(Time.GetUtcNow());
+            booking.MarkPaid(Time.GetUtcNow(), Payouts.PlatformFeePercent);
         }
 
         Bookings.Add(booking);

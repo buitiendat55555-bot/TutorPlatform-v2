@@ -362,6 +362,38 @@ public class EscrowHandlerTests
         journal.AmountOf(LedgerAccountKey.PlatformRevenue).ShouldBe(30_000m);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("hold")]
+    public async Task Resolve_InvalidActionBypassingValidator_ReturnsInvalidAction_NoMoneyMoved(
+        string? action
+    )
+    {
+        var (dispute, session) = await DisputedSessionAsync();
+        AsAdmin();
+
+        var result = await ResolveAsync(dispute.Id, action!, "Ghi chú");
+
+        result.Error!.Code.ShouldBe("dispute.invalid_action");
+        session.PayoutStatus.ShouldBe(PayoutStatus.Disputed);
+        _ctx.Posted.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Release_UsesFeePercentLockedAtPayment_NotCurrentConfig()
+    {
+        // Trả lúc phí 10%; sau đó cấu hình đổi thành 20% — giải ngân vẫn theo 10% đã chốt.
+        var session = _ctx.CompleteFirstSession(_ctx.AddBooking(_tutor, _studentId));
+        _ctx.Payouts = new PayoutSettings(20m);
+        _ctx.Time.SetUtcNow(session.ReleaseAfter!.Value);
+
+        (await ReleaseAsync()).ShouldBe(1);
+
+        var journal = _ctx.Posted.ShouldHaveSingleItem();
+        journal.AmountOf(LedgerAccountKey.Available(_tutor.UserId)).ShouldBe(270_000m);
+        journal.AmountOf(LedgerAccountKey.PlatformRevenue).ShouldBe(30_000m);
+    }
+
     [Fact]
     public async Task Resolve_Unknown_Returns404()
     {

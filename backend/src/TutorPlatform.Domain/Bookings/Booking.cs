@@ -66,6 +66,13 @@ public sealed class Booking : AuditableEntity
     /// <summary>Thời điểm thanh toán thành công (UTC) — mốc bắt đầu hạn chờ gia sư xác nhận (<see cref="BookingPolicy.PendingTtl"/>).</summary>
     public DateTimeOffset? PaidAt { get; private set; }
 
+    /// <summary>
+    /// % phí nền tảng chốt lúc thanh toán (<see cref="MarkPaid"/>) — giải ngân dùng giá trị này, đổi cấu hình
+    /// <c>Payments:PlatformFeePercent</c> sau đó không ảnh hưởng lịch đã trả. <c>null</c>: chưa trả (hoặc dữ liệu trả trước
+    /// khi có cột — giải ngân dùng cấu hình hiện tại).
+    /// </summary>
+    public decimal? PlatformFeePercent { get; private set; }
+
     public IReadOnlyCollection<BookingSession> Sessions => _sessions.AsReadOnly();
 
     /// <summary>Có ít nhất một buổi đã hoàn thành ⇒ học viên được đánh giá (D8), kể cả khi sau đó lịch bị huỷ.</summary>
@@ -218,9 +225,19 @@ public sealed class Booking : AuditableEntity
     /// <see cref="BookingStatus.Pending"/>, mọi buổi <see cref="PayoutStatus.Held"/>, <see cref="PaidAt"/> =
     /// <paramref name="now"/> (mốc hạn chờ gia sư). Vẫn nhận khi đã quá hạn thanh toán mà job chưa chuyển Expired (chỗ
     /// còn giữ), nhưng không nhận khi buổi đầu đã tới giờ (<c>booking.expired</c>) — khi đó tiền vào ví học viên (P7).
+    /// Chốt <paramref name="platformFeePercent"/> (0–<see cref="BookingPolicy.MaxPlatformFeePercent"/>) vào
+    /// <see cref="PlatformFeePercent"/>.
     /// </summary>
-    public void MarkPaid(DateTimeOffset now)
+    public void MarkPaid(
+        DateTimeOffset now,
+        decimal platformFeePercent = BookingPolicy.DefaultPlatformFeePercent
+    )
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(platformFeePercent);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(
+            platformFeePercent,
+            BookingPolicy.MaxPlatformFeePercent
+        );
         EnsureStatus(BookingStatus.AwaitingPayment);
         if (FirstStartsAt <= now)
         {
@@ -233,6 +250,7 @@ public sealed class Booking : AuditableEntity
         }
 
         PaidAt = now.ToUniversalTime();
+        PlatformFeePercent = platformFeePercent;
         Status = BookingStatus.Pending;
     }
 

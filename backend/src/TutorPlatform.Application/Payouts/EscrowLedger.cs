@@ -48,7 +48,7 @@ public sealed class EscrowLedger(
     }
 
     /// <summary>
-    /// Giải ngân tiền buổi <paramref name="session"/> (P3/P4): journal <see cref="JournalType.Release"/> Escrow học viên
+    /// Giải ngân tiền buổi <paramref name="session"/> (P3/P4) theo % phí chốt trên booking: journal <see cref="JournalType.Release"/> Escrow học viên
     /// −amount, Available gia sư +(amount − phí), PlatformRevenue +phí (dòng 0 đồng bị bỏ).
     /// </summary>
     public async Task<Result> ReleaseAsync(
@@ -68,7 +68,11 @@ public sealed class EscrowLedger(
             throw new InvalidOperationException("Không tìm thấy hồ sơ gia sư của lịch đặt.");
         }
 
-        var fee = settings.PlatformFee(session.Amount);
+        // % phí chốt lúc thanh toán; dữ liệu trả trước khi có cột dùng cấu hình hiện tại.
+        var fee = PayoutSettings.PlatformFee(
+            session.Amount,
+            booking.PlatformFeePercent ?? settings.PlatformFeePercent
+        );
         var lines = new List<LedgerLine>
         {
             new(LedgerAccountKey.Escrow(booking.StudentId), -session.Amount),

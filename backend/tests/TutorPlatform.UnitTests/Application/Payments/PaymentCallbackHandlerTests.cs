@@ -7,6 +7,7 @@ using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Ledger;
 using TutorPlatform.Application.Payments.Abstractions;
 using TutorPlatform.Application.Payments.Callbacks;
+using TutorPlatform.Application.Payouts;
 using TutorPlatform.UnitTests.Application.Auth;
 
 namespace TutorPlatform.UnitTests.Application.Payments;
@@ -33,6 +34,7 @@ public class PaymentCallbackHandlerTests
             Substitute.For<IAppDbContext>(),
             unitOfWork ?? new PassThroughUnitOfWork(),
             new FakeTimeProvider(),
+            PayoutSettings.Default,
             NullLogger<HandlePaymentIpnCommandHandler>.Instance
         );
 

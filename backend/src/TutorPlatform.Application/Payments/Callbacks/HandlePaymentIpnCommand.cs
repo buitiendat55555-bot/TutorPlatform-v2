@@ -7,6 +7,7 @@ using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Ledger;
 using TutorPlatform.Application.Payments.Abstractions;
+using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Payments;
@@ -64,6 +65,7 @@ public sealed partial class HandlePaymentIpnCommandHandler(
     IAppDbContext db,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider,
+    PayoutSettings payouts,
     ILogger<HandlePaymentIpnCommandHandler> logger
 ) : ICommandHandler<HandlePaymentIpnCommand, IpnResponse>
 {
@@ -149,7 +151,7 @@ public sealed partial class HandlePaymentIpnCommandHandler(
         {
             try
             {
-                booking.MarkPaid(now);
+                booking.MarkPaid(now, payouts.PlatformFeePercent);
                 paid = true;
             }
             catch (DomainException)

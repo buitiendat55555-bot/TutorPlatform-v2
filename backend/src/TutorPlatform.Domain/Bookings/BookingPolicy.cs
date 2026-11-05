@@ -20,6 +20,8 @@ public sealed record BookingPolicy
     public const int DefaultPaymentTimeoutMinutes = 15;
     public const int DefaultDisputeWindowHours = 24;
     public const int DefaultAutoCompleteAfterHours = 48;
+    public const decimal DefaultPlatformFeePercent = 10m;
+    public const decimal MaxPlatformFeePercent = 50m;
     public const int ReasonMaxLength = 1000;
 
     /// <summary>Múi giờ hiển thị và quy đổi lịch rảnh (IANA, chạy cả Windows/Linux trên .NET 10).</summary>

@@ -6,6 +6,7 @@ using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Domain.Ledger;
@@ -36,7 +37,8 @@ public sealed class PayWithWalletCommandHandler(
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     TimeProvider timeProvider,
-    BookingSettings settings
+    BookingSettings settings,
+    PayoutSettings payouts
 ) : ICommandHandler<PayWithWalletCommand, Result<BookingDto>>
 {
     public async ValueTask<Result<BookingDto>> Handle(
@@ -103,7 +105,7 @@ public sealed class PayWithWalletCommandHandler(
 
         try
         {
-            booking.MarkPaid(now);
+            booking.MarkPaid(now, payouts.PlatformFeePercent);
         }
         catch (DomainException ex)
         {

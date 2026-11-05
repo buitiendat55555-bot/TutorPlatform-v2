@@ -9,6 +9,7 @@ using TutorPlatform.Application.Ledger;
 using TutorPlatform.Application.Payments.Abstractions;
 using TutorPlatform.Application.Payments.Callbacks;
 using TutorPlatform.Application.Payments.PayWithWallet;
+using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Payments;
@@ -71,7 +72,8 @@ public class PaymentLockOrderTests
             new PassThroughUnitOfWork(),
             currentUser,
             _time,
-            BookingSettings.CreateDefault()
+            BookingSettings.CreateDefault(),
+            PayoutSettings.Default
         ).Handle(new PayWithWalletCommand(booking.Id), Ct);
 
         _calls.ShouldBe(["save", "ledger"]);
@@ -119,6 +121,7 @@ public class PaymentLockOrderTests
             _db,
             new PassThroughUnitOfWork(),
             _time,
+            PayoutSettings.Default,
             NullLogger<HandlePaymentIpnCommandHandler>.Instance
         ).Handle(new HandlePaymentIpnCommand(new Dictionary<string, string>()), Ct);
 

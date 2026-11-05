@@ -1,3 +1,5 @@
+using TutorPlatform.Domain.Bookings;
+
 namespace TutorPlatform.Application.Payouts;
 
 /// <summary>
@@ -6,8 +8,8 @@ namespace TutorPlatform.Application.Payouts;
 /// </summary>
 public sealed class PayoutSettings
 {
-    public const decimal DefaultPlatformFeePercent = 10m;
-    public const decimal MaxPlatformFeePercent = 50m;
+    public const decimal DefaultPlatformFeePercent = BookingPolicy.DefaultPlatformFeePercent;
+    public const decimal MaxPlatformFeePercent = BookingPolicy.MaxPlatformFeePercent;
     public const int DefaultReleaseBatchSize = 100;
     public const int MaxReleaseBatchSize = 1000;
 
@@ -49,7 +51,10 @@ public sealed class PayoutSettings
 
     public static bool IsValidBatchSize(int size) => size is >= 1 and <= MaxReleaseBatchSize;
 
-    /// <summary>Phí nền tảng của một buổi: round(amount × % / 100) VND, AwayFromZero (P4).</summary>
-    public decimal PlatformFee(decimal amount) =>
-        Math.Round(amount * PlatformFeePercent / 100m, 0, MidpointRounding.AwayFromZero);
+    /// <summary>Phí nền tảng của một buổi theo % cấu hình hiện tại (P4).</summary>
+    public decimal PlatformFee(decimal amount) => PlatformFee(amount, PlatformFeePercent);
+
+    /// <summary>Phí nền tảng: round(amount × percent / 100) VND, AwayFromZero (P4).</summary>
+    public static decimal PlatformFee(decimal amount, decimal percent) =>
+        Math.Round(amount * percent / 100m, 0, MidpointRounding.AwayFromZero);
 }

@@ -245,7 +245,11 @@ public sealed class ResolveDisputeCommandHandler(
             return DisputeErrors.NotFound;
         }
 
-        var resolution = ParseAction(command.Action) ?? DisputeResolution.Refund;
+        if (ParseAction(command.Action) is not { } resolution)
+        {
+            return DisputeErrors.InvalidAction;
+        }
+
         Domain.Bookings.BookingSession session;
         try
         {

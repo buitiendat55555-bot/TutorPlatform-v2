@@ -25,6 +25,7 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
             .HasMaxLength(EnumColumn.MaxLength);
         builder.Property(b => b.HourlyRate).HasPrecision(18, 2);
         builder.Property(b => b.TotalAmount).HasPrecision(18, 2);
+        builder.Property(b => b.PlatformFeePercent).HasPrecision(5, 2);
         builder.Property(b => b.RejectionReason).HasMaxLength(BookingPolicy.ReasonMaxLength);
         builder.Property(b => b.CancelReason).HasMaxLength(BookingPolicy.ReasonMaxLength);
 

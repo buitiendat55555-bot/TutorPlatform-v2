@@ -24,6 +24,20 @@ public class BookingPaymentTests
     }
 
     [Fact]
+    public void MarkPaid_LocksPlatformFeePercent_RejectsOutOfRange()
+    {
+        NewBooking().PlatformFeePercent.ShouldBeNull();
+        var booking = NewBooking();
+
+        Should.Throw<ArgumentOutOfRangeException>(() => booking.MarkPaid(Now, -1m));
+        Should.Throw<ArgumentOutOfRangeException>(() => booking.MarkPaid(Now, 50.01m));
+        booking.Status.ShouldBe(BookingStatus.AwaitingPayment);
+
+        booking.MarkPaid(Now, 12.5m);
+        booking.PlatformFeePercent.ShouldBe(12.5m);
+    }
+
+    [Fact]
     public void MarkPaid_Twice_Throws()
     {
         var booking = NewPaidBooking();

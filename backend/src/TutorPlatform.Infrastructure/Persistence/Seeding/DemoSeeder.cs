@@ -35,6 +35,7 @@ public sealed partial class DemoSeeder(
     ILedgerService ledger,
     EscrowLedger escrow,
     WalletSettings walletSettings,
+    PayoutSettings payoutSettings,
     ILogger<DemoSeeder> logger
 )
 {
@@ -445,7 +446,7 @@ public sealed partial class DemoSeeder(
 
             // Từ GD3 lịch phải trả trước khi gia sư xác nhận (P1): mọi lịch mẫu coi như đã trả lúc đặt. Payment và
             // journal Deposit tương ứng do SeedLedgerAsync ghi (cùng mọi CSDL seed trước Task 7).
-            booking.MarkPaid(bookedAt);
+            booking.MarkPaid(bookedAt, payoutSettings.PlatformFeePercent);
             if (seed.Outcome != DemoBookingOutcome.Pending)
             {
                 booking.Confirm(bookedAt);

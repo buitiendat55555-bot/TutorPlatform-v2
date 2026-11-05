@@ -19,6 +19,10 @@ public static class DisputeErrors
     public static Error NotFound { get; } =
         Error.NotFound("dispute.not_found", Messages.DisputeNotFound);
 
+    /// <summary>Hành động chốt không phải <c>release</c>/<c>refund</c> → 400 (validator chặn trước; handler không tự đoán).</summary>
+    public static Error InvalidAction { get; } =
+        Error.Validation("dispute.invalid_action", Messages.DisputeActionInvalid);
+
     /// <summary>Buổi đã có khiếu nại (mỗi buổi tối đa một) → 409.</summary>
     public static Error AlreadyExists { get; } =
         Error.Conflict("dispute.already_exists", Messages.DisputeAlreadyExists);
