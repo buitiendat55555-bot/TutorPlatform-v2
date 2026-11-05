@@ -303,7 +303,7 @@ export interface paths {
         /** Lịch đặt của tôi, mới nhất trước. as = student | tutor (mặc định theo vai trò; tutor cần vai trò Tutor và hồ sơ gia sư); lọc theo trạng thái. */
         get: operations["ListMyBookings"];
         put?: never;
-        /** Đặt lịch với gia sư đã duyệt (weeks bỏ trống/1 = đơn lẻ, 2–12 = định kỳ hằng tuần). Mọi buổi phải nằm trong lịch rảnh; trùng buổi của gia sư → 409 booking.slot_taken, của chính học viên → 409 booking.student_conflict. */
+        /** Đặt lịch với gia sư đã duyệt (weeks bỏ trống/1 = đơn lẻ, 2–12 = định kỳ hằng tuần). Mọi buổi phải nằm trong lịch rảnh; trùng buổi của gia sư → 409 booking.slot_taken, của chính học viên → 409 booking.student_conflict. Học viên giữ tối đa Booking:MaxPendingPerStudent lịch chờ, 1 lịch chờ với mỗi gia sư (409 booking.too_many_pending); rate limit theo người dùng (429). */
         post: operations["CreateBooking"];
         delete?: never;
         options?: never;
@@ -371,7 +371,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Học viên hoặc gia sư huỷ lịch. Học viên huỷ lịch đã xác nhận cần còn ≥ Booking:FreeCancellationHours giờ (400 booking.cancellation_window_passed); gia sư bắt buộc lý do (400 booking.cancel_reason_required). */
+        /** Học viên hoặc gia sư huỷ lịch. Học viên huỷ lịch đã xác nhận cần còn ≥ Booking:FreeCancellationHours giờ (400 booking.cancellation_window_passed); gia sư bắt buộc lý do (400 booking.cancel_reason_required). Chỉ huỷ buổi sắp tới; buổi đã qua giờ chưa chốt giữ Scheduled để gia sư complete/no-show (409 booking.no_upcoming_sessions khi không còn buổi sắp tới). */
         post: operations["CancelBooking"];
         delete?: never;
         options?: never;
@@ -2131,6 +2131,15 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
