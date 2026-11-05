@@ -31,6 +31,8 @@ public static class DependencyInjection
         services.AddScoped<EscrowLedger>();
         services.AddScoped<Withdrawals.WithdrawalTransitions>();
         services.AddSingleton<Common.Jobs.JobFailureTracker>();
+        services.AddScoped<Chat.Common.ConversationReader>();
+        services.AddSingleton<Chat.ChatMessageRateLimiter>();
 
         return services;
     }

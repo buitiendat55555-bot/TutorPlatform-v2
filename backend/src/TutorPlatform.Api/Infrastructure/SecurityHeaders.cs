@@ -25,6 +25,8 @@ public static class SecurityHeaders
         "/api/admin/finance",
         "/api/admin/payments",
         "/api/admin/disputes",
+        // Chat: hội thoại, tin nhắn, đính kèm (dữ liệu cá nhân).
+        "/api/conversations",
     ];
 
     /// <summary>Đặt NGOÀI CÙNG pipeline để áp cho cả response lỗi, 401/403, 429.</summary>

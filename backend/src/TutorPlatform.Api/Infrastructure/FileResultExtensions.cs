@@ -1,3 +1,5 @@
+using Microsoft.Net.Http.Headers;
+using TutorPlatform.Application.Chat;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Tutors.Certificates;
 
@@ -22,13 +24,36 @@ public static class FileResultExtensions
             )
         ));
 
-    /// <summary>Gắn <c>Content-Security-Policy: sandbox</c> rồi ghi kết quả bên trong.</summary>
-    private sealed class SandboxedResult(IResult inner) : IResult
+    /// <summary>
+    /// Đính kèm chat (R4): ảnh hiển thị <c>inline</c> (thẻ img), tệp khác luôn <c>attachment</c>; mọi trường hợp kèm
+    /// <c>Content-Security-Policy: sandbox</c> và <c>nosniff</c> (từ <see cref="SecurityHeaders"/>). Content-Type là loại đã
+    /// nhận diện bằng nội dung lúc tải lên; tên tệp mã hoá theo RFC 6266 (<c>filename*</c>).
+    /// </summary>
+    public static IResult ToFileResult(this Result<ChatAttachmentFile> result) =>
+        result.ToHttpResult(file =>
+        {
+            var disposition = new ContentDispositionHeaderValue(
+                file.IsImage ? "inline" : "attachment"
+            );
+            disposition.SetHttpFileName(file.FileName);
+            return new SandboxedResult(
+                TypedResults.File(file.Content, file.ContentType, enableRangeProcessing: false),
+                disposition.ToString()
+            );
+        });
+
+    /// <summary>Gắn <c>Content-Security-Policy: sandbox</c> (và Content-Disposition nếu có) rồi ghi kết quả bên trong.</summary>
+    private sealed class SandboxedResult(IResult inner, string? contentDisposition = null) : IResult
     {
         public Task ExecuteAsync(HttpContext httpContext)
         {
             ArgumentNullException.ThrowIfNull(httpContext);
             httpContext.Response.Headers.ContentSecurityPolicy = "sandbox";
+            if (contentDisposition is not null)
+            {
+                httpContext.Response.Headers.ContentDisposition = contentDisposition;
+            }
+
             return inner.ExecuteAsync(httpContext);
         }
     }

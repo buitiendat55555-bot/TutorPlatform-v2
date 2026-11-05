@@ -60,6 +60,13 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/admin/payments",
         "GET /api/admin/finance/summary",
         "GET /api/admin/finance/integrity",
+        "GET /api/conversations",
+        "POST /api/conversations",
+        "GET /api/conversations/{id}/messages",
+        "POST /api/conversations/{id}/messages",
+        "POST /api/conversations/{id}/read",
+        "POST /api/conversations/{id}/attachments",
+        "GET /api/conversations/{id}/attachments/{attachmentId}",
     ];
 
     /// <summary>Endpoint xác thực ẩn danh — đều có rate limit (429).</summary>
@@ -105,6 +112,9 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/bookings/{id}/payments",
         "POST /api/bookings/{id}/pay-with-wallet",
         "POST /api/withdrawals",
+        "POST /api/conversations",
+        "POST /api/conversations/{id}/messages",
+        "POST /api/conversations/{id}/attachments",
     ];
 
     private static readonly HashSet<string> Anonymous =

@@ -79,13 +79,15 @@ public static class AuthServiceCollectionExtensions
             .AddPolicy(Policies.Tutor, p => p.RequireRole(Policies.Tutor))
             .AddPolicy(Policies.Admin, p => p.RequireRole(Policies.Admin))
             .AddPolicy(Policies.WalletUser, p => p.RequireRole(Policies.Student, Policies.Tutor))
+            .AddPolicy(Policies.ChatUser, p => p.RequireRole(Policies.Student, Policies.Tutor))
             // Mặc định mọi endpoint cần đăng nhập; endpoint công khai phải AllowAnonymous() rõ ràng.
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IUserReadService, UserReadService>();
         services.AddScoped<ITokenService, JwtTokenService>();
-        services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddScoped<CurrentUser>();
+        services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
 
         // Không ValidateOnStart: ClientIds rỗng là hợp lệ (tắt đăng nhập Google).
         services.AddOptions<GoogleAuthOptions>().BindConfiguration(GoogleAuthOptions.SectionName);

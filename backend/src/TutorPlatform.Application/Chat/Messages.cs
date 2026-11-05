@@ -1,0 +1,351 @@
+using FluentValidation;
+using Mediator;
+using TutorPlatform.Application.Auth;
+using TutorPlatform.Application.Chat.Abstractions;
+using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Realtime;
+using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Resources;
+using TutorPlatform.Domain.Chat;
+using TutorPlatform.Domain.Common;
+
+namespace TutorPlatform.Application.Chat;
+
+/// <summary>
+/// Lịch sử tin nhắn theo con trỏ (R2): tối đa <paramref name="Limit"/> tin (1–<see cref="MaxLimit"/>, mặc định
+/// <see cref="DefaultLimit"/>), mới nhất trước, cũ hơn tin <paramref name="Before"/> (cùng hội thoại). Sắp theo
+/// (sent_at, id) nên tin mới chen vào không làm trùng/mất tin ở các trang cũ hơn.
+/// </summary>
+public sealed record ListMessagesQuery(
+    Guid ConversationId,
+    Guid? Before,
+    int Limit = ListMessagesQuery.DefaultLimit
+) : IQuery<Result<MessagePageDto>>
+{
+    public const int DefaultLimit = 30;
+    public const int MaxLimit = 100;
+}
+
+public sealed class ListMessagesQueryValidator : AbstractValidator<ListMessagesQuery>
+{
+    public ListMessagesQueryValidator()
+    {
+        RuleFor(x => x.Limit)
+            .InclusiveBetween(1, ListMessagesQuery.MaxLimit)
+            .WithMessage(ChatText.Format(Messages.ChatLimitRange, ListMessagesQuery.MaxLimit));
+    }
+}
+
+public sealed class ListMessagesQueryHandler(
+    IChatRepository chats,
+    IAppDbContext db,
+    IQueryExecutor executor,
+    ICurrentUser currentUser
+) : IQueryHandler<ListMessagesQuery, Result<MessagePageDto>>
+{
+    public async ValueTask<Result<MessagePageDto>> Handle(
+        ListMessagesQuery query,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (currentUser.UserId is not { } userId)
+        {
+            return AuthErrors.Unauthenticated;
+        }
+
+        var conversation = await chats.GetConversationAsync(
+            query.ConversationId,
+            cancellationToken
+        );
+        if (conversation is null || !conversation.IsParticipant(userId))
+        {
+            return ChatErrors.ConversationNotFound;
+        }
+
+        MessageCursor? cursor = null;
+        if (query.Before is { } beforeId)
+        {
+            cursor = await executor.FirstOrDefaultAsync(
+                db.Messages.Where(m => m.Id == beforeId && m.ConversationId == conversation.Id)
+                    .Select(m => new MessageCursor(m.SentAt, m.Id)),
+                cancellationToken
+            );
+            if (cursor is null)
+            {
+                return ChatErrors.InvalidCursor;
+            }
+        }
+
+        var rows = await chats.GetMessagesAsync(
+            conversation.Id,
+            cursor,
+            query.Limit + 1,
+            cancellationToken
+        );
+        var hasMore = rows.Count > query.Limit;
+        var items = hasMore ? rows.Take(query.Limit).ToList() : rows;
+        return new MessagePageDto(items, hasMore, hasMore ? items[^1].Id : null);
+    }
+}
+
+/// <summary>
+/// Gửi tin (R3) — dùng chung cho REST <c>POST /api/conversations/{id}/messages</c> và hub <c>SendMessage</c>. Giới hạn
+/// tần suất theo người dùng (<see cref="ChatMessageRateLimiter"/>, 429). Tin <c>Text</c> cần nội dung; <c>Image</c>/<c>File</c>
+/// cần đính kèm do chính người gửi tải lên trong hội thoại này, chưa dùng (ảnh phải là tệp ảnh). Sau khi lưu, sự kiện
+/// <c>MessageReceived</c> đẩy tới mọi kết nối của <b>cả hai</b> thành viên (kể cả thiết bị khác của người gửi). Không log nội
+/// dung tin.
+/// </summary>
+public sealed record SendMessageCommand(
+    Guid ConversationId,
+    MessageType? Type,
+    string? Content,
+    Guid? AttachmentId,
+    string? ClientMessageId
+) : ICommand<Result<MessageDto>>
+{
+    public const int ClientMessageIdMaxLength = 64;
+}
+
+public sealed class SendMessageCommandValidator : AbstractValidator<SendMessageCommand>
+{
+    public SendMessageCommandValidator()
+    {
+        RuleFor(x => x.Type)
+            .Must(t => t is { } type && Enum.IsDefined(type))
+            .WithMessage(Messages.ChatMessageTypeRequired);
+        RuleFor(x => x.Content)
+            .MaximumLength(Message.ContentMaxLength)
+            .WithMessage(ChatText.Format(Messages.ChatContentTooLong, Message.ContentMaxLength));
+        RuleFor(x => x.ClientMessageId)
+            .MaximumLength(SendMessageCommand.ClientMessageIdMaxLength)
+            .WithMessage(
+                ChatText.Format(
+                    Messages.ChatClientMessageIdTooLong,
+                    SendMessageCommand.ClientMessageIdMaxLength
+                )
+            );
+    }
+}
+
+public sealed class SendMessageCommandHandler(
+    IChatRepository chats,
+    IAppDbContext db,
+    IQueryExecutor executor,
+    ICurrentUser currentUser,
+    ChatMessageRateLimiter rateLimiter,
+    IRealtimePublisher realtime,
+    TimeProvider time
+) : ICommandHandler<SendMessageCommand, Result<MessageDto>>
+{
+    public async ValueTask<Result<MessageDto>> Handle(
+        SendMessageCommand command,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        if (currentUser.UserId is not { } userId)
+        {
+            return AuthErrors.Unauthenticated;
+        }
+
+        if (!rateLimiter.TryAcquire(userId))
+        {
+            return ChatErrors.RateLimited;
+        }
+
+        var conversation = await chats.GetConversationAsync(
+            command.ConversationId,
+            cancellationToken
+        );
+        if (conversation is null || !conversation.IsParticipant(userId))
+        {
+            return ChatErrors.ConversationNotFound;
+        }
+
+        ChatAttachment? attachment = null;
+        if (command.AttachmentId is { } attachmentId)
+        {
+            // Tìm theo cả hội thoại: đính kèm của hội thoại khác coi như không hợp lệ (không lộ sự tồn tại).
+            attachment = await executor.FirstOrDefaultAsync(
+                db.ChatAttachments.Where(a =>
+                    a.Id == attachmentId && a.ConversationId == conversation.Id
+                ),
+                cancellationToken
+            );
+            if (attachment is null)
+            {
+                return ChatErrors.InvalidAttachment;
+            }
+        }
+
+        Message message;
+        try
+        {
+            message = conversation.PostMessage(
+                userId,
+                command.Type!.Value,
+                command.Content,
+                attachment,
+                time.GetUtcNow()
+            );
+        }
+        catch (DomainException ex)
+        {
+            return ChatErrors.FromDomain(ex);
+        }
+
+        db.Add(message);
+        var dto = new MessageDto(
+            message.Id,
+            conversation.Id,
+            userId,
+            message.Type,
+            message.Content,
+            attachment is null
+                ? null
+                : new ChatAttachmentDto(
+                    attachment.Id,
+                    attachment.FileName,
+                    attachment.ContentType,
+                    attachment.SizeBytes,
+                    attachment.IsImage
+                ),
+            message.SentAt,
+            command.ClientMessageId
+        );
+        // Xếp hàng trước khi lưu: chỉ gửi khi lưu thành công (R2).
+        realtime.ToUsers(
+            [conversation.StudentId, conversation.TutorId],
+            RealtimeEvents.MessageReceived,
+            dto
+        );
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            // Hai tin song song dùng cùng một đính kèm.
+            return ChatErrors.InvalidAttachment;
+        }
+        catch (ConcurrencyConflictException)
+        {
+            // Đính kèm vừa bị job dọn xoá.
+            return ChatErrors.Conflict;
+        }
+
+        return dto;
+    }
+}
+
+/// <summary>
+/// Đánh dấu đã đọc (R7) — REST <c>POST /api/conversations/{id}/read</c> và hub <c>MarkRead</c>: tới tin
+/// <paramref name="UpToMessageId"/> (phải thuộc hội thoại, 400) hoặc tới tin mới nhất. Mốc không lùi; khi đổi, sự kiện
+/// <c>ConversationRead</c> đẩy tới đối phương.
+/// </summary>
+public sealed record MarkConversationReadCommand(Guid ConversationId, Guid? UpToMessageId)
+    : ICommand<Result<ConversationReadDto>>;
+
+public sealed class MarkConversationReadCommandHandler(
+    IChatRepository chats,
+    IAppDbContext db,
+    IQueryExecutor executor,
+    ICurrentUser currentUser,
+    IRealtimePublisher realtime
+) : ICommandHandler<MarkConversationReadCommand, Result<ConversationReadDto>>
+{
+    public async ValueTask<Result<ConversationReadDto>> Handle(
+        MarkConversationReadCommand command,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        if (currentUser.UserId is not { } userId)
+        {
+            return AuthErrors.Unauthenticated;
+        }
+
+        var conversation = await chats.GetConversationAsync(
+            command.ConversationId,
+            cancellationToken
+        );
+        if (conversation is null || !conversation.IsParticipant(userId))
+        {
+            return ChatErrors.ConversationNotFound;
+        }
+
+        DateTimeOffset? readUpTo = conversation.LastMessageAt;
+        if (command.UpToMessageId is { } messageId)
+        {
+            readUpTo = await executor.FirstOrDefaultAsync(
+                db.Messages.Where(m => m.Id == messageId && m.ConversationId == conversation.Id)
+                    .Select(m => (DateTimeOffset?)m.SentAt),
+                cancellationToken
+            );
+            if (readUpTo is null)
+            {
+                return ChatErrors.MessageNotFound;
+            }
+        }
+
+        var participant = conversation.Participants.Single(p => p.UserId == userId);
+        if (readUpTo is not { } upTo || !conversation.MarkRead(userId, upTo))
+        {
+            return new ConversationReadDto(conversation.Id, userId, participant.LastReadAt);
+        }
+
+        var dto = new ConversationReadDto(conversation.Id, userId, participant.LastReadAt);
+        realtime.ToUser(
+            conversation.OtherParticipant(userId),
+            RealtimeEvents.ConversationRead,
+            dto
+        );
+        await db.SaveChangesAsync(cancellationToken);
+        return dto;
+    }
+}
+
+/// <summary>Người nhận và nội dung sự kiện <c>TypingChanged</c> (hub gửi ngay, không lưu).</summary>
+public sealed record TypingNotice(Guid RecipientId, TypingChangedDto Payload);
+
+/// <summary>Hub <c>Typing</c>: chỉ kiểm thành viên rồi trả người nhận (đối phương) — không lưu, không qua hàng đợi sau commit.</summary>
+public sealed record NotifyTypingCommand(Guid ConversationId, bool IsTyping)
+    : ICommand<Result<TypingNotice>>;
+
+public sealed class NotifyTypingCommandHandler(
+    IAppDbContext db,
+    IQueryExecutor executor,
+    ICurrentUser currentUser
+) : ICommandHandler<NotifyTypingCommand, Result<TypingNotice>>
+{
+    public async ValueTask<Result<TypingNotice>> Handle(
+        NotifyTypingCommand command,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        if (currentUser.UserId is not { } userId)
+        {
+            return AuthErrors.Unauthenticated;
+        }
+
+        var pair = await executor.FirstOrDefaultAsync(
+            db.Conversations.Where(c =>
+                    c.Id == command.ConversationId && (c.StudentId == userId || c.TutorId == userId)
+                )
+                .Select(c => new { c.StudentId, c.TutorId }),
+            cancellationToken
+        );
+        if (pair is null)
+        {
+            return ChatErrors.ConversationNotFound;
+        }
+
+        var recipient = pair.StudentId == userId ? pair.TutorId : pair.StudentId;
+        return new TypingNotice(
+            recipient,
+            new TypingChangedDto(command.ConversationId, userId, command.IsTyping)
+        );
+    }
+}

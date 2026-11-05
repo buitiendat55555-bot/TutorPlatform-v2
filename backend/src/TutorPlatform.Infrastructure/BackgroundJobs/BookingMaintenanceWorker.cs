@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using TutorPlatform.Application.Bookings.AutoComplete;
 using TutorPlatform.Application.Bookings.ExpirePending;
 using TutorPlatform.Application.Bookings.Reminders;
+using TutorPlatform.Application.Chat;
 using TutorPlatform.Application.Payouts;
 
 namespace TutorPlatform.Infrastructure.BackgroundJobs;
@@ -13,7 +14,7 @@ namespace TutorPlatform.Infrastructure.BackgroundJobs;
 /// <summary>
 /// Job nền bảo trì lịch đặt (D9): chạy ngay khi khởi động rồi mỗi <see cref="ReminderOptions.Interval"/> (đồng hồ
 /// <see cref="TimeProvider"/> — test tiến giờ được), mỗi vòng gửi <see cref="SendSessionRemindersCommand"/>,
-/// <see cref="ExpirePendingBookingsCommand"/> (kèm hoàn tiền), <see cref="AutoCompleteSessionsCommand"/> (tự hoàn thành buổi gia sư không chốt) và <see cref="ReleaseDuePayoutsCommand"/> (giải ngân). Mỗi command một scope DI riêng (DbContext riêng: lô bị bỏ qua vì
+/// <see cref="ExpirePendingBookingsCommand"/> (kèm hoàn tiền), <see cref="AutoCompleteSessionsCommand"/> (tự hoàn thành buổi gia sư không chốt), <see cref="ReleaseDuePayoutsCommand"/> (giải ngân) và <see cref="CleanupOrphanChatAttachmentsCommand"/> (dọn đính kèm chat mồ côi). Mỗi command một scope DI riêng (DbContext riêng: lô bị bỏ qua vì
 /// xung đột không để lại thay đổi dở cho command sau). Exception chỉ được log, worker không dừng.
 /// </summary>
 public sealed partial class BookingMaintenanceWorker(
@@ -108,6 +109,21 @@ public sealed partial class BookingMaintenanceWorker(
             },
             cancellationToken
         );
+        await RunSafelyAsync(
+            "CleanupOrphanChatAttachments",
+            async sender =>
+            {
+                var cleaned = await sender.Send(
+                    new CleanupOrphanChatAttachmentsCommand(settings.BatchSize),
+                    cancellationToken
+                );
+                if (cleaned > 0)
+                {
+                    LogChatAttachmentsCleaned(logger, cleaned);
+                }
+            },
+            cancellationToken
+        );
     }
 
     private async Task RunSafelyAsync(
@@ -154,6 +170,9 @@ public sealed partial class BookingMaintenanceWorker(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Đã giải ngân {Count} buổi học")]
     private static partial void LogReleased(ILogger logger, int count);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Đã dọn {Count} đính kèm chat mồ côi")]
+    private static partial void LogChatAttachmentsCleaned(ILogger logger, int count);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Job bảo trì lịch đặt lỗi ở bước {Step}")]
     private static partial void LogStepFailed(ILogger logger, Exception exception, string step);

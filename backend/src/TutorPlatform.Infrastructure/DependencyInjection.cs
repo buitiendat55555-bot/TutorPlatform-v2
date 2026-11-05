@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Admin.Finance;
 using TutorPlatform.Application.Bookings.Abstractions;
+using TutorPlatform.Application.Chat.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Realtime;
 using TutorPlatform.Application.Ledger;
@@ -74,6 +75,10 @@ public static class DependencyInjection
         services.AddScoped<IWithdrawalRepository, WithdrawalRepository>();
         services.AddScoped<IFinanceReadService, FinanceReadService>();
         services.AddScoped<IRealtimePublisher, RealtimePublisher>();
+        services.AddScoped<IChatRepository, ChatRepository>();
+        services.TryAddSingleton(sp =>
+            ChatSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
+        );
         services.TryAddSingleton<IPresenceTracker, InMemoryPresenceTracker>();
         services.AddPayments();
         services.TryAddSingleton(sp =>

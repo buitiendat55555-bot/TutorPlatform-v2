@@ -96,8 +96,40 @@ public sealed class DisputeCreateRateLimitOptions
     public int WindowSeconds { get; set; } = 60;
 }
 
+/// <summary>
+/// Giới hạn tần suất mở hội thoại chat (<c>POST /api/conversations</c>, mục <c>RateLimiting:ChatConversationCreate</c>) theo
+/// người dùng: chặn dò/spam mở hội thoại hàng loạt.
+/// </summary>
+public sealed class ChatConversationCreateRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:ChatConversationCreate";
+
+    public int PermitLimit { get; set; } = 20;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
+/// <summary>
+/// Giới hạn tần suất tải đính kèm chat (<c>POST /api/conversations/{id}/attachments</c>, mục
+/// <c>RateLimiting:ChatAttachmentUpload</c>) theo người dùng: chặn lấp đầy ổ đĩa.
+/// </summary>
+public sealed class ChatAttachmentUploadRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:ChatAttachmentUpload";
+
+    public int PermitLimit { get; set; } = 20;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
 public static class RateLimiting
 {
+    /// <summary>Policy mở hội thoại chat: fixed window theo id người dùng.</summary>
+    public const string ChatConversationCreatePolicy = "chat-conversation-create";
+
+    /// <summary>Policy tải đính kèm chat: fixed window theo id người dùng.</summary>
+    public const string ChatAttachmentUploadPolicy = "chat-attachment-upload";
+
     /// <summary>Policy cho IPN/return/cổng giả lập: fixed window theo IP, ngân sách rộng.</summary>
     public const string PaymentCallbackPolicy = "payment-callback";
 
@@ -168,6 +200,24 @@ public static class RateLimiting
             .Validate(
                 o => o.PermitLimit > 0 && o.WindowSeconds > 0,
                 "RateLimiting:PaymentCallback phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<ChatConversationCreateRateLimitOptions>()
+            .BindConfiguration(ChatConversationCreateRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:ChatConversationCreate phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<ChatAttachmentUploadRateLimitOptions>()
+            .BindConfiguration(ChatAttachmentUploadRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:ChatAttachmentUpload phải > 0."
             )
             .ValidateOnStart();
 
@@ -258,6 +308,30 @@ public static class RateLimiting
                     var limits = httpContext
                         .RequestServices.GetRequiredService<
                             IOptions<DisputeCreateRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                ChatConversationCreatePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<ChatConversationCreateRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                ChatAttachmentUploadPolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<ChatAttachmentUploadRateLimitOptions>
                         >()
                         .Value;
                     return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);

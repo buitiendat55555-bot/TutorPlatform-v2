@@ -512,4 +512,65 @@
     <value>Tổng Escrow {0}đ khác tổng tiền các buổi đang giữ {1}đ.</value>
     <comment>{0}: tổng số dư Escrow, {1}: tổng tiền buổi Held/ReleasePending/Disputed</comment>
   </data>
+  <data name="ChatConversationNotFound" xml:space="preserve">
+    <value>Không tìm thấy hội thoại.</value>
+  </data>
+  <data name="ChatTutorNotFound" xml:space="preserve">
+    <value>Không tìm thấy gia sư.</value>
+  </data>
+  <data name="ChatStudentNotFound" xml:space="preserve">
+    <value>Không tìm thấy học viên đã đặt và thanh toán lịch học với bạn.</value>
+  </data>
+  <data name="ChatInvalidTarget" xml:space="preserve">
+    <value>Học viên mở hội thoại bằng tutorId, gia sư mở hội thoại bằng studentId.</value>
+  </data>
+  <data name="ChatRateLimited" xml:space="preserve">
+    <value>Bạn gửi tin nhắn quá nhanh, vui lòng thử lại sau ít giây.</value>
+  </data>
+  <data name="ChatInvalidCursor" xml:space="preserve">
+    <value>Tin nhắn dùng làm mốc phân trang (before) không thuộc hội thoại này.</value>
+  </data>
+  <data name="ChatLimitRange" xml:space="preserve">
+    <value>limit phải từ 1 đến {0}.</value>
+    <comment>{0}: số tin tối đa mỗi trang</comment>
+  </data>
+  <data name="ChatMessageNotFound" xml:space="preserve">
+    <value>Không tìm thấy tin nhắn trong hội thoại.</value>
+  </data>
+  <data name="ChatAttachmentNotFound" xml:space="preserve">
+    <value>Không tìm thấy tệp đính kèm.</value>
+  </data>
+  <data name="ChatAttachmentInvalid" xml:space="preserve">
+    <value>Tệp đính kèm không hợp lệ: phải do chính bạn tải lên trong hội thoại này, chưa dùng cho tin khác; tin ảnh chỉ nhận tệp ảnh.</value>
+  </data>
+  <data name="ChatFileRequired" xml:space="preserve">
+    <value>Vui lòng chọn tệp cần gửi.</value>
+  </data>
+  <data name="ChatFileEmpty" xml:space="preserve">
+    <value>Tệp rỗng.</value>
+  </data>
+  <data name="ChatFileTooLarge" xml:space="preserve">
+    <value>Tệp vượt quá {0} MB.</value>
+    <comment>{0}: dung lượng tối đa (MB)</comment>
+  </data>
+  <data name="ChatFileInvalidType" xml:space="preserve">
+    <value>Chỉ nhận ảnh JPEG/PNG/WebP/GIF, PDF, DOCX, XLSX, PPTX hoặc TXT (UTF-8); nội dung phải khớp đuôi tên tệp.</value>
+  </data>
+  <data name="ChatFileMissing" xml:space="preserve">
+    <value>Tệp không còn trên máy chủ.</value>
+  </data>
+  <data name="ChatMessageTypeRequired" xml:space="preserve">
+    <value>Loại tin nhắn (type) phải là Text, Image hoặc File.</value>
+  </data>
+  <data name="ChatContentTooLong" xml:space="preserve">
+    <value>Nội dung tin nhắn tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="ChatClientMessageIdTooLong" xml:space="preserve">
+    <value>clientMessageId tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="ChatConflict" xml:space="preserve">
+    <value>Dữ liệu hội thoại vừa thay đổi, vui lòng thử lại.</value>
+  </data>
 </root>
