@@ -145,7 +145,16 @@ public sealed class ReplaceMyAvailabilityCommandHandler(
             return TutorErrors.FromDomain(ex);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            // PUT song song: bên đến sau không trộn khung rảnh với bên trước.
+            return TutorErrors.ConcurrencyConflict;
+        }
+
         return Result<IReadOnlyList<AvailabilitySlotDto>>.Success(
             TutorProfileMapper.Availability(profile)
         );

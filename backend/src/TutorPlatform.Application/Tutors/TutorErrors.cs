@@ -25,6 +25,10 @@ public static class TutorErrors
     public static Error ProfileConflict { get; } =
         Error.Conflict("tutor.profile_conflict", Messages.TutorProfileAlreadyExists);
 
+    /// <summary>Hồ sơ (hoặc tập con) vừa bị request song song khác sửa (xmin lệch) → 409.</summary>
+    public static Error ConcurrencyConflict { get; } =
+        Error.Conflict("tutor.concurrency_conflict", Messages.TutorConcurrencyConflict);
+
     public static Error InvalidStatusForReview { get; } =
         Error.Conflict("tutor.invalid_status", Messages.TutorReviewInvalidStatus);
 

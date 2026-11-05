@@ -262,6 +262,38 @@ public class TutorProfileHandlerTests
     }
 
     [Fact]
+    public async Task ReplaceAvailability_ConcurrentWrite_Returns409TutorConcurrencyConflict()
+    {
+        _ctx.AddOwnProfile();
+        _ctx.Db.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns<int>(_ => throw new ConcurrencyConflictException());
+
+        var result = await new ReplaceMyAvailabilityCommandHandler(
+            _ctx.Repository,
+            _ctx.Db,
+            _ctx.CurrentUser
+        ).Handle(new ReplaceMyAvailabilityCommand([Slot(DayOfWeek.Friday, 18, 21)]), Ct);
+
+        result.Error!.Code.ShouldBe("tutor.concurrency_conflict");
+        result.Error.Type.ShouldBe(TutorPlatform.Application.Common.Results.ErrorType.Conflict);
+    }
+
+    [Fact]
+    public async Task Approve_ConcurrentWrite_Returns409TutorConcurrencyConflict()
+    {
+        var profile = _ctx.AddProfile(Guid.CreateVersion7());
+        _ctx.Db.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns<int>(_ => throw new ConcurrencyConflictException());
+
+        var result = await new ApproveTutorProfileCommandHandler(_ctx.Repository, _ctx.Db).Handle(
+            new ApproveTutorProfileCommand(profile.Id),
+            Ct
+        );
+
+        result.Error!.Code.ShouldBe("tutor.concurrency_conflict");
+    }
+
+    [Fact]
     public async Task GetAvailability_ReturnsOwnSlotsOnly()
     {
         var own = _ctx.AddOwnProfile();

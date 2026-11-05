@@ -38,6 +38,9 @@ internal sealed class StudentProfileConfiguration : IEntityTypeConfiguration<Stu
 
 internal sealed class TutorProfileConfiguration : IEntityTypeConfiguration<TutorProfile>
 {
+    /// <summary>Shadow property ánh xạ cột hệ thống <c>xmin</c> (concurrency token).</summary>
+    public const string RowVersionProperty = "Version";
+
     public void Configure(EntityTypeBuilder<TutorProfile> builder)
     {
         builder.ToTable("tutor_profiles");
@@ -53,6 +56,10 @@ internal sealed class TutorProfileConfiguration : IEntityTypeConfiguration<Tutor
         builder
             .Property(p => p.RejectionReason)
             .HasMaxLength(TutorProfile.RejectionReasonMaxLength);
+
+        // Concurrency token = cột hệ thống xmin (như bookings): hai lần sửa song song hồ sơ hoặc tập con (AppDbContext
+        // "chạm" hồ sơ cha khi đổi môn/bằng cấp/lịch rảnh) → bên đến sau nhận 409 thay vì ghi đè hay vượt giới hạn.
+        builder.Property<uint>(RowVersionProperty).IsRowVersion();
 
         builder.HasIndex(p => p.UserId).IsUnique();
         // Tìm kiếm chỉ lấy hồ sơ đã duyệt; admin lọc hồ sơ chờ duyệt.

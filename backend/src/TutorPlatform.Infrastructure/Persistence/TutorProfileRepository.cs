@@ -30,10 +30,11 @@ public sealed class TutorProfileRepository(AppDbContext db) : ITutorProfileRepos
         CancellationToken cancellationToken = default
     )
     {
-        // Không ghép thêm toán tử LINQ để câu SQL giữ nguyên mệnh đề khoá.
+        // Không ghép thêm toán tử LINQ để câu SQL giữ nguyên mệnh đề khoá. xmin là cột hệ thống (không nằm trong *) nhưng là
+        // concurrency token nên phải chọn kèm; đọc sau khi đã khoá dòng nên luôn là phiên bản mới nhất.
         var rows = await db
             .TutorProfiles.FromSql(
-                $"SELECT * FROM tutor_profiles WHERE id = {id} FOR NO KEY UPDATE"
+                $"SELECT *, xmin FROM tutor_profiles WHERE id = {id} FOR NO KEY UPDATE"
             )
             .ToListAsync(cancellationToken);
         return rows.SingleOrDefault();

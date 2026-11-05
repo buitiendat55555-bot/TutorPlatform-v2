@@ -168,6 +168,11 @@ public sealed class UpsertMyTutorProfileCommandHandler(
             // Hai PUT tạo hồ sơ song song: cả hai không thấy hồ sơ, index unique user_id chặn request đến sau.
             return TutorErrors.ProfileConflict;
         }
+        catch (ConcurrencyConflictException)
+        {
+            // Hồ sơ vừa bị sửa song song (vd. admin duyệt, request PUT khác) — không ghi đè.
+            return TutorErrors.ConcurrencyConflict;
+        }
 
         var dto = await TutorProfileMapper.ToMyDtoAsync(profile, db, executor, cancellationToken);
         return new UpsertTutorProfileResult(dto, created);

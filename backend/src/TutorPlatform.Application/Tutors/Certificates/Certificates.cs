@@ -138,6 +138,12 @@ public sealed partial class UploadTutorCertificateCommandHandler(
             await DeleteOrphanAsync(key);
             return TutorErrors.FromDomain(ex);
         }
+        catch (ConcurrencyConflictException)
+        {
+            // Tải song song: hồ sơ vừa thêm bằng khác — không vượt giới hạn 10 bằng, client thử lại.
+            await DeleteOrphanAsync(key);
+            return TutorErrors.ConcurrencyConflict;
+        }
         catch
         {
             // Lưu DB thất bại → dọn file mồ côi (best-effort) rồi để lỗi đi tiếp.
@@ -227,7 +233,14 @@ public sealed partial class DeleteTutorCertificateCommandHandler(
             return TutorErrors.CertificateNotFound;
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            return TutorErrors.ConcurrencyConflict;
+        }
 
         // Xoá file SAU khi DB đã cam kết: lỗi xoá file chỉ để lại file mồ côi (không lộ ra), không mất bản ghi.
         try

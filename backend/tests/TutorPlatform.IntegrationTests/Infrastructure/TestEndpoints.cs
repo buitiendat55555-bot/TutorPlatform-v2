@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using TutorPlatform.Api.Endpoints;
 using TutorPlatform.Api.Infrastructure;
+using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Infrastructure.Authorization;
@@ -31,6 +32,16 @@ public sealed class TestEndpoints : IEndpointGroup
         group.MapGet(
             "/throw-domain",
             IResult () => throw new DomainException(DomainErrorCode, DomainErrorMessage)
+        );
+
+        group.MapGet(
+            "/throw-concurrency",
+            IResult () => throw new ConcurrencyConflictException("xmin lệch")
+        );
+
+        group.MapGet(
+            "/throw-transient",
+            IResult () => throw new TransientDatabaseConflictException("40P01")
         );
 
         group.MapPost("/echo", (EchoRequest request) => TypedResults.Ok(request));

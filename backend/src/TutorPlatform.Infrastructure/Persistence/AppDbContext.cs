@@ -131,7 +131,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        TouchModifiedBookings();
+        TouchModifiedAggregates();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
@@ -140,8 +140,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         CancellationToken cancellationToken = default
     )
     {
-        TouchModifiedBookings();
+        TouchModifiedAggregates();
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>Đánh dấu gốc aggregate đã sửa khi chỉ tập con đổi (concurrency token xmin nằm ở gốc).</summary>
+    private void TouchModifiedAggregates()
+    {
+        ChangeTracker.DetectChanges();
+        TouchModifiedBookings();
+        TouchModifiedTutorProfiles();
     }
 
     /// <summary>
@@ -151,7 +159,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     /// </summary>
     private void TouchModifiedBookings()
     {
-        ChangeTracker.DetectChanges();
         var bookingIds = ChangeTracker
             .Entries<BookingSession>()
             .Where(e => e.State == EntityState.Modified)
@@ -170,6 +177,52 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             // AuditableEntityInterceptor gán giá trị thật cho UpdatedAt khi entry ở trạng thái Modified.
             entry.Property(b => b.UpdatedAt).IsModified = true;
+        }
+    }
+
+    /// <summary>
+    /// <see cref="TutorProfile"/> là aggregate: thêm/gỡ/sửa môn–cấp, bằng cấp, khung rảnh cũng là sửa hồ sơ. Đánh dấu hồ sơ
+    /// cha đã sửa để UPDATE <c>tutor_profiles</c> chạy kèm kiểm tra <c>xmin</c> — hai lần thay lịch rảnh hay tải bằng
+    /// song song không trộn dữ liệu/vượt giới hạn 10 bằng, bên đến sau nhận 409.
+    /// </summary>
+    private void TouchModifiedTutorProfiles()
+    {
+        var changed = new HashSet<Guid>();
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.State is not (EntityState.Added or EntityState.Deleted or EntityState.Modified))
+            {
+                continue;
+            }
+
+            switch (entry.Entity)
+            {
+                case TutorSubject s:
+                    changed.Add(s.TutorProfileId);
+                    break;
+                case TutorCertificate c:
+                    changed.Add(c.TutorProfileId);
+                    break;
+                case TutorAvailability a:
+                    changed.Add(a.TutorProfileId);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if (changed.Count == 0)
+        {
+            return;
+        }
+
+        foreach (
+            var entry in ChangeTracker
+                .Entries<TutorProfile>()
+                .Where(e => e.State == EntityState.Unchanged && changed.Contains(e.Entity.Id))
+        )
+        {
+            entry.Property(p => p.UpdatedAt).IsModified = true;
         }
     }
 

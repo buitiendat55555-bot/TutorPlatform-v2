@@ -166,7 +166,16 @@ public sealed class ApproveTutorProfileCommandHandler(
         }
 
         profile.Approve();
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            // Gia sư vừa sửa hồ sơ (hoặc admin khác vừa duyệt) trong lúc xem: tải lại rồi duyệt.
+            return TutorErrors.ConcurrencyConflict;
+        }
+
         return Result.Success();
     }
 }
@@ -228,7 +237,16 @@ public sealed class RejectTutorProfileCommandHandler(
             return TutorErrors.FromDomain(ex);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            // Gia sư vừa sửa hồ sơ (hoặc admin khác vừa duyệt) trong lúc xem: tải lại rồi duyệt.
+            return TutorErrors.ConcurrencyConflict;
+        }
+
         return Result.Success();
     }
 }

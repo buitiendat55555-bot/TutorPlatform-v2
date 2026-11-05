@@ -108,7 +108,15 @@ public sealed class SetMyTutorSubjectsCommandHandler(
             return TutorErrors.FromDomain(ex);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            return TutorErrors.ConcurrencyConflict;
+        }
+
         return Result<IReadOnlyList<TutorSubjectDto>>.Success(
             await TutorProfileMapper.SubjectsAsync(profile, db, executor, cancellationToken)
         );

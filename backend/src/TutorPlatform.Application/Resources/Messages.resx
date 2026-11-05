@@ -312,6 +312,10 @@
     <value>Bạn đã có lịch đang chờ gia sư này xác nhận. Hãy chờ phản hồi hoặc huỷ lịch đó trước khi đặt thêm.</value>
     <comment>booking.too_many_pending (cùng gia sư)</comment>
   </data>
+  <data name="TutorConcurrencyConflict" xml:space="preserve">
+    <value>Hồ sơ gia sư vừa được cập nhật bởi thao tác khác. Vui lòng tải lại rồi thử lại.</value>
+    <comment>tutor.concurrency_conflict</comment>
+  </data>
   <data name="BookingConcurrencyConflict" xml:space="preserve">
     <value>Lịch đặt vừa được cập nhật bởi thao tác khác. Vui lòng tải lại rồi thử lại.</value>
     <comment>booking.concurrency_conflict</comment>

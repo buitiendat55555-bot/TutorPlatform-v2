@@ -1,13 +1,15 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using TutorPlatform.Api.Resources;
+using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Common;
 
 namespace TutorPlatform.Api.Infrastructure;
 
 /// <summary>
 /// Bắt mọi exception chưa xử lý và trả ProblemDetails. <see cref="DomainException"/> → 400 (<c>code</c> = mã miền,
-/// <c>detail</c> = thông điệp), log Warning; lỗi khác → 500. Ngoài Development không bao giờ lộ tên exception,
+/// <c>detail</c> = thông điệp), log Warning; xung đột ghi song song (<c>ConcurrencyConflictException</c>,
+/// <c>TransientDatabaseConflictException</c>) → 409 <c>concurrency_conflict</c>; lỗi khác → 500. Ngoài Development không bao giờ lộ tên exception,
 /// thông điệp hay stack trace — chỉ có <c>traceId</c> để đối chiếu với log.
 /// </summary>
 public sealed partial class GlobalExceptionHandler(
@@ -44,6 +46,18 @@ public sealed partial class GlobalExceptionHandler(
                 Status = StatusCodes.Status400BadRequest,
                 Detail = domain.Message,
                 Extensions = { [ResultExtensions.CodeExtension] = domain.Code },
+            };
+        }
+        else if (exception is ConcurrencyConflictException or TransientDatabaseConflictException)
+        {
+            // Lưới an toàn: handler chưa tự dịch xung đột ghi song song (xmin lệch, deadlock/serialization) thì vẫn là
+            // 409 để client tải lại/thử lại, không phải 500.
+            LogConcurrencyConflict(logger, httpContext.Request.Method, httpContext.Request.Path);
+            problem = new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Detail = ApiMessages.ConcurrencyConflict,
+                Extensions = { [ResultExtensions.CodeExtension] = "concurrency_conflict" },
             };
         }
         else if (exception is BadHttpRequestException badRequest)
@@ -110,6 +124,12 @@ public sealed partial class GlobalExceptionHandler(
         string domainCode,
         string reason
     );
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Xung đột ghi song song chưa được xử lý tại {Method} {Path} → 409"
+    )]
+    private static partial void LogConcurrencyConflict(ILogger logger, string method, PathString path);
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Client huỷ yêu cầu {Path}")]
     private static partial void LogRequestAborted(ILogger logger, PathString path);
