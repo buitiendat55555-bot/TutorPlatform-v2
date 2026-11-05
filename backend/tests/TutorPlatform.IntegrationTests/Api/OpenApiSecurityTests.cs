@@ -57,6 +57,9 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/admin/withdrawals/{id}",
         "POST /api/admin/withdrawals/{id}/approve",
         "POST /api/admin/withdrawals/{id}/reject",
+        "GET /api/admin/payments",
+        "GET /api/admin/finance/summary",
+        "GET /api/admin/finance/integrity",
     ];
 
     /// <summary>Endpoint xác thực ẩn danh — đều có rate limit (429).</summary>

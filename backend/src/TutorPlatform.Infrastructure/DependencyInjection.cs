@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using TutorPlatform.Application.Admin.Finance;
 using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Ledger;
@@ -65,6 +66,7 @@ public static class DependencyInjection
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<ILedgerService, LedgerService>();
         services.AddScoped<IWithdrawalRepository, WithdrawalRepository>();
+        services.AddScoped<IFinanceReadService, FinanceReadService>();
         services.AddPayments();
         services.TryAddSingleton(sp =>
             BookingSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
