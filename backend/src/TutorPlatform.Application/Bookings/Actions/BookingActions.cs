@@ -196,7 +196,11 @@ public sealed class RejectBookingCommandHandler(BookingActionContext context)
         BookingParty party,
         RejectBookingCommand command,
         DateTimeOffset now
-    ) => booking.Reject(command.Reason);
+    )
+    {
+        // TODO(GD3 Task 4): ghi sổ hoàn số tiền Reject trả về (Escrow → Available học viên) trong cùng giao dịch.
+        _ = booking.Reject(command.Reason);
+    }
 }
 
 /// <summary>
@@ -221,7 +225,11 @@ public sealed class CancelBookingCommandHandler(BookingActionContext context)
         BookingParty party,
         CancelBookingCommand command,
         DateTimeOffset now
-    ) => booking.Cancel(party, command.Reason, now, Context.Settings.Policy);
+    )
+    {
+        // TODO(GD3 Task 4): ghi sổ hoàn số tiền Cancel trả về (Escrow → Available học viên) trong cùng giao dịch.
+        _ = booking.Cancel(party, command.Reason, now, Context.Settings.Policy);
+    }
 }
 
 /// <summary>Gia sư đánh dấu buổi đã học (sau giờ kết thúc, lịch đã xác nhận — D7).</summary>
@@ -236,7 +244,7 @@ public sealed class CompleteBookingSessionCommandHandler(BookingActionContext co
         BookingParty party,
         CompleteBookingSessionCommand command,
         DateTimeOffset now
-    ) => booking.CompleteSession(command.SessionId, now);
+    ) => booking.CompleteSession(command.SessionId, now, Context.Settings.Policy);
 }
 
 /// <summary>Gia sư đánh dấu học viên vắng mặt (sau giờ kết thúc, lịch đã xác nhận — D7).</summary>
@@ -251,7 +259,7 @@ public sealed class MarkBookingSessionNoShowCommandHandler(BookingActionContext 
         BookingParty party,
         MarkBookingSessionNoShowCommand command,
         DateTimeOffset now
-    ) => booking.MarkNoShow(command.SessionId, now);
+    ) => booking.MarkNoShow(command.SessionId, now, Context.Settings.Policy);
 }
 
 internal static class BookingReasons

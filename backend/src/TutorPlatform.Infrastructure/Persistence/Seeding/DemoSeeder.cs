@@ -237,6 +237,9 @@ public sealed partial class DemoSeeder(
                 timeZone
             );
 
+            // Từ GD3 lịch phải trả trước khi gia sư xác nhận (P1): mọi lịch mẫu coi như đã trả lúc đặt.
+            // TODO(GD3 Task 7): ghi sổ Deposit/giải ngân nhất quán qua ILedgerService để integrity ok sau seed.
+            booking.MarkPaid(bookedAt);
             if (seed.Outcome != DemoBookingOutcome.Pending)
             {
                 booking.Confirm(bookedAt);

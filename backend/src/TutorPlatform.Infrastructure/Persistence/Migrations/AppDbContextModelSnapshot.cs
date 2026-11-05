@@ -192,6 +192,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("mode");
 
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paid_at");
+
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
@@ -285,6 +289,16 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("meeting_url");
 
+                    b.Property<string>("PayoutStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("payout_status");
+
+                    b.Property<DateTimeOffset?>("ReleaseAfter")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("release_after");
+
                     b.Property<bool>("ReminderSent")
                         .HasColumnType("boolean")
                         .HasColumnName("reminder_sent");
@@ -315,6 +329,9 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TutorProfileId")
                         .HasDatabaseName("ix_booking_sessions_tutor_profile_id");
+
+                    b.HasIndex("PayoutStatus", "ReleaseAfter")
+                        .HasDatabaseName("ix_booking_sessions_payout_status_release_after");
 
                     b.ToTable("booking_sessions", null, t =>
                         {
@@ -384,6 +401,310 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_subjects_slug");
 
                     b.ToTable("subjects", (string)null);
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Disputes.SessionDispute", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("resolution_note");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<Guid?>("ResolvedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("resolved_by");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_session_disputes");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("ix_session_disputes_booking_id");
+
+                    b.HasIndex("ResolvedBy")
+                        .HasDatabaseName("ix_session_disputes_resolved_by");
+
+                    b.HasIndex("SessionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_session_disputes_session_id");
+
+                    b.HasIndex("StudentId")
+                        .HasDatabaseName("ix_session_disputes_student_id");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_session_disputes_status_created_at");
+
+                    b.ToTable("session_disputes", (string)null);
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Ledger.Journal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid?>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.Property<Guid?>("WithdrawalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("withdrawal_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_journals");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("ix_ledger_journals_booking_id");
+
+                    b.HasIndex("PaymentId")
+                        .HasDatabaseName("ix_ledger_journals_payment_id");
+
+                    b.HasIndex("WithdrawalId")
+                        .HasDatabaseName("ix_ledger_journals_withdrawal_id");
+
+                    b.HasIndex("CreatedAt", "Type")
+                        .HasDatabaseName("ix_ledger_journals_created_at_type");
+
+                    b.ToTable("ledger_journals", (string)null);
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Ledger.LedgerAccount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Balance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("balance");
+
+                    b.Property<Guid?>("OwnerUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_user_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_accounts");
+
+                    b.HasIndex("OwnerUserId", "Type")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ledger_accounts_owner_user_id_type");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("OwnerUserId", "Type"), false);
+
+                    b.ToTable("ledger_accounts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ledger_accounts_owner_matches_type", "(owner_user_id IS NOT NULL) = (type IN ('Available', 'Escrow', 'WithdrawalHold'))");
+
+                            t.HasCheckConstraint("ck_ledger_accounts_user_balance_non_negative", "owner_user_id IS NULL OR balance >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Ledger.LedgerEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<decimal>("BalanceAfter")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("balance_after");
+
+                    b.Property<Guid>("JournalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("journal_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_entries");
+
+                    b.HasIndex("JournalId")
+                        .HasDatabaseName("ix_ledger_entries_journal_id");
+
+                    b.HasIndex("AccountId", "Id")
+                        .HasDatabaseName("ix_ledger_entries_account_id_id");
+
+                    b.ToTable("ledger_entries", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ledger_entries_amount_non_zero", "amount <> 0");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Payments.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTimeOffset?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("processed_at");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("ProviderTxnNo")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("provider_txn_no");
+
+                    b.Property<string>("ResponseCode")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("response_code");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TxnRef")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("txn_ref");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payments");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("ix_payments_booking_id");
+
+                    b.HasIndex("TxnRef")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payments_txn_ref");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_payments_user_id");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_payments_status_created_at");
+
+                    b.ToTable("payments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payments_amount_positive", "amount > 0");
+                        });
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Reviews.Review", b =>
@@ -690,6 +1011,95 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("tutor_subjects", (string)null);
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Withdrawals.Withdrawal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccountHolder")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("account_holder");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("BankAccount")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("bank_account");
+
+                    b.Property<string>("BankName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("bank_name");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("processed_at");
+
+                    b.Property<Guid?>("ProcessedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("processed_by");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("rejection_reason");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_withdrawals");
+
+                    b.HasIndex("ProcessedBy")
+                        .HasDatabaseName("ix_withdrawals_processed_by");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_withdrawals_user_requested")
+                        .HasFilter("status = 'Requested'");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_withdrawals_status_created_at");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_withdrawals_user_id_created_at");
+
+                    b.ToTable("withdrawals", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_withdrawals_amount_positive", "amount > 0");
+                        });
+                });
+
             modelBuilder.Entity("TutorPlatform.Infrastructure.Identity.AppRole", b =>
                 {
                     b.Property<Guid>("Id")
@@ -980,6 +1390,100 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_booking_sessions_tutor_profiles_tutor_profile_id");
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Disputes.SessionDispute", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_session_disputes_bookings_booking_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_session_disputes_users_resolved_by");
+
+                    b.HasOne("TutorPlatform.Domain.Bookings.BookingSession", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_session_disputes_booking_sessions_session_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_session_disputes_users_student_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Ledger.Journal", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_ledger_journals_bookings_booking_id");
+
+                    b.HasOne("TutorPlatform.Domain.Payments.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_ledger_journals_payments_payment_id");
+
+                    b.HasOne("TutorPlatform.Domain.Withdrawals.Withdrawal", null)
+                        .WithMany()
+                        .HasForeignKey("WithdrawalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_ledger_journals_withdrawals_withdrawal_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Ledger.LedgerAccount", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_ledger_accounts_users_owner_user_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Ledger.LedgerEntry", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Ledger.LedgerAccount", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_entries_ledger_accounts_account_id");
+
+                    b.HasOne("TutorPlatform.Domain.Ledger.Journal", null)
+                        .WithMany("Entries")
+                        .HasForeignKey("JournalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ledger_entries_journals_journal_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Payments.Payment", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payments_bookings_booking_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payments_users_user_id");
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Reviews.Review", b =>
                 {
                     b.HasOne("TutorPlatform.Domain.Bookings.Booking", null)
@@ -1074,6 +1578,22 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_tutor_subjects_tutor_profiles_tutor_profile_id");
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Withdrawals.Withdrawal", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ProcessedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_withdrawals_users_processed_by");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_withdrawals_users_user_id");
+                });
+
             modelBuilder.Entity("TutorPlatform.Infrastructure.Identity.RefreshToken", b =>
                 {
                     b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
@@ -1087,6 +1607,11 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("TutorPlatform.Domain.Bookings.Booking", b =>
                 {
                     b.Navigation("Sessions");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Ledger.Journal", b =>
+                {
+                    b.Navigation("Entries");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Tutors.TutorProfile", b =>

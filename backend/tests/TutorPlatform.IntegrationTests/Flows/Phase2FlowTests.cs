@@ -139,7 +139,7 @@ public class Phase2FlowTests(ApiFactory factory) : DatabaseTest(factory)
         created.StatusCode.ShouldBe(HttpStatusCode.Created, await Text(created));
         var booking = await TutorApi.ReadAsync(created);
         var bookingId = booking.GetProperty("id").GetGuid();
-        booking.GetProperty("status").GetString().ShouldBe("Pending");
+        booking.GetProperty("status").GetString().ShouldBe("AwaitingPayment");
         booking.GetProperty("type").GetString().ShouldBe("Recurring");
         // 250.000 × 90 / 60 = 375.000 mỗi buổi.
         booking.GetProperty("totalAmount").GetDecimal().ShouldBe(750_000m);
@@ -151,6 +151,10 @@ public class Phase2FlowTests(ApiFactory factory) : DatabaseTest(factory)
         var firstEnd = sessions[0].GetProperty("endsAt").GetDateTimeOffset();
 
         (await AnonymousJsonAsync(busyUrl)).GetArrayLength().ShouldBe(2);
+
+        // 4b. Thanh toán (GD3, P1): lịch chờ thanh toán → đã trả, chờ gia sư.
+        // TODO(GD3 Task 7): thay bằng tạo thanh toán + IPN giả lập khi có endpoint thanh toán.
+        await Factory.MarkBookingPaidAsync(bookingId);
 
         // 5. Gia sư xác nhận.
         using (

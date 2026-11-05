@@ -128,12 +128,16 @@ internal sealed class BookingTestContext
         return tutor;
     }
 
-    /// <summary>Booking của <paramref name="studentId"/> với <paramref name="tutor"/> lưu sẵn trong "CSDL".</summary>
+    /// <summary>
+    /// Booking của <paramref name="studentId"/> với <paramref name="tutor"/> lưu sẵn trong "CSDL"; mặc định đã thanh toán ngay
+    /// lúc đặt (<see cref="BookingStatus.Pending"/>), <paramref name="paid"/> = false ⇒ <see cref="BookingStatus.AwaitingPayment"/>.
+    /// </summary>
     public Booking AddBooking(
         TutorProfile tutor,
         Guid studentId,
         DateTimeOffset? start = null,
-        int weeks = 1
+        int weeks = 1,
+        bool paid = true
     )
     {
         var booking = Booking.Create(
@@ -148,6 +152,11 @@ internal sealed class BookingTestContext
             Time.GetUtcNow(),
             Settings.TimeZone
         );
+        if (paid)
+        {
+            booking.MarkPaid(Time.GetUtcNow());
+        }
+
         Bookings.Add(booking);
         return booking;
     }

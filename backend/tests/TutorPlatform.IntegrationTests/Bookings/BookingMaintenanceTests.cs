@@ -154,6 +154,8 @@ public class BookingMaintenanceTests(ApiFactory factory) : DatabaseTest(factory)
             createdAt,
             Vn
         );
+        // Đã thanh toán lúc đặt (GD3, P1): lịch Pending chờ gia sư như GD2.
+        booking.MarkPaid(createdAt);
         if (confirm)
         {
             booking.Confirm(createdAt);

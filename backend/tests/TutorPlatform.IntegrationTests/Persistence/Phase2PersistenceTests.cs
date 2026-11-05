@@ -82,11 +82,14 @@ public class Phase2PersistenceTests(ApiFactory factory) : DatabaseTest(factory)
             var loaded = await db
                 .Bookings.Include(b => b.Sessions)
                 .SingleAsync(b => b.Id == booking.Id, Ct);
-            loaded.Status.ShouldBe(BookingStatus.Pending);
+            loaded.Status.ShouldBe(BookingStatus.AwaitingPayment);
+            loaded.Sessions.ShouldAllBe(s => s.PayoutStatus == PayoutStatus.Unpaid);
             loaded.Type.ShouldBe(BookingType.Recurring);
             loaded.TotalAmount.ShouldBe(booking.TotalAmount);
             loaded.Sessions.Count.ShouldBe(2);
             loaded.Sessions.ShouldAllBe(s => s.TutorProfileId == tutor.Id);
+
+            loaded.MarkPaid(DateTimeOffset.UtcNow);
 
             loaded.Confirm(DateTimeOffset.UtcNow);
             await db.SaveChangesAsync(Ct);
@@ -95,6 +98,11 @@ public class Phase2PersistenceTests(ApiFactory factory) : DatabaseTest(factory)
         (await ScalarAsync("SELECT status || '/' || type || '/' || mode FROM bookings")).ShouldBe(
             "Confirmed/Recurring/Online"
         );
+        (
+            await ScalarAsync(
+                "SELECT string_agg(DISTINCT payout_status, ',') FROM booking_sessions"
+            )
+        ).ShouldBe("Held");
         (
             await ScalarAsync("SELECT string_agg(DISTINCT status, ',') FROM booking_sessions")
         ).ShouldBe("Scheduled");
@@ -208,6 +216,7 @@ public class Phase2PersistenceTests(ApiFactory factory) : DatabaseTest(factory)
             start.AddDays(-1),
             Vn
         );
+        booking.MarkPaid(start.AddDays(-1));
         booking.Confirm(start.AddDays(-1));
         booking.CompleteSession(booking.Sessions.Single().Id, now);
         await SaveAsync(booking);

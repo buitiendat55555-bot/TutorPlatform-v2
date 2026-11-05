@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Payments.Abstractions;
 using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Infrastructure.BackgroundJobs;
 using TutorPlatform.Infrastructure.Files;
@@ -58,6 +60,8 @@ public static class DependencyInjection
         services.AddScoped<IUserDirectory, UserDirectory>();
         services.AddScoped<ITutorProfileRepository, TutorProfileRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
+        services.AddScoped<IPaymentRepository, PaymentRepository>();
+        services.AddScoped<ILedgerService, LedgerService>();
         services.TryAddSingleton(sp =>
             BookingSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );

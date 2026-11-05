@@ -375,4 +375,10 @@
     <value>Nhận xét tối đa {0} ký tự.</value>
     <comment>{0}: số ký tự tối đa</comment>
   </data>
+  <data name="WalletInsufficientFunds" xml:space="preserve">
+    <value>Số dư ví không đủ.</value>
+  </data>
+  <data name="WalletConcurrencyConflict" xml:space="preserve">
+    <value>Số dư ví vừa thay đổi, vui lòng thử lại.</value>
+  </data>
 </root>

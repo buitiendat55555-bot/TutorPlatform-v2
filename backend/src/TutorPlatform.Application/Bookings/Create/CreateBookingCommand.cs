@@ -16,7 +16,8 @@ namespace TutorPlatform.Application.Bookings.Create;
 
 /// <summary>
 /// Học viên đặt lịch với gia sư đã duyệt (D3): <see cref="Weeks"/> bỏ trống/1 là đơn lẻ, 2–12 là định kỳ mỗi tuần cùng
-/// giờ địa phương. Lịch tạo ở trạng thái <c>Pending</c> chờ gia sư xác nhận.
+/// giờ địa phương. Lịch tạo ở trạng thái <c>AwaitingPayment</c> (giữ chỗ chờ thanh toán — P1); trả xong mới
+/// chuyển <c>Pending</c> chờ gia sư xác nhận.
 /// </summary>
 /// <param name="TutorId">Id hồ sơ gia sư (như trong kết quả tìm kiếm).</param>
 /// <param name="StartsAt">Giờ bắt đầu buổi đầu (ISO 8601, có offset).</param>
@@ -176,7 +177,8 @@ public sealed class CreateBookingCommandHandler(
 
     /// <summary>
     /// Chống chiếm giữ lịch gia sư bằng lịch chờ: học viên giữ tối đa <c>MaxPendingPerStudent</c> lịch chờ, và tối đa
-    /// <c>MaxPendingPerTutor</c> (mặc định 1) với cùng gia sư. Lịch chờ đã quá hạn (<see cref="Booking.IsExpiredAt"/>)
+    /// <c>MaxPendingPerTutor</c> (mặc định 1) với cùng gia sư — tính cả lịch đang giữ chỗ chờ thanh toán
+    /// (<see cref="BookingStatus.AwaitingPayment"/>). Lịch đã quá hạn (<see cref="Booking.IsExpiredAt"/>)
     /// mà job chưa kịp chuyển Expired thì không tính.
     /// </summary>
     private async Task<Error?> PendingLimitErrorAsync(
@@ -187,12 +189,18 @@ public sealed class CreateBookingCommandHandler(
     {
         var policy = settings.Policy;
         var now = timeProvider.GetUtcNow();
-        var createdAfter = now - policy.PendingTtl;
+        var createdAfter = now - policy.PaymentTimeout;
+        var paidAfter = now - policy.PendingTtl;
         var pendingTutors = await executor.ToListAsync(
             db.Bookings.Where(b =>
                     b.StudentId == studentId
-                    && b.Status == BookingStatus.Pending
-                    && b.CreatedAt > createdAfter
+                    && (
+                        (b.Status == BookingStatus.AwaitingPayment && b.CreatedAt > createdAfter)
+                        || (
+                            b.Status == BookingStatus.Pending
+                            && (b.PaidAt ?? b.CreatedAt) > paidAfter
+                        )
+                    )
                     && !b.Sessions.Any(s => s.StartsAt <= now)
                 )
                 .Select(b => b.TutorProfileId),

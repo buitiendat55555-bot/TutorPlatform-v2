@@ -53,7 +53,8 @@ public class BookingMaintenanceTests
                     .Take(ci.ArgAt<int>(2))
                     .ToList();
             });
-        _ctx.BookingRepository.GetExpiredPendingAsync(
+        _ctx.BookingRepository.GetExpiredUnconfirmedAsync(
+                Arg.Any<DateTimeOffset>(),
                 Arg.Any<DateTimeOffset>(),
                 Arg.Any<DateTimeOffset>(),
                 Arg.Any<int>(),
@@ -61,11 +62,16 @@ public class BookingMaintenanceTests
             )
             .Returns(ci =>
                 _ctx.Bookings.Where(b =>
-                        b.Status == BookingStatus.Pending
-                        && (
-                            b.CreatedAt <= ci.ArgAt<DateTimeOffset>(1)
-                            || b.Sessions.Any(s => s.StartsAt <= ci.ArgAt<DateTimeOffset>(0))
-                        )
+                        b.Sessions.Any(s => s.StartsAt <= ci.ArgAt<DateTimeOffset>(0))
+                            ? b.Status is BookingStatus.AwaitingPayment or BookingStatus.Pending
+                            : (
+                                b.Status == BookingStatus.AwaitingPayment
+                                && b.CreatedAt <= ci.ArgAt<DateTimeOffset>(1)
+                            )
+                                || (
+                                    b.Status == BookingStatus.Pending
+                                    && (b.PaidAt ?? b.CreatedAt) <= ci.ArgAt<DateTimeOffset>(2)
+                                )
                     )
                     .ToList()
             );
@@ -281,6 +287,23 @@ public class BookingMaintenanceTests
         silent.Status.ShouldBe(BookingStatus.Expired);
         silent.Sessions.ShouldAllBe(s => s.Status == SessionStatus.Cancelled);
         confirmed.Status.ShouldBe(BookingStatus.Confirmed);
+    }
+
+    [Fact]
+    public async Task ExpireUnpaid_PastPaymentTimeout_BecomesExpired_PaidOneKept()
+    {
+        var unpaid = _ctx.AddBooking(_tutor, _studentId, NextMonday18.AddDays(7), paid: false);
+        var paid = _ctx.AddBooking(_tutor, _ctx.NewUser("HV 2"), NextMonday18.AddDays(14));
+
+        _ctx.Time.SetUtcNow(Now.AddMinutes(15).AddSeconds(-1));
+        (await ExpireAsync()).ShouldBe(0);
+        unpaid.Status.ShouldBe(BookingStatus.AwaitingPayment);
+
+        _ctx.Time.SetUtcNow(Now.AddMinutes(15));
+        (await ExpireAsync()).ShouldBe(1);
+        unpaid.Status.ShouldBe(BookingStatus.Expired);
+        unpaid.Sessions.ShouldAllBe(s => s.Status == SessionStatus.Cancelled);
+        paid.Status.ShouldBe(BookingStatus.Pending);
     }
 
     [Fact]

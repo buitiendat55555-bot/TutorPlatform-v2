@@ -8,7 +8,8 @@ using TutorPlatform.Domain.Bookings;
 namespace TutorPlatform.Application.Bookings.ExpirePending;
 
 /// <summary>
-/// Lịch chờ xác nhận mà buổi đầu đã tới giờ hoặc gia sư không phản hồi sau <c>Booking:PendingTtlHours</c> →
+/// Lịch chưa trả quá <c>Payments:PaymentTimeoutMinutes</c> (P1), lịch chờ xác nhận mà gia sư không phản hồi sau
+/// <c>Booking:PendingTtlHours</c> kể từ lúc trả, hoặc lịch chưa trả/chờ mà buổi đầu đã tới giờ →
 /// <see cref="BookingStatus.Expired"/> (D5, D9), tối đa
 /// <see cref="BatchSize"/> booking mỗi lần gọi. Trả về số booking đã hết hạn.
 /// </summary>
@@ -36,8 +37,9 @@ public sealed partial class ExpirePendingBookingsCommandHandler(
 
         var now = timeProvider.GetUtcNow();
         var expired = (
-            await bookings.GetExpiredPendingAsync(
+            await bookings.GetExpiredUnconfirmedAsync(
                 now,
+                now - settings.Policy.PaymentTimeout,
                 now - settings.Policy.PendingTtl,
                 command.BatchSize,
                 cancellationToken
@@ -52,7 +54,9 @@ public sealed partial class ExpirePendingBookingsCommandHandler(
 
         foreach (var booking in expired)
         {
-            booking.Expire(now, settings.Policy);
+            // TODO(GD3 Task 4): lịch Pending đã trả ⇒ ghi sổ hoàn tiền (Escrow → Available học viên) qua ILedgerService trong
+            // cùng giao dịch với số tiền Expire trả về. Hiện Expire chỉ đổi trạng thái tiền buổi sang Refunded.
+            _ = booking.Expire(now, settings.Policy);
         }
 
         try

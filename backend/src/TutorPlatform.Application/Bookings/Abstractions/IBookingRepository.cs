@@ -34,13 +34,15 @@ public interface IBookingRepository
     );
 
     /// <summary>
-    /// Tối đa <paramref name="max"/> booking <see cref="BookingStatus.Pending"/> có buổi đầu đã tới giờ ở
-    /// <paramref name="now"/> hoặc tạo từ <paramref name="createdBefore"/> trở về trước (<see cref="Booking.IsExpiredAt"/>
-    /// — job hết hạn lịch chờ).
+    /// Tối đa <paramref name="max"/> booking cần hết hạn (<see cref="Booking.IsExpiredAt"/> — job hết hạn): buổi đầu đã tới
+    /// giờ ở <paramref name="now"/>, HOẶC <see cref="BookingStatus.AwaitingPayment"/> tạo từ <paramref name="unpaidCreatedBefore"/>
+    /// trở về trước (quá hạn thanh toán), HOẶC <see cref="BookingStatus.Pending"/> trả từ <paramref name="paidBefore"/> trở
+    /// về trước (gia sư không phản hồi).
     /// </summary>
-    Task<IReadOnlyList<Booking>> GetExpiredPendingAsync(
+    Task<IReadOnlyList<Booking>> GetExpiredUnconfirmedAsync(
         DateTimeOffset now,
-        DateTimeOffset createdBefore,
+        DateTimeOffset unpaidCreatedBefore,
+        DateTimeOffset paidBefore,
         int max,
         CancellationToken cancellationToken = default
     );

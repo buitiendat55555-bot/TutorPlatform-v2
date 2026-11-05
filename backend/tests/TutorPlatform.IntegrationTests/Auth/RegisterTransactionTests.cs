@@ -6,9 +6,13 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Payments;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
+using TutorPlatform.Domain.Withdrawals;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.IntegrationTests.Infrastructure;
 
@@ -82,6 +86,18 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
         public IQueryable<BookingSession> BookingSessions => inner.BookingSessions;
 
         public IQueryable<Review> Reviews => inner.Reviews;
+
+        public IQueryable<LedgerAccount> LedgerAccounts => inner.LedgerAccounts;
+
+        public IQueryable<Journal> Journals => inner.Journals;
+
+        public IQueryable<LedgerEntry> LedgerEntries => inner.LedgerEntries;
+
+        public IQueryable<Payment> Payments => inner.Payments;
+
+        public IQueryable<Withdrawal> Withdrawals => inner.Withdrawals;
+
+        public IQueryable<SessionDispute> SessionDisputes => inner.SessionDisputes;
 
         public void Add<TEntity>(TEntity entity)
             where TEntity : class => inner.Add(entity);

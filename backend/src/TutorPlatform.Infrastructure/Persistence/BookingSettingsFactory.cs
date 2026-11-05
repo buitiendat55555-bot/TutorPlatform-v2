@@ -4,13 +4,15 @@ using TutorPlatform.Domain.Bookings;
 
 namespace TutorPlatform.Infrastructure.Persistence;
 
-/// <summary>Dựng <see cref="BookingSettings"/> từ mục cấu hình <c>Booking</c>.</summary>
+/// <summary>Dựng <see cref="BookingSettings"/> từ mục cấu hình <c>Booking</c> và <c>Payments</c> (hạn thanh toán, cửa sổ khiếu nại).</summary>
 internal static class BookingSettingsFactory
 {
     public const string FreeCancellationHoursKey = "Booking:FreeCancellationHours";
     public const string PendingTtlHoursKey = "Booking:PendingTtlHours";
     public const string MaxPendingPerStudentKey = "Booking:MaxPendingPerStudent";
     public const string MaxPendingPerTutorKey = "Booking:MaxPendingPerTutor";
+    public const string PaymentTimeoutMinutesKey = "Payments:PaymentTimeoutMinutes";
+    public const string DisputeWindowHoursKey = "Payments:DisputeWindowHours";
 
     public static BookingSettings Create(IConfiguration configuration) =>
         BookingSettings.CreateDefault(
@@ -39,6 +41,18 @@ internal static class BookingSettingsFactory
                     MaxPendingPerTutorKey,
                     BookingPolicy.DefaultMaxPendingPerTutor,
                     min: 1
+                ),
+                PaymentTimeoutMinutes = Read(
+                    configuration,
+                    PaymentTimeoutMinutesKey,
+                    BookingPolicy.DefaultPaymentTimeoutMinutes,
+                    min: 1
+                ),
+                DisputeWindowHours = Read(
+                    configuration,
+                    DisputeWindowHoursKey,
+                    BookingPolicy.DefaultDisputeWindowHours,
+                    min: 0
                 ),
             }
         );

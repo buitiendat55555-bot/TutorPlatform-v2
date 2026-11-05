@@ -258,6 +258,7 @@ public class ReviewEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
             start.AddDays(-1),
             Vn
         );
+        booking.MarkPaid(start.AddDays(-1));
         booking.Confirm(start.AddDays(-1));
         booking.CompleteSession(booking.Sessions.Single().Id, start.AddHours(2));
         await SaveAsync(booking);
@@ -279,6 +280,7 @@ public class ReviewEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
             now,
             Vn
         );
+        booking.MarkPaid(now);
         booking.Confirm(now);
         await SaveAsync(booking);
         return booking.Id;

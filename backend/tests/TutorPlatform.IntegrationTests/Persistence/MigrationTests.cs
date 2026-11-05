@@ -57,10 +57,15 @@ public class MigrationTests(ApiFactory factory)
                 "booking_sessions",
                 "bookings",
                 "grade_levels",
+                "ledger_accounts",
+                "ledger_entries",
+                "ledger_journals",
+                "payments",
                 "refresh_tokens",
                 "reviews",
                 "role_claims",
                 "roles",
+                "session_disputes",
                 "student_profiles",
                 "subjects",
                 "tutor_availabilities",
@@ -72,6 +77,7 @@ public class MigrationTests(ApiFactory factory)
                 "user_roles",
                 "user_tokens",
                 "users",
+                "withdrawals",
             ],
             ignoreOrder: true
         );
@@ -82,6 +88,11 @@ public class MigrationTests(ApiFactory factory)
     [InlineData("tutor_profiles", "rating_average", "numeric(3,2)")]
     [InlineData("bookings", "hourly_rate", "numeric(18,2)")]
     [InlineData("bookings", "total_amount", "numeric(18,2)")]
+    [InlineData("ledger_accounts", "balance", "numeric(18,2)")]
+    [InlineData("ledger_entries", "amount", "numeric(18,2)")]
+    [InlineData("ledger_entries", "balance_after", "numeric(18,2)")]
+    [InlineData("payments", "amount", "numeric(18,2)")]
+    [InlineData("withdrawals", "amount", "numeric(18,2)")]
     [InlineData("booking_sessions", "amount", "numeric(18,2)")]
     public async Task MoneyAndRating_AreNumeric(string table, string column, string expected)
     {
