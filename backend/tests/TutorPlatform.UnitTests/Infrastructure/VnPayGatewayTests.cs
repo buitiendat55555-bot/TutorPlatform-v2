@@ -103,24 +103,84 @@ public class VnPayGatewayTests
 
     private static Dictionary<string, string> SignedCallback(
         string secret = Secret,
-        string amount = "30000000"
+        string amount = "30000000",
+        Action<Dictionary<string, string>>? change = null
     )
     {
         var parameters = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["vnp_Amount"] = amount,
+            ["vnp_PayDate"] = "20261105093000",
             ["vnp_ResponseCode"] = "00",
+            ["vnp_TmnCode"] = "TESTTMN1",
             ["vnp_TransactionStatus"] = "00",
             ["vnp_TransactionNo"] = "14123456",
             ["vnp_TxnRef"] = "0123456789abcdef0123456789abcdef",
             ["vnp_OrderInfo"] = "Thanh toan lich hoc",
         };
+        change?.Invoke(parameters);
         parameters["vnp_SecureHash"] = VnPaySigner.Sign(
             secret,
             VnPaySigner.BuildSignData(parameters)
         );
         parameters["vnp_SecureHashType"] = "HmacSHA512";
         return parameters;
+    }
+
+    [Theory]
+    [InlineData("vnp_ResponseCode")]
+    [InlineData("vnp_TransactionStatus")]
+    [InlineData("vnp_TransactionNo")]
+    [InlineData("vnp_PayDate")]
+    [InlineData("vnp_TmnCode")]
+    public void VerifyCallback_SignedButMissingResultParameter_NotACallback(string key)
+    {
+        Gateway()
+            .VerifyCallback(SignedCallback(change: p => p.Remove(key)))
+            .Status.ShouldBe(PaymentCallbackStatus.NotACallback);
+    }
+
+    [Theory]
+    [InlineData("vnp_Command", "pay")]
+    [InlineData("vnp_ReturnUrl", "https://api.example.com/r")]
+    [InlineData("vnp_CreateDate", "20261105093000")]
+    [InlineData("vnp_IpAddr", "203.0.113.7")]
+    [InlineData("vnp_ExpireDate", "20261105094500")]
+    [InlineData("vnp_Locale", "vn")]
+    [InlineData("vnp_CurrCode", "VND")]
+    [InlineData("vnp_OrderType", "other")]
+    [InlineData("vnp_Version", "2.1.0")]
+    public void VerifyCallback_SignedWithRequestOnlyParameter_NotACallback(string key, string value)
+    {
+        Gateway()
+            .VerifyCallback(SignedCallback(change: p => p[key] = value))
+            .Status.ShouldBe(PaymentCallbackStatus.NotACallback);
+    }
+
+    [Fact]
+    public void VerifyCallback_OtherMerchantTmnCode_NotACallback()
+    {
+        Gateway()
+            .VerifyCallback(SignedCallback(change: p => p["vnp_TmnCode"] = "KHACTMN1"))
+            .Status.ShouldBe(PaymentCallbackStatus.NotACallback);
+    }
+
+    [Fact]
+    public void VerifyCallback_QueryOfOwnSignedPaymentUrl_NotACallback()
+    {
+        var gateway = Gateway();
+        var url = gateway.CreatePaymentUrl(
+            new PaymentUrlRequest(
+                "0123456789abcdef0123456789abcdef",
+                300_000m,
+                "x",
+                "203.0.113.7",
+                DateTimeOffset.UnixEpoch,
+                DateTimeOffset.UnixEpoch.AddMinutes(15)
+            )
+        );
+
+        gateway.VerifyCallback(QueryOf(url)).Status.ShouldBe(PaymentCallbackStatus.NotACallback);
     }
 
     [Fact]
@@ -209,6 +269,11 @@ public class VnPayGatewayTests
 
         // Khoá giả lập không phải khoá VNPay thật: cổng VNPay từ chối.
         Gateway().VerifyCallback(success).Status.ShouldBe(PaymentCallbackStatus.InvalidSignature);
+
+        // URL giả lập đã ký không dùng làm IPN được; tham số IPN không dùng làm đơn được.
+        gateway.VerifyCallback(order).Status.ShouldBe(PaymentCallbackStatus.NotACallback);
+        gateway.ReadOrder(success).ShouldBeNull();
+        gateway.ReadOrder(order).ShouldNotBeNull();
 
         order["vnp_Amount"] = "1";
         gateway.CreateCallback(order, success: true).ShouldBeNull();

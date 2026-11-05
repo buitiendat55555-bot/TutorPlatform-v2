@@ -42,8 +42,16 @@ public enum PaymentCallbackStatus
     /// <summary>Thiếu/sai chữ ký (IPN → <c>97</c>).</summary>
     InvalidSignature = 1,
 
-    /// <summary>Chữ ký đúng nhưng thiếu/sai định dạng tham số bắt buộc (IPN → <c>99</c>).</summary>
+    /// <summary>Chữ ký đúng nhưng thiếu/sai định dạng <c>vnp_TxnRef</c>/<c>vnp_Amount</c> (IPN → <c>99</c>).</summary>
     Malformed = 2,
+
+    /// <summary>
+    /// Chữ ký đúng nhưng KHÔNG phải kết quả giao dịch của cổng (IPN → <c>97</c>, return → <c>invalid</c>): thiếu hoặc sai
+    /// <c>vnp_TmnCode</c> so với cấu hình; thiếu một trong <c>vnp_ResponseCode</c>, <c>vnp_TransactionStatus</c>,
+    /// <c>vnp_TransactionNo</c>, <c>vnp_PayDate</c>; hoặc có khoá chỉ thuộc request thanh toán (<c>vnp_Command</c>,
+    /// <c>vnp_ReturnUrl</c>, <c>vnp_CreateDate</c>...) — vd. query của chính URL thanh toán đã ký bị gửi lại làm IPN giả.
+    /// </summary>
+    NotACallback = 3,
 }
 
 public sealed record PaymentCallbackVerification(
@@ -56,6 +64,9 @@ public sealed record PaymentCallbackVerification(
 
     public static PaymentCallbackVerification Malformed { get; } =
         new(PaymentCallbackStatus.Malformed, null);
+
+    public static PaymentCallbackVerification NotACallback { get; } =
+        new(PaymentCallbackStatus.NotACallback, null);
 
     public static PaymentCallbackVerification Valid(PaymentCallback callback) =>
         new(PaymentCallbackStatus.Valid, callback);

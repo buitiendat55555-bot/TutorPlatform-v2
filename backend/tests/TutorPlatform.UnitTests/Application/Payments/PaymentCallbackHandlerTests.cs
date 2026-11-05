@@ -60,6 +60,30 @@ public class PaymentCallbackHandlerTests
     }
 
     [Fact]
+    public async Task Ipn_SignedButNotACallback_Returns97_WithoutLoadingPayment()
+    {
+        _gateway.VerifyCallback(AnyParameters).Returns(PaymentCallbackVerification.NotACallback);
+
+        var response = await Ipn().Handle(new HandlePaymentIpnCommand(AnyParameters), Ct);
+
+        response.ShouldBe(IpnResponse.InvalidSignature);
+        await _payments.DidNotReceiveWithAnyArgs().GetByTxnRefForUpdateAsync(default!, Ct);
+    }
+
+    [Fact]
+    public async Task Return_NotACallback_IsInvalid()
+    {
+        _gateway.VerifyCallback(AnyParameters).Returns(PaymentCallbackVerification.NotACallback);
+
+        var result = await new VerifyPaymentReturnQueryHandler(_gateway).Handle(
+            new VerifyPaymentReturnQuery(AnyParameters),
+            Ct
+        );
+
+        result.ShouldBe(new PaymentReturnResult(null, PaymentReturnStatus.Invalid));
+    }
+
+    [Fact]
     public async Task Ipn_Malformed_Returns99()
     {
         _gateway.VerifyCallback(AnyParameters).Returns(PaymentCallbackVerification.Malformed);

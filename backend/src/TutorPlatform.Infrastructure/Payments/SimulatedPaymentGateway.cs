@@ -45,7 +45,7 @@ public sealed class SimulatedPaymentGateway : VnPayProtocolGateway
     /// <summary>Đọc đơn từ query của URL giả lập; chữ ký sai/thiếu tham số ⇒ <c>null</c>.</summary>
     public SimulatedOrder? ReadOrder(IReadOnlyDictionary<string, string> parameters)
     {
-        var verification = VerifyCallback(parameters);
+        var verification = VerifyPaymentRequest(parameters);
         return verification.Callback is { } callback
             ? new SimulatedOrder(
                 callback.TxnRef,

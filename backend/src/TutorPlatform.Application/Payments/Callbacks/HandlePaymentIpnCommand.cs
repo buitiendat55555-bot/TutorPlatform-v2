@@ -42,7 +42,8 @@ public sealed record HandlePaymentIpnCommand(IReadOnlyDictionary<string, string>
 
 /// <summary>
 /// Xử lý IPN — nguồn sự thật của thanh toán (P7). Thứ tự kiểm như mẫu của VNPay: chữ ký (97) → giao dịch tồn tại (01) →
-/// số tiền (04) → đã xử lý (02). Trong MỘT giao dịch CSDL, khoá dòng payment (<c>FOR NO KEY UPDATE</c>) nên hai IPN song
+/// số tiền (04) → đã xử lý (02). Chữ ký đúng nhưng không phải kết quả giao dịch (<see cref="PaymentCallbackStatus.NotACallback"/>,
+/// vd. query của URL thanh toán đã ký bị phát lại) cũng trả 97; payment tạo qua cổng khác cổng hiện tại trả 01. Trong MỘT giao dịch CSDL, khoá dòng payment (<c>FOR NO KEY UPDATE</c>) nên hai IPN song
 /// song cùng mã chạy tuần tự, bên sau thấy đã chốt và trả <c>02</c> — chỉ ghi sổ một lần.
 /// <list type="bullet">
 /// <item>Cổng báo lỗi/huỷ (<c>vnp_ResponseCode</c> hoặc <c>vnp_TransactionStatus</c> ≠ <c>00</c>) → payment
@@ -79,6 +80,14 @@ public sealed partial class HandlePaymentIpnCommandHandler(
             return IpnResponse.InvalidSignature;
         }
 
+        if (verification.Status == PaymentCallbackStatus.NotACallback)
+        {
+            // Chữ ký đúng nhưng không phải kết quả giao dịch (vd. query của URL thanh toán bị phát lại) — coi như sai
+            // chữ ký, không chạm CSDL.
+            LogNotACallback(logger);
+            return IpnResponse.InvalidSignature;
+        }
+
         if (verification.Callback is not { } callback)
         {
             return IpnResponse.UnknownError;
@@ -107,7 +116,8 @@ public sealed partial class HandlePaymentIpnCommandHandler(
     )
     {
         var payment = await payments.GetByTxnRefForUpdateAsync(callback.TxnRef, cancellationToken);
-        if (payment is null)
+        // Giao dịch tạo qua cổng khác (vd. đổi Provider giữa chừng): cổng hiện tại không có thẩm quyền chốt nó.
+        if (payment is null || payment.Provider != gateway.Provider)
         {
             return IpnResponse.OrderNotFound;
         }
@@ -167,6 +177,12 @@ public sealed partial class HandlePaymentIpnCommandHandler(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "IPN thanh toán sai chữ ký")]
     private static partial void LogInvalidSignature(ILogger logger);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "IPN thanh toán đúng chữ ký nhưng không phải kết quả giao dịch (sai mã website/thiếu tham số kết quả/có tham số của request)"
+    )]
+    private static partial void LogNotACallback(ILogger logger);
 
     [LoggerMessage(
         Level = LogLevel.Information,

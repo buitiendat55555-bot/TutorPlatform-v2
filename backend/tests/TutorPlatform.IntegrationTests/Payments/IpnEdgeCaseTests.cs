@@ -226,8 +226,11 @@ public class IpnEdgeCaseTests(ApiFactory factory) : DatabaseTest(factory)
         );
     }
 
+    // Sửa hành vi có chủ đích (review bảo mật GD3): trước đây IPN đúng chữ ký mà thiếu mã kết quả bị coi là thất bại
+    // (00, payment Failed) — tức là bất kỳ bộ tham số đã ký nào (vd. chính URL thanh toán) cũng đánh dấu Failed được.
+    // Nay thiếu tham số kết quả ⇒ không phải kết quả giao dịch ⇒ 97, payment vẫn Pending.
     [Fact]
-    public async Task SignedButMissingResponseCodes_TreatedAsFailure_NoMoney()
+    public async Task SignedButMissingResponseCodes_Returns97_PaymentStaysPending()
     {
         var (student, booking, txnRef) = await PendingPaymentAsync();
         var parameters = TestPayments.IpnParameters(txnRef, Amount);
@@ -235,11 +238,100 @@ public class IpnEdgeCaseTests(ApiFactory factory) : DatabaseTest(factory)
         parameters.Remove("vnp_TransactionStatus");
         Resign(parameters);
 
-        (await Factory.SendIpnAsync(_client, parameters)).ShouldBe("00");
+        (await Factory.SendIpnAsync(_client, parameters)).ShouldBe("97");
 
-        (await PaymentAsync(txnRef)).Status.ShouldBe(PaymentStatus.Failed);
-        (await _s.BookingAsync(booking)).Status.ShouldBe(BookingStatus.AwaitingPayment);
-        await Factory.ShouldHaveBalancesAsync((LedgerAccountKey.Escrow(student), 0m));
+        await ShouldBeUntouchedAsync(student, booking, txnRef);
+    }
+
+    [Theory]
+    [InlineData("vnp_ResponseCode")]
+    [InlineData("vnp_TransactionStatus")]
+    [InlineData("vnp_TransactionNo")]
+    [InlineData("vnp_PayDate")]
+    [InlineData("vnp_TmnCode")]
+    public async Task SignedButMissingResultParameter_Returns97_NothingChanges(string missing)
+    {
+        var (student, booking, txnRef) = await PendingPaymentAsync();
+        var parameters = TestPayments.IpnParameters(
+            txnRef,
+            Amount,
+            responseCode: "24",
+            transactionStatus: "02"
+        );
+        parameters.Remove(missing);
+        Resign(parameters);
+
+        (await Factory.SendIpnAsync(_client, parameters)).ShouldBe("97");
+
+        await ShouldBeUntouchedAsync(student, booking, txnRef);
+    }
+
+    [Fact]
+    public async Task SignedWithOtherMerchantTmnCode_Returns97_NothingChanges()
+    {
+        var (student, booking, txnRef) = await PendingPaymentAsync();
+        var parameters = TestPayments.IpnParameters(txnRef, Amount);
+        parameters["vnp_TmnCode"] = "KHACTMN1";
+        Resign(parameters);
+
+        (await Factory.SendIpnAsync(_client, parameters)).ShouldBe("97");
+
+        await ShouldBeUntouchedAsync(student, booking, txnRef);
+    }
+
+    [Fact]
+    public async Task PaymentUrlQueryReplayedAsIpn_Returns97_PaymentStaysPending()
+    {
+        // Học viên (hoặc ai thấy URL) chép nguyên query đã ký của paymentUrl gửi vào IPN/return.
+        var student = await _s.StudentAsync();
+        var booking = await _s.BookAsync(student);
+        var json = await _s.SendOkAsync(
+            HttpMethod.Post,
+            $"/api/bookings/{booking}/payments",
+            _s.StudentToken(student)
+        );
+        var txnRef = json.GetProperty("txnRef").GetString()!;
+        var query = new Uri(json.GetProperty("paymentUrl").GetString()!).Query.TrimStart('?');
+
+        (await SendRawIpnAsync(query)).ShouldBe("97");
+
+        using var noRedirect = Factory.CreateClient(
+            new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false,
+            }
+        );
+        using (var returned = await noRedirect.GetAsync($"{TestPayments.ReturnUrl}?{query}", Ct))
+        {
+            returned.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+            returned.Headers.Location!.ToString().ShouldEndWith("status=invalid");
+        }
+
+        await ShouldBeUntouchedAsync(student, booking, txnRef);
+    }
+
+    [Fact]
+    public async Task PaymentCreatedThroughOtherProvider_Returns01_NothingChanges()
+    {
+        // Payment tạo khi Provider=Simulated; sau đó cấu hình chuyển sang VnPay — IPN VNPay (đúng chữ ký) không được
+        // chốt giao dịch của cổng giả lập.
+        var student = await _s.StudentAsync();
+        var booking = await _s.BookAsync(student);
+        await using var simulatedHost = Factory.WithWebHostBuilder(b =>
+            b.UseSetting("Payments:Provider", "Simulated")
+        );
+        using var simulatedClient = simulatedHost.CreateClient();
+        var (txnRef, amount) = await Factory.CreatePaymentAsync(
+            simulatedClient,
+            _s.StudentToken(student),
+            booking
+        );
+
+        (await Factory.SendIpnAsync(_client, TestPayments.IpnParameters(txnRef, amount))).ShouldBe(
+            "01"
+        );
+
+        await ShouldBeUntouchedAsync(student, booking, txnRef);
     }
 
     [Fact]

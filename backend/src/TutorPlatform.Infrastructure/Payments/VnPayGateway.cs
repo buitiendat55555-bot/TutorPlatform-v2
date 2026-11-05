@@ -77,8 +77,48 @@ public abstract class VnPayProtocolGateway : IPaymentGateway
         return $"{_payUrl}?{VnPaySigner.BuildSignedQuery(_hashSecret, parameters)}";
     }
 
+    /// <summary>
+    /// Kiểm chữ ký rồi kiểm "hình dạng" kết quả giao dịch: đúng <c>vnp_TmnCode</c> của cấu hình, đủ
+    /// <see cref="RequiredCallbackKeys"/>, không có <see cref="RequestOnlyKeys"/> (chặn dùng lại query của URL thanh toán
+    /// đã ký làm IPN giả để đánh dấu giao dịch thất bại) ⇒ sai là <see cref="PaymentCallbackStatus.NotACallback"/>.
+    /// </summary>
     public PaymentCallbackVerification VerifyCallback(
         IReadOnlyDictionary<string, string> parameters
+    ) => Verify(parameters, IsCallbackShape);
+
+    /// <summary>
+    /// Kiểm chữ ký của chính URL thanh toán (request <c>vnp_Command=pay</c>, đúng <c>vnp_TmnCode</c>) — dùng cho trang
+    /// cổng giả lập đọc đơn.
+    /// </summary>
+    protected PaymentCallbackVerification VerifyPaymentRequest(
+        IReadOnlyDictionary<string, string> parameters
+    ) => Verify(parameters, raw => raw.GetValueOrDefault("vnp_Command") == Command);
+
+    /// <summary>Tham số bắt buộc (khác rỗng) của mọi kết quả giao dịch VNPay gửi về (IPN/return).</summary>
+    public static IReadOnlyList<string> RequiredCallbackKeys { get; } =
+    ["vnp_ResponseCode", "vnp_TransactionStatus", "vnp_TransactionNo", "vnp_PayDate"];
+
+    /// <summary>Tham số chỉ có trong request thanh toán, không bao giờ có trong kết quả giao dịch.</summary>
+    public static IReadOnlyList<string> RequestOnlyKeys { get; } =
+    [
+        "vnp_Command",
+        "vnp_ReturnUrl",
+        "vnp_CreateDate",
+        "vnp_IpAddr",
+        "vnp_ExpireDate",
+        "vnp_Locale",
+        "vnp_CurrCode",
+        "vnp_OrderType",
+        "vnp_Version",
+    ];
+
+    private static bool IsCallbackShape(IReadOnlyDictionary<string, string> raw) =>
+        RequiredCallbackKeys.All(k => !string.IsNullOrWhiteSpace(raw.GetValueOrDefault(k)))
+        && !RequestOnlyKeys.Any(k => !string.IsNullOrEmpty(raw.GetValueOrDefault(k)));
+
+    private PaymentCallbackVerification Verify(
+        IReadOnlyDictionary<string, string> parameters,
+        Func<IReadOnlyDictionary<string, string>, bool> hasExpectedShape
     )
     {
         ArgumentNullException.ThrowIfNull(parameters);
@@ -97,6 +137,14 @@ public abstract class VnPayProtocolGateway : IPaymentGateway
                 .ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
             StringComparer.Ordinal
         );
+        if (
+            !string.Equals(raw.GetValueOrDefault("vnp_TmnCode"), _tmnCode, StringComparison.Ordinal)
+            || !hasExpectedShape(raw)
+        )
+        {
+            return PaymentCallbackVerification.NotACallback;
+        }
+
         if (
             !raw.TryGetValue("vnp_TxnRef", out var txnRef)
             || string.IsNullOrWhiteSpace(txnRef)
