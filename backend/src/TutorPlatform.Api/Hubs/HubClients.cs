@@ -1,11 +1,12 @@
 using TutorPlatform.Application.Chat;
+using TutorPlatform.Application.Classroom;
 using TutorPlatform.Application.Common.Realtime;
 using TutorPlatform.Application.Notifications;
 
 namespace TutorPlatform.Api.Hubs;
 
 // Phương thức phía client của từng hub. Tên phải trùng RealtimeEventNames (có test kiểm); payload là DTO tuần tự hoá
-// JSON — chat đã thắt kiểu DTO; thông báo/phòng học thắt ở các task sau.
+// JSON — chat đã thắt kiểu DTO; thông báo, phòng học cũng vậy.
 
 /// <summary>Client của <see cref="ChatHub"/>.</summary>
 public interface IChatHubClient
@@ -33,15 +34,21 @@ public interface INotificationHubClient
 /// <summary>Client của <see cref="ClassroomHub"/>.</summary>
 public interface IClassroomHubClient
 {
-    Task PeerJoined(object payload);
+    /// <summary><see cref="RealtimeEventNames.PeerJoined"/>: người kia vào phòng (kết nối đầu tiên của họ).</summary>
+    Task PeerJoined(PeerJoinedDto peer);
 
-    Task PeerLeft(object payload);
+    /// <summary><see cref="RealtimeEventNames.PeerLeft"/>: người kia rời phòng (không còn kết nối nào trong phòng).</summary>
+    Task PeerLeft(PeerLeftDto peer);
 
-    Task StrokeDrawn(object payload);
+    /// <summary><see cref="RealtimeEventNames.StrokeDrawn"/>: nét mới (không gửi lại kết nối đã vẽ).</summary>
+    Task StrokeDrawn(StrokeDrawnDto stroke);
 
-    Task StrokeUndone(object payload);
+    /// <summary><see cref="RealtimeEventNames.StrokeUndone"/>.</summary>
+    Task StrokeUndone(StrokeUndoneDto undo);
 
-    Task BoardCleared(object payload);
+    /// <summary><see cref="RealtimeEventNames.BoardCleared"/>.</summary>
+    Task BoardCleared(BoardClearedDto cleared);
 
-    Task SignalReceived(object payload);
+    /// <summary><see cref="RealtimeEventNames.SignalReceived"/>: tín hiệu WebRTC từ đối phương.</summary>
+    Task SignalReceived(SignalReceivedDto signal);
 }

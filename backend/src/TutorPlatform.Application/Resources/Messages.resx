@@ -708,4 +708,56 @@
   <data name="NotificationNotFound" xml:space="preserve">
     <value>Không tìm thấy thông báo.</value>
   </data>
+  <data name="ClassroomSessionNotFound" xml:space="preserve">
+    <value>Không tìm thấy buổi học.</value>
+  </data>
+  <data name="ClassroomSessionUnavailable" xml:space="preserve">
+    <value>Buổi học chưa được xác nhận hoặc không còn diễn ra, không thể vào phòng học.</value>
+  </data>
+  <data name="ClassroomOutsideWindow" xml:space="preserve">
+    <value>Chưa tới hoặc đã quá giờ vào phòng học của buổi này.</value>
+  </data>
+  <data name="ClassroomNotJoined" xml:space="preserve">
+    <value>Bạn chưa vào phòng học của buổi này.</value>
+  </data>
+  <data name="ClassroomAlreadyInSession" xml:space="preserve">
+    <value>Kết nối này đang ở phòng học của buổi khác.</value>
+  </data>
+  <data name="ClassroomDuplicateStroke" xml:space="preserve">
+    <value>Nét vẽ đã tồn tại.</value>
+  </data>
+  <data name="ClassroomBoardFull" xml:space="preserve">
+    <value>Bảng trắng đã đầy, hãy lưu và xoá bảng để vẽ tiếp.</value>
+  </data>
+  <data name="ClassroomStrokeNotFound" xml:space="preserve">
+    <value>Không tìm thấy nét vẽ.</value>
+  </data>
+  <data name="ClassroomRateLimited" xml:space="preserve">
+    <value>Thao tác quá nhanh, vui lòng thử lại.</value>
+  </data>
+  <data name="ClassroomStrokeIdInvalid" xml:space="preserve">
+    <value>Mã nét vẽ không hợp lệ (1–64 ký tự chữ, số, _ . : -).</value>
+  </data>
+  <data name="ClassroomStrokeToolInvalid" xml:space="preserve">
+    <value>Công cụ vẽ không hợp lệ.</value>
+  </data>
+  <data name="ClassroomStrokeColorInvalid" xml:space="preserve">
+    <value>Màu phải có dạng #RRGGBB.</value>
+  </data>
+  <data name="ClassroomStrokeWidthInvalid" xml:space="preserve">
+    <value>Độ dày nét phải từ 1 tới 50.</value>
+  </data>
+  <data name="ClassroomStrokePointsInvalid" xml:space="preserve">
+    <value>Nét vẽ cần 1–2000 điểm, mỗi điểm là cặp toạ độ trong khoảng 0..1.</value>
+  </data>
+  <data name="ClassroomStrokeTextInvalid" xml:space="preserve">
+    <value>Chữ chỉ dùng cho công cụ văn bản, bắt buộc và tối đa 500 ký tự.</value>
+  </data>
+  <data name="ClassroomSignalTypeInvalid" xml:space="preserve">
+    <value>Loại tín hiệu phải là offer, answer, ice hoặc hangup.</value>
+  </data>
+  <data name="ClassroomSignalPayloadTooLarge" xml:space="preserve">
+    <value>Nội dung tín hiệu tối đa {0} KB.</value>
+    <comment>{0}: số KB tối đa</comment>
+  </data>
 </root>

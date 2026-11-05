@@ -72,6 +72,25 @@ public sealed class BookingSession : Entity
 
     public int DurationMinutes => (int)(EndsAt - StartsAt).TotalMinutes;
 
+    /// <summary>Gắn link phòng học (qua <see cref="Booking.AssignMeetingUrl"/>).</summary>
+    internal void SetMeetingUrl(string meetingUrl)
+    {
+        if (
+            string.IsNullOrWhiteSpace(meetingUrl)
+            || meetingUrl.Length > MeetingUrlMaxLength
+            || !Uri.TryCreate(meetingUrl, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)
+        )
+        {
+            throw new DomainException(
+                "booking.invalid_meeting_url",
+                DomainMessages.BookingInvalidMeetingUrl
+            );
+        }
+
+        MeetingUrl = meetingUrl;
+    }
+
     /// <summary>Đánh dấu đã nhắc lịch (gọi sau khi gửi email thành công).</summary>
     public void MarkReminderSent() => ReminderSent = true;
 

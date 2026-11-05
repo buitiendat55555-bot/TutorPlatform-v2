@@ -35,6 +35,11 @@ public static class DependencyInjection
         services.AddSingleton<Chat.ChatMessageRateLimiter>();
         services.AddScoped<Notifications.INotificationService, Notifications.NotificationService>();
         services.AddScoped<Notifications.BookingNotifier>();
+        services.AddScoped<Classroom.ClassroomAccess>();
+        services.AddScoped<Classroom.WhiteboardSnapshots>();
+        services.AddScoped<Classroom.ClassroomRoomGuard>();
+        services.AddSingleton<Classroom.IWhiteboardStore, Classroom.WhiteboardStore>();
+        services.AddSingleton<Classroom.ClassroomRateLimiter>();
 
         return services;
     }

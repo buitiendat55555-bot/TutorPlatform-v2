@@ -11,14 +11,6 @@ public sealed class NotificationHub(IPresenceTracker presence)
     public const string Path = RealtimeHubPaths.Notifications;
 }
 
-/// <summary>Phòng học: bảng trắng + signaling WebRTC (<c>/hubs/classroom</c>). Phương thức nghiệp vụ ở task phòng học.</summary>
-[Authorize]
-public sealed class ClassroomHub(IPresenceTracker presence)
-    : PresenceHub<IClassroomHubClient>(presence, RealtimeHub.Classroom)
-{
-    public const string Path = RealtimeHubPaths.Classroom;
-}
-
 /// <summary>Đường dẫn hub (đều dưới tiền tố JWT-query <c>/hubs</c>).</summary>
 public static class RealtimeHubPaths
 {

@@ -339,4 +339,7 @@
   <data name="ClassroomInvalidSnapshot" xml:space="preserve">
     <value>Ảnh chụp bảng trắng không hợp lệ.</value>
   </data>
+  <data name="BookingInvalidMeetingUrl" xml:space="preserve">
+    <value>Link phòng học phải là địa chỉ http/https hợp lệ.</value>
+  </data>
 </root>

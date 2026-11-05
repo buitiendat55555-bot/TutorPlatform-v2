@@ -530,6 +530,23 @@ public sealed class Booking : AuditableEntity
             MessageFormat.Format(DomainMessages.BookingInvalidReason, BookingPolicy.ReasonMaxLength)
         );
 
+    /// <summary>
+    /// Gắn link phòng học dự phòng (R8) cho buổi <paramref name="sessionId"/> nếu buổi chưa có; đã có thì giữ nguyên (link
+    /// ổn định giữa các lần mở phòng). Trả link đang dùng. Link phải là URL tuyệt đối http/https, tối đa
+    /// <see cref="BookingSession.MeetingUrlMaxLength"/> ký tự.
+    /// </summary>
+    public string AssignMeetingUrl(Guid sessionId, string meetingUrl)
+    {
+        var session = FindSession(sessionId);
+        if (session.MeetingUrl is { } existing)
+        {
+            return existing;
+        }
+
+        session.SetMeetingUrl(meetingUrl);
+        return meetingUrl;
+    }
+
     private BookingSession FindSession(Guid sessionId) =>
         _sessions.Find(s => s.Id == sessionId)
         ?? throw new DomainException(

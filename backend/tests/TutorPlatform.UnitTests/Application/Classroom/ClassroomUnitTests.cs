@@ -1,0 +1,364 @@
+using System.Text.Json;
+using Microsoft.Extensions.Time.Testing;
+using TutorPlatform.Application.Classroom;
+using TutorPlatform.Domain.Classroom;
+using TutorPlatform.Domain.Common;
+using TutorPlatform.UnitTests.Domain;
+
+namespace TutorPlatform.UnitTests.Application.Classroom;
+
+internal static class Strokes
+{
+    public static StrokeDto Pen(string id = "s1", int points = 2) =>
+        new(id, "pen", "#1A2b3C", 3, [.. Enumerable.Range(0, points).Select(_ => Pt(0.5, 0.5))]);
+
+    public static IReadOnlyList<double> Pt(double x, double y) => [x, y];
+}
+
+public class StrokeDtoValidatorTests
+{
+    private readonly StrokeDtoValidator _validator = new();
+
+    [Fact]
+    public void ValidPenAndText_Pass()
+    {
+        _validator.Validate(Strokes.Pen()).IsValid.ShouldBeTrue();
+        _validator
+            .Validate(
+                new StrokeDto("t-1:a.b_c", "text", "#000000", 1, [Strokes.Pt(0, 1)], "Xin chào")
+            )
+            .IsValid.ShouldBeTrue();
+        foreach (var tool in new[] { "highlighter", "eraser", "line", "rect", "ellipse" })
+        {
+            _validator.Validate(Strokes.Pen() with { Tool = tool }).IsValid.ShouldBeTrue(tool);
+        }
+    }
+
+    public static TheoryData<string, StrokeDto> Invalid =>
+        new()
+        {
+            { "id rỗng", Strokes.Pen() with { Id = "" } },
+            { "id quá dài", Strokes.Pen() with { Id = new string('a', 65) } },
+            { "id ký tự lạ", Strokes.Pen() with { Id = "<script>" } },
+            { "tool lạ", Strokes.Pen() with { Tool = "laser" } },
+            { "tool hoa", Strokes.Pen() with { Tool = "Pen" } },
+            { "màu tên", Strokes.Pen() with { Color = "red" } },
+            { "màu 3 số", Strokes.Pen() with { Color = "#fff" } },
+            { "màu kèm css", Strokes.Pen() with { Color = "#ffffff;x" } },
+            { "width < 1", Strokes.Pen() with { Width = 0.5 } },
+            { "width > 50", Strokes.Pen() with { Width = 51 } },
+            { "width NaN", Strokes.Pen() with { Width = double.NaN } },
+            { "không điểm", Strokes.Pen() with { Points = [] } },
+            { "quá 2000 điểm", Strokes.Pen(points: 2001) },
+            { "x > 1", Strokes.Pen() with { Points = [Strokes.Pt(1.01, 0)] } },
+            { "y < 0", Strokes.Pen() with { Points = [Strokes.Pt(0, -0.1)] } },
+            {
+                "điểm 3 số",
+                Strokes.Pen() with
+                {
+                    Points =
+                    [
+                        [0.1, 0.2, 0.3],
+                    ],
+                }
+            },
+            {
+                "điểm vô hạn",
+                Strokes.Pen() with
+                {
+                    Points = [Strokes.Pt(double.PositiveInfinity, 0)],
+                }
+            },
+            { "pen có chữ", Strokes.Pen() with { Text = "x" } },
+            { "text thiếu chữ", Strokes.Pen() with { Tool = "text" } },
+            { "text quá dài", Strokes.Pen() with { Tool = "text", Text = new string('a', 501) } },
+        };
+
+    [Theory]
+    [MemberData(nameof(Invalid))]
+    public void InvalidStroke_Fails(string because, StrokeDto stroke) =>
+        _validator.Validate(stroke).IsValid.ShouldBeFalse(because);
+
+    [Fact]
+    public void Exactly2000Points_AndText500_Pass()
+    {
+        _validator.Validate(Strokes.Pen(points: 2000)).IsValid.ShouldBeTrue();
+        _validator
+            .Validate(Strokes.Pen() with { Tool = "text", Text = new string('a', 500) })
+            .IsValid.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void DrawCommand_NullStroke_Fails() =>
+        new DrawStrokeCommandValidator()
+            .Validate(new DrawStrokeCommand(Guid.NewGuid(), "c", null))
+            .IsValid.ShouldBeFalse();
+
+    [Theory]
+    [InlineData("offer", true)]
+    [InlineData("answer", true)]
+    [InlineData("ice", true)]
+    [InlineData("hangup", true)]
+    [InlineData("OFFER", false)]
+    [InlineData("bye", false)]
+    [InlineData(null, false)]
+    public void SignalType(string? type, bool valid) =>
+        new SendSignalCommandValidator()
+            .Validate(new SendSignalCommand(Guid.NewGuid(), "c", type, default))
+            .IsValid.ShouldBe(valid);
+
+    [Fact]
+    public void SignalPayload_Max16KB()
+    {
+        var validator = new SendSignalCommandValidator();
+        // Chuỗi JSON: 2 dấu nháy + nội dung.
+        var ok = JsonSerializer.SerializeToElement(new string('a', 16 * 1024 - 2));
+        var tooBig = JsonSerializer.SerializeToElement(new string('a', 16 * 1024 - 1));
+        validator
+            .Validate(new SendSignalCommand(Guid.NewGuid(), "c", "offer", ok))
+            .IsValid.ShouldBeTrue();
+        validator
+            .Validate(new SendSignalCommand(Guid.NewGuid(), "c", "offer", tooBig))
+            .IsValid.ShouldBeFalse();
+    }
+}
+
+public class WhiteboardStoreTests
+{
+    private static readonly DateTimeOffset Until = DomainTestData.Now.AddHours(2);
+    private readonly WhiteboardStore _store = new();
+    private readonly Guid _session = Guid.NewGuid();
+    private readonly ClassroomParticipantDto _a = new(Guid.NewGuid(), "An");
+    private readonly ClassroomParticipantDto _b = new(Guid.NewGuid(), "Bình");
+
+    private JoinRoomResult Join(string connection, ClassroomParticipantDto who) =>
+        _store.Join(_session, Until, connection, who, null);
+
+    [Fact]
+    public void Join_TracksMembershipByConnection_AndFirstConnectionPerUser()
+    {
+        Join("a1", _a).ShouldBe(new JoinRoomResult(JoinRoomStatus.Joined, true));
+        Join("a2", _a).ShouldBe(new JoinRoomResult(JoinRoomStatus.Joined, false));
+        Join("a1", _a).Status.ShouldBe(JoinRoomStatus.AlreadyJoined);
+        Join("b1", _b).FirstConnectionOfUser.ShouldBeTrue();
+        _store
+            .Join(Guid.NewGuid(), Until, "a1", _a, null)
+            .Status.ShouldBe(JoinRoomStatus.InAnotherRoom);
+
+        _store.GetMembership("a1").ShouldBe(new ClassroomMembership(_session, _a.UserId, Until));
+        _store.GetMembership("x").ShouldBeNull();
+        _store
+            .GetState(_session)!
+            .Participants.Select(p => p.UserId)
+            .ShouldBe([_a.UserId, _b.UserId], ignoreOrder: true);
+        _store.PeerConnections(_session, _a.UserId).ShouldBe(["b1"]);
+    }
+
+    [Fact]
+    public void Strokes_AddUndoClear_OnlyForJoinedConnectionOfThatRoom()
+    {
+        Join("a1", _a);
+        _store.AddStroke("x", _session, Strokes.Pen()).ShouldBe(AddStrokeStatus.NotJoined);
+        _store.AddStroke("a1", Guid.NewGuid(), Strokes.Pen()).ShouldBe(AddStrokeStatus.NotJoined);
+        _store.AddStroke("a1", _session, Strokes.Pen("s1")).ShouldBe(AddStrokeStatus.Added);
+        _store.AddStroke("a1", _session, Strokes.Pen("s1")).ShouldBe(AddStrokeStatus.Duplicate);
+        _store.AddStroke("a1", _session, Strokes.Pen("s2")).ShouldBe(AddStrokeStatus.Added);
+        _store.AddStroke("a1", _session, Strokes.Pen("s3")).ShouldBe(AddStrokeStatus.Added);
+
+        _store.RemoveStroke("a1", _session, "s2").ShouldBeTrue();
+        _store.RemoveStroke("a1", _session, "s2").ShouldBeFalse();
+        _store.GetState(_session)!.Strokes.Select(s => s.Id).ShouldBe(["s1", "s3"]);
+
+        _store.Clear("x", _session).ShouldBeFalse();
+        _store.Clear("a1", _session).ShouldBeTrue();
+        _store.GetState(_session)!.Strokes.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Full_At5000Strokes_OrTotalPoints()
+    {
+        Join("a1", _a);
+        for (var i = 0; i < WhiteboardSnapshot.MaxStrokes; i++)
+        {
+            _store
+                .AddStroke("a1", _session, Strokes.Pen($"s{i}", 1))
+                .ShouldBe(AddStrokeStatus.Added);
+        }
+
+        _store.AddStroke("a1", _session, Strokes.Pen("over", 1)).ShouldBe(AddStrokeStatus.Full);
+
+        var other = Guid.NewGuid();
+        _store.Join(other, Until, "b1", _b, null);
+        for (var i = 0; i < WhiteboardStore.MaxTotalPoints / 2000; i++)
+        {
+            _store
+                .AddStroke("b1", other, Strokes.Pen($"p{i}", 2000))
+                .ShouldBe(AddStrokeStatus.Added);
+        }
+
+        _store.AddStroke("b1", other, Strokes.Pen("over", 1)).ShouldBe(AddStrokeStatus.Full);
+    }
+
+    [Fact]
+    public void Leave_LastOne_ReturnsUnsavedStrokes_RemoveAfterMarkSaved()
+    {
+        Join("a1", _a);
+        Join("b1", _b);
+        Join("b2", _b);
+        _store.AddStroke("a1", _session, Strokes.Pen()).ShouldBe(AddStrokeStatus.Added);
+
+        var b1 = _store.Leave("b1")!;
+        b1.UserStillPresent.ShouldBeTrue();
+        b1.RoomEmpty.ShouldBeFalse();
+        _store.Leave("b2")!.UserStillPresent.ShouldBeFalse();
+        _store.Leave("b2").ShouldBeNull();
+
+        var last = _store.Leave("a1")!;
+        last.RoomEmpty.ShouldBeTrue();
+        last.UnsavedStrokes!.Select(s => s.Id).ShouldBe(["s1"]);
+        _store.TryRemoveIdle(_session).ShouldBeFalse();
+        _store.MarkSaved(_session, last.Version);
+        _store.TryRemoveIdle(_session).ShouldBeTrue();
+        _store.HasRoom(_session).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Leave_NothingChanged_NoUnsavedStrokes()
+    {
+        _store.Join(_session, Until, "a1", _a, [Strokes.Pen("old")]);
+        var left = _store.Leave("a1")!;
+        left.UnsavedStrokes.ShouldBeNull();
+        _store.TryRemoveIdle(_session).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void InitialStrokes_UsedOnlyWhenRoomCreated()
+    {
+        _store.Join(_session, Until, "a1", _a, [Strokes.Pen("old")]);
+        _store.Join(_session, Until, "b1", _b, [Strokes.Pen("ignored")]);
+        _store.GetState(_session)!.Strokes.Select(s => s.Id).ShouldBe(["old"]);
+    }
+
+    [Fact]
+    public void TakeExpired_RemovesRoomsPastWindow_AndUnbindsConnections()
+    {
+        Join("a1", _a);
+        _store.AddStroke("a1", _session, Strokes.Pen()).ShouldBe(AddStrokeStatus.Added);
+        _store.TakeExpired(Until).ShouldBeEmpty();
+
+        var expired = _store.TakeExpired(Until.AddSeconds(1)).ShouldHaveSingleItem();
+        expired.SessionId.ShouldBe(_session);
+        expired.LastUserId.ShouldBe(_a.UserId);
+        expired.UnsavedStrokes.ShouldNotBeNull().Count.ShouldBe(1);
+        _store.HasRoom(_session).ShouldBeFalse();
+        _store.GetMembership("a1").ShouldBeNull();
+        _store.AddStroke("a1", _session, Strokes.Pen("s2")).ShouldBe(AddStrokeStatus.NotJoined);
+    }
+}
+
+public class ClassroomSettingsTests
+{
+    [Fact]
+    public void Defaults()
+    {
+        var settings = new ClassroomSettings();
+        settings.JoinBefore.ShouldBe(TimeSpan.FromMinutes(15));
+        settings.JoinAfter.ShouldBe(TimeSpan.FromMinutes(30));
+        settings
+            .IceServers.ShouldHaveSingleItem()
+            .Urls.ShouldBe([ClassroomSettings.DefaultStunUrl]);
+        settings.FallbackMeetingBaseUrl.ShouldBeNull();
+    }
+
+    [Fact]
+    public void FallbackUrl_NormalisedWithTrailingSlash_AndRoomNameIs128BitHex()
+    {
+        var settings = new ClassroomSettings(fallbackMeetingBaseUrl: "https://meet.jit.si");
+        settings.FallbackMeetingBaseUrl.ShouldBe("https://meet.jit.si/");
+        var url = MeetingRoomName.NewUrl(settings.FallbackMeetingBaseUrl!);
+        url.ShouldMatch("^https://meet\\.jit\\.si/tp-[0-9a-f]{32}$");
+        MeetingRoomName.NewUrl(settings.FallbackMeetingBaseUrl!).ShouldNotBe(url);
+    }
+
+    [Theory]
+    [InlineData("ftp://x")]
+    [InlineData("not a url")]
+    [InlineData("https://x/?a=1")]
+    public void InvalidFallback_Throws(string url) =>
+        Should.Throw<ArgumentException>(() => new ClassroomSettings(fallbackMeetingBaseUrl: url));
+
+    [Fact]
+    public void InvalidIceServer_Throws() =>
+        Should.Throw<ArgumentException>(() =>
+            new ClassroomSettings(iceServers: [new IceServerDto(["http://x"])])
+        );
+
+    [Fact]
+    public void TurnServer_KeepsCredential()
+    {
+        var settings = new ClassroomSettings(
+            iceServers:
+            [
+                new IceServerDto(["stun:a:3478"]),
+                new IceServerDto(["turn:b:3478"], "u", "secret"),
+            ]
+        );
+        settings.IceServers[1].Credential.ShouldBe("secret");
+    }
+}
+
+public class ClassroomRateLimiterTests
+{
+    [Fact]
+    public void PerConnectionPerKind_FixedOneSecondWindow()
+    {
+        var time = new FakeTimeProvider(DomainTestData.Now);
+        var limiter = new ClassroomRateLimiter(
+            new ClassroomSettings(drawEventsPerSecond: 2, signalEventsPerSecond: 1),
+            time
+        );
+        limiter.TryAcquire("c1", ClassroomEventKind.Draw).ShouldBeTrue();
+        limiter.TryAcquire("c1", ClassroomEventKind.Draw).ShouldBeTrue();
+        limiter.TryAcquire("c1", ClassroomEventKind.Draw).ShouldBeFalse();
+        limiter.TryAcquire("c2", ClassroomEventKind.Draw).ShouldBeTrue();
+        limiter.TryAcquire("c1", ClassroomEventKind.Signal).ShouldBeTrue();
+        limiter.TryAcquire("c1", ClassroomEventKind.Signal).ShouldBeFalse();
+
+        time.Advance(TimeSpan.FromSeconds(1));
+        limiter.TryAcquire("c1", ClassroomEventKind.Draw).ShouldBeTrue();
+        limiter.Forget("c1");
+        limiter.TryAcquire("c1", ClassroomEventKind.Signal).ShouldBeTrue();
+    }
+}
+
+public class BookingMeetingUrlTests
+{
+    [Fact]
+    public void AssignMeetingUrl_FirstWins_Stable()
+    {
+        var booking = DomainTestData.NewPaidBooking();
+        var session = booking.Sessions.Single();
+
+        booking
+            .AssignMeetingUrl(session.Id, "https://meet.jit.si/tp-1")
+            .ShouldBe("https://meet.jit.si/tp-1");
+        booking
+            .AssignMeetingUrl(session.Id, "https://meet.jit.si/tp-2")
+            .ShouldBe("https://meet.jit.si/tp-1");
+        session.MeetingUrl.ShouldBe("https://meet.jit.si/tp-1");
+    }
+
+    [Theory]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("/relative")]
+    [InlineData("")]
+    public void AssignMeetingUrl_RejectsNonHttp(string url)
+    {
+        var booking = DomainTestData.NewPaidBooking();
+        Should
+            .Throw<DomainException>(() =>
+                booking.AssignMeetingUrl(booking.Sessions.Single().Id, url)
+            )
+            .Code.ShouldBe("booking.invalid_meeting_url");
+    }
+}

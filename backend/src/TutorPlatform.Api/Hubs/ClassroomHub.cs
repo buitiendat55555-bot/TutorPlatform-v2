@@ -1,0 +1,176 @@
+using Mediator;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
+using TutorPlatform.Application.Classroom;
+using TutorPlatform.Application.Common.Realtime;
+using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Infrastructure.Identity;
+
+namespace TutorPlatform.Api.Hubs;
+
+/// <summary>
+/// Phòng học (<c>/hubs/classroom</c>, R8–R10): bảng trắng cộng tác + signaling WebRTC 1-1. Hub chỉ là cổng vào — kiểm quyền,
+/// cửa sổ giờ, kiểm hợp lệ, tần suất nằm ở handler. Phòng của kết nối xác định bằng <see cref="HubCallerContext.ConnectionId"/>
+/// (server cấp), <c>sessionId</c> client gửi chỉ phải khớp phòng kết nối đã <see cref="JoinSession"/>. Lỗi ⇒
+/// <see cref="HubException"/> chỉ mang mã (<c>classroom.*</c>, <c>validation_failed</c>). Hợp đồng: <c>docs/realtime-contract.md</c>.
+/// </summary>
+[Authorize]
+public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, CurrentUser currentUser)
+    : PresenceHub<IClassroomHubClient>(presence, RealtimeHub.Classroom)
+{
+    public const string Path = RealtimeHubPaths.Classroom;
+
+    /// <summary>
+    /// Vào phòng buổi học; trả trạng thái bảng trắng + người trong phòng. Người kia nhận <c>PeerJoined</c>. Sự kiện nét vẽ
+    /// tới ngay sau khi vào có thể trùng nét trong trạng thái trả về — client bỏ trùng theo <c>stroke.id</c>.
+    /// </summary>
+    public async Task<ClassroomJoinedDto> JoinSession(Guid sessionId)
+    {
+        BindCaller();
+        var joined = Unwrap(
+            await sender.Send(
+                new JoinClassroomCommand(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+        var group = RealtimeGroups.ClassroomSession(sessionId);
+        // Chỉ thêm vào group SAU khi handler đã kiểm quyền.
+        await Groups.AddToGroupAsync(Context.ConnectionId, group, Context.ConnectionAborted);
+        if (joined.PeerJoined is { } peer)
+        {
+            await Clients.OthersInGroup(group).PeerJoined(peer);
+        }
+
+        return Unwrap(
+            await sender.Send(
+                new GetClassroomStateQuery(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+    }
+
+    /// <summary>Rời phòng; người kia nhận <c>PeerLeft</c> khi mình không còn kết nối nào trong phòng.</summary>
+    public async Task LeaveSession(Guid sessionId)
+    {
+        BindCaller();
+        var left = Unwrap(
+            await sender.Send(
+                new LeaveClassroomCommand(Context.ConnectionId, sessionId),
+                Context.ConnectionAborted
+            )
+        );
+        await AfterLeaveAsync(left, removeFromGroup: true);
+    }
+
+    /// <summary>Vẽ một nét; các kết nối khác trong phòng nhận <c>StrokeDrawn</c>.</summary>
+    public async Task DrawStroke(Guid sessionId, StrokeDto stroke)
+    {
+        BindCaller();
+        var drawn = Unwrap(
+            await sender.Send(
+                new DrawStrokeCommand(sessionId, Context.ConnectionId, stroke),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients.OthersInGroup(RealtimeGroups.ClassroomSession(sessionId)).StrokeDrawn(drawn);
+    }
+
+    /// <summary>Gỡ một nét; các kết nối khác nhận <c>StrokeUndone</c>.</summary>
+    public async Task UndoStroke(Guid sessionId, string strokeId)
+    {
+        BindCaller();
+        var undone = Unwrap(
+            await sender.Send(
+                new UndoStrokeCommand(sessionId, Context.ConnectionId, strokeId),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients
+            .OthersInGroup(RealtimeGroups.ClassroomSession(sessionId))
+            .StrokeUndone(undone);
+    }
+
+    /// <summary>Lưu ảnh chụp rồi xoá bảng; các kết nối khác nhận <c>BoardCleared</c>.</summary>
+    public async Task ClearBoard(Guid sessionId)
+    {
+        BindCaller();
+        var cleared = Unwrap(
+            await sender.Send(
+                new ClearBoardCommand(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients
+            .OthersInGroup(RealtimeGroups.ClassroomSession(sessionId))
+            .BoardCleared(cleared);
+    }
+
+    /// <summary>Lưu ảnh chụp bảng trắng hiện tại vào CSDL.</summary>
+    public async Task<WhiteboardSnapshotDto> SaveSnapshot(Guid sessionId)
+    {
+        BindCaller();
+        return Unwrap(
+            await sender.Send(
+                new SaveWhiteboardSnapshotCommand(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+    }
+
+    /// <summary>Chuyển tín hiệu WebRTC tới các kết nối của đối phương trong phòng (<c>SignalReceived</c>).</summary>
+    public async Task SendSignal(Guid sessionId, SignalRequest signal)
+    {
+        ArgumentNullException.ThrowIfNull(signal);
+        BindCaller();
+        var delivery = Unwrap(
+            await sender.Send(
+                new SendSignalCommand(sessionId, Context.ConnectionId, signal.Type, signal.Payload),
+                Context.ConnectionAborted
+            )
+        );
+        if (delivery.RecipientConnectionIds.Count > 0)
+        {
+            await Clients.Clients(delivery.RecipientConnectionIds).SignalReceived(delivery.Signal);
+        }
+    }
+
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        // Không dùng Context.ConnectionAborted (đã huỷ khi ngắt); vẫn lưu ảnh chụp nếu là người cuối rời.
+        var left = await sender.Send(
+            new LeaveClassroomCommand(Context.ConnectionId),
+            CancellationToken.None
+        );
+        if (left.IsSuccess)
+        {
+            await AfterLeaveAsync(left.Value, removeFromGroup: false);
+        }
+
+        await base.OnDisconnectedAsync(exception);
+    }
+
+    private async Task AfterLeaveAsync(LeaveClassroomResult left, bool removeFromGroup)
+    {
+        if (left.SessionId is not { } sessionId)
+        {
+            return;
+        }
+
+        var group = RealtimeGroups.ClassroomSession(sessionId);
+        if (removeFromGroup)
+        {
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, group);
+        }
+
+        if (left.PeerLeft is { } peer)
+        {
+            await Clients.OthersInGroup(group).PeerLeft(peer);
+        }
+    }
+
+    private void BindCaller() =>
+        currentUser.UsePrincipal(Context.User ?? throw new HubException("unauthorized"));
+
+    private static T Unwrap<T>(Result<T> result) =>
+        result.IsSuccess ? result.Value : throw new HubException(result.Error.Code);
+}
