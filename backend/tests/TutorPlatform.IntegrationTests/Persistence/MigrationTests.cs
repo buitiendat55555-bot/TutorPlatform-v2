@@ -22,6 +22,7 @@ public class MigrationTests(ApiFactory factory)
         pending.ShouldBeEmpty();
         applied.ShouldContain(m => m.EndsWith("_InitialSchema", StringComparison.Ordinal));
         applied.ShouldContain(m => m.EndsWith("_UniqueNormalizedEmail", StringComparison.Ordinal));
+        applied.ShouldContain(m => m.EndsWith("_Phase2TutorBusiness", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -39,6 +40,8 @@ public class MigrationTests(ApiFactory factory)
         var extensions = await QueryStringsAsync("SELECT extname FROM pg_extension");
 
         extensions.ShouldContain("vector");
+        // Exclusion constraint chống trùng giờ (D1) cần "=" trên uuid trong GiST.
+        extensions.ShouldContain("btree_gist");
     }
 
     [Fact]
@@ -51,12 +54,17 @@ public class MigrationTests(ApiFactory factory)
         tables.ShouldBe(
             [
                 "__EFMigrationsHistory",
+                "booking_sessions",
+                "bookings",
                 "grade_levels",
                 "refresh_tokens",
+                "reviews",
                 "role_claims",
                 "roles",
                 "student_profiles",
                 "subjects",
+                "tutor_availabilities",
+                "tutor_certificates",
                 "tutor_profiles",
                 "tutor_subjects",
                 "user_claims",
@@ -69,18 +77,70 @@ public class MigrationTests(ApiFactory factory)
         );
     }
 
-    [Fact]
-    public async Task HourlyRate_IsNumeric18_2()
+    [Theory]
+    [InlineData("tutor_profiles", "hourly_rate", "numeric(18,2)")]
+    [InlineData("tutor_profiles", "rating_average", "numeric(3,2)")]
+    [InlineData("bookings", "hourly_rate", "numeric(18,2)")]
+    [InlineData("bookings", "total_amount", "numeric(18,2)")]
+    [InlineData("booking_sessions", "amount", "numeric(18,2)")]
+    public async Task MoneyAndRating_AreNumeric(string table, string column, string expected)
     {
         var columns = await QueryStringsAsync(
             """
             SELECT data_type || '(' || numeric_precision || ',' || numeric_scale || ')'
             FROM information_schema.columns
-            WHERE table_name = 'tutor_profiles' AND column_name = 'hourly_rate'
+            WHERE table_name = @table AND column_name = @column
+            """,
+            ("table", table),
+            ("column", column)
+        );
+
+        columns.ShouldBe([expected]);
+    }
+
+    [Theory]
+    [InlineData("start_time")]
+    [InlineData("end_time")]
+    public async Task Availability_TimesAreTimeColumns(string column)
+    {
+        var types = await QueryStringsAsync(
+            """
+            SELECT data_type FROM information_schema.columns
+            WHERE table_name = 'tutor_availabilities' AND column_name = @column
+            """,
+            ("column", column)
+        );
+
+        types.ShouldBe(["time without time zone"]);
+    }
+
+    [Fact]
+    public async Task BookingSessions_HasExclusionConstraint_OnScheduledTutorTimeRange()
+    {
+        var definitions = await QueryStringsAsync(
+            """
+            SELECT pg_get_constraintdef(oid) FROM pg_constraint
+            WHERE conname = 'ex_booking_sessions_tutor_no_overlap' AND contype = 'x'
             """
         );
 
-        columns.ShouldBe(["numeric(18,2)"]);
+        var definition = definitions.ShouldHaveSingleItem();
+        definition.ShouldContain("EXCLUDE USING gist");
+        definition.ShouldContain("tutor_profile_id WITH =");
+        definition.ShouldContain("tstzrange(starts_at, ends_at");
+        definition.ShouldContain("'Scheduled'");
+    }
+
+    [Fact]
+    public async Task BookingSessions_HasPartialIndexOnScheduledStartsAt()
+    {
+        var indexes = await IndexDefinitionsAsync("booking_sessions");
+
+        indexes.ShouldContain(def =>
+            def.Contains("(starts_at)", StringComparison.Ordinal)
+            && def.Contains("WHERE", StringComparison.Ordinal)
+            && def.Contains("'Scheduled'", StringComparison.Ordinal)
+        );
     }
 
     [Theory]
@@ -91,6 +151,8 @@ public class MigrationTests(ApiFactory factory)
     [InlineData("tutor_profiles", "user_id")]
     [InlineData("users", "normalized_email")]
     [InlineData("users", "normalized_user_name")]
+    [InlineData("reviews", "booking_id")]
+    [InlineData("tutor_certificates", "storage_key")]
     public async Task Column_HasUniqueIndex(string table, string column)
     {
         var indexes = await IndexDefinitionsAsync(table);
@@ -108,6 +170,12 @@ public class MigrationTests(ApiFactory factory)
     [InlineData("tutor_subjects", "subject_id")]
     [InlineData("tutor_subjects", "grade_level_id")]
     [InlineData("tutor_profiles", "status")]
+    [InlineData("tutor_profiles", "hourly_rate")]
+    [InlineData("tutor_profiles", "rating_average")]
+    [InlineData("booking_sessions", "booking_id")]
+    [InlineData("booking_sessions", "tutor_profile_id")]
+    [InlineData("bookings", "status")]
+    [InlineData("tutor_certificates", "tutor_profile_id")]
     public async Task Column_HasIndex(string table, string column)
     {
         var indexes = await IndexDefinitionsAsync(table);

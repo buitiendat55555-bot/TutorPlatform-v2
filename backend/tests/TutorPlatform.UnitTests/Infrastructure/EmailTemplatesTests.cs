@@ -103,4 +103,79 @@ public class EmailTemplatesTests
         second.TextBody.ShouldContain("token-hai");
         second.TextBody.ShouldNotContain("token-mot");
     }
+
+    [Fact]
+    public void SessionReminder_ToStudent_VietnameseTime_TutorAsCounterpart_HtmlEncoded()
+    {
+        var bookingId = Guid.Parse("0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c");
+        var message = Create()
+            .SessionReminder(
+                new TutorPlatform.Application.Common.Abstractions.SessionReminderEmail(
+                    "hv@example.com",
+                    "Lan",
+                    ToTutor: false,
+                    "<b>Minh</b>",
+                    "Toán",
+                    new DateTimeOffset(2026, 11, 9, 18, 30, 0, TimeSpan.FromHours(7)),
+                    90,
+                    bookingId
+                )
+            );
+
+        message.To.ShouldBe("hv@example.com");
+        message.ToName.ShouldBe("Lan");
+        message.Subject.ShouldBe("Nhắc lịch: buổi học Toán lúc 18:30 ngày 09/11/2026");
+        message.TextBody.ShouldContain("Chào Lan,");
+        message.TextBody.ShouldContain("Gia sư: <b>Minh</b>");
+        message.TextBody.ShouldContain("90 phút");
+        message.TextBody.ShouldContain($"http://localhost:5173/bookings/{bookingId}");
+        message.HtmlBody.ShouldContain("&lt;b&gt;Minh&lt;/b&gt;");
+        message.HtmlBody.ShouldNotContain("<b>Minh</b>");
+    }
+
+    [Fact]
+    public void SessionReminder_ToTutor_StudentAsCounterpart_FallbackGreeting()
+    {
+        var message = Create()
+            .SessionReminder(
+                new TutorPlatform.Application.Common.Abstractions.SessionReminderEmail(
+                    "gs@example.com",
+                    null,
+                    ToTutor: true,
+                    "Lan",
+                    "Toán",
+                    new DateTimeOffset(2026, 11, 9, 7, 0, 0, TimeSpan.FromHours(7)),
+                    60,
+                    Guid.NewGuid()
+                )
+            );
+
+        message.TextBody.ShouldContain("Chào bạn,");
+        message.TextBody.ShouldContain("Học viên: Lan");
+    }
+
+    [Fact]
+    public void SessionReminder_NameContainingPlaceholder_IsNotReplacedAgain()
+    {
+        var bookingId = Guid.NewGuid();
+        var message = Create("https://web.test")
+            .SessionReminder(
+                new TutorPlatform.Application.Common.Abstractions.SessionReminderEmail(
+                    "hv@example.com",
+                    "{{Link}} {{Time}}",
+                    ToTutor: false,
+                    "GS {{Subject}}",
+                    "Toán",
+                    new DateTimeOffset(2026, 11, 9, 18, 0, 0, TimeSpan.FromHours(7)),
+                    60,
+                    bookingId
+                )
+            );
+
+        message.TextBody.ShouldContain("Chào {{Link}} {{Time}}");
+        message.TextBody.ShouldContain("GS {{Subject}}");
+        message.HtmlBody.ShouldContain("{{Link}} {{Time}}");
+        // Link thật chỉ xuất hiện ở chỗ của mẫu.
+        message.TextBody.Split($"https://web.test/bookings/{bookingId}").Length.ShouldBe(2);
+    }
 }

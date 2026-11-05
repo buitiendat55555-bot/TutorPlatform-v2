@@ -16,6 +16,10 @@
     <value>Yêu cầu không hợp lệ (dữ liệu hoặc định dạng gửi lên sai).</value>
     <comment>400 do body/định dạng sai (BadHttpRequestException)</comment>
   </data>
+  <data name="ConcurrencyConflict" xml:space="preserve">
+    <value>Dữ liệu vừa được cập nhật bởi thao tác khác. Vui lòng tải lại rồi thử lại.</value>
+    <comment>409 concurrency_conflict</comment>
+  </data>
   <data name="UnexpectedError" xml:space="preserve">
     <value>Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau.</value>
     <comment>500</comment>

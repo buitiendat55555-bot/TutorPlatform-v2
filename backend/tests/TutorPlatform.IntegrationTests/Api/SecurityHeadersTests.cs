@@ -60,6 +60,17 @@ public class SecurityHeadersTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Bookings_HasNoStore()
+    {
+        using var client = factory.CreateAuthenticatedClient();
+
+        using var response = await client.GetAsync("/api/bookings", Ct);
+
+        ShouldHaveBaseHeaders(response);
+        IsNoStore(response).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task UnhandledException_500_StillHasBaseHeaders()
     {
         using var client = factory.CreateClient();

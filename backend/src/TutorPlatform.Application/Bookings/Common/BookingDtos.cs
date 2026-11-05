@@ -1,0 +1,61 @@
+using TutorPlatform.Domain.Bookings;
+
+namespace TutorPlatform.Application.Bookings.Common;
+
+/// <summary>Một buổi học của lịch đặt (thời gian UTC, tiền VND).</summary>
+public sealed record BookingSessionDto(
+    Guid Id,
+    DateTimeOffset StartsAt,
+    DateTimeOffset EndsAt,
+    int DurationMinutes,
+    decimal Amount,
+    SessionStatus Status,
+    DateTimeOffset? CompletedAt
+);
+
+/// <summary>
+/// Chi tiết lịch đặt cho học viên/gia sư của nó (hoặc Admin): hai bên, môn/cấp, giá chốt, trạng thái, các buổi. Không
+/// có email hay dữ liệu cá nhân khác.
+/// </summary>
+public sealed record BookingDto(
+    Guid Id,
+    BookingType Type,
+    BookingMode Mode,
+    BookingStatus Status,
+    Guid StudentId,
+    string StudentName,
+    Guid TutorId,
+    string TutorName,
+    Guid SubjectId,
+    string SubjectName,
+    Guid GradeLevelId,
+    string GradeLevelName,
+    decimal HourlyRate,
+    decimal TotalAmount,
+    string? RejectionReason,
+    string? CancelReason,
+    BookingParty? CancelledBy,
+    DateTimeOffset? CancelledAt,
+    DateTimeOffset CreatedAt,
+    IReadOnlyList<BookingSessionDto> Sessions,
+    bool HasReview
+);
+
+/// <summary>Một dòng trong danh sách lịch đặt của tôi.</summary>
+/// <param name="CounterpartName">Họ tên bên kia: gia sư (khi xem với tư cách học viên) hoặc học viên.</param>
+/// <param name="NextSessionStartsAt">Buổi chờ học sớm nhất; <c>null</c> khi không còn.</param>
+/// <param name="HasReview">Học viên đã đánh giá lịch này (client ẩn nút đánh giá).</param>
+public sealed record BookingSummaryDto(
+    Guid Id,
+    BookingType Type,
+    BookingMode Mode,
+    BookingStatus Status,
+    string CounterpartName,
+    string SubjectName,
+    string GradeLevelName,
+    DateTimeOffset? NextSessionStartsAt,
+    int SessionCount,
+    decimal TotalAmount,
+    DateTimeOffset CreatedAt,
+    bool HasReview
+);

@@ -1,4 +1,4 @@
-# TutorPlatform
+trùng giờ ⇒ 409 `booking.slot_taken` ([ADR 0004](docs/adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md)); tối đa `Booking:MaxPendingPerStudent` lịch chờ và 1 lịch chờ/gia sư ⇒ 409 `booking.too_many_pending`; rate limit `RateLimiting:BookingCreate` theo người dùng ⇒ 429 |# TutorPlatform
 
 [![CI](https://github.com/buitiendat55555-bot/TutorPlatform-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/buitiendat55555-bot/TutorPlatform-v2/actions/workflows/ci.yml)
 
@@ -72,7 +72,7 @@ Mỗi lần khởi động, sau bước migrate (nếu `Database:MigrateOnStartu
 | Cờ | Mặc định | Nội dung |
 |---|---|---|
 | `Seed:ReferenceData` | `true` (cả production) | 3 vai trò, 12 môn học, 6 cấp học |
-| `Seed:Demo` | `false`; profile `http` trong `launchSettings.json` bật `true` | 1 admin, 3 học viên, 6 gia sư (4 đã duyệt, 2 chờ duyệt), mọi tài khoản đã xác nhận email |
+| `Seed:Demo` | `false`; profile `http` trong `launchSettings.json` bật `true` | 1 admin, 3 học viên, 6 gia sư (4 đã duyệt, 2 chờ duyệt), mọi tài khoản đã xác nhận email; gia sư có môn/cấp, lịch rảnh hằng tuần (tối các ngày thường + cuối tuần), video giới thiệu; 6 lịch đặt mẫu tính tương đối theo ngày chạy seed (3 đã hoàn thành có đánh giá, 1 định kỳ 4 tuần đã xác nhận, 2 chờ xác nhận) — lịch mẫu chỉ tạo khi giữa học viên và gia sư demo chưa có lịch nào, điểm đánh giá luôn tính lại từ bảng `reviews` |
 
 Tài khoản demo không có mật khẩu mặc định. Trước lần chạy đầu, đặt mật khẩu ngẫu nhiên bằng user-secrets (≥ 8 ký tự, có chữ và số). Thiếu mật khẩu thì API ghi cảnh báo và bỏ qua phần demo tương ứng:
 
@@ -110,6 +110,70 @@ Tài liệu đầy đủ và gọi thử trực tiếp tại http://localhost:50
 Nhóm `/api/auth` giới hạn 10 request/phút/IP (`RateLimiting:Auth`). Đăng nhập Google tắt cho tới khi đặt `Auth:Google:ClientIds:0` bằng user-secrets. Thiết kế xác thực và các rủi ro chấp nhận: [ADR 0002](docs/adr/0002-xac-thuc-jwt-refresh-token.md); cấu trúc use case: [ADR 0003](docs/adr/0003-cqrs-mediator-result.md); sơ đồ CSDL: [docs/erd.md](docs/erd.md).
 
 Thử nhanh luồng đăng ký: gọi `register` trong Scalar → mở Mailpit (http://localhost:8025) lấy `userId` và `token` từ link → gọi `confirm-email` kèm mật khẩu → `login` → bấm *Authorize* trong Scalar, dán `accessToken` → gọi `GET /api/users/me`.
+
+### API giai đoạn 2 — nghiệp vụ gia sư
+
+Enum trong JSON là chuỗi (`"Online"`, `"Pending"`, `"Monday"`…); thời gian ISO 8601 UTC, lịch rảnh là giờ Việt Nam (`"18:00"`); tiền là VND.
+
+**Danh mục & tìm kiếm (ẩn danh)** — nhóm `/api/tutors` giới hạn `RateLimiting:Public` (mặc định 120 request/phút/IP)
+
+| Method | Route | Ghi chú |
+|---|---|---|
+| GET | `/api/catalog/subjects`, `/api/catalog/grade-levels` | danh mục môn học, cấp học |
+| GET | `/api/tutors?subjectId=&gradeLevelId=&minRate=&maxRate=&minRating=&mode=&area=&q=&sort=&page=&pageSize=` | chỉ gia sư đã duyệt; `sort` = `rating` (mặc định), `price_asc`, `price_desc`, `experience`, `newest` |
+| GET | `/api/tutors/{id}` | hồ sơ công khai: môn/cấp, lịch rảnh, video, điểm — không có bằng cấp, email |
+| GET | `/api/tutors/{id}/reviews?page=&pageSize=` | đánh giá, tên học viên đã rút gọn |
+| GET | `/api/tutors/{id}/busy?from=&to=` | khoảng bận (≤ 31 ngày), chỉ thời gian |
+
+**Gia sư tự quản lý** — vai trò `Tutor`
+
+| Method | Route | Ghi chú |
+|---|---|---|
+| GET/PUT | `/api/tutors/me/profile` | upsert hồ sơ (lần đầu 201 `Pending`; sửa hồ sơ `Rejected` ⇒ nộp lại `Pending`) |
+| PUT | `/api/tutors/me/subjects` | thay tập `[{subjectId, gradeLevelId}]` (1–20) |
+| GET/PUT | `/api/tutors/me/availability` | thay tập khung rảnh hằng tuần (bước 30 phút, ≤ 50 khung, không chồng lấn) |
+| POST | `/api/tutors/me/certificates` | multipart `title` + `file`: PDF/PNG/JPEG kiểm magic bytes, ≤ 5 MB, ≤ 10 file |
+| DELETE | `/api/tutors/me/certificates/{id}` | chỉ bằng của mình |
+| GET | `/api/tutors/me/certificates/{id}/file` | tải file (không phục vụ tĩnh) |
+
+**Quản trị gia sư** — vai trò `Admin`
+
+| Method | Route | Ghi chú |
+|---|---|---|
+| GET | `/api/admin/tutors?status=&page=&pageSize=` | danh sách hồ sơ theo trạng thái |
+| GET | `/api/admin/tutors/{id}` | chi tiết kèm bằng cấp |
+| GET | `/api/admin/tutors/{id}/certificates/{certId}/file` | tải bằng cấp |
+| POST | `/api/admin/tutors/{id}/approve`, `/reject` (`{reason}`) | duyệt / từ chối hồ sơ `Pending` |
+
+**Đặt lịch & đánh giá** — đã đăng nhập; chỉ học viên/gia sư của booking (hoặc Admin khi xem) thấy được, người khác nhận 404
+
+| Method | Route | Quyền |
+|---|---|---|
+| POST | `/api/bookings` | `Student` — `{tutorId, subjectId, gradeLevelId, mode, startsAt, durationMinutes, weeks?}`; `weeks` 1 = đơn lẻ, 2–12 = định kỳ hằng tuần; trùng giờ ⇒ 409 `booking.slot_taken` ([ADR 0004](docs/adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md)) |
+| GET | `/api/bookings?as=student\|tutor&status=&page=&pageSize=` | lịch của tôi |
+| GET | `/api/bookings/{id}` | học viên, gia sư của booking hoặc Admin |
+| POST | `/api/bookings/{id}/confirm`, `/reject` | `Tutor` chủ booking; xác nhận cần hồ sơ còn công khai (409 `booking.tutor_not_available`) và lịch chưa hết hạn chờ (409 `booking.expired`) |
+| POST | `/api/bookings/{id}/cancel` (`{reason}`) | học viên (lịch đã xác nhận: chỉ khi buổi **sắp tới** gần nhất còn ≥ `Booking:FreeCancellationHours` giờ) hoặc gia sư (bắt buộc lý do). Chỉ huỷ buổi sắp tới; buổi đã qua giờ chưa chốt giữ `Scheduled` để gia sư `complete`/`no-show` (booking vẫn `Cancelled`); không còn buổi sắp tới ⇒ gia sư 409 `booking.no_upcoming_sessions` |
+| POST | `/api/bookings/{id}/sessions/{sessionId}/complete`, `/no-show` | `Tutor` chủ booking, sau giờ kết thúc buổi (cả trên booking `Cancelled` cho buổi đã qua giờ trước lúc huỷ) |
+| POST | `/api/bookings/{id}/review` (`{rating, comment}`) | `Student` chủ booking, khi có ≥ 1 buổi đã hoàn thành; mỗi booking một đánh giá |
+
+**Cấu hình** (`appsettings.json`, ghi đè bằng biến môi trường dạng `Reminders__Interval`)
+
+| Khoá | Mặc định | Ý nghĩa |
+|---|---|---|
+| `FileStorage:RootPath` | `uploads` | thư mục lưu bằng cấp (tương đối theo content root, ngoài wwwroot, đã gitignore) |
+| `Booking:FreeCancellationHours` | `24` | học viên huỷ lịch đã xác nhận trước buổi sắp tới gần nhất ít nhất bấy nhiêu giờ |
+| `Booking:PendingTtlHours` | `48` | lịch chờ hết hạn (`Expired`) nếu gia sư không phản hồi sau bấy nhiêu giờ, hoặc khi buổi đầu đã tới |
+| `Booking:MaxPendingPerStudent` | `3` | số lịch chờ tối đa của một học viên |
+| `Booking:MaxPendingPerTutor` | `1` | số lịch chờ tối đa của một học viên với cùng gia sư |
+| `Reminders:Enabled` | `true` | bật job nền nhắc lịch + hết hạn lịch chờ ([ADR 0005](docs/adr/0005-background-job-nhac-lich.md)) |
+| `Reminders:Interval` | `00:05:00` | chu kỳ chạy (10 giây – 1 giờ) |
+| `Reminders:LeadTime` | `1.00:00:00` | gửi email nhắc cho buổi bắt đầu trong khoảng này (1 giờ – 7 ngày) |
+| `Reminders:BatchSize` | `100` | số buổi tối đa mỗi lần chạy |
+| `RateLimiting:Public:PermitLimit`, `:WindowSeconds` | `120`, `60` | giới hạn request ẩn danh cho nhóm `/api/tutors` |
+| `RateLimiting:BookingCreate:PermitLimit`, `:WindowSeconds` | `10`, `60` | giới hạn `POST /api/bookings` theo người dùng (chưa xác thực: theo IP) |
+
+Thử nhanh với dữ liệu demo: đăng nhập `minhanh.nguyen@demo.tutorplatform.local` → `GET /api/tutors?sort=rating` → `GET /api/tutors/{id}/busy` → `POST /api/bookings` → đăng nhập gia sư tương ứng → `POST /api/bookings/{id}/confirm`.
 
 ## Kiểm thử
 

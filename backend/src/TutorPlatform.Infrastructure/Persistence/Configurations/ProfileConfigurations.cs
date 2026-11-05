@@ -38,6 +38,9 @@ internal sealed class StudentProfileConfiguration : IEntityTypeConfiguration<Stu
 
 internal sealed class TutorProfileConfiguration : IEntityTypeConfiguration<TutorProfile>
 {
+    /// <summary>Shadow property ánh xạ cột hệ thống <c>xmin</c> (concurrency token).</summary>
+    public const string RowVersionProperty = "Version";
+
     public void Configure(EntityTypeBuilder<TutorProfile> builder)
     {
         builder.ToTable("tutor_profiles");
@@ -53,6 +56,10 @@ internal sealed class TutorProfileConfiguration : IEntityTypeConfiguration<Tutor
         builder
             .Property(p => p.RejectionReason)
             .HasMaxLength(TutorProfile.RejectionReasonMaxLength);
+
+        // Concurrency token = cột hệ thống xmin (như bookings): hai lần sửa song song hồ sơ hoặc tập con (AppDbContext
+        // "chạm" hồ sơ cha khi đổi môn/bằng cấp/lịch rảnh) → bên đến sau nhận 409 thay vì ghi đè hay vượt giới hạn.
+        builder.Property<uint>(RowVersionProperty).IsRowVersion();
 
         builder.HasIndex(p => p.UserId).IsUnique();
         // Tìm kiếm chỉ lấy hồ sơ đã duyệt; admin lọc hồ sơ chờ duyệt.
@@ -70,6 +77,26 @@ internal sealed class TutorProfileConfiguration : IEntityTypeConfiguration<Tutor
             .HasForeignKey(s => s.TutorProfileId)
             .OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(p => p.Subjects).HasField("_subjects");
+
+        builder.Property(p => p.IntroVideoUrl).HasMaxLength(TutorProfile.IntroVideoUrlMaxLength);
+        builder.Property(p => p.RatingAverage).HasPrecision(3, 2);
+        // Sắp xếp/lọc tìm kiếm (D13).
+        builder.HasIndex(p => p.HourlyRate);
+        builder.HasIndex(p => p.RatingAverage);
+
+        builder
+            .HasMany(p => p.Certificates)
+            .WithOne()
+            .HasForeignKey(c => c.TutorProfileId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(p => p.Certificates).HasField("_certificates");
+
+        builder
+            .HasMany(p => p.Availability)
+            .WithOne()
+            .HasForeignKey(a => a.TutorProfileId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(p => p.Availability).HasField("_availability");
     }
 }
 

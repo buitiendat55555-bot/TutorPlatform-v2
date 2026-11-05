@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using TutorPlatform.Application.Admin.Users.ListUsers;
 using TutorPlatform.Application.Common.Paging;
+using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.Infrastructure.Persistence.Seeding;
@@ -83,6 +84,10 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         first.Users.ShouldBe(10);
         first.Students.ShouldBe(3);
         first.Tutors.ShouldBe(6);
+        first.Availabilities.ShouldBeGreaterThan(0);
+        first.Bookings.ShouldBe(SeedData.Bookings.Count);
+        first.Sessions.ShouldBe(SeedData.Bookings.Sum(b => b.Weeks));
+        first.Reviews.ShouldBe(3);
         second.ShouldBe(first);
     }
 
@@ -198,6 +203,111 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         (await api.LoginAsync(student.Email, DemoPassword)).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
+    [Fact]
+    public async Task Demo_SeedsAvailabilityVideoBookingsAndConsistentRatings()
+    {
+        await Factory.SeedReferenceDataAsync();
+        await RunDemoAsync(FullDemo);
+
+        var now = Factory.Time.GetUtcNow();
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var approved = await db
+            .TutorProfiles.AsNoTracking()
+            .Include(t => t.Availability)
+            .Where(t => t.Status == TutorStatus.Approved)
+            .ToListAsync(Ct);
+        approved.ShouldAllBe(t => t.Availability.Count > 0);
+        approved.ShouldAllBe(t => t.IntroVideoUrl != null && t.IntroVideoUrl.Contains("youtu"));
+        // Ngày nào trong tuần cũng có khung rảnh.
+        approved.ShouldAllBe(t => t.Availability.Select(a => a.DayOfWeek).Distinct().Count() == 7);
+
+        var bookings = await db.Bookings.AsNoTracking().Include(b => b.Sessions).ToListAsync(Ct);
+        var completed = bookings.Where(b => b.Status == BookingStatus.Completed).ToList();
+        completed.Count.ShouldBe(3);
+        completed
+            .SelectMany(b => b.Sessions)
+            .ShouldAllBe(s => s.Status == SessionStatus.Completed && s.EndsAt < now);
+        var confirmed = bookings.Single(b => b.Status == BookingStatus.Confirmed);
+        confirmed.Sessions.Count.ShouldBe(4);
+        confirmed.Sessions.ShouldAllBe(s =>
+            s.Status == SessionStatus.Scheduled && s.StartsAt > now
+        );
+        var pending = bookings.Where(b => b.Status == BookingStatus.Pending).ToList();
+        pending.Count.ShouldBe(2);
+        pending.SelectMany(b => b.Sessions).ShouldAllBe(s => s.StartsAt > now);
+
+        var reviews = await db.Reviews.AsNoTracking().ToListAsync(Ct);
+        reviews.Select(r => r.BookingId).ShouldBe(completed.Select(b => b.Id), ignoreOrder: true);
+
+        // Điểm trên hồ sơ khớp aggregate bảng đánh giá (Lan: 5 + 4 → 4,5; Quân: 5).
+        var tutors = await db.TutorProfiles.AsNoTracking().ToListAsync(Ct);
+        foreach (var tutor in tutors)
+        {
+            var own = reviews.Where(r => r.TutorProfileId == tutor.Id).ToList();
+            tutor.ReviewCount.ShouldBe(own.Count);
+            tutor.RatingAverage.ShouldBe(
+                own.Count == 0 ? 0m : Math.Round((decimal)own.Average(r => r.Rating), 2)
+            );
+        }
+
+        tutors.Select(t => t.RatingAverage).ShouldContain(4.5m);
+    }
+
+    [Fact]
+    public async Task Demo_SecondRun_RestoresMissingAvailabilityAndVideo_WithoutDuplicatingBookings()
+    {
+        await Factory.SeedReferenceDataAsync();
+        await RunDemoAsync(FullDemo);
+        var first = await CountsAsync();
+
+        // Mô phỏng CSDL seed từ giai đoạn 1 (hồ sơ chưa có lịch rảnh/video).
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var tutor = await db
+                .TutorProfiles.Include(t => t.Availability)
+                .FirstAsync(t => t.IntroVideoUrl != null, Ct);
+            tutor.ReplaceAvailability([]);
+            tutor.SetIntroVideo(null);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        await RunDemoAsync(FullDemo);
+
+        (await CountsAsync()).ShouldBe(first);
+        await using var check = Factory.CreateScope();
+        var checkDb = check.ServiceProvider.GetRequiredService<AppDbContext>();
+        (
+            await checkDb.TutorProfiles.CountAsync(
+                t => t.Status == TutorStatus.Approved && t.IntroVideoUrl == null,
+                Ct
+            )
+        ).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Demo_PublicApi_ShowsSeededRatingAndReviews()
+    {
+        await Factory.SeedReferenceDataAsync();
+        await RunDemoAsync(FullDemo);
+        using var client = Factory.CreateClient();
+
+        var page = await client.GetFromJsonAsync<JsonElement>("/api/tutors?sort=rating", Ct);
+        var top = page.GetProperty("items")[0];
+        top.GetProperty("ratingAverage").GetDecimal().ShouldBeGreaterThan(0m);
+        var id = top.GetProperty("id").GetGuid();
+
+        var detail = await client.GetFromJsonAsync<JsonElement>($"/api/tutors/{id}", Ct);
+        var count = detail.GetProperty("reviewCount").GetInt32();
+        count.ShouldBeGreaterThan(0);
+        detail.GetProperty("availability").GetArrayLength().ShouldBeGreaterThan(0);
+
+        var reviews = await client.GetFromJsonAsync<JsonElement>($"/api/tutors/{id}/reviews", Ct);
+        reviews.GetProperty("totalCount").GetInt32().ShouldBe(count);
+    }
+
     private async Task RunDemoAsync(SeedOptions options)
     {
         await using var scope = Factory.CreateScope();
@@ -219,7 +329,11 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
             await db.Users.CountAsync(Ct),
             await db.StudentProfiles.CountAsync(Ct),
             await db.TutorProfiles.CountAsync(Ct),
-            await db.TutorSubjects.CountAsync(Ct)
+            await db.TutorSubjects.CountAsync(Ct),
+            await db.TutorAvailabilities.CountAsync(Ct),
+            await db.Bookings.CountAsync(Ct),
+            await db.BookingSessions.CountAsync(Ct),
+            await db.Reviews.CountAsync(Ct)
         );
     }
 
@@ -230,6 +344,10 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         int Users,
         int Students,
         int Tutors,
-        int TutorSubjects
+        int TutorSubjects,
+        int Availabilities,
+        int Bookings,
+        int Sessions,
+        int Reviews
     );
 }

@@ -8,7 +8,16 @@ namespace TutorPlatform.Api.Infrastructure;
 /// </summary>
 public static class SecurityHeaders
 {
-    private static readonly PathString[] NoStorePaths = ["/api/auth", "/api/users/me"];
+    private static readonly PathString[] NoStorePaths =
+    [
+        "/api/auth",
+        "/api/users/me",
+        // Hồ sơ gia sư, bằng cấp (dữ liệu cá nhân).
+        "/api/tutors/me",
+        "/api/admin/tutors",
+        // Lịch đặt (tên, lịch học, tiền của người dùng).
+        "/api/bookings",
+    ];
 
     /// <summary>Đặt NGOÀI CÙNG pipeline để áp cho cả response lỗi, 401/403, 429.</summary>
     public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app) =>

@@ -17,7 +17,9 @@ public abstract class Entity
     public Guid Id { get; private set; }
 }
 
-/// <summary>Entity có thời điểm tạo/cập nhật; Infrastructure gán giá trị (UTC, qua <c>TimeProvider</c>) khi lưu.</summary>
+/// <summary>Entity có thời điểm tạo/cập nhật; Infrastructure gán giá trị (UTC, qua <c>TimeProvider</c>) khi lưu.
+/// Entity cần mốc tạo cho bất biến miền (vd. hạn chờ của <c>Booking</c>) tự gán <see cref="CreatedAt"/> lúc tạo; khi lưu
+/// Infrastructure vẫn ghi đè bằng cùng đồng hồ.</summary>
 public abstract class AuditableEntity : Entity, IAuditable
 {
     protected AuditableEntity() { }
@@ -25,7 +27,7 @@ public abstract class AuditableEntity : Entity, IAuditable
     protected AuditableEntity(Guid id)
         : base(id) { }
 
-    public DateTimeOffset CreatedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; protected set; }
 
     public DateTimeOffset? UpdatedAt { get; private set; }
 }

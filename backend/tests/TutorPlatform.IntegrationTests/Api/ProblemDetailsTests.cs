@@ -71,6 +71,22 @@ public class ProblemDetailsTests(ApiFactory factory)
         json.RootElement.TryGetProperty("exception", out _).ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData("throw-concurrency")]
+    [InlineData("throw-transient")]
+    public async Task UnhandledWriteConflict_Returns409ProblemDetails_Not500(string path)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync($"{TestEndpoints.Prefix}/{path}", Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe(ProblemJson);
+        using var json = await ReadJsonAsync(response);
+        json.RootElement.GetProperty("code").GetString().ShouldBe("concurrency_conflict");
+        json.RootElement.TryGetProperty("exception", out _).ShouldBeFalse();
+    }
+
     [Fact]
     public async Task DomainException_Returns400ProblemDetails_WithDomainCode_LoggedAsWarning()
     {

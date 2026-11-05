@@ -20,9 +20,32 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/admin/users",
         "POST /api/admin/users/{id}/lock",
         "POST /api/admin/users/{id}/unlock",
+        "GET /api/tutors/me/profile",
+        "PUT /api/tutors/me/profile",
+        "PUT /api/tutors/me/subjects",
+        "GET /api/tutors/me/availability",
+        "PUT /api/tutors/me/availability",
+        "POST /api/tutors/me/certificates",
+        "DELETE /api/tutors/me/certificates/{id}",
+        "GET /api/tutors/me/certificates/{id}/file",
+        "GET /api/admin/tutors",
+        "GET /api/admin/tutors/{id}",
+        "GET /api/admin/tutors/{id}/certificates/{certId}/file",
+        "POST /api/admin/tutors/{id}/approve",
+        "POST /api/admin/tutors/{id}/reject",
+        "POST /api/bookings",
+        "GET /api/bookings",
+        "GET /api/bookings/{id}",
+        "POST /api/bookings/{id}/confirm",
+        "POST /api/bookings/{id}/reject",
+        "POST /api/bookings/{id}/cancel",
+        "POST /api/bookings/{id}/sessions/{sessionId}/complete",
+        "POST /api/bookings/{id}/sessions/{sessionId}/no-show",
+        "POST /api/bookings/{id}/review",
     ];
 
-    private static readonly HashSet<string> Anonymous =
+    /// <summary>Endpoint xác thực ẩn danh — đều có rate limit (429).</summary>
+    private static readonly HashSet<string> AnonymousAuth =
     [
         "POST /api/auth/register",
         "POST /api/auth/confirm-email",
@@ -32,6 +55,29 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/auth/refresh",
         "POST /api/auth/forgot-password",
         "POST /api/auth/reset-password",
+    ];
+
+    /// <summary>Dữ liệu công khai (danh mục) — không rate limit riêng.</summary>
+    private static readonly HashSet<string> AnonymousPublic =
+    [
+        "GET /api/catalog/subjects",
+        "GET /api/catalog/grade-levels",
+    ];
+
+    /// <summary>Tra cứu gia sư công khai — rate limit policy "public" (429).</summary>
+    private static readonly HashSet<string> AnonymousTutorLookup =
+    [
+        "GET /api/tutors",
+        "GET /api/tutors/{id}",
+        "GET /api/tutors/{id}/reviews",
+        "GET /api/tutors/{id}/busy",
+    ];
+
+    private static readonly HashSet<string> Anonymous =
+    [
+        .. AnonymousAuth,
+        .. AnonymousPublic,
+        .. AnonymousTutorLookup,
     ];
 
     private async Task<JsonDocument> ReadDocumentAsync()
@@ -57,7 +103,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Document_ListsExactlyThePhase1Operations()
+    public async Task Document_ListsExactlyTheKnownOperations()
     {
         using var doc = await ReadDocumentAsync();
 
@@ -115,7 +161,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         using var doc = await ReadDocumentAsync();
         var operations = Operations(doc);
 
-        foreach (var key in Anonymous)
+        foreach (var key in AnonymousAuth.Union(AnonymousTutorLookup))
         {
             operations[key].GetProperty("responses").TryGetProperty("429", out _).ShouldBeTrue(key);
         }

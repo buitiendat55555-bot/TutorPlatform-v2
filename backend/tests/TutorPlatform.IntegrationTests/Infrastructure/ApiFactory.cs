@@ -35,6 +35,14 @@ public sealed class ApiFactory(PostgresFixture postgres)
 
     public FakeTimeProvider Time { get; } = new(DateTimeOffset.UtcNow);
 
+    /// <summary>Thư mục lưu file tải lên riêng cho lần chạy test (thư mục tạm, xoá khi dispose).</summary>
+    public string UploadRoot { get; } =
+        Path.Combine(
+            Path.GetTempPath(),
+            "tutorplatform-test-uploads",
+            Guid.NewGuid().ToString("N")
+        );
+
     public FakeEmailSender Emails { get; } = new();
 
     /// <summary>ID token Google giả (xem <see cref="FakeGoogleTokenVerifier"/>).</summary>
@@ -129,7 +137,15 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Jwt:SigningKey", TestSigningKey);
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:Public:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:BookingCreate:PermitLimit", "100000");
+        // Giới hạn lịch chờ nới rộng cho các test đặt nhiều lịch; test riêng dựng host với giá trị mặc định.
+        builder.UseSetting("Booking:MaxPendingPerStudent", "1000");
+        builder.UseSetting("Booking:MaxPendingPerTutor", "1000");
         builder.UseSetting("Auth:Google:ClientIds:0", TestGoogleClientId);
+        builder.UseSetting("FileStorage:RootPath", UploadRoot);
+        // Job nhắc lịch/hết hạn lịch chờ tắt: test gọi command trực tiếp, không để job nền sửa dữ liệu giữa chừng.
+        builder.UseSetting("Reminders:Enabled", "false");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEndpointGroup, TestEndpoints>();
@@ -147,6 +163,11 @@ public sealed class ApiFactory(PostgresFixture postgres)
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
+        if (Directory.Exists(UploadRoot))
+        {
+            Directory.Delete(UploadRoot, recursive: true);
+        }
+
         GC.SuppressFinalize(this);
     }
 }

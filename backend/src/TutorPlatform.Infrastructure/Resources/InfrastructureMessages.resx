@@ -20,6 +20,26 @@
     <value>Đặt lại mật khẩu tài khoản TutorPlatform</value>
     <comment>Tiêu đề email đặt lại mật khẩu</comment>
   </data>
+  <data name="SessionReminderSubject" xml:space="preserve">
+    <value>Nhắc lịch: buổi học {0} lúc {1}</value>
+    <comment>Tiêu đề email nhắc lịch. {0}: môn học, {1}: giờ bắt đầu (giờ Việt Nam)</comment>
+  </data>
+  <data name="SessionReminderRoleTutor" xml:space="preserve">
+    <value>Gia sư</value>
+    <comment>Nhãn bên kia trong email nhắc lịch gửi học viên</comment>
+  </data>
+  <data name="SessionReminderRoleStudent" xml:space="preserve">
+    <value>Học viên</value>
+    <comment>Nhãn bên kia trong email nhắc lịch gửi gia sư</comment>
+  </data>
+  <data name="SessionReminderTimeFormat" xml:space="preserve">
+    <value>HH:mm 'ngày' dd/MM/yyyy</value>
+    <comment>Định dạng giờ bắt đầu trong email nhắc lịch (chuỗi định dạng DateTimeOffset)</comment>
+  </data>
+  <data name="SessionReminderNameFallback" xml:space="preserve">
+    <value>bạn</value>
+    <comment>Lời chào khi không có họ tên người nhận</comment>
+  </data>
   <data name="IdentityPasswordTooShort" xml:space="preserve">
     <value>Mật khẩu phải có ít nhất {0} ký tự.</value>
     <comment>{0}: số ký tự tối thiểu</comment>

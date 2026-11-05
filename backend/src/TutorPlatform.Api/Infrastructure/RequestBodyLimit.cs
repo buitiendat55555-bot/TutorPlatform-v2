@@ -15,6 +15,10 @@ public static class RequestBodyLimit
     /// <summary>Nhóm <c>/api/auth</c> chỉ nhận JSON nhỏ.</summary>
     public const long AuthMaxBodyBytes = 64 * 1024;
 
+    /// <summary>Upload bằng cấp: file tối đa 5 MB + phần đầu multipart (ranh giới, header, tiêu đề).</summary>
+    public const long CertificateUploadMaxBodyBytes =
+        TutorPlatform.Domain.Tutors.TutorCertificate.MaxFileSizeBytes + (64 * 1024);
+
     public static TBuilder WithMaxRequestBodySize<TBuilder>(this TBuilder builder, long maxBytes)
         where TBuilder : IEndpointConventionBuilder =>
         builder.WithMetadata(new RequestSizeLimitAttribute(maxBytes));
