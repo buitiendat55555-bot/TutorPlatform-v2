@@ -34,14 +34,16 @@ public sealed class DisputeEndpoints : IEndpointGroup
                         await sender.Send(new OpenDisputeCommand(id, sessionId, request.Reason), ct)
                     ).ToHttpResult(dto => TypedResults.Created((string?)null, dto))
             )
+            .RequireRateLimiting(RateLimiting.DisputeCreatePolicy)
             .WithName("OpenSessionDispute")
             .WithSummary(
                 "Học viên khiếu nại buổi đã hoàn thành/vắng mặt trước khi hết cửa sổ khiếu nại (Payments:DisputeWindowHours)"
                     + " — buổi chuyển Disputed, dừng giải ngân. Lý do bắt buộc ≤ 2000 ký tự (400). Buổi không chờ giải "
-                    + "ngân/hết cửa sổ → 409 dispute.window_closed; đã có khiếu nại → 409 dispute.already_exists."
+                    + "ngân/hết cửa sổ → 409 dispute.window_closed; đã có khiếu nại → 409 dispute.already_exists; rate limit theo người dùng (429)."
             )
             .Produces<DisputeDto>(StatusCodes.Status201Created)
-            .ProducesActionErrors();
+            .ProducesActionErrors()
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         var admin = app.MapGroup(AdminGroupPath)
             .WithTags("Admin")

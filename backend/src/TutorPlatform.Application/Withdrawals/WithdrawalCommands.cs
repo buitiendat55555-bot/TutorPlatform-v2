@@ -265,7 +265,8 @@ public sealed class ApproveWithdrawalCommandHandler(
     IUserDirectory users,
     IQueryExecutor executor,
     ICurrentUser currentUser,
-    TimeProvider timeProvider
+    TimeProvider timeProvider,
+    WalletSettings settings
 ) : ICommandHandler<ApproveWithdrawalCommand, Result<AdminWithdrawalDto>>
 {
     public async ValueTask<Result<AdminWithdrawalDto>> Handle(
@@ -277,6 +278,12 @@ public sealed class ApproveWithdrawalCommandHandler(
         if (currentUser.UserId is not { } adminId)
         {
             return AuthErrors.Unauthenticated;
+        }
+
+        if (settings.PayoutsBlocked)
+        {
+            // Demo công khai với cổng giả lập: tiền giả, không bao giờ chi thật (từ chối/huỷ vẫn được).
+            return WithdrawalErrors.SimulatedFunds;
         }
 
         var done = await transitions.RunAsync(

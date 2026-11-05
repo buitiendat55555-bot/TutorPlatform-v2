@@ -14,8 +14,9 @@ using TutorPlatform.Infrastructure.Payments;
 namespace TutorPlatform.Api.Endpoints;
 
 /// <summary>
-/// Cổng thanh toán giả lập (P9) — CHỈ map khi <c>Payments:Provider = Simulated</c> và môi trường không phải Production;
-/// không có trong OpenAPI. <c>GET</c> hiện trang HTML tối giản (2 nút); <c>POST ?result=success|failure</c> dựng tham
+/// Cổng thanh toán giả lập (P9) — CHỈ map khi <c>Payments:Provider = Simulated</c> và môi trường là Development/Testing,
+/// hoặc bật rõ <c>Payments:Simulator:AllowInNonDevelopment</c> (demo công khai); không có trong OpenAPI; rate limit
+/// theo IP (<c>RateLimiting:PaymentCallback</c>). <c>GET</c> hiện trang HTML tối giản (2 nút); <c>POST ?result=success|failure</c> dựng tham
 /// số IPN ký bằng khoá giả lập, gửi vào CÙNG handler IPN như VNPay gọi, rồi redirect như return URL. Công cụ phát
 /// triển: chỉ nối các bước có sẵn (cổng giả lập → command IPN → query return), không có nghiệp vụ riêng.
 /// </summary>
@@ -34,17 +35,15 @@ public sealed class PaymentSimulatorEndpoints : IEndpointGroup
     public void Map(IEndpointRouteBuilder app)
     {
         var services = app.ServiceProvider;
-        var provider = services.GetRequiredService<IOptions<PaymentOptions>>().Value;
-        if (
-            provider.EffectiveProvider != PaymentProvider.Simulated
-            || services.GetRequiredService<IHostEnvironment>().IsProduction()
-        )
+        var payments = services.GetRequiredService<IOptions<PaymentOptions>>().Value;
+        if (!payments.IsSimulatorAllowed(services.GetRequiredService<IHostEnvironment>()))
         {
             return;
         }
 
         var group = app.MapGroup(SimulatedPaymentGateway.SimulatorPath)
             .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.PaymentCallbackPolicy)
             .ExcludeFromDescription();
 
         group.MapGet(

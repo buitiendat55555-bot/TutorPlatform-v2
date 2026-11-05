@@ -413,6 +413,9 @@
   <data name="WithdrawalNotFound" xml:space="preserve">
     <value>Không tìm thấy yêu cầu rút tiền.</value>
   </data>
+  <data name="WithdrawalSimulatedFunds" xml:space="preserve">
+    <value>Hệ thống đang chạy cổng thanh toán giả lập: số dư là tiền giả lập nên không thể duyệt chi rút tiền.</value>
+  </data>
   <data name="WithdrawalAlreadyPending" xml:space="preserve">
     <value>Bạn đang có một yêu cầu rút tiền chờ duyệt. Vui lòng đợi xử lý hoặc huỷ yêu cầu đó trước.</value>
   </data>

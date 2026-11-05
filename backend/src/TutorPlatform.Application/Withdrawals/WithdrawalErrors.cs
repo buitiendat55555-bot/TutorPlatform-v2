@@ -15,6 +15,10 @@ public static class WithdrawalErrors
     public static Error AlreadyPending { get; } =
         Error.Conflict("withdrawal.already_pending", Messages.WithdrawalAlreadyPending);
 
+    /// <summary>Cổng giả lập bật ngoài Development/Testing: không duyệt chi tiền giả lập → 409.</summary>
+    public static Error SimulatedFunds { get; } =
+        Error.Conflict("withdrawal.simulated_funds", Messages.WithdrawalSimulatedFunds);
+
     /// <summary>Yêu cầu vừa bị thao tác song song khác sửa → 409, thử lại.</summary>
     public static Error ConcurrencyConflict { get; } =
         Error.Conflict("withdrawal.concurrency_conflict", Messages.WithdrawalConcurrencyConflict);

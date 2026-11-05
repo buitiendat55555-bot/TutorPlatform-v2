@@ -15,7 +15,8 @@ public static class PaymentServiceCollectionExtensions
 
     /// <summary>
     /// Cổng thanh toán theo <c>Payments:Provider</c> (P9). Bỏ trống ⇒ Simulated ở Development/Testing, VnPay ở môi
-    /// trường khác. Kiểm lúc khởi động: Simulated bị cấm ở Production; VnPay cần đủ <c>VnPay:TmnCode</c>,
+    /// trường khác. Kiểm lúc khởi động: Simulated chỉ ở Development/Testing trừ khi bật
+    /// <c>Payments:Simulator:AllowInNonDevelopment</c> (khi đó cảnh báo lúc khởi động và chặn duyệt rút tiền); VnPay cần đủ <c>VnPay:TmnCode</c>,
     /// <c>VnPay:HashSecret</c>, <c>VnPay:ReturnUrl</c> (user-secrets/biến môi trường — không bao giờ commit).
     /// </summary>
     public static IServiceCollection AddPayments(this IServiceCollection services)
@@ -37,8 +38,9 @@ public static class PaymentServiceCollectionExtensions
                 "Payments:Provider phải là VnPay hoặc Simulated; Payments:Simulator:BaseUrl phải là URL tuyệt đối."
             )
             .Validate<IHostEnvironment>(
-                (o, env) => !(env.IsProduction() && o.Provider == PaymentProvider.Simulated),
-                "Không dùng cổng thanh toán giả lập ở Production."
+                (o, env) => o.Provider != PaymentProvider.Simulated || o.IsSimulatorAllowed(env),
+                "Cổng thanh toán giả lập chỉ dùng ở Development/Testing, trừ khi bật rõ "
+                    + "Payments:Simulator:AllowInNonDevelopment=true (demo công khai, tiền giả lập)."
             )
             .Validate(
                 o =>
@@ -57,9 +59,12 @@ public static class PaymentServiceCollectionExtensions
             var o = sp.GetRequiredService<IOptions<PaymentOptions>>().Value;
             return new PayoutSettings(o.PlatformFeePercent, o.ReleaseBatchSize);
         });
-        services.AddSingleton(sp => new WalletSettings(
-            sp.GetRequiredService<IOptions<PaymentOptions>>().Value.MinWithdrawal
-        ));
+        services.AddSingleton(sp =>
+        {
+            var o = sp.GetRequiredService<IOptions<PaymentOptions>>().Value;
+            return new WalletSettings(o.MinWithdrawal, payoutsBlocked: o.SimulatedFundsOnly);
+        });
+        services.AddHostedService<SimulatorWarningService>();
 
         services
             .AddOptions<VnPayOptions>()

@@ -27,6 +27,22 @@ public sealed class PaymentOptions
 
     /// <summary>Provider đã chốt (sau PostConfigure luôn có giá trị).</summary>
     public PaymentProvider EffectiveProvider => Provider ?? PaymentProvider.VnPay;
+
+    /// <summary>Cổng giả lập được bật rõ cho môi trường ngoài Development/Testing (tiền trong hệ thống là tiền giả).</summary>
+    public bool SimulatedFundsOnly =>
+        EffectiveProvider == PaymentProvider.Simulated && Simulator.AllowInNonDevelopment;
+
+    /// <summary>Môi trường được dùng cổng giả lập mà không cần cờ <see cref="SimulatorOptions.AllowInNonDevelopment"/>.</summary>
+    public static bool IsDevelopmentOrTesting(Microsoft.Extensions.Hosting.IHostEnvironment env)
+    {
+        ArgumentNullException.ThrowIfNull(env);
+        return env.EnvironmentName is "Development" or "Testing";
+    }
+
+    /// <summary>Cổng giả lập được phép chạy (và map trang <c>/api/payments/simulator</c>) trong môi trường này.</summary>
+    public bool IsSimulatorAllowed(Microsoft.Extensions.Hosting.IHostEnvironment env) =>
+        EffectiveProvider == PaymentProvider.Simulated
+        && (IsDevelopmentOrTesting(env) || Simulator.AllowInNonDevelopment);
 }
 
 /// <summary>Cổng giả lập (<c>Payments:Simulator</c>).</summary>
@@ -40,6 +56,13 @@ public sealed class SimulatorOptions
 
     /// <summary>Gốc URL công khai của API để trình duyệt/WebView mở trang giả lập (vd. <c>http://localhost:5080</c>).</summary>
     public string BaseUrl { get; set; } = "http://localhost:5080";
+
+    /// <summary>
+    /// Cho phép cổng giả lập ngoài Development/Testing (demo công khai không có tài khoản VNPay). Mặc định <c>false</c>:
+    /// <c>Provider = Simulated</c> ở môi trường khác thì không khởi động. Bật ⇒ log cảnh báo lúc khởi động và admin
+    /// KHÔNG duyệt được yêu cầu rút tiền (409 <c>withdrawal.simulated_funds</c>) vì mọi tiền vào hệ thống là tiền giả lập.
+    /// </summary>
+    public bool AllowInNonDevelopment { get; set; }
 }
 
 /// <summary>

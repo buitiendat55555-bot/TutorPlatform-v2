@@ -78,12 +78,15 @@ public sealed class PaymentEndpoints : IEndpointGroup
                     )
             )
             .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.PaymentCallbackPolicy)
             .WithName("VnPayIpn")
             .WithSummary(
                 "IPN của VNPay (server-to-server, ẩn danh, kiểm chữ ký). Luôn trả 200 JSON {RspCode, Message}: 00 xử lý "
-                    + "xong, 01 không thấy giao dịch, 02 đã xử lý, 04 sai số tiền, 97 sai chữ ký, 99 lỗi khác."
+                    + "xong, 01 không thấy giao dịch, 02 đã xử lý, 04 sai số tiền, 97 sai chữ ký hoặc không phải kết quả giao dịch, 99 lỗi khác. Rate limit theo IP "
+                    + "(RateLimiting:PaymentCallback) → 429."
             )
-            .Produces<IpnResponse>();
+            .Produces<IpnResponse>()
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         payments
             .MapGet(
@@ -103,12 +106,14 @@ public sealed class PaymentEndpoints : IEndpointGroup
                     )
             )
             .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.PaymentCallbackPolicy)
             .WithName("VnPayReturn")
             .WithSummary(
                 "Return URL của VNPay: chỉ kiểm chữ ký rồi redirect tới App:WebBaseUrl/payments/result?txnRef=&status="
                     + "success|failed|invalid; không đổi dữ liệu — trạng thái thật lấy qua GET /api/payments/{txnRef}."
             )
-            .Produces(StatusCodes.Status302Found);
+            .Produces(StatusCodes.Status302Found)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         payments
             .MapGet(

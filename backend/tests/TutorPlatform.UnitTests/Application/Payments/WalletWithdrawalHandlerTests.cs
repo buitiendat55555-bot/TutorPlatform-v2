@@ -294,6 +294,22 @@ public class WalletWithdrawalHandlerTests
     }
 
     [Fact]
+    public async Task Approve_WhenSimulatedFundsOnly_Returns409SimulatedFunds_WithoutPosting()
+    {
+        var request = NewWithdrawal(90_000m);
+        _withdrawals.Add(request);
+        _currentUser.UserId.Returns(_adminId);
+
+        var result = await ApproveHandler(new WalletSettings(payoutsBlocked: true))
+            .Handle(new ApproveWithdrawalCommand(request.Id, null), Ct);
+
+        result.Error!.Code.ShouldBe("withdrawal.simulated_funds");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+        request.Status.ShouldBe(WithdrawalStatus.Requested);
+        _posted.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Reject_ReturnsHoldToAvailable()
     {
         var request = NewWithdrawal(60_000m);
@@ -321,8 +337,16 @@ public class WalletWithdrawalHandlerTests
     private CreateWithdrawalCommandHandler CreateHandler() =>
         new(_db, _executor, _ledger, _unitOfWork, _currentUser, _time, WalletSettings.Default);
 
-    private ApproveWithdrawalCommandHandler ApproveHandler() =>
-        new(Transitions(), _db, _users, _executor, _currentUser, _time);
+    private ApproveWithdrawalCommandHandler ApproveHandler(WalletSettings? settings = null) =>
+        new(
+            Transitions(),
+            _db,
+            _users,
+            _executor,
+            _currentUser,
+            _time,
+            settings ?? WalletSettings.Default
+        );
 
     private WithdrawalTransitions Transitions() => new(_repository, _ledger, _unitOfWork);
 
