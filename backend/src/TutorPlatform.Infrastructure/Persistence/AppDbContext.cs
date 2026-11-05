@@ -75,6 +75,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
+    /// <summary>
+    /// Việc chờ chạy sau khi dữ liệu của context này đã commit (vd. gửi SignalR) — <see cref="Realtime.PostCommitInterceptor"/>
+    /// chạy/bỏ theo kết quả giao dịch.
+    /// </summary>
+    internal Realtime.PostCommitActions PostCommit { get; } = new();
+
     IQueryable<Subject> IAppDbContext.Subjects => Subjects;
 
     IQueryable<GradeLevel> IAppDbContext.GradeLevels => GradeLevels;

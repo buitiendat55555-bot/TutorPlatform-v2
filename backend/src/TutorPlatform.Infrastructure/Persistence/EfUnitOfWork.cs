@@ -34,8 +34,9 @@ public sealed class EfUnitOfWork(AppDbContext dbContext) : IUnitOfWork
                 catch
                 {
                     // Giao dịch rollback khi dispose; bỏ thay đổi dở trong DbContext để lời gọi sau trên cùng scope (vd.
-                    // phần tử kế tiếp của job nền) không lưu nhầm chúng.
+                    // phần tử kế tiếp của job nền) không lưu nhầm chúng — kể cả sự kiện realtime đang chờ commit.
                     dbContext.ChangeTracker.Clear();
+                    dbContext.PostCommit.Discard();
                     throw;
                 }
 
@@ -47,6 +48,7 @@ public sealed class EfUnitOfWork(AppDbContext dbContext) : IUnitOfWork
                 {
                     await transaction.RollbackAsync(ct);
                     dbContext.ChangeTracker.Clear();
+                    dbContext.PostCommit.Discard();
                 }
 
                 return result;

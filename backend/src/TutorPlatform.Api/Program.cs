@@ -1,5 +1,6 @@
 using Scalar.AspNetCore;
 using TutorPlatform.Api.Endpoints;
+using TutorPlatform.Api.Hubs;
 using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application;
 using TutorPlatform.Infrastructure;
@@ -12,6 +13,7 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApiServices(builder.Configuration);
 builder.Services.AddEndpointGroups(typeof(Program).Assembly);
+builder.Services.AddRealtime();
 
 var app = builder.Build();
 
@@ -53,6 +55,7 @@ if (app.Environment.IsDevelopmentOrTesting())
 
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapEndpointGroups();
+app.MapRealtimeHubs();
 
 await app.RunAsync();
 

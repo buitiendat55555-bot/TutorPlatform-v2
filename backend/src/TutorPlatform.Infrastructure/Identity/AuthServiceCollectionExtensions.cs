@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Net.Http.Headers;
 using TutorPlatform.Application.Admin.Users.Abstractions;
 using TutorPlatform.Application.Auth.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
@@ -131,6 +132,7 @@ public static class AuthServiceCollectionExtensions
         // Giữ nguyên tên claim (sub, role...) thay vì đổi sang URI kiểu WS-Federation.
         bearer.MapInboundClaims = false;
         bearer.TimeProvider = timeProvider;
+        bearer.Events = new JwtBearerEvents { OnMessageReceived = ReadHubAccessTokenFromQuery };
         bearer.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -155,6 +157,35 @@ public static class AuthServiceCollectionExtensions
                 ),
         };
     }
+
+    /// <summary>
+    /// Trình duyệt không đặt được header <c>Authorization</c> cho WebSocket/Server-Sent Events nên client SignalR gửi
+    /// token qua query <c>access_token</c>. Chỉ chấp nhận cho đường dẫn hub (<see cref="HubPathPrefix"/>) và khi request
+    /// không kèm header — REST API vẫn bắt buộc header (token trong URL dễ lọt vào log/lịch sử).
+    /// </summary>
+    public static Task ReadHubAccessTokenFromQuery(MessageReceivedContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var request = context.HttpContext.Request;
+        if (
+            request.Path.StartsWithSegments(HubPathPrefix, StringComparison.OrdinalIgnoreCase)
+            && !request.Headers.ContainsKey(HeaderNames.Authorization)
+        )
+        {
+            var token = request.Query[AccessTokenQueryParameter].ToString();
+            if (!string.IsNullOrEmpty(token))
+            {
+                context.Token = token;
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Tiền tố đường dẫn của mọi hub SignalR.</summary>
+    public const string HubPathPrefix = "/hubs";
+
+    public const string AccessTokenQueryParameter = "access_token";
 
     public static bool IsWithinLifetime(
         DateTime? notBefore,
