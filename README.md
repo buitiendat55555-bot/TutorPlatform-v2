@@ -177,14 +177,14 @@ Thử nhanh với dữ liệu demo: đăng nhập `minhanh.nguyen@demo.tutorplat
 
 ### Thanh toán — giai đoạn 3
 
-Lịch đặt mới ở `AwaitingPayment`, giữ chỗ 15 phút; học viên trả trước (qua cổng hoặc bằng số dư ví) ⇒ `Pending`, tiền nằm trong **escrow** cho tới khi gia sư xác nhận và buổi học hoàn thành. Hết cửa sổ khiếu nại 24 giờ, job nền giải ngân cho gia sư (trừ phí nền tảng 10%). Huỷ hợp lệ, gia sư từ chối, lịch hết hạn ⇒ hoàn 100% vào ví nội bộ; người dùng rút về ngân hàng, admin duyệt và chuyển khoản thủ công. Mọi biến động tiền là bút toán ghi sổ kép ([ADR 0006](docs/adr/0006-vi-escrow-so-cai-ghi-so-kep.md)); quyết định trả trước và cổng giả lập: [ADR 0007](docs/adr/0007-thanh-toan-truoc-va-cong-gia-lap.md).
+Lịch đặt mới ở `AwaitingPayment`, giữ chỗ 15 phút; học viên trả trước (qua cổng hoặc bằng số dư ví) ⇒ `Pending`, tiền nằm trong **escrow** cho tới khi gia sư xác nhận và buổi học hoàn thành. Hết cửa sổ khiếu nại 24 giờ, job nền giải ngân cho gia sư (trừ phí nền tảng, % chốt lúc học viên trả tiền). Gia sư không chốt buổi đã qua thì 48 giờ sau giờ kết thúc hệ thống tự đánh dấu hoàn thành (`completedAutomatically`), cửa sổ khiếu nại vẫn áp dụng — tiền escrow không kẹt. Huỷ hợp lệ, gia sư từ chối, lịch hết hạn ⇒ hoàn 100% vào ví nội bộ; người dùng rút về ngân hàng, admin duyệt và chuyển khoản thủ công. Mọi biến động tiền là bút toán ghi sổ kép ([ADR 0006](docs/adr/0006-vi-escrow-so-cai-ghi-so-kep.md)); quyết định trả trước và cổng giả lập: [ADR 0007](docs/adr/0007-thanh-toan-truoc-va-cong-gia-lap.md).
 
 **Chọn cổng** (`Payments:Provider`)
 
 | Giá trị | Khi nào | Hành vi |
 |---|---|---|
 | bỏ trống | mặc định | `Simulated` ở Development/Testing, `VnPay` ở môi trường khác |
-| `Simulated` | dev/demo không cần tài khoản VNPay | URL thanh toán trỏ tới trang giả lập của chính API (`/api/payments/simulator`, có nút "thành công"/"thất bại"); trang tự ký tham số rồi gọi **cùng handler IPN** như VNPay thật và chuyển về `App:WebBaseUrl/payments/result`. Bị chặn ở Production |
+| `Simulated` | dev/demo không cần tài khoản VNPay | URL thanh toán trỏ tới trang giả lập của chính API (`/api/payments/simulator`, có nút "thành công"/"thất bại"); trang tự ký tham số rồi gọi **cùng handler IPN** như VNPay thật và chuyển về `App:WebBaseUrl/payments/result`. Chỉ chạy ở Development/Testing; môi trường khác phải bật rõ `Payments:Simulator:AllowInNonDevelopment=true` (demo công khai: log cảnh báo lúc khởi động và admin không duyệt được rút tiền — 409 `withdrawal.simulated_funds`) |
 | `VnPay` | sandbox VNPay thật | cần `VnPay:TmnCode`, `VnPay:HashSecret`, `VnPay:ReturnUrl` (API không khởi động nếu thiếu) |
 
 Dùng trang giả lập: chạy API như bình thường (profile `http`) → đăng nhập học viên → `POST /api/bookings` → `POST /api/bookings/{id}/payments` → mở `paymentUrl` trong trình duyệt → bấm *Thanh toán thành công* → `GET /api/payments/{txnRef}` trả `Succeeded`, lịch chuyển `Pending`.
@@ -207,10 +207,10 @@ VNPay gọi IPN từ Internet nên máy dev cần URL công khai: chạy `cloudf
 | POST | `/api/bookings/{id}/payments` | `Student` chủ lịch `AwaitingPayment` → `{paymentUrl, txnRef, expiresAt}`; giới hạn `RateLimiting:PaymentCreate` |
 | POST | `/api/bookings/{id}/pay-with-wallet` | `Student` chủ lịch — trả bằng số dư Available (thiếu ⇒ 400 `wallet.insufficient_funds`) |
 | GET | `/api/payments/{txnRef}` | chủ giao dịch — trạng thái thật của thanh toán |
-| GET | `/api/payments/vnpay/ipn` | ẩn danh (VNPay gọi) — kiểm chữ ký HMAC-SHA512, trả `{RspCode, Message}` |
-| GET | `/api/payments/vnpay/return` | ẩn danh — kiểm chữ ký rồi chuyển về trang kết quả web |
-| GET, POST | `/api/payments/simulator` | ẩn danh, chỉ khi `Provider=Simulated` và không phải Production |
-| POST | `/api/bookings/{id}/sessions/{sessionId}/dispute` (`{reason}`) | `Student` chủ lịch, trong 24 giờ sau khi buổi hoàn thành ⇒ dừng giải ngân |
+| GET | `/api/payments/vnpay/ipn` | ẩn danh (VNPay gọi) — kiểm chữ ký HMAC-SHA512, đúng `vnp_TmnCode`, đủ tham số kết quả (thiếu/có tham số của request ⇒ `97`), trả `{RspCode, Message}`; giới hạn `RateLimiting:PaymentCallback` theo IP |
+| GET | `/api/payments/vnpay/return` | ẩn danh — kiểm chữ ký rồi chuyển về trang kết quả web; giới hạn `RateLimiting:PaymentCallback` |
+| GET, POST | `/api/payments/simulator` | ẩn danh, chỉ khi `Provider=Simulated` và môi trường Development/Testing (hoặc `Payments:Simulator:AllowInNonDevelopment=true`); giới hạn `RateLimiting:PaymentCallback` |
+| POST | `/api/bookings/{id}/sessions/{sessionId}/dispute` (`{reason}`) | `Student` chủ lịch, trong 24 giờ sau khi buổi hoàn thành ⇒ dừng giải ngân; giới hạn `RateLimiting:DisputeCreate` |
 | GET | `/api/wallet` | số dư `available`, `escrow`, `withdrawalHold` |
 | GET | `/api/wallet/transactions?page=&pageSize=` | lịch sử bút toán của mình |
 | POST | `/api/withdrawals` (`{amount, bankName, bankAccount, accountHolder}`) | ≥ `Payments:MinWithdrawal`, ≤ Available, tối đa 1 yêu cầu chờ duyệt; giới hạn `RateLimiting:WithdrawalCreate` |
@@ -231,10 +231,14 @@ VNPay gọi IPN từ Internet nên máy dev cần URL công khai: chạy `cloudf
 | `Payments:Provider` | trống | `Simulated` hoặc `VnPay` (xem trên) |
 | `Payments:PaymentTimeoutMinutes` | `15` | thời gian giữ chỗ lịch chờ thanh toán |
 | `Payments:DisputeWindowHours` | `24` | cửa sổ khiếu nại sau khi buổi hoàn thành/vắng mặt |
-| `Payments:PlatformFeePercent` | `10` | phí nền tảng mỗi buổi giải ngân (làm tròn VND, AwayFromZero) |
+| `Payments:AutoCompleteAfterHours` | `48` | gia sư không chốt buổi đã trả tiền sau ngần này giờ kể từ giờ kết thúc ⇒ hệ thống tự hoàn thành (lịch đã xác nhận hoặc đã huỷ còn buổi quá giờ) |
+| `Payments:PlatformFeePercent` | `10` | phí nền tảng mỗi buổi giải ngân (làm tròn VND, AwayFromZero); % được chốt vào lịch lúc thanh toán (`bookings.platform_fee_percent`), đổi cấu hình không ảnh hưởng lịch đã trả |
 | `Payments:ReleaseBatchSize` | `100` | số buổi tối đa mỗi lần chạy job giải ngân |
 | `Payments:MinWithdrawal` | `50000` | số tiền rút tối thiểu (VND) |
 | `Payments:Simulator:HashSecret`, `:BaseUrl` | trống (sinh ngẫu nhiên mỗi lần chạy), `http://localhost:5080` | khoá ký và gốc URL của cổng giả lập (khoá giả lập không phải bí mật thật) |
+| `Payments:Simulator:AllowInNonDevelopment` | `false` | cho phép cổng giả lập ngoài Development/Testing (demo công khai); bật thì chặn duyệt rút tiền |
+| `RateLimiting:PaymentCallback:PermitLimit`, `:WindowSeconds` | `300`, `60` | giới hạn theo IP cho IPN, return URL, trang giả lập |
+| `RateLimiting:DisputeCreate:PermitLimit`, `:WindowSeconds` | `10`, `60` | giới hạn mở khiếu nại theo người dùng |
 | `VnPay:TmnCode`, `VnPay:HashSecret`, `VnPay:ReturnUrl` | trống | user-secrets / biến môi trường |
 | `VnPay:BaseUrl` | `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html` | trang thanh toán VNPay |
 | `App:WebBaseUrl` | `http://localhost:5173` | trang kết quả thanh toán của web |

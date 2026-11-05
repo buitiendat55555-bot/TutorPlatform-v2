@@ -76,5 +76,15 @@
 ### Sau các task
 `qa-tester`, `code-reviewer`, `security-auditor` (chữ ký, replay IPN, so sánh thời gian hằng, làm tròn tiền, race số dư, IDOR ví/rút tiền, lộ số tài khoản); sửa Nghiêm trọng/Cao; `/check`; ☑ ROADMAP; `docs/PROGRESS.md`; PR → CI xanh → merge.
 
+## Điều chỉnh khi thực thi (sau review code + bảo mật, 2026-11-05)
+- **P3 — tiền kẹt khi gia sư không chốt buổi:** thêm job tự hoàn thành buổi `Scheduled` + `Held` (lịch `Confirmed`/`Cancelled`) sau `Payments:AutoCompleteAfterHours` (48) giờ kể từ giờ kết thúc ⇒ `Completed` (`completed_automatically`) ⇒ `ReleasePending`, cửa sổ khiếu nại 24h như thường. Migration `AutoCompleteSessions`.
+- **P4 — phí:** % phí chốt lên `bookings.platform_fee_percent` lúc `MarkPaid`, giải ngân dùng % đã chốt (thay cho "tính lúc giải ngân"). Migration `LockPlatformFeeAndExpireUnpaidPending` (kèm chuyển lịch `Pending` chưa trả của GD2 sang `Expired`).
+- **P7 — IPN:** chữ ký đúng nhưng không phải kết quả giao dịch (thiếu tham số kết quả, có tham số của request, sai `vnp_TmnCode`) ⇒ `97`, payment giữ `Pending`; payment của cổng khác ⇒ `01`.
+- **P9 — giả lập:** chỉ Development/Testing trừ khi bật `Payments:Simulator:AllowInNonDevelopment` (cảnh báo khởi động + chặn duyệt rút tiền `withdrawal.simulated_funds`).
+- **P12 — thứ tự khoá:** trả bằng ví và IPN lưu booking trước khi ghi sổ (booking → tài khoản).
+- **P13 — đối soát:** integrity chạy trong giao dịch `REPEATABLE READ READ ONLY`, truy vấn `GROUP BY` + `LEFT JOIN`.
+- **Job nền:** từng phần tử try/catch + `JobFailureTracker` (bỏ qua tạm phần tử lỗi 3 lần liên tiếp); lô hết hạn chỉ đọc Id.
+- **Rate limit:** IPN/return/giả lập theo IP (`RateLimiting:PaymentCallback`), mở khiếu nại theo người dùng (`RateLimiting:DisputeCreate`).
+
 ## Backlog
 API hoàn tiền VNPay thật (`refund`), truy vấn giao dịch `querydr` định kỳ, chi hộ tự động, khiếu nại có bằng chứng/chat, hoá đơn.

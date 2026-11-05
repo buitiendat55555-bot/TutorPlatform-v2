@@ -130,6 +130,7 @@ erDiagram
         string mode "Online | Offline"
         string status "AwaitingPayment | Pending | Confirmed | Rejected | Cancelled | Completed | Expired"
         timestamptz paid_at "GD3, moc han cho gia su"
+        numeric platform_fee_percent "GD3, % phi chot luc thanh toan"
         numeric hourly_rate "chot gia luc dat"
         numeric total_amount
         string rejection_reason
@@ -151,6 +152,7 @@ erDiagram
         string meeting_url
         bool reminder_sent
         timestamptz completed_at
+        bool completed_automatically "GD3, he thong tu hoan thanh"
         string payout_status "GD3: Unpaid | Held | ReleasePending | Released | Refunded | Disputed"
         timestamptz release_after "GD3, het cua so khieu nai"
     }
@@ -366,7 +368,7 @@ erDiagram
 - **Aggregate `TutorProfile`**: `tutor_subjects` chỉ thêm/xoá qua `TutorProfile.AddSubject/RemoveSubject`; khoá ghép chống trùng (môn, cấp học).
 - **Refresh token**: chỉ lưu SHA-256; `family_id` để thu hồi cả chuỗi khi phát hiện dùng lại token đã xoay vòng.
 - **Ví escrow = sổ cái ghi sổ kép (GD3, P2)**: mỗi người dùng có tài khoản `Available`, `Escrow`, `WithdrawalHold` trong `ledger_accounts` (tạo lười, unique `(owner_user_id, type)` `NULLS NOT DISTINCT`); hệ thống có `PlatformRevenue`, `GatewayClearing` (đối ứng tiền vào từ VNPay, âm), `PayoutClearing` (tiền đã chuyển ra ngân hàng). "Ví" của người dùng là view logic Available + Escrow + WithdrawalHold. Mọi biến động là một `ledger_journals` gồm ≥ 2 `ledger_entries` bất biến tổng bằng 0, có `balance_after`. Bất biến kiểm tự động: tổng `balance` mọi tài khoản = 0, `balance` = tổng bút toán, mỗi journal cân bằng. Ghi sổ qua `ILedgerService` trong giao dịch nghiệp vụ, khoá tài khoản theo thứ tự id (`ORDER BY id FOR NO KEY UPDATE`) chống deadlock, `xmin` làm chốt cuối, CHECK `ck_ledger_accounts_user_balance_non_negative` (`owner_user_id IS NULL OR balance >= 0`) và `ck_ledger_accounts_owner_matches_type`.
-- **Thanh toán trả trước (GD3, P1, P3)**: lịch mới ở `AwaitingPayment` giữ chỗ `Payments:PaymentTimeoutMinutes` (15) phút; trả xong → `Pending`, `paid_at` (hạn chờ gia sư tính từ đây), mọi buổi `payout_status = Held`. Buổi hoàn thành/vắng mặt → `ReleasePending`, `release_after = completed + Payments:DisputeWindowHours` (24); index `booking_sessions(payout_status, release_after)` cho job giải ngân. `payments.txn_ref` unique; `withdrawals` có unique một phần `ux_withdrawals_user_requested` (`user_id WHERE status = Requested`, tối đa một yêu cầu chờ duyệt); `session_disputes.session_id` unique (một khiếu nại mỗi buổi).
+- **Thanh toán trả trước (GD3, P1, P3)**: lịch mới ở `AwaitingPayment` giữ chỗ `Payments:PaymentTimeoutMinutes` (15) phút; trả xong → `Pending`, `paid_at` (hạn chờ gia sư tính từ đây), mọi buổi `payout_status = Held`. Buổi hoàn thành/vắng mặt → `ReleasePending`, `release_after = completed + Payments:DisputeWindowHours` (24); index `booking_sessions(payout_status, release_after)` cho job giải ngân. Gia sư không chốt buổi `Scheduled` + `Held` sau `Payments:AutoCompleteAfterHours` (48) giờ kể từ `ends_at` ⇒ job tự hoàn thành (`completed_automatically = true`), index một phần `booking_sessions(ends_at) WHERE status = 'Scheduled' AND payout_status = 'Held'`. `bookings.platform_fee_percent` chốt % phí lúc thanh toán (giải ngân dùng giá trị này; `NULL` ở dữ liệu cũ ⇒ dùng cấu hình). Migration dữ liệu `LockPlatformFeeAndExpireUnpaidPending` chuyển lịch `Pending` chưa từng trả của GD2 sang `Expired`. `payments.txn_ref` unique; `withdrawals` có unique một phần `ux_withdrawals_user_requested` (`user_id WHERE status = Requested`, tối đa một yêu cầu chờ duyệt); `session_disputes.session_id` unique (một khiếu nại mỗi buổi).
 - **RAG**: `document_chunks.embedding` `vector(768)` (`nomic-embed-text`), index HNSW `vector_cosine_ops`; extension `vector` bật ngay từ migration đầu tiên.
 - **Chống đặt trùng giờ (GD2, D1)**: `booking_sessions` có exclusion constraint `EXCLUDE USING gist (tutor_profile_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&) WHERE (status = 'Scheduled')` (tên `ex_booking_sessions_tutor_no_overlap`, extension `btree_gist`); vi phạm trả SQLSTATE `23P01` → 409 `booking.slot_taken` — xem [ADR 0004](adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md). Index `booking_sessions(starts_at) WHERE status = 'Scheduled'` cho job nhắc lịch.
 - **Lịch rảnh**: khung hằng tuần theo giờ địa phương `Asia/Ho_Chi_Minh`; buổi học lưu UTC, quy đổi khi kiểm tra.
