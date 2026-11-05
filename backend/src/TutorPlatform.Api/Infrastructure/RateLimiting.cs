@@ -108,7 +108,9 @@ public static class RateLimiting
                 httpContext =>
                 {
                     var limits = httpContext
-                        .RequestServices.GetRequiredService<IOptions<BookingCreateRateLimitOptions>>()
+                        .RequestServices.GetRequiredService<
+                            IOptions<BookingCreateRateLimitOptions>
+                        >()
                         .Value;
                     return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
                 }
@@ -129,9 +131,10 @@ public static class RateLimiting
         int windowSeconds
     )
     {
-        var userId = httpContext.User.Identity?.IsAuthenticated == true
-            ? httpContext.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
-            : null;
+        var userId =
+            httpContext.User.Identity?.IsAuthenticated == true
+                ? httpContext.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
+                : null;
         var key = userId is null
             ? "ip:" + (httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown")
             : "user:" + userId;

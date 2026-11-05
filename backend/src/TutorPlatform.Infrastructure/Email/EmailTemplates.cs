@@ -106,11 +106,7 @@ public sealed partial class EmailTemplates(IOptions<AppOptions> appOptions) : IE
     private static Dictionary<string, string> Values(string link) =>
         new(StringComparer.Ordinal) { ["Link"] = link };
 
-    private static string Render(
-        string templateName,
-        Dictionary<string, string> values,
-        bool html
-    )
+    private static string Render(string templateName, Dictionary<string, string> values, bool html)
     {
         // Thay MỘT lượt trên mẫu gốc: giá trị đã chèn (vd. họ tên người dùng chứa "{{Link}}") không bị thay tiếp.
         var template = Cache.GetOrAdd(templateName, LoadTemplate);

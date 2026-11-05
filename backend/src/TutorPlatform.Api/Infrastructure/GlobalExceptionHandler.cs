@@ -129,7 +129,11 @@ public sealed partial class GlobalExceptionHandler(
         Level = LogLevel.Warning,
         Message = "Xung đột ghi song song chưa được xử lý tại {Method} {Path} → 409"
     )]
-    private static partial void LogConcurrencyConflict(ILogger logger, string method, PathString path);
+    private static partial void LogConcurrencyConflict(
+        ILogger logger,
+        string method,
+        PathString path
+    );
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Client huỷ yêu cầu {Path}")]
     private static partial void LogRequestAborted(ILogger logger, PathString path);

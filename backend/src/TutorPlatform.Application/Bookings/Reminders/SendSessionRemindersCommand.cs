@@ -125,12 +125,7 @@ public sealed partial class SendSessionRemindersCommandHandler(
             }
         }
 
-        return new SessionRemindersResult(
-            due.Count - failed - abandoned,
-            failed,
-            false,
-            abandoned
-        );
+        return new SessionRemindersResult(due.Count - failed - abandoned, failed, false, abandoned);
     }
 
     private static bool IsDue(

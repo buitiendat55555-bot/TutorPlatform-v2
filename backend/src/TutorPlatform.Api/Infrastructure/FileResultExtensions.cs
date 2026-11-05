@@ -13,16 +13,14 @@ public static class FileResultExtensions
     /// ghi xong.
     /// </summary>
     public static IResult ToFileResult(this Result<CertificateFile> result) =>
-        result.ToHttpResult(file =>
-            new SandboxedResult(
-                TypedResults.File(
-                    file.Content,
-                    file.ContentType,
-                    fileDownloadName: file.FileName,
-                    enableRangeProcessing: false
-                )
+        result.ToHttpResult(file => new SandboxedResult(
+            TypedResults.File(
+                file.Content,
+                file.ContentType,
+                fileDownloadName: file.FileName,
+                enableRangeProcessing: false
             )
-        );
+        ));
 
     /// <summary>Gắn <c>Content-Security-Policy: sandbox</c> rồi ghi kết quả bên trong.</summary>
     private sealed class SandboxedResult(IResult inner) : IResult

@@ -176,8 +176,6 @@ public class EmailTemplatesTests
         message.TextBody.ShouldContain("GS {{Subject}}");
         message.HtmlBody.ShouldContain("{{Link}} {{Time}}");
         // Link thật chỉ xuất hiện ở chỗ của mẫu.
-        message
-            .TextBody.Split($"https://web.test/bookings/{bookingId}")
-            .Length.ShouldBe(2);
+        message.TextBody.Split($"https://web.test/bookings/{bookingId}").Length.ShouldBe(2);
     }
 }

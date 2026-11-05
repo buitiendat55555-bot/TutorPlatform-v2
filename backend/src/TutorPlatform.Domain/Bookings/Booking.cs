@@ -348,7 +348,9 @@ public sealed class Booking : AuditableEntity
     /// </summary>
     public bool IsExpiredAt(DateTimeOffset now, BookingPolicy? policy = null) =>
         Status == BookingStatus.Pending
-        && (FirstStartsAt <= now || CreatedAt + (policy ?? BookingPolicy.Default).PendingTtl <= now);
+        && (
+            FirstStartsAt <= now || CreatedAt + (policy ?? BookingPolicy.Default).PendingTtl <= now
+        );
 
     /// <summary>Hết hạn lịch chờ (job nền — D5, D9; điều kiện ở <see cref="IsExpiredAt"/>); mọi buổi bị huỷ.</summary>
     public void Expire(DateTimeOffset now, BookingPolicy? policy = null)

@@ -190,7 +190,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         var changed = new HashSet<Guid>();
         foreach (var entry in ChangeTracker.Entries())
         {
-            if (entry.State is not (EntityState.Added or EntityState.Deleted or EntityState.Modified))
+            if (
+                entry.State
+                is not (EntityState.Added or EntityState.Deleted or EntityState.Modified)
+            )
             {
                 continue;
             }

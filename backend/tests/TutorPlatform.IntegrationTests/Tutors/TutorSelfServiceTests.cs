@@ -289,7 +289,9 @@ public class TutorSelfServiceTests(ApiFactory factory) : DatabaseTest(factory)
         Directory
             .EnumerateFiles(Factory.UploadRoot, "*", SearchOption.AllDirectories)
             .Select(Path.GetFileName)
-            .ShouldAllBe(n => !n!.Contains("passwd") && !n.Contains("win.ini") && !n.Contains("Bằng"));
+            .ShouldAllBe(n =>
+                !n!.Contains("passwd") && !n.Contains("win.ini") && !n.Contains("Bằng")
+            );
     }
 
     [Fact]
