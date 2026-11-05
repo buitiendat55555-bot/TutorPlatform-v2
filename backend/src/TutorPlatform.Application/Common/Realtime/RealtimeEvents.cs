@@ -24,6 +24,7 @@ public static class RealtimeEventNames
 
     // Thông báo (/hubs/notifications)
     public const string NotificationReceived = nameof(NotificationReceived);
+    public const string UnreadCountChanged = nameof(UnreadCountChanged);
 
     // Phòng học (/hubs/classroom)
     public const string PeerJoined = nameof(PeerJoined);
@@ -55,6 +56,11 @@ public static class RealtimeEvents
     public static readonly RealtimeEvent NotificationReceived = new(
         RealtimeHub.Notifications,
         RealtimeEventNames.NotificationReceived
+    );
+
+    public static readonly RealtimeEvent UnreadCountChanged = new(
+        RealtimeHub.Notifications,
+        RealtimeEventNames.UnreadCountChanged
     );
 
     public static readonly RealtimeEvent PeerJoined = new(

@@ -5,8 +5,10 @@ using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Jobs;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Bookings;
+using TutorPlatform.Domain.Notifications;
 
 namespace TutorPlatform.Application.Bookings.ExpirePending;
 
@@ -35,6 +37,7 @@ public sealed class ExpirePendingBookingsCommandHandler(
     TimeProvider timeProvider,
     BookingSettings settings,
     JobFailureTracker failures,
+    BookingNotifier notifier,
     ILogger<ExpirePendingBookingsCommandHandler> logger
 ) : ICommandHandler<ExpirePendingBookingsCommand, int>
 {
@@ -89,6 +92,14 @@ public sealed class ExpirePendingBookingsCommandHandler(
         }
 
         var refund = booking.Expire(now, settings.Policy);
+        // Học viên luôn được báo; gia sư chỉ khi lịch đã trả (đã nhận BookingPaid). Cùng giao dịch của booking này.
+        await notifier.NotifyAsync(
+            booking,
+            NotificationType.BookingExpired,
+            booking.PaidAt is null ? BookingRecipients.Student : BookingRecipients.Both,
+            new NotificationArgs { RefundAmount = refund },
+            cancellationToken
+        );
         try
         {
             await db.SaveChangesAsync(cancellationToken);

@@ -51,7 +51,14 @@ public class ResourceTests
             names.ShouldContain(key);
             // Mẫu có ngoặc nhọn sai (vd. "{0") ném FormatException khi điền tham số.
             Should.NotThrow(
-                () => string.Format(CultureInfo.InvariantCulture, (string)entry.Value!, "a", "b"),
+                () =>
+                    string.Format(
+                        CultureInfo.InvariantCulture,
+                        (string)entry.Value!,
+                        "a",
+                        "b",
+                        "c"
+                    ),
                 $"{typeName}.{key}"
             );
         }

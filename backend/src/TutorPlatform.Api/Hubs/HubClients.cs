@@ -1,5 +1,6 @@
 using TutorPlatform.Application.Chat;
 using TutorPlatform.Application.Common.Realtime;
+using TutorPlatform.Application.Notifications;
 
 namespace TutorPlatform.Api.Hubs;
 
@@ -23,7 +24,10 @@ public interface IChatHubClient
 public interface INotificationHubClient
 {
     /// <summary><see cref="RealtimeEventNames.NotificationReceived"/>.</summary>
-    Task NotificationReceived(object payload);
+    Task NotificationReceived(NotificationDto notification);
+
+    /// <summary><see cref="RealtimeEventNames.UnreadCountChanged"/>: số thông báo chưa đọc sau khi có thông báo mới/đánh dấu đã đọc.</summary>
+    Task UnreadCountChanged(int count);
 }
 
 /// <summary>Client của <see cref="ClassroomHub"/>.</summary>

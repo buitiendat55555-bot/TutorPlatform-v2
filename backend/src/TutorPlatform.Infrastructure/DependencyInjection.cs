@@ -8,6 +8,7 @@ using TutorPlatform.Application.Chat.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Realtime;
 using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payments.Abstractions;
 using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Application.Withdrawals.Abstractions;
@@ -76,6 +77,8 @@ public static class DependencyInjection
         services.AddScoped<IFinanceReadService, FinanceReadService>();
         services.AddScoped<IRealtimePublisher, RealtimePublisher>();
         services.AddScoped<IChatRepository, ChatRepository>();
+        services.AddScoped<INotificationDelivery, NotificationDelivery>();
+        services.TryAddSingleton<IPushSender, NoOpPushSender>();
         services.TryAddSingleton(sp =>
             ChatSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );

@@ -36,6 +36,26 @@ public sealed class UserDirectory(AppDbContext db) : IUserDirectory
                     u.LockoutEnabled && u.LockoutEnd != null && u.LockoutEnd >= AdminLockThreshold,
             });
 
+    public async Task<IReadOnlyList<Guid>> GetActiveIdsInRoleAsync(
+        string role,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(role);
+        var normalized = role.ToUpperInvariant();
+        return await db
+            .Users.AsNoTracking()
+            .Where(u =>
+                !(u.LockoutEnabled && u.LockoutEnd != null && u.LockoutEnd >= AdminLockThreshold)
+                && db.UserRoles.Any(ur =>
+                    ur.UserId == u.Id
+                    && db.Roles.Any(r => r.Id == ur.RoleId && r.NormalizedName == normalized)
+                )
+            )
+            .Select(u => u.Id)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyDictionary<Guid, DirectoryUser>> GetByIdsAsync(
         IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default

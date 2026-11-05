@@ -14,6 +14,8 @@ public class TutorProfileHandlerTests
 {
     private readonly TutorTestContext _ctx = new();
 
+    private readonly Notifications.RecordingNotificationService _notifications = new();
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private static UpsertMyTutorProfileCommand ValidUpsert(
@@ -285,10 +287,11 @@ public class TutorProfileHandlerTests
         _ctx.Db.SaveChangesAsync(Arg.Any<CancellationToken>())
             .Returns<int>(_ => throw new ConcurrencyConflictException());
 
-        var result = await new ApproveTutorProfileCommandHandler(_ctx.Repository, _ctx.Db).Handle(
-            new ApproveTutorProfileCommand(profile.Id),
-            Ct
-        );
+        var result = await new ApproveTutorProfileCommandHandler(
+            _ctx.Repository,
+            _ctx.Db,
+            _notifications
+        ).Handle(new ApproveTutorProfileCommand(profile.Id), Ct);
 
         result.Error!.Code.ShouldBe("tutor.concurrency_conflict");
     }
@@ -317,10 +320,11 @@ public class TutorProfileHandlerTests
     {
         var profile = _ctx.AddProfile(Guid.CreateVersion7(), status);
 
-        var result = await new ApproveTutorProfileCommandHandler(_ctx.Repository, _ctx.Db).Handle(
-            new ApproveTutorProfileCommand(profile.Id),
-            Ct
-        );
+        var result = await new ApproveTutorProfileCommandHandler(
+            _ctx.Repository,
+            _ctx.Db,
+            _notifications
+        ).Handle(new ApproveTutorProfileCommand(profile.Id), Ct);
 
         result.Error!.Code.ShouldBe("tutor.invalid_status");
         result.Error.Type.ShouldBe(TutorPlatform.Application.Common.Results.ErrorType.Conflict);
@@ -331,22 +335,30 @@ public class TutorProfileHandlerTests
     {
         var profile = _ctx.AddProfile(Guid.CreateVersion7());
 
-        var result = await new ApproveTutorProfileCommandHandler(_ctx.Repository, _ctx.Db).Handle(
-            new ApproveTutorProfileCommand(profile.Id),
-            Ct
-        );
+        var result = await new ApproveTutorProfileCommandHandler(
+            _ctx.Repository,
+            _ctx.Db,
+            _notifications
+        ).Handle(new ApproveTutorProfileCommand(profile.Id), Ct);
 
         result.IsSuccess.ShouldBeTrue();
         profile.Status.ShouldBe(TutorStatus.Approved);
+        var sent = _notifications.Sent.ShouldHaveSingleItem();
+        sent.UserId.ShouldBe(profile.UserId);
+        sent.Type.ShouldBe(
+            TutorPlatform.Domain.Notifications.NotificationType.TutorProfileApproved
+        );
+        sent.Args.TutorProfileId.ShouldBe(profile.Id);
     }
 
     [Fact]
     public async Task Approve_Unknown_ReturnsNotFound()
     {
-        var result = await new ApproveTutorProfileCommandHandler(_ctx.Repository, _ctx.Db).Handle(
-            new ApproveTutorProfileCommand(Guid.CreateVersion7()),
-            Ct
-        );
+        var result = await new ApproveTutorProfileCommandHandler(
+            _ctx.Repository,
+            _ctx.Db,
+            _notifications
+        ).Handle(new ApproveTutorProfileCommand(Guid.CreateVersion7()), Ct);
 
         result.Error!.Code.ShouldBe("tutor.not_found");
     }
@@ -356,14 +368,21 @@ public class TutorProfileHandlerTests
     {
         var profile = _ctx.AddProfile(Guid.CreateVersion7());
 
-        var result = await new RejectTutorProfileCommandHandler(_ctx.Repository, _ctx.Db).Handle(
-            new RejectTutorProfileCommand(profile.Id, "  Ảnh bằng mờ  "),
-            Ct
-        );
+        var result = await new RejectTutorProfileCommandHandler(
+            _ctx.Repository,
+            _ctx.Db,
+            _notifications
+        ).Handle(new RejectTutorProfileCommand(profile.Id, "  Ảnh bằng mờ  "), Ct);
 
         result.IsSuccess.ShouldBeTrue();
         profile.Status.ShouldBe(TutorStatus.Rejected);
         profile.RejectionReason.ShouldBe("Ảnh bằng mờ");
+        var sent = _notifications.Sent.ShouldHaveSingleItem();
+        sent.UserId.ShouldBe(profile.UserId);
+        sent.Type.ShouldBe(
+            TutorPlatform.Domain.Notifications.NotificationType.TutorProfileRejected
+        );
+        sent.Args.Reason.ShouldBe("  Ảnh bằng mờ  ");
     }
 
     [Fact]

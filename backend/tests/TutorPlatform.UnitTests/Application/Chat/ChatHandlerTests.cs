@@ -165,7 +165,22 @@ internal sealed class ChatTestContext
         new(Db, Executor, Users, CurrentUser, new ConversationReader(Db, Executor, Users), Time);
 
     public SendMessageCommandHandler SendHandler() =>
-        new(Chats, Db, Executor, CurrentUser, Limiter, Realtime, Time);
+        new(
+            Chats,
+            Db,
+            Executor,
+            CurrentUser,
+            Limiter,
+            Realtime,
+            Time,
+            Presence,
+            Users,
+            Notifications
+        );
+
+    public TutorPlatform.Infrastructure.Realtime.InMemoryPresenceTracker Presence { get; } = new();
+
+    public Notifications.RecordingNotificationService Notifications { get; } = new();
 
     public MarkConversationReadCommandHandler ReadHandler() =>
         new(Chats, Db, Executor, CurrentUser, Realtime);
@@ -341,6 +356,31 @@ public class SendMessageHandlerTests
                 RealtimeEvents.MessageReceived,
                 result.Value
             );
+    }
+
+    [Fact]
+    public async Task RecipientWithoutOpenChatConnection_GetsNewMessageNotification()
+    {
+        var result = await SendAsync("Thầy ơi");
+
+        var sent = _c.Notifications.Sent.ShouldHaveSingleItem();
+        sent.UserId.ShouldBe(_tutor.UserId);
+        sent.Type.ShouldBe(TutorPlatform.Domain.Notifications.NotificationType.NewMessage);
+        sent.Args.ActorName.ShouldBe("Học viên An");
+        sent.Args.ConversationId.ShouldBe(_conversation.Id);
+        sent.Args.MessageId.ShouldBe(result.Value.Id);
+    }
+
+    [Fact]
+    public async Task RecipientWithOpenChatConnection_GetsNoNotification_ConnectionOnOtherHubDoesNotCount()
+    {
+        _c.Presence.Connected(RealtimeHub.Notifications, _tutor.UserId, "n1");
+        (await SendAsync()).IsSuccess.ShouldBeTrue();
+        _c.Notifications.Sent.Count.ShouldBe(1);
+
+        _c.Presence.Connected(RealtimeHub.Chat, _tutor.UserId, "c1");
+        (await SendAsync()).IsSuccess.ShouldBeTrue();
+        _c.Notifications.Sent.Count.ShouldBe(1);
     }
 
     [Fact]

@@ -97,6 +97,40 @@ public sealed class Notification : Entity
         );
     }
 
+    /// <summary>
+    /// Gộp thông báo chưa đọc (vd. nhiều tin nhắn mới cùng hội thoại): thay tiêu đề/nội dung/dữ liệu và đưa lên đầu danh
+    /// sách (<see cref="CreatedAt"/> = <paramref name="now"/>, không lùi). Thông báo đã đọc thì không gộp (ném lỗi).
+    /// </summary>
+    public void Refresh(string? title, string? body, string? data, DateTimeOffset now)
+    {
+        if (ReadAt is not null)
+        {
+            throw new DomainException(
+                "notification.already_read",
+                DomainMessages.NotificationAlreadyRead
+            );
+        }
+
+        Title = DomainGuard.RequiredText(
+            title,
+            TitleMaxLength,
+            "notification.invalid_title",
+            MessageFormat.Format(DomainMessages.NotificationInvalidTitle, TitleMaxLength)
+        );
+        Body = DomainGuard.RequiredText(
+            body,
+            BodyMaxLength,
+            "notification.invalid_body",
+            MessageFormat.Format(DomainMessages.NotificationInvalidBody, BodyMaxLength)
+        );
+        Data = ValidateData(data);
+        var utc = now.ToUniversalTime();
+        if (utc > CreatedAt)
+        {
+            CreatedAt = utc;
+        }
+    }
+
     /// <summary>Đánh dấu đã đọc; lần sau không đổi mốc (idempotent). Trả <c>true</c> khi vừa chuyển sang đã đọc.</summary>
     public bool MarkRead(DateTimeOffset now)
     {

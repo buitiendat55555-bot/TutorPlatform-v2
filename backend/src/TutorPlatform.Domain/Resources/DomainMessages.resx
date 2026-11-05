@@ -333,6 +333,9 @@
     <value>Dữ liệu kèm thông báo phải là đối tượng JSON tối đa {0} ký tự.</value>
     <comment>{0}: số ký tự tối đa</comment>
   </data>
+  <data name="NotificationAlreadyRead" xml:space="preserve">
+    <value>Thông báo đã đọc, không thể gộp thêm nội dung.</value>
+  </data>
   <data name="ClassroomInvalidSnapshot" xml:space="preserve">
     <value>Ảnh chụp bảng trắng không hợp lệ.</value>
   </data>

@@ -3,7 +3,9 @@ using Microsoft.Extensions.Logging;
 using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Domain.Bookings;
+using TutorPlatform.Domain.Notifications;
 
 namespace TutorPlatform.Application.Bookings.Reminders;
 
@@ -45,6 +47,7 @@ public sealed partial class SendSessionRemindersCommandHandler(
     IEmailSender emailSender,
     TimeProvider timeProvider,
     BookingSettings settings,
+    INotificationService notifications,
     ILogger<SendSessionRemindersCommandHandler> logger
 ) : ICommandHandler<SendSessionRemindersCommand, SessionRemindersResult>
 {
@@ -72,10 +75,16 @@ public sealed partial class SendSessionRemindersCommandHandler(
             return new SessionRemindersResult(0, 0, false);
         }
 
-        // Giữ chỗ trước khi gửi.
-        foreach (var (_, session) in due)
+        var details = await LoadDetailsAsync(
+            due.Select(x => x.Booking).Distinct().ToList(),
+            cancellationToken
+        );
+
+        // Giữ chỗ trước khi gửi; thông báo trong ứng dụng lưu CÙNG lần lưu giữ chỗ (lô xung đột ⇒ không có thông báo).
+        foreach (var (booking, session) in due)
         {
             session.MarkReminderSent();
+            AddInAppReminders(booking, session, details);
         }
 
         try
@@ -87,11 +96,6 @@ public sealed partial class SendSessionRemindersCommandHandler(
             LogBatchSkipped(logger, due.Count);
             return new SessionRemindersResult(0, 0, true);
         }
-
-        var details = await LoadDetailsAsync(
-            due.Select(x => x.Booking).Distinct().ToList(),
-            cancellationToken
-        );
 
         var failed = 0;
         var abandoned = 0;
@@ -126,6 +130,49 @@ public sealed partial class SendSessionRemindersCommandHandler(
         }
 
         return new SessionRemindersResult(due.Count - failed - abandoned, failed, false, abandoned);
+    }
+
+    /// <summary>
+    /// Thông báo <see cref="NotificationType.SessionReminder"/> cho cả hai bên (thiếu bên nào thì bỏ bên đó). Email gửi lỗi ⇒
+    /// buổi được nhắc lại lần sau và có thể có thêm một thông báo trong ứng dụng (chấp nhận, hiếm).
+    /// </summary>
+    private void AddInAppReminders(Booking booking, BookingSession session, ReminderDetails details)
+    {
+        var studentName = details.Users.GetValueOrDefault(booking.StudentId)?.FullName;
+        var tutorUserId = details.TutorUserIds.TryGetValue(booking.TutorProfileId, out var id)
+            ? id
+            : (Guid?)null;
+        var tutorName = tutorUserId is { } t ? details.Users.GetValueOrDefault(t)?.FullName : null;
+        var args = new NotificationArgs
+        {
+            SubjectName = details.Subjects.GetValueOrDefault(booking.SubjectId),
+            StartsAt = session.StartsAt,
+            BookingId = booking.Id,
+            SessionId = session.Id,
+        };
+        if (details.Users.ContainsKey(booking.StudentId))
+        {
+            notifications.Notify(
+                booking.StudentId,
+                NotificationType.SessionReminder,
+                args with
+                {
+                    ActorName = tutorName,
+                }
+            );
+        }
+
+        if (tutorUserId is { } tutor && details.Users.ContainsKey(tutor))
+        {
+            notifications.Notify(
+                tutor,
+                NotificationType.SessionReminder,
+                args with
+                {
+                    ActorName = studentName,
+                }
+            );
+        }
     }
 
     private static bool IsDue(

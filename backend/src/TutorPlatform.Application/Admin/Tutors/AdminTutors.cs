@@ -3,11 +3,13 @@ using Mediator;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Application.Tutors;
 using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Application.Tutors.Common;
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Tutors;
 
 namespace TutorPlatform.Application.Admin.Tutors;
@@ -145,7 +147,8 @@ public sealed record ApproveTutorProfileCommand(Guid TutorProfileId) : ICommand<
 
 public sealed class ApproveTutorProfileCommandHandler(
     ITutorProfileRepository profiles,
-    IAppDbContext db
+    IAppDbContext db,
+    INotificationService notifications
 ) : ICommandHandler<ApproveTutorProfileCommand, Result>
 {
     public async ValueTask<Result> Handle(
@@ -166,6 +169,11 @@ public sealed class ApproveTutorProfileCommandHandler(
         }
 
         profile.Approve();
+        notifications.Notify(
+            profile.UserId,
+            NotificationType.TutorProfileApproved,
+            new NotificationArgs { TutorProfileId = profile.Id }
+        );
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -208,7 +216,8 @@ public sealed class RejectTutorProfileCommandValidator
 
 public sealed class RejectTutorProfileCommandHandler(
     ITutorProfileRepository profiles,
-    IAppDbContext db
+    IAppDbContext db,
+    INotificationService notifications
 ) : ICommandHandler<RejectTutorProfileCommand, Result>
 {
     public async ValueTask<Result> Handle(
@@ -236,6 +245,12 @@ public sealed class RejectTutorProfileCommandHandler(
         {
             return TutorErrors.FromDomain(ex);
         }
+
+        notifications.Notify(
+            profile.UserId,
+            NotificationType.TutorProfileRejected,
+            new NotificationArgs { Reason = command.Reason, TutorProfileId = profile.Id }
+        );
 
         try
         {

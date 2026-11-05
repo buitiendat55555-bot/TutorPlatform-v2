@@ -6,11 +6,14 @@ using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Application.Tutors.Common;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Notifications;
+using TutorPlatform.Domain.Users;
 
 namespace TutorPlatform.Application.Disputes;
 
@@ -50,7 +53,8 @@ public sealed class OpenDisputeCommandHandler(
     IQueryExecutor executor,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
-    TimeProvider timeProvider
+    TimeProvider timeProvider,
+    BookingNotifier notifier
 ) : ICommandHandler<OpenDisputeCommand, Result<DisputeDto>>
 {
     public async ValueTask<Result<DisputeDto>> Handle(
@@ -130,6 +134,28 @@ public sealed class OpenDisputeCommandHandler(
         }
 
         db.Add(dispute);
+        // Gia sư + mọi admin (đang hoạt động) — số admin nhỏ nên chấp nhận một truy vấn vai trò.
+        var args = new NotificationArgs
+        {
+            SessionId = command.SessionId,
+            DisputeId = dispute.Id,
+            StartsAt = booking.Sessions.FirstOrDefault(s => s.Id == command.SessionId)?.StartsAt,
+        };
+        await notifier.NotifyAsync(
+            booking,
+            NotificationType.DisputeOpened,
+            BookingRecipients.Tutor,
+            args,
+            cancellationToken
+        );
+        var admins = await users.GetActiveIdsInRoleAsync(Roles.Admin, cancellationToken);
+        await notifier.NotifyUsersAsync(
+            booking,
+            NotificationType.DisputeOpened,
+            admins,
+            args,
+            cancellationToken
+        );
         await db.SaveChangesAsync(cancellationToken);
         return dispute.Id;
     }
@@ -174,7 +200,8 @@ public sealed class ResolveDisputeCommandHandler(
     IUnitOfWork unitOfWork,
     EscrowLedger escrow,
     ICurrentUser currentUser,
-    TimeProvider timeProvider
+    TimeProvider timeProvider,
+    BookingNotifier notifier
 ) : ICommandHandler<ResolveDisputeCommand, Result<DisputeDto>>
 {
     public async ValueTask<Result<DisputeDto>> Handle(
@@ -266,6 +293,21 @@ public sealed class ResolveDisputeCommandHandler(
             return DisputeErrors.FromDomain(ex);
         }
 
+        await notifier.NotifyAsync(
+            booking,
+            NotificationType.DisputeResolved,
+            BookingRecipients.Both,
+            new NotificationArgs
+            {
+                Resolution = resolution,
+                Amount = session.Amount,
+                Reason = command.Note,
+                SessionId = session.Id,
+                StartsAt = session.StartsAt,
+                DisputeId = dispute.Id,
+            },
+            cancellationToken
+        );
         await db.SaveChangesAsync(cancellationToken);
         return resolution == DisputeResolution.Release
             ? await escrow.ReleaseAsync(booking, session, cancellationToken)

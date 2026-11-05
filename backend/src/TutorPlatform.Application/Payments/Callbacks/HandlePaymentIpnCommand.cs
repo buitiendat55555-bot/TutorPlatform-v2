@@ -6,10 +6,12 @@ using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payments.Abstractions;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
 
 namespace TutorPlatform.Application.Payments.Callbacks;
@@ -66,6 +68,7 @@ public sealed partial class HandlePaymentIpnCommandHandler(
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider,
     PayoutSettings payouts,
+    BookingNotifier notifier,
     ILogger<HandlePaymentIpnCommandHandler> logger
 ) : ICommandHandler<HandlePaymentIpnCommand, IpnResponse>
 {
@@ -158,6 +161,17 @@ public sealed partial class HandlePaymentIpnCommandHandler(
             {
                 // Lịch không còn nhận thanh toán (hết hạn/đã huỷ/đã trả) → tiền vào ví học viên.
             }
+        }
+
+        if (paid)
+        {
+            // Gia sư: có lịch mới đã trả chờ xác nhận — cùng giao dịch với thanh toán.
+            await notifier.NotifyAsync(
+                booking!,
+                NotificationType.BookingPaid,
+                BookingRecipients.Tutor,
+                cancellationToken: cancellationToken
+            );
         }
 
         // Lưu payment + booking TRƯỚC khi ghi sổ: thứ tự khoá payment → booking (xmin) → tài khoản (P12).

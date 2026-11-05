@@ -13,6 +13,7 @@ using TutorPlatform.Domain.Withdrawals;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.UnitTests.Application.Auth;
 using TutorPlatform.UnitTests.Application.Bookings;
+using TutorPlatform.UnitTests.Application.Notifications;
 using static TutorPlatform.UnitTests.Domain.DomainTestData;
 
 namespace TutorPlatform.UnitTests.Application.Payments;
@@ -276,6 +277,11 @@ public class WalletWithdrawalHandlerTests
         journal.Type.ShouldBe(JournalType.WithdrawalPaid);
         journal.AmountOf(LedgerAccountKey.WithdrawalHold(_userId)).ShouldBe(-90_000m);
         journal.AmountOf(LedgerAccountKey.PayoutClearing).ShouldBe(90_000m);
+        var sent = _notifications.Sent.ShouldHaveSingleItem();
+        sent.UserId.ShouldBe(_userId);
+        sent.Type.ShouldBe(TutorPlatform.Domain.Notifications.NotificationType.WithdrawalPaid);
+        sent.Args.Amount.ShouldBe(90_000m);
+        sent.Args.WithdrawalId.ShouldBe(request.Id);
     }
 
     [Fact]
@@ -291,6 +297,7 @@ public class WalletWithdrawalHandlerTests
         result.Error!.Code.ShouldBe("withdrawal.invalid_status");
         result.Error.Type.ShouldBe(ErrorType.Conflict);
         _posted.ShouldBeEmpty();
+        _notifications.Sent.ShouldBeEmpty();
     }
 
     [Fact]
@@ -322,10 +329,15 @@ public class WalletWithdrawalHandlerTests
             _users,
             _executor,
             _currentUser,
-            _time
+            _time,
+            _notifications
         ).Handle(new RejectWithdrawalCommand(request.Id, "Sai tên"), Ct);
 
         result.Value.Status.ShouldBe(WithdrawalStatus.Rejected);
+        var sent = _notifications.Sent.ShouldHaveSingleItem();
+        sent.UserId.ShouldBe(_userId);
+        sent.Type.ShouldBe(TutorPlatform.Domain.Notifications.NotificationType.WithdrawalRejected);
+        sent.Args.Reason.ShouldBe("Sai tên");
         _posted.ShouldHaveSingleItem().Type.ShouldBe(JournalType.WithdrawalReturned);
         new RejectWithdrawalCommandValidator()
             .Validate(new RejectWithdrawalCommand(request.Id, " "))
@@ -345,8 +357,11 @@ public class WalletWithdrawalHandlerTests
             _executor,
             _currentUser,
             _time,
-            settings ?? WalletSettings.Default
+            settings ?? WalletSettings.Default,
+            _notifications
         );
+
+    private readonly RecordingNotificationService _notifications = new();
 
     private WithdrawalTransitions Transitions() => new(_repository, _ledger, _unitOfWork);
 

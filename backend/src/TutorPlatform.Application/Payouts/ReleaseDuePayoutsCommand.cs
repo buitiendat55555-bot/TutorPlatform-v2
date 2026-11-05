@@ -5,8 +5,10 @@ using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Jobs;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Notifications;
 
 namespace TutorPlatform.Application.Payouts;
 
@@ -35,6 +37,7 @@ public sealed class ReleaseDuePayoutsCommandHandler(
     PayoutSettings settings,
     TimeProvider timeProvider,
     JobFailureTracker failures,
+    BookingNotifier notifier,
     ILogger<ReleaseDuePayoutsCommandHandler> logger
 ) : ICommandHandler<ReleaseDuePayoutsCommand, int>
 {
@@ -100,6 +103,25 @@ public sealed class ReleaseDuePayoutsCommandHandler(
             // Đã giải ngân/bị khiếu nại/chưa tới hạn khi đọc lại — không còn gì để làm.
             return false;
         }
+
+        // Gia sư: số thực nhận (trừ phí theo % chốt trên booking, như EscrowLedger.ReleaseAsync).
+        await notifier.NotifyAsync(
+            booking,
+            NotificationType.PayoutReleased,
+            BookingRecipients.Tutor,
+            new NotificationArgs
+            {
+                SessionId = session.Id,
+                StartsAt = session.StartsAt,
+                Amount =
+                    session.Amount
+                    - PayoutSettings.PlatformFee(
+                        session.Amount,
+                        booking.PlatformFeePercent ?? settings.PlatformFeePercent
+                    ),
+            },
+            cancellationToken
+        );
 
         try
         {

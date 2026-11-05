@@ -5,9 +5,11 @@ using TutorPlatform.Application.Chat.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Realtime;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Notifications;
 
 namespace TutorPlatform.Application.Chat;
 
@@ -135,7 +137,10 @@ public sealed class SendMessageCommandHandler(
     ICurrentUser currentUser,
     ChatMessageRateLimiter rateLimiter,
     IRealtimePublisher realtime,
-    TimeProvider time
+    TimeProvider time,
+    IPresenceTracker presence,
+    IUserDirectory users,
+    INotificationService notifications
 ) : ICommandHandler<SendMessageCommand, Result<MessageDto>>
 {
     public async ValueTask<Result<MessageDto>> Handle(
@@ -220,6 +225,13 @@ public sealed class SendMessageCommandHandler(
             RealtimeEvents.MessageReceived,
             dto
         );
+        await NotifyIfOfflineAsync(
+            conversation.OtherParticipant(userId),
+            userId,
+            message,
+            attachment,
+            cancellationToken
+        );
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -236,6 +248,42 @@ public sealed class SendMessageCommandHandler(
         }
 
         return dto;
+    }
+
+    /// <summary>
+    /// Thông báo <see cref="NotificationType.NewMessage"/> chỉ khi người nhận KHÔNG có kết nối <c>ChatHub</c> đang mở (đang mở
+    /// thì đã nhận <c>MessageReceived</c> — tránh trùng). Gộp theo hội thoại ở <see cref="INotificationService"/>. Lưu cùng
+    /// lần lưu tin nhắn.
+    /// </summary>
+    private async Task NotifyIfOfflineAsync(
+        Guid recipientId,
+        Guid senderId,
+        Message message,
+        ChatAttachment? attachment,
+        CancellationToken cancellationToken
+    )
+    {
+        if (presence.IsConnected(RealtimeHub.Chat, recipientId))
+        {
+            return;
+        }
+
+        var senderName = await executor.FirstOrDefaultAsync(
+            users.Users.Where(u => u.Id == senderId).Select(u => u.FullName),
+            cancellationToken
+        );
+        await notifications.NotifyNewMessageAsync(
+            recipientId,
+            new NewMessageNotice(
+                message.ConversationId,
+                message.Id,
+                senderName ?? string.Empty,
+                message.Type,
+                message.Content,
+                attachment?.FileName
+            ),
+            cancellationToken
+        );
     }
 }
 

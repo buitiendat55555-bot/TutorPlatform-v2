@@ -8,6 +8,7 @@ using TutorPlatform.Application.Bookings.Queries;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Domain.Bookings;
@@ -19,6 +20,7 @@ using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Domain.Users;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.UnitTests.Application.Auth;
+using TutorPlatform.UnitTests.Application.Notifications;
 using TutorPlatform.UnitTests.Domain;
 
 namespace TutorPlatform.UnitTests.Application.Bookings;
@@ -252,8 +254,14 @@ internal sealed class BookingTestContext
             Time,
             Settings,
             UnitOfWork,
-            Escrow()
+            Escrow(),
+            Notifier()
         );
+
+    /// <summary>Thông báo đã gửi qua <see cref="INotificationService"/> giả.</summary>
+    public RecordingNotificationService Notifications { get; } = new();
+
+    public BookingNotifier Notifier() => Notifications.Notifier(Db, Users, Executor);
 
     public EscrowLedger Escrow() => new(Ledger, Db, Executor, Payouts);
 

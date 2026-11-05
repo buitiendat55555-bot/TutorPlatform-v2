@@ -67,6 +67,10 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/conversations/{id}/read",
         "POST /api/conversations/{id}/attachments",
         "GET /api/conversations/{id}/attachments/{attachmentId}",
+        "GET /api/notifications",
+        "GET /api/notifications/unread-count",
+        "POST /api/notifications/{id}/read",
+        "POST /api/notifications/read-all",
     ];
 
     /// <summary>Endpoint xác thực ẩn danh — đều có rate limit (429).</summary>

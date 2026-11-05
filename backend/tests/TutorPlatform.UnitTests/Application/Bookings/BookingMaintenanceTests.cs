@@ -7,6 +7,7 @@ using TutorPlatform.Application.Bookings.Reminders;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Jobs;
 using TutorPlatform.Domain.Bookings;
+using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Infrastructure.Email;
 using static TutorPlatform.UnitTests.Domain.DomainTestData;
@@ -106,6 +107,7 @@ public class BookingMaintenanceTests
             _emails,
             _ctx.Time,
             _ctx.Settings,
+            _ctx.Notifications,
             NullLogger<SendSessionRemindersCommandHandler>.Instance
         );
 
@@ -148,6 +150,26 @@ public class BookingMaintenanceTests
             .Sent.Single(m => m.To == TutorEmail)
             .TextBody.ShouldContain("Học viên: Học viên Lan");
         await _ctx.Db.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Reminder_CreatesInAppNotification_ForBothParties_OnlyOnce()
+    {
+        var booking = ConfirmedBooking();
+        MoveTo(hoursBefore: 20);
+
+        await RemindAsync();
+        await RemindAsync();
+
+        var sent = _ctx.Notifications.OfType(NotificationType.SessionReminder);
+        sent.Select(n => n.UserId).ShouldBe([_studentId, _tutor.UserId], ignoreOrder: true);
+        var toStudent = sent.Single(n => n.UserId == _studentId).Args;
+        toStudent.ActorName.ShouldBe("Gia sư Minh");
+        toStudent.SubjectName.ShouldBe("Toán");
+        toStudent.BookingId.ShouldBe(booking.Id);
+        toStudent.SessionId.ShouldBe(booking.Sessions.Single().Id);
+        toStudent.StartsAt.ShouldBe(NextMonday18);
+        sent.Single(n => n.UserId == _tutor.UserId).Args.ActorName.ShouldBe("Học viên Lan");
     }
 
     [Fact]
@@ -264,6 +286,27 @@ public class BookingMaintenanceTests
     }
 
     [Fact]
+    public async Task Expire_PaidNotifiesBothWithRefund_UnpaidNotifiesOnlyStudent()
+    {
+        var paid = _ctx.AddBooking(_tutor, _studentId, NextMonday18.AddDays(14));
+        var otherStudent = _ctx.NewUser("HV chưa trả");
+        var unpaid = _ctx.AddBooking(_tutor, otherStudent, NextMonday18.AddDays(7), paid: false);
+
+        _ctx.Time.SetUtcNow(Now.AddHours(48));
+        (await ExpireAsync()).ShouldBe(2);
+
+        var sent = _ctx.Notifications.OfType(NotificationType.BookingExpired);
+        sent.Count(n => n.Args.BookingId == paid.Id).ShouldBe(2);
+        sent.Single(n => n.Args.BookingId == paid.Id && n.UserId == _studentId)
+            .Args.RefundAmount.ShouldBe(paid.TotalAmount);
+        sent.Single(n => n.Args.BookingId == paid.Id && n.UserId == _tutor.UserId)
+            .Args.RefundAmount.ShouldBeNull();
+        sent.Where(n => n.Args.BookingId == unpaid.Id)
+            .Select(n => n.UserId)
+            .ShouldBe([otherStudent]);
+    }
+
+    [Fact]
     public async Task ExpirePending_NothingDue_DoesNotSave()
     {
         _ctx.AddBooking(_tutor, _studentId);
@@ -335,6 +378,7 @@ public class BookingMaintenanceTests
             _ctx.Time,
             _ctx.Settings,
             new JobFailureTracker(_ctx.Time),
+            _ctx.Notifier(),
             NullLogger<ExpirePendingBookingsCommandHandler>.Instance
         )
             .Handle(new ExpirePendingBookingsCommand(), Ct)

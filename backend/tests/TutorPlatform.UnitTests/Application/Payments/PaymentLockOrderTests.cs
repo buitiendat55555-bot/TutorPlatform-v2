@@ -14,6 +14,7 @@ using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Payments;
 using TutorPlatform.UnitTests.Application.Auth;
+using TutorPlatform.UnitTests.Application.Notifications;
 using TutorPlatform.UnitTests.Domain;
 
 namespace TutorPlatform.UnitTests.Application.Payments;
@@ -73,7 +74,8 @@ public class PaymentLockOrderTests
             currentUser,
             _time,
             BookingSettings.CreateDefault(),
-            PayoutSettings.Default
+            PayoutSettings.Default,
+            new RecordingNotificationService().Notifier()
         ).Handle(new PayWithWalletCommand(booking.Id), Ct);
 
         _calls.ShouldBe(["save", "ledger"]);
@@ -122,6 +124,7 @@ public class PaymentLockOrderTests
             new PassThroughUnitOfWork(),
             _time,
             PayoutSettings.Default,
+            new RecordingNotificationService().Notifier(),
             NullLogger<HandlePaymentIpnCommandHandler>.Instance
         ).Handle(new HandlePaymentIpnCommand(new Dictionary<string, string>()), Ct);
 

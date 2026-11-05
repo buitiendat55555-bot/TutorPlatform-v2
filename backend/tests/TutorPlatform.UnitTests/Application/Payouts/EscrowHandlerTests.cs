@@ -433,6 +433,7 @@ public class EscrowHandlerTests
             _ctx.Time,
             _ctx.Settings,
             new JobFailureTracker(_ctx.Time),
+            _ctx.Notifier(),
             NullLogger<ExpirePendingBookingsCommandHandler>.Instance
         );
 
@@ -446,6 +447,7 @@ public class EscrowHandlerTests
             _ctx.Payouts,
             _ctx.Time,
             tracker ?? new JobFailureTracker(_ctx.Time),
+            _ctx.Notifier(),
             NullLogger<ReleaseDuePayoutsCommandHandler>.Instance
         ).Handle(new ReleaseDuePayoutsCommand(), Ct);
 
@@ -461,7 +463,8 @@ public class EscrowHandlerTests
             _ctx.Executor,
             _ctx.UnitOfWork,
             _ctx.CurrentUser,
-            _ctx.Time
+            _ctx.Time,
+            _ctx.Notifier()
         ).Handle(new OpenDisputeCommand(bookingId, sessionId, reason), Ct);
 
     private async Task<Result<DisputeDto>> ResolveAsync(
@@ -477,6 +480,7 @@ public class EscrowHandlerTests
             _ctx.UnitOfWork,
             _ctx.Escrow(),
             _ctx.CurrentUser,
-            _ctx.Time
+            _ctx.Time,
+            _ctx.Notifier()
         ).Handle(new ResolveDisputeCommand(disputeId, action, note), Ct);
 }
