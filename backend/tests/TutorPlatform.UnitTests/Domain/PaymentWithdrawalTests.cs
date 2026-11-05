@@ -122,6 +122,30 @@ public class PaymentWithdrawalTests
     }
 
     [Fact]
+    public void Withdrawal_MarkPaid_StoresTrimmedReference_AndRejectsTooLong()
+    {
+        var withdrawal = NewWithdrawal();
+        ShouldFail(
+            () => withdrawal.MarkPaid(Guid.CreateVersion7(), Now, new string('x', 101)),
+            "withdrawal.invalid_reference"
+        );
+        withdrawal.Status.ShouldBe(WithdrawalStatus.Requested);
+
+        withdrawal.MarkPaid(Guid.CreateVersion7(), Now, "  FT2611050001 ");
+
+        withdrawal.PayoutReference.ShouldBe("FT2611050001");
+    }
+
+    [Theory]
+    [InlineData("0123456789", "******6789")]
+    [InlineData("1234", "****")]
+    [InlineData("123456", "**3456")]
+    public void Withdrawal_Mask_KeepsLast4Digits(string account, string expected)
+    {
+        Withdrawal.Mask(account).ShouldBe(expected);
+    }
+
+    [Fact]
     public void Withdrawal_Reject_RequiresReason()
     {
         var withdrawal = NewWithdrawal();

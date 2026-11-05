@@ -17,6 +17,14 @@ public static class SecurityHeaders
         "/api/admin/tutors",
         // Lịch đặt (tên, lịch học, tiền của người dùng).
         "/api/bookings",
+        // Tiền: ví, lịch sử giao dịch, rút tiền (số tài khoản ngân hàng), đối soát admin.
+        "/api/payments",
+        "/api/wallet",
+        "/api/withdrawals",
+        "/api/admin/withdrawals",
+        "/api/admin/finance",
+        "/api/admin/payments",
+        "/api/admin/disputes",
     ];
 
     /// <summary>Đặt NGOÀI CÙNG pipeline để áp cho cả response lỗi, 401/403, 429.</summary>

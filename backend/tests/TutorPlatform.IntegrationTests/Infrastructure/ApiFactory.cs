@@ -148,6 +148,7 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("RateLimiting:Public:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:BookingCreate:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:PaymentCreate:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:WithdrawalCreate:PermitLimit", "100000");
         // Cổng VNPay với khoá giả (giống production); test cổng giả lập dựng host riêng với Provider=Simulated.
         builder.UseSetting("Payments:Provider", "VnPay");
         builder.UseSetting("VnPay:TmnCode", TestVnPayTmnCode);

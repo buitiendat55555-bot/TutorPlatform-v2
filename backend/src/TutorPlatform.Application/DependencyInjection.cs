@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<EmailConfirmationSender>();
         services.AddScoped<BookingActionContext>();
         services.AddScoped<EscrowLedger>();
+        services.AddScoped<Withdrawals.WithdrawalTransitions>();
 
         return services;
     }

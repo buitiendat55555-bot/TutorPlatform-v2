@@ -27,6 +27,7 @@ public sealed class Withdrawal : AuditableEntity
     public const int BankAccountMaxLength = 30;
     public const int AccountHolderMaxLength = 100;
     public const int ReasonMaxLength = 1000;
+    public const int PayoutReferenceMaxLength = 100;
 
     private Withdrawal() { }
 
@@ -66,11 +67,20 @@ public sealed class Withdrawal : AuditableEntity
 
     public string? RejectionReason { get; private set; }
 
+    /// <summary>Mã giao dịch chuyển khoản admin ghi khi duyệt (tuỳ chọn, để đối soát với sao kê ngân hàng).</summary>
+    public string? PayoutReference { get; private set; }
+
     /// <summary>Số tài khoản che bớt, chỉ giữ 4 số cuối (vd. <c>******6789</c>).</summary>
-    public string MaskedBankAccount =>
-        BankAccount.Length <= 4
-            ? new string('*', BankAccount.Length)
-            : new string('*', BankAccount.Length - 4) + BankAccount[^4..];
+    public string MaskedBankAccount => Mask(BankAccount);
+
+    /// <summary>Che số tài khoản <paramref name="bankAccount"/>, chỉ giữ 4 ký tự cuối (≤ 4 ký tự ⇒ che hết).</summary>
+    public static string Mask(string bankAccount)
+    {
+        ArgumentNullException.ThrowIfNull(bankAccount);
+        return bankAccount.Length <= 4
+            ? new string('*', bankAccount.Length)
+            : new string('*', bankAccount.Length - 4) + bankAccount[^4..];
+    }
 
     /// <summary>
     /// Tạo yêu cầu: số tiền VND nguyên ≥ <paramref name="minAmount"/>; ngân hàng, số tài khoản (chữ số, 6–30 ký tự), chủ
@@ -134,10 +144,22 @@ public sealed class Withdrawal : AuditableEntity
         return withdrawal;
     }
 
-    /// <summary>Admin xác nhận đã chuyển khoản.</summary>
-    public void MarkPaid(Guid adminId, DateTimeOffset now)
+    /// <summary>
+    /// Admin xác nhận đã chuyển khoản, tuỳ chọn kèm mã giao dịch chuyển khoản <paramref name="reference"/> (≤ 100 ký
+    /// tự).
+    /// </summary>
+    public void MarkPaid(Guid adminId, DateTimeOffset now, string? reference = null)
     {
         EnsureRequested();
+        PayoutReference = DomainGuard.OptionalText(
+            reference,
+            PayoutReferenceMaxLength,
+            "withdrawal.invalid_reference",
+            MessageFormat.Format(
+                DomainMessages.WithdrawalInvalidReference,
+                PayoutReferenceMaxLength
+            )
+        );
         ProcessedBy = adminId;
         ProcessedAt = now.ToUniversalTime();
         Status = WithdrawalStatus.Paid;

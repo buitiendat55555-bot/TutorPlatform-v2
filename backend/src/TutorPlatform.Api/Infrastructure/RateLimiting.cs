@@ -57,8 +57,24 @@ public sealed class PaymentCreateRateLimitOptions
     public int WindowSeconds { get; set; } = 60;
 }
 
+/// <summary>
+/// Giới hạn tần suất tạo yêu cầu rút tiền (<c>POST /api/withdrawals</c>, mục <c>RateLimiting:WithdrawalCreate</c>) theo
+/// người dùng: chặn dò/spam yêu cầu rút.
+/// </summary>
+public sealed class WithdrawalCreateRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:WithdrawalCreate";
+
+    public int PermitLimit { get; set; } = 5;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
 public static class RateLimiting
 {
+    /// <summary>Policy cho tạo yêu cầu rút tiền: fixed window theo id người dùng.</summary>
+    public const string WithdrawalCreatePolicy = "withdrawal-create";
+
     /// <summary>Policy cho đăng ký/đăng nhập/làm mới/gửi lại mail/xác nhận: fixed window theo IP.</summary>
     public const string AuthPolicy = "auth";
 
@@ -105,6 +121,15 @@ public static class RateLimiting
             )
             .ValidateOnStart();
 
+        services
+            .AddOptions<WithdrawalCreateRateLimitOptions>()
+            .BindConfiguration(WithdrawalCreateRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:WithdrawalCreate phải > 0."
+            )
+            .ValidateOnStart();
+
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -147,6 +172,18 @@ public static class RateLimiting
                     var limits = httpContext
                         .RequestServices.GetRequiredService<
                             IOptions<PaymentCreateRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                WithdrawalCreatePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<WithdrawalCreateRateLimitOptions>
                         >()
                         .Value;
                     return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using TutorPlatform.Application.Payments.Abstractions;
 using TutorPlatform.Application.Payouts;
+using TutorPlatform.Application.Wallet;
 using TutorPlatform.Domain.Payments;
 
 namespace TutorPlatform.Infrastructure.Payments;
@@ -45,6 +46,10 @@ public static class PaymentServiceCollectionExtensions
                     && PayoutSettings.IsValidBatchSize(o.ReleaseBatchSize),
                 "Payments:PlatformFeePercent phải trong 0–50 và Payments:ReleaseBatchSize trong 1–1000."
             )
+            .Validate(
+                o => WalletSettings.IsValidMinWithdrawal(o.MinWithdrawal),
+                "Payments:MinWithdrawal phải là số nguyên VND > 0."
+            )
             .ValidateOnStart();
 
         services.AddSingleton(sp =>
@@ -52,6 +57,9 @@ public static class PaymentServiceCollectionExtensions
             var o = sp.GetRequiredService<IOptions<PaymentOptions>>().Value;
             return new PayoutSettings(o.PlatformFeePercent, o.ReleaseBatchSize);
         });
+        services.AddSingleton(sp => new WalletSettings(
+            sp.GetRequiredService<IOptions<PaymentOptions>>().Value.MinWithdrawal
+        ));
 
         services
             .AddOptions<VnPayOptions>()

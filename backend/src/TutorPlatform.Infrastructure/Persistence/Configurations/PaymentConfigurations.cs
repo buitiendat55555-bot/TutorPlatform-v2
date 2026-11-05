@@ -178,6 +178,7 @@ internal sealed class WithdrawalConfiguration : IEntityTypeConfiguration<Withdra
         builder.Property(w => w.BankAccount).HasMaxLength(Withdrawal.BankAccountMaxLength);
         builder.Property(w => w.AccountHolder).HasMaxLength(Withdrawal.AccountHolderMaxLength);
         builder.Property(w => w.RejectionReason).HasMaxLength(Withdrawal.ReasonMaxLength);
+        builder.Property(w => w.PayoutReference).HasMaxLength(Withdrawal.PayoutReferenceMaxLength);
         builder.Ignore(w => w.MaskedBankAccount);
         builder.Property<uint>(BookingConfiguration.RowVersionProperty).IsRowVersion();
 

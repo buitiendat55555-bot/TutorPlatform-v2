@@ -1,5 +1,6 @@
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Payments;
+using TutorPlatform.Domain.Withdrawals;
 
 namespace TutorPlatform.Infrastructure.Payments;
 
@@ -20,6 +21,9 @@ public sealed class PaymentOptions
 
     /// <summary>Số buổi tối đa job giải ngân xử lý mỗi lần chạy (1–1000, mặc định 100).</summary>
     public int ReleaseBatchSize { get; set; } = PayoutSettings.DefaultReleaseBatchSize;
+
+    /// <summary>Số tiền rút tối thiểu (VND nguyên &gt; 0, mặc định 50.000 — P11).</summary>
+    public decimal MinWithdrawal { get; set; } = Withdrawal.DefaultMinAmount;
 
     /// <summary>Provider đã chốt (sau PostConfigure luôn có giá trị).</summary>
     public PaymentProvider EffectiveProvider => Provider ?? PaymentProvider.VnPay;

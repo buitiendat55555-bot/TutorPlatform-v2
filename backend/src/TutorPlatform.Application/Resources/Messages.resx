@@ -410,4 +410,103 @@
     <value>Vui lòng nhập ghi chú xử lý (tối đa {0} ký tự).</value>
     <comment>{0}: số ký tự tối đa</comment>
   </data>
+  <data name="WithdrawalNotFound" xml:space="preserve">
+    <value>Không tìm thấy yêu cầu rút tiền.</value>
+  </data>
+  <data name="WithdrawalAlreadyPending" xml:space="preserve">
+    <value>Bạn đang có một yêu cầu rút tiền chờ duyệt. Vui lòng đợi xử lý hoặc huỷ yêu cầu đó trước.</value>
+  </data>
+  <data name="WithdrawalConcurrencyConflict" xml:space="preserve">
+    <value>Yêu cầu rút tiền vừa được thao tác khác cập nhật, vui lòng tải lại rồi thử lại.</value>
+  </data>
+  <data name="WithdrawalAmountInvalid" xml:space="preserve">
+    <value>Số tiền rút phải là số nguyên VND, tối thiểu {0}đ.</value>
+    <comment>{0}: số tiền tối thiểu (VND)</comment>
+  </data>
+  <data name="WithdrawalBankNameInvalid" xml:space="preserve">
+    <value>Vui lòng nhập tên ngân hàng (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="WithdrawalBankAccountInvalid" xml:space="preserve">
+    <value>Số tài khoản chỉ gồm chữ số, dài từ {0} đến {1} ký tự.</value>
+    <comment>{0}: độ dài tối thiểu, {1}: độ dài tối đa</comment>
+  </data>
+  <data name="WithdrawalAccountHolderInvalid" xml:space="preserve">
+    <value>Vui lòng nhập tên chủ tài khoản (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="WithdrawalReasonInvalid" xml:space="preserve">
+    <value>Vui lòng nhập lý do từ chối (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="WithdrawalReferenceInvalid" xml:space="preserve">
+    <value>Mã giao dịch chuyển khoản tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="JournalDeposit" xml:space="preserve">
+    <value>Thanh toán lịch học qua cổng thanh toán</value>
+  </data>
+  <data name="JournalDepositToWallet" xml:space="preserve">
+    <value>Tiền thanh toán được chuyển vào ví (lịch học không còn nhận thanh toán)</value>
+  </data>
+  <data name="JournalWalletPayment" xml:space="preserve">
+    <value>Thanh toán lịch học bằng số dư ví</value>
+  </data>
+  <data name="JournalRefund" xml:space="preserve">
+    <value>Hoàn tiền buổi học</value>
+  </data>
+  <data name="JournalReleaseIncome" xml:space="preserve">
+    <value>Nhận tiền buổi học (đã trừ phí nền tảng)</value>
+  </data>
+  <data name="JournalReleaseOut" xml:space="preserve">
+    <value>Giải ngân tiền buổi học cho gia sư</value>
+  </data>
+  <data name="JournalWithdrawalRequest" xml:space="preserve">
+    <value>Yêu cầu rút tiền (tạm giữ chờ duyệt)</value>
+  </data>
+  <data name="JournalWithdrawalPaid" xml:space="preserve">
+    <value>Rút tiền về tài khoản ngân hàng</value>
+  </data>
+  <data name="JournalWithdrawalReturned" xml:space="preserve">
+    <value>Trả lại tiền của yêu cầu rút bị từ chối hoặc huỷ</value>
+  </data>
+  <data name="FinanceRangeInvalid" xml:space="preserve">
+    <value>Khoảng ngày không hợp lệ: "từ ngày" không được sau "đến ngày" và tối đa {0} ngày.</value>
+    <comment>{0}: số ngày tối đa</comment>
+  </data>
+  <data name="IntegrityOk" xml:space="preserve">
+    <value>Đạt.</value>
+  </data>
+  <data name="IntegrityTotalBalanceNonZero" xml:space="preserve">
+    <value>Tổng số dư mọi tài khoản là {0}đ (phải bằng 0).</value>
+    <comment>{0}: tổng số dư (VND)</comment>
+  </data>
+  <data name="IntegrityAccountMismatch" xml:space="preserve">
+    <value>{0} tài khoản có số dư khác tổng bút toán: {1}</value>
+    <comment>{0}: số tài khoản lệch, {1}: danh sách tài khoản (tối đa 20)</comment>
+  </data>
+  <data name="IntegrityAccountMismatchItem" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>{0}: id tài khoản, {1}: loại tài khoản</comment>
+  </data>
+  <data name="IntegrityAccountAmounts" xml:space="preserve">
+    <value>số dư {0}đ, tổng bút toán {1}đ</value>
+    <comment>{0}: số dư, {1}: tổng bút toán</comment>
+  </data>
+  <data name="IntegrityUnbalancedJournals" xml:space="preserve">
+    <value>{0} journal không cân bằng hoặc có ít hơn 2 bút toán: {1}</value>
+    <comment>{0}: số journal lỗi, {1}: danh sách id (tối đa 20)</comment>
+  </data>
+  <data name="IntegrityPaymentsWithoutDeposit" xml:space="preserve">
+    <value>{0} giao dịch thành công không có đúng 1 journal nạp tiền: {1}</value>
+    <comment>{0}: số giao dịch lỗi, {1}: danh sách mã giao dịch (tối đa 20)</comment>
+  </data>
+  <data name="IntegrityNegativeUserAccounts" xml:space="preserve">
+    <value>{0} tài khoản người dùng bị âm: {1}</value>
+    <comment>{0}: số tài khoản âm, {1}: danh sách id (tối đa 20)</comment>
+  </data>
+  <data name="IntegrityEscrowMismatch" xml:space="preserve">
+    <value>Tổng Escrow {0}đ khác tổng tiền các buổi đang giữ {1}đ.</value>
+    <comment>{0}: tổng số dư Escrow, {1}: tổng tiền buổi Held/ReleasePending/Disputed</comment>
+  </data>
 </root>

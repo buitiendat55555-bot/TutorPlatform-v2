@@ -288,4 +288,8 @@
   <data name="WithdrawalInvalidStatus" xml:space="preserve">
     <value>Yêu cầu rút tiền đã được xử lý.</value>
   </data>
+  <data name="WithdrawalInvalidReference" xml:space="preserve">
+    <value>Mã giao dịch chuyển khoản tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
 </root>
