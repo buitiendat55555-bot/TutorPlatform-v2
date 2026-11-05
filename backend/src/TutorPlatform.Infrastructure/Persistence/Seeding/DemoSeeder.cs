@@ -2,11 +2,20 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Payouts;
+using TutorPlatform.Application.Wallet;
 using TutorPlatform.Domain.Bookings;
+using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Payments;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Domain.Users;
+using TutorPlatform.Domain.Withdrawals;
 using TutorPlatform.Infrastructure.Identity;
 
 namespace TutorPlatform.Infrastructure.Persistence.Seeding;
@@ -22,6 +31,10 @@ public sealed partial class DemoSeeder(
     UserManager<AppUser> userManager,
     IOptions<SeedOptions> options,
     TimeProvider timeProvider,
+    IUnitOfWork unitOfWork,
+    ILedgerService ledger,
+    EscrowLedger escrow,
+    WalletSettings walletSettings,
     ILogger<DemoSeeder> logger
 )
 {
@@ -111,6 +124,9 @@ public sealed partial class DemoSeeder(
     /// <list type="number">
     /// <item>Gia sư demo chưa có lịch rảnh/video giới thiệu thì bổ sung (nâng cấp được CSDL seed từ giai đoạn 1).</item>
     /// <item>Lịch đặt mẫu (<see cref="SeedData.Bookings"/>) chỉ tạo khi giữa học viên và gia sư demo chưa có lịch nào.</item>
+    /// <item>Tiền (GD3): payment + journal Deposit cho lịch đã trả, giải ngân buổi đã hết cửa sổ khiếu nại
+    /// (<see cref="SeedLedgerAsync"/>), một yêu cầu rút tiền chờ duyệt (<see cref="SeedWithdrawalAsync"/>) — sổ cái qua
+    /// kiểm tra toàn vẹn sau seed.</item>
     /// <item>Điểm đánh giá của gia sư demo luôn tính lại từ bảng đánh giá (D8) — nhất quán kể cả khi lần chạy trước dừng
     /// giữa chừng.</item>
     /// </list>
@@ -176,7 +192,198 @@ public sealed partial class DemoSeeder(
             await CreateBookingsAsync(userIds, studentUserIds, tutors, cancellationToken);
         }
 
+        await SeedLedgerAsync(studentUserIds, tutorProfileIds, cancellationToken);
+        await SeedWithdrawalAsync(userIds, cancellationToken);
         await RecalculateRatingsAsync(tutors.Values, cancellationToken);
+    }
+
+    /// <summary>
+    /// Tiền của lịch demo (GD3), qua <see cref="ILedgerService"/>/<see cref="EscrowLedger"/> và Domain API như luồng thật,
+    /// mỗi lịch một giao dịch. Idempotent theo dữ liệu, không theo cờ:
+    /// <list type="number">
+    /// <item>Lịch đã trả (<see cref="Booking.PaidAt"/>) mà chưa có journal nạp tiền (Deposit/WalletPayment) nào ⇒ tạo
+    /// payment cổng giả lập <c>Succeeded</c> + journal Deposit (GatewayClearing → Escrow học viên) bằng tổng tiền các buổi
+    /// đã giữ — cũng sửa được CSDL seed trước Task 7 (đã <c>MarkPaid</c> mà chưa ghi sổ).</item>
+    /// <item>Buổi <see cref="PayoutStatus.ReleasePending"/> đã hết cửa sổ khiếu nại ⇒ giải ngân (journal Release: gia sư
+    /// nhận phần sau phí, nền tảng nhận phí) — như job giải ngân. Buổi bị khiếu nại thì giữ nguyên.</item>
+    /// </list>
+    /// </summary>
+    private async Task SeedLedgerAsync(
+        List<Guid> studentUserIds,
+        List<Guid> tutorProfileIds,
+        CancellationToken cancellationToken
+    )
+    {
+        var bookingIds = await db
+            .Bookings.Where(b =>
+                studentUserIds.Contains(b.StudentId)
+                && tutorProfileIds.Contains(b.TutorProfileId)
+                && b.PaidAt != null
+            )
+            .OrderBy(b => b.CreatedAt)
+            .Select(b => b.Id)
+            .ToListAsync(cancellationToken);
+
+        int deposits = 0,
+            releases = 0;
+        foreach (var bookingId in bookingIds)
+        {
+            var result = await unitOfWork.ExecuteInTransactionAsync(
+                async ct =>
+                {
+                    var outcome = await SeedBookingLedgerAsync(bookingId, ct);
+                    if (outcome.IsSuccess)
+                    {
+                        deposits += outcome.Value.Deposited ? 1 : 0;
+                        releases += outcome.Value.Released;
+                    }
+
+                    return outcome;
+                },
+                cancellationToken
+            );
+            if (result.IsFailure)
+            {
+                throw new InvalidOperationException(
+                    $"Seed demo: không ghi sổ được lịch {bookingId} ({result.Error!.Code})."
+                );
+            }
+        }
+
+        LogLedgerSeeded(deposits, releases);
+    }
+
+    private async Task<Result<(bool Deposited, int Released)>> SeedBookingLedgerAsync(
+        Guid bookingId,
+        CancellationToken cancellationToken
+    )
+    {
+        var now = timeProvider.GetUtcNow();
+        var booking = await db
+            .Bookings.Include(b => b.Sessions)
+            .SingleAsync(b => b.Id == bookingId, cancellationToken);
+
+        var deposited = false;
+        var hasFunding = await db.Journals.AnyAsync(
+            j =>
+                j.BookingId == bookingId
+                && (j.Type == JournalType.Deposit || j.Type == JournalType.WalletPayment),
+            cancellationToken
+        );
+        var held = booking
+            .Sessions.Where(s => s.PayoutStatus != PayoutStatus.Unpaid)
+            .Sum(s => s.Amount);
+        if (!hasFunding && held > 0)
+        {
+            var paidAt = booking.PaidAt!.Value;
+            var payment = Payment.Create(
+                booking.Id,
+                booking.StudentId,
+                PaymentProvider.Simulated,
+                held,
+                paidAt,
+                TimeSpan.FromMinutes(15)
+            );
+            payment.MarkSucceeded($"DEMO{paidAt:yyyyMMddHHmmss}", "00", paidAt);
+            db.Payments.Add(payment);
+            var posted = await ledger.PostAsync(
+                JournalType.Deposit,
+                [
+                    new LedgerLine(LedgerAccountKey.GatewayClearing, -held),
+                    new LedgerLine(LedgerAccountKey.Escrow(booking.StudentId), held),
+                ],
+                new JournalReferences(BookingId: booking.Id, PaymentId: payment.Id),
+                cancellationToken: cancellationToken
+            );
+            if (posted.IsFailure)
+            {
+                return Result<(bool, int)>.Failure(posted.Error!);
+            }
+
+            deposited = true;
+        }
+
+        var openDisputes = await db
+            .SessionDisputes.Where(d => d.BookingId == bookingId && d.Status == DisputeStatus.Open)
+            .Select(d => d.SessionId)
+            .ToListAsync(cancellationToken);
+        var due = booking
+            .Sessions.Where(s =>
+                s.PayoutStatus == PayoutStatus.ReleasePending
+                && s.ReleaseAfter <= now
+                && !openDisputes.Contains(s.Id)
+            )
+            .OrderBy(s => s.StartsAt)
+            .ToList();
+        foreach (var session in due)
+        {
+            booking.ReleaseSessionPayout(session.Id, now);
+            await db.SaveChangesAsync(cancellationToken);
+            var released = await escrow.ReleaseAsync(booking, session, cancellationToken);
+            if (released.IsFailure)
+            {
+                return Result<(bool, int)>.Failure(released.Error!);
+            }
+        }
+
+        return (deposited, due.Count);
+    }
+
+    /// <summary>
+    /// Yêu cầu rút tiền <c>Requested</c> của gia sư demo (<see cref="SeedData.Withdrawal"/>) như handler tạo yêu cầu rút:
+    /// <c>Withdrawal.Create</c> + journal WithdrawalRequest (Available → WithdrawalHold) trong một giao dịch. Chỉ tạo khi
+    /// tài khoản chưa từng có yêu cầu rút nào và đủ số dư (đã có tiền giải ngân).
+    /// </summary>
+    private async Task SeedWithdrawalAsync(
+        Dictionary<string, Guid> userIds,
+        CancellationToken cancellationToken
+    )
+    {
+        var seed = SeedData.Withdrawal;
+        if (
+            !userIds.TryGetValue(seed.Email, out var userId)
+            || await db.Withdrawals.AnyAsync(w => w.UserId == userId, cancellationToken)
+            || await ledger.GetBalanceAsync(LedgerAccountKey.Available(userId), cancellationToken)
+                < seed.Amount
+        )
+        {
+            return;
+        }
+
+        var result = await unitOfWork.ExecuteInTransactionAsync(
+            async ct =>
+            {
+                var withdrawal = Withdrawal.Create(
+                    userId,
+                    seed.Amount,
+                    seed.BankName,
+                    seed.BankAccount,
+                    seed.AccountHolder,
+                    walletSettings.MinWithdrawal,
+                    timeProvider.GetUtcNow()
+                );
+                db.Withdrawals.Add(withdrawal);
+                var posted = await ledger.PostAsync(
+                    JournalType.WithdrawalRequest,
+                    [
+                        new LedgerLine(LedgerAccountKey.Available(userId), -withdrawal.Amount),
+                        new LedgerLine(LedgerAccountKey.WithdrawalHold(userId), withdrawal.Amount),
+                    ],
+                    new JournalReferences(WithdrawalId: withdrawal.Id),
+                    cancellationToken: ct
+                );
+                return posted.IsSuccess ? Result.Success() : Result.Failure(posted.Error!);
+            },
+            cancellationToken
+        );
+        if (result.IsFailure)
+        {
+            throw new InvalidOperationException(
+                $"Seed demo: không tạo được yêu cầu rút tiền mẫu ({result.Error!.Code})."
+            );
+        }
+
+        LogWithdrawalSeeded(seed.Email);
     }
 
     private async Task CreateBookingsAsync(
@@ -222,8 +429,7 @@ public sealed partial class DemoSeeder(
                 timeZone
             );
             // Lịch trong quá khứ: "đặt" 3 ngày trước buổi đầu để qua được quy tắc đặt trước (D3).
-            var bookedAt =
-                seed.Outcome == DemoBookingOutcome.Completed ? firstStart.AddDays(-3) : now;
+            var bookedAt = firstStart < now ? firstStart.AddDays(-3) : now;
             var booking = Booking.Create(
                 studentId,
                 tutor,
@@ -237,8 +443,8 @@ public sealed partial class DemoSeeder(
                 timeZone
             );
 
-            // Từ GD3 lịch phải trả trước khi gia sư xác nhận (P1): mọi lịch mẫu coi như đã trả lúc đặt.
-            // TODO(GD3 Task 7): ghi sổ Deposit/giải ngân nhất quán qua ILedgerService để integrity ok sau seed.
+            // Từ GD3 lịch phải trả trước khi gia sư xác nhận (P1): mọi lịch mẫu coi như đã trả lúc đặt. Payment và
+            // journal Deposit tương ứng do SeedLedgerAsync ghi (cùng mọi CSDL seed trước Task 7).
             booking.MarkPaid(bookedAt);
             if (seed.Outcome != DemoBookingOutcome.Pending)
             {
@@ -255,6 +461,17 @@ public sealed partial class DemoSeeder(
 
             db.Bookings.Add(booking);
             created++;
+
+            if (seed.Outcome == DemoBookingOutcome.Disputed)
+            {
+                // Hoàn thành "vừa xong" để còn trong cửa sổ khiếu nại 24 giờ (P10).
+                var session = booking.Sessions.Single();
+                booking.CompleteSession(session.Id, now);
+                db.SessionDisputes.Add(
+                    SessionDispute.Open(booking, session.Id, studentId, seed.Comment, now)
+                );
+                continue;
+            }
 
             if (seed.Outcome == DemoBookingOutcome.Completed && seed.Rating is { } rating)
             {
@@ -434,4 +651,16 @@ public sealed partial class DemoSeeder(
         Message = "Seed demo: thêm {Bookings} lịch đặt mẫu, {Reviews} đánh giá."
     )]
     private partial void LogBookingsSeeded(int bookings, int reviews);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Seed demo: ghi sổ {Deposits} khoản thanh toán lịch mẫu, giải ngân {Releases} buổi."
+    )]
+    private partial void LogLedgerSeeded(int deposits, int releases);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Seed demo: tạo yêu cầu rút tiền chờ duyệt cho {Email}."
+    )]
+    private partial void LogWithdrawalSeeded(string email);
 }

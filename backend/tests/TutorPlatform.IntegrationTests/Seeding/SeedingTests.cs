@@ -7,8 +7,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using TutorPlatform.Application.Admin.Users.ListUsers;
 using TutorPlatform.Application.Common.Paging;
+using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Bookings;
+using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Payments;
 using TutorPlatform.Domain.Tutors;
+using TutorPlatform.Domain.Withdrawals;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.Infrastructure.Persistence.Seeding;
 using TutorPlatform.IntegrationTests.Infrastructure;
@@ -225,10 +231,20 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
 
         var bookings = await db.Bookings.AsNoTracking().Include(b => b.Sessions).ToListAsync(Ct);
         var completed = bookings.Where(b => b.Status == BookingStatus.Completed).ToList();
-        completed.Count.ShouldBe(3);
+        // 3 lịch đã học xong + đã giải ngân, 1 lịch hôm qua đang bị khiếu nại (cũng đã hoàn thành).
+        completed.Count.ShouldBe(4);
         completed
             .SelectMany(b => b.Sessions)
             .ShouldAllBe(s => s.Status == SessionStatus.Completed && s.EndsAt < now);
+        var released = completed
+            .Where(b => b.Sessions.All(s => s.PayoutStatus == PayoutStatus.Released))
+            .ToList();
+        released.Count.ShouldBe(3);
+        completed
+            .Except(released)
+            .Single()
+            .Sessions.Single()
+            .PayoutStatus.ShouldBe(PayoutStatus.Disputed);
         var confirmed = bookings.Single(b => b.Status == BookingStatus.Confirmed);
         confirmed.Sessions.Count.ShouldBe(4);
         confirmed.Sessions.ShouldAllBe(s =>
@@ -239,7 +255,7 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         pending.SelectMany(b => b.Sessions).ShouldAllBe(s => s.StartsAt > now);
 
         var reviews = await db.Reviews.AsNoTracking().ToListAsync(Ct);
-        reviews.Select(r => r.BookingId).ShouldBe(completed.Select(b => b.Id), ignoreOrder: true);
+        reviews.Select(r => r.BookingId).ShouldBe(released.Select(b => b.Id), ignoreOrder: true);
 
         // Điểm trên hồ sơ khớp aggregate bảng đánh giá (Lan: 5 + 4 → 4,5; Quân: 5).
         var tutors = await db.TutorProfiles.AsNoTracking().ToListAsync(Ct);
@@ -307,6 +323,95 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         var reviews = await client.GetFromJsonAsync<JsonElement>($"/api/tutors/{id}/reviews", Ct);
         reviews.GetProperty("totalCount").GetInt32().ShouldBe(count);
     }
+
+    [Fact]
+    public async Task Demo_Finance_LedgerConsistent_IntegrityOk_AndNotDuplicatedOnSecondRun()
+    {
+        await Factory.SeedReferenceDataAsync();
+        await RunDemoAsync(FullDemo);
+        var first = await FinanceCountsAsync();
+        await RunDemoAsync(FullDemo);
+        var second = await FinanceCountsAsync();
+
+        second.ShouldBe(first);
+        var paidBookings = SeedData.Bookings.Count;
+        first.Payments.ShouldBe(paidBookings);
+        first.Deposits.ShouldBe(paidBookings);
+        // Lịch hoàn thành: Lan 2 + 1 buổi, Quân 1 buổi.
+        first.Releases.ShouldBe(4);
+        first.OpenDisputes.ShouldBe(1);
+        first.RequestedWithdrawals.ShouldBe(1);
+        await Factory.ShouldHaveConsistentLedgerAsync();
+
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (
+                await db.Payments.AllAsync(p => p.Status == PaymentStatus.Succeeded, Ct)
+            ).ShouldBeTrue();
+
+            // Gia sư Lan: tiền 3 buổi đã giải ngân (sau phí 10%) trừ 200.000đ đang chờ rút.
+            var lanUserId = await db
+                .Users.Where(u => u.Email == SeedData.Withdrawal.Email)
+                .Select(u => u.Id)
+                .SingleAsync(Ct);
+            var lanProfileId = await db
+                .TutorProfiles.Where(t => t.UserId == lanUserId)
+                .Select(t => t.Id)
+                .SingleAsync(Ct);
+            var lanSessions = await db
+                .BookingSessions.Where(s =>
+                    s.PayoutStatus == PayoutStatus.Released
+                    && db.Bookings.Any(b => b.Id == s.BookingId && b.TutorProfileId == lanProfileId)
+                )
+                .Select(s => s.Amount)
+                .ToListAsync(Ct);
+            lanSessions.Count.ShouldBe(3);
+            var earned = lanSessions.Sum(a => a - PayoutSettings.Default.PlatformFee(a));
+            await Factory.ShouldHaveBalancesAsync(
+                (LedgerAccountKey.Available(lanUserId), earned - SeedData.Withdrawal.Amount),
+                (LedgerAccountKey.WithdrawalHold(lanUserId), SeedData.Withdrawal.Amount)
+            );
+        }
+
+        // Admin demo thấy kiểm tra toàn vẹn đạt qua API.
+        var api = new AuthApi(Factory, Factory.CreateClient());
+        using var login = await api.LoginAsync(SeedOptions.DefaultAdminEmail, AdminPassword);
+        login.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var loginJson = await AuthApi.ReadJsonAsync(login);
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/admin/finance/integrity");
+        request.Headers.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            loginJson.RootElement.GetProperty("accessToken").GetString()
+        );
+        using var response = await api.Client.SendAsync(request, Ct);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var report = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        report.GetProperty("ok").GetBoolean().ShouldBeTrue(report.ToString());
+    }
+
+    private async Task<FinanceCounts> FinanceCountsAsync()
+    {
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        return new FinanceCounts(
+            await db.Payments.CountAsync(Ct),
+            await db.Journals.CountAsync(j => j.Type == JournalType.Deposit, Ct),
+            await db.Journals.CountAsync(j => j.Type == JournalType.Release, Ct),
+            await db.LedgerEntries.CountAsync(Ct),
+            await db.SessionDisputes.CountAsync(d => d.Status == DisputeStatus.Open, Ct),
+            await db.Withdrawals.CountAsync(w => w.Status == WithdrawalStatus.Requested, Ct)
+        );
+    }
+
+    private sealed record FinanceCounts(
+        int Payments,
+        int Deposits,
+        int Releases,
+        int Entries,
+        int OpenDisputes,
+        int RequestedWithdrawals
+    );
 
     private async Task RunDemoAsync(SeedOptions options)
     {

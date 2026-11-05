@@ -40,7 +40,22 @@ public enum DemoBookingOutcome
 
     /// <summary>Chờ gia sư xác nhận, buổi đầu ở tương lai.</summary>
     Pending,
+
+    /// <summary>
+    /// Buổi duy nhất đã qua giờ, gia sư đánh dấu hoàn thành lúc seed rồi học viên mở khiếu nại (lý do là
+    /// <see cref="DemoBookingSeed.Comment"/>) — tiền còn giữ ở escrow chờ admin xử lý.
+    /// </summary>
+    Disputed,
 }
+
+/// <summary>Yêu cầu rút tiền mẫu (trạng thái <c>Requested</c>) của một tài khoản demo.</summary>
+public sealed record DemoWithdrawalSeed(
+    string Email,
+    decimal Amount,
+    string BankName,
+    string BankAccount,
+    string AccountHolder
+);
 
 /// <summary>
 /// Lịch đặt demo giữa học viên và gia sư demo (theo email). Ngày buổi đầu tính tương đối với "hôm nay" theo giờ Việt
@@ -184,8 +199,9 @@ public static class SeedData
     ];
 
     /// <summary>
-    /// Lịch đặt mẫu: 3 lịch đã hoàn thành có đánh giá (gia sư Lan 2, Quân 1), 1 lịch định kỳ đã xác nhận ở tương lai,
-    /// 2 lịch chờ xác nhận. Không trùng giờ của cùng gia sư hay cùng học viên.
+    /// Lịch đặt mẫu, tất cả đã trả qua cổng giả lập (tiền vào escrow): 3 lịch đã hoàn thành có đánh giá và đã giải
+    /// ngân (gia sư Lan 2, Quân 1), 1 lịch định kỳ đã xác nhận ở tương lai, 2 lịch chờ xác nhận, 1 lịch hôm qua đang bị
+    /// khiếu nại. Không trùng giờ của cùng gia sư hay cùng học viên.
     /// </summary>
     public static IReadOnlyList<DemoBookingSeed> Bookings { get; } =
     [
@@ -255,7 +271,22 @@ public static class SeedData
             Weeks: 1,
             DemoBookingOutcome.Pending
         ),
+        new(
+            Demo("giabao.tran"),
+            Demo("phuc.le"),
+            new("vat-ly", "thpt"),
+            BookingMode.Offline,
+            StartDayOffset: -1,
+            DurationMinutes: 60,
+            Weeks: 1,
+            DemoBookingOutcome.Disputed,
+            Comment: "Gia sư đến muộn 30 phút và kết thúc sớm, em đề nghị xem xét hoàn tiền buổi này."
+        ),
     ];
+
+    /// <summary>Yêu cầu rút tiền đang chờ duyệt của gia sư Lan (trích từ tiền đã giải ngân).</summary>
+    public static DemoWithdrawalSeed Withdrawal { get; } =
+        new(Demo("lan.nguyen"), 200_000m, "Vietcombank", "0011223344556", "NGUYEN THI LAN");
 
     private static string Demo(string localPart) => $"{localPart}@{DemoEmailDomain}";
 
