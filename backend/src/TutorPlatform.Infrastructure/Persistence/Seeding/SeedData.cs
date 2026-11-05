@@ -58,6 +58,23 @@ public sealed record DemoWithdrawalSeed(
 );
 
 /// <summary>
+/// Một tin nhắn văn bản mẫu: <see cref="FromStudent"/> = học viên gửi (ngược lại gia sư); gửi cách "bây giờ"
+/// <see cref="MinutesAgo"/> phút.
+/// </summary>
+public sealed record DemoMessageSeed(bool FromStudent, int MinutesAgo, string Content);
+
+/// <summary>
+/// Hội thoại mẫu giữa học viên và gia sư demo (theo email). <see cref="TutorHasReadAll"/> = <c>false</c> ⇒ gia sư chưa
+/// đọc tin cuối của học viên (có thông báo <c>NewMessage</c> chưa đọc); học viên luôn đã đọc hết.
+/// </summary>
+public sealed record DemoConversationSeed(
+    string StudentEmail,
+    string TutorEmail,
+    bool TutorHasReadAll,
+    IReadOnlyList<DemoMessageSeed> Messages
+);
+
+/// <summary>
 /// Lịch đặt demo giữa học viên và gia sư demo (theo email). Ngày buổi đầu tính tương đối với "hôm nay" theo giờ Việt
 /// Nam (<see cref="StartDayOffset"/> âm = quá khứ); giờ bắt đầu là đầu khung rảnh đầu tiên của ngày đó đủ dài.
 /// </summary>
@@ -287,6 +304,55 @@ public static class SeedData
     /// <summary>Yêu cầu rút tiền đang chờ duyệt của gia sư Lan (trích từ tiền đã giải ngân).</summary>
     public static DemoWithdrawalSeed Withdrawal { get; } =
         new(Demo("lan.nguyen"), 200_000m, "Vietcombank", "0011223344556", "NGUYEN THI LAN");
+
+    /// <summary>
+    /// Hội thoại mẫu (GD4): Minh Anh hỏi thầy Phúc về lịch Vật lý đã xác nhận (cả hai đã đọc hết); Khánh Linh hỏi thầy
+    /// Quân về lịch IELTS chờ xác nhận (tin cuối gia sư chưa đọc).
+    /// </summary>
+    public static IReadOnlyList<DemoConversationSeed> Conversations { get; } =
+    [
+        new(
+            Demo("minhanh.nguyen"),
+            Demo("phuc.le"),
+            TutorHasReadAll: true,
+            [
+                new(
+                    true,
+                    2_880,
+                    "Em chào thầy ạ, em muốn ôn lại phần dao động điều hoà trước khi lên lớp 12."
+                ),
+                new(
+                    false,
+                    2_850,
+                    "Chào em, thầy dạy được. Em đặt lịch 4 buổi, mỗi tuần một buổi nhé."
+                ),
+                new(true, 2_820, "Dạ em đặt rồi ạ. Em cần chuẩn bị gì cho buổi đầu không thầy?"),
+                new(
+                    false,
+                    1_440,
+                    "Em mang theo đề kiểm tra gần nhất, thầy xem em còn yếu phần nào để bắt đầu."
+                ),
+            ]
+        ),
+        new(
+            Demo("khanhlinh.le"),
+            Demo("quan.tran"),
+            TutorHasReadAll: false,
+            [
+                new(
+                    true,
+                    180,
+                    "Chào thầy, em đang luyện IELTS mục tiêu 6.5, Writing Task 2 của em còn yếu."
+                ),
+                new(
+                    false,
+                    150,
+                    "Chào Linh, em gửi thầy một bài viết gần đây để thầy xem trước nhé."
+                ),
+                new(true, 20, "Dạ em vừa đặt lịch buổi đầu rồi ạ, nhờ thầy xác nhận giúp em với."),
+            ]
+        ),
+    ];
 
     private static string Demo(string localPart) => $"{localPart}@{DemoEmailDomain}";
 
