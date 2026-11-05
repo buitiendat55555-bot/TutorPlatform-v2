@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -10,14 +11,20 @@ namespace TutorPlatform.Infrastructure.Payments;
 /// thống là tiền giả và duyệt rút tiền bị chặn.
 /// </summary>
 internal sealed partial class SimulatorWarningService(
-    IOptions<PaymentOptions> options,
-    IHostEnvironment environment,
+    IServiceProvider services,
     ILogger<SimulatorWarningService> logger
 ) : IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        var o = options.Value;
+        // Lấy lười IHostEnvironment và options (PostConfigure của options cần IHostEnvironment): container không có host
+        // (vd. test đăng ký dịch vụ) vẫn dựng được dịch vụ này.
+        if (services.GetService(typeof(IHostEnvironment)) is not IHostEnvironment environment)
+        {
+            return Task.CompletedTask;
+        }
+
+        var o = services.GetRequiredService<IOptions<PaymentOptions>>().Value;
         if (
             o.IsSimulatorAllowed(environment) && !PaymentOptions.IsDevelopmentOrTesting(environment)
         )
