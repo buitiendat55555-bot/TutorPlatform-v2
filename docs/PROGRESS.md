@@ -19,3 +19,22 @@ Tóm tắt kết quả từng giai đoạn (chi tiết kế hoạch ở `docs/pl
 **Tồn đọng:** khung rảnh muộn nhất tới 23:30 (TimeOnly không có 24:00); rate limit theo IP cần `ForwardedHeaders` khi deploy (GD8); URL video trong seed là ID giả; chưa có ngày nghỉ/đổi lịch/huỷ từng buổi (backlog).
 
 **Cách chạy thử:** `docker compose -f infra/docker-compose.yml up -d` → `dotnet run --project backend/src/TutorPlatform.Api` → mở `http://localhost:5080/scalar`, đăng nhập tài khoản demo (README) và gọi `/api/tutors`, `/api/bookings`.
+
+## Giai đoạn 3 — Thanh toán (☑ 2026-11-05)
+
+**Đã làm (backend):**
+- Trả trước khi gia sư xác nhận: booking `AwaitingPayment` giữ chỗ 15 phút → thanh toán → `Pending` (tiền trong escrow) → gia sư xác nhận/từ chối (ADR 0007).
+- VNPay sandbox: tạo URL ký HMAC-SHA512, IPN (nguồn sự thật, idempotent, khoá dòng payment, mã `00/01/02/04/97/99`), return URL chỉ hiển thị; chặn dùng URL thanh toán làm IPN giả; kiểm `vnp_TmnCode`. Cổng giả lập `Simulated` để chạy không cần tài khoản (chỉ Development/Testing trừ khi bật cờ rõ ràng; khi bật thì chặn duyệt rút tiền).
+- Sổ cái ghi sổ kép (`ledger_accounts`, `ledger_journals`, `ledger_entries`): mỗi journal cân bằng, số dư user không âm (CHECK), khoá tài khoản theo thứ tự id, thứ tự khoá booking → tài khoản (ADR 0006).
+- Escrow: hoàn 100% về ví khi từ chối/huỷ hợp lệ/hết hạn; giải ngân sau 24h cửa sổ khiếu nại (gia sư 90%, nền tảng 10%, % phí chốt lúc trả); tự hoàn thành buổi gia sư bỏ quên sau 48h; khiếu nại → admin release/refund.
+- Ví (số dư dùng được/escrow/chờ rút, lịch sử), trả bằng ví, rút tiền (admin duyệt chuyển khoản tay, số tài khoản che).
+- Đối soát admin: danh sách thanh toán, báo cáo tổng hợp, kiểm toàn vẹn sổ cái (snapshot REPEATABLE READ).
+- Seed demo có thanh toán/escrow/giải ngân/khiếu nại/rút tiền nhất quán; client web sinh lại.
+
+**Kiểm thử:** unit 810/810, integration 511/511 (chạy nhiều lần không chập chờn): IPN biên, kịch bản đồng thời, kiểm thử ngẫu nhiên 3 seed × 150 thao tác đối chiếu mô hình tiền độc lập, `Phase3FlowTests` (VNPay, ví, simulator). Web 14/14, mobile 24/24.
+
+**Review:** security-auditor không có Nghiêm trọng/Cao (1 Trung bình: URL thanh toán làm IPN giả — đã sửa); code-reviewer 1 Cao (escrow kẹt khi gia sư không chốt — đã sửa bằng tự hoàn thành) + các mục Trung bình/Thấp đã sửa.
+
+**Tồn đọng:** chưa thử với tài khoản VNPay sandbox thật (cần `VnPay:TmnCode`/`VnPay:HashSecret` + URL công khai cho IPN); hoàn tiền qua API VNPay, `querydr`, chi hộ tự động để backlog; `UseForwardedHeaders` cho rate limit/`vnp_IpAddr` sau proxy (GD8). CSDL dev đã áp 2 migration dữ liệu mới.
+
+**Cách chạy thử:** chạy API ở Development (Provider=Simulated) → đặt lịch → `POST /api/bookings/{id}/payments` → mở `paymentUrl` (trang giả lập) → bấm "Thành công" → xem `/api/wallet`, `/api/admin/finance/integrity`.

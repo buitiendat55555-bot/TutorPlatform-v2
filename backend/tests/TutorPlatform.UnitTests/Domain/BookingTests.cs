@@ -10,14 +10,14 @@ public class BookingTests
     // ---------- Tạo lịch (D3, D4) ----------
 
     [Fact]
-    public void Create_Single_IsPending_WithOneSession_AndLockedPrice()
+    public void Create_Single_IsAwaitingPayment_WithOneUnpaidSession_AndLockedPrice()
     {
         var tutor = ApprovedTutor(hourlyRate: 200_000m);
         var studentId = Guid.CreateVersion7();
 
         var booking = NewBooking(tutor, studentId, durationMinutes: 90);
 
-        booking.Status.ShouldBe(BookingStatus.Pending);
+        booking.Status.ShouldBe(BookingStatus.AwaitingPayment);
         booking.Type.ShouldBe(BookingType.Single);
         booking.StudentId.ShouldBe(studentId);
         booking.TutorProfileId.ShouldBe(tutor.Id);
@@ -36,6 +36,9 @@ public class BookingTests
         session.Status.ShouldBe(SessionStatus.Scheduled);
         session.ReminderSent.ShouldBeFalse();
         session.Amount.ShouldBe(300_000m);
+        session.PayoutStatus.ShouldBe(PayoutStatus.Unpaid);
+        session.ReleaseAfter.ShouldBeNull();
+        booking.PaidAt.ShouldBeNull();
 
         // Gia sư đổi giá sau không ảnh hưởng lịch đã đặt.
         tutor.ChangeHourlyRate(500_000m);
@@ -227,7 +230,7 @@ public class BookingTests
     [Fact]
     public void Confirm_Pending_IsConfirmed()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
 
         booking.Confirm(Now);
 
@@ -237,7 +240,7 @@ public class BookingTests
     [Fact]
     public void Confirm_AfterFirstSessionStarted_Throws()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
 
         ShouldFail(() => booking.Confirm(NextMonday18), "booking.expired");
         booking.Status.ShouldBe(BookingStatus.Pending);
@@ -246,7 +249,7 @@ public class BookingTests
     [Fact]
     public void Confirm_NotPending_Throws()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
 
         ShouldFail(() => booking.Confirm(Now), "booking.invalid_status");
@@ -255,7 +258,7 @@ public class BookingTests
     [Fact]
     public void Reject_Pending_CancelsSessions_AndStoresReason()
     {
-        var booking = NewBooking(weeks: 2);
+        var booking = NewPaidBooking(weeks: 2);
 
         booking.Reject("  Bận việc gia đình ");
 
@@ -267,7 +270,7 @@ public class BookingTests
     [Fact]
     public void Reject_WithoutReason_IsAllowed()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
 
         booking.Reject(null);
 
@@ -278,7 +281,7 @@ public class BookingTests
     [Fact]
     public void Reject_Confirmed_Throws()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
 
         ShouldFail(() => booking.Reject(null), "booking.invalid_status");
@@ -289,7 +292,7 @@ public class BookingTests
     [Fact]
     public void StudentCancel_Pending_AnyTime()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
 
         booking.Cancel(
             BookingParty.Student,
@@ -307,7 +310,7 @@ public class BookingTests
     [Fact]
     public void StudentCancel_Confirmed_24HoursBefore_IsAllowed()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
 
         booking.Cancel(
@@ -324,7 +327,7 @@ public class BookingTests
     [Fact]
     public void StudentCancel_Confirmed_Within24Hours_Throws()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
 
         ShouldFail(
@@ -344,7 +347,7 @@ public class BookingTests
     [Fact]
     public void StudentCancel_UsesConfiguredWindow()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
         var policy = new BookingPolicy { FreeCancellationHours = 48 };
 
@@ -358,7 +361,7 @@ public class BookingTests
     public void StudentCancel_Recurring_WindowIsMeasuredFromNextScheduledSession()
     {
         var tutor = ApprovedTutor();
-        var booking = NewBooking(tutor, weeks: 3);
+        var booking = NewPaidBooking(tutor, weeks: 3);
         booking.Confirm(Now);
         var first = booking.Sessions.OrderBy(s => s.StartsAt).First();
         booking.CompleteSession(first.Id, first.EndsAt);
@@ -378,7 +381,7 @@ public class BookingTests
     public void StudentCancel_PastUnresolvedSession_IsIgnoredByWindow_AndStaysScheduled()
     {
         // Buổi 1 đã qua giờ, gia sư chưa chốt; buổi 2 còn ~7 ngày → vẫn trong hạn huỷ miễn phí.
-        var booking = NewBooking(weeks: 2);
+        var booking = NewPaidBooking(weeks: 2);
         booking.Confirm(Now);
         var sessions = booking.Sessions.OrderBy(s => s.StartsAt).ToList();
         var now = sessions[0].EndsAt.AddHours(1);
@@ -396,7 +399,7 @@ public class BookingTests
     public void StudentCancel_SessionInProgress_NextWithin24h_Throws_AndNothingChanges()
     {
         // Buổi đang diễn ra không tính; buổi sắp tới (tuần sau, còn ~167 giờ) < hạn 200 giờ → hết hạn huỷ.
-        var booking = NewBooking(weeks: 2);
+        var booking = NewPaidBooking(weeks: 2);
         booking.Confirm(Now);
         var first = booking.Sessions.OrderBy(s => s.StartsAt).First();
         var policy = new BookingPolicy { FreeCancellationHours = 200 };
@@ -412,7 +415,7 @@ public class BookingTests
     [Fact]
     public void Cancel_Confirmed_NoUpcomingSession_StudentWindowPassed_TutorNoUpcoming()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
         var at = NextMonday18.AddMinutes(10);
 
@@ -430,7 +433,7 @@ public class BookingTests
     [Fact]
     public void TutorCancel_SessionInProgress_KeepsIt_ThenCompleteOnCancelledBooking_StaysCancelled()
     {
-        var booking = NewBooking(weeks: 3);
+        var booking = NewPaidBooking(weeks: 3);
         booking.Confirm(Now);
         var sessions = booking.Sessions.OrderBy(s => s.StartsAt).ToList();
 
@@ -458,7 +461,7 @@ public class BookingTests
     [Fact]
     public void MarkNoShow_PastSessionOfCancelledBooking_StaysCancelled()
     {
-        var booking = NewBooking(weeks: 2);
+        var booking = NewPaidBooking(weeks: 2);
         booking.Confirm(Now);
         var first = booking.Sessions.OrderBy(s => s.StartsAt).First();
         booking.Cancel(BookingParty.Student, null, first.EndsAt, BookingPolicy.Default);
@@ -474,7 +477,7 @@ public class BookingTests
     public void Cancel_PendingAfterFirstStart_CancelsAllSessions()
     {
         // Lịch chờ không hoàn thành được nên không giữ buổi quá giờ nào.
-        var booking = NewBooking(weeks: 2);
+        var booking = NewPaidBooking(weeks: 2);
 
         booking.Cancel(
             BookingParty.Student,
@@ -489,7 +492,7 @@ public class BookingTests
     [Fact]
     public void CompleteSession_RejectedBooking_Throws()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Reject(null);
         var session = booking.Sessions.Single();
 
@@ -502,7 +505,7 @@ public class BookingTests
     [Fact]
     public void TutorCancel_Confirmed_AnyTime_WithReason()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
 
         booking.Cancel(
@@ -522,7 +525,7 @@ public class BookingTests
     [InlineData("  ")]
     public void TutorCancel_WithoutReason_Throws(string? reason)
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
 
         ShouldFail(
@@ -536,7 +539,7 @@ public class BookingTests
     {
         ShouldFail(
             () =>
-                NewBooking()
+                NewPaidBooking()
                     .Cancel(
                         BookingParty.Student,
                         new string('a', 1001),
@@ -550,7 +553,7 @@ public class BookingTests
     [Fact]
     public void Cancel_AlreadyCancelled_Throws()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Cancel(BookingParty.Student, null, Now, BookingPolicy.Default);
 
         ShouldFail(
@@ -563,7 +566,7 @@ public class BookingTests
     public void Cancel_UndefinedParty_Throws()
     {
         ShouldFail(
-            () => NewBooking().Cancel((BookingParty)5, "x", Now, BookingPolicy.Default),
+            () => NewPaidBooking().Cancel((BookingParty)5, "x", Now, BookingPolicy.Default),
             "booking.invalid_party"
         );
     }
@@ -573,7 +576,7 @@ public class BookingTests
     [Fact]
     public void CompleteSession_AfterEnd_CompletesBooking_WhenNoScheduledLeft()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
         var session = booking.Sessions.Single();
         booking.CanBeReviewed.ShouldBeFalse();
@@ -589,7 +592,7 @@ public class BookingTests
     [Fact]
     public void CompleteSession_Recurring_StaysConfirmed_UntilLastSession()
     {
-        var booking = NewBooking(weeks: 2);
+        var booking = NewPaidBooking(weeks: 2);
         booking.Confirm(Now);
         var sessions = booking.Sessions.OrderBy(s => s.StartsAt).ToList();
 
@@ -607,7 +610,7 @@ public class BookingTests
     [Fact]
     public void MarkNoShow_Only_CompletesBooking_ButCannotBeReviewed()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
         var session = booking.Sessions.Single();
 
@@ -620,7 +623,7 @@ public class BookingTests
     [Fact]
     public void CompleteSession_BeforeEnd_Throws()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
         var session = booking.Sessions.Single();
 
@@ -637,7 +640,7 @@ public class BookingTests
     [Fact]
     public void CompleteSession_PendingBooking_Throws()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         var session = booking.Sessions.Single();
 
         ShouldFail(
@@ -649,7 +652,7 @@ public class BookingTests
     [Fact]
     public void CompleteSession_UnknownOrAlreadyDone_Throws()
     {
-        var booking = NewBooking(weeks: 2);
+        var booking = NewPaidBooking(weeks: 2);
         booking.Confirm(Now);
         var first = booking.Sessions.OrderBy(s => s.StartsAt).First();
         booking.CompleteSession(first.Id, first.EndsAt);
@@ -670,7 +673,7 @@ public class BookingTests
     public void Expire_PendingPastFirstStart_IsExpired()
     {
         // Đặt 3 giờ trước buổi đầu nên hạn chờ 48 giờ chưa tới — chỉ điều kiện "buổi đầu đã tới giờ" quyết định.
-        var booking = NewBooking(weeks: 2, now: NextMonday18.AddHours(-3));
+        var booking = NewPaidBooking(weeks: 2, now: NextMonday18.AddHours(-3));
         booking.IsExpiredAt(NextMonday18.AddSeconds(-1)).ShouldBeFalse();
         booking.IsExpiredAt(NextMonday18).ShouldBeTrue();
 
@@ -682,7 +685,7 @@ public class BookingTests
     }
 
     [Fact]
-    public void Create_StampsCreatedAt_ForPendingTtl()
+    public void Create_StampsCreatedAt_ForPaymentTimeout()
     {
         NewBooking().CreatedAt.ShouldBe(Now);
     }
@@ -691,7 +694,7 @@ public class BookingTests
     public void IsExpiredAt_TutorSilentPastPendingTtl_EvenBeforeFirstSession()
     {
         // Đặt thứ Tư 08:00, buổi đầu thứ Hai tuần sau: hết hạn sau 48 giờ không phản hồi.
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
 
         booking.IsExpiredAt(Now.AddHours(48).AddSeconds(-1)).ShouldBeFalse();
         booking.IsExpiredAt(Now.AddHours(48)).ShouldBeTrue();
@@ -710,11 +713,11 @@ public class BookingTests
     [Fact]
     public void Confirm_AfterPendingTtl_Throws_BeforeTtl_Ok()
     {
-        var late = NewBooking();
+        var late = NewPaidBooking();
         ShouldFail(() => late.Confirm(Now.AddHours(48)), "booking.expired");
         late.Status.ShouldBe(BookingStatus.Pending);
 
-        var inTime = NewBooking();
+        var inTime = NewPaidBooking();
         inTime.Confirm(Now.AddHours(47));
         inTime.Status.ShouldBe(BookingStatus.Confirmed);
     }
@@ -722,13 +725,13 @@ public class BookingTests
     [Fact]
     public void Expire_NotYetDue_Throws()
     {
-        ShouldFail(() => NewBooking().Expire(Now), "booking.not_expired");
+        ShouldFail(() => NewPaidBooking().Expire(Now), "booking.not_expired");
     }
 
     [Fact]
     public void Expire_Confirmed_Throws()
     {
-        var booking = NewBooking();
+        var booking = NewPaidBooking();
         booking.Confirm(Now);
 
         booking.IsExpiredAt(NextMonday18.AddDays(1)).ShouldBeFalse();
@@ -738,7 +741,7 @@ public class BookingTests
     [Fact]
     public void MarkReminderSent_SetsFlag()
     {
-        var session = NewBooking().Sessions.Single();
+        var session = NewPaidBooking().Sessions.Single();
 
         session.MarkReminderSent();
 
@@ -748,7 +751,7 @@ public class BookingTests
     [Fact]
     public void ClearReminderSent_ResetsFlag_ForRetry()
     {
-        var session = NewBooking().Sessions.Single();
+        var session = NewPaidBooking().Sessions.Single();
         session.MarkReminderSent();
 
         session.ClearReminderSent();

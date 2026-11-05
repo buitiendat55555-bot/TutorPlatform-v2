@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Application.Bookings.Actions;
 using TutorPlatform.Application.Common.Behaviors;
+using TutorPlatform.Application.Payouts;
 
 namespace TutorPlatform.Application;
 
@@ -27,6 +28,9 @@ public static class DependencyInjection
 
         services.AddScoped<EmailConfirmationSender>();
         services.AddScoped<BookingActionContext>();
+        services.AddScoped<EscrowLedger>();
+        services.AddScoped<Withdrawals.WithdrawalTransitions>();
+        services.AddSingleton<Common.Jobs.JobFailureTracker>();
 
         return services;
     }

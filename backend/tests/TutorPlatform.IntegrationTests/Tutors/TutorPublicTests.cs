@@ -668,6 +668,7 @@ public class TutorPublicTests(ApiFactory factory) : DatabaseTest(factory)
             created,
             Vn
         );
+        booking.MarkPaid(created);
         booking.Confirm(created);
         booking.CompleteSession(booking.Sessions.Single().Id, start.AddHours(2).ToUniversalTime());
         await SaveAsync(booking, Review.Create(booking, student.Id, rating, comment));

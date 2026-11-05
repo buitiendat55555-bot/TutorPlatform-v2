@@ -1,0 +1,47 @@
+using Mediator;
+using TutorPlatform.Application.Auth;
+using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Payments.Common;
+
+namespace TutorPlatform.Application.Payments.Queries;
+
+/// <summary>Trạng thái giao dịch theo mã (sau khi cổng redirect về).</summary>
+public sealed record GetPaymentQuery(string TxnRef) : IQuery<Result<PaymentDto>>;
+
+/// <summary>Chỉ chủ giao dịch xem được; mã lạ hoặc của người khác → 404 <c>payment.not_found</c> (chống IDOR).</summary>
+public sealed class GetPaymentQueryHandler(
+    IAppDbContext db,
+    IQueryExecutor executor,
+    ICurrentUser currentUser
+) : IQueryHandler<GetPaymentQuery, Result<PaymentDto>>
+{
+    public async ValueTask<Result<PaymentDto>> Handle(
+        GetPaymentQuery query,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (currentUser.UserId is not { } userId)
+        {
+            return AuthErrors.Unauthenticated;
+        }
+
+        var dto = await executor.FirstOrDefaultAsync(
+            db.Payments.Where(p => p.TxnRef == query.TxnRef && p.UserId == userId)
+                .Select(p => new PaymentDto(
+                    p.TxnRef,
+                    p.BookingId,
+                    p.Amount,
+                    p.Provider,
+                    p.Status,
+                    p.ResponseCode,
+                    p.CreatedAt,
+                    p.ExpiresAt,
+                    p.ProcessedAt
+                )),
+            cancellationToken
+        );
+        return dto is null ? PaymentErrors.NotFound : dto;
+    }
+}

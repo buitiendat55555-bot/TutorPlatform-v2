@@ -23,7 +23,7 @@ public class CreateBookingHandlerTests
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task Single_CreatesPendingBooking_WithLockedPriceAndTotal()
+    public async Task Single_CreatesAwaitingPaymentBooking_WithLockedPriceAndTotal()
     {
         var tutor = _ctx.AddTutor("Nguyễn Văn Gia Sư");
 
@@ -31,7 +31,7 @@ public class CreateBookingHandlerTests
 
         result.IsSuccess.ShouldBeTrue(result.Error?.Code);
         var dto = result.Value;
-        dto.Status.ShouldBe(BookingStatus.Pending);
+        dto.Status.ShouldBe(BookingStatus.AwaitingPayment);
         dto.Type.ShouldBe(BookingType.Single);
         dto.StudentId.ShouldBe(_studentId);
         dto.StudentName.ShouldBe("Học viên B");
@@ -87,6 +87,33 @@ public class CreateBookingHandlerTests
         var tutor = _ctx.AddTutor();
         _ctx.AddBooking(tutor, _studentId, NextMonday18.AddDays(14));
         _ctx.Time.Advance(TimeSpan.FromHours(48));
+
+        var result = await _ctx.CreateHandler()
+            .Handle(_ctx.CreateCommand(tutor, NextMonday18.AddDays(7)), Ct);
+
+        result.IsSuccess.ShouldBeTrue(result.Error?.Code);
+    }
+
+    [Fact]
+    public async Task UnpaidBookings_CountTowardPendingLimit()
+    {
+        var tutors = Enumerable.Range(0, 4).Select(i => _ctx.AddTutor($"GS {i}")).ToList();
+        _ctx.AddBooking(tutors[0], _studentId, NextMonday18.AddDays(7), paid: false);
+        _ctx.AddBooking(tutors[1], _studentId, NextMonday18.AddDays(14), paid: false);
+        _ctx.AddBooking(tutors[2], _studentId, NextMonday18.AddDays(21));
+
+        var sameTutor = await _ctx.CreateHandler().Handle(_ctx.CreateCommand(tutors[0]), Ct);
+        sameTutor.Error!.Code.ShouldBe("booking.too_many_pending");
+        var blocked = await _ctx.CreateHandler().Handle(_ctx.CreateCommand(tutors[3]), Ct);
+        blocked.Error!.Code.ShouldBe("booking.too_many_pending");
+    }
+
+    [Fact]
+    public async Task UnpaidPastPaymentTimeout_NotYetExpiredByJob_IsNotCounted()
+    {
+        var tutor = _ctx.AddTutor();
+        _ctx.AddBooking(tutor, _studentId, NextMonday18.AddDays(14), paid: false);
+        _ctx.Time.Advance(TimeSpan.FromMinutes(15));
 
         var result = await _ctx.CreateHandler()
             .Handle(_ctx.CreateCommand(tutor, NextMonday18.AddDays(7)), Ct);

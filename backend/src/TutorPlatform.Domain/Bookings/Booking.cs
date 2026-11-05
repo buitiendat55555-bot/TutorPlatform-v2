@@ -31,7 +31,7 @@ public sealed class Booking : AuditableEntity
         Mode = mode;
         Type = type;
         HourlyRate = tutor.HourlyRate;
-        Status = BookingStatus.Pending;
+        Status = BookingStatus.AwaitingPayment;
     }
 
     /// <summary>Id tài khoản học viên (<c>users.id</c>).</summary>
@@ -63,6 +63,16 @@ public sealed class Booking : AuditableEntity
 
     public DateTimeOffset? CancelledAt { get; private set; }
 
+    /// <summary>Thời điểm thanh toán thành công (UTC) — mốc bắt đầu hạn chờ gia sư xác nhận (<see cref="BookingPolicy.PendingTtl"/>).</summary>
+    public DateTimeOffset? PaidAt { get; private set; }
+
+    /// <summary>
+    /// % phí nền tảng chốt lúc thanh toán (<see cref="MarkPaid"/>) — giải ngân dùng giá trị này, đổi cấu hình
+    /// <c>Payments:PlatformFeePercent</c> sau đó không ảnh hưởng lịch đã trả. <c>null</c>: chưa trả (hoặc dữ liệu trả trước
+    /// khi có cột — giải ngân dùng cấu hình hiện tại).
+    /// </summary>
+    public decimal? PlatformFeePercent { get; private set; }
+
     public IReadOnlyCollection<BookingSession> Sessions => _sessions.AsReadOnly();
 
     /// <summary>Có ít nhất một buổi đã hoàn thành ⇒ học viên được đánh giá (D8), kể cả khi sau đó lịch bị huỷ.</summary>
@@ -72,7 +82,7 @@ public sealed class Booking : AuditableEntity
     public DateTimeOffset FirstStartsAt => _sessions.Min(s => s.StartsAt);
 
     /// <summary>
-    /// Tạo lịch đặt <see cref="BookingStatus.Pending"/>. <paramref name="weeks"/> = 1 là đơn lẻ, 2–12 là định kỳ mỗi tuần
+    /// Tạo lịch đặt <see cref="BookingStatus.AwaitingPayment"/> (giữ chỗ chờ thanh toán — P1). <paramref name="weeks"/> = 1 là đơn lẻ, 2–12 là định kỳ mỗi tuần
     /// cùng giờ địa phương. Kiểm tra: gia sư đã duyệt, không tự đặt mình, dạy môn + cấp, hình thức phù hợp, thời lượng
     /// 60–180 phút bước 30, bắt đầu ≥ 2 giờ sau <paramref name="now"/> và trong 60 ngày tới (mốc 30 phút), mọi buổi nằm
     /// trọn trong lịch rảnh (cần nạp <see cref="TutorProfile.Subjects"/> và <see cref="TutorProfile.Availability"/>).
@@ -201,7 +211,7 @@ public sealed class Booking : AuditableEntity
         }
 
         booking.TotalAmount = booking._sessions.Sum(s => s.Amount);
-        // Mốc bắt đầu hạn chờ xác nhận (PendingTtl); Infrastructure ghi lại cùng giá trị đồng hồ khi lưu.
+        // Mốc bắt đầu hạn thanh toán (PaymentTimeout); Infrastructure ghi lại cùng giá trị đồng hồ khi lưu.
         booking.CreatedAt = now;
         return booking;
     }
@@ -211,8 +221,43 @@ public sealed class Booking : AuditableEntity
         Math.Round(hourlyRate * durationMinutes / 60m, 0, MidpointRounding.AwayFromZero);
 
     /// <summary>
-    /// Gia sư xác nhận lịch chờ; không xác nhận được khi lịch đã hết hạn chờ (<see cref="IsExpiredAt"/>: buổi đầu đã tới
-    /// giờ hoặc quá <see cref="BookingPolicy.PendingTtl"/> kể từ lúc đặt) — job nền sẽ chuyển nó sang Expired.
+    /// Thanh toán thành công (IPN hoặc trả bằng ví — P1, P6): <see cref="BookingStatus.AwaitingPayment"/> →
+    /// <see cref="BookingStatus.Pending"/>, mọi buổi <see cref="PayoutStatus.Held"/>, <see cref="PaidAt"/> =
+    /// <paramref name="now"/> (mốc hạn chờ gia sư). Vẫn nhận khi đã quá hạn thanh toán mà job chưa chuyển Expired (chỗ
+    /// còn giữ), nhưng không nhận khi buổi đầu đã tới giờ (<c>booking.expired</c>) — khi đó tiền vào ví học viên (P7).
+    /// Chốt <paramref name="platformFeePercent"/> (0–<see cref="BookingPolicy.MaxPlatformFeePercent"/>) vào
+    /// <see cref="PlatformFeePercent"/>.
+    /// </summary>
+    public void MarkPaid(
+        DateTimeOffset now,
+        decimal platformFeePercent = BookingPolicy.DefaultPlatformFeePercent
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(platformFeePercent);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(
+            platformFeePercent,
+            BookingPolicy.MaxPlatformFeePercent
+        );
+        EnsureStatus(BookingStatus.AwaitingPayment);
+        if (FirstStartsAt <= now)
+        {
+            throw new DomainException("booking.expired", DomainMessages.BookingExpired);
+        }
+
+        foreach (var session in _sessions)
+        {
+            session.Hold();
+        }
+
+        PaidAt = now.ToUniversalTime();
+        PlatformFeePercent = platformFeePercent;
+        Status = BookingStatus.Pending;
+    }
+
+    /// <summary>
+    /// Gia sư xác nhận lịch chờ (đã thanh toán); không xác nhận được khi lịch đã hết hạn chờ (<see cref="IsExpiredAt"/>:
+    /// buổi đầu đã tới giờ hoặc quá <see cref="BookingPolicy.PendingTtl"/> kể từ lúc trả) — job nền sẽ chuyển nó sang
+    /// Expired. Lịch chưa trả (<see cref="BookingStatus.AwaitingPayment"/>) ⇒ <c>booking.invalid_status</c>.
     /// </summary>
     public void Confirm(DateTimeOffset now, BookingPolicy? policy = null)
     {
@@ -225,32 +270,41 @@ public sealed class Booking : AuditableEntity
         Status = BookingStatus.Confirmed;
     }
 
-    /// <summary>Gia sư từ chối lịch chờ (lý do tuỳ chọn); mọi buổi bị huỷ.</summary>
-    public void Reject(string? reason)
+    /// <summary>Gia sư từ chối lịch chờ (lý do tuỳ chọn); mọi buổi bị huỷ. Trả về số tiền cần hoàn (100% — P5).</summary>
+    public decimal Reject(string? reason)
     {
         EnsureStatus(BookingStatus.Pending);
         RejectionReason = ValidReason(reason);
-        CancelScheduledSessions();
+        var refund = CancelScheduledSessions();
         Status = BookingStatus.Rejected;
+        return refund;
     }
 
     /// <summary>
-    /// Huỷ lịch (D6). Học viên: lịch chờ huỷ bất kỳ lúc nào; lịch đã xác nhận chỉ khi buổi
+    /// Huỷ lịch (D6). Học viên: lịch chưa trả/chờ huỷ bất kỳ lúc nào; lịch đã xác nhận chỉ khi buổi
     /// <see cref="SessionStatus.Scheduled"/> <b>sắp tới</b> sớm nhất (bắt đầu sau <paramref name="now"/>) còn ≥
     /// <see cref="BookingPolicy.FreeCancellationWindow"/> — buổi đã qua giờ mà gia sư chưa chốt không tính. Gia sư: bất
     /// kỳ lúc nào nhưng bắt buộc lý do.
     /// <para>
-    /// Lịch chờ: mọi buổi bị huỷ. Lịch đã xác nhận: chỉ buổi <see cref="SessionStatus.Scheduled"/> bắt đầu sau
+    /// Lịch chưa trả/chờ: mọi buổi bị huỷ. Lịch đã xác nhận: chỉ buổi <see cref="SessionStatus.Scheduled"/> bắt đầu sau
     /// <paramref name="now"/> bị huỷ; buổi đã tới/qua giờ mà chưa chốt giữ <see cref="SessionStatus.Scheduled"/> để gia
     /// sư vẫn đánh dấu hoàn thành/vắng mặt được (booking vẫn <see cref="BookingStatus.Cancelled"/>). Lịch đã xác nhận
     /// không còn buổi sắp tới nào thì không có gì để huỷ (học viên: hết hạn huỷ; gia sư:
     /// <c>booking.no_upcoming_sessions</c>).
     /// </para>
+    /// Trả về số tiền cần hoàn: tổng tiền các buổi bị huỷ đang <see cref="PayoutStatus.Held"/> (P5).
     /// </summary>
-    public void Cancel(BookingParty by, string? reason, DateTimeOffset now, BookingPolicy policy)
+    public decimal Cancel(BookingParty by, string? reason, DateTimeOffset now, BookingPolicy policy)
     {
         ArgumentNullException.ThrowIfNull(policy);
-        if (Status is not (BookingStatus.Pending or BookingStatus.Confirmed))
+        if (
+            Status
+            is not (
+                BookingStatus.AwaitingPayment
+                or BookingStatus.Pending
+                or BookingStatus.Confirmed
+            )
+        )
         {
             throw InvalidStatus();
         }
@@ -294,6 +348,7 @@ public sealed class Booking : AuditableEntity
                 );
         }
 
+        decimal refund;
         if (Status == BookingStatus.Confirmed)
         {
             if (upcoming is null)
@@ -304,65 +359,147 @@ public sealed class Booking : AuditableEntity
                 );
             }
 
-            CancelScheduledSessions(startingAfter: now);
+            refund = CancelScheduledSessions(startingAfter: now);
         }
         else
         {
-            CancelScheduledSessions();
+            refund = CancelScheduledSessions();
         }
 
         CancelReason = validReason;
         CancelledBy = by;
         CancelledAt = now;
         Status = BookingStatus.Cancelled;
+        return refund;
     }
 
     /// <summary>
     /// Gia sư đánh dấu buổi đã học (sau giờ kết thúc — D7). Lịch đã xác nhận, hoặc lịch đã huỷ nhưng buổi này đã tới giờ
-    /// trước lúc huỷ nên vẫn <see cref="SessionStatus.Scheduled"/> (xem <see cref="Cancel"/>).
+    /// trước lúc huỷ nên vẫn <see cref="SessionStatus.Scheduled"/> (xem <see cref="Cancel"/>). Tiền buổi chuyển
+    /// <see cref="PayoutStatus.ReleasePending"/>, giải ngân sau <see cref="BookingPolicy.DisputeWindow"/> (P3).
     /// </summary>
-    public BookingSession CompleteSession(Guid sessionId, DateTimeOffset now)
+    public BookingSession CompleteSession(
+        Guid sessionId,
+        DateTimeOffset now,
+        BookingPolicy? policy = null
+    )
     {
         var session = EndedScheduledSession(sessionId, now);
-        session.Complete(now);
+        session.Complete(now, (policy ?? BookingPolicy.Default).DisputeWindow);
+        CompleteIfFinished();
+        return session;
+    }
+
+    /// <summary>
+    /// Job nền tự hoàn thành buổi gia sư không chốt: buổi <see cref="SessionStatus.Scheduled"/> đang
+    /// <see cref="PayoutStatus.Held"/> của lịch đã xác nhận (hoặc đã huỷ nhưng buổi này qua giờ trước lúc huỷ), kết thúc từ
+    /// <see cref="BookingPolicy.AutoCompleteAfter"/> trở lên ⇒ <see cref="SessionStatus.Completed"/> với
+    /// <see cref="BookingSession.CompletedAutomatically"/>, tiền chuyển <see cref="PayoutStatus.ReleasePending"/> với cửa sổ
+    /// khiếu nại như thường (học viên vẫn khiếu nại được). Lịch xác nhận hết buổi chờ ⇒ <see cref="BookingStatus.Completed"/>.
+    /// Chưa tới hạn ⇒ <c>booking.auto_complete_not_due</c>.
+    /// </summary>
+    public BookingSession AutoCompleteSession(
+        Guid sessionId,
+        DateTimeOffset now,
+        BookingPolicy? policy = null
+    )
+    {
+        var p = policy ?? BookingPolicy.Default;
+        var session = EndedScheduledSession(sessionId, now);
+        if (session.PayoutStatus != PayoutStatus.Held || session.EndsAt + p.AutoCompleteAfter > now)
+        {
+            throw new DomainException(
+                "booking.auto_complete_not_due",
+                DomainMessages.BookingAutoCompleteNotDue
+            );
+        }
+
+        session.CompleteAutomatically(now, p.DisputeWindow);
         CompleteIfFinished();
         return session;
     }
 
     /// <summary>
     /// Gia sư đánh dấu học viên vắng mặt (sau giờ kết thúc — D7); như <see cref="CompleteSession"/>, chạy được cả trên
-    /// lịch đã huỷ cho buổi đã qua giờ chưa chốt.
+    /// lịch đã huỷ cho buổi đã qua giờ chưa chốt. Gia sư vẫn được trả tiền buổi (P3).
     /// </summary>
-    public BookingSession MarkNoShow(Guid sessionId, DateTimeOffset now)
+    public BookingSession MarkNoShow(
+        Guid sessionId,
+        DateTimeOffset now,
+        BookingPolicy? policy = null
+    )
     {
         var session = EndedScheduledSession(sessionId, now);
-        session.MarkNoShow(now);
+        session.MarkNoShow(now, (policy ?? BookingPolicy.Default).DisputeWindow);
         CompleteIfFinished();
         return session;
     }
 
     /// <summary>
-    /// Lịch chờ hết hạn ⇒ cần chuyển <see cref="BookingStatus.Expired"/>: buổi đầu đã tới giờ bắt đầu, HOẶC gia sư không
-    /// phản hồi sau <see cref="BookingPolicy.PendingTtl"/> kể từ <see cref="AuditableEntity.CreatedAt"/> (mặc định
-    /// <see cref="BookingPolicy.Default"/>).
+    /// Lịch cần chuyển <see cref="BookingStatus.Expired"/> (mặc định <see cref="BookingPolicy.Default"/>):
+    /// <see cref="BookingStatus.AwaitingPayment"/> quá <see cref="BookingPolicy.PaymentTimeout"/> kể từ
+    /// <see cref="AuditableEntity.CreatedAt"/> hoặc buổi đầu đã tới giờ; <see cref="BookingStatus.Pending"/> mà gia sư
+    /// không phản hồi sau <see cref="BookingPolicy.PendingTtl"/> kể từ <see cref="PaidAt"/> hoặc buổi đầu đã tới giờ.
     /// </summary>
-    public bool IsExpiredAt(DateTimeOffset now, BookingPolicy? policy = null) =>
-        Status == BookingStatus.Pending
-        && (
-            FirstStartsAt <= now || CreatedAt + (policy ?? BookingPolicy.Default).PendingTtl <= now
-        );
-
-    /// <summary>Hết hạn lịch chờ (job nền — D5, D9; điều kiện ở <see cref="IsExpiredAt"/>); mọi buổi bị huỷ.</summary>
-    public void Expire(DateTimeOffset now, BookingPolicy? policy = null)
+    public bool IsExpiredAt(DateTimeOffset now, BookingPolicy? policy = null)
     {
-        EnsureStatus(BookingStatus.Pending);
+        var p = policy ?? BookingPolicy.Default;
+        return Status switch
+        {
+            BookingStatus.AwaitingPayment => FirstStartsAt <= now
+                || CreatedAt + p.PaymentTimeout <= now,
+            BookingStatus.Pending => FirstStartsAt <= now
+                || (PaidAt ?? CreatedAt) + p.PendingTtl <= now,
+            _ => false,
+        };
+    }
+
+    /// <summary>
+    /// Hết hạn lịch chưa trả/chờ (job nền — D5, D9, P1; điều kiện ở <see cref="IsExpiredAt"/>); mọi buổi bị huỷ. Trả về
+    /// số tiền cần hoàn (lịch đã trả mà gia sư không phản hồi — P5; lịch chưa trả: 0).
+    /// </summary>
+    public decimal Expire(DateTimeOffset now, BookingPolicy? policy = null)
+    {
+        if (Status is not (BookingStatus.AwaitingPayment or BookingStatus.Pending))
+        {
+            throw InvalidStatus();
+        }
+
         if (!IsExpiredAt(now, policy))
         {
             throw new DomainException("booking.not_expired", DomainMessages.BookingNotExpired);
         }
 
-        CancelScheduledSessions();
+        var refund = CancelScheduledSessions();
         Status = BookingStatus.Expired;
+        return refund;
+    }
+
+    /// <summary>
+    /// Giải ngân tiền một buổi <see cref="PayoutStatus.ReleasePending"/> đã hết cửa sổ khiếu nại (job — P3). Trả về buổi
+    /// (để lấy <see cref="BookingSession.Amount"/>).
+    /// </summary>
+    public BookingSession ReleaseSessionPayout(Guid sessionId, DateTimeOffset now)
+    {
+        var session = FindSession(sessionId);
+        session.Release(now);
+        return session;
+    }
+
+    /// <summary>Học viên khiếu nại buổi (qua <c>SessionDispute.Open</c>): chỉ trong cửa sổ khiếu nại (P10).</summary>
+    internal BookingSession DisputeSession(Guid sessionId, DateTimeOffset now)
+    {
+        var session = FindSession(sessionId);
+        session.Dispute(now);
+        return session;
+    }
+
+    /// <summary>Admin chốt khiếu nại (qua <c>SessionDispute.Resolve</c>).</summary>
+    internal BookingSession ResolveSessionDispute(Guid sessionId, bool release)
+    {
+        var session = FindSession(sessionId);
+        session.ResolveDispute(release);
+        return session;
     }
 
     /// <summary>
@@ -393,6 +530,13 @@ public sealed class Booking : AuditableEntity
             MessageFormat.Format(DomainMessages.BookingInvalidReason, BookingPolicy.ReasonMaxLength)
         );
 
+    private BookingSession FindSession(Guid sessionId) =>
+        _sessions.Find(s => s.Id == sessionId)
+        ?? throw new DomainException(
+            "booking.session_not_found",
+            DomainMessages.BookingSessionNotFound
+        );
+
     private BookingSession EndedScheduledSession(Guid sessionId, DateTimeOffset now)
     {
         // Lịch đã huỷ chỉ còn buổi Scheduled là buổi đã tới giờ trước lúc huỷ (Cancel huỷ mọi buổi sắp tới).
@@ -401,12 +545,7 @@ public sealed class Booking : AuditableEntity
             throw InvalidStatus();
         }
 
-        var session =
-            _sessions.Find(s => s.Id == sessionId)
-            ?? throw new DomainException(
-                "booking.session_not_found",
-                DomainMessages.BookingSessionNotFound
-            );
+        var session = FindSession(sessionId);
         if (session.Status != SessionStatus.Scheduled)
         {
             throw new DomainException(
@@ -441,9 +580,13 @@ public sealed class Booking : AuditableEntity
         }
     }
 
-    /// <summary>Huỷ buổi <see cref="SessionStatus.Scheduled"/> (chỉ buổi bắt đầu sau <paramref name="startingAfter"/> nếu có).</summary>
-    private void CancelScheduledSessions(DateTimeOffset? startingAfter = null)
+    /// <summary>
+    /// Huỷ buổi <see cref="SessionStatus.Scheduled"/> (chỉ buổi bắt đầu sau <paramref name="startingAfter"/> nếu có);
+    /// trả về tổng tiền đang giữ của các buổi đó (chuyển <see cref="PayoutStatus.Refunded"/>).
+    /// </summary>
+    private decimal CancelScheduledSessions(DateTimeOffset? startingAfter = null)
     {
+        var refund = 0m;
         foreach (
             var session in _sessions.Where(s =>
                 s.Status == SessionStatus.Scheduled
@@ -451,8 +594,10 @@ public sealed class Booking : AuditableEntity
             )
         )
         {
-            session.Cancel();
+            refund += session.Cancel();
         }
+
+        return refund;
     }
 
     private void EnsureStatus(BookingStatus expected)

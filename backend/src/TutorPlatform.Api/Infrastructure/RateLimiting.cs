@@ -44,8 +44,69 @@ public sealed class BookingCreateRateLimitOptions
     public int WindowSeconds { get; set; } = 60;
 }
 
+/// <summary>
+/// Giới hạn tần suất tạo thanh toán (<c>POST /api/bookings/{id}/payments</c>, <c>pay-with-wallet</c>; mục
+/// <c>RateLimiting:PaymentCreate</c>) theo người dùng: chặn spam tạo giao dịch/URL cổng.
+/// </summary>
+public sealed class PaymentCreateRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:PaymentCreate";
+
+    public int PermitLimit { get; set; } = 10;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
+/// <summary>
+/// Giới hạn tần suất tạo yêu cầu rút tiền (<c>POST /api/withdrawals</c>, mục <c>RateLimiting:WithdrawalCreate</c>) theo
+/// người dùng: chặn dò/spam yêu cầu rút.
+/// </summary>
+public sealed class WithdrawalCreateRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:WithdrawalCreate";
+
+    public int PermitLimit { get; set; } = 5;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
+/// <summary>
+/// Giới hạn tần suất theo IP cho callback cổng thanh toán (IPN, return URL, trang cổng giả lập — mục
+/// <c>RateLimiting:PaymentCallback</c>): rộng (mặc định 300/phút) vì VNPay gọi lại IPN nhiều lần, đủ chặn dò chữ ký hàng loạt.
+/// </summary>
+public sealed class PaymentCallbackRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:PaymentCallback";
+
+    public int PermitLimit { get; set; } = 300;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
+/// <summary>
+/// Giới hạn tần suất mở khiếu nại (<c>POST /api/bookings/{id}/sessions/{sessionId}/dispute</c>, mục
+/// <c>RateLimiting:DisputeCreate</c>) theo người dùng.
+/// </summary>
+public sealed class DisputeCreateRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:DisputeCreate";
+
+    public int PermitLimit { get; set; } = 10;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
 public static class RateLimiting
 {
+    /// <summary>Policy cho IPN/return/cổng giả lập: fixed window theo IP, ngân sách rộng.</summary>
+    public const string PaymentCallbackPolicy = "payment-callback";
+
+    /// <summary>Policy cho mở khiếu nại: fixed window theo id người dùng.</summary>
+    public const string DisputeCreatePolicy = "dispute-create";
+
+    /// <summary>Policy cho tạo yêu cầu rút tiền: fixed window theo id người dùng.</summary>
+    public const string WithdrawalCreatePolicy = "withdrawal-create";
+
     /// <summary>Policy cho đăng ký/đăng nhập/làm mới/gửi lại mail/xác nhận: fixed window theo IP.</summary>
     public const string AuthPolicy = "auth";
 
@@ -54,6 +115,9 @@ public static class RateLimiting
 
     /// <summary>Policy cho tạo lịch đặt: fixed window theo id người dùng (claim <c>sub</c>), chưa xác thực thì theo IP.</summary>
     public const string BookingCreatePolicy = "booking-create";
+
+    /// <summary>Policy cho tạo thanh toán: fixed window theo id người dùng.</summary>
+    public const string PaymentCreatePolicy = "payment-create";
 
     public static IServiceCollection AddApiRateLimiting(this IServiceCollection services)
     {
@@ -77,6 +141,42 @@ public static class RateLimiting
             .Validate(
                 o => o.PermitLimit > 0 && o.WindowSeconds > 0,
                 "RateLimiting:BookingCreate phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<PaymentCreateRateLimitOptions>()
+            .BindConfiguration(PaymentCreateRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:PaymentCreate phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<WithdrawalCreateRateLimitOptions>()
+            .BindConfiguration(WithdrawalCreateRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:WithdrawalCreate phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<PaymentCallbackRateLimitOptions>()
+            .BindConfiguration(PaymentCallbackRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:PaymentCallback phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<DisputeCreateRateLimitOptions>()
+            .BindConfiguration(DisputeCreateRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:DisputeCreate phải > 0."
             )
             .ValidateOnStart();
 
@@ -110,6 +210,54 @@ public static class RateLimiting
                     var limits = httpContext
                         .RequestServices.GetRequiredService<
                             IOptions<BookingCreateRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                PaymentCreatePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<PaymentCreateRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                WithdrawalCreatePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<WithdrawalCreateRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                PaymentCallbackPolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<PaymentCallbackRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerIp(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                DisputeCreatePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<DisputeCreateRateLimitOptions>
                         >()
                         .Value;
                     return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);

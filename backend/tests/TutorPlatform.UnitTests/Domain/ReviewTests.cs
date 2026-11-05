@@ -11,7 +11,7 @@ public class ReviewTests
 
     private static Booking CompletedBooking()
     {
-        var booking = NewBooking(studentId: StudentId);
+        var booking = NewPaidBooking(studentId: StudentId);
         booking.Confirm(Now);
         var session = booking.Sessions.Single();
         booking.CompleteSession(session.Id, session.EndsAt);
@@ -41,7 +41,7 @@ public class ReviewTests
     [Fact]
     public void Create_NoCompletedSession_Throws()
     {
-        var booking = NewBooking(studentId: StudentId);
+        var booking = NewPaidBooking(studentId: StudentId);
         booking.Confirm(Now);
 
         Should

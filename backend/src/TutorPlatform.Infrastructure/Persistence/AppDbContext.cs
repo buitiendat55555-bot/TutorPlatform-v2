@@ -6,9 +6,13 @@ using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Payments;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
+using TutorPlatform.Domain.Withdrawals;
 using TutorPlatform.Infrastructure.Identity;
 
 namespace TutorPlatform.Infrastructure.Persistence;
@@ -41,6 +45,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Review> Reviews => Set<Review>();
 
+    public DbSet<LedgerAccount> LedgerAccounts => Set<LedgerAccount>();
+
+    public DbSet<Journal> Journals => Set<Journal>();
+
+    public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
+
+    public DbSet<Payment> Payments => Set<Payment>();
+
+    public DbSet<Withdrawal> Withdrawals => Set<Withdrawal>();
+
+    public DbSet<SessionDispute> SessionDisputes => Set<SessionDispute>();
+
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     IQueryable<Subject> IAppDbContext.Subjects => Subjects;
@@ -62,6 +78,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<BookingSession> IAppDbContext.BookingSessions => BookingSessions;
 
     IQueryable<Review> IAppDbContext.Reviews => Reviews;
+
+    IQueryable<LedgerAccount> IAppDbContext.LedgerAccounts => LedgerAccounts;
+
+    IQueryable<Journal> IAppDbContext.Journals => Journals;
+
+    IQueryable<LedgerEntry> IAppDbContext.LedgerEntries => LedgerEntries;
+
+    IQueryable<Payment> IAppDbContext.Payments => Payments;
+
+    IQueryable<Withdrawal> IAppDbContext.Withdrawals => Withdrawals;
+
+    IQueryable<SessionDispute> IAppDbContext.SessionDisputes => SessionDisputes;
 
     void IAppDbContext.Add<TEntity>(TEntity entity) => Add(entity);
 

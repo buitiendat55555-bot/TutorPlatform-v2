@@ -2,7 +2,11 @@ using TutorPlatform.Domain.Bookings;
 
 namespace TutorPlatform.Application.Bookings.Common;
 
-/// <summary>Một buổi học của lịch đặt (thời gian UTC, tiền VND).</summary>
+/// <summary>
+/// Một buổi học của lịch đặt (thời gian UTC, tiền VND). <c>PayoutStatus</c>: trạng thái tiền escrow của buổi (P3) — gia sư
+/// và học viên thấy buổi đang chờ giải ngân, đã giải ngân, đã hoàn hay đang bị khiếu nại (<c>Disputed</c>);
+/// <c>ReleaseAfter</c>: hết cửa sổ khiếu nại.
+/// </summary>
 public sealed record BookingSessionDto(
     Guid Id,
     DateTimeOffset StartsAt,
@@ -10,7 +14,10 @@ public sealed record BookingSessionDto(
     int DurationMinutes,
     decimal Amount,
     SessionStatus Status,
-    DateTimeOffset? CompletedAt
+    PayoutStatus PayoutStatus,
+    DateTimeOffset? ReleaseAfter,
+    DateTimeOffset? CompletedAt,
+    bool CompletedAutomatically
 );
 
 /// <summary>

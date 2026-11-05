@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TutorPlatform.Application.Bookings.ExpirePending;
 using TutorPlatform.Application.Bookings.Reminders;
+using TutorPlatform.Application.Ledger;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Tutors;
@@ -108,6 +109,11 @@ public class BookingMaintenanceTests(ApiFactory factory) : DatabaseTest(factory)
         expiredBooking.Status.ShouldBe(BookingStatus.Expired);
         expiredBooking.Sessions.ShouldAllBe(s => s.Status == SessionStatus.Cancelled);
         bookings.Single(b => b.Id == upcoming).Status.ShouldBe(BookingStatus.Pending);
+        // Lịch đã trả hết hạn ⇒ hoàn tiền buổi về ví; lịch còn chờ vẫn giữ trong Escrow.
+        await Factory.ShouldHaveBalancesAsync(
+            (LedgerAccountKey.Available(studentId), expiredBooking.TotalAmount),
+            (LedgerAccountKey.Escrow(studentId), bookings.Single(b => b.Id == upcoming).TotalAmount)
+        );
 
         (await SendAsync(new ExpirePendingBookingsCommand())).ShouldBe(0);
     }
@@ -154,12 +160,15 @@ public class BookingMaintenanceTests(ApiFactory factory) : DatabaseTest(factory)
             createdAt,
             Vn
         );
+        // Đã thanh toán lúc đặt (GD3, P1): lịch Pending chờ gia sư như GD2.
+        booking.MarkPaid(createdAt);
         if (confirm)
         {
             booking.Confirm(createdAt);
         }
 
         await SaveAsync(booking);
+        await Factory.FundEscrowAsync(studentId, booking.TotalAmount);
         return booking.Id;
     }
 

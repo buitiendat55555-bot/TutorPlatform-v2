@@ -42,6 +42,24 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/bookings/{id}/sessions/{sessionId}/complete",
         "POST /api/bookings/{id}/sessions/{sessionId}/no-show",
         "POST /api/bookings/{id}/review",
+        "POST /api/bookings/{id}/payments",
+        "POST /api/bookings/{id}/pay-with-wallet",
+        "GET /api/payments/{txnRef}",
+        "POST /api/bookings/{id}/sessions/{sessionId}/dispute",
+        "GET /api/admin/disputes",
+        "POST /api/admin/disputes/{id}/resolve",
+        "GET /api/wallet",
+        "GET /api/wallet/transactions",
+        "POST /api/withdrawals",
+        "GET /api/withdrawals",
+        "POST /api/withdrawals/{id}/cancel",
+        "GET /api/admin/withdrawals",
+        "GET /api/admin/withdrawals/{id}",
+        "POST /api/admin/withdrawals/{id}/approve",
+        "POST /api/admin/withdrawals/{id}/reject",
+        "GET /api/admin/payments",
+        "GET /api/admin/finance/summary",
+        "GET /api/admin/finance/integrity",
     ];
 
     /// <summary>Endpoint xác thực ẩn danh — đều có rate limit (429).</summary>
@@ -73,11 +91,28 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/tutors/{id}/busy",
     ];
 
+    /// <summary>Callback của cổng thanh toán (VNPay gọi/redirect) — xác thực bằng chữ ký HMAC, không rate limit chặt.</summary>
+    private static readonly HashSet<string> AnonymousPaymentCallbacks =
+    [
+        "GET /api/payments/vnpay/ipn",
+        "GET /api/payments/vnpay/return",
+    ];
+
+    /// <summary>Endpoint cần đăng nhập có rate limit theo người dùng (429).</summary>
+    private static readonly HashSet<string> RateLimitedProtected =
+    [
+        "POST /api/bookings",
+        "POST /api/bookings/{id}/payments",
+        "POST /api/bookings/{id}/pay-with-wallet",
+        "POST /api/withdrawals",
+    ];
+
     private static readonly HashSet<string> Anonymous =
     [
         .. AnonymousAuth,
         .. AnonymousPublic,
         .. AnonymousTutorLookup,
+        .. AnonymousPaymentCallbacks,
     ];
 
     private async Task<JsonDocument> ReadDocumentAsync()
@@ -161,7 +196,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         using var doc = await ReadDocumentAsync();
         var operations = Operations(doc);
 
-        foreach (var key in AnonymousAuth.Union(AnonymousTutorLookup))
+        foreach (var key in AnonymousAuth.Union(AnonymousTutorLookup).Union(RateLimitedProtected))
         {
             operations[key].GetProperty("responses").TryGetProperty("429", out _).ShouldBeTrue(key);
         }

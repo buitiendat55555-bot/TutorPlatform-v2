@@ -47,7 +47,7 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     // ---------- Đặt lịch ----------
 
     [Fact]
-    public async Task Create_Single_Returns201Pending_WithLocationAndTotal()
+    public async Task Create_Single_Returns201AwaitingPayment_WithLocationAndTotal()
     {
         var tutor = await TutorAsync(rate: 155_555m);
         var student = await StudentAsync();
@@ -59,7 +59,7 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         var json = await TutorApi.ReadAsync(response);
         var id = json.GetProperty("id").GetGuid();
         response.Headers.Location!.ToString().ShouldBe($"{Url}/{id}");
-        json.GetProperty("status").GetString().ShouldBe("Pending");
+        json.GetProperty("status").GetString().ShouldBe("AwaitingPayment");
         json.GetProperty("type").GetString().ShouldBe("Single");
         json.GetProperty("tutorName").GetString().ShouldBe("Gia sư Toán");
         json.GetProperty("subjectName").GetString().ShouldBe("Toán");
@@ -1279,11 +1279,21 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         return json;
     }
 
-    private async Task<Guid> CreateOkAsync(string token, object body)
+    /// <summary>
+    /// Đặt lịch (201) rồi mặc định thanh toán qua tạo giao dịch + IPN ký bằng khoá test (<see cref="TestPayments.MarkBookingPaidAsync"/>) ⇒ lịch
+    /// <c>Pending</c> chờ gia sư như luồng GD2; <paramref name="paid"/> = false giữ <c>AwaitingPayment</c>.
+    /// </summary>
+    private async Task<Guid> CreateOkAsync(string token, object body, bool paid = true)
     {
         using var response = await CreateAsync(token, body);
         response.StatusCode.ShouldBe(HttpStatusCode.Created, await Text(response));
-        return (await TutorApi.ReadAsync(response)).GetProperty("id").GetGuid();
+        var id = (await TutorApi.ReadAsync(response)).GetProperty("id").GetGuid();
+        if (paid)
+        {
+            await Factory.MarkBookingPaidAsync(id);
+        }
+
+        return id;
     }
 
     private Task<HttpResponseMessage> PostAsync(string token, string url, object? body = null) =>

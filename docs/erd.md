@@ -1,7 +1,7 @@
 # Sơ đồ thực thể – liên kết (ERD)
 
 Sơ đồ toàn hệ thống TutorPlatform (PostgreSQL 17 + pgvector). Tên bảng/cột dạng `snake_case` (EF Core + `EFCore.NamingConventions`).
-Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đoạn tương ứng. Bảng giai đoạn 1–2 khớp schema thực tế (migration `InitialSchema`, `UniqueNormalizedEmail`, `Phase2TutorBusiness`, `BookingConcurrencyToken`); bảng giai đoạn 3 trở đi là thiết kế đích, sẽ chỉnh khi làm.
+Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đoạn tương ứng. Bảng giai đoạn 1–2 khớp schema thực tế (migration `InitialSchema`, `UniqueNormalizedEmail`, `Phase2TutorBusiness`, `BookingConcurrencyToken`, `TutorProfileConcurrencyToken`), giai đoạn 3 khớp migration `Phase3Payments`, `PaymentProviderResponse`, `WithdrawalPayoutReference`; bảng giai đoạn 4 trở đi là thiết kế đích, sẽ chỉnh khi làm.
 
 ## Quy ước chung
 - Khoá chính `id uuid` (UUID v7, sinh ở ứng dụng); bảng nối dùng khoá ghép.
@@ -16,7 +16,7 @@ Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đ
 |---|---|
 | 1 – Nền backend | `users`, `roles`, `user_roles`, `user_logins`, `user_claims`, `user_tokens`, `role_claims` (ASP.NET Identity), `refresh_tokens`, `student_profiles`, `tutor_profiles`, `subjects`, `grade_levels`, `tutor_subjects`; bật extension `vector` |
 | 2 – Nghiệp vụ gia sư | `tutor_certificates`, `tutor_availabilities`, `bookings`, `booking_sessions`, `reviews` |
-| 3 – Thanh toán | `wallets`, `wallet_transactions`, `payments`, `withdrawals` |
+| 3 – Thanh toán | `ledger_accounts`, `ledger_journals`, `ledger_entries`, `payments`, `withdrawals`, `session_disputes` |
 | 4 – Realtime | `conversations`, `conversation_participants`, `messages`, `notifications` |
 | 7 – Trợ giảng AI | `documents`, `document_chunks` (`vector(768)`), `ai_conversations`, `ai_messages`, `ai_usage_logs` |
 
@@ -128,7 +128,9 @@ erDiagram
         uuid grade_level_id FK
         string type "Single | Recurring"
         string mode "Online | Offline"
-        string status "Pending | Confirmed | Rejected | Cancelled | Completed | Expired"
+        string status "AwaitingPayment | Pending | Confirmed | Rejected | Cancelled | Completed | Expired"
+        timestamptz paid_at "GD3, moc han cho gia su"
+        numeric platform_fee_percent "GD3, % phi chot luc thanh toan"
         numeric hourly_rate "chot gia luc dat"
         numeric total_amount
         string rejection_reason
@@ -150,6 +152,9 @@ erDiagram
         string meeting_url
         bool reminder_sent
         timestamptz completed_at
+        bool completed_automatically "GD3, he thong tu hoan thanh"
+        string payout_status "GD3: Unpaid | Held | ReleasePending | Released | Refunded | Disputed"
+        timestamptz release_after "GD3, het cua so khieu nai"
     }
     reviews {
         uuid id PK
@@ -162,45 +167,76 @@ erDiagram
         timestamptz updated_at
     }
 
-    %% ===== Giai đoạn 3: thanh toán, ví escrow =====
-    wallets {
+    %% ===== Giai đoạn 3: thanh toán, sổ cái ghi sổ kép, rút tiền, khiếu nại =====
+    ledger_accounts {
         uuid id PK
-        uuid user_id FK, UK
-        numeric available_balance
-        numeric escrow_balance
-        uint xmin "concurrency token"
+        uuid owner_user_id FK "null = tai khoan he thong"
+        string type "Available | Escrow | WithdrawalHold | PlatformRevenue | GatewayClearing | PayoutClearing"
+        numeric balance "CHECK >= 0 voi tai khoan user"
+        xid xmin "concurrency token"
     }
-    wallet_transactions {
+    ledger_journals {
         uuid id PK
-        uuid wallet_id FK
+        string type "Deposit | DepositToWallet | WalletPayment | Refund | Release | WithdrawalRequest | WithdrawalPaid | WithdrawalReturned"
         uuid booking_id FK
         uuid payment_id FK
-        string type "Deposit | Hold | Release | Refund | Withdraw | Fee"
-        numeric amount
-        numeric balance_after
+        uuid withdrawal_id FK
+        string description
         timestamptz created_at
+    }
+    ledger_entries {
+        uuid id PK
+        uuid journal_id FK
+        uuid account_id FK
+        numeric amount "CHECK <> 0; tong moi journal = 0"
+        numeric balance_after
     }
     payments {
         uuid id PK
         uuid booking_id FK
         uuid user_id FK
-        string provider "VNPay"
-        string txn_ref UK
-        numeric amount
+        string provider "VnPay | Simulated"
+        string txn_ref UK "vnp_TxnRef, 32 ky tu"
+        numeric amount "CHECK > 0"
         string status "Pending | Succeeded | Failed"
+        timestamptz expires_at
         string provider_txn_no
-        jsonb raw_response
-        timestamptz paid_at
+        string response_code
+        timestamptz processed_at
+        jsonb provider_response "tham so goc cua cong, khong kem chu ky"
+        timestamptz created_at
+        timestamptz updated_at
+        xid xmin "concurrency token"
     }
     withdrawals {
         uuid id PK
-        uuid wallet_id FK
-        numeric amount
+        uuid user_id FK
+        numeric amount "CHECK > 0"
         string bank_name
-        string bank_account
-        string status "Requested | Approved | Paid | Rejected"
-        timestamptz requested_at
+        string bank_account "tra ra ngoai da che"
+        string account_holder
+        string status "Requested | Paid | Rejected | Cancelled"
+        uuid processed_by FK "admin"
+        string rejection_reason
+        string payout_reference "ma chuyen khoan khi duyet"
         timestamptz processed_at
+        timestamptz created_at
+        timestamptz updated_at
+        xid xmin "concurrency token"
+    }
+    session_disputes {
+        uuid id PK
+        uuid booking_id FK
+        uuid session_id FK, UK
+        uuid student_id FK
+        string reason
+        string status "Open | Released | Refunded"
+        string resolution_note
+        uuid resolved_by FK "admin"
+        timestamptz resolved_at
+        timestamptz created_at
+        timestamptz updated_at
+        xid xmin "concurrency token"
     }
 
     %% ===== Giai đoạn 4: chat, thông báo =====
@@ -300,11 +336,18 @@ erDiagram
     bookings ||--o| reviews : ""
     tutor_profiles ||--o{ reviews : ""
 
-    users ||--|| wallets : ""
-    wallets ||--o{ wallet_transactions : ""
+    users |o--o{ ledger_accounts : "so huu (null = he thong)"
+    ledger_journals ||--|{ ledger_entries : ""
+    ledger_accounts ||--o{ ledger_entries : ""
+    bookings |o--o{ ledger_journals : ""
+    payments |o--o{ ledger_journals : ""
+    withdrawals |o--o{ ledger_journals : ""
     bookings ||--o{ payments : ""
-    payments |o--o{ wallet_transactions : ""
-    wallets ||--o{ withdrawals : ""
+    users ||--o{ payments : ""
+    users ||--o{ withdrawals : "nguoi rut, admin duyet"
+    booking_sessions ||--o| session_disputes : ""
+    bookings ||--o{ session_disputes : ""
+    users ||--o{ session_disputes : "hoc vien mo, admin xu ly"
 
     conversations ||--|{ conversation_participants : ""
     users ||--o{ conversation_participants : ""
@@ -324,7 +367,8 @@ erDiagram
 - **Identity**: bảng `users`/`roles`… do ASP.NET Identity sinh (đổi tên sang snake_case trong cấu hình EF). Domain không phụ thuộc Identity; `student_profiles`, `tutor_profiles` tham chiếu `users.id` qua `user_id` (unique, 1-1).
 - **Aggregate `TutorProfile`**: `tutor_subjects` chỉ thêm/xoá qua `TutorProfile.AddSubject/RemoveSubject`; khoá ghép chống trùng (môn, cấp học).
 - **Refresh token**: chỉ lưu SHA-256; `family_id` để thu hồi cả chuỗi khi phát hiện dùng lại token đã xoay vòng.
-- **Ví escrow**: tiền giữ ở `escrow_balance` tới khi buổi học hoàn thành; mọi biến động ghi `wallet_transactions` (sổ cái chỉ thêm, có `balance_after` để đối soát); khoá lạc quan bằng `xmin`.
+- **Ví escrow = sổ cái ghi sổ kép (GD3, P2)**: mỗi người dùng có tài khoản `Available`, `Escrow`, `WithdrawalHold` trong `ledger_accounts` (tạo lười, unique `(owner_user_id, type)` `NULLS NOT DISTINCT`); hệ thống có `PlatformRevenue`, `GatewayClearing` (đối ứng tiền vào từ VNPay, âm), `PayoutClearing` (tiền đã chuyển ra ngân hàng). "Ví" của người dùng là view logic Available + Escrow + WithdrawalHold. Mọi biến động là một `ledger_journals` gồm ≥ 2 `ledger_entries` bất biến tổng bằng 0, có `balance_after`. Bất biến kiểm tự động: tổng `balance` mọi tài khoản = 0, `balance` = tổng bút toán, mỗi journal cân bằng. Ghi sổ qua `ILedgerService` trong giao dịch nghiệp vụ, khoá tài khoản theo thứ tự id (`ORDER BY id FOR NO KEY UPDATE`) chống deadlock, `xmin` làm chốt cuối, CHECK `ck_ledger_accounts_user_balance_non_negative` (`owner_user_id IS NULL OR balance >= 0`) và `ck_ledger_accounts_owner_matches_type`.
+- **Thanh toán trả trước (GD3, P1, P3)**: lịch mới ở `AwaitingPayment` giữ chỗ `Payments:PaymentTimeoutMinutes` (15) phút; trả xong → `Pending`, `paid_at` (hạn chờ gia sư tính từ đây), mọi buổi `payout_status = Held`. Buổi hoàn thành/vắng mặt → `ReleasePending`, `release_after = completed + Payments:DisputeWindowHours` (24); index `booking_sessions(payout_status, release_after)` cho job giải ngân. Gia sư không chốt buổi `Scheduled` + `Held` sau `Payments:AutoCompleteAfterHours` (48) giờ kể từ `ends_at` ⇒ job tự hoàn thành (`completed_automatically = true`), index một phần `booking_sessions(ends_at) WHERE status = 'Scheduled' AND payout_status = 'Held'`. `bookings.platform_fee_percent` chốt % phí lúc thanh toán (giải ngân dùng giá trị này; `NULL` ở dữ liệu cũ ⇒ dùng cấu hình). Migration dữ liệu `LockPlatformFeeAndExpireUnpaidPending` chuyển lịch `Pending` chưa từng trả của GD2 sang `Expired`. `payments.txn_ref` unique; `withdrawals` có unique một phần `ux_withdrawals_user_requested` (`user_id WHERE status = Requested`, tối đa một yêu cầu chờ duyệt); `session_disputes.session_id` unique (một khiếu nại mỗi buổi).
 - **RAG**: `document_chunks.embedding` `vector(768)` (`nomic-embed-text`), index HNSW `vector_cosine_ops`; extension `vector` bật ngay từ migration đầu tiên.
 - **Chống đặt trùng giờ (GD2, D1)**: `booking_sessions` có exclusion constraint `EXCLUDE USING gist (tutor_profile_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&) WHERE (status = 'Scheduled')` (tên `ex_booking_sessions_tutor_no_overlap`, extension `btree_gist`); vi phạm trả SQLSTATE `23P01` → 409 `booking.slot_taken` — xem [ADR 0004](adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md). Index `booking_sessions(starts_at) WHERE status = 'Scheduled'` cho job nhắc lịch.
 - **Lịch rảnh**: khung hằng tuần theo giờ địa phương `Asia/Ho_Chi_Minh`; buổi học lưu UTC, quy đổi khi kiểm tra.

@@ -176,6 +176,9 @@
   <data name="BookingSessionNotScheduled" xml:space="preserve">
     <value>Buổi học không còn ở trạng thái chờ học.</value>
   </data>
+  <data name="BookingAutoCompleteNotDue" xml:space="preserve">
+    <value>Buổi học chưa tới hạn tự động hoàn thành.</value>
+  </data>
   <data name="BookingSessionNotEnded" xml:space="preserve">
     <value>Buổi học chưa kết thúc.</value>
   </data>
@@ -194,6 +197,102 @@
   </data>
   <data name="ReviewInvalidComment" xml:space="preserve">
     <value>Nhận xét tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="PayoutNotDue" xml:space="preserve">
+    <value>Buổi học chưa hết thời gian khiếu nại, chưa thể giải ngân.</value>
+  </data>
+  <data name="PayoutInvalidStatus" xml:space="preserve">
+    <value>Trạng thái tiền của buổi học không cho phép thao tác này.</value>
+  </data>
+  <data name="DisputeWindowClosed" xml:space="preserve">
+    <value>Chỉ được khiếu nại buổi đã hoàn thành và còn trong thời gian khiếu nại.</value>
+  </data>
+  <data name="DisputeNotOwner" xml:space="preserve">
+    <value>Chỉ học viên của lịch đặt mới được khiếu nại.</value>
+  </data>
+  <data name="DisputeReasonRequired" xml:space="preserve">
+    <value>Vui lòng nhập lý do khiếu nại (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="DisputeAlreadyResolved" xml:space="preserve">
+    <value>Khiếu nại đã được xử lý.</value>
+  </data>
+  <data name="DisputeInvalidResolution" xml:space="preserve">
+    <value>Cách xử lý khiếu nại không hợp lệ.</value>
+  </data>
+  <data name="DisputeNoteRequired" xml:space="preserve">
+    <value>Vui lòng nhập ghi chú xử lý (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="LedgerInvalidOwner" xml:space="preserve">
+    <value>Tài khoản ví phải có chủ sở hữu.</value>
+  </data>
+  <data name="LedgerInvalidAccountType" xml:space="preserve">
+    <value>Loại tài khoản ví không hợp lệ.</value>
+  </data>
+  <data name="LedgerInvalidType" xml:space="preserve">
+    <value>Loại giao dịch sổ cái không hợp lệ.</value>
+  </data>
+  <data name="LedgerTooFewEntries" xml:space="preserve">
+    <value>Giao dịch sổ cái cần ít nhất hai bút toán.</value>
+  </data>
+  <data name="LedgerInvalidAmount" xml:space="preserve">
+    <value>Số tiền bút toán phải là số VND nguyên khác 0.</value>
+  </data>
+  <data name="LedgerDuplicateAccount" xml:space="preserve">
+    <value>Mỗi tài khoản chỉ xuất hiện một lần trong một giao dịch sổ cái.</value>
+  </data>
+  <data name="LedgerUnbalanced" xml:space="preserve">
+    <value>Giao dịch sổ cái không cân bằng (tổng bút toán phải bằng 0).</value>
+  </data>
+  <data name="LedgerInvalidDescription" xml:space="preserve">
+    <value>Mô tả giao dịch tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="WalletInsufficientFunds" xml:space="preserve">
+    <value>Số dư ví không đủ.</value>
+  </data>
+  <data name="PaymentInvalidBooking" xml:space="preserve">
+    <value>Giao dịch thanh toán phải gắn với một lịch đặt.</value>
+  </data>
+  <data name="PaymentInvalidUser" xml:space="preserve">
+    <value>Giao dịch thanh toán phải có người trả.</value>
+  </data>
+  <data name="PaymentInvalidProvider" xml:space="preserve">
+    <value>Cổng thanh toán không hợp lệ.</value>
+  </data>
+  <data name="PaymentInvalidAmount" xml:space="preserve">
+    <value>Số tiền thanh toán phải là số VND nguyên lớn hơn 0.</value>
+  </data>
+  <data name="PaymentAlreadyProcessed" xml:space="preserve">
+    <value>Giao dịch thanh toán đã được xử lý.</value>
+  </data>
+  <data name="WithdrawalInvalidUser" xml:space="preserve">
+    <value>Yêu cầu rút tiền phải có người yêu cầu.</value>
+  </data>
+  <data name="WithdrawalInvalidAmount" xml:space="preserve">
+    <value>Số tiền rút tối thiểu {0} ₫ và là số VND nguyên.</value>
+    <comment>{0}: số tiền tối thiểu (VND)</comment>
+  </data>
+  <data name="WithdrawalInvalidBank" xml:space="preserve">
+    <value>Vui lòng nhập tên ngân hàng.</value>
+  </data>
+  <data name="WithdrawalInvalidBankAccount" xml:space="preserve">
+    <value>Số tài khoản ngân hàng gồm 6–30 chữ số.</value>
+  </data>
+  <data name="WithdrawalInvalidAccountHolder" xml:space="preserve">
+    <value>Vui lòng nhập tên chủ tài khoản.</value>
+  </data>
+  <data name="WithdrawalReasonRequired" xml:space="preserve">
+    <value>Vui lòng nhập lý do từ chối (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="WithdrawalInvalidStatus" xml:space="preserve">
+    <value>Yêu cầu rút tiền đã được xử lý.</value>
+  </data>
+  <data name="WithdrawalInvalidReference" xml:space="preserve">
+    <value>Mã giao dịch chuyển khoản tối đa {0} ký tự.</value>
     <comment>{0}: số ký tự tối đa</comment>
   </data>
 </root>

@@ -60,4 +60,23 @@ internal static class DomainTestData
             now ?? Now,
             VietnamTimeZone
         );
+
+    /// <summary>
+    /// Như <see cref="NewBooking"/> rồi thanh toán ngay lúc đặt (<see cref="Booking.MarkPaid"/>) ⇒
+    /// <see cref="BookingStatus.Pending"/>, mọi buổi <see cref="PayoutStatus.Held"/>.
+    /// </summary>
+    public static Booking NewPaidBooking(
+        TutorProfile? tutor = null,
+        Guid? studentId = null,
+        DateTimeOffset? start = null,
+        int durationMinutes = 90,
+        int weeks = 1,
+        BookingMode mode = BookingMode.Online,
+        DateTimeOffset? now = null
+    )
+    {
+        var booking = NewBooking(tutor, studentId, start, durationMinutes, weeks, mode, now);
+        booking.MarkPaid(now ?? Now);
+        return booking;
+    }
 }

@@ -1,8 +1,12 @@
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Payments;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
+using TutorPlatform.Domain.Withdrawals;
 
 namespace TutorPlatform.Application.Common.Abstractions;
 
@@ -35,6 +39,21 @@ public interface IAppDbContext
     IQueryable<BookingSession> BookingSessions { get; }
 
     IQueryable<Review> Reviews { get; }
+
+    /// <summary>Chỉ để truy vấn; số dư chỉ đổi qua <c>ILedgerService</c>.</summary>
+    IQueryable<LedgerAccount> LedgerAccounts { get; }
+
+    /// <summary>Chỉ để truy vấn; ghi qua <c>ILedgerService</c>.</summary>
+    IQueryable<Journal> Journals { get; }
+
+    /// <summary>Chỉ để truy vấn (bất biến).</summary>
+    IQueryable<LedgerEntry> LedgerEntries { get; }
+
+    IQueryable<Payment> Payments { get; }
+
+    IQueryable<Withdrawal> Withdrawals { get; }
+
+    IQueryable<SessionDispute> SessionDisputes { get; }
 
     void Add<TEntity>(TEntity entity)
         where TEntity : class;

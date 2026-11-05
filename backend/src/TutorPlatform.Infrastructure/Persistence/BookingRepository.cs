@@ -73,20 +73,32 @@ public sealed class BookingRepository(AppDbContext db) : IBookingRepository
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Booking>> GetExpiredPendingAsync(
+    public async Task<IReadOnlyList<Guid>> GetExpiredUnconfirmedIdsAsync(
         DateTimeOffset now,
-        DateTimeOffset createdBefore,
+        DateTimeOffset unpaidCreatedBefore,
+        DateTimeOffset paidBefore,
+        IReadOnlyCollection<Guid> exclude,
         int max,
         CancellationToken cancellationToken = default
     ) =>
         await db
-            .Bookings.Include(b => b.Sessions)
+            .Bookings.AsNoTracking()
             .Where(b =>
-                b.Status == BookingStatus.Pending
-                && (b.CreatedAt <= createdBefore || b.Sessions.Any(s => s.StartsAt <= now))
+                !exclude.Contains(b.Id)
+                && (b.Status == BookingStatus.AwaitingPayment || b.Status == BookingStatus.Pending)
+                && (
+                    b.Sessions.Any(s => s.StartsAt <= now)
+                    || (
+                        b.Status == BookingStatus.AwaitingPayment
+                        && b.CreatedAt <= unpaidCreatedBefore
+                    )
+                    || (
+                        b.Status == BookingStatus.Pending && (b.PaidAt ?? b.CreatedAt) <= paidBefore
+                    )
+                )
             )
             .OrderBy(b => b.Id)
+            .Select(b => b.Id)
             .Take(max)
-            .AsSplitQuery()
             .ToListAsync(cancellationToken);
 }
