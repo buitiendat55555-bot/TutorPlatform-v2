@@ -7,6 +7,7 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using TutorPlatform.Application.Bookings.ExpirePending;
 using TutorPlatform.Application.Bookings.Reminders;
+using TutorPlatform.Application.Payouts;
 using TutorPlatform.Infrastructure.BackgroundJobs;
 
 // NSubstitute cấu hình và kiểm tra lời gọi ISender.Send (trả ValueTask) bằng chính lời gọi đó — không phải tiêu thụ ValueTask.
@@ -39,6 +40,9 @@ public sealed class BookingMaintenanceWorkerTests : IAsyncDisposable
         _sender
             .Send(Arg.Any<ExpirePendingBookingsCommand>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<int>(0));
+        _sender
+            .Send(Arg.Any<ReleaseDuePayoutsCommand>(), Arg.Any<CancellationToken>())
+            .Returns(new ValueTask<int>(0));
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -68,6 +72,9 @@ public sealed class BookingMaintenanceWorkerTests : IAsyncDisposable
     private int ReminderCalls =>
         _sender.ReceivedCalls().Count(c => c.GetArguments()[0] is SendSessionRemindersCommand);
 
+    private int ReleaseCalls =>
+        _sender.ReceivedCalls().Count(c => c.GetArguments()[0] is ReleaseDuePayoutsCommand);
+
     private int ExpireCalls =>
         _sender.ReceivedCalls().Count(c => c.GetArguments()[0] is ExpirePendingBookingsCommand);
 
@@ -90,7 +97,7 @@ public sealed class BookingMaintenanceWorkerTests : IAsyncDisposable
     {
         await StartAsync();
 
-        await WaitUntilAsync(() => ReminderCalls == 1 && ExpireCalls == 1);
+        await WaitUntilAsync(() => ReminderCalls == 1 && ExpireCalls == 1 && ReleaseCalls == 1);
         _ = _sender
             .Received(1)
             .Send(
@@ -102,7 +109,7 @@ public sealed class BookingMaintenanceWorkerTests : IAsyncDisposable
 
         _time.Advance(Interval);
 
-        await WaitUntilAsync(() => ReminderCalls == 2 && ExpireCalls == 2);
+        await WaitUntilAsync(() => ReminderCalls == 2 && ExpireCalls == 2 && ReleaseCalls == 2);
     }
 
     [Fact]
@@ -113,11 +120,11 @@ public sealed class BookingMaintenanceWorkerTests : IAsyncDisposable
             .Throws(new InvalidOperationException("CSDL tạm lỗi"));
         await StartAsync();
 
-        await WaitUntilAsync(() => ReminderCalls == 1 && ExpireCalls == 1);
+        await WaitUntilAsync(() => ReminderCalls == 1 && ExpireCalls == 1 && ReleaseCalls == 1);
 
         _time.Advance(Interval);
 
-        await WaitUntilAsync(() => ReminderCalls == 2 && ExpireCalls == 2);
+        await WaitUntilAsync(() => ReminderCalls == 2 && ExpireCalls == 2 && ReleaseCalls == 2);
         _worker!.ExecuteTask!.IsCompleted.ShouldBeFalse();
     }
 

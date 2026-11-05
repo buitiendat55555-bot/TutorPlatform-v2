@@ -1,3 +1,4 @@
+using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Payments;
 
 namespace TutorPlatform.Infrastructure.Payments;
@@ -13,6 +14,12 @@ public sealed class PaymentOptions
     public PaymentProvider? Provider { get; set; }
 
     public SimulatorOptions Simulator { get; set; } = new();
+
+    /// <summary>Phí nền tảng trên mỗi buổi giải ngân (%, 0–50, mặc định 10 — P4).</summary>
+    public decimal PlatformFeePercent { get; set; } = PayoutSettings.DefaultPlatformFeePercent;
+
+    /// <summary>Số buổi tối đa job giải ngân xử lý mỗi lần chạy (1–1000, mặc định 100).</summary>
+    public int ReleaseBatchSize { get; set; } = PayoutSettings.DefaultReleaseBatchSize;
 
     /// <summary>Provider đã chốt (sau PostConfigure luôn có giá trị).</summary>
     public PaymentProvider EffectiveProvider => Provider ?? PaymentProvider.VnPay;

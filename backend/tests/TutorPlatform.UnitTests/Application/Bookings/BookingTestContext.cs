@@ -6,9 +6,14 @@ using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Bookings.Create;
 using TutorPlatform.Application.Bookings.Queries;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Payouts;
 using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Domain.Users;
@@ -50,7 +55,42 @@ internal sealed class BookingTestContext
         BookingRepository
             .GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(ci => Bookings.Find(b => b.Id == ci.Arg<Guid>()));
+        Db.SessionDisputes.Returns(_ => Disputes.AsQueryable());
+        Db.When(d => d.Add(Arg.Any<SessionDispute>()))
+            .Do(ci => Disputes.Add(ci.Arg<SessionDispute>()));
+        Ledger
+            .PostAsync(
+                Arg.Any<JournalType>(),
+                Arg.Any<IReadOnlyCollection<LedgerLine>>(),
+                Arg.Any<JournalReferences?>(),
+                Arg.Any<string?>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(ci =>
+            {
+                Posted.Add(
+                    new PostedJournal(
+                        ci.ArgAt<JournalType>(0),
+                        [.. ci.ArgAt<IReadOnlyCollection<LedgerLine>>(1)],
+                        ci.ArgAt<JournalReferences?>(2)
+                    )
+                );
+                UnitOfWork.Observe("ledger.PostAsync");
+                return PostResult ?? Result<Guid>.Success(Guid.CreateVersion7());
+            });
     }
+
+    /// <summary>Sổ cái giả: ghi lại mọi journal được gửi (kèm có chạy trong giao dịch không qua <see cref="UnitOfWork"/>).</summary>
+    public ILedgerService Ledger { get; } = Substitute.For<ILedgerService>();
+
+    public List<PostedJournal> Posted { get; } = [];
+
+    /// <summary>Kết quả sổ cái giả trả về (mặc định thành công).</summary>
+    public Result<Guid>? PostResult { get; set; }
+
+    public PayoutSettings Payouts { get; set; } = PayoutSettings.Default;
+
+    public List<SessionDispute> Disputes { get; } = [];
 
     public FakeTimeProvider Time { get; } = new(DomainTestData.Now);
 
@@ -203,11 +243,43 @@ internal sealed class BookingTestContext
     public ListMyBookingsQueryHandler ListHandler() => new(Db, Users, Executor, CurrentUser);
 
     public BookingActionContext ActionContext() =>
-        new(BookingRepository, Db, Users, Executor, CurrentUser, Time, Settings);
+        new(
+            BookingRepository,
+            Db,
+            Users,
+            Executor,
+            CurrentUser,
+            Time,
+            Settings,
+            UnitOfWork,
+            Escrow()
+        );
+
+    public EscrowLedger Escrow() => new(Ledger, Db, Executor, Payouts);
+
+    /// <summary>Gia sư đã xác nhận lịch, buổi đầu đã qua giờ kết thúc (đồng hồ chuyển tới sau buổi) và được đánh dấu hoàn thành.</summary>
+    public BookingSession CompleteFirstSession(Booking booking)
+    {
+        booking.Confirm(Time.GetUtcNow(), Settings.Policy);
+        var first = booking.Sessions.OrderBy(s => s.StartsAt).First();
+        Time.SetUtcNow(first.EndsAt.AddMinutes(10));
+        return booking.CompleteSession(first.Id, Time.GetUtcNow(), Settings.Policy);
+    }
 
     public static string StudentRole => Roles.Student;
 
     public static string TutorRole => Roles.Tutor;
 
     public static string AdminRole => Roles.Admin;
+}
+
+/// <summary>Journal được gửi tới sổ cái giả.</summary>
+internal sealed record PostedJournal(
+    JournalType Type,
+    IReadOnlyList<LedgerLine> Lines,
+    JournalReferences? References
+)
+{
+    public decimal AmountOf(LedgerAccountKey key) =>
+        Lines.Where(l => l.Account == key).Sum(l => l.Amount);
 }

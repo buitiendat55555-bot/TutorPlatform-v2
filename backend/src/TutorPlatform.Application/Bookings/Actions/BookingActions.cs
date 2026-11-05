@@ -5,6 +5,7 @@ using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Payouts;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Application.Tutors.Common;
 using TutorPlatform.Application.Tutors.Public;
@@ -21,7 +22,9 @@ public sealed class BookingActionContext(
     IQueryExecutor executor,
     ICurrentUser currentUser,
     TimeProvider timeProvider,
-    BookingSettings settings
+    BookingSettings settings,
+    IUnitOfWork unitOfWork,
+    EscrowLedger escrow
 )
 {
     public IBookingRepository Bookings { get; } = bookings;
@@ -37,6 +40,10 @@ public sealed class BookingActionContext(
     public TimeProvider TimeProvider { get; } = timeProvider;
 
     public BookingSettings Settings { get; } = settings;
+
+    public IUnitOfWork UnitOfWork { get; } = unitOfWork;
+
+    public EscrowLedger Escrow { get; } = escrow;
 }
 
 /// <summary>Command nhắm vào một booking.</summary>
@@ -47,8 +54,9 @@ public interface IBookingCommand : ICommand<Result<BookingDto>>
 
 /// <summary>
 /// Khung chung cho thao tác trên một booking: xác định người gọi là học viên hay gia sư của booking (khác → 404, chống
-/// IDOR), gọi phương thức miền (lỗi miền → 400/404/409 theo <see cref="BookingErrors.FromDomain"/>), lưu (xmin lệch →
-/// 409 <c>booking.concurrency_conflict</c>) rồi trả chi tiết mới.
+/// IDOR), gọi phương thức miền (lỗi miền → 400/404/409 theo <see cref="BookingErrors.FromDomain"/>), rồi trong MỘT giao
+/// dịch: lưu booking (xmin lệch → 409 <c>booking.concurrency_conflict</c>) và ghi journal hoàn tiền Escrow → Available
+/// học viên đúng số tiền phương thức miền trả về (P5; 0 ⇒ không ghi). Trả chi tiết mới.
 /// </summary>
 public abstract class BookingActionHandler<TCommand>(BookingActionContext context)
     : ICommandHandler<TCommand, Result<BookingDto>>
@@ -100,22 +108,36 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
             return rejected;
         }
 
+        decimal refund;
         try
         {
-            Apply(booking, party, command, Context.TimeProvider.GetUtcNow());
+            refund = Apply(booking, party, command, Context.TimeProvider.GetUtcNow());
         }
         catch (DomainException ex)
         {
             return BookingErrors.FromDomain(ex);
         }
 
+        Result saved;
         try
         {
-            await Context.Db.SaveChangesAsync(cancellationToken);
+            saved = await Context.UnitOfWork.ExecuteInTransactionAsync(
+                async ct =>
+                {
+                    await Context.Db.SaveChangesAsync(ct);
+                    return await Context.Escrow.RefundAsync(booking, refund, ct);
+                },
+                cancellationToken
+            );
         }
         catch (ConcurrencyConflictException)
         {
             return BookingErrors.ConcurrencyConflict;
+        }
+
+        if (saved.IsFailure)
+        {
+            return saved.Error!;
         }
 
         var loaded = await BookingReader.LoadAsync(
@@ -135,7 +157,8 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
         CancellationToken cancellationToken
     ) => ValueTask.FromResult<Error?>(null);
 
-    protected abstract void Apply(
+    /// <summary>Gọi phương thức miền; trả về số tiền cần hoàn cho học viên (0 nếu không có).</summary>
+    protected abstract decimal Apply(
         Booking booking,
         BookingParty party,
         TCommand command,
@@ -168,12 +191,16 @@ public sealed class ConfirmBookingCommandHandler(BookingActionContext context)
             ? null
             : BookingErrors.TutorNotPublic;
 
-    protected override void Apply(
+    protected override decimal Apply(
         Booking booking,
         BookingParty party,
         ConfirmBookingCommand command,
         DateTimeOffset now
-    ) => booking.Confirm(now, Context.Settings.Policy);
+    )
+    {
+        booking.Confirm(now, Context.Settings.Policy);
+        return 0m;
+    }
 }
 
 /// <summary>Body của từ chối/huỷ lịch.</summary>
@@ -191,16 +218,12 @@ public sealed class RejectBookingCommandValidator : AbstractValidator<RejectBook
 public sealed class RejectBookingCommandHandler(BookingActionContext context)
     : BookingActionHandler<RejectBookingCommand>(context)
 {
-    protected override void Apply(
+    protected override decimal Apply(
         Booking booking,
         BookingParty party,
         RejectBookingCommand command,
         DateTimeOffset now
-    )
-    {
-        // TODO(GD3 Task 4): ghi sổ hoàn số tiền Reject trả về (Escrow → Available học viên) trong cùng giao dịch.
-        _ = booking.Reject(command.Reason);
-    }
+    ) => booking.Reject(command.Reason);
 }
 
 /// <summary>
@@ -220,16 +243,12 @@ public sealed class CancelBookingCommandHandler(BookingActionContext context)
 {
     protected override bool StudentAllowed => true;
 
-    protected override void Apply(
+    protected override decimal Apply(
         Booking booking,
         BookingParty party,
         CancelBookingCommand command,
         DateTimeOffset now
-    )
-    {
-        // TODO(GD3 Task 4): ghi sổ hoàn số tiền Cancel trả về (Escrow → Available học viên) trong cùng giao dịch.
-        _ = booking.Cancel(party, command.Reason, now, Context.Settings.Policy);
-    }
+    ) => booking.Cancel(party, command.Reason, now, Context.Settings.Policy);
 }
 
 /// <summary>Gia sư đánh dấu buổi đã học (sau giờ kết thúc, lịch đã xác nhận — D7).</summary>
@@ -239,12 +258,16 @@ public sealed record CompleteBookingSessionCommand(Guid BookingId, Guid SessionI
 public sealed class CompleteBookingSessionCommandHandler(BookingActionContext context)
     : BookingActionHandler<CompleteBookingSessionCommand>(context)
 {
-    protected override void Apply(
+    protected override decimal Apply(
         Booking booking,
         BookingParty party,
         CompleteBookingSessionCommand command,
         DateTimeOffset now
-    ) => booking.CompleteSession(command.SessionId, now, Context.Settings.Policy);
+    )
+    {
+        booking.CompleteSession(command.SessionId, now, Context.Settings.Policy);
+        return 0m;
+    }
 }
 
 /// <summary>Gia sư đánh dấu học viên vắng mặt (sau giờ kết thúc, lịch đã xác nhận — D7).</summary>
@@ -254,12 +277,16 @@ public sealed record MarkBookingSessionNoShowCommand(Guid BookingId, Guid Sessio
 public sealed class MarkBookingSessionNoShowCommandHandler(BookingActionContext context)
     : BookingActionHandler<MarkBookingSessionNoShowCommand>(context)
 {
-    protected override void Apply(
+    protected override decimal Apply(
         Booking booking,
         BookingParty party,
         MarkBookingSessionNoShowCommand command,
         DateTimeOffset now
-    ) => booking.MarkNoShow(command.SessionId, now, Context.Settings.Policy);
+    )
+    {
+        booking.MarkNoShow(command.SessionId, now, Context.Settings.Policy);
+        return 0m;
+    }
 }
 
 internal static class BookingReasons

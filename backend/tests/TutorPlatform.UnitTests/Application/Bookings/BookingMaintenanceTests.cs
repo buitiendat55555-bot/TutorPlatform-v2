@@ -326,6 +326,8 @@ public class BookingMaintenanceTests
         new ExpirePendingBookingsCommandHandler(
             _ctx.BookingRepository,
             _ctx.Db,
+            _ctx.UnitOfWork,
+            _ctx.Escrow(),
             _ctx.Time,
             _ctx.Settings,
             NullLogger<ExpirePendingBookingsCommandHandler>.Instance

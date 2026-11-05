@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using TutorPlatform.Application.Payments.Abstractions;
+using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Payments;
 
 namespace TutorPlatform.Infrastructure.Payments;
@@ -38,7 +39,19 @@ public static class PaymentServiceCollectionExtensions
                 (o, env) => !(env.IsProduction() && o.Provider == PaymentProvider.Simulated),
                 "Không dùng cổng thanh toán giả lập ở Production."
             )
+            .Validate(
+                o =>
+                    PayoutSettings.IsValidFeePercent(o.PlatformFeePercent)
+                    && PayoutSettings.IsValidBatchSize(o.ReleaseBatchSize),
+                "Payments:PlatformFeePercent phải trong 0–50 và Payments:ReleaseBatchSize trong 1–1000."
+            )
             .ValidateOnStart();
+
+        services.AddSingleton(sp =>
+        {
+            var o = sp.GetRequiredService<IOptions<PaymentOptions>>().Value;
+            return new PayoutSettings(o.PlatformFeePercent, o.ReleaseBatchSize);
+        });
 
         services
             .AddOptions<VnPayOptions>()

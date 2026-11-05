@@ -54,7 +54,14 @@ internal static class TestPayments
     }
 
     /// <summary>Access token vai trò Student cho <paramref name="userId"/> (không cần đăng nhập lại).</summary>
-    public static string StudentToken(this ApiFactory factory, Guid userId)
+    public static string StudentToken(this ApiFactory factory, Guid userId) =>
+        factory.TokenFor(userId, Roles.Student);
+
+    /// <summary>
+    /// Access token vai trò <paramref name="role"/> cho <paramref name="userId"/>, phát theo đồng hồ giả hiện tại — dùng
+    /// lại sau khi tiến giờ (token cũ hết hạn sau 15 phút).
+    /// </summary>
+    public static string TokenFor(this ApiFactory factory, Guid userId, string role)
     {
         using var scope = factory.CreateScope();
         return scope
@@ -62,9 +69,9 @@ internal static class TestPayments
             .CreateAccessToken(
                 new UserAccount(
                     userId,
-                    "student@example.com",
-                    "Học viên",
-                    [Roles.Student],
+                    $"{role.ToLowerInvariant()}@example.com",
+                    role,
+                    [role],
                     EmailConfirmed: true,
                     IsLockedOut: false,
                     factory.Time.GetUtcNow()
@@ -153,7 +160,26 @@ internal static class TestPayments
     }
 
     /// <summary>Nạp tiền thẳng vào ví (Available) học viên qua sổ cái (DepositToWallet) — dữ liệu nền cho test.</summary>
-    public static async Task CreditWalletAsync(this ApiFactory factory, Guid userId, decimal amount)
+    public static Task CreditWalletAsync(this ApiFactory factory, Guid userId, decimal amount) =>
+        factory.DepositAsync(
+            JournalType.DepositToWallet,
+            LedgerAccountKey.Available(userId),
+            amount
+        );
+
+    /// <summary>
+    /// Nạp tiền thẳng vào Escrow học viên (journal Deposit, như IPN thành công) — cho booking dựng qua miền với
+    /// <c>MarkPaid</c> mà không đi qua cổng, để hoàn tiền/giải ngân về sau có tiền thật trong sổ cái.
+    /// </summary>
+    public static Task FundEscrowAsync(this ApiFactory factory, Guid studentId, decimal amount) =>
+        factory.DepositAsync(JournalType.Deposit, LedgerAccountKey.Escrow(studentId), amount);
+
+    private static async Task DepositAsync(
+        this ApiFactory factory,
+        JournalType type,
+        LedgerAccountKey target,
+        decimal amount
+    )
     {
         await using var scope = factory.CreateScope();
         var services = scope.ServiceProvider;
@@ -164,11 +190,8 @@ internal static class TestPayments
                 async ct =>
                 {
                     var posted = await ledger.PostAsync(
-                        JournalType.DepositToWallet,
-                        [
-                            new(LedgerAccountKey.GatewayClearing, -amount),
-                            new(LedgerAccountKey.Available(userId), amount),
-                        ],
+                        type,
+                        [new(LedgerAccountKey.GatewayClearing, -amount), new(target, amount)],
                         cancellationToken: ct
                     );
                     return posted.IsSuccess ? Result.Success() : Result.Failure(posted.Error);

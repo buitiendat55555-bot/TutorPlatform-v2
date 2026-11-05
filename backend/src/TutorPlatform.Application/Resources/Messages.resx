@@ -393,4 +393,21 @@
   <data name="PaymentConcurrencyConflict" xml:space="preserve">
     <value>Lịch đặt vừa được cập nhật bởi thao tác khác, vui lòng tải lại rồi thử lại.</value>
   </data>
+  <data name="DisputeNotFound" xml:space="preserve">
+    <value>Không tìm thấy khiếu nại.</value>
+  </data>
+  <data name="DisputeAlreadyExists" xml:space="preserve">
+    <value>Buổi học này đã có khiếu nại.</value>
+  </data>
+  <data name="DisputeReasonInvalid" xml:space="preserve">
+    <value>Vui lòng nhập lý do khiếu nại (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="DisputeActionInvalid" xml:space="preserve">
+    <value>Hành động phải là "release" (trả gia sư) hoặc "refund" (hoàn học viên).</value>
+  </data>
+  <data name="DisputeNoteInvalid" xml:space="preserve">
+    <value>Vui lòng nhập ghi chú xử lý (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
 </root>
