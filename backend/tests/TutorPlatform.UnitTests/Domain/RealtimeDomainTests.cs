@@ -329,6 +329,9 @@ public class ChatAttachmentTests
     [InlineData("  ", ChatAttachment.DefaultFileName)]
     [InlineData(null, ChatAttachment.DefaultFileName)]
     [InlineData("a\u0000b.txt", "ab.txt")]
+    [InlineData("anh‮gpj.exe", "anhgpj.exe")]
+    [InlineData("bai​-tap﻿.pdf", "bai-tap.pdf")]
+    [InlineData("‎‏⁦", ChatAttachment.DefaultFileName)]
     public void SanitizeFileName_KeepsOnlyName(string? input, string expected)
     {
         ChatAttachment.SanitizeFileName(input).ShouldBe(expected);

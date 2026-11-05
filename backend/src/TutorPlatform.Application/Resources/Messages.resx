@@ -524,6 +524,9 @@
   <data name="ChatInvalidTarget" xml:space="preserve">
     <value>Học viên mở hội thoại bằng tutorId, gia sư mở hội thoại bằng studentId.</value>
   </data>
+  <data name="ChatAttachmentQuotaExceeded" xml:space="preserve">
+    <value>Bạn đã tải lên quá nhiều tệp đính kèm. Hãy gửi hoặc chờ các tệp chưa dùng được dọn rồi thử lại sau.</value>
+  </data>
   <data name="ChatRateLimited" xml:space="preserve">
     <value>Bạn gửi tin nhắn quá nhanh, vui lòng thử lại sau ít giây.</value>
   </data>

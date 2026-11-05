@@ -38,7 +38,10 @@ public sealed class ChatHub(IPresenceTracker presence, ISender sender, CurrentUs
         return Unwrap(result);
     }
 
-    /// <summary>Đang gõ / ngừng gõ: <c>TypingChanged</c> tới đối phương (không lưu).</summary>
+    /// <summary>
+    /// Đang gõ / ngừng gõ: <c>TypingChanged</c> tới đối phương (không lưu). Tối đa 1 sự kiện/2 giây mỗi hội thoại — vượt thì
+    /// bỏ qua im lặng (không lỗi).
+    /// </summary>
     public async Task Typing(Guid conversationId, bool isTyping)
     {
         BindCaller();
@@ -48,6 +51,11 @@ public sealed class ChatHub(IPresenceTracker presence, ISender sender, CurrentUs
                 Context.ConnectionAborted
             )
         );
+        if (notice is null)
+        {
+            return;
+        }
+
         await Clients
             .User(
                 notice.RecipientId.ToString("D", System.Globalization.CultureInfo.InvariantCulture)

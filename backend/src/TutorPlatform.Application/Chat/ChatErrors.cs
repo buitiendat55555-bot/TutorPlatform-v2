@@ -59,6 +59,13 @@ public static class ChatErrors
 
     public static Error Conflict { get; } = Error.Conflict("chat.conflict", Messages.ChatConflict);
 
+    /// <summary>Vượt hạn mức dung lượng đính kèm (chưa gắn tin hoặc trong 24 giờ) → 429.</summary>
+    public static Error AttachmentQuotaExceeded { get; } =
+        Error.TooManyRequests(
+            "chat.attachment_quota_exceeded",
+            Messages.ChatAttachmentQuotaExceeded
+        );
+
     /// <summary>Vi phạm bất biến miền: không phải thành viên → 404; đính kèm → 400 chung; còn lại → 400 theo mã.</summary>
     public static Error FromDomain(DomainException exception)
     {

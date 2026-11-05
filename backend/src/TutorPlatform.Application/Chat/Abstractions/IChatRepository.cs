@@ -24,4 +24,26 @@ public interface IChatRepository
         int take,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>
+    /// Đặt <c>last_message_at = sentAt</c> chỉ khi giá trị hiện tại <c>NULL</c> hoặc nhỏ hơn (UPDATE có điều kiện, chạy
+    /// ngay — gọi trong giao dịch cùng việc lưu tin; khoá dòng hội thoại nên hai lần gửi đồng thời không làm mốc lùi).
+    /// Thay đổi <c>LastMessageAt</c> trong bộ nhớ của aggregate đang theo dõi không được SaveChanges ghi nữa.
+    /// </summary>
+    Task<bool> AdvanceLastMessageAtAsync(
+        Guid conversationId,
+        DateTimeOffset sentAt,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Đặt mốc đã đọc của <paramref name="userId"/> = <paramref name="readUpTo"/> chỉ khi mốc hiện tại <c>NULL</c> hoặc
+    /// nhỏ hơn (UPDATE có điều kiện, chạy ngay); <c>true</c> nếu có dòng thay đổi.
+    /// </summary>
+    Task<bool> AdvanceLastReadAtAsync(
+        Guid conversationId,
+        Guid userId,
+        DateTimeOffset readUpTo,
+        CancellationToken cancellationToken = default
+    );
 }

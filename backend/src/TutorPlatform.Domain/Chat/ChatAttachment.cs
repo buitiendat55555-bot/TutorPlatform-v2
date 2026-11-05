@@ -5,7 +5,7 @@ namespace TutorPlatform.Domain.Chat;
 
 /// <summary>
 /// Tệp tải lên cho chat (R4): tải trước, nhận id, rồi gửi tin ảnh/tệp tham chiếu nó. Thuộc một hội thoại, do một thành
-/// viên tải lên; dùng cho tối đa một tin (<see cref="AttachedAt"/>). Tệp chưa gắn quá 24 giờ bị job dọn. File nằm ở kho
+/// viên tải lên; dùng cho tối đa một tin (<see cref="AttachedAt"/>). Tệp chưa gắn quá <c>Chat:OrphanAttachmentHours</c> (mặc định 1 giờ) bị job dọn. File nằm ở kho
 /// riêng (<see cref="StorageKey"/>), chỉ tải qua endpoint có phân quyền.
 /// </summary>
 public sealed class ChatAttachment : Entity
@@ -116,12 +116,20 @@ public sealed class ChatAttachment : Entity
         );
     }
 
-    /// <summary>Chỉ giữ phần tên (bỏ đường dẫn kiểu Windows/Unix, ký tự điều khiển), cắt nếu quá dài.</summary>
+    /// <summary>
+    /// Chỉ giữ phần tên (bỏ đường dẫn kiểu Windows/Unix, ký tự điều khiển và ký tự định dạng vô hình như U+202E đảo chiều,
+    /// U+200B — chống giả đuôi tệp kiểu <c>anh‮gpj.exe</c>), cắt nếu quá dài.
+    /// </summary>
     public static string SanitizeFileName(string? fileName)
     {
         var normalized = (fileName ?? string.Empty).Replace('\\', '/');
         var name = new string(
-            normalized[(normalized.LastIndexOf('/') + 1)..].Where(c => !char.IsControl(c)).ToArray()
+            normalized[(normalized.LastIndexOf('/') + 1)..]
+                .Where(c =>
+                    !char.IsControl(c)
+                    && char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format
+                )
+                .ToArray()
         ).Trim();
         if (name.Length == 0)
         {

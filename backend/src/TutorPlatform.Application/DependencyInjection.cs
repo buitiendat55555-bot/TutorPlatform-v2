@@ -33,6 +33,8 @@ public static class DependencyInjection
         services.AddSingleton<Common.Jobs.JobFailureTracker>();
         services.AddScoped<Chat.Common.ConversationReader>();
         services.AddSingleton<Chat.ChatMessageRateLimiter>();
+        services.AddSingleton<Chat.ChatReadRateLimiter>();
+        services.AddSingleton<Chat.ChatTypingThrottle>();
         services.AddScoped<Notifications.INotificationService, Notifications.NotificationService>();
         services.AddScoped<Notifications.BookingNotifier>();
         services.AddScoped<Classroom.ClassroomAccess>();

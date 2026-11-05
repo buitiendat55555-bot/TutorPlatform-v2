@@ -11,7 +11,8 @@ using TutorPlatform.Domain.Common;
 namespace TutorPlatform.Application.Chat;
 
 /// <summary>
-/// Thành viên tải tệp lên hội thoại (R4) trước khi gửi tin <c>Image</c>/<c>File</c>: ≤ 10 MB, loại nhận diện bằng nội dung
+/// Thành viên tải tệp lên hội thoại (R4) trước khi gửi tin <c>Image</c>/<c>File</c>: ≤ 10 MB, trong hạn mức dung lượng
+/// của người tải (429 <c>chat.attachment_quota_exceeded</c>), loại nhận diện bằng nội dung
 /// (<see cref="ChatFileSignature"/>) và khớp đuôi tên. Luồng <paramref name="Content"/> thuộc bên gọi.
 /// </summary>
 public sealed record UploadChatAttachmentCommand(
@@ -27,7 +28,9 @@ public sealed partial class UploadChatAttachmentCommandHandler(
     IFileStorage storage,
     ICurrentUser currentUser,
     TimeProvider time,
-    ILogger<UploadChatAttachmentCommandHandler> logger
+    ILogger<UploadChatAttachmentCommandHandler> logger,
+    IQueryExecutor executor,
+    ChatSettings settings
 ) : ICommandHandler<UploadChatAttachmentCommand, Result<ChatAttachmentDto>>
 {
     public const string StorageCategory = "chat";
@@ -67,6 +70,12 @@ public sealed partial class UploadChatAttachmentCommandHandler(
             return ChatErrors.FileTooLarge;
         }
 
+        var now = time.GetUtcNow();
+        if (await ExceedsQuotaAsync(userId, command.Length, now, cancellationToken))
+        {
+            return ChatErrors.AttachmentQuotaExceeded;
+        }
+
         await using var buffered = command.Content.CanSeek ? null : new MemoryStream();
         var content = command.Content;
         if (buffered is not null)
@@ -100,7 +109,7 @@ public sealed partial class UploadChatAttachmentCommandHandler(
                 command.FileName,
                 kind.ContentType,
                 command.Length,
-                time.GetUtcNow()
+                now
             );
             db.Add(attachment);
             await db.SaveChangesAsync(cancellationToken);
@@ -116,6 +125,36 @@ public sealed partial class UploadChatAttachmentCommandHandler(
             await DeleteFileAsync(key);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Hạn mức dung lượng của người tải (SQL <c>SUM</c>): tệp chưa gắn tin ≤ <see cref="ChatSettings.PendingAttachmentQuotaBytes"/>
+    /// và tổng tải lên 24 giờ gần nhất ≤ <see cref="ChatSettings.DailyAttachmentQuotaBytes"/>, tính cả tệp đang tải. Tệp mồ
+    /// côi đã bị job dọn không còn được tính.
+    /// </summary>
+    private async Task<bool> ExceedsQuotaAsync(
+        Guid userId,
+        long incoming,
+        DateTimeOffset now,
+        CancellationToken cancellationToken
+    )
+    {
+        var mine = db.ChatAttachments.Where(a => a.UploaderId == userId);
+        var pending = await executor.SumAsync(
+            mine.Where(a => a.AttachedAt == null).Select(a => a.SizeBytes),
+            cancellationToken
+        );
+        if (pending + incoming > settings.PendingAttachmentQuotaBytes)
+        {
+            return true;
+        }
+
+        var since = now - TimeSpan.FromDays(1);
+        var daily = await executor.SumAsync(
+            mine.Where(a => a.UploadedAt >= since).Select(a => a.SizeBytes),
+            cancellationToken
+        );
+        return daily + incoming > settings.DailyAttachmentQuotaBytes;
     }
 
     public static ChatAttachmentDto ToDto(ChatAttachment attachment)
@@ -225,7 +264,7 @@ public sealed class GetChatAttachmentFileQueryHandler(
 }
 
 /// <summary>
-/// Job dọn đính kèm mồ côi (R4): chưa gắn tin và tải lên trước <see cref="ChatSettings.OrphanAttachmentAge"/> (24 giờ), tối
+/// Job dọn đính kèm mồ côi (R4): chưa gắn tin và tải lên trước <see cref="ChatSettings.OrphanAttachmentAge"/> (mặc định 1 giờ), tối
 /// đa <paramref name="BatchSize"/> tệp mỗi lần. Mỗi tệp: xoá bản ghi (giao dịch riêng) rồi xoá file; lỗi của một tệp chỉ
 /// được log. Trả số tệp đã dọn.
 /// </summary>

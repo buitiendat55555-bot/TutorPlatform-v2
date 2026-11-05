@@ -808,7 +808,7 @@ public class ChatTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
-    public async Task OrphanAttachments_OlderThan24h_AreCleanedUp()
+    public async Task OrphanAttachments_OlderThanOrphanAge1h_AreCleanedUp()
     {
         var (student, conversation) = await StudentConversationAsync();
         var token = _s.StudentToken(student);
@@ -827,10 +827,10 @@ public class ChatTests(ApiFactory factory) : DatabaseTest(factory)
         );
         var orphanKey = await StorageKeyAsync(orphan);
 
-        Factory.Time.Advance(TimeSpan.FromHours(23));
+        Factory.Time.Advance(TimeSpan.FromMinutes(59));
         (await CleanupAsync()).ShouldBe(0);
 
-        Factory.Time.Advance(TimeSpan.FromHours(2));
+        Factory.Time.Advance(TimeSpan.FromMinutes(2));
         (await CleanupAsync()).ShouldBe(1);
 
         (await CountRowsAsync("chat_attachments")).ShouldBe(1);

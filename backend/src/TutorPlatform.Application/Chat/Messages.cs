@@ -140,7 +140,8 @@ public sealed class SendMessageCommandHandler(
     TimeProvider time,
     IPresenceTracker presence,
     IUserDirectory users,
-    INotificationService notifications
+    INotificationService notifications,
+    IUnitOfWork unitOfWork
 ) : ICommandHandler<SendMessageCommand, Result<MessageDto>>
 {
     public async ValueTask<Result<MessageDto>> Handle(
@@ -200,7 +201,6 @@ public sealed class SendMessageCommandHandler(
             return ChatErrors.FromDomain(ex);
         }
 
-        db.Add(message);
         var dto = new MessageDto(
             message.Id,
             conversation.Id,
@@ -219,22 +219,27 @@ public sealed class SendMessageCommandHandler(
             message.SentAt,
             command.ClientMessageId
         );
-        // Xếp hàng trước khi lưu: chỉ gửi khi lưu thành công (R2).
-        realtime.ToUsers(
-            [conversation.StudentId, conversation.TutorId],
-            RealtimeEvents.MessageReceived,
-            dto
-        );
-        await NotifyIfOfflineAsync(
-            conversation.OtherParticipant(userId),
-            userId,
-            message,
-            attachment,
-            cancellationToken
-        );
+        var recipientId = conversation.OtherParticipant(userId);
         try
         {
-            await db.SaveChangesAsync(cancellationToken);
+            return await unitOfWork.ExecuteInTransactionAsync<Result<MessageDto>>(
+                async ct =>
+                {
+                    // Mốc tin mới nhất: UPDATE có điều kiện (không lùi khi hai bên gửi đồng thời), khoá dòng hội thoại.
+                    await chats.AdvanceLastMessageAtAsync(conversation.Id, message.SentAt, ct);
+                    db.Add(message);
+                    // Xếp hàng trước khi lưu: chỉ gửi khi giao dịch commit (R2).
+                    realtime.ToUsers(
+                        [conversation.StudentId, conversation.TutorId],
+                        RealtimeEvents.MessageReceived,
+                        dto
+                    );
+                    await NotifyIfOfflineAsync(recipientId, userId, message, attachment, ct);
+                    await db.SaveChangesAsync(ct);
+                    return dto;
+                },
+                cancellationToken
+            );
         }
         catch (UniqueConstraintViolationException)
         {
@@ -246,8 +251,6 @@ public sealed class SendMessageCommandHandler(
             // Đính kèm vừa bị job dọn xoá.
             return ChatErrors.Conflict;
         }
-
-        return dto;
     }
 
     /// <summary>
@@ -289,8 +292,10 @@ public sealed class SendMessageCommandHandler(
 
 /// <summary>
 /// Đánh dấu đã đọc (R7) — REST <c>POST /api/conversations/{id}/read</c> và hub <c>MarkRead</c>: tới tin
-/// <paramref name="UpToMessageId"/> (phải thuộc hội thoại, 400) hoặc tới tin mới nhất. Mốc không lùi; khi đổi, sự kiện
-/// <c>ConversationRead</c> đẩy tới đối phương.
+/// <paramref name="UpToMessageId"/> (phải thuộc hội thoại, 400) hoặc tới tin mới nhất (<c>MAX(sent_at)</c> của tin trong
+/// hội thoại). Giới hạn <see cref="ChatSettings.ReadPermitLimit"/> lần mỗi <see cref="ChatSettings.ReadWindow"/> (429).
+/// Mốc không lùi kể cả khi đánh dấu đồng thời (UPDATE có điều kiện); chỉ khi có dòng thay đổi, sự kiện
+/// <c>ConversationRead</c> đẩy tới đối phương sau commit.
 /// </summary>
 public sealed record MarkConversationReadCommand(Guid ConversationId, Guid? UpToMessageId)
     : ICommand<Result<ConversationReadDto>>;
@@ -300,7 +305,9 @@ public sealed class MarkConversationReadCommandHandler(
     IAppDbContext db,
     IQueryExecutor executor,
     ICurrentUser currentUser,
-    IRealtimePublisher realtime
+    IRealtimePublisher realtime,
+    ChatReadRateLimiter rateLimiter,
+    IUnitOfWork unitOfWork
 ) : ICommandHandler<MarkConversationReadCommand, Result<ConversationReadDto>>
 {
     public async ValueTask<Result<ConversationReadDto>> Handle(
@@ -314,6 +321,11 @@ public sealed class MarkConversationReadCommandHandler(
             return AuthErrors.Unauthenticated;
         }
 
+        if (!rateLimiter.TryAcquire(userId))
+        {
+            return ChatErrors.RateLimited;
+        }
+
         var conversation = await chats.GetConversationAsync(
             command.ConversationId,
             cancellationToken
@@ -323,12 +335,12 @@ public sealed class MarkConversationReadCommandHandler(
             return ChatErrors.ConversationNotFound;
         }
 
-        DateTimeOffset? readUpTo = conversation.LastMessageAt;
+        var messages = db.Messages.Where(m => m.ConversationId == conversation.Id);
+        DateTimeOffset? readUpTo;
         if (command.UpToMessageId is { } messageId)
         {
             readUpTo = await executor.FirstOrDefaultAsync(
-                db.Messages.Where(m => m.Id == messageId && m.ConversationId == conversation.Id)
-                    .Select(m => (DateTimeOffset?)m.SentAt),
+                messages.Where(m => m.Id == messageId).Select(m => (DateTimeOffset?)m.SentAt),
                 cancellationToken
             );
             if (readUpTo is null)
@@ -336,38 +348,74 @@ public sealed class MarkConversationReadCommandHandler(
                 return ChatErrors.MessageNotFound;
             }
         }
-
-        var participant = conversation.Participants.Single(p => p.UserId == userId);
-        if (readUpTo is not { } upTo || !conversation.MarkRead(userId, upTo))
+        else
         {
-            return new ConversationReadDto(conversation.Id, userId, participant.LastReadAt);
+            // Không dựa vào conversations.last_message_at (có thể lệch khi gửi đồng thời): lấy MAX(sent_at) thật.
+            readUpTo = await executor.FirstOrDefaultAsync(
+                messages.OrderByDescending(m => m.SentAt).Select(m => (DateTimeOffset?)m.SentAt),
+                cancellationToken
+            );
         }
 
-        var dto = new ConversationReadDto(conversation.Id, userId, participant.LastReadAt);
-        realtime.ToUser(
-            conversation.OtherParticipant(userId),
-            RealtimeEvents.ConversationRead,
-            dto
+        if (readUpTo is { } upTo)
+        {
+            var dto = new ConversationReadDto(conversation.Id, userId, upTo.ToUniversalTime());
+            var other = conversation.OtherParticipant(userId);
+            var advanced = await unitOfWork.ExecuteInTransactionAsync(
+                async ct =>
+                {
+                    var changed = await chats.AdvanceLastReadAtAsync(
+                        conversation.Id,
+                        userId,
+                        upTo,
+                        ct
+                    );
+                    if (changed)
+                    {
+                        // Phát sau commit, chỉ khi mốc thực sự tiến.
+                        realtime.ToUser(other, RealtimeEvents.ConversationRead, dto);
+                    }
+
+                    return Result<bool>.Success(changed);
+                },
+                cancellationToken
+            );
+            if (advanced.Value)
+            {
+                return dto;
+            }
+        }
+
+        var current = await executor.FirstOrDefaultAsync(
+            db.ConversationParticipants.Where(p =>
+                    p.ConversationId == conversation.Id && p.UserId == userId
+                )
+                .Select(p => p.LastReadAt),
+            cancellationToken
         );
-        await db.SaveChangesAsync(cancellationToken);
-        return dto;
+        return new ConversationReadDto(conversation.Id, userId, current);
     }
 }
 
 /// <summary>Người nhận và nội dung sự kiện <c>TypingChanged</c> (hub gửi ngay, không lưu).</summary>
 public sealed record TypingNotice(Guid RecipientId, TypingChangedDto Payload);
 
-/// <summary>Hub <c>Typing</c>: chỉ kiểm thành viên rồi trả người nhận (đối phương) — không lưu, không qua hàng đợi sau commit.</summary>
+/// <summary>
+/// Hub <c>Typing</c>: chặn dồn theo (người, hội thoại) bằng <see cref="ChatTypingThrottle"/> TRƯỚC khi truy vấn CSDL — bị
+/// chặn ⇒ thành công với <c>null</c> (hub bỏ qua im lặng); được qua ⇒ kiểm thành viên rồi trả người nhận (đối phương). Không
+/// lưu, không qua hàng đợi sau commit.
+/// </summary>
 public sealed record NotifyTypingCommand(Guid ConversationId, bool IsTyping)
-    : ICommand<Result<TypingNotice>>;
+    : ICommand<Result<TypingNotice?>>;
 
 public sealed class NotifyTypingCommandHandler(
     IAppDbContext db,
     IQueryExecutor executor,
-    ICurrentUser currentUser
-) : ICommandHandler<NotifyTypingCommand, Result<TypingNotice>>
+    ICurrentUser currentUser,
+    ChatTypingThrottle throttle
+) : ICommandHandler<NotifyTypingCommand, Result<TypingNotice?>>
 {
-    public async ValueTask<Result<TypingNotice>> Handle(
+    public async ValueTask<Result<TypingNotice?>> Handle(
         NotifyTypingCommand command,
         CancellationToken cancellationToken
     )
@@ -376,6 +424,11 @@ public sealed class NotifyTypingCommandHandler(
         if (currentUser.UserId is not { } userId)
         {
             return AuthErrors.Unauthenticated;
+        }
+
+        if (!throttle.TryAcquire(userId, command.ConversationId, command.IsTyping))
+        {
+            return Result<TypingNotice?>.Success(null);
         }
 
         var pair = await executor.FirstOrDefaultAsync(

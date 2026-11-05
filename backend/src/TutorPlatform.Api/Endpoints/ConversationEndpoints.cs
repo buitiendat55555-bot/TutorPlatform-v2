@@ -141,9 +141,11 @@ public sealed class ConversationEndpoints : IEndpointGroup
             .WithName("MarkConversationRead")
             .WithSummary(
                 "Đánh dấu đã đọc tới upToMessageId (bỏ trống = tin mới nhất); mốc không lùi. Đẩy ConversationRead tới đối phương."
+                    + " Tối đa 20 lần/10 giây mỗi người (429 chat.rate_limited)."
             )
             .Produces<ConversationReadDto>()
-            .ProducesActionErrors();
+            .ProducesActionErrors()
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         group
             .MapPost(
@@ -172,7 +174,8 @@ public sealed class ConversationEndpoints : IEndpointGroup
             .WithName("UploadConversationAttachment")
             .WithSummary(
                 "Tải tệp lên trước khi gửi tin Image/File (multipart: file). ≤ 10 MB; JPEG/PNG/WebP/GIF/PDF/DOCX/XLSX/PPTX/TXT"
-                    + " kiểm bằng nội dung và khớp đuôi tên. Tệp không gắn tin sau 24 giờ bị dọn."
+                    + " kiểm bằng nội dung và khớp đuôi tên. Hạn mức mỗi người: 50 MB tệp chưa gắn tin, 200 MB/24 giờ"
+                    + " (429 chat.attachment_quota_exceeded). Tệp không gắn tin sau 1 giờ bị dọn."
             )
             .Produces<ChatAttachmentDto>(StatusCodes.Status201Created)
             .ProducesActionErrors()

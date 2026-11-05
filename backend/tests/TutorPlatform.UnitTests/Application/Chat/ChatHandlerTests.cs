@@ -57,12 +57,26 @@ internal sealed class ChatTestContext
             .GetConversationAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(ci => Conversations.Find(c => c.Id == ci.Arg<Guid>()));
         Limiter = new ChatMessageRateLimiter(Settings, Time);
+        ReadLimiter = new ChatReadRateLimiter(Settings, Time);
+        Typing = new ChatTypingThrottle(Settings, Time);
+        Chats
+            .AdvanceLastReadAtAsync(
+                Arg.Any<Guid>(),
+                Arg.Any<Guid>(),
+                Arg.Any<DateTimeOffset>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(ci =>
+                Conversations
+                    .Find(c => c.Id == ci.ArgAt<Guid>(0))!
+                    .MarkRead(ci.ArgAt<Guid>(1), ci.ArgAt<DateTimeOffset>(2))
+            );
     }
 
     public FakeTimeProvider Time { get; } = new(DomainTestData.Now);
 
     public ChatSettings Settings { get; set; } =
-        new(messagePermitLimit: 3, messageWindowSeconds: 10);
+        new(messagePermitLimit: 3, messageWindowSeconds: 10, orphanAttachmentHours: 24);
 
     public ChatMessageRateLimiter Limiter { get; set; }
 
@@ -175,15 +189,24 @@ internal sealed class ChatTestContext
             Time,
             Presence,
             Users,
-            Notifications
+            Notifications,
+            UnitOfWork
         );
 
     public TutorPlatform.Infrastructure.Realtime.InMemoryPresenceTracker Presence { get; } = new();
 
     public Notifications.RecordingNotificationService Notifications { get; } = new();
 
+    public PassThroughUnitOfWork UnitOfWork { get; } = new();
+
+    public ChatReadRateLimiter ReadLimiter { get; set; }
+
+    public ChatTypingThrottle Typing { get; set; }
+
     public MarkConversationReadCommandHandler ReadHandler() =>
-        new(Chats, Db, Executor, CurrentUser, Realtime);
+        new(Chats, Db, Executor, CurrentUser, Realtime, ReadLimiter, UnitOfWork);
+
+    public NotifyTypingCommandHandler TypingHandler() => new(Db, Executor, CurrentUser, Typing);
 
     public ListMessagesQueryHandler ListMessagesHandler() => new(Chats, Db, Executor, CurrentUser);
 }
@@ -527,7 +550,9 @@ public class ReadTypingAndHistoryHandlerTests
         first.Value.LastReadAt.ShouldBe(message.SentAt);
         again.Value.LastReadAt.ShouldBe(message.SentAt);
         _c.Realtime.Received(1).ToUser(_student, RealtimeEvents.ConversationRead, first.Value);
-        await _c.Db.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+        // Mốc cập nhật bằng UPDATE có điều kiện trong giao dịch (không qua SaveChanges).
+        await _c.Db.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+        _c.UnitOfWork.Calls.ShouldBe(2);
     }
 
     [Fact]
@@ -554,18 +579,135 @@ public class ReadTypingAndHistoryHandlerTests
     [Fact]
     public async Task Typing_ReturnsCounterpartAsRecipient_NonMemberNotFound()
     {
-        var handler = new NotifyTypingCommandHandler(_c.Db, _c.Executor, _c.CurrentUser);
+        var handler = _c.TypingHandler();
         _c.As(_student, Roles.Student);
 
         var notice = await handler.Handle(new NotifyTypingCommand(_conversation.Id, true), Ct);
 
-        notice.Value.RecipientId.ShouldBe(_tutor.UserId);
-        notice.Value.Payload.ShouldBe(new TypingChangedDto(_conversation.Id, _student, true));
+        notice.Value!.RecipientId.ShouldBe(_tutor.UserId);
+        notice.Value!.Payload.ShouldBe(new TypingChangedDto(_conversation.Id, _student, true));
 
         _c.As(_c.Student(), Roles.Student);
         (
             await handler.Handle(new NotifyTypingCommand(_conversation.Id, true), Ct)
         ).Error!.Code.ShouldBe("chat.conversation_not_found");
+    }
+
+    [Fact]
+    public async Task Typing_ThrottledPerConversation_SilentlyWithoutDbQuery_StopAfterStartPasses()
+    {
+        var handler = _c.TypingHandler();
+        _c.As(_student, Roles.Student);
+        (
+            await handler.Handle(new NotifyTypingCommand(_conversation.Id, true), Ct)
+        ).Value.ShouldNotBeNull();
+        _c.Db.ClearReceivedCalls();
+
+        // Trong 2 giây: "đang gõ" lặp lại bị bỏ qua im lặng, không chạm CSDL.
+        var dropped = await handler.Handle(new NotifyTypingCommand(_conversation.Id, true), Ct);
+        dropped.IsSuccess.ShouldBeTrue();
+        dropped.Value.ShouldBeNull();
+        _ = _c.Db.DidNotReceive().Conversations;
+
+        // "Ngừng gõ" ngay sau "đang gõ" vẫn qua (một lần), rồi bị chặn tiếp.
+        (
+            await handler.Handle(new NotifyTypingCommand(_conversation.Id, false), Ct)
+        ).Value!.Payload.IsTyping.ShouldBeFalse();
+        (
+            await handler.Handle(new NotifyTypingCommand(_conversation.Id, false), Ct)
+        ).Value.ShouldBeNull();
+        (
+            await handler.Handle(new NotifyTypingCommand(_conversation.Id, true), Ct)
+        ).Value.ShouldBeNull();
+
+        // Hội thoại khác có nhịp riêng; hết 2 giây thì qua lại.
+        var other = _c.Conversation(_student, _c.Tutor().UserId);
+        (await handler.Handle(new NotifyTypingCommand(other.Id, true), Ct)).Value.ShouldNotBeNull();
+        _c.Time.Advance(TimeSpan.FromSeconds(2));
+        (
+            await handler.Handle(new NotifyTypingCommand(_conversation.Id, true), Ct)
+        ).Value.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task MarkRead_RateLimitedPerUser()
+    {
+        _c.ReadLimiter = new ChatReadRateLimiter(
+            new ChatSettings(readPermitLimit: 2, readWindowSeconds: 10),
+            _c.Time
+        );
+        _c.As(_tutor.UserId, Roles.Tutor);
+        for (var i = 0; i < 2; i++)
+        {
+            (
+                await _c.ReadHandler()
+                    .Handle(new MarkConversationReadCommand(_conversation.Id, null), Ct)
+            ).IsSuccess.ShouldBeTrue();
+        }
+
+        var limited = await _c.ReadHandler()
+            .Handle(new MarkConversationReadCommand(_conversation.Id, null), Ct);
+        limited.Error!.Code.ShouldBe("chat.rate_limited");
+        _c.Time.Advance(TimeSpan.FromSeconds(11));
+        (
+            await _c.ReadHandler()
+                .Handle(new MarkConversationReadCommand(_conversation.Id, null), Ct)
+        ).IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task MarkRead_WithoutMessageId_UsesMaxSentAtOfMessages_NotLastMessageAt()
+    {
+        var older = _conversation.PostMessage(
+            _student,
+            MessageType.Text,
+            "1",
+            null,
+            _c.Time.GetUtcNow()
+        );
+        var newer = _conversation.PostMessage(
+            _student,
+            MessageType.Text,
+            "2",
+            null,
+            _c.Time.GetUtcNow().AddSeconds(5)
+        );
+        _c.Messages.AddRange([newer, older]);
+        _c.As(_tutor.UserId, Roles.Tutor);
+
+        var read = await _c.ReadHandler()
+            .Handle(new MarkConversationReadCommand(_conversation.Id, null), Ct);
+
+        read.Value.LastReadAt.ShouldBe(newer.SentAt);
+        await _c
+            .Chats.Received(1)
+            .AdvanceLastReadAtAsync(
+                _conversation.Id,
+                _tutor.UserId,
+                newer.SentAt,
+                Arg.Any<CancellationToken>()
+            );
+    }
+
+    [Fact]
+    public async Task MarkRead_NotAdvanced_NoEvent_ReturnsCurrentMark()
+    {
+        var message = _conversation.PostMessage(
+            _student,
+            MessageType.Text,
+            "Hi",
+            null,
+            _c.Time.GetUtcNow()
+        );
+        _c.Messages.Add(message);
+        _conversation.MarkRead(_tutor.UserId, message.SentAt.AddMinutes(1));
+        _c.As(_tutor.UserId, Roles.Tutor);
+
+        var read = await _c.ReadHandler()
+            .Handle(new MarkConversationReadCommand(_conversation.Id, message.Id), Ct);
+
+        read.Value.LastReadAt.ShouldBe(message.SentAt.AddMinutes(1));
+        _c.Realtime.DidNotReceiveWithAnyArgs().ToUser(default, default!, default!);
     }
 
     [Fact]
@@ -710,7 +852,7 @@ public class ChatAttachmentHandlerTests
             _c.Executor,
             new PassThroughUnitOfWork(),
             _storage,
-            ChatSettings.Default,
+            new ChatSettings(orphanAttachmentHours: 24),
             _c.Time,
             NullLogger<CleanupOrphanChatAttachmentsCommandHandler>.Instance
         );
@@ -739,7 +881,7 @@ public class ChatAttachmentHandlerTests
             _c.Executor,
             new PassThroughUnitOfWork(),
             _storage,
-            ChatSettings.Default,
+            new ChatSettings(orphanAttachmentHours: 24),
             _c.Time,
             NullLogger<CleanupOrphanChatAttachmentsCommandHandler>.Instance
         );
@@ -762,7 +904,9 @@ public class ChatAttachmentHandlerTests
             _storage,
             _c.CurrentUser,
             _c.Time,
-            NullLogger<UploadChatAttachmentCommandHandler>.Instance
+            NullLogger<UploadChatAttachmentCommandHandler>.Instance,
+            _c.Executor,
+            _c.Settings
         );
         using var html = new MemoryStream("<script>alert(1)</script>"u8.ToArray());
 
@@ -793,6 +937,119 @@ public class ChatAttachmentHandlerTests
             )
         ).Error!.Code.ShouldBe("chat.file_too_large");
         await _storage.DidNotReceiveWithAnyArgs().SaveAsync(default!, default!, default!, Ct);
+    }
+
+    private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0];
+
+    private UploadChatAttachmentCommandHandler UploadHandler(ChatSettings settings)
+    {
+        _storage
+            .SaveAsync(
+                Arg.Any<string>(),
+                Arg.Any<Stream>(),
+                Arg.Any<string>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(_ => $"chat/{Guid.NewGuid():N}.png");
+        return new UploadChatAttachmentCommandHandler(
+            _c.Chats,
+            _c.Db,
+            _storage,
+            _c.CurrentUser,
+            _c.Time,
+            NullLogger<UploadChatAttachmentCommandHandler>.Instance,
+            _c.Executor,
+            settings
+        );
+    }
+
+    private ChatAttachment Existing(Conversation conversation, Guid uploader, long size)
+    {
+        var attachment = ChatAttachment.Upload(
+            conversation,
+            uploader,
+            $"chat/{Guid.NewGuid():N}.bin",
+            "a.png",
+            "image/png",
+            size,
+            _c.Time.GetUtcNow()
+        );
+        _c.Attachments.Add(attachment);
+        return attachment;
+    }
+
+    [Fact]
+    public async Task Upload_PendingQuota_CountsOnlyUnattachedFilesOfUploader()
+    {
+        var tutor = _c.Tutor();
+        var student = _c.Student();
+        var conversation = _c.Conversation(student, tutor.UserId);
+        var settings = new ChatSettings(
+            pendingAttachmentQuotaMegabytes: 15,
+            dailyAttachmentQuotaMegabytes: 1000
+        );
+        var handler = UploadHandler(settings);
+        Existing(conversation, student, 10 * 1024 * 1024);
+        Existing(conversation, tutor.UserId, 10 * 1024 * 1024); // của người khác: không tính
+        _c.As(student, Roles.Student);
+        using var file = new MemoryStream(Png);
+
+        var over = await handler.Handle(
+            new UploadChatAttachmentCommand(conversation.Id, file, "a.png", 6 * 1024 * 1024),
+            Ct
+        );
+        over.Error!.Code.ShouldBe("chat.attachment_quota_exceeded");
+        over.Error.Type.ShouldBe(ErrorType.TooManyRequests);
+        await _storage.DidNotReceiveWithAnyArgs().SaveAsync(default!, default!, default!, Ct);
+
+        // Đúng biên: 10 + 5 = 15 MB được.
+        (
+            await handler.Handle(
+                new UploadChatAttachmentCommand(conversation.Id, file, "a.png", 5 * 1024 * 1024),
+                Ct
+            )
+        ).IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Upload_DailyQuota_CountsAttachedToo_AndSlidesAfter24Hours()
+    {
+        var tutor = _c.Tutor();
+        var student = _c.Student();
+        var conversation = _c.Conversation(student, tutor.UserId);
+        var settings = new ChatSettings(
+            pendingAttachmentQuotaMegabytes: 1000,
+            dailyAttachmentQuotaMegabytes: 15
+        );
+        var handler = UploadHandler(settings);
+        var used = Existing(conversation, student, 10 * 1024 * 1024);
+        conversation.PostMessage(student, MessageType.Image, null, used, _c.Time.GetUtcNow());
+        _c.As(student, Roles.Student);
+        using var file = new MemoryStream(Png);
+
+        (
+            await handler.Handle(
+                new UploadChatAttachmentCommand(conversation.Id, file, "a.png", 6 * 1024 * 1024),
+                Ct
+            )
+        ).Error!.Code.ShouldBe("chat.attachment_quota_exceeded");
+
+        _c.Time.Advance(TimeSpan.FromHours(24).Add(TimeSpan.FromSeconds(1)));
+        (
+            await handler.Handle(
+                new UploadChatAttachmentCommand(conversation.Id, file, "a.png", 6 * 1024 * 1024),
+                Ct
+            )
+        ).IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Defaults_OrphanAgeOneHour_Quotas50And200MB()
+    {
+        ChatSettings.Default.OrphanAttachmentAge.ShouldBe(TimeSpan.FromHours(1));
+        ChatSettings.Default.PendingAttachmentQuotaBytes.ShouldBe(50L * 1024 * 1024);
+        ChatSettings.Default.DailyAttachmentQuotaBytes.ShouldBe(200L * 1024 * 1024);
+        ChatSettings.Default.TypingInterval.ShouldBe(TimeSpan.FromSeconds(2));
     }
 }
 

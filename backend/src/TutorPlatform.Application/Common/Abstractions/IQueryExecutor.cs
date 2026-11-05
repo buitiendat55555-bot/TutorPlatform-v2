@@ -19,4 +19,7 @@ public interface IQueryExecutor
     );
 
     Task<bool> AnyAsync<T>(IQueryable<T> query, CancellationToken cancellationToken = default);
+
+    /// <summary>Tổng (SQL <c>SUM</c>, tập rỗng ⇒ 0).</summary>
+    Task<long> SumAsync(IQueryable<long> query, CancellationToken cancellationToken = default);
 }

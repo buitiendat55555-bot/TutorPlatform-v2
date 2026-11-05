@@ -42,6 +42,14 @@ public sealed class EfQueryExecutor : IQueryExecutor
             ? EntityFrameworkQueryableExtensions.AnyAsync(query, cancellationToken)
             : Task.FromResult(query.Any());
 
+    public Task<long> SumAsync(
+        IQueryable<long> query,
+        CancellationToken cancellationToken = default
+    ) =>
+        IsEf(query)
+            ? EntityFrameworkQueryableExtensions.SumAsync(query, cancellationToken)
+            : Task.FromResult(query.Sum());
+
     private static bool IsEf<T>(IQueryable<T> query)
     {
         ArgumentNullException.ThrowIfNull(query);
