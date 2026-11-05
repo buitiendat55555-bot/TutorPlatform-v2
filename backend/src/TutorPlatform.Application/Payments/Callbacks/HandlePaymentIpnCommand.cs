@@ -158,6 +158,8 @@ public sealed partial class HandlePaymentIpnCommandHandler(
             }
         }
 
+        // Lưu payment + booking TRƯỚC khi ghi sổ: thứ tự khoá payment → booking (xmin) → tài khoản (P12).
+        await db.SaveChangesAsync(cancellationToken);
         var posted = await ledger.PostAsync(
             paid ? JournalType.Deposit : JournalType.DepositToWallet,
             [

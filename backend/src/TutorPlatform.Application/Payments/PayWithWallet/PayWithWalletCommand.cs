@@ -110,7 +110,9 @@ public sealed class PayWithWalletCommandHandler(
             return BookingErrors.FromDomain(ex);
         }
 
-        // PostAsync lưu cả thay đổi của booking trong cùng giao dịch (xmin kiểm ở đây).
+        // Lưu booking TRƯỚC khi ghi sổ: UPDATE kiểm xmin và khoá dòng booking trước khi PostAsync khoá tài khoản — thứ
+        // tự khoá luôn booking → tài khoản (P12). Thanh toán song song (IPN/job) đã đổi booking ⇒ xung đột ngay tại đây.
+        await db.SaveChangesAsync(cancellationToken);
         var posted = await ledger.PostAsync(
             JournalType.WalletPayment,
             [
