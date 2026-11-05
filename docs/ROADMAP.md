@@ -6,7 +6,7 @@ Mỗi giai đoạn chạy bằng `/phase <số>`. Claude cập nhật cột Tr�
 |---|---|---|---|---|
 | 0 | Khởi tạo | Monorepo, `.gitignore`, `infra/docker-compose.yml` (postgres+pgvector, ollama, mailpit), solution .NET rỗng theo Clean Architecture, Vite React, Flutter app, GitHub Actions CI (build+test 3 phần), README | `docker compose up` chạy; CI xanh | ☑ |
 | 1 | Nền backend | Domain entities + ERD, EF Core migrations, seed demo, Identity + JWT + refresh token, phân quyền 3 vai trò, ProblemDetails, OpenAPI/Scalar, logging Serilog | Đăng ký/đăng nhập qua API có test tích hợp | ☑ |
-| 2 | Nghiệp vụ gia sư | Hồ sơ gia sư + upload + duyệt, tìm kiếm/lọc, lịch rảnh, đặt lịch (đơn + định kỳ), huỷ, đánh giá, nhắc lịch (background job) | Luồng tìm → đặt → hoàn thành → đánh giá chạy qua API | ☐ |
+| 2 | Nghiệp vụ gia sư | Hồ sơ gia sư + upload + duyệt, tìm kiếm/lọc, lịch rảnh, đặt lịch (đơn + định kỳ), huỷ, đánh giá, nhắc lịch (background job) | Luồng tìm → đặt → hoàn thành → đánh giá chạy qua API | ☑ |
 | 3 | Thanh toán | VNPay sandbox (tạo URL, IPN, return), ví escrow, giải ngân, hoàn tiền, rút tiền, đối soát admin | Test IPN giả lập; số dư ví đúng trong mọi kịch bản | ☐ |
 | 4 | Realtime | SignalR: chat 1-1, thông báo, bảng trắng; phòng học video (Jitsi nhúng hoặc WebRTC) | 2 client chat được; thông báo đặt lịch realtime | ☐ |
 | 5 | Web React | Trang công khai, học viên, gia sư, admin; client API sinh từ OpenAPI | E2E Playwright cho tìm → đặt → thanh toán | ☐ |
