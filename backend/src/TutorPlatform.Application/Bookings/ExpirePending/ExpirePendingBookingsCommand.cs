@@ -1,13 +1,15 @@
 using Mediator;
 using Microsoft.Extensions.Logging;
 using TutorPlatform.Application.Bookings.Abstractions;
+using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Bookings;
 
 namespace TutorPlatform.Application.Bookings.ExpirePending;
 
 /// <summary>
-/// Lịch chờ xác nhận mà buổi đầu đã tới giờ → <see cref="BookingStatus.Expired"/> (D5, D9), tối đa
+/// Lịch chờ xác nhận mà buổi đầu đã tới giờ hoặc gia sư không phản hồi sau <c>Booking:PendingTtlHours</c> →
+/// <see cref="BookingStatus.Expired"/> (D5, D9), tối đa
 /// <see cref="BatchSize"/> booking mỗi lần gọi. Trả về số booking đã hết hạn.
 /// </summary>
 public sealed record ExpirePendingBookingsCommand(int BatchSize = 100) : ICommand<int>;
@@ -20,6 +22,7 @@ public sealed partial class ExpirePendingBookingsCommandHandler(
     IBookingRepository bookings,
     IAppDbContext db,
     TimeProvider timeProvider,
+    BookingSettings settings,
     ILogger<ExpirePendingBookingsCommandHandler> logger
 ) : ICommandHandler<ExpirePendingBookingsCommand, int>
 {
@@ -33,9 +36,14 @@ public sealed partial class ExpirePendingBookingsCommandHandler(
 
         var now = timeProvider.GetUtcNow();
         var expired = (
-            await bookings.GetExpiredPendingAsync(now, command.BatchSize, cancellationToken)
+            await bookings.GetExpiredPendingAsync(
+                now,
+                now - settings.Policy.PendingTtl,
+                command.BatchSize,
+                cancellationToken
+            )
         )
-            .Where(b => b.IsExpiredAt(now))
+            .Where(b => b.IsExpiredAt(now, settings.Policy))
             .ToList();
         if (expired.Count == 0)
         {
@@ -44,7 +52,7 @@ public sealed partial class ExpirePendingBookingsCommandHandler(
 
         foreach (var booking in expired)
         {
-            booking.Expire(now);
+            booking.Expire(now, settings.Policy);
         }
 
         try

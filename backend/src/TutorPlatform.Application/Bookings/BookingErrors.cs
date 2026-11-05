@@ -1,5 +1,6 @@
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Resources;
+using TutorPlatform.Application.Tutors.Common;
 using TutorPlatform.Domain.Common;
 
 namespace TutorPlatform.Application.Bookings;
@@ -31,6 +32,17 @@ public static class BookingErrors
     /// <summary>Học viên đã có buổi khác trùng giờ (D3).</summary>
     public static Error StudentConflict { get; } =
         Error.Conflict("booking.student_conflict", Messages.BookingStudentConflict);
+
+    /// <summary>Học viên đã giữ đủ <paramref name="max"/> lịch chờ xác nhận (chống chiếm giữ lịch gia sư).</summary>
+    public static Error TooManyPending(int max) =>
+        Error.Conflict(
+            "booking.too_many_pending",
+            TutorValidation.Format(Messages.BookingTooManyPending, max)
+        );
+
+    /// <summary>Học viên đã có lịch chờ với chính gia sư này.</summary>
+    public static Error PendingWithTutorExists { get; } =
+        Error.Conflict("booking.too_many_pending", Messages.BookingPendingWithTutorExists);
 
     /// <summary>Booking vừa bị thao tác song song khác sửa (xmin lệch).</summary>
     public static Error ConcurrencyConflict { get; } =

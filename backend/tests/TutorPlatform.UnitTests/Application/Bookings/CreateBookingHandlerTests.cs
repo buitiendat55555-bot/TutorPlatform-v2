@@ -50,6 +50,51 @@ public class CreateBookingHandlerTests
     }
 
     [Fact]
+    public async Task SecondPendingWithSameTutor_Returns409TooManyPending()
+    {
+        var tutor = _ctx.AddTutor();
+        _ctx.AddBooking(tutor, _studentId, NextMonday18.AddDays(7));
+
+        var result = await _ctx.CreateHandler().Handle(_ctx.CreateCommand(tutor), Ct);
+
+        result.Error.ShouldNotBeNull();
+        result.Error.Code.ShouldBe("booking.too_many_pending");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+        _ctx.Bookings.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task PendingLimitPerStudent_FourthPending_Returns409_ConfirmedOrExpiredNotCounted()
+    {
+        var tutors = Enumerable.Range(0, 5).Select(i => _ctx.AddTutor($"GS {i}")).ToList();
+        for (var i = 0; i < 3; i++)
+        {
+            _ctx.AddBooking(tutors[i], _studentId, NextMonday18.AddDays(7 * (i + 1)));
+        }
+
+        var blocked = await _ctx.CreateHandler().Handle(_ctx.CreateCommand(tutors[3]), Ct);
+        blocked.Error!.Code.ShouldBe("booking.too_many_pending");
+
+        // Một lịch được xác nhận ⇒ không còn tính là lịch chờ.
+        _ctx.Bookings[0].Confirm(_ctx.Time.GetUtcNow());
+        var ok = await _ctx.CreateHandler().Handle(_ctx.CreateCommand(tutors[3]), Ct);
+        ok.IsSuccess.ShouldBeTrue(ok.Error?.Code);
+    }
+
+    [Fact]
+    public async Task PendingPastTtl_NotYetExpiredByJob_IsNotCounted()
+    {
+        var tutor = _ctx.AddTutor();
+        _ctx.AddBooking(tutor, _studentId, NextMonday18.AddDays(14));
+        _ctx.Time.Advance(TimeSpan.FromHours(48));
+
+        var result = await _ctx.CreateHandler()
+            .Handle(_ctx.CreateCommand(tutor, NextMonday18.AddDays(7)), Ct);
+
+        result.IsSuccess.ShouldBeTrue(result.Error?.Code);
+    }
+
+    [Fact]
     public async Task Recurring4Weeks_Creates4Sessions7DaysApart()
     {
         var tutor = _ctx.AddTutor();

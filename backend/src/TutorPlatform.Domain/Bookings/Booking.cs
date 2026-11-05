@@ -201,6 +201,8 @@ public sealed class Booking : AuditableEntity
         }
 
         booking.TotalAmount = booking._sessions.Sum(s => s.Amount);
+        // Mốc bắt đầu hạn chờ xác nhận (PendingTtl); Infrastructure ghi lại cùng giá trị đồng hồ khi lưu.
+        booking.CreatedAt = now;
         return booking;
     }
 
@@ -208,11 +210,14 @@ public sealed class Booking : AuditableEntity
     public static decimal SessionAmount(decimal hourlyRate, int durationMinutes) =>
         Math.Round(hourlyRate * durationMinutes / 60m, 0, MidpointRounding.AwayFromZero);
 
-    /// <summary>Gia sư xác nhận lịch chờ; không xác nhận được khi buổi đầu đã tới giờ (lịch đó sẽ hết hạn).</summary>
-    public void Confirm(DateTimeOffset now)
+    /// <summary>
+    /// Gia sư xác nhận lịch chờ; không xác nhận được khi lịch đã hết hạn chờ (<see cref="IsExpiredAt"/>: buổi đầu đã tới
+    /// giờ hoặc quá <see cref="BookingPolicy.PendingTtl"/> kể từ lúc đặt) — job nền sẽ chuyển nó sang Expired.
+    /// </summary>
+    public void Confirm(DateTimeOffset now, BookingPolicy? policy = null)
     {
         EnsureStatus(BookingStatus.Pending);
-        if (FirstStartsAt <= now)
+        if (IsExpiredAt(now, policy))
         {
             throw new DomainException("booking.expired", DomainMessages.BookingExpired);
         }
@@ -336,15 +341,20 @@ public sealed class Booking : AuditableEntity
         return session;
     }
 
-    /// <summary>Lịch chờ mà buổi đầu đã tới giờ bắt đầu ⇒ cần chuyển <see cref="BookingStatus.Expired"/>.</summary>
-    public bool IsExpiredAt(DateTimeOffset now) =>
-        Status == BookingStatus.Pending && FirstStartsAt <= now;
+    /// <summary>
+    /// Lịch chờ hết hạn ⇒ cần chuyển <see cref="BookingStatus.Expired"/>: buổi đầu đã tới giờ bắt đầu, HOẶC gia sư không
+    /// phản hồi sau <see cref="BookingPolicy.PendingTtl"/> kể từ <see cref="AuditableEntity.CreatedAt"/> (mặc định
+    /// <see cref="BookingPolicy.Default"/>).
+    /// </summary>
+    public bool IsExpiredAt(DateTimeOffset now, BookingPolicy? policy = null) =>
+        Status == BookingStatus.Pending
+        && (FirstStartsAt <= now || CreatedAt + (policy ?? BookingPolicy.Default).PendingTtl <= now);
 
-    /// <summary>Hết hạn lịch chờ quá giờ (job nền — D5, D9); mọi buổi bị huỷ.</summary>
-    public void Expire(DateTimeOffset now)
+    /// <summary>Hết hạn lịch chờ (job nền — D5, D9; điều kiện ở <see cref="IsExpiredAt"/>); mọi buổi bị huỷ.</summary>
+    public void Expire(DateTimeOffset now, BookingPolicy? policy = null)
     {
         EnsureStatus(BookingStatus.Pending);
-        if (!IsExpiredAt(now))
+        if (!IsExpiredAt(now, policy))
         {
             throw new DomainException("booking.not_expired", DomainMessages.BookingNotExpired);
         }

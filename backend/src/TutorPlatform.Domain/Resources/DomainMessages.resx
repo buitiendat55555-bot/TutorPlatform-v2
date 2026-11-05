@@ -147,7 +147,7 @@
     <value>Có buổi học nằm ngoài lịch rảnh của gia sư.</value>
   </data>
   <data name="BookingExpired" xml:space="preserve">
-    <value>Lịch đặt đã quá giờ bắt đầu nên không thể xác nhận.</value>
+    <value>Lịch đặt đã hết hạn chờ xác nhận (buổi đầu đã tới giờ hoặc quá thời hạn phản hồi) nên không thể xác nhận.</value>
   </data>
   <data name="BookingCancelReasonRequired" xml:space="preserve">
     <value>Gia sư huỷ lịch cần nêu lý do (tối đa {0} ký tự).</value>

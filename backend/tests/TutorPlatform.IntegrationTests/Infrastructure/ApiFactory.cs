@@ -138,6 +138,10 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("Jwt:SigningKey", TestSigningKey);
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:Public:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:BookingCreate:PermitLimit", "100000");
+        // Giới hạn lịch chờ nới rộng cho các test đặt nhiều lịch; test riêng dựng host với giá trị mặc định.
+        builder.UseSetting("Booking:MaxPendingPerStudent", "1000");
+        builder.UseSetting("Booking:MaxPendingPerTutor", "1000");
         builder.UseSetting("Auth:Google:ClientIds:0", TestGoogleClientId);
         builder.UseSetting("FileStorage:RootPath", UploadRoot);
         // Job nhắc lịch/hết hạn lịch chờ tắt: test gọi command trực tiếp, không để job nền sửa dữ liệu giữa chừng.

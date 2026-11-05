@@ -33,18 +33,21 @@ public sealed class BookingEndpoints : IEndpointGroup
                     )
             )
             .RequireAuthorization(Policies.Student)
+            .RequireRateLimiting(RateLimiting.BookingCreatePolicy)
             .WithName("CreateBooking")
             .WithSummary(
                 "Đặt lịch với gia sư đã duyệt (weeks bỏ trống/1 = đơn lẻ, 2–12 = định kỳ hằng tuần). Mọi buổi phải nằm "
                     + "trong lịch rảnh; trùng buổi của gia sư → 409 booking.slot_taken, của chính học viên → 409 "
-                    + "booking.student_conflict."
+                    + "booking.student_conflict. Học viên giữ tối đa Booking:MaxPendingPerStudent lịch chờ, 1 lịch chờ với "
+                    + "mỗi gia sư (409 booking.too_many_pending); rate limit theo người dùng (429)."
             )
             .Produces<BookingDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         group
             .MapGet(

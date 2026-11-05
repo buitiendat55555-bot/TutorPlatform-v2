@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 using TutorPlatform.Api.Resources;
 
 namespace TutorPlatform.Api.Infrastructure;
@@ -30,6 +31,19 @@ public sealed class PublicRateLimitOptions
     public int WindowSeconds { get; set; } = 60;
 }
 
+/// <summary>
+/// Giới hạn tần suất đặt lịch (<c>POST /api/bookings</c>, mục <c>RateLimiting:BookingCreate</c>) theo người dùng (fallback IP):
+/// chặn spam lịch chờ chiếm khung rảnh của gia sư.
+/// </summary>
+public sealed class BookingCreateRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:BookingCreate";
+
+    public int PermitLimit { get; set; } = 10;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
 public static class RateLimiting
 {
     /// <summary>Policy cho đăng ký/đăng nhập/làm mới/gửi lại mail/xác nhận: fixed window theo IP.</summary>
@@ -37,6 +51,9 @@ public static class RateLimiting
 
     /// <summary>Policy cho API công khai truy vấn CSDL (tìm/xem gia sư): fixed window theo IP, ngân sách riêng.</summary>
     public const string PublicPolicy = "public";
+
+    /// <summary>Policy cho tạo lịch đặt: fixed window theo id người dùng (claim <c>sub</c>), chưa xác thực thì theo IP.</summary>
+    public const string BookingCreatePolicy = "booking-create";
 
     public static IServiceCollection AddApiRateLimiting(this IServiceCollection services)
     {
@@ -51,6 +68,15 @@ public static class RateLimiting
             .Validate(
                 o => o.PermitLimit > 0 && o.WindowSeconds > 0,
                 "RateLimiting:Public phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<BookingCreateRateLimitOptions>()
+            .BindConfiguration(BookingCreateRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:BookingCreate phải > 0."
             )
             .ValidateOnStart();
 
@@ -77,10 +103,47 @@ public static class RateLimiting
                     return PerIp(httpContext, limits.PermitLimit, limits.WindowSeconds);
                 }
             );
+            options.AddPolicy(
+                BookingCreatePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<IOptions<BookingCreateRateLimitOptions>>()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
             options.OnRejected = WriteRejectionAsync;
         });
 
         return services;
+    }
+
+    /// <summary>
+    /// Theo người dùng đã xác thực (cần <c>UseAuthentication</c> chạy trước <c>UseRateLimiter</c>); request ẩn danh rơi
+    /// về theo IP (sẽ bị 401 ở bước phân quyền).
+    /// </summary>
+    private static RateLimitPartition<string> PerUser(
+        HttpContext httpContext,
+        int permitLimit,
+        int windowSeconds
+    )
+    {
+        var userId = httpContext.User.Identity?.IsAuthenticated == true
+            ? httpContext.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
+            : null;
+        var key = userId is null
+            ? "ip:" + (httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown")
+            : "user:" + userId;
+        return RateLimitPartition.GetFixedWindowLimiter(
+            key,
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = permitLimit,
+                Window = TimeSpan.FromSeconds(windowSeconds),
+                QueueLimit = 0,
+            }
+        );
     }
 
     private static RateLimitPartition<string> PerIp(

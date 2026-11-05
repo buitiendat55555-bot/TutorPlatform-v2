@@ -65,12 +65,16 @@ public sealed class BookingRepository(AppDbContext db) : IBookingRepository
 
     public async Task<IReadOnlyList<Booking>> GetExpiredPendingAsync(
         DateTimeOffset now,
+        DateTimeOffset createdBefore,
         int max,
         CancellationToken cancellationToken = default
     ) =>
         await db
             .Bookings.Include(b => b.Sessions)
-            .Where(b => b.Status == BookingStatus.Pending && b.Sessions.Any(s => s.StartsAt <= now))
+            .Where(b =>
+                b.Status == BookingStatus.Pending
+                && (b.CreatedAt <= createdBefore || b.Sessions.Any(s => s.StartsAt <= now))
+            )
             .OrderBy(b => b.Id)
             .Take(max)
             .AsSplitQuery()

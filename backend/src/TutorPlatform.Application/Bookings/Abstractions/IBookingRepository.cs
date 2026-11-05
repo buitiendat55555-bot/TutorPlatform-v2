@@ -35,10 +35,12 @@ public interface IBookingRepository
 
     /// <summary>
     /// Tối đa <paramref name="max"/> booking <see cref="BookingStatus.Pending"/> có buổi đầu đã tới giờ ở
-    /// <paramref name="now"/> (<see cref="Booking.IsExpiredAt"/> — job hết hạn lịch chờ).
+    /// <paramref name="now"/> hoặc tạo từ <paramref name="createdBefore"/> trở về trước (<see cref="Booking.IsExpiredAt"/>
+    /// — job hết hạn lịch chờ).
     /// </summary>
     Task<IReadOnlyList<Booking>> GetExpiredPendingAsync(
         DateTimeOffset now,
+        DateTimeOffset createdBefore,
         int max,
         CancellationToken cancellationToken = default
     );

@@ -55,13 +55,17 @@ public class BookingMaintenanceTests
             });
         _ctx.BookingRepository.GetExpiredPendingAsync(
                 Arg.Any<DateTimeOffset>(),
+                Arg.Any<DateTimeOffset>(),
                 Arg.Any<int>(),
                 Arg.Any<CancellationToken>()
             )
             .Returns(ci =>
                 _ctx.Bookings.Where(b =>
                         b.Status == BookingStatus.Pending
-                        && b.Sessions.Any(s => s.StartsAt <= ci.ArgAt<DateTimeOffset>(0))
+                        && (
+                            b.CreatedAt <= ci.ArgAt<DateTimeOffset>(1)
+                            || b.Sessions.Any(s => s.StartsAt <= ci.ArgAt<DateTimeOffset>(0))
+                        )
                     )
                     .ToList()
             );
@@ -232,19 +236,15 @@ public class BookingMaintenanceTests
     public async Task ExpirePending_FirstSessionStarted_BecomesExpired()
     {
         var pending = _ctx.AddBooking(_tutor, _studentId, weeks: 2);
+        MoveTo(hoursBefore: -0.5);
+        // Đặt ngay lúc này nên chưa quá hạn chờ (PendingTtl), buổi đầu còn 2 tuần.
         var future = _ctx.AddBooking(
             _tutor,
             _ctx.NewUser("Học viên khác"),
             NextMonday18.AddDays(14)
         );
-        MoveTo(hoursBefore: -0.5);
 
-        var expired = await new ExpirePendingBookingsCommandHandler(
-            _ctx.BookingRepository,
-            _ctx.Db,
-            _ctx.Time,
-            NullLogger<ExpirePendingBookingsCommandHandler>.Instance
-        ).Handle(new ExpirePendingBookingsCommand(), Ct);
+        var expired = await ExpireAsync();
 
         expired.ShouldBe(1);
         pending.Status.ShouldBe(BookingStatus.Expired);
@@ -258,16 +258,41 @@ public class BookingMaintenanceTests
     {
         _ctx.AddBooking(_tutor, _studentId);
 
-        var expired = await new ExpirePendingBookingsCommandHandler(
-            _ctx.BookingRepository,
-            _ctx.Db,
-            _ctx.Time,
-            NullLogger<ExpirePendingBookingsCommandHandler>.Instance
-        ).Handle(new ExpirePendingBookingsCommand(), Ct);
+        var expired = await ExpireAsync();
 
         expired.ShouldBe(0);
         await _ctx.Db.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
+
+    [Fact]
+    public async Task ExpirePending_TutorSilentPastTtl_BecomesExpired_EvenIfFirstSessionFarAhead()
+    {
+        // Đặt lúc Now (thứ Tư) cho buổi 3 tuần sau; gia sư im lặng.
+        var silent = _ctx.AddBooking(_tutor, _studentId, NextMonday18.AddDays(14));
+        var confirmed = _ctx.AddBooking(_tutor, _ctx.NewUser("HV 2"), NextMonday18.AddDays(7));
+        confirmed.Confirm(_ctx.Time.GetUtcNow());
+
+        _ctx.Time.SetUtcNow(Now.AddHours(48).AddSeconds(-1));
+        (await ExpireAsync()).ShouldBe(0);
+        silent.Status.ShouldBe(BookingStatus.Pending);
+
+        _ctx.Time.SetUtcNow(Now.AddHours(48));
+        (await ExpireAsync()).ShouldBe(1);
+        silent.Status.ShouldBe(BookingStatus.Expired);
+        silent.Sessions.ShouldAllBe(s => s.Status == SessionStatus.Cancelled);
+        confirmed.Status.ShouldBe(BookingStatus.Confirmed);
+    }
+
+    private Task<int> ExpireAsync() =>
+        new ExpirePendingBookingsCommandHandler(
+            _ctx.BookingRepository,
+            _ctx.Db,
+            _ctx.Time,
+            _ctx.Settings,
+            NullLogger<ExpirePendingBookingsCommandHandler>.Instance
+        )
+            .Handle(new ExpirePendingBookingsCommand(), Ct)
+            .AsTask();
 
     private sealed class RecordingEmailSender : IEmailSender
     {

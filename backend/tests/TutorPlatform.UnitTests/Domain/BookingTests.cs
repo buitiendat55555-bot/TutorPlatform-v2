@@ -669,7 +669,8 @@ public class BookingTests
     [Fact]
     public void Expire_PendingPastFirstStart_IsExpired()
     {
-        var booking = NewBooking(weeks: 2);
+        // Đặt 3 giờ trước buổi đầu nên hạn chờ 48 giờ chưa tới — chỉ điều kiện "buổi đầu đã tới giờ" quyết định.
+        var booking = NewBooking(weeks: 2, now: NextMonday18.AddHours(-3));
         booking.IsExpiredAt(NextMonday18.AddSeconds(-1)).ShouldBeFalse();
         booking.IsExpiredAt(NextMonday18).ShouldBeTrue();
 
@@ -678,6 +679,44 @@ public class BookingTests
         booking.Status.ShouldBe(BookingStatus.Expired);
         booking.Sessions.ShouldAllBe(s => s.Status == SessionStatus.Cancelled);
         booking.IsExpiredAt(NextMonday18.AddDays(1)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Create_StampsCreatedAt_ForPendingTtl()
+    {
+        NewBooking().CreatedAt.ShouldBe(Now);
+    }
+
+    [Fact]
+    public void IsExpiredAt_TutorSilentPastPendingTtl_EvenBeforeFirstSession()
+    {
+        // Đặt thứ Tư 08:00, buổi đầu thứ Hai tuần sau: hết hạn sau 48 giờ không phản hồi.
+        var booking = NewBooking();
+
+        booking.IsExpiredAt(Now.AddHours(48).AddSeconds(-1)).ShouldBeFalse();
+        booking.IsExpiredAt(Now.AddHours(48)).ShouldBeTrue();
+        booking
+            .IsExpiredAt(Now.AddHours(24), new BookingPolicy { PendingTtlHours = 24 })
+            .ShouldBeTrue();
+        booking
+            .IsExpiredAt(Now.AddHours(48), new BookingPolicy { PendingTtlHours = 200 })
+            .ShouldBeFalse();
+
+        booking.Expire(Now.AddHours(48));
+        booking.Status.ShouldBe(BookingStatus.Expired);
+        booking.Sessions.ShouldAllBe(s => s.Status == SessionStatus.Cancelled);
+    }
+
+    [Fact]
+    public void Confirm_AfterPendingTtl_Throws_BeforeTtl_Ok()
+    {
+        var late = NewBooking();
+        ShouldFail(() => late.Confirm(Now.AddHours(48)), "booking.expired");
+        late.Status.ShouldBe(BookingStatus.Pending);
+
+        var inTime = NewBooking();
+        inTime.Confirm(Now.AddHours(47));
+        inTime.Status.ShouldBe(BookingStatus.Confirmed);
     }
 
     [Fact]

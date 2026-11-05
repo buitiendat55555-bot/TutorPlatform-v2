@@ -141,7 +141,7 @@ public sealed class ConfirmBookingCommandHandler(BookingActionContext context)
         BookingParty party,
         ConfirmBookingCommand command,
         DateTimeOffset now
-    ) => booking.Confirm(now);
+    ) => booking.Confirm(now, Context.Settings.Policy);
 }
 
 /// <summary>Body của từ chối/huỷ lịch.</summary>

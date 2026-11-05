@@ -129,6 +129,12 @@ public sealed class CreateBookingCommandHandler(
             async ct =>
             {
                 await bookings.LockSchedulesAsync(tutor.Id, studentId, ct);
+                // Trong khoá theo học viên nên hai lệnh đặt song song của cùng học viên không cùng lọt giới hạn.
+                if (await PendingLimitErrorAsync(tutor.Id, studentId, ct) is { } limit)
+                {
+                    return Result.Failure(limit);
+                }
+
                 if (await FindConflictAsync(booking, tutor.Id, studentId, ct) is { } conflict)
                 {
                     return Result.Failure(conflict);
@@ -166,6 +172,40 @@ public sealed class CreateBookingCommandHandler(
             cancellationToken
         );
         return loaded!.Value.Dto;
+    }
+
+    /// <summary>
+    /// Chống chiếm giữ lịch gia sư bằng lịch chờ: học viên giữ tối đa <c>MaxPendingPerStudent</c> lịch chờ, và tối đa
+    /// <c>MaxPendingPerTutor</c> (mặc định 1) với cùng gia sư. Lịch chờ đã quá hạn (<see cref="Booking.IsExpiredAt"/>)
+    /// mà job chưa kịp chuyển Expired thì không tính.
+    /// </summary>
+    private async Task<Error?> PendingLimitErrorAsync(
+        Guid tutorId,
+        Guid studentId,
+        CancellationToken cancellationToken
+    )
+    {
+        var policy = settings.Policy;
+        var now = timeProvider.GetUtcNow();
+        var createdAfter = now - policy.PendingTtl;
+        var pendingTutors = await executor.ToListAsync(
+            db.Bookings.Where(b =>
+                    b.StudentId == studentId
+                    && b.Status == BookingStatus.Pending
+                    && b.CreatedAt > createdAfter
+                    && !b.Sessions.Any(s => s.StartsAt <= now)
+                )
+                .Select(b => b.TutorProfileId),
+            cancellationToken
+        );
+        if (pendingTutors.Count(id => id == tutorId) >= policy.MaxPendingPerTutor)
+        {
+            return BookingErrors.PendingWithTutorExists;
+        }
+
+        return pendingTutors.Count >= policy.MaxPendingPerStudent
+            ? BookingErrors.TooManyPending(policy.MaxPendingPerStudent)
+            : null;
     }
 
     private async Task<Error?> FindConflictAsync(

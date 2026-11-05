@@ -1,9 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Mediator;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TutorPlatform.Application.Bookings.Abstractions;
+using TutorPlatform.Application.Bookings.ExpirePending;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
@@ -1087,6 +1089,150 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
                 r.Dispose();
             }
         }
+    }
+
+    // ---------- Chống chiếm giữ lịch bằng lịch chờ ----------
+
+    [Fact]
+    public async Task Create_PendingLimits_DefaultConfig_PerTutorAndPerStudent_Return409()
+    {
+        // Host dùng giới hạn mặc định (ApiFactory nới rộng cho các test khác).
+        await using var host = Factory.WithWebHostBuilder(b =>
+            b.UseSetting("Booking:MaxPendingPerStudent", "3")
+                .UseSetting("Booking:MaxPendingPerTutor", "1")
+        );
+        var api = new TutorApi(host.CreateClient());
+        var student = await StudentAsync();
+        var tutors = new List<TutorAccount>();
+        for (var i = 0; i < 4; i++)
+        {
+            tutors.Add(await TutorAsync($"Gia sư {i}"));
+        }
+
+        var start = Start();
+        Task<HttpResponseMessage> Book(TutorAccount t, DateTimeOffset at) =>
+            api.SendAsync(
+                HttpMethod.Post,
+                Url,
+                student,
+                JsonContent.Create(WithCatalog(Body(t.Profile.Id, at)))
+            );
+
+        using (var first = await Book(tutors[0], start))
+        {
+            first.StatusCode.ShouldBe(HttpStatusCode.Created, await Text(first));
+        }
+
+        using (var sameTutor = await Book(tutors[0], start.AddDays(1)))
+        {
+            await ShouldBeProblem(sameTutor, HttpStatusCode.Conflict, "booking.too_many_pending");
+        }
+
+        for (var i = 1; i < 3; i++)
+        {
+            using var ok = await Book(tutors[i], start.AddDays(i));
+            ok.StatusCode.ShouldBe(HttpStatusCode.Created, await Text(ok));
+        }
+
+        using (var fourth = await Book(tutors[3], start.AddDays(5)))
+        {
+            await ShouldBeProblem(fourth, HttpStatusCode.Conflict, "booking.too_many_pending");
+        }
+    }
+
+    [Fact]
+    public async Task Create_SameStudentParallelToSameTutor_DifferentTimes_OnlyOnePending()
+    {
+        await using var host = Factory.WithWebHostBuilder(b =>
+            b.UseSetting("Booking:MaxPendingPerTutor", "1")
+        );
+        var student = await StudentAsync();
+        var tutor = await TutorAsync();
+        var start = Start();
+
+        var responses = await Task.WhenAll(
+            Enumerable
+                .Range(0, 4)
+                .Select(i =>
+                    new TutorApi(host.CreateClient()).SendAsync(
+                        HttpMethod.Post,
+                        Url,
+                        student,
+                        JsonContent.Create(WithCatalog(Body(tutor.Profile.Id, start.AddDays(i))))
+                    )
+                )
+        );
+        try
+        {
+            responses.Count(r => r.StatusCode == HttpStatusCode.Created).ShouldBe(1);
+            foreach (var r in responses.Where(r => r.StatusCode != HttpStatusCode.Created))
+            {
+                await ShouldBeProblem(r, HttpStatusCode.Conflict, "booking.too_many_pending");
+            }
+        }
+        finally
+        {
+            foreach (var r in responses)
+            {
+                r.Dispose();
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Create_RateLimitedPerUser_Returns429_OtherUserUnaffected()
+    {
+        await using var host = Factory.WithWebHostBuilder(b =>
+            b.UseSetting("RateLimiting:BookingCreate:PermitLimit", "2")
+        );
+        var api = new TutorApi(host.CreateClient());
+        var spammer = await StudentAsync();
+        var other = await StudentAsync();
+        var invalid = JsonContent.Create(new { });
+
+        for (var i = 0; i < 2; i++)
+        {
+            using var allowed = await api.SendAsync(HttpMethod.Post, Url, spammer, invalid);
+            allowed.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        }
+
+        using var limited = await api.SendAsync(HttpMethod.Post, Url, spammer, invalid);
+        limited.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+        (await AuthApi.ReadProblemCodeAsync(limited)).ShouldBe("rate_limited");
+
+        // Cùng IP (TestServer) nhưng người dùng khác: ngân sách riêng.
+        using var otherUser = await api.SendAsync(HttpMethod.Post, Url, other, invalid);
+        otherUser.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task PendingTutorSilentPastTtl_ConfirmReturns409_JobExpiresIt()
+    {
+        var tutor = await TutorAsync();
+        var (_, studentEmail) = await StudentWithEmailAsync();
+        var id = await CreateOkAsync(
+            await LoginAsync(studentEmail),
+            Body(tutor.Profile.Id, Start().AddDays(7))
+        );
+
+        Factory.Time.Advance(TimeSpan.FromHours(48));
+        var tutorToken = await LoginAsync(tutor.Email);
+
+        using (var confirm = await PostAsync(tutorToken, $"{Url}/{id}/confirm"))
+        {
+            await ShouldBeProblem(confirm, HttpStatusCode.Conflict, "booking.expired");
+        }
+
+        await using (var scope = Factory.CreateScope())
+        {
+            var expired = await scope
+                .ServiceProvider.GetRequiredService<ISender>()
+                .Send(new ExpirePendingBookingsCommand(), Ct);
+            expired.ShouldBe(1);
+        }
+
+        var json = await GetJsonAsync(await LoginAsync(studentEmail), $"{Url}/{id}");
+        json.GetProperty("status").GetString().ShouldBe("Expired");
     }
 
     // ---------- Hỗ trợ ----------
