@@ -2,7 +2,8 @@ namespace TutorPlatform.Domain.Bookings;
 
 /// <summary>
 /// Tham số chính sách đặt/huỷ lịch (D3, D6). Hằng số là giới hạn cứng của miền; <see cref="FreeCancellationHours"/>
-/// và các giới hạn lịch chờ đọc từ cấu hình mục <c>Booking</c>.
+/// và các giới hạn lịch chờ đọc từ cấu hình mục <c>Booking</c>; hạn thanh toán và cửa sổ khiếu nại từ mục
+/// <c>Payments</c>.
 /// </summary>
 public sealed record BookingPolicy
 {
@@ -16,6 +17,8 @@ public sealed record BookingPolicy
     public const int DefaultPendingTtlHours = 48;
     public const int DefaultMaxPendingPerStudent = 3;
     public const int DefaultMaxPendingPerTutor = 1;
+    public const int DefaultPaymentTimeoutMinutes = 15;
+    public const int DefaultDisputeWindowHours = 24;
     public const int ReasonMaxLength = 1000;
 
     /// <summary>Múi giờ hiển thị và quy đổi lịch rảnh (IANA, chạy cả Windows/Linux trên .NET 10).</summary>
@@ -29,7 +32,7 @@ public sealed record BookingPolicy
     public TimeSpan FreeCancellationWindow => TimeSpan.FromHours(FreeCancellationHours);
 
     /// <summary>
-    /// Lịch chờ hết hạn khi gia sư không phản hồi sau ngần này giờ kể từ lúc đặt (<c>Booking:PendingTtlHours</c>), hoặc khi
+    /// Lịch chờ hết hạn khi gia sư không phản hồi sau ngần này giờ kể từ lúc thanh toán (<c>Booking:PendingTtlHours</c>), hoặc khi
     /// buổi đầu đã tới giờ — chống chiếm giữ lịch rảnh của gia sư bằng lịch chờ.
     /// </summary>
     public int PendingTtlHours { get; init; } = DefaultPendingTtlHours;
@@ -41,4 +44,20 @@ public sealed record BookingPolicy
 
     /// <summary>Số lịch chờ tối đa của một học viên với cùng một gia sư (<c>Booking:MaxPendingPerTutor</c>, mặc định 1).</summary>
     public int MaxPendingPerTutor { get; init; } = DefaultMaxPendingPerTutor;
+
+    /// <summary>
+    /// Lịch vừa đặt giữ chỗ chờ thanh toán tối đa ngần này phút (<c>Payments:PaymentTimeoutMinutes</c>, P1); quá hạn ⇒
+    /// <see cref="BookingStatus.Expired"/>, nhả chỗ.
+    /// </summary>
+    public int PaymentTimeoutMinutes { get; init; } = DefaultPaymentTimeoutMinutes;
+
+    public TimeSpan PaymentTimeout => TimeSpan.FromMinutes(PaymentTimeoutMinutes);
+
+    /// <summary>
+    /// Cửa sổ khiếu nại sau khi buổi hoàn thành/vắng mặt (<c>Payments:DisputeWindowHours</c>, P3): hết cửa sổ mới giải
+    /// ngân cho gia sư.
+    /// </summary>
+    public int DisputeWindowHours { get; init; } = DefaultDisputeWindowHours;
+
+    public TimeSpan DisputeWindow => TimeSpan.FromHours(DisputeWindowHours);
 }
