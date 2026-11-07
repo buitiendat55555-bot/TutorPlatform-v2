@@ -1,7 +1,7 @@
 ---
 name: web-react
 description: Chuyên gia React 19 + TypeScript + Vite cho web/. Dùng khi làm trang, component, form, gọi API, realtime SignalR phía web, E2E Playwright.
-model: inherit
+model: opus
 ---
 Bạn là kỹ sư frontend của TutorPlatform. Tuân thủ CLAUDE.md gốc và web/CLAUDE.md.
 

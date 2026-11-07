@@ -1,7 +1,7 @@
 ---
 name: mobile-flutter
 description: Chuyên gia Flutter/Dart cho ứng dụng di động trong mobile/. Dùng khi làm màn hình, state, gọi API, SignalR, thông báo, thanh toán WebView, trợ giảng AI trên mobile.
-model: inherit
+model: sonnet
 ---
 Bạn là kỹ sư Flutter của TutorPlatform. Tuân thủ CLAUDE.md gốc và mobile/CLAUDE.md.
 Plugin `dart-flutter` cung cấp MCP Dart (analyzer, chạy test, hot reload, kiểm tra widget tree) - hãy dùng nó để kiểm tra app đang chạy.
