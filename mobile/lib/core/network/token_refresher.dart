@@ -36,19 +36,31 @@ class TokenRefresher {
   DateTime? _expiresAt;
   Future<String?>? _inflight;
 
+  /// Thế hệ phiên: tăng mỗi khi đăng nhập mới hoặc xoá phiên. Một lần refresh
+  /// bắt đầu ở thế hệ cũ phải bỏ kết quả (không làm sống lại phiên đã thoát).
+  int _epoch = 0;
+
   String? get accessToken => _accessToken;
 
   /// Lưu phiên mới (đăng nhập hoặc refresh thành công).
-  Future<void> setSession(AuthResponse auth) async {
+  Future<void> setSession(AuthResponse auth) {
+    _epoch++;
+    return _apply(auth);
+  }
+
+  Future<void> _apply(AuthResponse auth) async {
     _accessToken = auth.accessToken;
     _expiresAt = auth.accessTokenExpiresAt;
     await _store.writeRefreshToken(auth.refreshToken);
   }
 
-  /// Quên access token (đăng xuất); không đụng tới storage.
+  /// Quên access token (đăng xuất); không đụng tới storage. Huỷ hiệu lực mọi
+  /// lần refresh đang chạy.
   void clearMemory() {
+    _epoch++;
     _accessToken = null;
     _expiresAt = null;
+    _inflight = null;
   }
 
   bool get _isFresh {
@@ -82,14 +94,18 @@ class TokenRefresher {
   Future<String?> refresh() {
     final running = _inflight;
     if (running != null) return running;
-    final future = _doRefresh().whenComplete(() => _inflight = null);
+    late final Future<String?> future;
+    future = _doRefresh().whenComplete(() {
+      if (identical(_inflight, future)) _inflight = null;
+    });
     _inflight = future;
     return future;
   }
 
   Future<String?> _doRefresh() async {
+    final epoch = _epoch;
     final refreshToken = await _store.readRefreshToken();
-    if (refreshToken == null) return null;
+    if (refreshToken == null || epoch != _epoch) return null;
     try {
       final response = await _dio.post<Object?>(
         '/api/auth/refresh',
@@ -98,11 +114,13 @@ class TokenRefresher {
       final auth = AuthResponse.fromJson(
         (response.data! as Map).cast<String, Object?>(),
       );
-      await setSession(auth);
+      if (epoch != _epoch) return null; // đã đăng xuất / đăng nhập lại
+      await _apply(auth);
       await onRefreshed?.call(auth);
       return auth.accessToken;
     } on DioException catch (e) {
       final error = AppException.from(e);
+      if (epoch != _epoch) return null;
       if (error.status == 400 || error.status == 401 || error.status == 403) {
         clearMemory();
         await _store.clearRefreshToken();

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:tutorplatform/core/auth/current_user.dart';
 import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/core/paging/paged_result.dart';
@@ -51,5 +52,7 @@ WalletRepository walletRepository(Ref ref) =>
 
 /// Số dư ví; `ref.invalidate(walletBalanceProvider)` sau mọi thao tác tiền.
 @riverpod
-Future<WalletBalance> walletBalance(Ref ref) =>
-    ref.watch(walletRepositoryProvider).balance();
+Future<WalletBalance> walletBalance(Ref ref) {
+  ref.watch(currentUserIdProvider); // dữ liệu theo người dùng
+  return ref.watch(walletRepositoryProvider).balance();
+}

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:tutorplatform/core/auth/current_user.dart';
 import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
@@ -38,5 +39,7 @@ BookingRepository bookingRepository(Ref ref) =>
 
 /// Chi tiết một lịch (IDOR: server trả 404 nếu không thuộc người dùng).
 @riverpod
-Future<Booking> bookingDetail(Ref ref, String id) =>
-    ref.watch(bookingRepositoryProvider).get(id);
+Future<Booking> bookingDetail(Ref ref, String id) {
+  ref.watch(currentUserIdProvider); // dữ liệu theo người dùng
+  return ref.watch(bookingRepositoryProvider).get(id);
+}

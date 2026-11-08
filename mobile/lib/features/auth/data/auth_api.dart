@@ -73,12 +73,18 @@ class AuthApi implements AuthRepository {
   });
 
   @override
-  Future<void> logout(String refreshToken) async {
+  Future<void> logout(String refreshToken, {String? accessToken}) async {
     try {
+      // Bearer gắn tay + skipAuth: interceptor không refresh/thử lại vòng (token
+      // trong bộ nhớ đã bị xoá nên không thể để nó tự gắn).
       await _dio.post<Object?>(
         '/api/auth/logout',
         data: {'refreshToken': refreshToken},
-        options: AuthInterceptor.publicOptions(),
+        options: AuthInterceptor.publicOptions().copyWith(
+          headers: accessToken == null
+              ? null
+              : <String, Object?>{'Authorization': 'Bearer $accessToken'},
+        ),
       );
     } on DioException {
       // Đăng xuất cục bộ vẫn phải thành công khi mất mạng.

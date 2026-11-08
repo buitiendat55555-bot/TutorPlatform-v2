@@ -20,6 +20,12 @@ class TutorSearchController extends PagedNotifier<TutorSummary> {
   final TutorFilters filters;
 
   @override
+  bool get userScoped => false;
+
+  @override
+  Object? keyOf(TutorSummary item) => item.id;
+
+  @override
   Future<PagedResult<TutorSummary>> fetch(int page) => ref
       .read(tutorsRepositoryProvider)
       .search(filters, page: page, pageSize: tutorPageSize);
@@ -35,6 +41,12 @@ class TutorReviewsController extends PagedNotifier<TutorReview> {
   new(this.tutorId);
 
   final String tutorId;
+
+  @override
+  bool get userScoped => false;
+
+  @override
+  Object? keyOf(TutorReview item) => item.id;
 
   @override
   Future<PagedResult<TutorReview>> fetch(int page) => ref

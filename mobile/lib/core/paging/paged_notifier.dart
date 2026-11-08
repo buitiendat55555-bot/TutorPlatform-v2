@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tutorplatform/core/auth/current_user.dart';
 import 'package:tutorplatform/core/paging/paged_result.dart';
 
 /// Trạng thái danh sách phân trang đã tải.
@@ -48,8 +49,17 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
   /// Chạy đồng bộ đầu `build`; nơi đặt `ref.watch`.
   void prepare() {}
 
+  /// Danh sách theo người dùng ⇒ tự tải lại khi đổi tài khoản. Danh sách công
+  /// khai (tìm gia sư, đánh giá) ghi đè thành `false`.
+  bool get userScoped => true;
+
+  /// Khoá nhận diện một phần tử để loại trùng khi nối trang (mặc định: chính
+  /// phần tử, so sánh bằng `==`). Lớp con có `id` nên ghi đè.
+  Object? keyOf(T item) => item;
+
   @override
   Future<PagedState<T>> build() async {
+    if (userScoped) ref.watch(currentUserIdProvider);
     prepare();
     final first = await fetch(1);
     return PagedState(
@@ -66,9 +76,16 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
     state = AsyncData(current.copyWith(loadingMore: true, clearError: true));
     try {
       final next = await fetch(current.page + 1);
+      // Dùng state mới nhất (có thể đã upsert trong lúc chờ), loại trùng.
+      final latest = state.value ?? current;
+      final seen = {for (final i in latest.items) keyOf(i)};
       state = AsyncData(
-        current.copyWith(
-          items: [...current.items, ...next.items],
+        latest.copyWith(
+          items: [
+            ...latest.items,
+            for (final i in next.items)
+              if (seen.add(keyOf(i))) i,
+          ],
           page: next.page,
           hasMore: next.hasMore,
           totalCount: next.totalCount,
@@ -76,7 +93,8 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
         ),
       );
     } on Object catch (e) {
-      state = AsyncData(current.copyWith(loadingMore: false, loadMoreError: e));
+      final latest = state.value ?? current;
+      state = AsyncData(latest.copyWith(loadingMore: false, loadMoreError: e));
     }
   }
 

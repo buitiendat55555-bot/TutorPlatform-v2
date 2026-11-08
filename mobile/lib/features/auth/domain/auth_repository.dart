@@ -17,8 +17,9 @@ abstract class AuthRepository {
 
   Future<void> forgotPassword(String email);
 
-  /// Thu hồi chuỗi refresh token ở server; lỗi mạng bị nuốt.
-  Future<void> logout(String refreshToken);
+  /// Thu hồi chuỗi refresh token ở server (endpoint yêu cầu Bearer nên cần
+  /// [accessToken]); lỗi mạng bị nuốt.
+  Future<void> logout(String refreshToken, {String? accessToken});
 
   Future<CurrentUser> me();
 }

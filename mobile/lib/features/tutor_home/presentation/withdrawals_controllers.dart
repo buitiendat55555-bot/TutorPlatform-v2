@@ -9,6 +9,9 @@ const int withdrawalsPageSize = 10;
 
 class WithdrawalsController extends PagedNotifier<Withdrawal> {
   @override
+  Object? keyOf(Withdrawal item) => item.id;
+
+  @override
   Future<PagedResult<Withdrawal>> fetch(int page) => ref
       .read(tutorRepositoryProvider)
       .withdrawals(page: page, pageSize: withdrawalsPageSize);

@@ -43,6 +43,9 @@ ChatMessage? parseHubMessage(List<Object?>? args) {
 /// đưa lên đầu và tăng số chưa đọc; nối lại hub ⇒ tải lại.
 class ConversationsController extends PagedNotifier<Conversation> {
   @override
+  Object? keyOf(Conversation item) => item.id;
+
+  @override
   void prepare() {
     ref.watch(currentUserIdProvider);
     final manager = ref.read(hubManagerProvider);

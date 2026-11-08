@@ -16,6 +16,9 @@ const int bookingsPageSize = 10;
 class MyBookingsController extends PagedNotifier<BookingSummary> {
   new(this.status);
 
+  @override
+  Object? keyOf(BookingSummary item) => item.id;
+
   final BookingStatus status;
 
   @override
@@ -32,6 +35,9 @@ final myBookingsProvider = AsyncNotifierProvider.autoDispose
 /// Lịch dạy của gia sư (`as=tutor`) theo một trạng thái.
 class TeachingBookingsController extends PagedNotifier<BookingSummary> {
   new(this.status);
+
+  @override
+  Object? keyOf(BookingSummary item) => item.id;
 
   final BookingStatus status;
 

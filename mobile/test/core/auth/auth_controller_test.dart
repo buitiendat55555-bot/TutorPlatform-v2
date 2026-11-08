@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/auth/app_role.dart';
@@ -209,6 +211,51 @@ void main() {
       expect(backend.store.refreshToken, isNull);
       expect(c.read(tokenRefresherProvider).accessToken, isNull);
       expect(backend.api.requests.last.data, {'refreshToken': 'rt-1'});
+    });
+
+    test(
+      'logout gửi kèm Authorization Bearer của access token còn hạn',
+      () async {
+        final backend = TestBackend(refreshToken: 'rt-old')
+          ..on('POST /api/auth/logout', (o) => jsonBody(null, status: 204))
+          ..refreshHandler = (o) =>
+              jsonBody(authJson(access: 'acc-live', refresh: 'rt-1'));
+        final c = _container(backend);
+        await _settled(c);
+
+        await c.read(authControllerProvider.notifier).signOut();
+
+        final logout = backend.api.requests.last;
+        expect(logout.path, '/api/auth/logout');
+        expect(logout.headers['Authorization'], 'Bearer acc-live');
+        // Không refresh thêm vòng nào cho riêng logout.
+        expect(backend.refresh.requests, hasLength(1));
+      },
+    );
+
+    test('refresh đang chạy khi đăng xuất không làm phiên sống lại', () async {
+      final backend = TestBackend(refreshToken: 'rt-old')
+        ..on('POST /api/auth/logout', (o) => jsonBody(null, status: 204))
+        ..refreshHandler = (o) => jsonBody(authJson(refresh: 'rt-1'));
+      final c = _container(backend);
+      await _settled(c);
+
+      final gate = Completer<void>();
+      backend.refreshHandler = (o) async {
+        await gate.future;
+        return jsonBody(authJson(access: 'zombie', refresh: 'rt-zombie'));
+      };
+      final refresher = c.read(tokenRefresherProvider);
+      final inflight = refresher.refresh();
+      await Future<void>.delayed(Duration.zero);
+
+      await c.read(authControllerProvider.notifier).signOut();
+      gate.complete();
+      expect(await inflight, isNull);
+
+      expect(c.read(authControllerProvider), const AuthAnonymous());
+      expect(refresher.accessToken, isNull);
+      expect(backend.store.refreshToken, isNull);
     });
 
     test('mất mạng khi gọi logout vẫn đăng xuất được', () async {

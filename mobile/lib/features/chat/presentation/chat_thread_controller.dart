@@ -10,6 +10,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 import 'package:tutorplatform/core/auth/current_user.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
 import 'package:tutorplatform/core/realtime/hub_providers.dart';
@@ -118,6 +119,12 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
   Timer? _typingTimer;
   String? _lastMarked;
   late TypingNotifier _typing;
+  bool _disposed = false;
+
+  /// Giữ notifier sống tới khi hàng đợi gửi trống (rời màn khi đang gửi không
+  /// được làm mất tin hay dùng `ref` sau dispose).
+  KeepAliveLink? _sendLink;
+  int _sending = 0;
 
   String get _myId => ref.read(currentUserIdProvider) ?? '';
 
@@ -143,6 +150,7 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
       if (name == HubName.chat) unawaited(refresh());
     });
     ref.onDispose(() {
+      _disposed = true;
       for (final off in offs) {
         off();
       }
@@ -154,6 +162,7 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
     final page = await ref
         .read(chatRepositoryProvider)
         .messages(conversationId, limit: messagePageSize);
+    if (_disposed) throw StateError('disposed');
     final early = List.of(_early);
     _early.clear();
     return ChatThreadState(
@@ -231,11 +240,37 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
       final page = await ref
           .read(chatRepositoryProvider)
           .messages(conversationId, limit: messagePageSize);
+      if (_disposed) return;
       final current = state.value;
       if (current == null) return;
-      state = AsyncData(
-        current.copyWith(messages: mergeMessages(current.messages, page.items)),
-      );
+      final known = {for (final m in current.messages) m.id};
+      final overlaps =
+          current.messages.isEmpty ||
+          page.items.any((m) => known.contains(m.id));
+      if (overlaps || page.items.isEmpty) {
+        state = AsyncData(
+          current.copyWith(
+            messages: mergeMessages(current.messages, page.items),
+          ),
+        );
+      } else {
+        // Ngắt quãng quá lâu: trang mới không chạm danh sách cũ ⇒ thay hẳn để
+        // không để khoảng trống; giữ tin hub mới hơn trang vừa tải.
+        final oldest = page.items
+            .map((m) => m.sentAt)
+            .reduce((a, b) => a.isBefore(b) ? a : b);
+        state = AsyncData(
+          current.copyWith(
+            messages: mergeMessages(
+              page.items,
+              current.messages.where((m) => !m.sentAt.isBefore(oldest)),
+            ),
+            hasMore: page.hasMore && page.nextBefore != null,
+            nextBefore: page.nextBefore,
+            clearLoadMoreError: true,
+          ),
+        );
+      }
     } on Object {
       // Giữ dữ liệu hiện có.
     }
@@ -259,6 +294,7 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
       final page = await ref
           .read(chatRepositoryProvider)
           .messages(conversationId, before: before, limit: messagePageSize);
+      if (_disposed) return;
       final latest = state.value ?? current;
       state = AsyncData(
         latest.copyWith(
@@ -269,6 +305,7 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
         ),
       );
     } on Object catch (e) {
+      if (_disposed) return;
       final latest = state.value ?? current;
       state = AsyncData(latest.copyWith(loadingMore: false, loadMoreError: e));
     }
@@ -281,7 +318,7 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
     PendingMessage Function(PendingMessage p) change,
   ) {
     final current = state.value;
-    if (current == null) return;
+    if (_disposed || current == null) return;
     state = AsyncData(
       current.copyWith(
         pending: [
@@ -294,8 +331,8 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
 
   void _removePending(String clientId) {
     final current = state.value;
-    if (current == null) return;
     _files.remove(clientId);
+    if (_disposed || current == null) return;
     state = AsyncData(
       current.copyWith(
         pending: current.pending
@@ -354,6 +391,20 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
   void discard(String clientMessageId) => _removePending(clientMessageId);
 
   Future<void> _deliver(PendingMessage p) async {
+    _sendLink ??= ref.keepAlive();
+    _sending++;
+    try {
+      await _deliverInner(p);
+    } finally {
+      _sending--;
+      if (_sending == 0) {
+        _sendLink?.close();
+        _sendLink = null;
+      }
+    }
+  }
+
+  Future<void> _deliverInner(PendingMessage p) async {
     final id = p.clientMessageId;
     try {
       final repo = ref.read(chatRepositoryProvider);
@@ -398,9 +449,11 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
           clientMessageId: id,
         );
       }
+      if (_disposed) return;
       _accept(message);
       _removePending(id);
     } on Object catch (e) {
+      if (_disposed) return;
       _patchPending(
         id,
         (x) => x.copyWith(
@@ -466,6 +519,7 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
     } on Object {
       _lastMarked = null;
     }
+    if (_disposed) return;
     if (ref.exists(conversationsProvider)) {
       ref.read(conversationsProvider.notifier).clearUnread(conversationId);
     }

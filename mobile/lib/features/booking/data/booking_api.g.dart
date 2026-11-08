@@ -110,7 +110,7 @@ final class BookingDetailProvider
   }
 }
 
-String _$bookingDetailHash() => r'7e9b73d8b2ac466a1733b73779e9f10a4b2e8133';
+String _$bookingDetailHash() => r'78f97144372d8afc02053ea71a4003abe0160213';
 
 /// Chi tiết một lịch (IDOR: server trả 404 nếu không thuộc người dùng).
 

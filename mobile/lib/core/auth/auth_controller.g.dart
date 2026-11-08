@@ -56,7 +56,7 @@ final class AuthControllerProvider
   }
 }
 
-String _$authControllerHash() => r'048e246acd2229c23593b91f1e03ed73da0fa06c';
+String _$authControllerHash() => r'545a530caab5b6ea793c64d26e8d827bff028e14';
 
 /// Phiên đăng nhập của ứng dụng (ADR 0011).
 ///

@@ -97,4 +97,4 @@ final class WalletBalanceProvider
   }
 }
 
-String _$walletBalanceHash() => r'7980b309dcf6456da53eb84e4687d426060beae7';
+String _$walletBalanceHash() => r'0c1b75c7c31323dcc97dbe8d0e21917c81d7249b';

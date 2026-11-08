@@ -3,6 +3,7 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tutorplatform/core/auth/current_user.dart';
 import 'package:tutorplatform/features/classroom/data/classroom_api.dart';
 import 'package:tutorplatform/features/classroom/data/webrtc_adapters.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
@@ -12,10 +13,10 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// Thông tin vào lớp một buổi (IDOR: server trả 404 nếu không thuộc mình).
 final classroomSessionProvider = FutureProvider.autoDispose
-    .family<ClassroomSessionInfo, String>(
-      (ref, sessionId) =>
-          ref.watch(classroomRepositoryProvider).session(sessionId),
-    );
+    .family<ClassroomSessionInfo, String>((ref, sessionId) {
+      ref.watch(currentUserIdProvider);
+      return ref.watch(classroomRepositoryProvider).session(sessionId);
+    });
 
 /// Nguồn camera/micro; test thay bằng bản giả.
 final localMediaSourceProvider = Provider<LocalMediaSource>(

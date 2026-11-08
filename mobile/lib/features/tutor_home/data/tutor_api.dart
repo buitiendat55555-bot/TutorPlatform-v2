@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:tutorplatform/core/auth/current_user.dart';
 import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/core/paging/paged_result.dart';
@@ -84,5 +85,7 @@ TutorRepository tutorRepository(Ref ref) => TutorApi(ref.watch(apiDioProvider));
 
 /// Hồ sơ gia sư của tôi (chỉ đọc); `null` = chưa tạo.
 @riverpod
-Future<MyTutorProfile?> myTutorProfile(Ref ref) =>
-    ref.watch(tutorRepositoryProvider).myProfile();
+Future<MyTutorProfile?> myTutorProfile(Ref ref) {
+  ref.watch(currentUserIdProvider); // dữ liệu theo người dùng
+  return ref.watch(tutorRepositoryProvider).myProfile();
+}

@@ -13,6 +13,9 @@ const int notificationsPageSize = 20;
 /// sự kiện realtime kể cả khi màn hình đang đóng; đổi người dùng ⇒ dựng lại.
 class NotificationsController extends PagedNotifier<NotificationDto> {
   @override
+  Object? keyOf(NotificationDto item) => item.id;
+
+  @override
   void prepare() => ref.watch(currentUserIdProvider);
 
   @override

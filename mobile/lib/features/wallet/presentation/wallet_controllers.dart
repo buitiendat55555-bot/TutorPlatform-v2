@@ -9,6 +9,9 @@ const int walletPageSize = 20;
 /// Lịch sử giao dịch ví, cuộn tới cuối thì nối trang sau.
 class WalletTransactionsController extends PagedNotifier<WalletTransaction> {
   @override
+  Object? keyOf(WalletTransaction item) => item.id;
+
+  @override
   Future<PagedResult<WalletTransaction>> fetch(int page) => ref
       .read(walletRepositoryProvider)
       .transactions(page: page, pageSize: walletPageSize);

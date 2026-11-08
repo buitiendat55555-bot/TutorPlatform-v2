@@ -84,12 +84,25 @@ class AuthController extends _$AuthController {
   /// Đăng xuất: xoá cục bộ trước (giao diện đổi ngay), rồi thu hồi ở server.
   Future<void> signOut() async {
     final store = ref.read(tokenStoreProvider);
+    final refresher = ref.read(tokenRefresherProvider);
+    // Lấy access token còn hạn TRƯỚC khi xoá (logout cần Bearer). Refresh lỗi
+    // hoặc chậm thì dùng token hiện có; không chặn việc đăng xuất cục bộ.
+    String? accessToken;
+    try {
+      accessToken = await refresher.validAccessToken().timeout(
+        const Duration(seconds: 3),
+      );
+    } on Object {
+      accessToken = refresher.accessToken;
+    }
     final refreshToken = await store.readRefreshToken();
-    ref.read(tokenRefresherProvider).clearMemory();
+    refresher.clearMemory();
     await store.clearRefreshToken();
     state = const AuthAnonymous();
     if (refreshToken != null) {
-      await ref.read(authRepositoryProvider).logout(refreshToken);
+      await ref
+          .read(authRepositoryProvider)
+          .logout(refreshToken, accessToken: accessToken);
     }
   }
 
