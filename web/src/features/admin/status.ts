@@ -1,6 +1,6 @@
 import type { StatusTone } from '@/components/StatusBadge'
 
-import type { TutorStatus } from './queries'
+import type { DisputeStatus, PaymentStatus, TutorStatus, WithdrawalStatus } from './queries'
 
 /** Số trang từ `?trang=` (≥ 1). */
 export function pageFrom(params: URLSearchParams): number {
@@ -30,4 +30,29 @@ export const TUTOR_TONE: Record<TutorStatus, StatusTone> = {
   Pending: 'warning',
   Approved: 'success',
   Rejected: 'muted',
+}
+
+export const DISPUTE_STATUS_SLUG: Record<DisputeStatus, string> = {
+  Open: 'dang-mo',
+  Released: 'da-giai-ngan',
+  Refunded: 'da-hoan-tien',
+}
+
+export const DISPUTE_TONE: Record<DisputeStatus, StatusTone> = {
+  Open: 'danger',
+  Released: 'success',
+  Refunded: 'primary',
+}
+
+export const WITHDRAWAL_STATUS_SLUG: Record<WithdrawalStatus, string> = {
+  Requested: 'cho-duyet',
+  Paid: 'da-chuyen',
+  Rejected: 'tu-choi',
+  Cancelled: 'da-huy',
+}
+
+export const PAYMENT_TONE: Record<PaymentStatus, StatusTone> = {
+  Pending: 'warning',
+  Succeeded: 'success',
+  Failed: 'muted',
 }

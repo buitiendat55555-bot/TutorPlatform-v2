@@ -1,14 +1,10 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 
-import { ComingSoonPage } from '@/app/ComingSoonPage'
 import { AppShellRoute } from '@/app/layouts/AppShellRoute'
 import { PublicLayout } from '@/app/layouts/PublicLayout'
 import { NotFoundPage } from '@/app/NotFoundPage'
 import { RouteError } from '@/app/RouteError'
 import { RequireAuth } from '@/features/auth'
-import { strings } from '@/lib/i18n/vi'
-
-const nav = strings.shell.app.nav
 
 /**
  * Trang tải lười theo feature (code splitting): bundle chính chỉ còn khung, router, xác thực;
@@ -67,6 +63,21 @@ const AdminTutorRoute = page(async () => ({
 }))
 const AdminUsersRoute = page(async () => ({
   Component: (await import('@/features/admin/pages/UsersPage')).UsersPage,
+}))
+const AdminHomeRoute = page(async () => ({
+  Component: (await import('@/features/admin/pages/AdminHomePage')).AdminHomePage,
+}))
+const AdminPaymentsRoute = page(async () => ({
+  Component: (await import('@/features/admin/pages/PaymentsPage')).PaymentsPage,
+}))
+const AdminDisputesRoute = page(async () => ({
+  Component: (await import('@/features/admin/pages/DisputesPage')).DisputesPage,
+}))
+const AdminWithdrawalsRoute = page(async () => ({
+  Component: (await import('@/features/admin/pages/WithdrawalsAdminPage')).WithdrawalsAdminPage,
+}))
+const AdminFinanceRoute = page(async () => ({
+  Component: (await import('@/features/admin/pages/FinancePage')).FinancePage,
 }))
 const LoginRoute = page(async () => ({
   Component: (await import('@/features/auth/pages/LoginPage')).LoginPage,
@@ -164,10 +175,14 @@ export const routes: RouteObject[] = [
               {
                 element: <RequireAuth roles={['Admin']} />,
                 children: [
-                  { path: '/quan-tri', element: <ComingSoonPage title={nav.adminHome} /> },
+                  { path: '/quan-tri', lazy: AdminHomeRoute },
                   { path: '/quan-tri/gia-su', lazy: AdminTutorsRoute },
                   { path: '/quan-tri/gia-su/:id', lazy: AdminTutorRoute },
                   { path: '/quan-tri/nguoi-dung', lazy: AdminUsersRoute },
+                  { path: '/quan-tri/thanh-toan', lazy: AdminPaymentsRoute },
+                  { path: '/quan-tri/khieu-nai', lazy: AdminDisputesRoute },
+                  { path: '/quan-tri/rut-tien', lazy: AdminWithdrawalsRoute },
+                  { path: '/quan-tri/tai-chinh', lazy: AdminFinanceRoute },
                 ],
               },
             ],
