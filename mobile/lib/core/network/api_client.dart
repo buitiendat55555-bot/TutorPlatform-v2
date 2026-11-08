@@ -40,6 +40,17 @@ TokenRefresher tokenRefresher(Ref ref) {
     };
 }
 
+/// Log chỉ dòng yêu cầu/trạng thái; `extra` (chứa token đã gửi) và header/body
+/// không bao giờ được ghi.
+@visibleForTesting
+LogInterceptor apiLogInterceptor(void Function(Object) logPrint) =>
+    LogInterceptor(
+      request: false,
+      requestHeader: false,
+      responseHeader: false,
+      logPrint: logPrint,
+    );
+
 /// `Dio` duy nhất cho API (ngoài `TokenRefresher`).
 @Riverpod(keepAlive: true)
 Dio apiDio(Ref ref) {
@@ -50,13 +61,7 @@ Dio apiDio(Ref ref) {
   if (kDebugMode) {
     // Không log header/body: tránh lộ token (kể cả /api/auth/*). Chỉ ghi dòng
     // yêu cầu và trạng thái.
-    dio.interceptors.add(
-      LogInterceptor(
-        requestHeader: false,
-        responseHeader: false,
-        logPrint: (o) => debugPrint('[api] $o'),
-      ),
-    );
+    dio.interceptors.add(apiLogInterceptor((o) => debugPrint('[api] $o')));
   }
   return dio;
 }
