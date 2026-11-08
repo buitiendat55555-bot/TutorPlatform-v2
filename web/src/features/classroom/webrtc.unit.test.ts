@@ -50,7 +50,7 @@ function fakeTransceiver(kind: 'audio' | 'video', direction: RTCRtpTransceiverDi
       sender.track = t
     }),
   }
-  return { stopped: false, direction, receiver: { track: { kind } }, sender }
+  return { direction, receiver: { track: { kind } }, sender }
 }
 
 function session(polite: boolean) {

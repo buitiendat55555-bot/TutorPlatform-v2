@@ -104,7 +104,7 @@ export class PeerSession {
     if (this.closed) return
     const transceiver = this.pc
       .getTransceivers()
-      .find((t) => !t.stopped && t.receiver.track?.kind === 'video')
+      .find((t) => t.direction !== 'stopped' && t.receiver.track?.kind === 'video')
     if (!transceiver) {
       if (track) this.pc.addTrack(track, new MediaStream([track]))
       return
