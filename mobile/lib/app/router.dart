@@ -14,6 +14,8 @@ import 'package:tutorplatform/features/auth/presentation/forgot_password_screen.
 import 'package:tutorplatform/features/auth/presentation/login_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/register_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
+import 'package:tutorplatform/features/tutors/presentation/search_screen.dart';
+import 'package:tutorplatform/features/tutors/presentation/tutor_profile_screen.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 export 'package:tutorplatform/app/route_guard.dart' show AppRoutes;
@@ -60,6 +62,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.admin,
         builder: (context, state) => const AdminScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) => SearchScreen(
+          initialQuery: state.uri.queryParameters['q'],
+          initialSubjectId: state.uri.queryParameters['subjectId'],
+        ),
+      ),
+      GoRoute(
+        path: '/gia-su/:id',
+        builder: (context, state) =>
+            TutorProfileScreen(tutorId: state.pathParameters['id']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(navigationShell: shell),

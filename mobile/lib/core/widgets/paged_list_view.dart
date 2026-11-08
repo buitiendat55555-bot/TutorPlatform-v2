@@ -12,6 +12,7 @@ class PagedListView<T> extends StatefulWidget {
     required this.onRefresh,
     this.padding = const EdgeInsets.all(AppSpacing.lg),
     this.separator = const SizedBox(height: AppSpacing.md),
+    this.footer,
     super.key,
   });
 
@@ -22,6 +23,9 @@ class PagedListView<T> extends StatefulWidget {
   final Future<void> Function() onRefresh;
   final EdgeInsetsGeometry padding;
   final Widget separator;
+
+  /// Hiện ở cuối danh sách khi không còn trang để tải (vd. nút thử lại).
+  final Widget? footer;
 
   @override
   State<PagedListView<T>> createState() => _PagedListViewState<T>();
@@ -58,10 +62,13 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
         controller: _controller,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: widget.padding,
-        itemCount: widget.items.length + (widget.hasMore ? 1 : 0),
+        itemCount:
+            widget.items.length +
+            (widget.hasMore || widget.footer != null ? 1 : 0),
         separatorBuilder: (_, _) => widget.separator,
         itemBuilder: (context, index) {
           if (index >= widget.items.length) {
+            if (!widget.hasMore) return widget.footer!;
             return const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
               child: Center(

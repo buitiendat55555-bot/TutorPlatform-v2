@@ -45,7 +45,10 @@ void main() {
       await _enter(tester, _fields.at(0), 'khong-phai-email');
       await _tapButton(tester, 'Đăng nhập');
       expect(find.text('Email chưa đúng định dạng.'), findsOneWidget);
-      expect(backend.api.requests, isEmpty);
+      expect(
+        backend.api.requests.where((r) => r.path.startsWith('/api/auth')),
+        isEmpty,
+      );
     });
 
     testWidgets('đăng nhập đúng => lưu tp.rt và vào trang chủ theo vai trò', (

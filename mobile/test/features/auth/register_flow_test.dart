@@ -38,7 +38,10 @@ void main() {
       await _enter(tester, 2, 'ab1');
       await _submit(tester, 'Tạo tài khoản');
       expect(find.text('Mật khẩu cần ít nhất 8 ký tự.'), findsOneWidget);
-      expect(backend.api.requests, isEmpty);
+      expect(
+        backend.api.requests.where((r) => r.path.startsWith('/api/auth')),
+        isEmpty,
+      );
     });
 
     testWidgets('thành công => gửi đúng vai trò, sang màn kiểm tra email', (
@@ -58,12 +61,18 @@ void main() {
       await _enter(tester, 2, 'Matkhau123');
       await _submit(tester, 'Tạo tài khoản');
 
-      expect(backend.api.requests.single.data, {
-        'email': 'hung@vidu.vn',
-        'password': 'Matkhau123',
-        'fullName': 'Trần Văn Hùng',
-        'role': 'Tutor',
-      });
+      expect(
+        backend.api.requests
+            .where((r) => r.path.startsWith('/api/auth'))
+            .single
+            .data,
+        {
+          'email': 'hung@vidu.vn',
+          'password': 'Matkhau123',
+          'fullName': 'Trần Văn Hùng',
+          'role': 'Tutor',
+        },
+      );
       expect(currentLocation(c), startsWith('/kiem-tra-email'));
       expect(find.textContaining('hung@vidu.vn'), findsOneWidget);
     });
@@ -125,7 +134,13 @@ void main() {
       await tester.tap(resend);
       await tester.pumpAndSettle();
 
-      expect(backend.api.requests.single.data, {'email': 'a@b.vn'});
+      expect(
+        backend.api.requests
+            .where((r) => r.path.startsWith('/api/auth'))
+            .single
+            .data,
+        {'email': 'a@b.vn'},
+      );
       expect(find.text('Đã gửi lại email xác nhận.'), findsOneWidget);
     });
   });
@@ -145,7 +160,13 @@ void main() {
       await _enter(tester, 0, 'a@b.vn');
       await _submit(tester, 'Gửi liên kết');
 
-      expect(backend.api.requests.single.data, {'email': 'a@b.vn'});
+      expect(
+        backend.api.requests
+            .where((r) => r.path.startsWith('/api/auth'))
+            .single
+            .data,
+        {'email': 'a@b.vn'},
+      );
       expect(find.text('Đã gửi hướng dẫn'), findsOneWidget);
     });
 

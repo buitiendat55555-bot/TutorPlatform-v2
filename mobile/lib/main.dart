@@ -6,5 +6,6 @@ import 'package:tutorplatform/app/app.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('vi');
-  runApp(const ProviderScope(child: TutorPlatformApp()));
+  // Riverpod 3 tự thử lại provider lỗi; ta muốn hiện lỗi ngay + nút Thử lại.
+  runApp(ProviderScope(retry: (_, _) => null, child: const TutorPlatformApp()));
 }

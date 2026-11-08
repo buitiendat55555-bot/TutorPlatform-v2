@@ -21,4 +21,7 @@ Future<void> loadAppFonts() async {
   await load('packages/phosphor_flutter/PhosphorRegular', [
     'packages/phosphor_flutter/lib/fonts/Phosphor.ttf',
   ]);
+  await load('packages/phosphor_flutter/PhosphorFill', [
+    'packages/phosphor_flutter/lib/fonts/Phosphor-Fill.ttf',
+  ]);
 }

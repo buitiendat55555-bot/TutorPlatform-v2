@@ -182,4 +182,81 @@ abstract final class AppIcons {
     fontPackage: _package,
     matchTextDirection: true,
   );
+
+  static const IconData starFill = IconData(
+    0xe46a,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData mapPin = IconData(
+    0xe316,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData caretRight = IconData(
+    0xe13a,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData caretLeft = IconData(
+    0xe138,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData slidersHorizontal = IconData(
+    0xe434,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData videoCamera = IconData(
+    0xe4da,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData clock = IconData(
+    0xe19a,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData creditCard = IconData(
+    0xe1d2,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData close = IconData(
+    0xe4f6,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData check = IconData(
+    0xe182,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData calendarCheck = IconData(
+    0xe712,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
 }

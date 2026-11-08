@@ -11,7 +11,7 @@ void main() {
   ) async {
     await pumpApp(tester, backend: TestBackend());
 
-    expect(find.text('TutorPlatform'), findsOneWidget);
+    expect(find.text('Bạn muốn học gì hôm nay?'), findsOneWidget);
   });
 
   test('màu primary của theme khớp token web', () {

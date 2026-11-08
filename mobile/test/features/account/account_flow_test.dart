@@ -27,7 +27,7 @@ void main() {
   ) async {
     final c = await pumpApp(tester, backend: TestBackend());
     expect(c.read(authControllerProvider), isA<AuthAnonymous>());
-    expect(find.widgetWithText(OutlinedButton, 'Đăng nhập'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Đăng nhập'), findsOneWidget);
   });
 
   testWidgets('mất mạng lúc khởi động => màn thử lại, giữ phiên', (

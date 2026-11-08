@@ -17,6 +17,7 @@ Future<ProviderContainer> pumpApp(
   List<Override> extra = const [],
   Brightness brightness = Brightness.light,
   Size size = const Size(390, 844),
+  bool disableAnimations = true,
 }) async {
   await initializeDateFormatting('vi');
   tester.view
@@ -26,7 +27,13 @@ Future<ProviderContainer> pumpApp(
   tester.platformDispatcher.platformBrightnessTestValue = brightness;
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
+  // Khung xương nhấp nháy vô hạn sẽ làm pumpAndSettle không bao giờ xong.
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      FakeAccessibilityFeatures(disableAnimations: disableAnimations);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
   final container = ProviderContainer(
+    retry: (_, _) => null,
     overrides: [...backend.overrides, ...extra],
   );
   addTearDown(container.dispose);
