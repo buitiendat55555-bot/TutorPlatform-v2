@@ -190,4 +190,4 @@ final class ApiDioProvider extends $FunctionalProvider<Dio, Dio, Dio>
   }
 }
 
-String _$apiDioHash() => r'c9e8906d588fbcee1337adb2655bf0e99fcba838';
+String _$apiDioHash() => r'50ede16694d04028f07309bc4f8685fd4842b437';
