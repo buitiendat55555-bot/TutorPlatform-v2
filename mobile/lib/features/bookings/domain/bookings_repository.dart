@@ -14,6 +14,18 @@ abstract class BookingsRepository {
 
   Future<Booking> cancel(String id, {String? reason});
 
+  /// Gia sư xác nhận lịch đang chờ (`POST /api/bookings/{id}/confirm`).
+  Future<Booking> confirm(String id);
+
+  /// Gia sư từ chối lịch đang chờ; học phí hoàn về ví học viên.
+  Future<Booking> reject(String id, {required String reason});
+
+  /// Gia sư chốt buổi đã qua giờ: hoàn thành.
+  Future<Booking> completeSession(String id, String sessionId);
+
+  /// Gia sư chốt buổi đã qua giờ: học viên vắng mặt.
+  Future<Booking> noShowSession(String id, String sessionId);
+
   Future<void> review(String id, {required int rating, String? comment});
 
   Future<void> dispute(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
+import 'package:tutorplatform/core/auth/app_role.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/format/money.dart';
@@ -24,6 +25,8 @@ import 'package:tutorplatform/features/bookings/presentation/widgets/dispute_she
 import 'package:tutorplatform/features/bookings/presentation/widgets/review_sheet.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/session_timeline.dart';
 import 'package:tutorplatform/features/chat/presentation/widgets/start_chat_button.dart';
+import 'package:tutorplatform/features/tutor_home/presentation/widgets/confirm_reject_bar.dart';
+import 'package:tutorplatform/features/tutor_home/presentation/widgets/session_actions.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// `/bookings/:id`: chi tiết một lịch, dùng chung học viên và gia sư; hành
@@ -40,9 +43,10 @@ class BookingDetailScreen extends ConsumerWidget {
     final booking = ref.watch(bookingDetailProvider(bookingId));
     final auth = ref.watch(authControllerProvider);
     final userId = auth is AuthAuthenticated ? auth.user.id : null;
-    final fallback = booking.value?.studentId == userId
-        ? AppRoutes.studentSchedule
-        : AppRoutes.tutorSchedule;
+    final fallback =
+        auth is AuthAuthenticated && auth.activeRole == AppRole.tutor
+        ? AppRoutes.tutorSchedule
+        : AppRoutes.studentSchedule;
 
     return Scaffold(
       appBar: AppBar(
@@ -62,7 +66,7 @@ class BookingDetailScreen extends ConsumerWidget {
                   icon: AppIcons.calendarBlank,
                   title: l10n.detailNotFound,
                   actionLabel: l10n.detailBackToList,
-                  onAction: () => context.go(AppRoutes.studentSchedule),
+                  onAction: () => context.go(fallback),
                 )
               : ErrorState(
                   error: e,
@@ -156,6 +160,14 @@ class _DetailBody extends ConsumerWidget {
             ),
           ],
         ),
+        if (!isStudent && b.status == BookingStatus.pending) ...[
+          const SizedBox(height: AppSpacing.lg),
+          ConfirmRejectBar(
+            bookingId: b.id,
+            studentName: b.studentName,
+            amount: b.totalAmount,
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         StartChatButton(
           label: isStudent ? l10n.chatMessageTutor : l10n.chatMessageStudent,
@@ -191,6 +203,7 @@ class _DetailBody extends ConsumerWidget {
                 booking: b,
                 now: now,
                 isStudent: isStudent,
+                sessionAction: isStudent ? null : tutorSessionActions(b, now),
                 onDispute: (s) =>
                     showDisputeSheet(context, bookingId: b.id, session: s),
               ),

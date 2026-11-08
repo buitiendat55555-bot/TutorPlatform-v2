@@ -642,7 +642,7 @@
   "detailAwaitingPaymentInfo": "Khung giờ đang được giữ cho bạn. Thanh toán để gửi yêu cầu tới gia sư.",
   "detailAwaitingPaymentInfoTutor": "Học viên đang giữ chỗ và chưa thanh toán. Yêu cầu chỉ tới bạn sau khi thanh toán xong.",
   "detailPendingInfo": "Đã thanh toán. Gia sư sẽ xác nhận trong 48 giờ, quá hạn tự hoàn tiền.",
-  "detailPendingInfoTutor": "Yêu cầu đang chờ bạn xác nhận. Xác nhận và từ chối thực hiện trên web.",
+  "detailPendingInfoTutor": "Yêu cầu đang chờ bạn xác nhận hoặc từ chối.",
   "detailExpiredInfo": "Lịch hết hạn: chưa thanh toán kịp hoặc gia sư chưa xác nhận trong 48 giờ.",
   "detailReviewTitle": "Đánh giá",
   "detailReviewDone": "Bạn đã đánh giá lịch học này. Cảm ơn bạn!",
@@ -996,5 +996,255 @@
   "classroomTextPrompt": "Nhập chữ",
   "classroomTextAdd": "Thêm",
   "classroomRotateHint": "Xoay ngang điện thoại để có bảng rộng hơn.",
-  "classroomBoardJoining": "Đang vào phòng…"
+  "classroomBoardJoining": "Đang vào phòng…",
+  "tutorHomeGreeting": "Chào {name}",
+  "@tutorHomeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorHomeProfileApproved": "Hồ sơ đã được duyệt",
+  "tutorHomeProfilePending": "Hồ sơ đang chờ duyệt",
+  "tutorHomeProfileRejected": "Hồ sơ bị từ chối",
+  "tutorHomeProfileNone": "Bạn chưa tạo hồ sơ gia sư",
+  "tutorHomeProfileWebNote": "Hồ sơ, bằng cấp và lịch rảnh được quản lý trên web.",
+  "tutorHomeProfileReason": "Lý do: {reason}",
+  "@tutorHomeProfileReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorHomeBalanceTitle": "Số dư dùng được",
+  "tutorHomeWithdraw": "Rút tiền",
+  "tutorHomePendingTitle": "Yêu cầu chờ xác nhận",
+  "tutorHomePendingEmpty": "Không có yêu cầu nào đang chờ.",
+  "tutorHomeToCloseTitle": "Cần chốt buổi",
+  "tutorHomeUpcomingTitle": "Buổi sắp tới",
+  "tutorHomeUpcomingEmpty": "Chưa có buổi dạy sắp tới.",
+  "tutorHomeSeeAll": "Xem tất cả",
+  "teachingTabPending": "Chờ xác nhận",
+  "teachingTabUpcoming": "Sắp tới",
+  "teachingTabCompleted": "Đã xong",
+  "teachingTabCancelled": "Đã huỷ",
+  "teachingEmptyPendingTitle": "Không có yêu cầu chờ xác nhận",
+  "teachingEmptyPendingBody": "Khi học viên đặt và thanh toán, yêu cầu sẽ hiện ở đây.",
+  "teachingEmptyUpcomingTitle": "Chưa có buổi dạy sắp tới",
+  "teachingEmptyUpcomingBody": "Các lịch bạn đã xác nhận sẽ nằm ở đây.",
+  "teachingEmptyCompletedTitle": "Chưa có lịch đã xong",
+  "teachingEmptyCompletedBody": "Lịch hoàn tất sẽ được lưu ở đây.",
+  "teachingEmptyCancelledTitle": "Không có lịch đã huỷ",
+  "teachingEmptyCancelledBody": "Lịch bị huỷ, từ chối hoặc hết hạn sẽ hiện ở đây.",
+  "tutorPaidBar": "Học viên đã thanh toán. Xác nhận để giữ lịch, hoặc từ chối để hoàn tiền cho học viên.",
+  "tutorConfirm": "Xác nhận",
+  "tutorConfirming": "Đang xác nhận…",
+  "tutorReject": "Từ chối",
+  "tutorConfirmed": "Đã xác nhận lịch. Học viên sẽ nhận được thông báo.",
+  "rejectTitle": "Từ chối lịch học này?",
+  "rejectBody": "Học phí {amount} sẽ hoàn về ví của {name}. Lý do được gửi kèm thông báo cho học viên.",
+  "@rejectBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectReasonLabel": "Lý do từ chối",
+  "rejectReasonHint": "Ví dụ: tuần này mình có lịch công tác, bạn đặt lại tuần sau nhé.",
+  "rejectReasonRequired": "Nhập lý do để học viên hiểu vì sao lịch bị từ chối.",
+  "rejectReasonTooLong": "Lý do tối đa 1000 ký tự.",
+  "rejectKeep": "Quay lại",
+  "rejectSubmit": "Từ chối lịch",
+  "rejectSubmitting": "Đang từ chối…",
+  "rejectDone": "Đã từ chối lịch. Học phí đã hoàn về ví học viên.",
+  "closeCompleted": "Hoàn thành",
+  "closeNoShow": "Học viên vắng",
+  "closeNotEnded": "Chốt được sau khi buổi kết thúc ({time}).",
+  "@closeNotEnded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "closeConfirmCompletedTitle": "Chốt buổi đã hoàn thành?",
+  "closeConfirmNoShowTitle": "Chốt học viên vắng mặt?",
+  "closeConfirmBody": "Buổi {when}. Học viên có 24 giờ để khiếu nại; sau đó {amount} (trừ phí nền tảng) được giải ngân vào ví của bạn.",
+  "@closeConfirmBody": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "closeConfirmNoShowBody": "Chỉ chọn khi học viên không vào lớp. Buổi {when} vẫn được tính phí; học viên có 24 giờ để khiếu nại.",
+  "@closeConfirmNoShowBody": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "closeKeep": "Quay lại",
+  "closeSubmit": "Chốt buổi",
+  "closeSubmitting": "Đang chốt…",
+  "closeDoneCompleted": "Đã chốt buổi hoàn thành.",
+  "closeDoneNoShow": "Đã chốt học viên vắng mặt.",
+  "walletWithdraw": "Rút tiền",
+  "wdTitle": "Rút tiền",
+  "wdDescription": "Chuyển số dư dùng được về tài khoản ngân hàng. Quản trị duyệt và chuyển khoản thủ công.",
+  "wdBack": "Ví",
+  "wdRequest": "Yêu cầu rút tiền",
+  "wdPendingNote": "Bạn đang có một yêu cầu chờ duyệt. Huỷ yêu cầu đó nếu muốn đổi số tiền hoặc tài khoản.",
+  "wdNothing": "Số dư dùng được dưới mức rút tối thiểu {min}.",
+  "@wdNothing": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "wdListTitle": "Yêu cầu rút tiền",
+  "wdEmptyTitle": "Chưa có yêu cầu rút tiền nào",
+  "wdEmptyBody": "Khi buổi dạy được giải ngân, bạn rút số dư dùng được về ngân hàng tại đây.",
+  "wdToAccount": "{bank} · {account} · {holder}",
+  "@wdToAccount": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "holder": {
+        "type": "String"
+      }
+    }
+  },
+  "wdCreatedAt": "Gửi lúc {time}",
+  "@wdCreatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wdProcessedAt": "xử lý lúc {time}",
+  "@wdProcessedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wdReference": "Mã chuyển khoản: {ref}",
+  "@wdReference": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "wdRejectedReason": "Lý do từ chối: {reason}",
+  "@wdRejectedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "wdStatusRequested": "Chờ duyệt",
+  "wdStatusPaid": "Đã chuyển khoản",
+  "wdStatusRejected": "Bị từ chối",
+  "wdStatusCancelled": "Đã huỷ",
+  "wdStatusUnknown": "Không rõ",
+  "wdCancel": "Huỷ yêu cầu",
+  "wdCancelTitle": "Huỷ yêu cầu rút tiền?",
+  "wdCancelBody": "{amount} sẽ trở lại số dư dùng được của bạn.",
+  "@wdCancelBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wdKeep": "Giữ yêu cầu",
+  "wdCancelling": "Đang huỷ…",
+  "wdCancelled": "Đã huỷ yêu cầu. Tiền đã trở lại số dư dùng được.",
+  "wdSheetTitle": "Rút tiền về ngân hàng",
+  "wdSheetDescription": "Có thể rút tối đa {available}. Tiền chuyển sang mục \"Chờ rút\" tới khi quản trị chuyển khoản.",
+  "@wdSheetDescription": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "wdAmount": "Số tiền (VND)",
+  "wdAmountHint": "Tối thiểu {min}, số nguyên.",
+  "@wdAmountHint": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "wdAmountInvalid": "Nhập số tiền nguyên, tối thiểu {min}.",
+  "@wdAmountInvalid": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "wdAmountTooHigh": "Số tiền vượt số dư dùng được ({available}).",
+  "@wdAmountTooHigh": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "wdAll": "Rút hết",
+  "wdBankName": "Ngân hàng",
+  "wdBankNameHint": "Ví dụ: Vietcombank",
+  "wdBankNameInvalid": "Nhập tên ngân hàng (tối đa 100 ký tự).",
+  "wdBankAccount": "Số tài khoản",
+  "wdBankAccountHint": "Chỉ chữ số, 6–20 số. Sau khi gửi, số tài khoản chỉ hiện dạng đã che.",
+  "wdBankAccountInvalid": "Số tài khoản gồm 6–20 chữ số.",
+  "wdHolder": "Chủ tài khoản",
+  "wdHolderHint": "Ví dụ: NGUYEN THI LAN",
+  "wdHolderInvalid": "Nhập tên chủ tài khoản (tối đa 100 ký tự).",
+  "wdSubmit": "Gửi yêu cầu",
+  "wdSubmitting": "Đang gửi…",
+  "wdSuccess": "Đã gửi yêu cầu rút {amount}. Quản trị sẽ xử lý sớm.",
+  "@wdSuccess": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "aiTitle": "Trợ giảng AI",
+  "aiCardTitle": "Trợ giảng AI",
+  "aiCardSubtitle": "Sắp ra mắt: hỏi bài, ôn tập và tóm tắt buổi học ngay trên máy của bạn.",
+  "aiSoonBadge": "Sắp ra mắt",
+  "aiSoonTitle": "Trợ giảng AI đang được chuẩn bị",
+  "aiSoonBody": "Bạn sẽ sớm hỏi bài và ôn tập cùng trợ giảng chạy hoàn toàn trên máy, không gửi dữ liệu ra ngoài.",
+  "aiFeatureAskTitle": "Hỏi đáp từng bước",
+  "aiFeatureAskBody": "Gợi ý hoặc giải thích chi tiết, có trích dẫn tài liệu buổi học.",
+  "aiFeatureReviewTitle": "Ôn tập thông minh",
+  "aiFeatureReviewBody": "Sinh câu hỏi trắc nghiệm, thẻ ghi nhớ và tóm tắt buổi học.",
+  "aiFeatureVoiceTitle": "Hỏi bằng giọng nói",
+  "aiFeatureVoiceBody": "Nói câu hỏi, trợ giảng sẽ chuyển thành chữ và trả lời.",
+  "aiFindTutor": "Tìm gia sư trong lúc chờ"
 }

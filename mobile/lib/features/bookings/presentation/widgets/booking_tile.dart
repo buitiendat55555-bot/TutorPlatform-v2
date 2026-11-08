@@ -18,13 +18,22 @@ const Duration _maxSession = Duration(minutes: 180);
 /// Một dòng lịch học: ô ngày | môn, người dạy, giờ | trạng thái + hành động.
 /// Chạm cả thẻ để mở chi tiết.
 class BookingTile extends StatelessWidget {
-  const new({required this.booking, required this.now, this.action, super.key});
+  const new({
+    required this.booking,
+    required this.now,
+    this.action,
+    this.forTutor = false,
+    super.key,
+  });
 
   final BookingSummary booking;
   final DateTime now;
 
   /// Hành động phụ (thanh toán, viết đánh giá...).
   final Widget? action;
+
+  /// Người xem là gia sư: đối tác là học viên.
+  final bool forTutor;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +91,9 @@ class BookingTile extends StatelessWidget {
                       style: theme.textTheme.titleMedium,
                     ),
                     Text(
-                      l10n.bookingsWithTutor(b.counterpartName),
+                      forTutor
+                          ? l10n.bookingsWithStudent(b.counterpartName)
+                          : l10n.bookingsWithTutor(b.counterpartName),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(color: muted),

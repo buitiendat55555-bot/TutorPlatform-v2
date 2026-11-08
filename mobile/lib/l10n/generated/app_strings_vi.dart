@@ -1166,7 +1166,7 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get detailPendingInfoTutor =>
-      'Yêu cầu đang chờ bạn xác nhận. Xác nhận và từ chối thực hiện trên web.';
+      'Yêu cầu đang chờ bạn xác nhận hoặc từ chối.';
 
   @override
   String get detailExpiredInfo =>
@@ -1886,4 +1886,393 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get classroomBoardJoining => 'Đang vào phòng…';
+
+  @override
+  String tutorHomeGreeting(String name) {
+    return 'Chào $name';
+  }
+
+  @override
+  String get tutorHomeProfileApproved => 'Hồ sơ đã được duyệt';
+
+  @override
+  String get tutorHomeProfilePending => 'Hồ sơ đang chờ duyệt';
+
+  @override
+  String get tutorHomeProfileRejected => 'Hồ sơ bị từ chối';
+
+  @override
+  String get tutorHomeProfileNone => 'Bạn chưa tạo hồ sơ gia sư';
+
+  @override
+  String get tutorHomeProfileWebNote =>
+      'Hồ sơ, bằng cấp và lịch rảnh được quản lý trên web.';
+
+  @override
+  String tutorHomeProfileReason(String reason) {
+    return 'Lý do: $reason';
+  }
+
+  @override
+  String get tutorHomeBalanceTitle => 'Số dư dùng được';
+
+  @override
+  String get tutorHomeWithdraw => 'Rút tiền';
+
+  @override
+  String get tutorHomePendingTitle => 'Yêu cầu chờ xác nhận';
+
+  @override
+  String get tutorHomePendingEmpty => 'Không có yêu cầu nào đang chờ.';
+
+  @override
+  String get tutorHomeToCloseTitle => 'Cần chốt buổi';
+
+  @override
+  String get tutorHomeUpcomingTitle => 'Buổi sắp tới';
+
+  @override
+  String get tutorHomeUpcomingEmpty => 'Chưa có buổi dạy sắp tới.';
+
+  @override
+  String get tutorHomeSeeAll => 'Xem tất cả';
+
+  @override
+  String get teachingTabPending => 'Chờ xác nhận';
+
+  @override
+  String get teachingTabUpcoming => 'Sắp tới';
+
+  @override
+  String get teachingTabCompleted => 'Đã xong';
+
+  @override
+  String get teachingTabCancelled => 'Đã huỷ';
+
+  @override
+  String get teachingEmptyPendingTitle => 'Không có yêu cầu chờ xác nhận';
+
+  @override
+  String get teachingEmptyPendingBody =>
+      'Khi học viên đặt và thanh toán, yêu cầu sẽ hiện ở đây.';
+
+  @override
+  String get teachingEmptyUpcomingTitle => 'Chưa có buổi dạy sắp tới';
+
+  @override
+  String get teachingEmptyUpcomingBody =>
+      'Các lịch bạn đã xác nhận sẽ nằm ở đây.';
+
+  @override
+  String get teachingEmptyCompletedTitle => 'Chưa có lịch đã xong';
+
+  @override
+  String get teachingEmptyCompletedBody => 'Lịch hoàn tất sẽ được lưu ở đây.';
+
+  @override
+  String get teachingEmptyCancelledTitle => 'Không có lịch đã huỷ';
+
+  @override
+  String get teachingEmptyCancelledBody =>
+      'Lịch bị huỷ, từ chối hoặc hết hạn sẽ hiện ở đây.';
+
+  @override
+  String get tutorPaidBar =>
+      'Học viên đã thanh toán. Xác nhận để giữ lịch, hoặc từ chối để hoàn tiền cho học viên.';
+
+  @override
+  String get tutorConfirm => 'Xác nhận';
+
+  @override
+  String get tutorConfirming => 'Đang xác nhận…';
+
+  @override
+  String get tutorReject => 'Từ chối';
+
+  @override
+  String get tutorConfirmed =>
+      'Đã xác nhận lịch. Học viên sẽ nhận được thông báo.';
+
+  @override
+  String get rejectTitle => 'Từ chối lịch học này?';
+
+  @override
+  String rejectBody(String amount, String name) {
+    return 'Học phí $amount sẽ hoàn về ví của $name. Lý do được gửi kèm thông báo cho học viên.';
+  }
+
+  @override
+  String get rejectReasonLabel => 'Lý do từ chối';
+
+  @override
+  String get rejectReasonHint =>
+      'Ví dụ: tuần này mình có lịch công tác, bạn đặt lại tuần sau nhé.';
+
+  @override
+  String get rejectReasonRequired =>
+      'Nhập lý do để học viên hiểu vì sao lịch bị từ chối.';
+
+  @override
+  String get rejectReasonTooLong => 'Lý do tối đa 1000 ký tự.';
+
+  @override
+  String get rejectKeep => 'Quay lại';
+
+  @override
+  String get rejectSubmit => 'Từ chối lịch';
+
+  @override
+  String get rejectSubmitting => 'Đang từ chối…';
+
+  @override
+  String get rejectDone => 'Đã từ chối lịch. Học phí đã hoàn về ví học viên.';
+
+  @override
+  String get closeCompleted => 'Hoàn thành';
+
+  @override
+  String get closeNoShow => 'Học viên vắng';
+
+  @override
+  String closeNotEnded(String time) {
+    return 'Chốt được sau khi buổi kết thúc ($time).';
+  }
+
+  @override
+  String get closeConfirmCompletedTitle => 'Chốt buổi đã hoàn thành?';
+
+  @override
+  String get closeConfirmNoShowTitle => 'Chốt học viên vắng mặt?';
+
+  @override
+  String closeConfirmBody(String when, String amount) {
+    return 'Buổi $when. Học viên có 24 giờ để khiếu nại; sau đó $amount (trừ phí nền tảng) được giải ngân vào ví của bạn.';
+  }
+
+  @override
+  String closeConfirmNoShowBody(String when) {
+    return 'Chỉ chọn khi học viên không vào lớp. Buổi $when vẫn được tính phí; học viên có 24 giờ để khiếu nại.';
+  }
+
+  @override
+  String get closeKeep => 'Quay lại';
+
+  @override
+  String get closeSubmit => 'Chốt buổi';
+
+  @override
+  String get closeSubmitting => 'Đang chốt…';
+
+  @override
+  String get closeDoneCompleted => 'Đã chốt buổi hoàn thành.';
+
+  @override
+  String get closeDoneNoShow => 'Đã chốt học viên vắng mặt.';
+
+  @override
+  String get walletWithdraw => 'Rút tiền';
+
+  @override
+  String get wdTitle => 'Rút tiền';
+
+  @override
+  String get wdDescription =>
+      'Chuyển số dư dùng được về tài khoản ngân hàng. Quản trị duyệt và chuyển khoản thủ công.';
+
+  @override
+  String get wdBack => 'Ví';
+
+  @override
+  String get wdRequest => 'Yêu cầu rút tiền';
+
+  @override
+  String get wdPendingNote =>
+      'Bạn đang có một yêu cầu chờ duyệt. Huỷ yêu cầu đó nếu muốn đổi số tiền hoặc tài khoản.';
+
+  @override
+  String wdNothing(String min) {
+    return 'Số dư dùng được dưới mức rút tối thiểu $min.';
+  }
+
+  @override
+  String get wdListTitle => 'Yêu cầu rút tiền';
+
+  @override
+  String get wdEmptyTitle => 'Chưa có yêu cầu rút tiền nào';
+
+  @override
+  String get wdEmptyBody =>
+      'Khi buổi dạy được giải ngân, bạn rút số dư dùng được về ngân hàng tại đây.';
+
+  @override
+  String wdToAccount(String bank, String account, String holder) {
+    return '$bank · $account · $holder';
+  }
+
+  @override
+  String wdCreatedAt(String time) {
+    return 'Gửi lúc $time';
+  }
+
+  @override
+  String wdProcessedAt(String time) {
+    return 'xử lý lúc $time';
+  }
+
+  @override
+  String wdReference(String ref) {
+    return 'Mã chuyển khoản: $ref';
+  }
+
+  @override
+  String wdRejectedReason(String reason) {
+    return 'Lý do từ chối: $reason';
+  }
+
+  @override
+  String get wdStatusRequested => 'Chờ duyệt';
+
+  @override
+  String get wdStatusPaid => 'Đã chuyển khoản';
+
+  @override
+  String get wdStatusRejected => 'Bị từ chối';
+
+  @override
+  String get wdStatusCancelled => 'Đã huỷ';
+
+  @override
+  String get wdStatusUnknown => 'Không rõ';
+
+  @override
+  String get wdCancel => 'Huỷ yêu cầu';
+
+  @override
+  String get wdCancelTitle => 'Huỷ yêu cầu rút tiền?';
+
+  @override
+  String wdCancelBody(String amount) {
+    return '$amount sẽ trở lại số dư dùng được của bạn.';
+  }
+
+  @override
+  String get wdKeep => 'Giữ yêu cầu';
+
+  @override
+  String get wdCancelling => 'Đang huỷ…';
+
+  @override
+  String get wdCancelled => 'Đã huỷ yêu cầu. Tiền đã trở lại số dư dùng được.';
+
+  @override
+  String get wdSheetTitle => 'Rút tiền về ngân hàng';
+
+  @override
+  String wdSheetDescription(String available) {
+    return 'Có thể rút tối đa $available. Tiền chuyển sang mục \"Chờ rút\" tới khi quản trị chuyển khoản.';
+  }
+
+  @override
+  String get wdAmount => 'Số tiền (VND)';
+
+  @override
+  String wdAmountHint(String min) {
+    return 'Tối thiểu $min, số nguyên.';
+  }
+
+  @override
+  String wdAmountInvalid(String min) {
+    return 'Nhập số tiền nguyên, tối thiểu $min.';
+  }
+
+  @override
+  String wdAmountTooHigh(String available) {
+    return 'Số tiền vượt số dư dùng được ($available).';
+  }
+
+  @override
+  String get wdAll => 'Rút hết';
+
+  @override
+  String get wdBankName => 'Ngân hàng';
+
+  @override
+  String get wdBankNameHint => 'Ví dụ: Vietcombank';
+
+  @override
+  String get wdBankNameInvalid => 'Nhập tên ngân hàng (tối đa 100 ký tự).';
+
+  @override
+  String get wdBankAccount => 'Số tài khoản';
+
+  @override
+  String get wdBankAccountHint =>
+      'Chỉ chữ số, 6–20 số. Sau khi gửi, số tài khoản chỉ hiện dạng đã che.';
+
+  @override
+  String get wdBankAccountInvalid => 'Số tài khoản gồm 6–20 chữ số.';
+
+  @override
+  String get wdHolder => 'Chủ tài khoản';
+
+  @override
+  String get wdHolderHint => 'Ví dụ: NGUYEN THI LAN';
+
+  @override
+  String get wdHolderInvalid => 'Nhập tên chủ tài khoản (tối đa 100 ký tự).';
+
+  @override
+  String get wdSubmit => 'Gửi yêu cầu';
+
+  @override
+  String get wdSubmitting => 'Đang gửi…';
+
+  @override
+  String wdSuccess(String amount) {
+    return 'Đã gửi yêu cầu rút $amount. Quản trị sẽ xử lý sớm.';
+  }
+
+  @override
+  String get aiTitle => 'Trợ giảng AI';
+
+  @override
+  String get aiCardTitle => 'Trợ giảng AI';
+
+  @override
+  String get aiCardSubtitle =>
+      'Sắp ra mắt: hỏi bài, ôn tập và tóm tắt buổi học ngay trên máy của bạn.';
+
+  @override
+  String get aiSoonBadge => 'Sắp ra mắt';
+
+  @override
+  String get aiSoonTitle => 'Trợ giảng AI đang được chuẩn bị';
+
+  @override
+  String get aiSoonBody =>
+      'Bạn sẽ sớm hỏi bài và ôn tập cùng trợ giảng chạy hoàn toàn trên máy, không gửi dữ liệu ra ngoài.';
+
+  @override
+  String get aiFeatureAskTitle => 'Hỏi đáp từng bước';
+
+  @override
+  String get aiFeatureAskBody =>
+      'Gợi ý hoặc giải thích chi tiết, có trích dẫn tài liệu buổi học.';
+
+  @override
+  String get aiFeatureReviewTitle => 'Ôn tập thông minh';
+
+  @override
+  String get aiFeatureReviewBody =>
+      'Sinh câu hỏi trắc nghiệm, thẻ ghi nhớ và tóm tắt buổi học.';
+
+  @override
+  String get aiFeatureVoiceTitle => 'Hỏi bằng giọng nói';
+
+  @override
+  String get aiFeatureVoiceBody =>
+      'Nói câu hỏi, trợ giảng sẽ chuyển thành chữ và trả lời.';
+
+  @override
+  String get aiFindTutor => 'Tìm gia sư trong lúc chờ';
 }

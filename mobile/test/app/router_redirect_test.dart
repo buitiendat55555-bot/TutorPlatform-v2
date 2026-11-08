@@ -136,6 +136,15 @@ void main() {
       expect(_redirect(both, '/gia-su-cua-toi'), isNull);
     });
 
+    test('rút tiền chỉ dành cho gia sư; trợ giảng AI công khai', () {
+      expect(_redirect(_user(['Tutor']), '/vi/rut-tien'), isNull);
+      expect(
+        _redirect(_user(['Student']), '/vi/rut-tien'),
+        AppRoutes.forbidden,
+      );
+      expect(_redirect(const AuthAnonymous(), '/tro-giang'), isNull);
+    });
+
     test('quản trị chỉ có một màn trên mobile', () {
       expect(_redirect(_user(['Admin']), '/tin-nhan'), '/quan-tri');
       expect(_redirect(_user(['Admin']), '/quan-tri'), isNull);

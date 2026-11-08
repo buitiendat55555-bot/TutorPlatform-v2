@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tutorplatform/app/route_guard.dart';
+import 'package:tutorplatform/core/auth/app_role.dart';
+import 'package:tutorplatform/core/auth/auth_controller.dart';
+import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
@@ -58,6 +63,9 @@ class WalletScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final balance = ref.watch(walletBalanceProvider);
     final txs = ref.watch(walletTransactionsProvider);
+    final auth = ref.watch(authControllerProvider);
+    final isTutor =
+        auth is AuthAuthenticated && auth.activeRole == AppRole.tutor;
 
     Future<void> refresh() async {
       ref.invalidate(walletBalanceProvider);
@@ -112,7 +120,20 @@ class WalletScreen extends ConsumerWidget {
                   error: e,
                   onRetry: () => ref.invalidate(walletBalanceProvider),
                 ),
-                data: (w) => BalanceCard(wallet: w),
+                data: (w) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    BalanceCard(wallet: w),
+                    if (isTutor) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      OutlinedButton.icon(
+                        onPressed: () => context.push(AppRoutes.withdrawals),
+                        icon: const Icon(AppIcons.bank, size: 20),
+                        label: Text(l10n.walletWithdraw),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
             _TitleEntry() => Padding(

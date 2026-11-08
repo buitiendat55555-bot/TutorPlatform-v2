@@ -17,6 +17,8 @@ abstract final class AppRoutes {
   static const tutorSchedule = '/gia-su-cua-toi/lich-day';
   static const messages = '/tin-nhan';
   static const wallet = '/vi';
+  static const withdrawals = '/vi/rut-tien';
+  static const aiAssistant = '/tro-giang';
   static const account = '/tai-khoan';
 
   /// Các trang chỉ dành cho khách (đã đăng nhập thì chuyển đi).
@@ -32,6 +34,7 @@ bool _isPublic(String path) =>
     path == AppRoutes.home ||
     path == AppRoutes.search ||
     path.startsWith('/gia-su/') ||
+    path == AppRoutes.aiAssistant ||
     AppRoutes.authPages.contains(path);
 
 AppRole? _requiredRole(String path) {
@@ -44,6 +47,7 @@ AppRole? _requiredRole(String path) {
       path.startsWith('${AppRoutes.tutorHome}/')) {
     return AppRole.tutor;
   }
+  if (path == AppRoutes.withdrawals) return AppRole.tutor;
   if (path == AppRoutes.admin || path.startsWith('${AppRoutes.admin}/')) {
     return AppRole.admin;
   }

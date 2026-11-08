@@ -29,7 +29,31 @@ final myBookingsProvider = AsyncNotifierProvider.autoDispose
       MyBookingsController.new,
     );
 
-/// Thao tác của học viên trên lịch học; sau mỗi thao tác làm mới danh sách,
+/// Lịch dạy của gia sư (`as=tutor`) theo một trạng thái.
+class TeachingBookingsController extends PagedNotifier<BookingSummary> {
+  new(this.status);
+
+  final BookingStatus status;
+
+  @override
+  Future<PagedResult<BookingSummary>> fetch(int page) => ref
+      .read(bookingsRepositoryProvider)
+      .list(
+        status: status,
+        page: page,
+        pageSize: bookingsPageSize,
+        as: 'tutor',
+      );
+}
+
+final teachingBookingsProvider = AsyncNotifierProvider.autoDispose
+    .family<
+      TeachingBookingsController,
+      PagedState<BookingSummary>,
+      BookingStatus
+    >(TeachingBookingsController.new);
+
+/// Thao tác trên lịch (học viên và gia sư); sau mỗi thao tác làm mới danh sách,
 /// chi tiết và ví (huỷ có thể hoàn tiền).
 class BookingActions {
   const new(this._ref);
@@ -39,6 +63,7 @@ class BookingActions {
   void _changed(String id) {
     _ref
       ..invalidate(myBookingsProvider)
+      ..invalidate(teachingBookingsProvider)
       ..invalidate(bookingDetailProvider(id));
     _ref.read(walletRefresherProvider)();
   }
@@ -47,6 +72,36 @@ class BookingActions {
     final booking = await _ref
         .read(bookingsRepositoryProvider)
         .cancel(id, reason: reason);
+    _changed(id);
+    return booking;
+  }
+
+  /// Gia sư xác nhận lịch chờ.
+  Future<Booking> confirm(String id) async {
+    final booking = await _ref.read(bookingsRepositoryProvider).confirm(id);
+    _changed(id);
+    return booking;
+  }
+
+  /// Gia sư từ chối lịch chờ (lý do bắt buộc ở UI).
+  Future<Booking> reject(String id, {required String reason}) async {
+    final booking = await _ref
+        .read(bookingsRepositoryProvider)
+        .reject(id, reason: reason);
+    _changed(id);
+    return booking;
+  }
+
+  /// Gia sư chốt buổi: `noShow` = học viên vắng, ngược lại hoàn thành.
+  Future<Booking> closeSession(
+    String id,
+    String sessionId, {
+    required bool noShow,
+  }) async {
+    final repo = _ref.read(bookingsRepositoryProvider);
+    final booking = noShow
+        ? await repo.noShowSession(id, sessionId)
+        : await repo.completeSession(id, sessionId);
     _changed(id);
     return booking;
   }

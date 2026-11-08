@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/forbidden_screen.dart';
 import 'package:tutorplatform/app/main_shell.dart';
-import 'package:tutorplatform/app/placeholder_screen.dart';
 import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/app/splash_screen.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/features/account/presentation/account_screen.dart';
 import 'package:tutorplatform/features/account/presentation/admin_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/ai_assistant_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/check_email_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/forgot_password_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/login_screen.dart';
@@ -24,10 +24,12 @@ import 'package:tutorplatform/features/home/home_screen.dart';
 import 'package:tutorplatform/features/notifications/presentation/notifications_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_result_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_web_view_screen.dart';
+import 'package:tutorplatform/features/tutor_home/presentation/tutor_bookings_screen.dart';
+import 'package:tutorplatform/features/tutor_home/presentation/tutor_home_screen.dart';
+import 'package:tutorplatform/features/tutor_home/presentation/withdrawals_screen.dart';
 import 'package:tutorplatform/features/tutors/presentation/search_screen.dart';
 import 'package:tutorplatform/features/tutors/presentation/tutor_profile_screen.dart';
 import 'package:tutorplatform/features/wallet/presentation/wallet_screen.dart';
-import 'package:tutorplatform/l10n/l10n.dart';
 
 export 'package:tutorplatform/app/route_guard.dart' show AppRoutes;
 
@@ -102,6 +104,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             BookingDetailScreen(bookingId: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: AppRoutes.withdrawals,
+        builder: (context, state) => const WithdrawalsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.aiAssistant,
+        builder: (context, state) => const AiAssistantScreen(),
+      ),
+      GoRoute(
         path: '/thong-bao',
         builder: (context, state) => const NotificationsScreen(),
       ),
@@ -137,15 +147,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             AppRoutes.studentSchedule,
             (_, _) => const MyBookingsScreen(),
           ),
-          _branch(
-            AppRoutes.tutorHome,
-            (context, _) =>
-                PlaceholderScreen(title: context.l10n.navTutorOverview),
-          ),
+          _branch(AppRoutes.tutorHome, (_, _) => const TutorHomeScreen()),
           _branch(
             AppRoutes.tutorSchedule,
-            (context, _) =>
-                PlaceholderScreen(title: context.l10n.navTutorSchedule),
+            (_, _) => const TutorBookingsScreen(),
           ),
           _branch(AppRoutes.messages, (_, _) => const ConversationsScreen()),
           _branch(AppRoutes.wallet, (_, _) => const WalletScreen()),

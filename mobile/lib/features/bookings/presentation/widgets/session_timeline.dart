@@ -9,6 +9,9 @@ import 'package:tutorplatform/features/bookings/presentation/widgets/booking_lab
 import 'package:tutorplatform/features/bookings/presentation/widgets/join_class_button.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
+/// Hành động theo buổi do màn hình cấp (gia sư: chốt buổi).
+typedef SessionActionBuilder = Widget Function(BookingSession session);
+
 /// Giờ buổi học theo giờ VN: `HH:mm - HH:mm, dd/MM/yyyy`.
 String formatSlot(BookingSession s) =>
     '${formatTime(s.startsAt)} - ${formatTime(s.endsAt)}, '
@@ -23,6 +26,7 @@ class SessionTimeline extends StatelessWidget {
     required this.now,
     required this.isStudent,
     required this.onDispute,
+    this.sessionAction,
     super.key,
   });
 
@@ -30,6 +34,7 @@ class SessionTimeline extends StatelessWidget {
   final DateTime now;
   final bool isStudent;
   final void Function(BookingSession session) onDispute;
+  final SessionActionBuilder? sessionAction;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +54,7 @@ class SessionTimeline extends StatelessWidget {
               isStudent: isStudent,
               last: i == sessions.length - 1,
               onDispute: onDispute,
+              sessionAction: sessionAction,
             ),
         ],
       ),
@@ -65,6 +71,7 @@ class _SessionRow extends StatelessWidget {
     required this.isStudent,
     required this.last,
     required this.onDispute,
+    required this.sessionAction,
   });
 
   final Booking booking;
@@ -74,6 +81,7 @@ class _SessionRow extends StatelessWidget {
   final bool isStudent;
   final bool last;
   final void Function(BookingSession session) onDispute;
+  final SessionActionBuilder? sessionAction;
 
   String _statusText(AppStrings l10n) => switch (phase) {
     SessionPhase.upcoming => l10n.sessionStatusUpcoming,
@@ -191,6 +199,7 @@ class _SessionRow extends StatelessWidget {
                         ],
                       ),
                     ),
+                  if (sessionAction != null) sessionAction!(s),
                   if (canReport)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.xs),

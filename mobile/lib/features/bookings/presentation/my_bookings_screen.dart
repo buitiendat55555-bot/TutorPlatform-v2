@@ -65,7 +65,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
         child: Column(
           children: [
             if (tab == BookingTab.cancelled)
-              _EndedFilter(
+              EndedFilter(
                 selected: _ended,
                 onChanged: (v) => setState(() => _ended = v),
               ),
@@ -85,8 +85,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
   }
 }
 
-class _EndedFilter extends StatelessWidget {
-  const new({required this.selected, required this.onChanged});
+class EndedFilter extends StatelessWidget {
+  const new({required this.selected, required this.onChanged, super.key});
 
   final EndedKind selected;
   final ValueChanged<EndedKind> onChanged;

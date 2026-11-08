@@ -146,3 +146,7 @@ Deep link/app link (xác nhận email, đặt lại mật khẩu, mở app sau t
 - Checkout đặt ở `features/booking/presentation` (dùng chung `BookingSummary`); WebView/kết quả ở `features/payments`. WebView sau `PaymentWebViewBuilder` (provider) để test bằng bản giả.
 - Poll thanh toán: đồng hồ 30 giây riêng, độc lập với lần hỏi cuối (không race như bản web cũ).
 - Contract test `test/contract/booking_payment_contract_test.dart` (tag `contract`) đã chạy với API thật: đặt lịch UTC, cổng giả lập, IPN, huỷ dọn dẹp.
+
+## Ghi chú thực thi Task 9-10 (2026-11-09)
+- Gia sư: `features/tutor_home` (tổng quan `/gia-su-cua-toi`, lịch dạy `/gia-su-cua-toi/lich-day` dùng `teachingBookingsProvider` = `as=tutor`, rút tiền `/vi/rut-tien` chỉ vai trò Tutor). Xác nhận/từ chối/chốt buổi dùng `BookingActions`; chi tiết lịch (Task 5) thêm `ConfirmRejectBar` và `SessionActions` (qua `SessionTimeline.sessionAction`). Hồ sơ/bằng cấp/lịch rảnh chỉ đọc trạng thái duyệt.
+- Trợ giảng AI: chỉ chỗ giữ (`/tro-giang`, công khai, thẻ ở Khám phá), `AiChatRepository` chưa cài, không gọi API. GĐ7 sẽ stream qua SSE (`dio` `ResponseType.stream`) hoặc hub SignalR dùng chung, và Whisper STT qua `record` + upload.

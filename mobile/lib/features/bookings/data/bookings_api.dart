@@ -55,6 +55,26 @@ class BookingsApi implements BookingsRepository {
     (data) => Booking.fromJson((data! as Map).cast<String, Object?>()),
   );
 
+  Future<Booking> _post(String path, [Object? data]) => _call(
+    () => _dio.post<Object?>(path, data: data),
+    (data) => Booking.fromJson((data! as Map).cast<String, Object?>()),
+  );
+
+  @override
+  Future<Booking> confirm(String id) => _post('/api/bookings/$id/confirm');
+
+  @override
+  Future<Booking> reject(String id, {required String reason}) =>
+      _post('/api/bookings/$id/reject', {'reason': reason});
+
+  @override
+  Future<Booking> completeSession(String id, String sessionId) =>
+      _post('/api/bookings/$id/sessions/$sessionId/complete');
+
+  @override
+  Future<Booking> noShowSession(String id, String sessionId) =>
+      _post('/api/bookings/$id/sessions/$sessionId/no-show');
+
   @override
   Future<void> review(String id, {required int rating, String? comment}) =>
       _call(

@@ -40,7 +40,12 @@ class StatusBadge extends StatelessWidget {
               decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
             ),
             const SizedBox(width: AppSpacing.xs + 2),
-            Text(label, style: Theme.of(context).textTheme.labelMedium),
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
+            ),
           ],
         ),
       ),
