@@ -7,7 +7,8 @@ plugins {
 android {
     namespace = "vn.edu.tutorplatform"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // NDK cài sẵn trên máy dev; Flutter mặc định đòi 28.2 mà máy chỉ có 30.
+    ndkVersion = "30.0.16248370"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
