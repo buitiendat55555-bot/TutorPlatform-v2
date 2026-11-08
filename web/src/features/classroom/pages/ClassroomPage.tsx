@@ -20,7 +20,13 @@ import { VideoPanel } from '../components/VideoPanel'
 import { useClassroomSession, type ClassroomSession } from '../queries'
 import type { SignalEvent } from '../types'
 import { useClassroomRoom } from '../useClassroomRoom'
-import { getLocalMedia, getScreenTrack, stopStream, type MediaProblem } from '../webrtc/media'
+import {
+  getLocalMedia,
+  getScreenTrack,
+  stopStream,
+  type LocalMedia,
+  type MediaProblem,
+} from '../webrtc/media'
 import { usePeerConnection } from '../webrtc/usePeerConnection'
 import { Whiteboard } from '../whiteboard/Whiteboard'
 
@@ -113,6 +119,26 @@ function Room({
   const [camOn, setCamOn] = useState(true)
   const [sharing, setSharing] = useState<MediaStreamTrack | null>(null)
   const [localView, setLocalView] = useState<MediaStream | null>(media.stream)
+  // Track chia sẻ màn hình + listener `ended` để gỡ/dừng khi rời phòng hoặc unmount (không để
+  // trình duyệt tiếp tục chia sẻ màn hình sau khi đã rời lớp).
+  const share = useRef<{ track: MediaStreamTrack; onEnded: () => void } | null>(null)
+  const mounted = useRef(true)
+
+  const stopSharing = useCallback(() => {
+    const current = share.current
+    if (!current) return
+    share.current = null
+    current.track.removeEventListener('ended', current.onEnded)
+    current.track.stop()
+  }, [])
+
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      stopSharing()
+    }
+  }, [stopSharing])
 
   function toggleTrack(kind: 'audio' | 'video', on: boolean) {
     media.stream?.getTracks().forEach((tr) => {
@@ -120,12 +146,22 @@ function Room({
     })
   }
 
+  async function backToCamera() {
+    stopSharing()
+    setSharing(null)
+    setLocalView(media.stream)
+    const camera = media.stream?.getVideoTracks()[0] ?? null
+    try {
+      await peer.replaceVideoTrack(camera)
+      if (!camera) toast(t.video.noCameraAfterShare)
+    } catch {
+      toast.error(t.video.switchError)
+    }
+  }
+
   async function toggleShare() {
-    if (sharing) {
-      sharing.stop()
-      setSharing(null)
-      await peer.replaceVideoTrack(media.stream?.getVideoTracks()[0] ?? null)
-      setLocalView(media.stream)
+    if (share.current) {
+      await backToCamera()
       return
     }
     const track = await getScreenTrack()
@@ -133,17 +169,27 @@ function Room({
       toast.error(t.video.shareError)
       return
     }
-    track.addEventListener('ended', () => {
-      setSharing(null)
-      void peer.replaceVideoTrack(media.stream?.getVideoTracks()[0] ?? null)
-      setLocalView(media.stream)
-    })
-    await peer.replaceVideoTrack(track)
+    // Rời phòng trong lúc đang chọn màn hình ⇒ không giữ track.
+    if (!mounted.current) {
+      track.stop()
+      return
+    }
+    const onEnded = () => void backToCamera()
+    track.addEventListener('ended', onEnded)
+    share.current = { track, onEnded }
+    try {
+      await peer.replaceVideoTrack(track)
+    } catch {
+      stopSharing()
+      toast.error(t.video.shareError)
+      return
+    }
     setSharing(track)
     setLocalView(new MediaStream([track]))
   }
 
   async function leave() {
+    stopSharing()
     peer.hangup()
     await room.leave()
     onLeft()
@@ -288,23 +334,33 @@ export function ClassroomPage() {
     checking: boolean
   }>({ stream: null, problem: null, checking: true })
   const streamRef = useRef<MediaStream | null>(null)
+  const enteredRef = useRef(false)
+  const [mediaAttempt, setMediaAttempt] = useState(0)
 
-  // Xin camera/micro một lần ở sảnh chờ, dùng lại trong phòng; tắt hẳn khi rời trang.
+  // Xin camera/micro ở sảnh chờ, dùng lại trong phòng; tắt hẳn khi rời trang. Hộp xin quyền bỏ
+  // ngỏ quá lâu ⇒ vẫn cho vào lớp; người dùng cấp muộn (còn ở sảnh) ⇒ nhận luồng muộn.
   useEffect(() => {
     let alive = true
-    void getLocalMedia().then((m) => {
-      if (!alive) {
+    const adopt = (m: LocalMedia) => {
+      if (!alive || enteredRef.current) {
         stopStream(m.stream)
         return
       }
+      if (streamRef.current !== m.stream) stopStream(streamRef.current)
       streamRef.current = m.stream
       setMedia({ ...m, checking: false })
-    })
+    }
+    void getLocalMedia({ onLate: adopt }).then(adopt)
     return () => {
       alive = false
       stopStream(streamRef.current)
       streamRef.current = null
     }
+  }, [mediaAttempt])
+
+  const retryDevices = useCallback(() => {
+    setMedia({ stream: null, problem: null, checking: true })
+    setMediaAttempt((n) => n + 1)
   }, [])
 
   // Tới giờ mở lớp ⇒ tải lại thông tin (canJoinNow do server quyết).
@@ -357,7 +413,11 @@ export function ClassroomPage() {
         problem={media.problem}
         fallbackUrl={info.fallbackMeetingUrl}
         backTo={homeFor(activeRole)}
-        onJoin={() => setEntered(true)}
+        onRetryDevices={retryDevices}
+        onJoin={() => {
+          enteredRef.current = true
+          setEntered(true)
+        }}
       />
     )
 

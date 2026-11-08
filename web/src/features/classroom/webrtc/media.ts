@@ -1,27 +1,46 @@
-export type MediaProblem = 'denied' | 'missing' | null
+/** `pending`: hộp xin quyền còn bỏ ngỏ quá lâu (chưa từ chối, có thể cấp muộn). */
+export type MediaProblem = 'denied' | 'missing' | 'pending' | null
 
 export interface LocalMedia {
   stream: MediaStream | null
   problem: MediaProblem
 }
 
+export interface LocalMediaOptions {
+  timeoutMs?: number
+  /**
+   * Quá hạn chờ rồi người dùng mới trả lời hộp xin quyền ⇒ nhận kết quả muộn ở đây. Bên gọi chịu
+   * trách nhiệm tắt luồng nếu không dùng nữa. Không truyền ⇒ luồng muộn bị tắt ngay.
+   */
+  onLate?: (media: LocalMedia) => void
+}
+
 /**
  * Xin camera + micro; không được thì thử chỉ micro; vẫn không được ⇒ vào lớp không media (bảng
  * trắng vẫn dùng được). Không có `mediaDevices` (HTTP không an toàn, trình duyệt cũ) ⇒ `missing`.
+ * Người dùng bỏ ngỏ hộp xin quyền quá `timeoutMs` ⇒ không chặn vào lớp (`pending`, không phải
+ * "bị từ chối"); trả lời muộn ⇒ `onLate`.
  */
-export async function getLocalMedia(timeoutMs = 8000): Promise<LocalMedia> {
-  // Người dùng bỏ ngỏ hộp xin quyền ⇒ không chặn vào lớp; nếu sau đó mới cấp thì tắt luồng thừa.
+export async function getLocalMedia({
+  timeoutMs = 8000,
+  onLate,
+}: LocalMediaOptions = {}): Promise<LocalMedia> {
   let timedOut = false
+  let timer: ReturnType<typeof setTimeout> | undefined
   const request = requestLocalMedia().then((m) => {
-    if (timedOut) stopStream(m.stream)
+    clearTimeout(timer)
+    if (timedOut) {
+      if (onLate) onLate(m)
+      else stopStream(m.stream)
+    }
     return m
   })
-  const timeout = new Promise<LocalMedia>((resolve) =>
-    setTimeout(() => {
+  const timeout = new Promise<LocalMedia>((resolve) => {
+    timer = setTimeout(() => {
       timedOut = true
-      resolve({ stream: null, problem: 'denied' })
-    }, timeoutMs),
-  )
+      resolve({ stream: null, problem: 'pending' })
+    }, timeoutMs)
+  })
   return Promise.race([request, timeout])
 }
 

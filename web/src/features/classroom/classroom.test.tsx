@@ -1,6 +1,7 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { components } from '@/api/generated/schema'
@@ -12,6 +13,7 @@ import { recordingCtx } from '@/test/canvas'
 import { apiUrl, problem, server } from '@/test/msw'
 import { renderRoute } from '@/test/render'
 
+import { Lobby } from './components/Lobby'
 import type { Stroke } from './whiteboard/tools'
 
 type Session = components['schemas']['ClassroomSessionDto']
@@ -230,6 +232,103 @@ describe('Phòng học', () => {
     expect(
       await screen.findByText('Bạn đang mở quá nhiều kết nối. Đóng bớt tab rồi thử lại.'),
     ).toBeInTheDocument()
+  })
+
+  it('sảnh chờ: hộp xin quyền bỏ ngỏ ⇒ không báo "bị từ chối", có nút thử lại', async () => {
+    const retry = vi.fn()
+    render(
+      <MemoryRouter>
+        <Lobby
+          canJoinFrom={new Date().toISOString()}
+          now={Date.now()}
+          canJoin
+          checking={false}
+          stream={null}
+          problem="pending"
+          fallbackUrl={null}
+          backTo="/hoc-vien/lich-hoc"
+          onJoin={() => {}}
+          onRetryDevices={retry}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(/vẫn đang chờ bạn cho phép camera\/micro/)).toBeInTheDocument()
+    expect(screen.queryByText(/chưa được cấp quyền/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Vào lớp' })).toBeEnabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Thử lại camera/micro' }))
+    expect(retry).toHaveBeenCalled()
+  })
+
+  describe('chia sẻ màn hình', () => {
+    const origMediaDevices = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices')
+    const origMediaStream = globalThis.MediaStream
+    let screen$: { stop: ReturnType<typeof vi.fn>; listeners: Map<string, () => void> }
+
+    beforeEach(() => {
+      const listeners = new Map<string, () => void>()
+      screen$ = { stop: vi.fn(), listeners }
+      const track = {
+        kind: 'video',
+        stop: screen$.stop,
+        addEventListener: (type: string, fn: () => void) => listeners.set(type, fn),
+        removeEventListener: (type: string, fn: () => void) => {
+          if (listeners.get(type) === fn) listeners.delete(type)
+        },
+      }
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: {
+          getUserMedia: () => Promise.reject(new DOMException('no device', 'NotFoundError')),
+          getDisplayMedia: async () => ({ getVideoTracks: () => [track] }),
+        },
+      })
+      globalThis.MediaStream = class {
+        tracks: unknown[]
+        constructor(tracks: unknown[] = []) {
+          this.tracks = tracks
+        }
+        getTracks() {
+          return this.tracks
+        }
+        getVideoTracks() {
+          return this.tracks
+        }
+        getAudioTracks() {
+          return []
+        }
+      } as unknown as typeof MediaStream
+    })
+    afterEach(() => {
+      if (origMediaDevices) Object.defineProperty(navigator, 'mediaDevices', origMediaDevices)
+      else delete (navigator as { mediaDevices?: unknown }).mediaDevices
+      globalThis.MediaStream = origMediaStream
+    })
+
+    async function startSharing() {
+      signInStudent()
+      mockSession(classroom())
+      const view = renderRoute(PATH)
+      const hub = await enterRoom()
+      hub.invokeImpl = (method) => (method === 'JoinSession' ? joinedResult([], true) : undefined)
+      await userEvent.click(await screen.findByRole('button', { name: 'Chia sẻ màn hình' }))
+      await screen.findByRole('button', { name: 'Dừng chia sẻ' })
+      expect(screen$.listeners.has('ended')).toBe(true)
+      return view
+    }
+
+    it('rời trang (unmount) khi đang chia sẻ ⇒ dừng track và gỡ listener "ended"', async () => {
+      const { unmount } = await startSharing()
+      unmount()
+      expect(screen$.stop).toHaveBeenCalled()
+      expect(screen$.listeners.has('ended')).toBe(false)
+    })
+
+    it('bấm "Rời lớp" khi đang chia sẻ ⇒ dừng track', async () => {
+      await startSharing()
+      await userEvent.click(screen.getByRole('button', { name: 'Rời lớp' }))
+      await waitFor(() => expect(screen$.stop).toHaveBeenCalled())
+      expect(screen$.listeners.has('ended')).toBe(false)
+    })
   })
 
   it('buổi bị huỷ giữa giờ (session_unavailable khi thao tác) ⇒ màn kết thúc', async () => {

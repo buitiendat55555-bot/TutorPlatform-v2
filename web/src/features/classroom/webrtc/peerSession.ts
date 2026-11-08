@@ -94,13 +94,24 @@ export class PeerSession {
     if (!kinds.has('video')) this.pc.addTransceiver('video', { direction: 'recvonly' })
   }
 
-  /** Thay track video đang gửi (chia sẻ màn hình ⇄ camera) mà không đàm phán lại. */
+  /**
+   * Thay track video đang gửi (chia sẻ màn hình ⇄ camera). Chọn transceiver **video** theo
+   * `receiver.track.kind` (sender của transceiver recvonly không có track nên không dựa vào
+   * `sender.track`). Transceiver đang `recvonly` (vào lớp không camera) ⇒ chuyển `sendrecv` để
+   * đối phương nhận được (gây đàm phán lại, perfect negotiation lo). Lỗi ⇒ ném cho bên gọi báo.
+   */
   async replaceVideoTrack(track: MediaStreamTrack | null) {
-    const sender = this.pc
-      .getSenders()
-      .find((s) => s.track?.kind === 'video' || (!s.track && track))
-    if (sender) await sender.replaceTrack(track)
-    else if (track) this.pc.addTrack(track)
+    if (this.closed) return
+    const transceiver = this.pc
+      .getTransceivers()
+      .find((t) => !t.stopped && t.receiver.track?.kind === 'video')
+    if (!transceiver) {
+      if (track) this.pc.addTrack(track, new MediaStream([track]))
+      return
+    }
+    await transceiver.sender.replaceTrack(track)
+    if (track && (transceiver.direction === 'recvonly' || transceiver.direction === 'inactive'))
+      transceiver.direction = transceiver.direction === 'recvonly' ? 'sendrecv' : 'sendonly'
   }
 
   /**
@@ -140,9 +151,17 @@ export class PeerSession {
     this.ignoreOffer = !this.opts.polite && offerCollision
     if (this.ignoreOffer) return
 
+    // Answer đến khi mình không chờ answer (đã rollback/đóng vòng) ⇒ bỏ qua thay vì làm hỏng phiên.
+    if (description.type === 'answer' && this.pc.signalingState !== 'have-local-offer') return
+
     this.isSettingRemoteAnswerPending = description.type === 'answer'
-    await this.pc.setRemoteDescription(description)
-    this.isSettingRemoteAnswerPending = false
+    try {
+      await this.pc.setRemoteDescription(description)
+    } finally {
+      // Lỗi giữa chừng mà không hạ cờ ⇒ mọi offer sau bị coi nhầm là "sẵn sàng".
+      this.isSettingRemoteAnswerPending = false
+    }
+    if (this.closed) return
     if (description.type === 'offer') {
       await this.pc.setLocalDescription()
       const local = this.pc.localDescription

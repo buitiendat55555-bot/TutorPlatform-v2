@@ -69,6 +69,16 @@ export function usePeerConnection({
     }
   }, [active, hungUp, ensure])
 
+  // Rời phòng/unmount: đóng mọi phiên còn lại — kể cả phiên tạo từ offer đến khi hiệu ứng trên
+  // không chạy (đối phương gọi lại sau khi gác máy).
+  useEffect(
+    () => () => {
+      session.current?.hangup(false)
+      session.current = null
+    },
+    [],
+  )
+
   // Mất kết nối video kéo dài ⇒ báo để hiện link dự phòng.
   useEffect(() => {
     if (state !== 'disconnected' && state !== 'failed') return
@@ -86,10 +96,14 @@ export function usePeerConnection({
         session.current = null
         return
       }
+      const live = session.current && !session.current.isClosed ? session.current : null
+      // Chỉ offer mới mở phiên: ICE/answer tới muộn sau khi gác máy/đối phương rời bị bỏ qua
+      // (không dựng lại một phiên "ma" gửi offer cho người đã rời).
+      if (!live && type !== 'offer') return
       // Đối phương gọi lại sau khi mình/họ đã gác máy ⇒ nhận cuộc gọi mới.
       if (type === 'offer') setHungUp(false)
       try {
-        await ensure()?.handleSignal(type, payload)
+        await (live ?? ensure())?.handleSignal(type, payload)
       } catch {
         // Ứng viên ICE lỗi (đã bỏ qua offer) — không ảnh hưởng phiên.
       }
@@ -105,8 +119,10 @@ export function usePeerConnection({
 
   const callAgain = useCallback(() => setHungUp(false), [])
 
+  /** Ném lỗi nếu trình duyệt không thay được track (bên gọi hiện toast). */
   const replaceVideoTrack = useCallback(async (track: MediaStreamTrack | null) => {
-    await session.current?.replaceVideoTrack(track)
+    const live = session.current && !session.current.isClosed ? session.current : null
+    await live?.replaceVideoTrack(track)
   }, [])
 
   return {

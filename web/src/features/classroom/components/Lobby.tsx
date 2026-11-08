@@ -21,6 +21,8 @@ interface LobbyProps {
   fallbackUrl: string | null
   backTo: string
   onJoin: () => void
+  /** Xin lại camera/micro (sau khi bị từ chối, không thấy thiết bị hoặc hộp xin quyền quá lâu). */
+  onRetryDevices?: () => void
 }
 
 /**
@@ -37,6 +39,7 @@ export function Lobby({
   fallbackUrl,
   backTo,
   onJoin,
+  onRetryDevices,
 }: LobbyProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   useEffect(() => {
@@ -71,13 +74,24 @@ export function Lobby({
             </p>
           </>
         )}
-        {problem && (
-          <p
+        {problem && !checking && (
+          <div
             role="status"
-            className="rounded-control border border-warning/50 bg-warning/10 p-3 text-sm"
+            className="flex flex-col items-start gap-2 rounded-control border border-warning/50 bg-warning/10 p-3 text-sm"
           >
-            {problem === 'denied' ? t.devicesDenied : t.devicesMissing}
-          </p>
+            <p>
+              {problem === 'denied'
+                ? t.devicesDenied
+                : problem === 'pending'
+                  ? t.devicesPending
+                  : t.devicesMissing}
+            </p>
+            {onRetryDevices && (
+              <Button variant="secondary" size="sm" onClick={onRetryDevices}>
+                {t.retryDevices}
+              </Button>
+            )}
+          </div>
         )}
         <Button size="lg" className="self-start" disabled={!canJoin || checking} onClick={onJoin}>
           {t.join}

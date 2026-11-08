@@ -25,6 +25,9 @@ export const classroom = {
     devicesDenied:
       'Trình duyệt chưa được cấp quyền camera/micro. Bạn vẫn vào lớp được với bảng trắng.',
     devicesMissing: 'Không tìm thấy camera hoặc micro. Bạn vẫn vào lớp được với bảng trắng.',
+    devicesPending:
+      'Trình duyệt vẫn đang chờ bạn cho phép camera/micro. Hãy trả lời hộp thoại xin quyền, hoặc vào lớp với bảng trắng.',
+    retryDevices: 'Thử lại camera/micro',
     checking: 'Đang kiểm tra thiết bị…',
     fallbackQuestion: 'Không dùng được video?',
     fallbackLink: 'Mở link dự phòng',
@@ -56,6 +59,9 @@ export const classroom = {
     callAgain: 'Gọi lại',
     callEnded: 'Bạn đã kết thúc cuộc gọi. Bảng trắng vẫn dùng được.',
     shareError: 'Không chia sẻ được màn hình.',
+    switchError: 'Không chuyển được nguồn video. Bạn thử lại sau.',
+    noCameraAfterShare:
+      'Đã dừng chia sẻ màn hình. Không có camera nên đối phương không thấy video của bạn.',
   },
   board: {
     label: 'Bảng trắng dùng chung',
