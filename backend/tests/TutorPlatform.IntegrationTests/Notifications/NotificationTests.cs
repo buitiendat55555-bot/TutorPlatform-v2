@@ -201,10 +201,21 @@ public class NotificationTests(ApiFactory factory) : DatabaseTest(factory)
         first.GetProperty("body").GetString().ShouldBe("Thầy ơi");
         first.GetProperty("data").GetProperty("conversationId").GetGuid().ShouldBe(conversation);
 
+        first
+            .GetProperty("updatedAt")
+            .GetDateTimeOffset()
+            .ShouldBe(first.GetProperty("createdAt").GetDateTimeOffset());
+        Factory.Time.Advance(TimeSpan.FromSeconds(5));
+
         // Tin thứ hai: gộp vào cùng bản ghi.
         await SendTextAsync(student, conversation, "Em hỏi bài");
         var merged = await tutorNotifications.WaitForAsync(RealtimeEventNames.NotificationReceived);
         merged.GetProperty("id").GetGuid().ShouldBe(first.GetProperty("id").GetGuid());
+        // Cùng id ⇒ client thay thế khi updatedAt mới hơn.
+        merged
+            .GetProperty("updatedAt")
+            .GetDateTimeOffset()
+            .ShouldBeGreaterThan(first.GetProperty("updatedAt").GetDateTimeOffset());
         merged.GetProperty("data").GetProperty("count").GetInt32().ShouldBe(2);
         merged.GetProperty("body").GetString().ShouldBe("2 tin nhắn mới. Mới nhất: Em hỏi bài");
         (await CountAsync(_s.Tutor.UserId)).ShouldBe(1);

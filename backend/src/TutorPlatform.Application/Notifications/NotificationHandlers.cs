@@ -3,6 +3,7 @@ using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Notifications.Abstractions;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Domain.Notifications;
 
@@ -136,12 +137,15 @@ public sealed class MarkNotificationReadCommandHandler(
     }
 }
 
-/// <summary>Đánh dấu mọi thông báo chưa đọc của tôi đã đọc; trả số chưa đọc còn lại (0).</summary>
+/// <summary>
+/// Đánh dấu mọi thông báo chưa đọc của tôi đã đọc bằng một câu UPDATE (không nạp từng bản ghi) trong giao dịch; có dòng
+/// thay đổi ⇒ <c>UnreadCountChanged</c> phát sau commit. Trả số chưa đọc còn lại (0).
+/// </summary>
 public sealed record MarkAllNotificationsReadCommand : ICommand<Result<UnreadCountDto>>;
 
 public sealed class MarkAllNotificationsReadCommandHandler(
-    IAppDbContext db,
-    IQueryExecutor executor,
+    INotificationRepository repository,
+    IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     INotificationDelivery delivery,
     TimeProvider time
@@ -157,22 +161,18 @@ public sealed class MarkAllNotificationsReadCommandHandler(
             return AuthErrors.Unauthenticated;
         }
 
-        var unread = await executor.ToListAsync(
-            db.Notifications.Where(n => n.UserId == userId && n.ReadAt == null),
+        return await unitOfWork.ExecuteInTransactionAsync(
+            async ct =>
+            {
+                var changed = await repository.MarkAllReadAsync(userId, time.GetUtcNow(), ct);
+                if (changed > 0)
+                {
+                    delivery.UnreadCountChanged(userId);
+                }
+
+                return Result<UnreadCountDto>.Success(new UnreadCountDto(0));
+            },
             cancellationToken
         );
-        if (unread.Count > 0)
-        {
-            var now = time.GetUtcNow();
-            foreach (var notification in unread)
-            {
-                notification.MarkRead(now);
-            }
-
-            delivery.UnreadCountChanged(userId);
-            await db.SaveChangesAsync(cancellationToken);
-        }
-
-        return new UnreadCountDto(0);
     }
 }

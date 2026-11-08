@@ -1,6 +1,7 @@
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Realtime;
+using TutorPlatform.Application.Notifications.Abstractions;
 using TutorPlatform.Domain.Notifications;
 
 namespace TutorPlatform.Application.Notifications;
@@ -12,7 +13,8 @@ public sealed class NotificationService(
     IRealtimePublisher realtime,
     INotificationDelivery delivery,
     BookingSettings settings,
-    TimeProvider time
+    TimeProvider time,
+    INotificationRepository repository
 ) : INotificationService
 {
     public NotificationDto Notify(Guid userId, NotificationType type, NotificationArgs args)
@@ -74,7 +76,13 @@ public sealed class NotificationService(
             settings.TimeZone
         );
         existing.Refresh(title, body, NotificationDataDto.From(args).ToJson(), time.GetUtcNow());
-        return Publish(existing);
+        if (await repository.TryRefreshUnreadAsync(existing, cancellationToken))
+        {
+            return Publish(existing);
+        }
+
+        // Người nhận vừa đánh dấu đã đọc song song: không gộp vào thông báo đã đọc, tạo bản mới đếm lại từ 1.
+        return Notify(recipientId, NotificationType.NewMessage, args with { Count = 1 });
     }
 
     private NotificationDto Publish(Notification notification)

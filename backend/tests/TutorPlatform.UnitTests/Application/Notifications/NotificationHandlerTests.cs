@@ -2,9 +2,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using TutorPlatform.Application.Bookings.Actions;
 using TutorPlatform.Application.Bookings.AutoComplete;
+using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Jobs;
 using TutorPlatform.Application.Disputes;
 using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Notifications;
+using TutorPlatform.Application.Notifications.Abstractions;
 using TutorPlatform.Application.Payments.PayWithWallet;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Bookings;
@@ -13,6 +16,7 @@ using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Domain.Users;
+using TutorPlatform.UnitTests.Application.Auth;
 using TutorPlatform.UnitTests.Application.Bookings;
 using static TutorPlatform.UnitTests.Domain.DomainTestData;
 
@@ -308,5 +312,48 @@ public class NotificationHandlerTests
 
         Sent.Sent.ShouldHaveSingleItem().UserId.ShouldBe(_studentId);
         Sent.Sent[0].Args.BookingId.ShouldBe(booking.Id);
+    }
+}
+
+public class MarkAllNotificationsReadHandlerTests
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private readonly INotificationRepository _repository =
+        Substitute.For<INotificationRepository>();
+    private readonly INotificationDelivery _delivery = Substitute.For<INotificationDelivery>();
+    private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
+    private readonly PassThroughUnitOfWork _uow = new();
+    private readonly Guid _user = Guid.CreateVersion7();
+
+    private MarkAllNotificationsReadCommandHandler Handler() =>
+        new(_repository, _uow, _currentUser, _delivery, TimeProvider.System);
+
+    [Theory]
+    [InlineData(3, 1)]
+    [InlineData(0, 0)]
+    public async Task UsesSingleUpdate_AndNotifiesCountOnlyWhenRowsChanged(int rows, int notified)
+    {
+        _currentUser.UserId.Returns(_user);
+        _repository
+            .MarkAllReadAsync(_user, Arg.Any<DateTimeOffset>(), Arg.Any<CancellationToken>())
+            .Returns(rows);
+
+        var result = await Handler().Handle(new MarkAllNotificationsReadCommand(), Ct);
+
+        result.Value.Count.ShouldBe(0);
+        _uow.Calls.ShouldBe(1);
+        _delivery.Received(notified).UnreadCountChanged(_user);
+    }
+
+    [Fact]
+    public async Task Anonymous_IsUnauthenticated()
+    {
+        _currentUser.UserId.Returns((Guid?)null);
+
+        (
+            await Handler().Handle(new MarkAllNotificationsReadCommand(), Ct)
+        ).IsSuccess.ShouldBeFalse();
+        _uow.Calls.ShouldBe(0);
     }
 }

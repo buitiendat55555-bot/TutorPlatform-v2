@@ -31,6 +31,7 @@ public sealed class Notification : Entity
         Body = body;
         Data = data;
         CreatedAt = createdAt;
+        UpdatedAt = createdAt;
     }
 
     /// <summary>Id tài khoản người nhận (<c>users.id</c>).</summary>
@@ -46,6 +47,12 @@ public sealed class Notification : Entity
     public string? Data { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
+
+    /// <summary>
+    /// Lần đổi nội dung gần nhất (UTC): bằng <see cref="CreatedAt"/> lúc tạo, tiến lên mỗi lần <see cref="Refresh"/> (gộp).
+    /// Client nhận cùng <c>id</c> thì thay thế khi <c>updatedAt</c> mới hơn.
+    /// </summary>
+    public DateTimeOffset UpdatedAt { get; private set; }
 
     /// <summary>Thời điểm đã đọc (UTC); <c>null</c> = chưa đọc.</summary>
     public DateTimeOffset? ReadAt { get; private set; }
@@ -128,6 +135,11 @@ public sealed class Notification : Entity
         if (utc > CreatedAt)
         {
             CreatedAt = utc;
+        }
+
+        if (utc > UpdatedAt)
+        {
+            UpdatedAt = utc;
         }
     }
 

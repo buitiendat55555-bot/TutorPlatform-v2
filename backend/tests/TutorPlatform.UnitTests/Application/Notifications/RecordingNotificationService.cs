@@ -28,7 +28,8 @@ internal sealed class RecordingNotificationService : INotificationService
             type.ToString(),
             NotificationDataDto.From(args),
             DateTimeOffset.UnixEpoch,
-            null
+            null,
+            DateTimeOffset.UnixEpoch
         );
     }
 

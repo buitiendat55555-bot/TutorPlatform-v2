@@ -5,6 +5,7 @@ using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Realtime;
 using TutorPlatform.Application.Notifications;
+using TutorPlatform.Application.Notifications.Abstractions;
 using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Domain.Disputes;
@@ -188,6 +189,8 @@ public class NotificationServiceTests
     private readonly IAppDbContext _db = Substitute.For<IAppDbContext>();
     private readonly IRealtimePublisher _realtime = Substitute.For<IRealtimePublisher>();
     private readonly INotificationDelivery _delivery = Substitute.For<INotificationDelivery>();
+    private readonly INotificationRepository _repository =
+        Substitute.For<INotificationRepository>();
     private readonly FakeTimeProvider _time = new(Now);
     private readonly NotificationService _service;
     private readonly Guid _user = Guid.CreateVersion7();
@@ -203,8 +206,13 @@ public class NotificationServiceTests
             _realtime,
             _delivery,
             BookingSettings.CreateDefault(),
-            _time
+            _time,
+            _repository
         );
+        // Mô phỏng UPDATE có điều kiện: chỉ thành công khi thông báo trong bộ nhớ chưa đọc.
+        _repository
+            .TryRefreshUnreadAsync(Arg.Any<Notification>(), Arg.Any<CancellationToken>())
+            .Returns(ci => !ci.Arg<Notification>().IsRead);
     }
 
     [Fact]
@@ -258,6 +266,43 @@ public class NotificationServiceTests
         third.Body.ShouldBe("Ba");
     }
 
+    [Fact]
+    public async Task NewMessage_Merge_BumpsUpdatedAt_KeepsId_CreatedAtMovesToo()
+    {
+        var conversation = Guid.CreateVersion7();
+        var first = await _service.NotifyNewMessageAsync(_user, Notice(conversation, "Một"), Ct);
+        first.UpdatedAt.ShouldBe(first.CreatedAt);
+        _time.Advance(TimeSpan.FromMinutes(1));
+
+        var second = await _service.NotifyNewMessageAsync(_user, Notice(conversation, "Hai"), Ct);
+
+        second.Id.ShouldBe(first.Id);
+        second.UpdatedAt.ShouldBe(_time.GetUtcNow());
+        second.UpdatedAt.ShouldBeGreaterThan(first.UpdatedAt);
+        await _repository
+            .Received(1)
+            .TryRefreshUnreadAsync(Arg.Any<Notification>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task NewMessage_ReadConcurrentlyDuringMerge_CreatesNewNotification()
+    {
+        var conversation = Guid.CreateVersion7();
+        var first = await _service.NotifyNewMessageAsync(_user, Notice(conversation, "Một"), Ct);
+        // UPDATE có điều kiện không khớp dòng nào vì người dùng vừa đọc thông báo ở request khác.
+        _repository
+            .TryRefreshUnreadAsync(Arg.Any<Notification>(), Arg.Any<CancellationToken>())
+            .Returns(false);
+        _time.Advance(TimeSpan.FromMinutes(1));
+
+        var second = await _service.NotifyNewMessageAsync(_user, Notice(conversation, "Hai"), Ct);
+
+        second.Id.ShouldNotBe(first.Id);
+        second.Data.Count.ShouldBe(1);
+        second.Body.ShouldBe("Hai");
+        _notifications.Count.ShouldBe(2);
+    }
+
     private static NewMessageNotice Notice(Guid conversation, string content) =>
         new(conversation, Guid.CreateVersion7(), "Học viên Lan", MessageType.Text, content, null);
 }
@@ -276,7 +321,9 @@ public class NotificationRefreshTests
             Now
         );
 
+        notification.UpdatedAt.ShouldBe(Now.ToUniversalTime());
         notification.Refresh("T2", "B2", "{\"count\":2}", Now.AddMinutes(5));
+        notification.UpdatedAt.ShouldBe(Now.AddMinutes(5).ToUniversalTime());
         notification.Title.ShouldBe("T2");
         notification.Body.ShouldBe("B2");
         notification.Data.ShouldBe("{\"count\":2}");

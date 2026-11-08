@@ -113,12 +113,7 @@ public sealed class ReleaseDuePayoutsCommandHandler(
             {
                 SessionId = session.Id,
                 StartsAt = session.StartsAt,
-                Amount =
-                    session.Amount
-                    - PayoutSettings.PlatformFee(
-                        session.Amount,
-                        booking.PlatformFeePercent ?? settings.PlatformFeePercent
-                    ),
+                Amount = settings.Split(session.Amount, booking.PlatformFeePercent).TutorNet,
             },
             cancellationToken
         );

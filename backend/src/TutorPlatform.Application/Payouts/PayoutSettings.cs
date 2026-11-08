@@ -57,4 +57,14 @@ public sealed class PayoutSettings
     /// <summary>Phí nền tảng: round(amount × percent / 100) VND, AwayFromZero (P4).</summary>
     public static decimal PlatformFee(decimal amount, decimal percent) =>
         Math.Round(amount * percent / 100m, 0, MidpointRounding.AwayFromZero);
+
+    /// <summary>
+    /// Công thức chia tiền một buổi dùng chung cho sổ cái (<c>EscrowLedger.ReleaseAsync</c>) và thông báo giải ngân: % phí
+    /// chốt trên booking, thiếu (dữ liệu cũ) thì dùng % cấu hình hiện tại. Gia sư nhận <c>amount − phí</c>.
+    /// </summary>
+    public (decimal Fee, decimal TutorNet) Split(decimal amount, decimal? bookingFeePercent)
+    {
+        var fee = PlatformFee(amount, bookingFeePercent ?? PlatformFeePercent);
+        return (fee, amount - fee);
+    }
 }

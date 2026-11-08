@@ -77,6 +77,10 @@ public static class DependencyInjection
         services.AddScoped<IFinanceReadService, FinanceReadService>();
         services.AddScoped<IRealtimePublisher, RealtimePublisher>();
         services.AddScoped<IChatRepository, ChatRepository>();
+        services.AddScoped<
+            Application.Notifications.Abstractions.INotificationRepository,
+            NotificationRepository
+        >();
         services.AddScoped<INotificationDelivery, NotificationDelivery>();
         services.TryAddSingleton<IPushSender, NoOpPushSender>();
         services.TryAddSingleton(sp =>

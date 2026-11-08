@@ -4,7 +4,11 @@ using TutorPlatform.Domain.Notifications;
 
 namespace TutorPlatform.Application.Notifications;
 
-/// <summary>Thông báo trả qua REST và sự kiện hub <c>NotificationReceived</c> (client chống trùng/thay thế theo <c>id</c>).</summary>
+/// <summary>
+/// Thông báo trả qua REST và sự kiện hub <c>NotificationReceived</c>. Thông báo gộp (vd. <c>NewMessage</c>) giữ nguyên
+/// <c>id</c> và tăng <see cref="UpdatedAt"/>: client nhận cùng <c>id</c> thì THAY THẾ (upsert) khi <c>updatedAt</c> không cũ
+/// hơn bản đang giữ, bỏ qua nếu cũ hơn.
+/// </summary>
 public sealed record NotificationDto(
     Guid Id,
     NotificationType Type,
@@ -12,7 +16,8 @@ public sealed record NotificationDto(
     string Body,
     NotificationDataDto Data,
     DateTimeOffset CreatedAt,
-    DateTimeOffset? ReadAt
+    DateTimeOffset? ReadAt,
+    DateTimeOffset UpdatedAt
 )
 {
     public bool IsRead => ReadAt is not null;
@@ -27,7 +32,8 @@ public sealed record NotificationDto(
             notification.Body,
             NotificationDataDto.Parse(notification.Data),
             notification.CreatedAt,
-            notification.ReadAt
+            notification.ReadAt,
+            notification.UpdatedAt
         );
     }
 }
