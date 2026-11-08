@@ -25,6 +25,10 @@ export interface AppShellProps {
   sidebarFooter?: ReactNode
   /** Bên phải thanh trên: chuông thông báo, menu tài khoản (Task 2, 9). */
   topbarActions?: ReactNode
+  /** Trang tự quản lề và chiều cao (tin nhắn): bỏ padding và giới hạn rộng của vùng nội dung. */
+  flush?: boolean
+  /** Ẩn thanh dưới trên mobile (màn hội thoại có ô nhập dính đáy). */
+  hideBottomNav?: boolean
   /** Nội dung thay cho `<Outlet/>` (test, trang lỗi). */
   children?: ReactNode
 }
@@ -104,10 +108,18 @@ function BottomNav({ items, onMore }: { items: NavItem[]; onMore: () => void }) 
  * Khung ứng dụng sau đăng nhập (thiết kế §2.2): sidebar 248px từ `md`, thanh trên 56px;
  * dưới 768px menu nằm trong Sheet (☰) và có thanh dưới 4 mục + "Thêm" (trừ Admin).
  */
-export function AppShell({ role, sidebarFooter, topbarActions, children }: AppShellProps) {
+export function AppShell({
+  role,
+  sidebarFooter,
+  topbarActions,
+  flush = false,
+  hideBottomNav = false,
+  children,
+}: AppShellProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const close = () => setMenuOpen(false)
-  const bottomItems = role === 'Admin' ? [] : NAV_BY_ROLE[role].filter((i) => i.bottom).slice(0, 4)
+  const bottomItems =
+    role === 'Admin' || hideBottomNav ? [] : NAV_BY_ROLE[role].filter((i) => i.bottom).slice(0, 4)
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[248px_minmax(0,1fr)]">
@@ -161,9 +173,14 @@ export function AppShell({ role, sidebarFooter, topbarActions, children }: AppSh
           id={MAIN_ID}
           tabIndex={-1}
           className={cn(
-            'w-full flex-1 px-4 py-6 outline-none sm:px-6 md:py-8 lg:px-8',
-            role === 'Admin' ? 'max-w-7xl' : 'max-w-5xl',
-            bottomItems.length > 0 && 'pb-24 md:pb-8',
+            'w-full flex-1 outline-none',
+            flush
+              ? 'min-h-0'
+              : cn(
+                  'px-4 py-6 sm:px-6 md:py-8 lg:px-8',
+                  role === 'Admin' ? 'max-w-7xl' : 'max-w-5xl',
+                  bottomItems.length > 0 && 'pb-24 md:pb-8',
+                ),
           )}
         >
           {children ?? <Outlet />}

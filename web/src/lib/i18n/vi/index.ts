@@ -5,9 +5,11 @@
 import { admin } from './admin'
 import { auth } from './auth'
 import { booking } from './booking'
+import { chat } from './chat'
 import { common } from './common'
 import { design } from './design'
 import { errors } from './errors'
+import { notifications } from './notifications'
 import { publicPages } from './public'
 import { shell } from './shell'
 import { student } from './student'
@@ -27,6 +29,8 @@ export const strings = {
   wallet,
   tutor,
   admin,
+  notifications,
+  chat,
 } as const
 
 /** Thay `{ten}` trong mẫu câu bằng giá trị tương ứng; biến thiếu giữ nguyên. */

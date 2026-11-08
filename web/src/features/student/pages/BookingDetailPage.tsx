@@ -8,6 +8,7 @@ import { DateTime } from '@/components/DateTime'
 import { ErrorState } from '@/components/ErrorState'
 import { Money } from '@/components/Money'
 import { PageHeader } from '@/components/PageHeader'
+import { StartChatButton } from '@/features/chat'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -194,6 +195,15 @@ export function BookingDetailPage() {
               <Button asChild>
                 <Link to={`/bookings/${b.id}/thanh-toan`}>{d.pay}</Link>
               </Button>
+            )}
+            {isStudent ? (
+              <StartChatButton tutorId={b.tutorId} label={strings.chat.messageTutor} />
+            ) : (
+              // Gia sư chỉ nhắn được học viên đã thanh toán ít nhất một lịch (backend kiểm lại).
+              b.status !== 'AwaitingPayment' &&
+              b.status !== 'Expired' && (
+                <StartChatButton studentId={b.studentId} label={strings.chat.messageStudent} />
+              )
             )}
             {showCancel && (
               <Button variant="secondary" onClick={() => setCancelOpen(true)}>

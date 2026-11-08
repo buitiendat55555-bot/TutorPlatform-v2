@@ -1,18 +1,29 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 
 import { API_BASE_URL } from '@/api/client'
-
-/**
- * Máy chủ MSW dùng chung cho mọi test (khởi động trong `setup.ts`). Mặc định không có handler:
- * test tự khai báo bằng `server.use(...)`; request không có handler ⇒ lỗi (`onUnhandledFrame: 'error'`).
- */
-export const server = setupServer()
 
 /** Đường dẫn tuyệt đối tới API, vd. `apiUrl('/api/auth/login')`. */
 export function apiUrl(path: string): string {
   return `${API_BASE_URL}${path}`
 }
+
+/**
+ * Handler mặc định (giữ qua `resetHandlers`): chuông thông báo có trên mọi trang sau đăng nhập,
+ * nên mặc định trả "không có thông báo". Test thông báo tự ghi đè bằng `server.use(...)`.
+ */
+const defaultHandlers = [
+  http.get(apiUrl('/api/notifications/unread-count'), () => HttpResponse.json({ count: 0 })),
+  http.get(apiUrl('/api/notifications'), () =>
+    HttpResponse.json({ items: [], page: 1, pageSize: 20, totalCount: 0, totalPages: 0 }),
+  ),
+]
+
+/**
+ * Máy chủ MSW dùng chung cho mọi test (khởi động trong `setup.ts`). Ngoài handler mặc định ở trên,
+ * test tự khai báo bằng `server.use(...)`; request không có handler ⇒ lỗi (`onUnhandledFrame: 'error'`).
+ */
+export const server = setupServer(...defaultHandlers)
 
 /** Body ProblemDetails giống backend (`code` là extension mã lỗi). */
 export function problem(

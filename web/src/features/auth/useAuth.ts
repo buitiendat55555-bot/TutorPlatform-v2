@@ -3,6 +3,7 @@ import { useCallback, useSyncExternalStore } from 'react'
 
 import { api } from '@/api/client'
 import type { Role } from '@/app/navigation'
+import { hubManager } from '@/lib/realtime/hubManager'
 
 import { authStore, userRoles, type AuthResponse } from './authStore'
 import { broadcastLogout, broadcastSession } from './refresh'
@@ -33,6 +34,7 @@ export function useAuth() {
     }
     authStore.clearSession()
     broadcastLogout()
+    hubManager.stopAll()
     queryClient.clear()
   }, [queryClient])
 

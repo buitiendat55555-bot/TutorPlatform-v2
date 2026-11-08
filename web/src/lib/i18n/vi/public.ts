@@ -115,7 +115,6 @@ export const publicPages = {
     book: 'Đặt lịch học',
     bookShort: 'Đặt lịch',
     message: 'Nhắn tin hỏi trước',
-    messageSoon: 'Tính năng nhắn tin sẽ có trong bản tiếp theo.',
     escrowNote: 'Tiền được giữ tới khi buổi học xong. Huỷ trước 24 giờ được hoàn 100% về ví.',
     back: 'Tìm gia sư',
     errorTitle: 'Chưa tải được hồ sơ gia sư',

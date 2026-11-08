@@ -1,6 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 
-import { AppShellRoute } from '@/app/layouts/AppShellRoute'
+import { AppShellRoute, type ShellHandle } from '@/app/layouts/AppShellRoute'
 import { PublicLayout } from '@/app/layouts/PublicLayout'
 import { NotFoundPage } from '@/app/NotFoundPage'
 import { RouteError } from '@/app/RouteError'
@@ -79,6 +79,12 @@ const AdminWithdrawalsRoute = page(async () => ({
 const AdminFinanceRoute = page(async () => ({
   Component: (await import('@/features/admin/pages/FinancePage')).FinancePage,
 }))
+const NotificationsRoute = page(async () => ({
+  Component: (await import('@/features/notifications/pages/NotificationsPage')).NotificationsPage,
+}))
+const ChatRoute = page(async () => ({
+  Component: (await import('@/features/chat/pages/ChatPage')).ChatPage,
+}))
 const LoginRoute = page(async () => ({
   Component: (await import('@/features/auth/pages/LoginPage')).LoginPage,
 }))
@@ -145,6 +151,23 @@ export const routes: RouteObject[] = [
           {
             ErrorBoundary: RouteError,
             children: [
+              // Mọi vai trò đã đăng nhập.
+              { path: '/thong-bao', lazy: NotificationsRoute },
+              {
+                element: <RequireAuth roles={['Student', 'Tutor']} />,
+                children: [
+                  {
+                    path: '/tin-nhan',
+                    lazy: ChatRoute,
+                    handle: { flush: true } satisfies ShellHandle,
+                  },
+                  {
+                    path: '/tin-nhan/:conversationId',
+                    lazy: ChatRoute,
+                    handle: { flush: true, hideBottomNav: true } satisfies ShellHandle,
+                  },
+                ],
+              },
               {
                 element: <RequireAuth roles={['Student']} />,
                 children: [

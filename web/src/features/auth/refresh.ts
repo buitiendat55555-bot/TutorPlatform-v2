@@ -1,5 +1,6 @@
 import { api, configureAuth } from '@/api/client'
 import { isApiError } from '@/api/problem'
+import { configureRealtimeAuth } from '@/lib/realtime/hubManager'
 
 import { authStore, type AuthResponse } from './authStore'
 
@@ -123,6 +124,7 @@ let initialized = false
  */
 export function initAuth() {
   configureAuth({ getAccessToken: getValidAccessToken, refreshAfterUnauthorized })
+  configureRealtimeAuth(getValidAccessToken)
   if (initialized) return
   initialized = true
   startCrossTabSync()

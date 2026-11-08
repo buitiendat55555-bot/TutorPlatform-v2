@@ -12,6 +12,17 @@ export const errors = {
   notFound: 'Không tìm thấy dữ liệu yêu cầu.',
   tooManyRequests: 'Thao tác quá nhanh. Bạn chờ một lát rồi thử lại.',
   validation: 'Thông tin chưa hợp lệ. Kiểm tra lại các trường được đánh dấu.',
+  /** Lỗi kết nối realtime (SignalR) và mã lỗi chung của hub. */
+  realtime: {
+    notConnected: 'Mất kết nối thời gian thực. Đang thử kết nối lại…',
+    interrupted: 'Kết nối bị gián đoạn khi đang gửi. Bạn thử lại nhé.',
+    tooManyConnections:
+      'Bạn đang mở quá nhiều tab hoặc thiết bị cùng lúc. Đóng bớt rồi bấm "Kết nối lại".',
+    codes: {
+      validation_failed: 'Dữ liệu gửi lên chưa hợp lệ.',
+      unauthorized: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+    } as Record<string, string>,
+  },
   codes: {
     // Xác thực
     'auth.invalid_credentials': 'Email hoặc mật khẩu không đúng.',
@@ -130,7 +141,8 @@ export const errors = {
     'chat.rate_limited': 'Bạn gửi quá nhanh. Chờ một chút rồi gửi tiếp.',
     'chat.attachment_too_large': 'Tệp đính kèm vượt quá 10 MB.',
     'chat.file_too_large': 'Tệp đính kèm vượt quá 10 MB.',
-    'chat.attachment_quota_exceeded': 'Bạn đã dùng hết hạn mức tải tệp hôm nay.',
+    'chat.attachment_quota_exceeded':
+      'Bạn đã vượt hạn mức tải tệp (50 MB tệp chưa gửi hoặc 200 MB trong 24 giờ). Gửi hoặc chờ tệp cũ được dọn rồi thử lại.',
     'chat.file_invalid_type': 'Loại tệp này không được hỗ trợ.',
     'chat.file_empty': 'Tệp rỗng.',
     'chat.file_missing': 'Chưa chọn tệp.',

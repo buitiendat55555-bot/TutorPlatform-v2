@@ -98,8 +98,4 @@ export const auth = {
     logout: 'Đăng xuất',
   },
   checking: 'Đang kiểm tra phiên đăng nhập…',
-  comingSoon: {
-    title: 'Trang đang được hoàn thiện',
-    body: 'Phần này sẽ có trong bản cập nhật tiếp theo của giai đoạn 5.',
-  },
 } as const

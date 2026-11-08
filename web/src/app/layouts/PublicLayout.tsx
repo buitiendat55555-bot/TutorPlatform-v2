@@ -15,6 +15,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { AccountMenu, useAccountActions } from '@/features/auth'
+import { NotificationCenter } from '@/features/notifications'
 import { cn } from '@/lib/cn'
 import { strings } from '@/lib/i18n/vi'
 
@@ -57,7 +58,10 @@ function PublicHeader() {
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           {isAuthenticated ? (
-            <AccountMenu />
+            <>
+              <NotificationCenter />
+              <AccountMenu />
+            </>
           ) : (
             <div className="hidden items-center gap-2 md:flex">
               <Button asChild variant="secondary">

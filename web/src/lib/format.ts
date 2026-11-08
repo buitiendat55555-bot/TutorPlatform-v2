@@ -144,3 +144,18 @@ export function formatRelative(value: DateInput, now: DateInput = new Date()): s
   if (abs < 7 * day) return relativeFormatter.format(Math.round(diffMs / day), 'day')
   return formatDate(value)
 }
+
+/** Dung lượng tệp: `220 KB`, `1,5 MB` (định dạng số vi-VN). */
+export function formatBytes(bytes: number): string {
+  if (bytes >= 1024 * 1024)
+    return `${formatDecimal(Math.round((bytes / 1024 / 1024) * 10) / 10)} MB`
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`
+}
+
+/** Cắt giữa tên dài, giữ đuôi tệp: `bao-cao-thang-…-cuoi.pdf`. */
+export function truncateMiddle(text: string, max = 36): string {
+  if (text.length <= max) return text
+  const keep = max - 1
+  const tail = Math.ceil(keep * 0.4)
+  return `${text.slice(0, keep - tail)}…${text.slice(-tail)}`
+}

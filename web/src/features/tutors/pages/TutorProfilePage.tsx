@@ -1,6 +1,5 @@
-import { ArrowLeftIcon, ChatCircleIcon, ShieldCheckIcon } from '@phosphor-icons/react'
+import { ArrowLeftIcon, ShieldCheckIcon } from '@phosphor-icons/react'
 import { Link, useParams } from 'react-router'
-import { toast } from 'sonner'
 
 import { isApiError } from '@/api/problem'
 import { NotFoundPage } from '@/app/NotFoundPage'
@@ -9,6 +8,8 @@ import { ErrorState } from '@/components/ErrorState'
 import { Money } from '@/components/Money'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useAuthState } from '@/features/auth'
+import { StartChatButton } from '@/features/chat'
 import { format, strings } from '@/lib/i18n/vi'
 
 import { AvailabilityWeek } from '../components/AvailabilityWeek'
@@ -48,15 +49,15 @@ function ProfileSkeleton() {
 }
 
 function BookActions({ tutor }: { tutor: TutorProfile }) {
+  const { status, user } = useAuthState()
+  // Chỉ học viên (hoặc khách — sẽ được mời đăng nhập) mở hội thoại với gia sư.
+  const canMessage = status !== 'authenticated' || (user?.roles ?? []).includes('Student')
   return (
     <>
       <Button asChild size="lg" className="w-full">
         <Link to={`/dat-lich/${tutor.id}`}>{t.book}</Link>
       </Button>
-      <Button variant="secondary" className="w-full" onClick={() => toast.info(t.messageSoon)}>
-        <ChatCircleIcon aria-hidden="true" />
-        {t.message}
-      </Button>
+      {canMessage && <StartChatButton tutorId={tutor.id} label={t.message} className="w-full" />}
     </>
   )
 }
