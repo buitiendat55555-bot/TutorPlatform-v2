@@ -110,8 +110,9 @@ export function TutorReviewListPage() {
         value={status}
         options={STATUSES.map((s) => ({ value: s, label: t.tabs[s] }))}
         onChange={(s) => update({ status: s })}
-      />
-      {body}
+      >
+        {body}
+      </StatusTabs>
     </div>
   )
 }

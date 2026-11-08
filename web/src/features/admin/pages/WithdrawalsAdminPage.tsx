@@ -337,8 +337,9 @@ export function WithdrawalsAdminPage() {
         value={status}
         options={STATUSES.map((s) => ({ value: s, label: ws[s] }))}
         onChange={(s) => update({ status: s })}
-      />
-      {body}
+      >
+        {body}
+      </StatusTabs>
       <ApproveDialog w={approving} onClose={() => setApproving(null)} />
       <RejectDialog w={rejecting} onClose={() => setRejecting(null)} />
     </div>

@@ -1,7 +1,8 @@
-import { HubConnectionBuilder, LogLevel, type IRetryPolicy } from '@microsoft/signalr'
+import type { IRetryPolicy } from '@microsoft/signalr'
 
 import { API_BASE_URL } from '@/api/client'
 
+import { LazyHubConnection } from './lazyConnection'
 import type { HubConnectionLike, HubFactory, HubName, HubStatus } from './types'
 
 /**
@@ -36,17 +37,9 @@ const retryPolicy: IRetryPolicy = {
     RETRY_DELAYS_MS[previousRetryCount] ?? null,
 }
 
+// Thư viện SignalR chỉ tải khi hub đầu tiên kết nối (chunk riêng, xem LazyHubConnection).
 const defaultFactory: HubFactory = (name, { accessTokenFactory }) =>
-  new HubConnectionBuilder()
-    .withUrl(`${API_BASE_URL}/hubs/${name}`, {
-      accessTokenFactory,
-      // API không dùng cookie (CORS không AllowCredentials).
-      withCredentials: false,
-    })
-    .withAutomaticReconnect(retryPolicy)
-    // Trạng thái kết nối đã hiện trên giao diện; không in lỗi kết nối ra console.
-    .configureLogging(LogLevel.None)
-    .build()
+  new LazyHubConnection({ url: `${API_BASE_URL}/hubs/${name}`, accessTokenFactory, retryPolicy })
 
 let factory: HubFactory = defaultFactory
 

@@ -156,11 +156,14 @@ function WeekGrid({
                     data-cell={key}
                     tabIndex={isFocus ? 0 : -1}
                     aria-selected={on}
-                    aria-label={format(t.cell, {
-                      day: longWeekday(d),
-                      time: formatMinutes(m),
-                      state: on ? t.cellOn : t.cellOff,
-                    })}
+                    aria-label={
+                      // Ô đầu khoảng hiện nhãn giờ ⇒ đưa vào tên truy cập (WCAG 2.5.3).
+                      format(t.cell, {
+                        day: longWeekday(d),
+                        time: formatMinutes(m),
+                        state: on ? t.cellOn : t.cellOff,
+                      }) + (first ? `, ${rangeLabel({ start: m, end: rangeEnd(d, m) })}` : '')
+                    }
                     onPointerDown={(e) => {
                       e.preventDefault()
                       setFocus({ day: d, minute: m })

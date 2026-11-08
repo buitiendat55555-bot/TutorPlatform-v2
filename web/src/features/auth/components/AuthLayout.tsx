@@ -18,7 +18,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <blockquote className="font-serif text-xl leading-snug text-foreground italic">
             {a.quote}
           </blockquote>
-          <figcaption className="mt-4 text-sm text-muted-foreground">{a.caption}</figcaption>
+          <figcaption className="mt-4 text-sm text-foreground/75">{a.caption}</figcaption>
         </figure>
       </aside>
     </div>

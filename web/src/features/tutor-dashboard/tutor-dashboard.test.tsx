@@ -347,7 +347,7 @@ describe('AvailabilityPage', () => {
     last.focus()
     await userEvent.keyboard(' ')
     expect(screen.getByText('19:00–23:30')).toBeInTheDocument()
-    expect(screen.queryByRole('gridcell', { name: /23:30/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('gridcell', { name: /^Thứ Hai 23:30/ })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
     await waitFor(() =>
@@ -372,7 +372,7 @@ describe('AvailabilityPage', () => {
     renderRoute(AVAILABILITY_URL)
     expect(await screen.findByText(/Chưa có khung rảnh nào/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('gridcell', { name: 'Chủ Nhật 08:00, không rảnh' }))
-    expect(screen.getByRole('gridcell', { name: 'Chủ Nhật 08:00, đang rảnh' })).toBeInTheDocument()
+    expect(screen.getByRole('gridcell', { name: /^Chủ Nhật 08:00, đang rảnh/ })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('chồng lên nhau')
     await userEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }))

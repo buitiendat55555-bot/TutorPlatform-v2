@@ -38,7 +38,8 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={t.menu}
+        // Tên hiển thị phải nằm trong tên truy cập (WCAG 2.5.3 Label in Name).
+        aria-label={compact ? t.menu : `${t.menu}: ${user.fullName}`}
         className={cn(
           'inline-flex min-h-11 items-center gap-2 rounded-control px-1.5 text-sm font-medium text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:min-h-10',
           !compact && 'md:pr-2',

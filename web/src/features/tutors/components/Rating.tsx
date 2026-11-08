@@ -17,6 +17,7 @@ export function RatingValue({
   const value = formatDecimal(rating)
   return (
     <span
+      role="img"
       className={cn('inline-flex items-center gap-1 font-medium text-foreground', className)}
       aria-label={format(t.ratingLabel, { rating: value })}
     >

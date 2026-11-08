@@ -246,7 +246,7 @@ describe('Đăng xuất', () => {
     await screen.findByRole('heading', { level: 1, name: 'Lịch học' })
     await waitFor(() => expect(queryClient.getQueryData(['me'])).toBeTruthy())
 
-    const menus = screen.getAllByRole('button', { name: 'Tài khoản' })
+    const menus = screen.getAllByRole('button', { name: /^Tài khoản/ })
     await userEvent.click(menus[0]!)
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Đăng xuất' }))
 

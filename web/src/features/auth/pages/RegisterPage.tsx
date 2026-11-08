@@ -145,7 +145,7 @@ export function RegisterPage() {
                         <span className="block text-sm font-semibold text-foreground">
                           {opt.title}
                         </span>
-                        <span className="mt-1 block text-sm text-muted-foreground">{opt.body}</span>
+                        <span className="mt-1 block text-sm text-foreground/75">{opt.body}</span>
                       </span>
                     </label>
                   )

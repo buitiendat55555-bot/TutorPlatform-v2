@@ -269,8 +269,9 @@ export function DisputesPage() {
         value={status}
         options={STATUSES.map((s) => ({ value: s, label: t.tabs[s] }))}
         onChange={(s) => update({ status: s })}
-      />
-      {body}
+      >
+        {body}
+      </StatusTabs>
       <ResolveDialog dispute={resolving} onClose={() => setResolving(null)} />
     </div>
   )
