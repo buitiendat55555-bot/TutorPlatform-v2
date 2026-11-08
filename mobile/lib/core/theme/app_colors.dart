@@ -66,7 +66,7 @@ class AppColors {
     background: Color(0xFF14171A),
     surface: Color(0xFF1C2024),
     foreground: Color(0xFFECE7DF),
-    muted: Color(0xFF9A948C),
+    muted: Color(0xFFA8A29A),
     border: Color(0xFF2C3238),
     primary: Color(0xFF3FB59A),
     primaryForeground: Color(0xFF14171A),

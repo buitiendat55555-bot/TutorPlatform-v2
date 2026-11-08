@@ -54,7 +54,7 @@ void main() {
       expect(theme.scaffoldBackgroundColor, const Color(0xFF14171A));
       expect(scheme.surface, const Color(0xFF1C2024));
       expect(scheme.onSurface, const Color(0xFFECE7DF));
-      expect(scheme.onSurfaceVariant, const Color(0xFF9A948C));
+      expect(scheme.onSurfaceVariant, const Color(0xFFA8A29A));
       expect(scheme.outline, const Color(0xFF2C3238));
     });
 
@@ -73,7 +73,7 @@ void main() {
       expect(ext!.accent, const Color(0xFFF0935C));
       expect(ext.success, const Color(0xFF5CC489));
       expect(ext.warning, const Color(0xFFE3A845));
-      expect(ext.muted, const Color(0xFF9A948C));
+      expect(ext.muted, const Color(0xFFA8A29A));
       expect(ext.primarySoft, const Color(0xFF183A33));
     });
   });

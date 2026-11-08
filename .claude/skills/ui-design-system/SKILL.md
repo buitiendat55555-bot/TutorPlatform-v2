@@ -25,7 +25,7 @@ Mục tiêu: giao diện trông như do một đội thiết kế sản phẩm l
 | `--background` | `#FBF8F3` (giấy ngà) | `#14171A` | nền trang |
 | `--surface` | `#FFFFFF` | `#1C2024` | thẻ, panel |
 | `--foreground` | `#1B1F23` | `#ECE7DF` | chữ chính |
-| `--muted` | `#6B6560` | `#9A948C` | chữ phụ |
+| `--muted` | `#6B6560` | `#A8A29A` | chữ phụ |
 | `--border` | `#E8E1D6` | `#2C3238` | viền 1px |
 | `--primary` | `#0F5C4D` (xanh rêu đậm) | `#3FB59A` | nút chính, link, trạng thái chọn |
 | `--primary-soft` | `#E3EFEB` | `#183A33` | nền nhấn nhẹ |
