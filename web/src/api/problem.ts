@@ -12,6 +12,8 @@ export class ApiError extends Error {
   readonly detail: string | undefined
   readonly errors: Record<string, string[]> | undefined
   readonly traceId: string | undefined
+  /** Thời gian chờ server yêu cầu (header `Retry-After`, 429/503/408), mili-giây. */
+  readonly retryAfterMs: number | undefined
 
   constructor(init: {
     status: number
@@ -20,6 +22,7 @@ export class ApiError extends Error {
     detail?: string
     errors?: Record<string, string[]>
     traceId?: string
+    retryAfterMs?: number
     cause?: unknown
   }) {
     super(init.code ?? init.title ?? `HTTP ${init.status}`, { cause: init.cause })
@@ -30,6 +33,7 @@ export class ApiError extends Error {
     this.detail = init.detail
     this.errors = init.errors
     this.traceId = init.traceId
+    this.retryAfterMs = init.retryAfterMs
   }
 
   get isNetworkError(): boolean {
@@ -52,6 +56,15 @@ function asErrors(v: unknown): Record<string, string[]> | undefined {
   return Object.keys(out).length > 0 ? out : undefined
 }
 
+/** `Retry-After`: số giây hoặc ngày HTTP (RFC 9110 §10.2.3); không hợp lệ ⇒ `undefined`. */
+export function parseRetryAfter(value: string | null, now = Date.now()): number | undefined {
+  if (!value) return undefined
+  const trimmed = value.trim()
+  if (/^\d+$/.test(trimmed)) return Number(trimmed) * 1000
+  const at = Date.parse(trimmed)
+  return Number.isNaN(at) ? undefined : Math.max(0, at - now)
+}
+
 /** Đọc body lỗi (ProblemDetails, JSON khác hoặc không phải JSON) thành `ApiError`. */
 export async function toApiError(response: Response): Promise<ApiError> {
   let body: unknown
@@ -69,6 +82,7 @@ export async function toApiError(response: Response): Promise<ApiError> {
     detail: asString(problem.detail),
     errors: asErrors(problem.errors),
     traceId: asString(problem.traceId),
+    retryAfterMs: parseRetryAfter(response.headers.get('Retry-After')),
   })
 }
 

@@ -1,24 +1,50 @@
-import { useEffect, type ReactNode } from 'react'
+import { Fragment, useEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 
 import { ForbiddenPage } from '@/app/ForbiddenPage'
 import type { Role } from '@/app/navigation'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { strings } from '@/lib/i18n/vi'
 
 import { authStore } from './authStore'
+import { retrySessionNow, sessionRecovery } from './refresh'
 import { loginPath } from './safeNext'
 import { useAuthState } from './useAuth'
 
-/** Màn chờ dạng khung (W2) trong lúc khôi phục phiên từ `tp.rt`. */
+function useSessionRecovery() {
+  return useSyncExternalStore(
+    sessionRecovery.subscribe,
+    sessionRecovery.getState,
+    sessionRecovery.getState,
+  )
+}
+
+/**
+ * Màn chờ dạng khung (W2) trong lúc khôi phục phiên từ `tp.rt`. Máy chủ/mạng lỗi tạm ⇒ báo đang
+ * thử lại (phiên vẫn giữ) + nút thử ngay, thay vì đẩy người dùng về trang đăng nhập.
+ */
 export function SessionPending() {
+  const recovery = useSessionRecovery()
   return (
     <div
       role="status"
       aria-live="polite"
       className="min-h-dvh md:grid md:grid-cols-[248px_minmax(0,1fr)]"
     >
-      <span className="sr-only">{strings.auth.checking}</span>
+      {recovery ? (
+        <div className="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-lg flex-col gap-2 rounded-card border border-warning bg-surface p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1">
+            <p className="font-semibold text-foreground">{strings.auth.recovery.title}</p>
+            <p className="text-sm text-muted-foreground">{strings.auth.recovery.body}</p>
+          </div>
+          <Button variant="secondary" size="sm" className="shrink-0" onClick={retrySessionNow}>
+            {strings.auth.recovery.retry}
+          </Button>
+        </div>
+      ) : (
+        <span className="sr-only">{strings.auth.checking}</span>
+      )}
       <div className="hidden flex-col gap-3 border-r border-border bg-surface p-5 md:flex">
         <Skeleton className="h-6 w-32" />
         <Skeleton className="mt-6 h-4 w-20" />
@@ -57,9 +83,15 @@ export function RequireAuth({
   if (roles && !(activeRole && roles.includes(activeRole))) {
     const match = roles.find((r) => user.roles.includes(r))
     if (!match) return <ForbiddenPage />
-    return <RoleSwitch role={match}>{children ?? <Outlet />}</RoleSwitch>
+    return (
+      <RoleSwitch key={user.id} role={match}>
+        {children ?? <Outlet />}
+      </RoleSwitch>
+    )
   }
-  return <>{children ?? <Outlet />}</>
+  // Đổi sang người dùng khác (tab khác đăng nhập tài khoản khác) ⇒ dựng lại cây con: hub và
+  // query của người mới được mở lại từ đầu.
+  return <Fragment key={user.id}>{children ?? <Outlet />}</Fragment>
 }
 
 function RoleSwitch({ role, children }: { role: Role; children: ReactNode }) {

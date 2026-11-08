@@ -98,4 +98,9 @@ export const auth = {
     logout: 'Đăng xuất',
   },
   checking: 'Đang kiểm tra phiên đăng nhập…',
+  recovery: {
+    title: 'Chưa kết nối được máy chủ',
+    body: 'Phiên đăng nhập của bạn vẫn được giữ. Hệ thống tự thử lại sau ít giây.',
+    retry: 'Thử lại ngay',
+  },
 } as const

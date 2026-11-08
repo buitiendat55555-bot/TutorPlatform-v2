@@ -25,6 +25,8 @@ export const ACTIVE_ROLE_KEY = 'tp.role'
 
 let accessToken: string | null = null
 let accessTokenExpiresAt = 0
+/** Refresh token đi kèm access token đang giữ trong bộ nhớ (để biết phiên trong tab đã theo kịp tp.rt chưa). */
+let sessionRefreshToken: string | null = null
 let state: AuthState = { status: 'unknown', user: null, activeRole: null }
 const listeners = new Set<() => void>()
 
@@ -75,11 +77,13 @@ export const authStore = {
   getAccessToken: () => accessToken,
   getAccessTokenExpiresAt: () => accessTokenExpiresAt,
   getRefreshToken: () => readStorage(REFRESH_TOKEN_KEY),
+  getSessionRefreshToken: () => sessionRefreshToken,
 
   /** Lưu phiên mới (đăng nhập hoặc refresh thành công). */
   setSession(auth: AuthResponse) {
     accessToken = auth.accessToken
     accessTokenExpiresAt = Date.parse(auth.accessTokenExpiresAt) || 0
+    sessionRefreshToken = auth.refreshToken
     writeStorage(REFRESH_TOKEN_KEY, auth.refreshToken)
     emit({ status: 'authenticated', user: auth.user, activeRole: pickActiveRole(auth.user) })
   },
@@ -100,6 +104,7 @@ export const authStore = {
   clearSession() {
     accessToken = null
     accessTokenExpiresAt = 0
+    sessionRefreshToken = null
     writeStorage(REFRESH_TOKEN_KEY, null)
     emit({ status: 'anonymous', user: null, activeRole: null })
   },
@@ -113,6 +118,7 @@ export const authStore = {
   reset() {
     accessToken = null
     accessTokenExpiresAt = 0
+    sessionRefreshToken = null
     state = { status: 'unknown', user: null, activeRole: null }
     listeners.forEach((l) => l())
   },
