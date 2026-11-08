@@ -184,6 +184,10 @@ describe('PaymentResultPage', () => {
     ).toBeInTheDocument()
     expect(screen.getByText(/375\.000 ₫ đã được giữ an toàn/)).toBeInTheDocument()
     expect(screen.getByText('TP2611070001')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Xem lịch vừa đặt' })).toHaveAttribute(
+      'href',
+      `/bookings/${BOOKING_ID}`,
+    )
     expect(calls()).toBe(3)
   })
 

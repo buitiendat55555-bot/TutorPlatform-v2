@@ -34,6 +34,15 @@ const CheckoutRoute = page(async () => ({
 const PaymentResultRoute = page(async () => ({
   Component: (await import('@/features/payments/pages/PaymentResultPage')).PaymentResultPage,
 }))
+const MyBookingsRoute = page(async () => ({
+  Component: (await import('@/features/student/pages/MyBookingsPage')).MyBookingsPage,
+}))
+const BookingDetailRoute = page(async () => ({
+  Component: (await import('@/features/student/pages/BookingDetailPage')).BookingDetailPage,
+}))
+const WalletRoute = page(async () => ({
+  Component: (await import('@/features/wallet/pages/WalletPage')).WalletPage,
+}))
 const LoginRoute = page(async () => ({
   Component: (await import('@/features/auth/pages/LoginPage')).LoginPage,
 }))
@@ -103,19 +112,28 @@ export const routes: RouteObject[] = [
               {
                 element: <RequireAuth roles={['Student']} />,
                 children: [
-                  {
-                    path: '/hoc-vien/lich-hoc',
-                    element: <ComingSoonPage title={nav.bookings} />,
-                  },
+                  { path: '/hoc-vien/lich-hoc', lazy: MyBookingsRoute },
                   { path: '/dat-lich/:tutorId', lazy: BookingWizardRoute },
                   { path: '/bookings/:id/thanh-toan', lazy: CheckoutRoute },
                   { path: '/payments/result', lazy: PaymentResultRoute },
                 ],
               },
               {
+                // Dùng chung học viên và gia sư; API chỉ trả lịch của chính mình (404 nếu không).
+                element: <RequireAuth roles={['Student', 'Tutor']} />,
+                children: [
+                  { path: '/bookings/:id', lazy: BookingDetailRoute },
+                  { path: '/vi', lazy: WalletRoute },
+                ],
+              },
+              {
                 element: <RequireAuth roles={['Tutor']} />,
                 children: [
                   { path: '/gia-su-cua-toi', element: <ComingSoonPage title={nav.tutorHome} /> },
+                  {
+                    path: '/vi/rut-tien',
+                    element: <ComingSoonPage title={strings.wallet.balance.withdraw} />,
+                  },
                 ],
               },
               {

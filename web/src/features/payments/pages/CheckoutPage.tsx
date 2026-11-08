@@ -105,9 +105,12 @@ export function CheckoutPage() {
           title={r.successTitle}
           body={format(r.successBody, { amount: formatVnd(total) })}
           actions={
-            <Button asChild>
-              <Link to="/hoc-vien/lich-hoc">{r.viewBookings}</Link>
-            </Button>
+            <>
+              <Button asChild>
+                <Link to={`/bookings/${b.id}`}>{r.viewBooking}</Link>
+              </Button>
+              {viewBookings}
+            </>
           }
         />
       </div>

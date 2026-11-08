@@ -1,0 +1,50 @@
+/** Ví escrow: số dư và lịch sử giao dịch. */
+export const wallet = {
+  title: 'Ví',
+  description: 'Học phí được giữ an toàn tới khi buổi học hoàn thành.',
+  balance: {
+    label: 'Số dư ví',
+    available: 'Số dư dùng được',
+    escrow: 'Đang giữ (escrow)',
+    withdrawalHold: 'Chờ rút',
+    withdraw: 'Rút tiền',
+    loading: 'Đang tải số dư…',
+    errorTitle: 'Chưa tải được số dư ví',
+  },
+  transactions: {
+    title: 'Lịch sử giao dịch',
+    loading: 'Đang tải giao dịch…',
+    errorTitle: 'Chưa tải được lịch sử giao dịch',
+    emptyTitle: 'Chưa có giao dịch nào',
+    emptyBody: 'Khi bạn thanh toán buổi học, khoản tiền đang giữ sẽ hiện ở đây.',
+    emptyAction: 'Tìm gia sư',
+    balanceAfter: 'Số dư sau',
+    viewBooking: 'Xem lịch học',
+    columns: {
+      date: 'Ngày',
+      description: 'Nội dung',
+      status: 'Trạng thái',
+      amount: 'Số tiền',
+      balance: 'Số dư sau',
+    },
+  },
+  /** Nhãn trạng thái theo loại bút toán (thiết kế §4.8). */
+  journal: {
+    Deposit: 'Đang giữ',
+    WalletPayment: 'Đang giữ',
+    DepositToWallet: 'Nạp ví',
+    Release: 'Đã giải ngân',
+    Refund: 'Hoàn tiền',
+    WithdrawalRequest: 'Chờ rút',
+    WithdrawalPaid: 'Đã rút',
+    WithdrawalReturned: 'Trả lại',
+  },
+  accounts: {
+    Available: 'Dùng được',
+    Escrow: 'Đang giữ',
+    WithdrawalHold: 'Chờ rút',
+    PlatformRevenue: 'Doanh thu',
+    GatewayClearing: 'Cổng thanh toán',
+    PayoutClearing: 'Chi trả',
+  },
+} as const

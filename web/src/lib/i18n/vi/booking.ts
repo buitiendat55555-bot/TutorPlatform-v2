@@ -107,6 +107,7 @@ export const booking = {
     copy: 'Sao chép mã giao dịch',
     copied: 'Đã sao chép mã giao dịch',
     viewBookings: 'Xem lịch học',
+    viewBooking: 'Xem lịch vừa đặt',
     retry: 'Thử thanh toán lại',
     goHome: 'Về trang chủ',
     responseCodes: {

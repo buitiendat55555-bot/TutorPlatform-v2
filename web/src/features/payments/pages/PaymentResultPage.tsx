@@ -75,10 +75,10 @@ export function PaymentResultPage() {
           txnRef={p.txnRef}
           actions={
             <>
-              {viewBookings(true)}
-              <Button asChild variant="secondary">
-                <Link to="/">{t.goHome}</Link>
+              <Button asChild>
+                <Link to={`/bookings/${p.bookingId}`}>{t.viewBooking}</Link>
               </Button>
+              {viewBookings(false)}
             </>
           }
         />

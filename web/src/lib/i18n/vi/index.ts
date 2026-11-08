@@ -9,6 +9,8 @@ import { design } from './design'
 import { errors } from './errors'
 import { publicPages } from './public'
 import { shell } from './shell'
+import { student } from './student'
+import { wallet } from './wallet'
 
 export const strings = {
   app: common.app,
@@ -19,6 +21,8 @@ export const strings = {
   errors,
   auth,
   design,
+  student,
+  wallet,
 } as const
 
 /** Thay `{ten}` trong mẫu câu bằng giá trị tương ứng; biến thiếu giữ nguyên. */
