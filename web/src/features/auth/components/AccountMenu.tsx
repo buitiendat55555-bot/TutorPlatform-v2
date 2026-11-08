@@ -45,7 +45,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           !compact && 'md:pr-2',
         )}
       >
-        <Avatar id={user.id} size="sm" className="size-8 rounded-[10px]" />
+        <Avatar id={user.id} size="sm" className="size-8 rounded-control" />
         {!compact && (
           <>
             <span className="hidden max-w-[12rem] truncate md:inline">{user.fullName}</span>

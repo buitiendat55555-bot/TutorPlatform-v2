@@ -155,16 +155,16 @@ export function WeekSlotPicker({
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="size-3.5 rounded-[4px] border border-dashed border-muted-foreground"
+            className="size-3.5 rounded-sm border border-dashed border-muted-foreground"
           />
           {t.legendFree}
         </span>
         <span className="inline-flex items-center gap-2">
-          <span aria-hidden="true" className="size-3.5 rounded-[4px] bg-primary" />
+          <span aria-hidden="true" className="size-3.5 rounded-sm bg-primary" />
           {t.legendSelected}
         </span>
         <span className="inline-flex items-center gap-2">
-          <span aria-hidden="true" className="size-3.5 rounded-[4px] bg-muted" />
+          <span aria-hidden="true" className="size-3.5 rounded-sm bg-muted" />
           {t.legendBusy}
         </span>
         <span>{t.rules}</span>
@@ -303,7 +303,7 @@ function DesktopGrid({ grid, durationMinutes, value, onChange, invalid, describe
                     aria-disabled="true"
                     aria-label={`${dayLabel(day)}, ${formatMinutes(minute)}`}
                     onFocus={() => setFocus({ d, r })}
-                    className="h-9 rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="h-9 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                   />
                 )
               }
@@ -321,7 +321,7 @@ function DesktopGrid({ grid, durationMinutes, value, onChange, invalid, describe
                   onFocus={() => setFocus({ d, r })}
                   onClick={() => cell.state === 'free' && onChange(cell.startsAt)}
                   className={cn(
-                    'flex h-9 items-center justify-center rounded-[6px] text-xs outline-none select-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 focus-visible:ring-offset-surface',
+                    'flex h-9 items-center justify-center rounded-control text-xs outline-none select-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 focus-visible:ring-offset-surface',
                     selected
                       ? 'bg-primary font-semibold text-primary-foreground'
                       : cell.state === 'free'
@@ -332,7 +332,7 @@ function DesktopGrid({ grid, durationMinutes, value, onChange, invalid, describe
                   )}
                 >
                   {isStart && selectedEnd ? (
-                    <span className="px-0.5 text-[11px] leading-none tracking-tight whitespace-nowrap tabular-nums">
+                    <span className="px-0.5 text-xs leading-none tracking-tight whitespace-nowrap tabular-nums">
                       {formatTime(cell.startsAt)}–{formatTime(selectedEnd)}
                     </span>
                   ) : cell.state === 'busy' && !selected ? (

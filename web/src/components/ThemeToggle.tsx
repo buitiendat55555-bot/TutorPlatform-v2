@@ -59,7 +59,7 @@ export function ThemeToggle({
             title={t[m]}
             onClick={() => setMode(m)}
             className={cn(
-              'inline-flex h-10 w-11 items-center justify-center rounded-[6px] transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:h-8 md:w-9',
+              'inline-flex h-10 w-11 items-center justify-center rounded-control transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:h-8 md:w-9',
               checked
                 ? 'bg-primary-soft text-primary'
                 : 'text-muted-foreground hover:text-foreground',
