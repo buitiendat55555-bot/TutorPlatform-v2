@@ -11,6 +11,7 @@ import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/ai_teaser_card.dart';
 import 'package:tutorplatform/features/catalog/data/catalog_api.dart';
 import 'package:tutorplatform/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:tutorplatform/features/tutors/presentation/tutor_controllers.dart';
@@ -98,6 +99,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 _LoginPrompt(),
               ],
+              const SizedBox(height: AppSpacing.lg),
+              const AiTeaserCard(),
               const SizedBox(height: AppSpacing.xl),
               Text(l10n.discoverSubjects, style: theme.textTheme.titleSmall),
               const SizedBox(height: AppSpacing.xs),
