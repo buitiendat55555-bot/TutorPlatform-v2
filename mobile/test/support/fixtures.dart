@@ -233,3 +233,73 @@ Map<String, Object?> walletTxJson({
   'description': description,
   'createdAt': createdAt,
 };
+
+const String peerUserId = '22222222-2222-2222-2222-222222222222';
+
+Map<String, Object?> notificationJson({
+  String id = 'n-1',
+  String type = 'BookingPaid',
+  String title = 'Lịch học đã được thanh toán',
+  String body = 'Gia sư Hoa sẽ xác nhận buổi học sớm.',
+  Map<String, Object?> data = const {'bookingId': 'b-1'},
+  String createdAt = '2030-01-07T10:00:00Z',
+  String? updatedAt,
+  bool read = false,
+}) => {
+  'id': id,
+  'type': type,
+  'title': title,
+  'body': body,
+  'data': data,
+  'createdAt': createdAt,
+  'updatedAt': updatedAt ?? createdAt,
+  'readAt': read ? createdAt : null,
+  'isRead': read,
+};
+
+Map<String, Object?> conversationJson({
+  String id = 'c-1',
+  String name = 'Nguyễn Thị Hoa',
+  String? tutorProfileId = 't-1',
+  int unread = 0,
+  Map<String, Object?>? lastMessage,
+  String? lastMessageAt,
+}) => {
+  'id': id,
+  'counterpart': {
+    'id': peerUserId,
+    'fullName': name,
+    'role': 'Tutor',
+    'tutorProfileId': tutorProfileId,
+  },
+  'lastMessage': lastMessage,
+  'unreadCount': unread,
+  'lastMessageAt': lastMessageAt,
+  'createdAt': '2030-01-01T00:00:00Z',
+};
+
+Map<String, Object?> messageJson({
+  required String id,
+  String conversationId = 'c-1',
+  String senderId = peerUserId,
+  String type = 'Text',
+  String? content,
+  Map<String, Object?>? attachment,
+  String sentAt = '2030-01-07T10:00:00Z',
+  String? clientMessageId,
+}) => {
+  'id': id,
+  'conversationId': conversationId,
+  'senderId': senderId,
+  'type': type,
+  'content': content,
+  'attachment': attachment,
+  'sentAt': sentAt,
+  'clientMessageId': clientMessageId,
+};
+
+Map<String, Object?> messagePageJson(
+  List<Map<String, Object?>> items, {
+  bool hasMore = false,
+  String? nextBefore,
+}) => {'items': items, 'hasMore': hasMore, 'nextBefore': nextBefore};

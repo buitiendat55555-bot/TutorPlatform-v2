@@ -12,6 +12,7 @@ import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/catalog/data/catalog_api.dart';
+import 'package:tutorplatform/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:tutorplatform/features/tutors/presentation/tutor_controllers.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/filter_chips.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/tutor_card.dart';
@@ -72,7 +73,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               const SizedBox(height: AppSpacing.sm),
-              Text(l10n.discoverGreeting, style: theme.textTheme.headlineSmall),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.discoverGreeting,
+                      style: theme.textTheme.headlineSmall,
+                    ),
+                  ),
+                  const NotificationBell(),
+                ],
+              ),
               const SizedBox(height: AppSpacing.lg),
               TextField(
                 controller: _query,

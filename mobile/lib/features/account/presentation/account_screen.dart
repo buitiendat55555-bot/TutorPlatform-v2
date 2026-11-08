@@ -10,6 +10,7 @@ import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/app_avatar.dart';
 import 'package:tutorplatform/features/account/presentation/widgets/role_switcher.dart';
+import 'package:tutorplatform/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Tab Tài khoản: thông tin, đổi vai trò, đăng xuất. Chỉ phục vụ người đã
@@ -52,7 +53,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     if (auth is! AuthAuthenticated) return const SizedBox.shrink();
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.accountTitle)),
+      appBar: AppBar(
+        title: Text(l10n.accountTitle),
+        actions: const [NotificationBell()],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.xl),

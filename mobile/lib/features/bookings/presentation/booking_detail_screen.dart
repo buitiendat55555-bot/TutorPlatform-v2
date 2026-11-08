@@ -23,6 +23,7 @@ import 'package:tutorplatform/features/bookings/presentation/widgets/cancel_shee
 import 'package:tutorplatform/features/bookings/presentation/widgets/dispute_sheet.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/review_sheet.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/session_timeline.dart';
+import 'package:tutorplatform/features/chat/presentation/widgets/start_chat_button.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// `/bookings/:id`: chi tiết một lịch, dùng chung học viên và gia sư; hành
@@ -154,6 +155,13 @@ class _DetailBody extends ConsumerWidget {
               tone: bookingTone(b.status),
             ),
           ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        StartChatButton(
+          label: isStudent ? l10n.chatMessageTutor : l10n.chatMessageStudent,
+          returnTo: '/bookings/',
+          tutorId: isStudent ? b.tutorId : null,
+          studentId: isStudent ? null : b.studentId,
         ),
         if (isStudent &&
             (b.status == BookingStatus.awaitingPayment || showCancel)) ...[

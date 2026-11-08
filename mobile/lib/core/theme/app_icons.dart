@@ -287,4 +287,46 @@ abstract final class AppIcons {
     fontPackage: _package,
     matchTextDirection: true,
   );
+
+  static const IconData paperclip = IconData(
+    0xe39a,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData paperPlaneRight = IconData(
+    0xe396,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData fileText = IconData(
+    0xe23a,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData downloadSimple = IconData(
+    0xe20c,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData checks = IconData(
+    0xe53a,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData image = IconData(
+    0xe2ca,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
 }

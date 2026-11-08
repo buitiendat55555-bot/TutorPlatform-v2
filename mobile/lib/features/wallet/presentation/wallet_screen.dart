@@ -6,6 +6,7 @@ import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/paged_list_view.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
+import 'package:tutorplatform/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:tutorplatform/features/wallet/data/dto/wallet_transaction.dart';
 import 'package:tutorplatform/features/wallet/data/wallet_api.dart';
 import 'package:tutorplatform/features/wallet/presentation/wallet_controllers.dart';
@@ -77,7 +78,10 @@ class WalletScreen extends ConsumerWidget {
     final data = txs.value;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.walletTitle)),
+      appBar: AppBar(
+        title: Text(l10n.walletTitle),
+        actions: const [NotificationBell()],
+      ),
       body: SafeArea(
         child: PagedListView<_Entry>(
           items: entries,

@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/core/auth/app_role.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
+import 'package:tutorplatform/core/realtime/hub_providers.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
@@ -47,6 +49,12 @@ class MainShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
+    // Hub chat chỉ mở khi đang ở tab Tin nhắn (khung chat tự giữ hub riêng),
+    // để server vẫn tạo thông báo NewMessage lúc người dùng không xem chat.
+    if (auth is AuthAuthenticated &&
+        navigationShell.currentIndex == ShellBranch.messages) {
+      ref.watch(hubLeaseProvider(HubName.chat));
+    }
     final isTutor =
         auth is AuthAuthenticated && auth.activeRole == AppRole.tutor;
     final branches = isTutor ? ShellBranch.tutor : ShellBranch.student;

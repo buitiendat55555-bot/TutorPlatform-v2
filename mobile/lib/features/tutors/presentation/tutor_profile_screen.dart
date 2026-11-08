@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
+import 'package:tutorplatform/core/auth/app_role.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/auth/safe_next.dart';
@@ -16,6 +17,7 @@ import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/booking/domain/slot_grid.dart';
+import 'package:tutorplatform/features/chat/presentation/widgets/start_chat_button.dart';
 import 'package:tutorplatform/features/tutors/data/dto/availability_slot.dart';
 import 'package:tutorplatform/features/tutors/data/dto/tutor_detail.dart';
 import 'package:tutorplatform/features/tutors/data/dto/tutor_review.dart';
@@ -183,6 +185,20 @@ class _ProfileBody extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
+          if (ref.watch(authControllerProvider) case final AuthAuthenticated a
+              when a.activeRole == AppRole.tutor)
+            const SizedBox.shrink()
+          else ...[
+            SizedBox(
+              width: double.infinity,
+              child: StartChatButton(
+                label: l10n.chatMessageTutor,
+                returnTo: '/gia-su/',
+                tutorId: tutor.id,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
           Row(
             children: [
               Icon(AppIcons.mapPin, size: 18, color: muted),

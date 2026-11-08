@@ -2595,6 +2595,336 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Đăng nhập để xem ví của bạn.'**
   String get walletLoginPrompt;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsMarkAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu đã đọc hết'**
+  String get notificationsMarkAll;
+
+  /// No description provided for @notificationsView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem'**
+  String get notificationsView;
+
+  /// No description provided for @notificationsMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm'**
+  String get notificationsMore;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thông báo'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo về lịch học, thanh toán và tin nhắn sẽ hiện ở đây.'**
+  String get notificationsEmptyBody;
+
+  /// No description provided for @notificationsBell.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo'**
+  String get notificationsBell;
+
+  /// No description provided for @notificationsBellUnread.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo, {count} chưa đọc'**
+  String notificationsBellUnread(int count);
+
+  /// No description provided for @notificationsUnreadMark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc'**
+  String get notificationsUnreadMark;
+
+  /// No description provided for @chatEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tin nhắn nào'**
+  String get chatEmptyTitle;
+
+  /// No description provided for @chatEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy hỏi gia sư về lịch và cách học trước khi đặt.'**
+  String get chatEmptyBody;
+
+  /// No description provided for @chatFindTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư'**
+  String get chatFindTutor;
+
+  /// No description provided for @chatLoginPrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để nhắn tin với gia sư.'**
+  String get chatLoginPrompt;
+
+  /// No description provided for @chatYouPrefix.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn: '**
+  String get chatYouPrefix;
+
+  /// No description provided for @chatPreviewImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'[Ảnh]'**
+  String get chatPreviewImage;
+
+  /// No description provided for @chatPreviewFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'[Tệp]'**
+  String get chatPreviewFile;
+
+  /// No description provided for @chatNoMessagesYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tin nhắn'**
+  String get chatNoMessagesYet;
+
+  /// No description provided for @chatNotFoundTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy cuộc trò chuyện'**
+  String get chatNotFoundTitle;
+
+  /// No description provided for @chatNotFoundBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cuộc trò chuyện không tồn tại hoặc bạn không thuộc cuộc trò chuyện này.'**
+  String get chatNotFoundBody;
+
+  /// No description provided for @chatBackToList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về tin nhắn'**
+  String get chatBackToList;
+
+  /// No description provided for @chatThreadEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy gửi lời chào đầu tiên.'**
+  String get chatThreadEmpty;
+
+  /// No description provided for @chatComposerHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tin nhắn…'**
+  String get chatComposerHint;
+
+  /// No description provided for @chatComposerLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn cho {name}'**
+  String chatComposerLabel(String name);
+
+  /// No description provided for @chatSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi'**
+  String get chatSend;
+
+  /// No description provided for @chatAttach.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đính kèm'**
+  String get chatAttach;
+
+  /// No description provided for @chatAttachImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh'**
+  String get chatAttachImage;
+
+  /// No description provided for @chatAttachFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp'**
+  String get chatAttachFile;
+
+  /// No description provided for @chatRemoveAttachment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ tệp đính kèm'**
+  String get chatRemoveAttachment;
+
+  /// No description provided for @chatTyping.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đang nhập…'**
+  String chatTyping(String name);
+
+  /// No description provided for @chatSending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang gửi…'**
+  String get chatSending;
+
+  /// No description provided for @chatUploading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải tệp lên…'**
+  String get chatUploading;
+
+  /// No description provided for @chatFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi được'**
+  String get chatFailed;
+
+  /// No description provided for @chatRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại'**
+  String get chatRetry;
+
+  /// No description provided for @chatDiscard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ'**
+  String get chatDiscard;
+
+  /// No description provided for @chatSeen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xem'**
+  String get chatSeen;
+
+  /// No description provided for @chatReconnecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối lại…'**
+  String get chatReconnecting;
+
+  /// No description provided for @chatLoadMoreError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải thêm được tin nhắn.'**
+  String get chatLoadMoreError;
+
+  /// No description provided for @chatFileType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ gửi được ảnh (JPG, PNG, WebP, GIF), PDF, DOCX, XLSX, PPTX hoặc TXT.'**
+  String get chatFileType;
+
+  /// No description provided for @chatFileTooLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp vượt quá 10 MB.'**
+  String get chatFileTooLarge;
+
+  /// No description provided for @chatFileEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp rỗng.'**
+  String get chatFileEmpty;
+
+  /// No description provided for @chatTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn tối đa 4000 ký tự.'**
+  String get chatTooLong;
+
+  /// No description provided for @chatPickFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được tệp đã chọn.'**
+  String get chatPickFailed;
+
+  /// No description provided for @chatDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải về'**
+  String get chatDownload;
+
+  /// No description provided for @chatDownloadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được tệp đính kèm.'**
+  String get chatDownloadFailed;
+
+  /// No description provided for @chatSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu tệp.'**
+  String get chatSaved;
+
+  /// No description provided for @chatImageFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không hiển thị được ảnh'**
+  String get chatImageFailed;
+
+  /// No description provided for @chatMessageTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắn tin'**
+  String get chatMessageTutor;
+
+  /// No description provided for @chatMessageStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắn tin cho học viên'**
+  String get chatMessageStudent;
+
+  /// No description provided for @chatViewProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem hồ sơ'**
+  String get chatViewProfile;
+
+  /// No description provided for @chatRoleTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư'**
+  String get chatRoleTutor;
+
+  /// No description provided for @chatRoleStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên'**
+  String get chatRoleStudent;
+
+  /// No description provided for @chatToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get chatToday;
+
+  /// No description provided for @chatYesterday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua'**
+  String get chatYesterday;
+
+  /// No description provided for @chatLinkFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được đường dẫn.'**
+  String get chatLinkFailed;
+
+  /// No description provided for @chatTitleFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cuộc trò chuyện'**
+  String get chatTitleFallback;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

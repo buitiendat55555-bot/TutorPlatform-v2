@@ -1408,4 +1408,179 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get walletLoginPrompt => 'Đăng nhập để xem ví của bạn.';
+
+  @override
+  String get notificationsTitle => 'Thông báo';
+
+  @override
+  String get notificationsMarkAll => 'Đánh dấu đã đọc hết';
+
+  @override
+  String get notificationsView => 'Xem';
+
+  @override
+  String get notificationsMore => 'Xem thêm';
+
+  @override
+  String get notificationsEmptyTitle => 'Chưa có thông báo';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Thông báo về lịch học, thanh toán và tin nhắn sẽ hiện ở đây.';
+
+  @override
+  String get notificationsBell => 'Thông báo';
+
+  @override
+  String notificationsBellUnread(int count) {
+    return 'Thông báo, $count chưa đọc';
+  }
+
+  @override
+  String get notificationsUnreadMark => 'Chưa đọc';
+
+  @override
+  String get chatEmptyTitle => 'Chưa có tin nhắn nào';
+
+  @override
+  String get chatEmptyBody =>
+      'Hãy hỏi gia sư về lịch và cách học trước khi đặt.';
+
+  @override
+  String get chatFindTutor => 'Tìm gia sư';
+
+  @override
+  String get chatLoginPrompt => 'Đăng nhập để nhắn tin với gia sư.';
+
+  @override
+  String get chatYouPrefix => 'Bạn: ';
+
+  @override
+  String get chatPreviewImage => '[Ảnh]';
+
+  @override
+  String get chatPreviewFile => '[Tệp]';
+
+  @override
+  String get chatNoMessagesYet => 'Chưa có tin nhắn';
+
+  @override
+  String get chatNotFoundTitle => 'Không tìm thấy cuộc trò chuyện';
+
+  @override
+  String get chatNotFoundBody =>
+      'Cuộc trò chuyện không tồn tại hoặc bạn không thuộc cuộc trò chuyện này.';
+
+  @override
+  String get chatBackToList => 'Về tin nhắn';
+
+  @override
+  String get chatThreadEmpty => 'Hãy gửi lời chào đầu tiên.';
+
+  @override
+  String get chatComposerHint => 'Nhập tin nhắn…';
+
+  @override
+  String chatComposerLabel(String name) {
+    return 'Tin nhắn cho $name';
+  }
+
+  @override
+  String get chatSend => 'Gửi';
+
+  @override
+  String get chatAttach => 'Đính kèm';
+
+  @override
+  String get chatAttachImage => 'Ảnh';
+
+  @override
+  String get chatAttachFile => 'Tệp';
+
+  @override
+  String get chatRemoveAttachment => 'Bỏ tệp đính kèm';
+
+  @override
+  String chatTyping(String name) {
+    return '$name đang nhập…';
+  }
+
+  @override
+  String get chatSending => 'Đang gửi…';
+
+  @override
+  String get chatUploading => 'Đang tải tệp lên…';
+
+  @override
+  String get chatFailed => 'Chưa gửi được';
+
+  @override
+  String get chatRetry => 'Gửi lại';
+
+  @override
+  String get chatDiscard => 'Bỏ';
+
+  @override
+  String get chatSeen => 'Đã xem';
+
+  @override
+  String get chatReconnecting => 'Đang kết nối lại…';
+
+  @override
+  String get chatLoadMoreError => 'Không tải thêm được tin nhắn.';
+
+  @override
+  String get chatFileType =>
+      'Chỉ gửi được ảnh (JPG, PNG, WebP, GIF), PDF, DOCX, XLSX, PPTX hoặc TXT.';
+
+  @override
+  String get chatFileTooLarge => 'Tệp vượt quá 10 MB.';
+
+  @override
+  String get chatFileEmpty => 'Tệp rỗng.';
+
+  @override
+  String get chatTooLong => 'Tin nhắn tối đa 4000 ký tự.';
+
+  @override
+  String get chatPickFailed => 'Không đọc được tệp đã chọn.';
+
+  @override
+  String get chatDownload => 'Tải về';
+
+  @override
+  String get chatDownloadFailed => 'Không tải được tệp đính kèm.';
+
+  @override
+  String get chatSaved => 'Đã lưu tệp.';
+
+  @override
+  String get chatImageFailed => 'Không hiển thị được ảnh';
+
+  @override
+  String get chatMessageTutor => 'Nhắn tin';
+
+  @override
+  String get chatMessageStudent => 'Nhắn tin cho học viên';
+
+  @override
+  String get chatViewProfile => 'Xem hồ sơ';
+
+  @override
+  String get chatRoleTutor => 'Gia sư';
+
+  @override
+  String get chatRoleStudent => 'Học viên';
+
+  @override
+  String get chatToday => 'Hôm nay';
+
+  @override
+  String get chatYesterday => 'Hôm qua';
+
+  @override
+  String get chatLinkFailed => 'Không mở được đường dẫn.';
+
+  @override
+  String get chatTitleFallback => 'Cuộc trò chuyện';
 }

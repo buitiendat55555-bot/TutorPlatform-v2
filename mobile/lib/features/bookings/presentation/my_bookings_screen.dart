@@ -15,6 +15,7 @@ import 'package:tutorplatform/features/bookings/domain/booking_rules.dart';
 import 'package:tutorplatform/features/bookings/presentation/bookings_controllers.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/booking_tile.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/review_sheet.dart';
+import 'package:tutorplatform/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// `/hoc-vien/lich-hoc`: bốn tab Sắp tới / Chờ xác nhận / Đã xong / Đã huỷ,
@@ -47,6 +48,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.bookingsTitle),
+        actions: const [NotificationBell()],
         bottom: TabBar(
           controller: _tabs,
           isScrollable: true,

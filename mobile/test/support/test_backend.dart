@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:tutorplatform/core/auth/token_store.dart';
 import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/core/network/auth_interceptor.dart';
+import 'package:tutorplatform/core/realtime/hub_providers.dart';
 
 import 'fake_http.dart';
+import 'fake_hub.dart';
 import 'fake_token_store.dart';
 
 typedef Handler = FutureOr<ResponseBody> Function(RequestOptions options);
@@ -20,6 +22,9 @@ class TestBackend {
 
   final FakeTokenStore store;
   final Map<String, Handler> routes = {};
+
+  /// Hub SignalR giả (không bao giờ mở socket thật trong test).
+  final FakeHubFactory hubs = FakeHubFactory();
 
   late final FakeAdapter api = FakeAdapter(_route);
   late final FakeAdapter refresh = FakeAdapter(_routeRefresh);
@@ -39,6 +44,7 @@ class TestBackend {
       (refreshHandler ?? (_) => problemBody(401))(o);
 
   List<Override> get overrides => [
+    hubFactoryProvider.overrideWithValue(hubs.call),
     tokenStoreProvider.overrideWithValue(store as TokenStore),
     refreshDioProvider.overrideWithValue(
       Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = refresh,

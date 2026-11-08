@@ -765,4 +765,81 @@
   "walletAccountPayoutClearing": "Chi trả",
   "walletAccountUnknown": "Khác",
   "walletLoginPrompt": "Đăng nhập để xem ví của bạn."
+,
+  "notificationsTitle": "Thông báo",
+  "notificationsMarkAll": "Đánh dấu đã đọc hết",
+  "notificationsView": "Xem",
+  "notificationsMore": "Xem thêm",
+  "notificationsEmptyTitle": "Chưa có thông báo",
+  "notificationsEmptyBody": "Thông báo về lịch học, thanh toán và tin nhắn sẽ hiện ở đây.",
+  "notificationsBell": "Thông báo",
+  "notificationsBellUnread": "Thông báo, {count} chưa đọc",
+  "@notificationsBellUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsUnreadMark": "Chưa đọc",
+  "chatEmptyTitle": "Chưa có tin nhắn nào",
+  "chatEmptyBody": "Hãy hỏi gia sư về lịch và cách học trước khi đặt.",
+  "chatFindTutor": "Tìm gia sư",
+  "chatLoginPrompt": "Đăng nhập để nhắn tin với gia sư.",
+  "chatYouPrefix": "Bạn: ",
+  "chatPreviewImage": "[Ảnh]",
+  "chatPreviewFile": "[Tệp]",
+  "chatNoMessagesYet": "Chưa có tin nhắn",
+  "chatNotFoundTitle": "Không tìm thấy cuộc trò chuyện",
+  "chatNotFoundBody": "Cuộc trò chuyện không tồn tại hoặc bạn không thuộc cuộc trò chuyện này.",
+  "chatBackToList": "Về tin nhắn",
+  "chatThreadEmpty": "Hãy gửi lời chào đầu tiên.",
+  "chatComposerHint": "Nhập tin nhắn…",
+  "chatComposerLabel": "Tin nhắn cho {name}",
+  "@chatComposerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSend": "Gửi",
+  "chatAttach": "Đính kèm",
+  "chatAttachImage": "Ảnh",
+  "chatAttachFile": "Tệp",
+  "chatRemoveAttachment": "Bỏ tệp đính kèm",
+  "chatTyping": "{name} đang nhập…",
+  "@chatTyping": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSending": "Đang gửi…",
+  "chatUploading": "Đang tải tệp lên…",
+  "chatFailed": "Chưa gửi được",
+  "chatRetry": "Gửi lại",
+  "chatDiscard": "Bỏ",
+  "chatSeen": "Đã xem",
+  "chatReconnecting": "Đang kết nối lại…",
+  "chatLoadMoreError": "Không tải thêm được tin nhắn.",
+  "chatFileType": "Chỉ gửi được ảnh (JPG, PNG, WebP, GIF), PDF, DOCX, XLSX, PPTX hoặc TXT.",
+  "chatFileTooLarge": "Tệp vượt quá 10 MB.",
+  "chatFileEmpty": "Tệp rỗng.",
+  "chatTooLong": "Tin nhắn tối đa 4000 ký tự.",
+  "chatPickFailed": "Không đọc được tệp đã chọn.",
+  "chatDownload": "Tải về",
+  "chatDownloadFailed": "Không tải được tệp đính kèm.",
+  "chatSaved": "Đã lưu tệp.",
+  "chatImageFailed": "Không hiển thị được ảnh",
+  "chatMessageTutor": "Nhắn tin",
+  "chatMessageStudent": "Nhắn tin cho học viên",
+  "chatViewProfile": "Xem hồ sơ",
+  "chatRoleTutor": "Gia sư",
+  "chatRoleStudent": "Học viên",
+  "chatToday": "Hôm nay",
+  "chatYesterday": "Hôm qua",
+  "chatLinkFailed": "Không mở được đường dẫn.",
+  "chatTitleFallback": "Cuộc trò chuyện"
 }

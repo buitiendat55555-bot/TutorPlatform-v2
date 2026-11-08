@@ -17,7 +17,10 @@ import 'package:tutorplatform/features/booking/presentation/booking_wizard_scree
 import 'package:tutorplatform/features/booking/presentation/checkout_screen.dart';
 import 'package:tutorplatform/features/bookings/presentation/booking_detail_screen.dart';
 import 'package:tutorplatform/features/bookings/presentation/my_bookings_screen.dart';
+import 'package:tutorplatform/features/chat/presentation/chat_screen.dart';
+import 'package:tutorplatform/features/chat/presentation/conversations_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
+import 'package:tutorplatform/features/notifications/presentation/notifications_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_result_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_web_view_screen.dart';
 import 'package:tutorplatform/features/tutors/presentation/search_screen.dart';
@@ -97,6 +100,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             BookingDetailScreen(bookingId: state.pathParameters['id']!),
       ),
+      GoRoute(
+        path: '/thong-bao',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/tin-nhan/:id',
+        builder: (context, state) =>
+            ChatScreen(conversationId: state.pathParameters['id']!),
+      ),
       // Giữ chỗ: màn phòng học thật làm ở Task 8B.
       GoRoute(
         path: '/phong-hoc/:sessionId',
@@ -135,10 +147,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             (context, _) =>
                 PlaceholderScreen(title: context.l10n.navTutorSchedule),
           ),
-          _branch(
-            AppRoutes.messages,
-            (context, _) => PlaceholderScreen(title: context.l10n.navMessages),
-          ),
+          _branch(AppRoutes.messages, (_, _) => const ConversationsScreen()),
           _branch(AppRoutes.wallet, (_, _) => const WalletScreen()),
           _branch(AppRoutes.account, (_, _) => const AccountScreen()),
         ],
