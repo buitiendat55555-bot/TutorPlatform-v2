@@ -259,4 +259,18 @@ abstract final class AppIcons {
     fontPackage: _package,
     matchTextDirection: true,
   );
+
+  static const IconData plus = IconData(
+    0xe3d4,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData minus = IconData(
+    0xe32a,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
 }

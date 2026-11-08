@@ -138,3 +138,11 @@ Deep link/app link (xác nhận email, đặt lại mật khẩu, mở app sau t
 - **Phòng học video + bảng trắng làm đầy đủ trên mobile** (M10, Task 8B); bỏ khỏi backlog. Chia sẻ màn hình trên mobile vẫn ngoài phạm vi.
 - **NDK đã được người dùng cài**: bắt buộc build APK thật (`flutter build apk --debug` và `--release` nếu ký được bằng khoá debug cục bộ; không commit keystore) và chạy trên Android emulator (Pixel_8 hoặc AVD nhẹ: `-no-snapshot-load -gpu swiftshader_indirect`/`host`, RAM thấp); chụp `flutter screenshot`/adb screencap vào `docs/screenshots/phase-6/emulator-*.png`. Tiêu chí ROADMAP chỉ đánh ☑ khi đã chạy thật trên emulator; nếu emulator không lên thì ghi ◐ và nêu đã thử gì. API từ emulator: `http://10.0.2.2:5080`; backend cần `Cors`/`App:WebBaseUrl` phù hợp; cleartext HTTP chỉ bật cho debug (`network_security_config` debug).
 - Task 11 thêm: kiểm tay phòng học với đối phương là trình duyệt web; APK debug đính vào GitHub Release là việc của GĐ8.
+
+## Ghi chú thực thi Task 3-4 (2026-11-09)
+- Bộ lọc tìm gia sư giữ trong state của `SearchScreen` và là khoá của provider family (đổi lọc ⇒ trang 1), không dùng provider toàn cục; từ khoá/môn truyền qua query `?q=&subjectId=` (không dùng slug).
+- Danh mục môn/cấp giữ `keepAlive` suốt phiên (không hết hạn 1 giờ); kéo-để-làm-mới ở Khám phá tải lại.
+- Riverpod 3 tự thử lại provider lỗi ⇒ tắt (`retry: (_, _) => null`) ở `main.dart` để lỗi hiện ngay kèm nút Thử lại.
+- Checkout đặt ở `features/booking/presentation` (dùng chung `BookingSummary`); WebView/kết quả ở `features/payments`. WebView sau `PaymentWebViewBuilder` (provider) để test bằng bản giả.
+- Poll thanh toán: đồng hồ 30 giây riêng, độc lập với lần hỏi cuối (không race như bản web cũ).
+- Contract test `test/contract/booking_payment_contract_test.dart` (tag `contract`) đã chạy với API thật: đặt lịch UTC, cổng giả lập, IPN, huỷ dọn dẹp.

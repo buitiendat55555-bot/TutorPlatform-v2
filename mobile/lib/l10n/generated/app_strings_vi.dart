@@ -640,10 +640,10 @@ class AppStringsVi extends AppStrings {
   String get bookBack => 'Quay lại';
 
   @override
-  String get bookSubmit => 'Tạo lịch và thanh toán';
+  String get bookSubmit => 'Đặt lịch';
 
   @override
-  String get bookSubmitting => 'Đang tạo lịch…';
+  String get bookSubmitting => 'Đang đặt…';
 
   @override
   String get bookTotal => 'Tổng cộng';
@@ -860,4 +860,44 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get tutorPerHourSuffix => '/giờ';
+
+  @override
+  String bookSlotFree(String time) {
+    return '$time, còn trống';
+  }
+
+  @override
+  String bookSlotUnavailable(String time) {
+    return '$time, không chọn được';
+  }
+
+  @override
+  String get bookWeeksDecrease => 'Giảm số tuần';
+
+  @override
+  String get bookWeeksIncrease => 'Tăng số tuần';
+
+  @override
+  String get bookDayFull => 'Hết giờ trống';
+
+  @override
+  String get bookRepeatHint =>
+      'Cùng giờ mỗi tuần, tiền thanh toán một lần cho cả các buổi.';
+
+  @override
+  String get bookLoadingTutor => 'Đang tải thông tin gia sư…';
+
+  @override
+  String get checkoutLeaveTitle => 'Rời trang thanh toán?';
+
+  @override
+  String get checkoutPaidWithWalletTitle => 'Thanh toán thành công';
+
+  @override
+  String checkoutPaidWithWalletBody(String amount) {
+    return 'Đã trừ $amount từ ví. Lịch học của bạn đang chờ gia sư xác nhận.';
+  }
+
+  @override
+  String get checkoutRedirecting => 'Đang mở cổng thanh toán…';
 }

@@ -334,8 +334,8 @@
   "bookEdit": "Sửa",
   "bookContinue": "Tiếp tục",
   "bookBack": "Quay lại",
-  "bookSubmit": "Tạo lịch và thanh toán",
-  "bookSubmitting": "Đang tạo lịch…",
+  "bookSubmit": "Đặt lịch",
+  "bookSubmitting": "Đang đặt…",
   "bookTotal": "Tổng cộng",
   "bookSessionCount": "{count} buổi",
   "@bookSessionCount": {
@@ -458,5 +458,37 @@
   "paymentResponse75": "Ngân hàng đang bảo trì.",
   "paymentResponse79": "Nhập sai mật khẩu thanh toán quá số lần cho phép.",
   "bookingDetailTitle": "Chi tiết lịch học",
-  "tutorPerHourSuffix": "/giờ"
+  "tutorPerHourSuffix": "/giờ",
+  "bookSlotFree": "{time}, còn trống",
+  "@bookSlotFree": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookSlotUnavailable": "{time}, không chọn được",
+  "@bookSlotUnavailable": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookWeeksDecrease": "Giảm số tuần",
+  "bookWeeksIncrease": "Tăng số tuần",
+  "bookDayFull": "Hết giờ trống",
+  "bookRepeatHint": "Cùng giờ mỗi tuần, tiền thanh toán một lần cho cả các buổi.",
+  "bookLoadingTutor": "Đang tải thông tin gia sư…",
+  "checkoutLeaveTitle": "Rời trang thanh toán?",
+  "checkoutPaidWithWalletTitle": "Thanh toán thành công",
+  "checkoutPaidWithWalletBody": "Đã trừ {amount} từ ví. Lịch học của bạn đang chờ gia sư xác nhận.",
+  "@checkoutPaidWithWalletBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutRedirecting": "Đang mở cổng thanh toán…"
 }

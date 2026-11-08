@@ -1249,13 +1249,13 @@ abstract class AppStrings {
   /// No description provided for @bookSubmit.
   ///
   /// In vi, this message translates to:
-  /// **'Tạo lịch và thanh toán'**
+  /// **'Đặt lịch'**
   String get bookSubmit;
 
   /// No description provided for @bookSubmitting.
   ///
   /// In vi, this message translates to:
-  /// **'Đang tạo lịch…'**
+  /// **'Đang đặt…'**
   String get bookSubmitting;
 
   /// No description provided for @bookTotal.
@@ -1617,6 +1617,72 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'/giờ'**
   String get tutorPerHourSuffix;
+
+  /// No description provided for @bookSlotFree.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time}, còn trống'**
+  String bookSlotFree(String time);
+
+  /// No description provided for @bookSlotUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time}, không chọn được'**
+  String bookSlotUnavailable(String time);
+
+  /// No description provided for @bookWeeksDecrease.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm số tuần'**
+  String get bookWeeksDecrease;
+
+  /// No description provided for @bookWeeksIncrease.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tăng số tuần'**
+  String get bookWeeksIncrease;
+
+  /// No description provided for @bookDayFull.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết giờ trống'**
+  String get bookDayFull;
+
+  /// No description provided for @bookRepeatHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cùng giờ mỗi tuần, tiền thanh toán một lần cho cả các buổi.'**
+  String get bookRepeatHint;
+
+  /// No description provided for @bookLoadingTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải thông tin gia sư…'**
+  String get bookLoadingTutor;
+
+  /// No description provided for @checkoutLeaveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời trang thanh toán?'**
+  String get checkoutLeaveTitle;
+
+  /// No description provided for @checkoutPaidWithWalletTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán thành công'**
+  String get checkoutPaidWithWalletTitle;
+
+  /// No description provided for @checkoutPaidWithWalletBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trừ {amount} từ ví. Lịch học của bạn đang chờ gia sư xác nhận.'**
+  String checkoutPaidWithWalletBody(String amount);
+
+  /// No description provided for @checkoutRedirecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mở cổng thanh toán…'**
+  String get checkoutRedirecting;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

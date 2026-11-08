@@ -15,6 +15,29 @@ String? _redirect(AuthState auth, String location) =>
     computeRedirect(auth, Uri.parse(location));
 
 void main() {
+  group('đặt lịch và thanh toán', () {
+    test('khách vào /dat-lich => đăng nhập kèm next', () {
+      expect(
+        _redirect(const AuthAnonymous(), '/dat-lich/t-1'),
+        '/dang-nhap?next=%2Fdat-lich%2Ft-1',
+      );
+      expect(
+        _redirect(const AuthAnonymous(), '/payments/result?txnRef=X'),
+        '/dang-nhap?next=%2Fpayments%2Fresult%3FtxnRef%3DX',
+      );
+    });
+
+    test('chỉ học viên đặt lịch; gia sư thuần bị chặn', () {
+      expect(_redirect(_user(['Student']), '/dat-lich/t-1'), isNull);
+      expect(_redirect(_user(['Tutor']), '/dat-lich/t-1'), AppRoutes.forbidden);
+    });
+
+    test('khách vẫn xem được tìm kiếm và hồ sơ gia sư', () {
+      expect(_redirect(const AuthAnonymous(), '/tim-gia-su?q=toan'), isNull);
+      expect(_redirect(const AuthAnonymous(), '/gia-su/t-1'), isNull);
+    });
+  });
+
   group('khách', () {
     const guest = AuthAnonymous();
 

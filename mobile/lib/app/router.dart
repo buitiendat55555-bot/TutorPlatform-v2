@@ -13,7 +13,11 @@ import 'package:tutorplatform/features/auth/presentation/check_email_screen.dart
 import 'package:tutorplatform/features/auth/presentation/forgot_password_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/login_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/register_screen.dart';
+import 'package:tutorplatform/features/booking/presentation/booking_wizard_screen.dart';
+import 'package:tutorplatform/features/booking/presentation/checkout_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
+import 'package:tutorplatform/features/payments/presentation/payment_result_screen.dart';
+import 'package:tutorplatform/features/payments/presentation/payment_web_view_screen.dart';
 import 'package:tutorplatform/features/tutors/presentation/search_screen.dart';
 import 'package:tutorplatform/features/tutors/presentation/tutor_profile_screen.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
@@ -74,6 +78,35 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/gia-su/:id',
         builder: (context, state) =>
             TutorProfileScreen(tutorId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/dat-lich/:tutorId',
+        builder: (context, state) =>
+            BookingWizardScreen(tutorId: state.pathParameters['tutorId']!),
+      ),
+      GoRoute(
+        path: '/bookings/:id/thanh-toan',
+        builder: (context, state) =>
+            CheckoutScreen(bookingId: state.pathParameters['id']!),
+      ),
+      // Task 5 thay bằng màn chi tiết lịch học.
+      GoRoute(
+        path: '/bookings/:id',
+        builder: (context, state) =>
+            PlaceholderScreen(title: context.l10n.bookingDetailTitle),
+      ),
+      GoRoute(
+        path: '/payments/gateway',
+        builder: (context, state) => PaymentWebViewScreen(
+          args: state.extra is PaymentWebViewArgs
+              ? state.extra! as PaymentWebViewArgs
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: '/payments/result',
+        builder: (context, state) =>
+            PaymentResultScreen(txnRef: state.uri.queryParameters['txnRef']),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(navigationShell: shell),

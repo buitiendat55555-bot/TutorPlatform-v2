@@ -35,7 +35,9 @@ bool _isPublic(String path) =>
     AppRoutes.authPages.contains(path);
 
 AppRole? _requiredRole(String path) {
-  if (path == '/hoc-vien' || path.startsWith('/hoc-vien/')) {
+  if (path == '/hoc-vien' ||
+      path.startsWith('/hoc-vien/') ||
+      path.startsWith('/dat-lich/')) {
     return AppRole.student;
   }
   if (path == AppRoutes.tutorHome ||

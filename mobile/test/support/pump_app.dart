@@ -8,6 +8,8 @@ import 'package:tutorplatform/app/router.dart';
 
 import 'test_backend.dart';
 
+final List<ProviderContainer> _containers = [];
+
 /// Dựng cả ứng dụng (router + theme + l10n) với backend giả, khung điện thoại
 /// 390x844. Trả về container để test đọc/ghi provider.
 Future<ProviderContainer> pumpApp(
@@ -18,6 +20,10 @@ Future<ProviderContainer> pumpApp(
   Brightness brightness = Brightness.light,
   Size size = const Size(390, 844),
   bool disableAnimations = true,
+
+  /// false: chỉ bơm vài khung (màn có đồng hồ đếm ngược/Timer lặp làm
+  /// pumpAndSettle không bao giờ xong).
+  bool settle = true,
 }) async {
   await initializeDateFormatting('vi');
   tester.view
@@ -36,7 +42,10 @@ Future<ProviderContainer> pumpApp(
     retry: (_, _) => null,
     overrides: [...backend.overrides, ...extra],
   );
-  addTearDown(container.dispose);
+  _containers.add(container);
+  addTearDown(() {
+    if (_containers.remove(container)) container.dispose();
+  });
 
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -47,7 +56,11 @@ Future<ProviderContainer> pumpApp(
   await tester.pumpAndSettle();
   if (location != null) {
     container.read(routerProvider).go(location);
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await pumpFrames(tester);
+    }
   }
   return container;
 }
@@ -59,4 +72,29 @@ String currentLocation(ProviderContainer container) {
       .routerDelegate
       .currentConfiguration;
   return config.uri.toString();
+}
+
+/// Vài khung liên tiếp để Future giả hoàn tất và UI dựng xong mà không đợi
+/// Timer lặp.
+Future<void> pumpFrames(WidgetTester tester, [int frames = 6]) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// `testWidgets` cho màn có Timer (đếm ngược, poll): sau thân test, gỡ cây
+/// widget để provider tự huỷ Timer trước khi flutter_test kiểm Timer còn treo.
+void testApp(
+  String description,
+  Future<void> Function(WidgetTester tester) body,
+) {
+  testWidgets(description, (tester) async {
+    await body(tester);
+    await tester.pumpWidget(const SizedBox.shrink());
+    for (final c in List.of(_containers)) {
+      _containers.remove(c);
+      c.dispose();
+    }
+    await pumpFrames(tester, 2);
+  });
 }
