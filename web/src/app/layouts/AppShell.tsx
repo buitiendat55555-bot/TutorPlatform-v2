@@ -121,7 +121,7 @@ export function AppShell({ role, sidebarFooter, topbarActions, children }: AppSh
           <SideNav role={role} />
         </div>
         <div className="flex flex-col gap-3 border-t border-border p-4">
-          <ThemeToggle variant="segmented" />
+          <ThemeToggle variant="segmented" className="self-start" />
           {sidebarFooter}
         </div>
       </aside>
@@ -148,7 +148,7 @@ export function AppShell({ role, sidebarFooter, topbarActions, children }: AppSh
                 <SideNav role={role} onNavigate={close} />
               </div>
               <div className="flex flex-col gap-3 border-t border-border p-4">
-                <ThemeToggle variant="segmented" />
+                <ThemeToggle variant="segmented" className="self-start" />
                 {sidebarFooter}
               </div>
             </SheetContent>

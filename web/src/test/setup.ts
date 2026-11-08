@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 
+import { resetAuthForTests } from '@/features/auth/refresh'
 import { server } from '@/test/msw'
 
 // jsdom thiếu vài API mà Radix UI và bố cục responsive dùng.
@@ -41,6 +42,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup()
   server.resetHandlers()
+  resetAuthForTests()
   localStorage.clear()
   document.documentElement.removeAttribute('data-theme')
 })

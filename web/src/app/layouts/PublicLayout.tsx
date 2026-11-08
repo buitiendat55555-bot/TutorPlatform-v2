@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet } from 'react-router'
 
 import { Brand } from '@/app/layouts/Brand'
 import { MAIN_ID, SkipLink } from '@/app/layouts/SkipLink'
+import { HOME_BY_ROLE } from '@/app/navigation'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,6 +14,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { AccountMenu, useAccountActions } from '@/features/auth'
 import { cn } from '@/lib/cn'
 import { strings } from '@/lib/i18n/vi'
 
@@ -33,6 +35,8 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 function PublicHeader() {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
+  const { isAuthenticated, activeRole, logout } = useAccountActions()
+  const a = strings.auth.account
 
   return (
     <header className="border-b border-border bg-background">
@@ -52,14 +56,18 @@ function PublicHeader() {
 
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
-          <div className="hidden items-center gap-2 md:flex">
-            <Button asChild variant="secondary">
-              <Link to="/dang-nhap">{h.login}</Link>
-            </Button>
-            <Button asChild>
-              <Link to="/dang-ky">{h.register}</Link>
-            </Button>
-          </div>
+          {isAuthenticated ? (
+            <AccountMenu />
+          ) : (
+            <div className="hidden items-center gap-2 md:flex">
+              <Button asChild variant="secondary">
+                <Link to="/dang-nhap">{h.login}</Link>
+              </Button>
+              <Button asChild>
+                <Link to="/dang-ky">{h.register}</Link>
+              </Button>
+            </div>
+          )}
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -98,12 +106,31 @@ function PublicHeader() {
                 </ul>
               </nav>
               <div className="mt-auto flex flex-col gap-2 border-t border-border p-4">
-                <Button asChild variant="secondary" onClick={close}>
-                  <Link to="/dang-nhap">{h.login}</Link>
-                </Button>
-                <Button asChild onClick={close}>
-                  <Link to="/dang-ky">{h.register}</Link>
-                </Button>
+                {isAuthenticated && activeRole ? (
+                  <>
+                    <Button asChild onClick={close}>
+                      <Link to={HOME_BY_ROLE[activeRole]}>{a.dashboard}</Link>
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        close()
+                        void logout()
+                      }}
+                    >
+                      {a.logout}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button asChild variant="secondary" onClick={close}>
+                      <Link to="/dang-nhap">{h.login}</Link>
+                    </Button>
+                    <Button asChild onClick={close}>
+                      <Link to="/dang-ky">{h.register}</Link>
+                    </Button>
+                  </>
+                )}
               </div>
             </SheetContent>
           </Sheet>
