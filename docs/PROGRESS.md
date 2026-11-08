@@ -55,3 +55,38 @@ Tóm tắt kết quả từng giai đoạn (chi tiết kế hoạch ở `docs/pl
 **Tồn đọng:** trạng thái phòng học, presence và limiter nằm trong bộ nhớ nên chỉ đúng với 1 instance (Redis backplane là backlog); `schema.ts` thêm `updatedAt` bằng tay, cần chạy lại `npm run gen:api` khi API đang chạy; ghi chú xử lý khiếu nại nay hiện cho cả hai bên (GD5 cần tách ghi chú nội bộ); TURN credential tĩnh và token trong query cần lưu ý khi deploy (GD8); phân trang con trỏ không đảm bảo tin commit muộn có `sent_at` cũ hơn con trỏ.
 
 **Cách chạy thử:** chạy API → đăng nhập hai tài khoản demo → nối `/hubs/chat` (hoặc dùng `Phase4FlowTests`) → gửi tin, đặt lịch, xem `NotificationReceived`; mô tả sự kiện ở `docs/realtime-contract.md`.
+
+## Ghi nhận cho Giai đoạn 8 (từ review GĐ5)
+
+Checklist hardening khi triển khai web lên Cloudflare Pages (chưa làm ở GĐ5):
+
+- [ ] `web/public/_headers` với Content-Security-Policy:
+  - `default-src 'self'`; `script-src 'self'` (không `unsafe-inline`/`unsafe-eval`; kiểm bundle Vite không cần inline script);
+  - `frame-src https://www.youtube-nocookie.com https://player.vimeo.com blob:` (video giới thiệu, xem trước tệp);
+  - `connect-src 'self' <API_ORIGIN> wss://<API_HOST>` (REST + SignalR WebSocket; thêm TURN/STUN nếu cần);
+  - `img-src 'self' blob: data: <Cloudinary>`; `style-src 'self' 'unsafe-inline'` chỉ nếu Radix/sonner cần style inline;
+  - `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self' https://sandbox.vnpayment.vn https://pay.vnpay.vn`.
+- [ ] `Referrer-Policy: strict-origin-when-cross-origin` (hoặc `no-referrer` cho trang thanh toán/đặt lại mật khẩu), `X-Content-Type-Options: nosniff`.
+- [ ] `Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=()` (phòng học cần camera/micro/chia sẻ màn hình).
+- [ ] GitHub Actions: ghim mọi action theo SHA commit (giữ tag ở chú thích), thêm `.github/dependabot.yml` với ecosystem `github-actions` (cùng `npm`, `nuget`, `pub`) để cập nhật SHA tự động.
+- [ ] Build web production đặt `VITE_API_BASE_URL` (bản build thiếu biến này nay lỗi ngay); backend production đặt `App__WebBaseUrl` dạng `https://host` (validator từ chối http/path/query ngoài Development/Testing).
+
+## Giai đoạn 5 — Web React (☑ 2026-11-08)
+
+**Đã làm (web):**
+- Nền: shadcn/ui chỉnh theo token, 3 khung trang (công khai / AppShell theo vai trò / toàn màn hình), client API sinh từ OpenAPI + `ApiError` từ ProblemDetails, i18n tiếng Việt, MSW cho test.
+- Xác thực: đăng nhập/đăng ký/xác nhận email/quên mật khẩu; access token trong bộ nhớ, refresh token ở `localStorage`, làm mới single-flight giữa các tab, chống open redirect (ADR 0010).
+- Công khai: trang chủ, tìm gia sư (bộ lọc đồng bộ URL), hồ sơ gia sư.
+- Học viên: đặt lịch đơn/định kỳ qua lưới tuần (giờ VN ↔ UTC có test), thanh toán VNPay Simulated/ví, kết quả thanh toán poll trạng thái, lịch học, chi tiết, huỷ, đánh giá, khiếu nại, ví.
+- Gia sư: hồ sơ, môn dạy, bằng cấp, lịch rảnh, xác nhận/từ chối, chốt buổi, rút tiền.
+- Admin: duyệt gia sư, người dùng, thanh toán, khiếu nại (cảnh báo ghi chú hiện cho cả hai bên), rút tiền, tài chính/đối soát.
+- Realtime: thông báo (upsert theo `updatedAt`), chat 1-1 có đính kèm, phòng học WebRTC P2P (perfect negotiation) + bảng trắng canvas.
+- Backend kèm theo: CSP trang giả lập cho phép origin web; `App:WebBaseUrl` phải https ngoài Development; rate limit riêng cho `/api/auth/refresh`; token chữ phụ tối `#a8a29a` (web + mobile).
+
+**Kiểm thử:** web vitest 352/352, Playwright E2E 31/31 (tìm → đặt → thanh toán, gia sư xác nhận + toast realtime, chat 2 tab, axe WCAG AA 14 trang × sáng/tối); backend unit 1018/1018, integration 635/635; mobile analyze + 24 test xanh. Ảnh chụp 1440/390 sáng/tối trong `docs/screenshots/phase-5/`.
+
+**Review:** code-reviewer + security-auditor — không có Nghiêm trọng; 3 mục Cao (tin chat thiếu khi quay lại, chia sẻ màn hình không dừng khi rời phòng, hỏng khi không có camera) và các mục Trung bình/Thấp đã sửa.
+
+**Tồn đọng:** chưa thử video với camera/mic vật lý và qua NAT/TURN; Google login chưa làm; chưa có CSP/`_headers` cho web (checklist GĐ8); job `e2e` trên CI chạy lần đầu khi push; backlog backend: `paymentExpiresAt`, `nextSessionId`/`nextSessionEndsAt` trong `BookingSummaryDto`, `counterpartLastReadAt` trong `ConversationDto`, ảnh đại diện, tín hiệu WebRTC cho nhiều tab; một test đồng thời hoàn tiền từng fail 1 lần (chập chờn, chạy lại đều xanh) cần theo dõi.
+
+**Cách chạy thử:** `docker compose -f infra/docker-compose.yml up -d` → `dotnet run --project backend/src/TutorPlatform.Api` → `cd web && npm run dev`; E2E: `cp web/.env.e2e.example web/.env.e2e` (điền giá trị) → `npx playwright test`.

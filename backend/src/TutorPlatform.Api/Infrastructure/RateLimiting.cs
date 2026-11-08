@@ -19,6 +19,20 @@ public sealed class AuthRateLimitOptions
 }
 
 /// <summary>
+/// Giới hạn tần suất riêng cho <c>POST /api/auth/refresh</c> (mục <c>RateLimiting:Refresh</c>) theo IP: rộng hơn đăng nhập
+/// (mặc định 60/phút) vì web gọi refresh mỗi lần mở tab/tải trang và mỗi 15 phút; refresh token là chuỗi ngẫu nhiên
+/// 256 bit nên không cần ngân sách chặt như dò mật khẩu, và không ăn chung ngân sách với login.
+/// </summary>
+public sealed class RefreshRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:Refresh";
+
+    public int PermitLimit { get; set; } = 60;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
+/// <summary>
 /// Giới hạn tần suất cho dữ liệu công khai đọc nặng (tìm kiếm, hồ sơ gia sư — mục <c>RateLimiting:Public</c>): đủ rộng
 /// cho người dùng thật, chặn thu thập dữ liệu hàng loạt.
 /// </summary>
@@ -139,8 +153,11 @@ public static class RateLimiting
     /// <summary>Policy cho tạo yêu cầu rút tiền: fixed window theo id người dùng.</summary>
     public const string WithdrawalCreatePolicy = "withdrawal-create";
 
-    /// <summary>Policy cho đăng ký/đăng nhập/làm mới/gửi lại mail/xác nhận: fixed window theo IP.</summary>
+    /// <summary>Policy cho đăng ký/đăng nhập/gửi lại mail/xác nhận/đặt lại mật khẩu: fixed window theo IP.</summary>
     public const string AuthPolicy = "auth";
+
+    /// <summary>Policy riêng cho làm mới token: fixed window theo IP, ngân sách rộng hơn <see cref="AuthPolicy"/>.</summary>
+    public const string RefreshPolicy = "auth-refresh";
 
     /// <summary>Policy cho API công khai truy vấn CSDL (tìm/xem gia sư): fixed window theo IP, ngân sách riêng.</summary>
     public const string PublicPolicy = "public";
@@ -157,6 +174,14 @@ public static class RateLimiting
             .AddOptions<AuthRateLimitOptions>()
             .BindConfiguration(AuthRateLimitOptions.SectionName)
             .Validate(o => o.PermitLimit > 0 && o.WindowSeconds > 0, "RateLimiting:Auth phải > 0.")
+            .ValidateOnStart();
+        services
+            .AddOptions<RefreshRateLimitOptions>()
+            .BindConfiguration(RefreshRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:Refresh phải > 0."
+            )
             .ValidateOnStart();
         services
             .AddOptions<PublicRateLimitOptions>()
@@ -239,6 +264,16 @@ public static class RateLimiting
                 {
                     var limits = httpContext
                         .RequestServices.GetRequiredService<IOptions<AuthRateLimitOptions>>()
+                        .Value;
+                    return PerIp(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                RefreshPolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<IOptions<RefreshRateLimitOptions>>()
                         .Value;
                     return PerIp(httpContext, limits.PermitLimit, limits.WindowSeconds);
                 }

@@ -56,7 +56,12 @@ public static class ApiServiceCollectionExtensions
         var origins = configuration.GetSection(CorsOriginsKey).Get<string[]>() ?? [];
         services.AddCors(options =>
             options.AddDefaultPolicy(policy =>
-                policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()
+                policy
+                    .WithOrigins(origins)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    // Web đọc Retry-After của 429 để tạm ngừng refresh/thử lại (không phải header CORS-safelisted).
+                    .WithExposedHeaders("Retry-After")
             )
         );
 

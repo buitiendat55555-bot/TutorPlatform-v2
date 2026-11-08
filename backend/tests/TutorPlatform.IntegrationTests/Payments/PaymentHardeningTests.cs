@@ -31,6 +31,8 @@ public class PaymentHardeningTests(ApiFactory factory) : DatabaseTest(factory)
         Factory.WithWebHostBuilder(b =>
         {
             b.UseEnvironment("Staging");
+            // Ngoài Development/Testing, App:WebBaseUrl bắt buộc https.
+            b.UseSetting("App:WebBaseUrl", "https://web.test");
             foreach (var (key, value) in settings)
             {
                 b.UseSetting(key, value);

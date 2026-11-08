@@ -60,6 +60,71 @@ jobs:
       - run: npm run lint
       - run: npm run test -- --run
       - run: npm run build # gồm tsc -b (kiểm tra kiểu)
+        env:
+          # Bản build production bắt buộc địa chỉ API; CI chỉ kiểm build nên dùng giá trị giả.
+          VITE_API_BASE_URL: https://api.example.invalid
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17
+        env:
+          POSTGRES_USER: postgres
+          # CSDL tạm của job, chỉ nghe trong runner ⇒ không cần mật khẩu.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      E2E_DB_CONNECTION: Host=localhost;Port=5432;Database=tutorplatform_e2e;Username=postgres
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Sinh bí mật ngẫu nhiên cho lần chạy
+        run: |
+          for name in E2E_DEMO_PASSWORD E2E_ADMIN_PASSWORD; do
+            value="Tp$(openssl rand -hex 12)9"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+          key="$(openssl rand -base64 48 | tr -d '\n')"
+          echo "::add-mask::$key"
+          echo "E2E_JWT_SIGNING_KEY=$key" >> "$GITHUB_ENV"
+      - name: Build backend trước (webServer chỉ còn khởi động)
+        working-directory: .
+        run: dotnet build backend/src/TutorPlatform.Api
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report/
+            web/test-results/
+          retention-days: 3
 
   mobile:
     name: Mobile (Flutter)

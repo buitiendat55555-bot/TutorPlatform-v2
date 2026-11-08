@@ -26,6 +26,20 @@ public class CorsTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Response_FromAllowedOrigin_ExposesRetryAfter()
+    {
+        // Web đọc Retry-After của 429 (không phải header CORS-safelisted) để tạm ngừng refresh.
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/health");
+        request.Headers.Add("Origin", "http://localhost:5173");
+
+        using var response = await client.SendAsync(request, Ct);
+
+        string.Join(",", response.Headers.GetValues("Access-Control-Expose-Headers"))
+            .ShouldContain("Retry-After", Case.Insensitive);
+    }
+
+    [Fact]
     public async Task Preflight_FromUnknownOrigin_HasNoAllowOriginHeader()
     {
         using var client = factory.CreateClient();

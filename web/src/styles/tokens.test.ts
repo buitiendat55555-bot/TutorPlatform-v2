@@ -30,7 +30,7 @@ const SKILL_DARK = {
   background: '#14171a',
   surface: '#1c2024',
   foreground: '#ece7df',
-  'muted-foreground': '#9a948c',
+  'muted-foreground': '#a8a29a',
   border: '#2c3238',
   primary: '#3fb59a',
   'primary-soft': '#183a33',

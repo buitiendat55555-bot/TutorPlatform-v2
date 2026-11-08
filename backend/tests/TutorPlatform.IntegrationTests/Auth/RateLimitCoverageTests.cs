@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.IntegrationTests.Infrastructure;
 
@@ -22,7 +23,6 @@ public class RateLimitCoverageTests(ApiFactory factory) : DatabaseTest(factory)
             "/api/auth/resend-confirmation",
             "/api/auth/login",
             "/api/auth/google",
-            "/api/auth/refresh",
             "/api/auth/forgot-password",
             "/api/auth/reset-password",
         ];
@@ -77,6 +77,40 @@ public class RateLimitCoverageTests(ApiFactory factory) : DatabaseTest(factory)
 
         using var second = await PostEmptyAsync(client, path);
         await ShouldBeRateLimitedAsync(second, window: 60);
+    }
+
+    [Fact]
+    public async Task Refresh_HasOwnBudget_NotSharedWithLogin()
+    {
+        // Refresh có policy riêng (RateLimiting:Refresh): hết ngân sách đăng nhập vẫn làm mới được, và ngược lại.
+        await using var limited = Factory.WithWebHostBuilder(b =>
+            b.UseSetting("RateLimiting:Auth:PermitLimit", "1")
+                .UseSetting("RateLimiting:Refresh:PermitLimit", "2")
+        );
+        using var client = limited.CreateClient();
+
+        (await PostEmptyAsync(client, "/api/auth/login")).Dispose();
+        using (var blockedLogin = await PostEmptyAsync(client, "/api/auth/login"))
+        {
+            blockedLogin.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+        }
+
+        for (var i = 0; i < 2; i++)
+        {
+            using var refresh = await PostEmptyAsync(client, "/api/auth/refresh");
+            refresh.StatusCode.ShouldNotBe(HttpStatusCode.TooManyRequests);
+        }
+
+        using var third = await PostEmptyAsync(client, "/api/auth/refresh");
+        await ShouldBeRateLimitedAsync(third, window: 60);
+    }
+
+    [Fact]
+    public void Refresh_DefaultBudget_IsWiderThanLogin()
+    {
+        new RefreshRateLimitOptions().PermitLimit.ShouldBeGreaterThan(
+            new AuthRateLimitOptions().PermitLimit
+        );
     }
 
     [Fact]

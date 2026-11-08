@@ -1,0 +1,46 @@
+/** Khung trang: header công khai, footer, sidebar ứng dụng theo vai trò. */
+export const shell = {
+  header: {
+    homeLabel: 'TutorPlatform — về trang chủ',
+    mainNav: 'Điều hướng chính',
+    findTutor: 'Tìm gia sư',
+    becomeTutor: 'Trở thành gia sư',
+    login: 'Đăng nhập',
+    register: 'Đăng ký',
+    menuTitle: 'Menu',
+  },
+  footer: {
+    explore: 'Khám phá',
+    forTutors: 'Dành cho gia sư',
+    about: 'Về dự án',
+    aboutBody: 'Đồ án chuyên ngành về học cùng gia sư trực tuyến, kèm trợ giảng AI chạy trên máy.',
+  },
+  app: {
+    sidebarLabel: 'Menu ứng dụng',
+    bottomNavLabel: 'Điều hướng nhanh',
+    roles: {
+      Student: 'Học viên',
+      Tutor: 'Gia sư',
+      Admin: 'Quản trị',
+    },
+    nav: {
+      bookings: 'Lịch học',
+      findTutor: 'Tìm gia sư',
+      messages: 'Tin nhắn',
+      wallet: 'Ví',
+      notifications: 'Thông báo',
+      tutorHome: 'Tổng quan',
+      teaching: 'Lịch dạy',
+      profile: 'Hồ sơ',
+      availability: 'Lịch rảnh',
+      walletWithdraw: 'Ví & rút tiền',
+      adminHome: 'Tổng quan',
+      adminTutors: 'Duyệt gia sư',
+      adminUsers: 'Người dùng',
+      adminPayments: 'Thanh toán',
+      adminDisputes: 'Khiếu nại',
+      adminWithdrawals: 'Rút tiền',
+      adminFinance: 'Tài chính',
+    },
+  },
+} as const

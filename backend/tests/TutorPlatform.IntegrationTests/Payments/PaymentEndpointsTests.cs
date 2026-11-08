@@ -507,6 +507,9 @@ public class PaymentEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
             page.Headers.GetValues("Content-Security-Policy")
                 .Single()
                 .ShouldContain("default-src 'none'");
+            page.Headers.GetValues("Content-Security-Policy")
+                .Single()
+                .ShouldMatch(@"form-action 'self' https?://[^ ;]+");
         }
 
         // URL bị sửa số tiền → chữ ký sai.

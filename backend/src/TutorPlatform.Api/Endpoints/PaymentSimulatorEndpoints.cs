@@ -29,8 +29,8 @@ public sealed class PaymentSimulatorEndpoints : IEndpointGroup
         ApiMessages.SimulatorOrder
     );
 
-    private const string ContentSecurityPolicy =
-        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'";
+    private const string ContentSecurityPolicyPrefix =
+        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'";
 
     public void Map(IEndpointRouteBuilder app)
     {
@@ -142,10 +142,29 @@ public sealed class PaymentSimulatorEndpoints : IEndpointGroup
         public Task ExecuteAsync(HttpContext httpContext)
         {
             ArgumentNullException.ThrowIfNull(httpContext);
-            httpContext.Response.Headers.ContentSecurityPolicy = ContentSecurityPolicy;
+            httpContext.Response.Headers.ContentSecurityPolicy = BuildContentSecurityPolicy(
+                httpContext.RequestServices.GetRequiredService<IOptions<AppOptions>>().Value
+            );
             return TypedResults
                 .Content(body, "text/html; charset=utf-8", Encoding.UTF8, statusCode)
                 .ExecuteAsync(httpContext);
+        }
+
+        /// <summary>
+        /// <c>form-action</c> phải liệt kê cả origin web: Chrome áp nó cho cả redirect sau khi gửi form,
+        /// nên thiếu origin này thì trang kết quả (<c>App:WebBaseUrl</c>) bị chặn.
+        /// </summary>
+        private static string BuildContentSecurityPolicy(AppOptions app)
+        {
+            var webOrigin = Uri.TryCreate(app.WebBaseUrl, UriKind.Absolute, out var uri)
+                ? uri.GetLeftPart(UriPartial.Authority)
+                : null;
+            var formAction = webOrigin is null ? "'self'" : $"'self' {webOrigin}";
+            return ContentSecurityPolicyPrefix.Replace(
+                    "form-action 'self'",
+                    $"form-action {formAction}",
+                    StringComparison.Ordinal
+                ) + "; frame-ancestors 'none'";
         }
     }
 }
