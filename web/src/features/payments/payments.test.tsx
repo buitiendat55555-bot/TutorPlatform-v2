@@ -43,6 +43,13 @@ describe('isSafePaymentUrl', () => {
     ['javascript:alert(1)', false],
     ['https://user:pass@evil.example', false],
     ['không phải url', false],
+    ['https://pay.vnpay.vn/vpcpay.html?x=1', true],
+    // https tới máy chủ lạ / giả mạo tên miền / cổng lạ ⇒ chặn.
+    ['https://evil.example/pay', false],
+    ['https://sandbox.vnpayment.vn.evil.example/pay', false],
+    ['https://sandbox.vnpayment.vn:8443/pay', false],
+    ['http://sandbox.vnpayment.vn/pay', false],
+    ['http://localhost:5081/api/payments/simulator', false],
   ])('%s ⇒ %s', (url, ok) => {
     expect(isSafePaymentUrl(url, 'http://localhost:5080')).toBe(ok)
   })

@@ -1,9 +1,10 @@
 import createClient from 'openapi-fetch'
 
 import type { paths } from '@/api/generated/schema'
+import { resolveApiBaseUrl } from '@/api/baseUrl'
 import { networkError, toApiError } from '@/api/problem'
 
-export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5080'
+export const API_BASE_URL: string = resolveApiBaseUrl(import.meta.env)
 
 /**
  * Chỗ cắm xác thực cho wrapper `fetch` (Task 2 lắp `authStore` + refresh vào đây).
