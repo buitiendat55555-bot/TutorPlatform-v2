@@ -22,6 +22,7 @@ import 'package:tutorplatform/features/payments/presentation/payment_result_scre
 import 'package:tutorplatform/features/payments/presentation/payment_web_view_screen.dart';
 import 'package:tutorplatform/features/tutors/presentation/search_screen.dart';
 import 'package:tutorplatform/features/tutors/presentation/tutor_profile_screen.dart';
+import 'package:tutorplatform/features/wallet/presentation/wallet_screen.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 export 'package:tutorplatform/app/route_guard.dart' show AppRoutes;
@@ -138,10 +139,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             AppRoutes.messages,
             (context, _) => PlaceholderScreen(title: context.l10n.navMessages),
           ),
-          _branch(
-            AppRoutes.wallet,
-            (context, _) => PlaceholderScreen(title: context.l10n.navWallet),
-          ),
+          _branch(AppRoutes.wallet, (_, _) => const WalletScreen()),
           _branch(AppRoutes.account, (_, _) => const AccountScreen()),
         ],
       ),
