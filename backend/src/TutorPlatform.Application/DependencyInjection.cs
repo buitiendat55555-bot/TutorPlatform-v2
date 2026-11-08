@@ -31,6 +31,23 @@ public static class DependencyInjection
         services.AddScoped<EscrowLedger>();
         services.AddScoped<Withdrawals.WithdrawalTransitions>();
         services.AddSingleton<Common.Jobs.JobFailureTracker>();
+        services.AddScoped<Chat.Common.ConversationReader>();
+        services.AddSingleton<Chat.ChatMessageRateLimiter>();
+        services.AddSingleton<Chat.ChatReadRateLimiter>();
+        services.AddSingleton<Chat.ChatTypingThrottle>();
+        services.AddScoped<Notifications.INotificationService, Notifications.NotificationService>();
+        services.AddScoped<Notifications.BookingNotifier>();
+        services.AddScoped<Classroom.ClassroomAccess>();
+        services.AddScoped<Classroom.WhiteboardSnapshots>();
+        services.AddScoped<Classroom.ClassroomRoomGuard>();
+        services.AddSingleton<Classroom.IWhiteboardStore, Classroom.WhiteboardStore>();
+        services.AddSingleton<Classroom.ClassroomRateLimiter>();
+        services.AddSingleton<Classroom.ClassroomAvailabilityCache>();
+        services.AddScoped<
+            Classroom.IClassroomAvailability,
+            Classroom.CachedClassroomAvailability
+        >();
+        services.AddScoped<Classroom.ClassroomSweeper>();
 
         return services;
     }

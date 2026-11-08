@@ -4,12 +4,14 @@ using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Application.Tutors.Common;
 using TutorPlatform.Application.Wallet;
 using TutorPlatform.Application.Withdrawals.Abstractions;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Withdrawals;
 
 namespace TutorPlatform.Application.Withdrawals;
@@ -266,7 +268,8 @@ public sealed class ApproveWithdrawalCommandHandler(
     IQueryExecutor executor,
     ICurrentUser currentUser,
     TimeProvider timeProvider,
-    WalletSettings settings
+    WalletSettings settings,
+    INotificationService notifications
 ) : ICommandHandler<ApproveWithdrawalCommand, Result<AdminWithdrawalDto>>
 {
     public async ValueTask<Result<AdminWithdrawalDto>> Handle(
@@ -292,6 +295,11 @@ public sealed class ApproveWithdrawalCommandHandler(
             w =>
             {
                 w.MarkPaid(adminId, timeProvider.GetUtcNow(), command.Reference);
+                notifications.Notify(
+                    w.UserId,
+                    NotificationType.WithdrawalPaid,
+                    new NotificationArgs { Amount = w.Amount, WithdrawalId = w.Id }
+                );
                 return
                 [
                     new LedgerLine(LedgerAccountKey.WithdrawalHold(w.UserId), -w.Amount),
@@ -335,7 +343,8 @@ public sealed class RejectWithdrawalCommandHandler(
     IUserDirectory users,
     IQueryExecutor executor,
     ICurrentUser currentUser,
-    TimeProvider timeProvider
+    TimeProvider timeProvider,
+    INotificationService notifications
 ) : ICommandHandler<RejectWithdrawalCommand, Result<AdminWithdrawalDto>>
 {
     public async ValueTask<Result<AdminWithdrawalDto>> Handle(
@@ -355,6 +364,16 @@ public sealed class RejectWithdrawalCommandHandler(
             w =>
             {
                 w.Reject(adminId, command.Reason, timeProvider.GetUtcNow());
+                notifications.Notify(
+                    w.UserId,
+                    NotificationType.WithdrawalRejected,
+                    new NotificationArgs
+                    {
+                        Amount = w.Amount,
+                        Reason = command.Reason,
+                        WithdrawalId = w.Id,
+                    }
+                );
                 return WithdrawalTransitions.ReturnToAvailable(w);
             },
             cancellationToken

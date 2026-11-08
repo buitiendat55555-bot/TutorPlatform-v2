@@ -390,6 +390,101 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         report.GetProperty("ok").GetBoolean().ShouldBeTrue(report.ToString());
     }
 
+    [Fact]
+    public async Task Demo_Realtime_ConversationsMessagesNotifications_IdempotentAndVisibleViaApi()
+    {
+        await Factory.SeedReferenceDataAsync();
+        await RunDemoAsync(FullDemo);
+        var first = await RealtimeCountsAsync();
+        await RunDemoAsync(FullDemo);
+        var second = await RealtimeCountsAsync();
+
+        second.ShouldBe(first);
+        first.Conversations.ShouldBe(SeedData.Conversations.Count);
+        first.Messages.ShouldBe(SeedData.Conversations.Sum(c => c.Messages.Count));
+        // Lịch chờ xác nhận 2 (BookingPaid chưa đọc) + đã xác nhận 2 (BookingPaid + BookingConfirmed, đã đọc) + 4 buổi
+        // đã giải ngân (đã đọc) + 1 khiếu nại đang mở (chưa đọc) + 1 tin nhắn gia sư chưa đọc.
+        first.Notifications.ShouldBe(10);
+        first.Unread.ShouldBe(4);
+
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (
+                await db.Messages.AllAsync(m => m.Type == Domain.Chat.MessageType.Text, Ct)
+            ).ShouldBeTrue();
+            var titles = await db.Notifications.Select(n => n.Title).ToListAsync(Ct);
+            titles.ShouldAllBe(t => !string.IsNullOrWhiteSpace(t));
+        }
+
+        // Gia sư Quân đăng nhập bằng mật khẩu demo: 1 tin chưa đọc trong hội thoại với Khánh Linh, thông báo chưa đọc
+        // gồm BookingPaid + NewMessage.
+        var api = new AuthApi(Factory, Factory.CreateClient());
+        var quan = SeedData.Conversations.Single(c => !c.TutorHasReadAll);
+        using var login = await api.LoginAsync(quan.TutorEmail, DemoPassword);
+        login.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var loginJson = await AuthApi.ReadJsonAsync(login);
+        var token = loginJson.RootElement.GetProperty("accessToken").GetString()!;
+
+        var conversations = await GetJsonAsync(api.Client, "/api/conversations", token);
+        var item = conversations.GetProperty("items").EnumerateArray().ShouldHaveSingleItem();
+        item.GetProperty("unreadCount").GetInt32().ShouldBe(1);
+        item.GetProperty("counterpart")
+            .GetProperty("fullName")
+            .GetString()
+            .ShouldBe("Lê Khánh Linh");
+        item.GetProperty("lastMessage")
+            .GetProperty("preview")
+            .GetString()!
+            .ShouldStartWith("Dạ em vừa đặt lịch");
+
+        var messages = await GetJsonAsync(
+            api.Client,
+            $"/api/conversations/{item.GetProperty("id").GetGuid()}/messages",
+            token
+        );
+        messages.GetProperty("items").GetArrayLength().ShouldBe(quan.Messages.Count);
+
+        var unread = await GetJsonAsync(api.Client, "/api/notifications/unread-count", token);
+        unread.GetProperty("count").GetInt32().ShouldBe(2);
+        var notifications = await GetJsonAsync(api.Client, "/api/notifications", token);
+        notifications
+            .GetProperty("items")
+            .EnumerateArray()
+            .Where(n => !n.GetProperty("isRead").GetBoolean())
+            .Select(n => n.GetProperty("type").GetString())
+            .ShouldBe(["BookingPaid", "NewMessage"], ignoreOrder: true);
+    }
+
+    private static async Task<JsonElement> GetJsonAsync(HttpClient client, string url, string token)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var response = await client.SendAsync(request, Ct);
+        var body = await response.Content.ReadAsStringAsync(Ct);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, body);
+        return JsonDocument.Parse(body).RootElement.Clone();
+    }
+
+    private async Task<RealtimeCounts> RealtimeCountsAsync()
+    {
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        return new RealtimeCounts(
+            await db.Conversations.CountAsync(Ct),
+            await db.Messages.CountAsync(Ct),
+            await db.Notifications.CountAsync(Ct),
+            await db.Notifications.CountAsync(n => n.ReadAt == null, Ct)
+        );
+    }
+
+    private sealed record RealtimeCounts(
+        int Conversations,
+        int Messages,
+        int Notifications,
+        int Unread
+    );
+
     private async Task<FinanceCounts> FinanceCountsAsync()
     {
         await using var scope = Factory.CreateScope();

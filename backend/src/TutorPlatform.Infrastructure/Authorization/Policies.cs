@@ -11,4 +11,7 @@ public static class Policies
 
     /// <summary>Người dùng có ví (học viên hoặc gia sư): xem ví, lịch sử giao dịch, rút tiền.</summary>
     public const string WalletUser = "WalletUser";
+
+    /// <summary>Người dùng chat được (học viên hoặc gia sư) — admin không đọc chat (R1).</summary>
+    public const string ChatUser = "ChatUser";
 }

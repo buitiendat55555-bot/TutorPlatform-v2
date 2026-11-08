@@ -253,6 +253,22 @@ public class EscrowHandlerTests
         new PayoutSettings(percent).PlatformFee(amount).ShouldBe(fee);
 
     [Theory]
+    [InlineData(300_005, 10, 30_001, 270_004)]
+    [InlineData(1_000_000, 0, 0, 1_000_000)]
+    public void Split_UsesBookingPercent_FallsBackToSettings_TutorGetsAmountMinusFee(
+        int amount,
+        int bookingPercent,
+        int fee,
+        int net
+    )
+    {
+        var settings = new PayoutSettings(20);
+        settings.Split(amount, bookingPercent).ShouldBe((fee, net));
+        // Booking cũ chưa chốt % phí: dùng % cấu hình hiện tại (20%).
+        settings.Split(100_000, null).ShouldBe((20_000m, 80_000m));
+    }
+
+    [Theory]
     [InlineData(-1)]
     [InlineData(50.01)]
     public void PayoutSettings_FeeOutOfRange_Throws(double percent) =>
@@ -433,6 +449,7 @@ public class EscrowHandlerTests
             _ctx.Time,
             _ctx.Settings,
             new JobFailureTracker(_ctx.Time),
+            _ctx.Notifier(),
             NullLogger<ExpirePendingBookingsCommandHandler>.Instance
         );
 
@@ -446,6 +463,7 @@ public class EscrowHandlerTests
             _ctx.Payouts,
             _ctx.Time,
             tracker ?? new JobFailureTracker(_ctx.Time),
+            _ctx.Notifier(),
             NullLogger<ReleaseDuePayoutsCommandHandler>.Instance
         ).Handle(new ReleaseDuePayoutsCommand(), Ct);
 
@@ -461,7 +479,8 @@ public class EscrowHandlerTests
             _ctx.Executor,
             _ctx.UnitOfWork,
             _ctx.CurrentUser,
-            _ctx.Time
+            _ctx.Time,
+            _ctx.Notifier()
         ).Handle(new OpenDisputeCommand(bookingId, sessionId, reason), Ct);
 
     private async Task<Result<DisputeDto>> ResolveAsync(
@@ -477,6 +496,7 @@ public class EscrowHandlerTests
             _ctx.UnitOfWork,
             _ctx.Escrow(),
             _ctx.CurrentUser,
-            _ctx.Time
+            _ctx.Time,
+            _ctx.Notifier()
         ).Handle(new ResolveDisputeCommand(disputeId, action, note), Ct);
 }

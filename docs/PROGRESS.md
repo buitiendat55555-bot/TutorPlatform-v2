@@ -38,3 +38,20 @@ Tóm tắt kết quả từng giai đoạn (chi tiết kế hoạch ở `docs/pl
 **Tồn đọng:** chưa thử với tài khoản VNPay sandbox thật (cần `VnPay:TmnCode`/`VnPay:HashSecret` + URL công khai cho IPN); hoàn tiền qua API VNPay, `querydr`, chi hộ tự động để backlog; `UseForwardedHeaders` cho rate limit/`vnp_IpAddr` sau proxy (GD8). CSDL dev đã áp 2 migration dữ liệu mới.
 
 **Cách chạy thử:** chạy API ở Development (Provider=Simulated) → đặt lịch → `POST /api/bookings/{id}/payments` → mở `paymentUrl` (trang giả lập) → bấm "Thành công" → xem `/api/wallet`, `/api/admin/finance/integrity`.
+
+## Giai đoạn 4 — Realtime (☑ 2026-11-08)
+
+**Đã làm (backend):**
+- SignalR: `ChatHub`, `NotificationHub`, `ClassroomHub`; JWT qua query chỉ cho `/hubs`, đóng kết nối khi token hết hạn, giới hạn message 64 KB; sự kiện chỉ đẩy sau khi giao dịch commit (ADR 0008).
+- Chat 1-1 (văn bản, ảnh, file): lưu rồi phát, phân trang con trỏ, chưa đọc/đã đọc, typing, đính kèm kiểm magic bytes, job dọn tệp mồ côi, hạn mức dung lượng.
+- Thông báo lưu DB + đẩy realtime, gắn vào đặt lịch, thanh toán, giải ngân, khiếu nại, rút tiền, duyệt hồ sơ; tin nhắn mới gộp theo hội thoại (upsert theo `updatedAt`).
+- Phòng học: bảng trắng cộng tác (trạng thái trong bộ nhớ + ảnh chụp lưu DB) và signaling WebRTC P2P (ADR 0009); cửa sổ vào lớp, kiểm lại booking bị huỷ.
+- Hợp đồng sự kiện hub ở `docs/realtime-contract.md`; seed hội thoại/tin nhắn/thông báo demo; client web sinh lại.
+
+**Kiểm thử:** unit 1005/1005, integration 633/633 (2 `HubConnection` thật qua TestServer, `Phase4FlowTests`), web lint/tsc/test 14/14, mobile analyze + 24 test xanh.
+
+**Review:** security-auditor không có Nghiêm trọng (1 Cao: `SaveSnapshot` ghi ồ ạt — đã sửa bằng bỏ qua khi chưa đổi, limiter riêng, trần 50 ảnh/2 MB); code-reviewer không có Nghiêm trọng/Cao. Các mục Trung bình (trần kết nối/người, throttle typing/markRead, hạn mức đính kèm, mốc tin cuối/đã đọc lùi khi đồng thời, thông báo gộp, bảng trắng nạp trống) và phần lớn mục Thấp đã sửa.
+
+**Tồn đọng:** trạng thái phòng học, presence và limiter nằm trong bộ nhớ nên chỉ đúng với 1 instance (Redis backplane là backlog); `schema.ts` thêm `updatedAt` bằng tay, cần chạy lại `npm run gen:api` khi API đang chạy; ghi chú xử lý khiếu nại nay hiện cho cả hai bên (GD5 cần tách ghi chú nội bộ); TURN credential tĩnh và token trong query cần lưu ý khi deploy (GD8); phân trang con trỏ không đảm bảo tin commit muộn có `sent_at` cũ hơn con trỏ.
+
+**Cách chạy thử:** chạy API → đăng nhập hai tài khoản demo → nối `/hubs/chat` (hoặc dùng `Phase4FlowTests`) → gửi tin, đặt lịch, xem `NotificationReceived`; mô tả sự kiện ở `docs/realtime-contract.md`.

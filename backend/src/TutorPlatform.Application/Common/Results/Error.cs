@@ -74,4 +74,7 @@ public sealed record Error
 
     public static Error Failure(string code, string description) =>
         new(code, description, ErrorType.Failure);
+
+    public static Error TooManyRequests(string code, string description) =>
+        new(code, description, ErrorType.TooManyRequests);
 }

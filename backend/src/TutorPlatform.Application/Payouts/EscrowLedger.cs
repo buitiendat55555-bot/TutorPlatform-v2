@@ -69,14 +69,11 @@ public sealed class EscrowLedger(
         }
 
         // % phí chốt lúc thanh toán; dữ liệu trả trước khi có cột dùng cấu hình hiện tại.
-        var fee = PayoutSettings.PlatformFee(
-            session.Amount,
-            booking.PlatformFeePercent ?? settings.PlatformFeePercent
-        );
+        var (fee, tutorNet) = settings.Split(session.Amount, booking.PlatformFeePercent);
         var lines = new List<LedgerLine>
         {
             new(LedgerAccountKey.Escrow(booking.StudentId), -session.Amount),
-            new(LedgerAccountKey.Available(tutorUserId), session.Amount - fee),
+            new(LedgerAccountKey.Available(tutorUserId), tutorNet),
             new(LedgerAccountKey.PlatformRevenue, fee),
         };
         lines.RemoveAll(l => l.Amount == 0);

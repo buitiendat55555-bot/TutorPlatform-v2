@@ -6,10 +6,12 @@ using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Notifications;
 
 namespace TutorPlatform.Application.Payments.PayWithWallet;
 
@@ -38,7 +40,8 @@ public sealed class PayWithWalletCommandHandler(
     ICurrentUser currentUser,
     TimeProvider timeProvider,
     BookingSettings settings,
-    PayoutSettings payouts
+    PayoutSettings payouts,
+    BookingNotifier notifier
 ) : ICommandHandler<PayWithWalletCommand, Result<BookingDto>>
 {
     public async ValueTask<Result<BookingDto>> Handle(
@@ -111,6 +114,13 @@ public sealed class PayWithWalletCommandHandler(
         {
             return BookingErrors.FromDomain(ex);
         }
+
+        await notifier.NotifyAsync(
+            booking,
+            NotificationType.BookingPaid,
+            BookingRecipients.Tutor,
+            cancellationToken: cancellationToken
+        );
 
         // Lưu booking TRƯỚC khi ghi sổ: UPDATE kiểm xmin và khoá dòng booking trước khi PostAsync khoá tài khoản — thứ
         // tự khoá luôn booking → tài khoản (P12). Thanh toán song song (IPN/job) đã đổi booking ⇒ xung đột ngay tại đây.

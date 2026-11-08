@@ -122,5 +122,10 @@ public class PagedResultTests
             IQueryable<T> query,
             CancellationToken cancellationToken = default
         ) => Task.FromResult(query.Any());
+
+        public Task<long> SumAsync(
+            IQueryable<long> query,
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult(query.Sum());
     }
 }

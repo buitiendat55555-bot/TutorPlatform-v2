@@ -4,8 +4,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Admin.Finance;
 using TutorPlatform.Application.Bookings.Abstractions;
+using TutorPlatform.Application.Chat.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Realtime;
 using TutorPlatform.Application.Ledger;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payments.Abstractions;
 using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Application.Withdrawals.Abstractions;
@@ -15,6 +18,7 @@ using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Payments;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.Infrastructure.Persistence.Seeding;
+using TutorPlatform.Infrastructure.Realtime;
 
 namespace TutorPlatform.Infrastructure;
 
@@ -35,6 +39,7 @@ public static class DependencyInjection
 
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<AuditableEntityInterceptor>();
+        services.TryAddSingleton<PostCommitInterceptor>();
 
         // Cho phép host (vd. test) đăng ký DbContext theo cách riêng trước khi gọi hàm này.
         if (!services.Any(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>)))
@@ -53,7 +58,10 @@ public static class DependencyInjection
                 (sp, options) =>
                     AppDbContextOptions
                         .Configure(options, connectionString)
-                        .AddInterceptors(sp.GetRequiredService<AuditableEntityInterceptor>())
+                        .AddInterceptors(
+                            sp.GetRequiredService<AuditableEntityInterceptor>(),
+                            sp.GetRequiredService<PostCommitInterceptor>()
+                        )
             );
         }
 
@@ -67,6 +75,23 @@ public static class DependencyInjection
         services.AddScoped<ILedgerService, LedgerService>();
         services.AddScoped<IWithdrawalRepository, WithdrawalRepository>();
         services.AddScoped<IFinanceReadService, FinanceReadService>();
+        services.AddScoped<IRealtimePublisher, RealtimePublisher>();
+        services.AddScoped<IChatRepository, ChatRepository>();
+        services.AddScoped<
+            Application.Notifications.Abstractions.INotificationRepository,
+            NotificationRepository
+        >();
+        services.AddScoped<INotificationDelivery, NotificationDelivery>();
+        services.TryAddSingleton<IPushSender, NoOpPushSender>();
+        services.TryAddSingleton(sp =>
+            ChatSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
+        );
+        services.TryAddSingleton<IPresenceTracker>(sp =>
+            RealtimeSettingsFactory.CreatePresenceTracker(sp.GetRequiredService<IConfiguration>())
+        );
+        services.TryAddSingleton(sp =>
+            ClassroomSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
+        );
         services.AddPayments();
         services.TryAddSingleton(sp =>
             BookingSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())

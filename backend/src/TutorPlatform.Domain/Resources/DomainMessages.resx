@@ -295,4 +295,51 @@
     <value>Mã giao dịch chuyển khoản tối đa {0} ký tự.</value>
     <comment>{0}: số ký tự tối đa</comment>
   </data>
+  <data name="ChatInvalidParticipants" xml:space="preserve">
+    <value>Hội thoại phải gồm hai người dùng khác nhau.</value>
+  </data>
+  <data name="ChatNotParticipant" xml:space="preserve">
+    <value>Bạn không thuộc hội thoại này.</value>
+  </data>
+  <data name="ChatInvalidMessageType" xml:space="preserve">
+    <value>Loại tin nhắn không hợp lệ.</value>
+  </data>
+  <data name="ChatInvalidContent" xml:space="preserve">
+    <value>Nội dung tin nhắn không được để trống và tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="ChatInvalidAttachment" xml:space="preserve">
+    <value>Tệp đính kèm không hợp lệ hoặc đã được dùng.</value>
+  </data>
+  <data name="ChatAttachmentTooLarge" xml:space="preserve">
+    <value>Tệp đính kèm không được rỗng và tối đa {0} MB.</value>
+    <comment>{0}: dung lượng tối đa (MB)</comment>
+  </data>
+  <data name="NotificationInvalidUser" xml:space="preserve">
+    <value>Thông báo phải có người nhận.</value>
+  </data>
+  <data name="NotificationInvalidType" xml:space="preserve">
+    <value>Loại thông báo không hợp lệ.</value>
+  </data>
+  <data name="NotificationInvalidTitle" xml:space="preserve">
+    <value>Tiêu đề thông báo không được để trống và tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="NotificationInvalidBody" xml:space="preserve">
+    <value>Nội dung thông báo không được để trống và tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="NotificationInvalidData" xml:space="preserve">
+    <value>Dữ liệu kèm thông báo phải là đối tượng JSON tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="NotificationAlreadyRead" xml:space="preserve">
+    <value>Thông báo đã đọc, không thể gộp thêm nội dung.</value>
+  </data>
+  <data name="ClassroomInvalidSnapshot" xml:space="preserve">
+    <value>Ảnh chụp bảng trắng không hợp lệ.</value>
+  </data>
+  <data name="BookingInvalidMeetingUrl" xml:space="preserve">
+    <value>Link phòng học phải là địa chỉ http/https hợp lệ.</value>
+  </data>
 </root>

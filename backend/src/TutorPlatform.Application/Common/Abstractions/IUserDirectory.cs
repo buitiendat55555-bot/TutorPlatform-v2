@@ -27,6 +27,12 @@ public interface IUserDirectory
     /// <summary>Tập người dùng dạng truy vấn được (lọc/ghép/chiếu), thực thi qua <see cref="IQueryExecutor"/>.</summary>
     IQueryable<DirectoryUser> Users { get; }
 
+    /// <summary>Id các tài khoản có vai trò <paramref name="role"/> và không bị admin khoá (vd. mọi Admin để báo khiếu nại).</summary>
+    Task<IReadOnlyList<Guid>> GetActiveIdsInRoleAsync(
+        string role,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>Tra nhiều người dùng theo id (id không tồn tại thì không có trong kết quả).</summary>
     Task<IReadOnlyDictionary<Guid, DirectoryUser>> GetByIdsAsync(
         IReadOnlyCollection<Guid> ids,

@@ -5,8 +5,10 @@ using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Jobs;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Notifications;
 
 namespace TutorPlatform.Application.Bookings.AutoComplete;
 
@@ -33,6 +35,7 @@ public sealed class AutoCompleteSessionsCommandHandler(
     TimeProvider timeProvider,
     BookingSettings settings,
     JobFailureTracker failures,
+    BookingNotifier notifier,
     ILogger<AutoCompleteSessionsCommandHandler> logger
 ) : ICommandHandler<AutoCompleteSessionsCommand, int>
 {
@@ -91,15 +94,24 @@ public sealed class AutoCompleteSessionsCommandHandler(
             return false;
         }
 
+        BookingSession session;
         try
         {
-            booking.AutoCompleteSession(due.SessionId, now, settings.Policy);
+            session = booking.AutoCompleteSession(due.SessionId, now, settings.Policy);
         }
         catch (DomainException)
         {
             // Gia sư vừa chốt / lịch đổi trạng thái khi đọc lại — không còn gì để làm.
             return false;
         }
+
+        await notifier.NotifyAsync(
+            booking,
+            NotificationType.SessionAutoCompleted,
+            BookingRecipients.Both,
+            new NotificationArgs { SessionId = session.Id, StartsAt = session.StartsAt },
+            cancellationToken
+        );
 
         try
         {

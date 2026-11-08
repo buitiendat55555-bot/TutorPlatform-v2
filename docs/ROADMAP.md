@@ -8,7 +8,7 @@ Mỗi giai đoạn chạy bằng `/phase <số>`. Claude cập nhật cột Tr�
 | 1 | Nền backend | Domain entities + ERD, EF Core migrations, seed demo, Identity + JWT + refresh token, phân quyền 3 vai trò, ProblemDetails, OpenAPI/Scalar, logging Serilog | Đăng ký/đăng nhập qua API có test tích hợp | ☑ |
 | 2 | Nghiệp vụ gia sư | Hồ sơ gia sư + upload + duyệt, tìm kiếm/lọc, lịch rảnh, đặt lịch (đơn + định kỳ), huỷ, đánh giá, nhắc lịch (background job) | Luồng tìm → đặt → hoàn thành → đánh giá chạy qua API | ☑ |
 | 3 | Thanh toán | VNPay sandbox (tạo URL, IPN, return), ví escrow, giải ngân, hoàn tiền, rút tiền, đối soát admin | Test IPN giả lập; số dư ví đúng trong mọi kịch bản | ☑ |
-| 4 | Realtime | SignalR: chat 1-1, thông báo, bảng trắng; phòng học video (Jitsi nhúng hoặc WebRTC) | 2 client chat được; thông báo đặt lịch realtime | ☐ |
+| 4 | Realtime | SignalR: chat 1-1, thông báo, bảng trắng; phòng học video (Jitsi nhúng hoặc WebRTC) | 2 client chat được; thông báo đặt lịch realtime | ☑ |
 | 5 | Web React | Trang công khai, học viên, gia sư, admin; client API sinh từ OpenAPI | E2E Playwright cho tìm → đặt → thanh toán | ☐ |
 | 6 | Mobile Flutter | Đăng nhập, tìm gia sư, đặt lịch, thanh toán (WebView VNPay), lịch học, chat, thông báo | Chạy trên Android emulator; widget test màn chính | ☐ |
 | 7 | Trợ giảng AI cục bộ | Ollama chat streaming, chế độ gợi ý/giải thích, RAG pgvector + trích dẫn, sinh quiz/flashcard/tóm tắt, gợi ý gia sư bằng embedding, Whisper.net STT, giới hạn + kiểm duyệt; tích hợp web + mobile | Hoạt động khi ngắt Internet; bộ câu hỏi đánh giá RAG đạt ngưỡng | ☐ |

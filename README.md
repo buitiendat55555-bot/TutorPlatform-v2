@@ -72,7 +72,7 @@ Mỗi lần khởi động, sau bước migrate (nếu `Database:MigrateOnStartu
 | Cờ | Mặc định | Nội dung |
 |---|---|---|
 | `Seed:ReferenceData` | `true` (cả production) | 3 vai trò, 12 môn học, 6 cấp học |
-| `Seed:Demo` | `false`; profile `http` trong `launchSettings.json` bật `true` | 1 admin, 3 học viên, 6 gia sư (4 đã duyệt, 2 chờ duyệt), mọi tài khoản đã xác nhận email; gia sư có môn/cấp, lịch rảnh hằng tuần (tối các ngày thường + cuối tuần), video giới thiệu; 7 lịch đặt mẫu tính tương đối theo ngày chạy seed (3 đã hoàn thành có đánh giá và đã giải ngân, 1 định kỳ 4 tuần đã xác nhận, 2 chờ xác nhận, 1 buổi hôm qua đang bị khiếu nại) — lịch mẫu chỉ tạo khi giữa học viên và gia sư demo chưa có lịch nào, điểm đánh giá luôn tính lại từ bảng `reviews`; mọi lịch mẫu đã trả qua cổng giả lập (payment + bút toán sổ cái), kèm 1 yêu cầu rút tiền chờ duyệt của gia sư Lan — sổ cái qua kiểm tra toàn vẹn sau seed |
+| `Seed:Demo` | `false`; profile `http` trong `launchSettings.json` bật `true` | 1 admin, 3 học viên, 6 gia sư (4 đã duyệt, 2 chờ duyệt), mọi tài khoản đã xác nhận email; gia sư có môn/cấp, lịch rảnh hằng tuần (tối các ngày thường + cuối tuần), video giới thiệu; 7 lịch đặt mẫu tính tương đối theo ngày chạy seed (3 đã hoàn thành có đánh giá và đã giải ngân, 1 định kỳ 4 tuần đã xác nhận, 2 chờ xác nhận, 1 buổi hôm qua đang bị khiếu nại) — lịch mẫu chỉ tạo khi giữa học viên và gia sư demo chưa có lịch nào, điểm đánh giá luôn tính lại từ bảng `reviews`; mọi lịch mẫu đã trả qua cổng giả lập (payment + bút toán sổ cái), kèm 1 yêu cầu rút tiền chờ duyệt của gia sư Lan — sổ cái qua kiểm tra toàn vẹn sau seed; 2 hội thoại chat tiếng Việt (Minh Anh – thầy Phúc đã đọc hết, Khánh Linh – thầy Quân còn 1 tin chưa đọc) và thông báo mẫu đã đọc/chưa đọc dựng từ các lịch trên (hội thoại chỉ tạo khi cặp chưa có, thông báo chỉ tạo khi tài khoản demo chưa có thông báo nào) |
 
 Tài khoản demo không có mật khẩu mặc định. Trước lần chạy đầu, đặt mật khẩu ngẫu nhiên bằng user-secrets (≥ 8 ký tự, có chữ và số). Thiếu mật khẩu thì API ghi cảnh báo và bỏ qua phần demo tương ứng:
 
@@ -244,6 +244,50 @@ VNPay gọi IPN từ Internet nên máy dev cần URL công khai: chạy `cloudf
 | `App:WebBaseUrl` | `http://localhost:5173` | trang kết quả thanh toán của web |
 
 Dữ liệu demo đã có sẵn tiền: đăng nhập admin → `GET /api/admin/finance/integrity` (đạt), `GET /api/admin/disputes?status=Open` (1 khiếu nại), `GET /api/admin/withdrawals?status=Requested` (yêu cầu rút của gia sư Lan).
+
+### Realtime — giai đoạn 4
+
+Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua SignalR. Tên phương thức, sự kiện, payload và mã lỗi của hub nằm trong **[docs/realtime-contract.md](docs/realtime-contract.md)** (OpenAPI không mô tả hub). Quyết định thiết kế: [ADR 0008](docs/adr/0008-realtime-signalr-va-phat-sau-commit.md) (lưu trước – phát sau commit, hub gọi chung Command với REST, presence trong bộ nhớ, phân trang con trỏ cho tin nhắn) và [ADR 0009](docs/adr/0009-phong-hoc-webrtc-p2p.md) (WebRTC P2P, STUN/TURN, link Jitsi dự phòng, bảng trắng).
+
+**Hub** (đều yêu cầu đăng nhập)
+
+| URL | Dùng cho |
+|---|---|
+| `ws://localhost:5080/hubs/chat` | gửi tin, đang gõ, đã đọc; nhận `MessageReceived`, `TypingChanged`, `ConversationRead` |
+| `ws://localhost:5080/hubs/notifications` | nhận `NotificationReceived`, `UnreadCountChanged` |
+| `ws://localhost:5080/hubs/classroom` | `JoinSession`, vẽ/undo/xoá/lưu bảng trắng, `SendSignal` (offer/answer/ice/hangup) |
+
+**Xác thực**: access token JWT gửi qua header `Authorization: Bearer` (client .NET/Dart hỗ trợ header) hoặc query `?access_token=<token>` — trình duyệt không đặt được header cho WebSocket/SSE, nên `@microsoft/signalr` dùng `accessTokenFactory` (tự gắn query). Query `access_token` chỉ được đọc ở đường dẫn `/hubs/*`. Token hết hạn (15 phút) ⇒ server đóng kết nối; client làm mới token rồi nối lại. Mỗi message ≤ 64 KB.
+
+**Endpoint REST** (`Student`/`Tutor` cho chat; mọi người dùng đăng nhập cho thông báo và phòng học — chỉ dữ liệu của mình, của người khác ⇒ 404)
+
+| Method | Route | Ghi chú |
+|---|---|---|
+| GET | `/api/conversations?page=&pageSize=` | hội thoại của mình, kèm tin cuối và `unreadCount` |
+| POST | `/api/conversations` (`{tutorId}` = id hồ sơ gia sư, hoặc `{studentId}`) | học viên mở với gia sư đã duyệt; gia sư chỉ mở với học viên đã có lịch đã thanh toán với mình; đã có ⇒ 200 trả hội thoại cũ; giới hạn `RateLimiting:ChatConversationCreate` |
+| GET | `/api/conversations/{id}/messages?before=&limit=` | lịch sử phân trang **con trỏ** (`nextBefore`) — ngoại lệ có chủ đích của quy tắc `?page=` (ADR 0008) |
+| POST | `/api/conversations/{id}/messages` (`{type, content?, attachmentId?, clientMessageId?}`) | cùng Command với hub `SendMessage`; giới hạn `Chat:MessagePermitLimit` |
+| POST | `/api/conversations/{id}/read` | đánh dấu đã đọc ⇒ sự kiện `ConversationRead` |
+| POST | `/api/conversations/{id}/attachments` (multipart `file`) | ảnh/tệp ≤ 10 MB (JPEG/PNG/WebP/GIF/PDF/DOCX/XLSX/PPTX/TXT, kiểm magic bytes); giới hạn `RateLimiting:ChatAttachmentUpload` |
+| GET | `/api/conversations/{id}/attachments/{attachmentId}` | tải tệp (chỉ thành viên hội thoại; `nosniff`, ảnh `inline` + CSP sandbox) |
+| GET | `/api/notifications?page=&pageSize=`, `/api/notifications/unread-count` | thông báo của mình |
+| POST | `/api/notifications/{id}/read`, `/api/notifications/read-all` | đánh dấu đã đọc ⇒ `UnreadCountChanged` |
+| GET | `/api/classroom/sessions/{sessionId}` | học viên/gia sư của buổi đã xác nhận: đối phương, `iceServers`, `fallbackMeetingUrl`, `canJoinFrom/canJoinUntil/canJoinNow` |
+
+**Cấu hình**
+
+| Khoá | Mặc định | Ý nghĩa |
+|---|---|---|
+| `Chat:MessagePermitLimit`, `Chat:MessageWindowSeconds` | `30`, `10` | số tin mỗi người dùng được gửi trong cửa sổ (REST và hub dùng chung) |
+| `Chat:OrphanAttachmentHours` | `24` | job nền dọn tệp đính kèm tải lên mà không gắn vào tin |
+| `RateLimiting:ChatConversationCreate:PermitLimit`, `:WindowSeconds` | `20`, `60` | mở hội thoại theo người dùng |
+| `RateLimiting:ChatAttachmentUpload:PermitLimit`, `:WindowSeconds` | `20`, `60` | tải đính kèm theo người dùng |
+| `Classroom:JoinBeforeMinutes`, `Classroom:JoinAfterMinutes` | `15`, `30` | cửa sổ vào phòng `[giờ bắt đầu − 15′, giờ kết thúc + 30′]` |
+| `Classroom:DrawEventsPerSecond`, `Classroom:SignalEventsPerSecond` | `60`, `50` | giới hạn sự kiện bảng trắng / signaling mỗi kết nối |
+| `Classroom:IceServers` | STUN `stun:stun.l.google.com:19302` | danh sách `{Urls[], Username?, Credential?}`; TURN thêm qua user-secrets/biến môi trường, vd. `Classroom__IceServers__1__Urls__0`, `Classroom__IceServers__1__Username`, `Classroom__IceServers__1__Credential` — **không commit credential** |
+| `Classroom:FallbackMeetingBaseUrl` | `https://meet.jit.si/` | gốc link phòng dự phòng khi P2P không nối được; bỏ trống ⇒ không có link |
+
+Thử nhanh với dữ liệu demo: đăng nhập `khanhlinh.le@demo.tutorplatform.local` và `quan.tran@demo.tutorplatform.local` ở hai trình duyệt → `GET /api/conversations` (đã có hội thoại mẫu) → gửi tin qua hub hoặc REST, bên kia nhận `MessageReceived`. Chỉ có STUN thì một số mạng (NAT đối xứng, mạng công ty chặn UDP) không gọi video P2P được — dùng `fallbackMeetingUrl`. Trạng thái realtime (presence, bảng trắng) nằm trong bộ nhớ một instance; chạy nhiều instance cần Redis backplane (Backlog).
 
 ## Kiểm thử
 

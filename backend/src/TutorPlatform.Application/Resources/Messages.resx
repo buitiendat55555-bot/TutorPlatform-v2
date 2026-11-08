@@ -512,4 +512,261 @@
     <value>Tổng Escrow {0}đ khác tổng tiền các buổi đang giữ {1}đ.</value>
     <comment>{0}: tổng số dư Escrow, {1}: tổng tiền buổi Held/ReleasePending/Disputed</comment>
   </data>
+  <data name="ChatConversationNotFound" xml:space="preserve">
+    <value>Không tìm thấy hội thoại.</value>
+  </data>
+  <data name="ChatTutorNotFound" xml:space="preserve">
+    <value>Không tìm thấy gia sư.</value>
+  </data>
+  <data name="ChatStudentNotFound" xml:space="preserve">
+    <value>Không tìm thấy học viên đã đặt và thanh toán lịch học với bạn.</value>
+  </data>
+  <data name="ChatInvalidTarget" xml:space="preserve">
+    <value>Học viên mở hội thoại bằng tutorId, gia sư mở hội thoại bằng studentId.</value>
+  </data>
+  <data name="ChatAttachmentQuotaExceeded" xml:space="preserve">
+    <value>Bạn đã tải lên quá nhiều tệp đính kèm. Hãy gửi hoặc chờ các tệp chưa dùng được dọn rồi thử lại sau.</value>
+  </data>
+  <data name="ChatRateLimited" xml:space="preserve">
+    <value>Bạn gửi tin nhắn quá nhanh, vui lòng thử lại sau ít giây.</value>
+  </data>
+  <data name="ChatInvalidCursor" xml:space="preserve">
+    <value>Tin nhắn dùng làm mốc phân trang (before) không thuộc hội thoại này.</value>
+  </data>
+  <data name="ChatLimitRange" xml:space="preserve">
+    <value>limit phải từ 1 đến {0}.</value>
+    <comment>{0}: số tin tối đa mỗi trang</comment>
+  </data>
+  <data name="ChatMessageNotFound" xml:space="preserve">
+    <value>Không tìm thấy tin nhắn trong hội thoại.</value>
+  </data>
+  <data name="ChatAttachmentNotFound" xml:space="preserve">
+    <value>Không tìm thấy tệp đính kèm.</value>
+  </data>
+  <data name="ChatAttachmentInvalid" xml:space="preserve">
+    <value>Tệp đính kèm không hợp lệ: phải do chính bạn tải lên trong hội thoại này, chưa dùng cho tin khác; tin ảnh chỉ nhận tệp ảnh.</value>
+  </data>
+  <data name="ChatFileRequired" xml:space="preserve">
+    <value>Vui lòng chọn tệp cần gửi.</value>
+  </data>
+  <data name="ChatFileEmpty" xml:space="preserve">
+    <value>Tệp rỗng.</value>
+  </data>
+  <data name="ChatFileTooLarge" xml:space="preserve">
+    <value>Tệp vượt quá {0} MB.</value>
+    <comment>{0}: dung lượng tối đa (MB)</comment>
+  </data>
+  <data name="ChatFileInvalidType" xml:space="preserve">
+    <value>Chỉ nhận ảnh JPEG/PNG/WebP/GIF, PDF, DOCX, XLSX, PPTX hoặc TXT (UTF-8); nội dung phải khớp đuôi tên tệp.</value>
+  </data>
+  <data name="ChatFileMissing" xml:space="preserve">
+    <value>Tệp không còn trên máy chủ.</value>
+  </data>
+  <data name="ChatMessageTypeRequired" xml:space="preserve">
+    <value>Loại tin nhắn (type) phải là Text, Image hoặc File.</value>
+  </data>
+  <data name="ChatContentTooLong" xml:space="preserve">
+    <value>Nội dung tin nhắn tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="ChatClientMessageIdTooLong" xml:space="preserve">
+    <value>clientMessageId tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="ChatConflict" xml:space="preserve">
+    <value>Dữ liệu hội thoại vừa thay đổi, vui lòng thử lại.</value>
+  </data>
+  <data name="NotificationSomeone" xml:space="preserve">
+    <value>Người dùng</value>
+  </data>
+  <data name="NotificationSomeSubject" xml:space="preserve">
+    <value>(môn học)</value>
+  </data>
+  <data name="NotificationBookingPaidTitle" xml:space="preserve">
+    <value>Lịch đặt mới chờ xác nhận</value>
+  </data>
+  <data name="NotificationBookingPaidBody" xml:space="preserve">
+    <value>{0} đã đặt và thanh toán lịch học {1} bắt đầu lúc {2}. Hãy xác nhận hoặc từ chối.</value>
+    <comment>{0}: tên học viên; {1}: môn; {2}: giờ bắt đầu (giờ VN)</comment>
+  </data>
+  <data name="NotificationBookingConfirmedTitle" xml:space="preserve">
+    <value>Gia sư đã xác nhận lịch học</value>
+  </data>
+  <data name="NotificationBookingConfirmedBody" xml:space="preserve">
+    <value>{0} đã xác nhận lịch học {1} bắt đầu lúc {2}.</value>
+    <comment>{0}: tên gia sư; {1}: môn; {2}: giờ bắt đầu</comment>
+  </data>
+  <data name="NotificationBookingRejectedTitle" xml:space="preserve">
+    <value>Gia sư đã từ chối lịch học</value>
+  </data>
+  <data name="NotificationBookingRejectedBody" xml:space="preserve">
+    <value>{0} đã từ chối lịch học {1} bắt đầu lúc {2}.</value>
+    <comment>{0}: tên gia sư; {1}: môn; {2}: giờ bắt đầu</comment>
+  </data>
+  <data name="NotificationBookingCancelledTitle" xml:space="preserve">
+    <value>Lịch học đã bị huỷ</value>
+  </data>
+  <data name="NotificationBookingCancelledBody" xml:space="preserve">
+    <value>{0} đã huỷ lịch học {1} bắt đầu lúc {2}.</value>
+    <comment>{0}: tên người huỷ; {1}: môn; {2}: giờ bắt đầu</comment>
+  </data>
+  <data name="NotificationBookingExpiredTitle" xml:space="preserve">
+    <value>Lịch học đã hết hạn</value>
+  </data>
+  <data name="NotificationBookingExpiredBody" xml:space="preserve">
+    <value>Lịch học {0} với {1} bắt đầu lúc {2} đã hết hạn do chưa được thanh toán hoặc xác nhận kịp.</value>
+    <comment>{0}: môn; {1}: tên bên còn lại; {2}: giờ bắt đầu</comment>
+  </data>
+  <data name="NotificationSessionReminderTitle" xml:space="preserve">
+    <value>Sắp tới giờ học</value>
+  </data>
+  <data name="NotificationSessionReminderBody" xml:space="preserve">
+    <value>Buổi học {0} với {1} bắt đầu lúc {2}.</value>
+    <comment>{0}: môn; {1}: tên bên còn lại; {2}: giờ bắt đầu</comment>
+  </data>
+  <data name="NotificationSessionAutoCompletedTitle" xml:space="preserve">
+    <value>Buổi học đã tự động hoàn thành</value>
+  </data>
+  <data name="NotificationSessionAutoCompletedBody" xml:space="preserve">
+    <value>Buổi học {0} với {1} lúc {2} được hệ thống đánh dấu hoàn thành vì gia sư chưa chốt buổi.</value>
+    <comment>{0}: môn; {1}: tên bên còn lại; {2}: giờ bắt đầu</comment>
+  </data>
+  <data name="NotificationPayoutReleasedTitle" xml:space="preserve">
+    <value>Đã nhận tiền buổi học</value>
+  </data>
+  <data name="NotificationPayoutReleasedBody" xml:space="preserve">
+    <value>Bạn đã nhận {0} vào ví cho buổi học {1} lúc {2}.</value>
+    <comment>{0}: số tiền thực nhận; {1}: môn; {2}: giờ bắt đầu</comment>
+  </data>
+  <data name="NotificationDisputeOpenedTitle" xml:space="preserve">
+    <value>Buổi học bị khiếu nại</value>
+  </data>
+  <data name="NotificationDisputeOpenedBody" xml:space="preserve">
+    <value>{0} đã khiếu nại buổi học {1} lúc {2}. Tiền buổi học được tạm giữ chờ quản trị viên xử lý.</value>
+    <comment>{0}: tên học viên; {1}: môn; {2}: giờ bắt đầu</comment>
+  </data>
+  <data name="NotificationDisputeResolvedTitle" xml:space="preserve">
+    <value>Khiếu nại đã được xử lý</value>
+  </data>
+  <data name="NotificationDisputeResolvedReleaseBody" xml:space="preserve">
+    <value>Khiếu nại buổi học {0} lúc {1} đã được xử lý: tiền buổi học được giải ngân cho gia sư.</value>
+    <comment>{0}: môn; {1}: giờ bắt đầu</comment>
+  </data>
+  <data name="NotificationDisputeResolvedRefundBody" xml:space="preserve">
+    <value>Khiếu nại buổi học {0} lúc {1} đã được xử lý: hoàn {2} về ví học viên.</value>
+    <comment>{0}: môn; {1}: giờ bắt đầu; {2}: số tiền hoàn</comment>
+  </data>
+  <data name="NotificationWithdrawalPaidTitle" xml:space="preserve">
+    <value>Yêu cầu rút tiền đã được chuyển khoản</value>
+  </data>
+  <data name="NotificationWithdrawalPaidBody" xml:space="preserve">
+    <value>Yêu cầu rút {0} đã được chuyển khoản tới tài khoản ngân hàng của bạn.</value>
+    <comment>{0}: số tiền</comment>
+  </data>
+  <data name="NotificationWithdrawalRejectedTitle" xml:space="preserve">
+    <value>Yêu cầu rút tiền bị từ chối</value>
+  </data>
+  <data name="NotificationWithdrawalRejectedBody" xml:space="preserve">
+    <value>Yêu cầu rút {0} đã bị từ chối, số tiền đã được trả lại ví của bạn.</value>
+    <comment>{0}: số tiền</comment>
+  </data>
+  <data name="NotificationTutorProfileApprovedTitle" xml:space="preserve">
+    <value>Hồ sơ gia sư đã được duyệt</value>
+  </data>
+  <data name="NotificationTutorProfileApprovedBody" xml:space="preserve">
+    <value>Hồ sơ của bạn đã được duyệt và hiển thị công khai. Học viên có thể đặt lịch với bạn.</value>
+  </data>
+  <data name="NotificationTutorProfileRejectedTitle" xml:space="preserve">
+    <value>Hồ sơ gia sư chưa được duyệt</value>
+  </data>
+  <data name="NotificationTutorProfileRejectedBody" xml:space="preserve">
+    <value>Hồ sơ của bạn bị từ chối. Hãy chỉnh sửa hồ sơ để nộp lại.</value>
+  </data>
+  <data name="NotificationNewMessageTitle" xml:space="preserve">
+    <value>Tin nhắn mới từ {0}</value>
+    <comment>{0}: tên người gửi</comment>
+  </data>
+  <data name="NotificationNewMessageManyBody" xml:space="preserve">
+    <value>{0} tin nhắn mới. Mới nhất: {1}</value>
+    <comment>{0}: số tin; {1}: xem trước tin mới nhất</comment>
+  </data>
+  <data name="NotificationNewMessageFallback" xml:space="preserve">
+    <value>Bạn có tin nhắn mới.</value>
+  </data>
+  <data name="NotificationPreviewImage" xml:space="preserve">
+    <value>[Hình ảnh]</value>
+  </data>
+  <data name="NotificationPreviewFile" xml:space="preserve">
+    <value>[Tệp] {0}</value>
+    <comment>{0}: tên tệp</comment>
+  </data>
+  <data name="NotificationRefundSuffix" xml:space="preserve">
+    <value>Đã hoàn {0} về ví của bạn.</value>
+    <comment>{0}: số tiền hoàn</comment>
+  </data>
+  <data name="NotificationReasonSuffix" xml:space="preserve">
+    <value>Lý do: {0}</value>
+    <comment>{0}: lý do/ghi chú</comment>
+  </data>
+  <data name="NotificationNotFound" xml:space="preserve">
+    <value>Không tìm thấy thông báo.</value>
+  </data>
+  <data name="ClassroomSessionNotFound" xml:space="preserve">
+    <value>Không tìm thấy buổi học.</value>
+  </data>
+  <data name="ClassroomSessionUnavailable" xml:space="preserve">
+    <value>Buổi học chưa được xác nhận hoặc không còn diễn ra, không thể vào phòng học.</value>
+  </data>
+  <data name="ClassroomOutsideWindow" xml:space="preserve">
+    <value>Chưa tới hoặc đã quá giờ vào phòng học của buổi này.</value>
+  </data>
+  <data name="ClassroomNotJoined" xml:space="preserve">
+    <value>Bạn chưa vào phòng học của buổi này.</value>
+  </data>
+  <data name="ClassroomAlreadyInSession" xml:space="preserve">
+    <value>Kết nối này đang ở phòng học của buổi khác.</value>
+  </data>
+  <data name="ClassroomDuplicateStroke" xml:space="preserve">
+    <value>Nét vẽ đã tồn tại.</value>
+  </data>
+  <data name="ClassroomBoardFull" xml:space="preserve">
+    <value>Bảng trắng đã đầy, hãy lưu và xoá bảng để vẽ tiếp.</value>
+  </data>
+  <data name="ClassroomStrokeNotFound" xml:space="preserve">
+    <value>Không tìm thấy nét vẽ.</value>
+  </data>
+  <data name="ClassroomRateLimited" xml:space="preserve">
+    <value>Thao tác quá nhanh, vui lòng thử lại.</value>
+  </data>
+  <data name="ClassroomSnapshotTooLarge" xml:space="preserve">
+    <value>Bảng trắng quá lớn để lưu ảnh chụp, hãy xoá bớt nét vẽ.</value>
+  </data>
+  <data name="ClassroomTooManyConnections" xml:space="preserve">
+    <value>Bạn đã mở phòng học trên quá nhiều thiết bị/tab, hãy đóng bớt rồi thử lại.</value>
+  </data>
+  <data name="ClassroomStrokeIdInvalid" xml:space="preserve">
+    <value>Mã nét vẽ không hợp lệ (1–64 ký tự chữ, số, _ . : -).</value>
+  </data>
+  <data name="ClassroomStrokeToolInvalid" xml:space="preserve">
+    <value>Công cụ vẽ không hợp lệ.</value>
+  </data>
+  <data name="ClassroomStrokeColorInvalid" xml:space="preserve">
+    <value>Màu phải có dạng #RRGGBB.</value>
+  </data>
+  <data name="ClassroomStrokeWidthInvalid" xml:space="preserve">
+    <value>Độ dày nét phải từ 1 tới 50.</value>
+  </data>
+  <data name="ClassroomStrokePointsInvalid" xml:space="preserve">
+    <value>Nét vẽ cần 1–2000 điểm, mỗi điểm là cặp toạ độ trong khoảng 0..1.</value>
+  </data>
+  <data name="ClassroomStrokeTextInvalid" xml:space="preserve">
+    <value>Chữ chỉ dùng cho công cụ văn bản, bắt buộc và tối đa 500 ký tự.</value>
+  </data>
+  <data name="ClassroomSignalTypeInvalid" xml:space="preserve">
+    <value>Loại tín hiệu phải là offer, answer, ice hoặc hangup.</value>
+  </data>
+  <data name="ClassroomSignalPayloadTooLarge" xml:space="preserve">
+    <value>Nội dung tín hiệu tối đa {0} KB.</value>
+    <comment>{0}: số KB tối đa</comment>
+  </data>
 </root>

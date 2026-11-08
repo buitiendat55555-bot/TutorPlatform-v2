@@ -23,6 +23,7 @@ public class MigrationTests(ApiFactory factory)
         applied.ShouldContain(m => m.EndsWith("_InitialSchema", StringComparison.Ordinal));
         applied.ShouldContain(m => m.EndsWith("_UniqueNormalizedEmail", StringComparison.Ordinal));
         applied.ShouldContain(m => m.EndsWith("_Phase2TutorBusiness", StringComparison.Ordinal));
+        applied.ShouldContain(m => m.EndsWith("_Phase4Realtime", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -56,10 +57,15 @@ public class MigrationTests(ApiFactory factory)
                 "__EFMigrationsHistory",
                 "booking_sessions",
                 "bookings",
+                "chat_attachments",
+                "conversation_participants",
+                "conversations",
                 "grade_levels",
                 "ledger_accounts",
                 "ledger_entries",
                 "ledger_journals",
+                "messages",
+                "notifications",
                 "payments",
                 "refresh_tokens",
                 "reviews",
@@ -77,6 +83,7 @@ public class MigrationTests(ApiFactory factory)
                 "user_roles",
                 "user_tokens",
                 "users",
+                "whiteboard_snapshots",
                 "withdrawals",
             ],
             ignoreOrder: true
@@ -164,6 +171,9 @@ public class MigrationTests(ApiFactory factory)
     [InlineData("users", "normalized_user_name")]
     [InlineData("reviews", "booking_id")]
     [InlineData("tutor_certificates", "storage_key")]
+    [InlineData("chat_attachments", "storage_key")]
+    [InlineData("messages", "attachment_id")]
+    [InlineData("conversations", "student_id, tutor_id")]
     public async Task Column_HasUniqueIndex(string table, string column)
     {
         var indexes = await IndexDefinitionsAsync(table);
@@ -187,11 +197,38 @@ public class MigrationTests(ApiFactory factory)
     [InlineData("booking_sessions", "tutor_profile_id")]
     [InlineData("bookings", "status")]
     [InlineData("tutor_certificates", "tutor_profile_id")]
+    [InlineData("conversation_participants", "user_id")]
+    [InlineData("conversations", "tutor_id")]
+    [InlineData("messages", "sender_id")]
+    [InlineData("chat_attachments", "conversation_id")]
+    [InlineData("whiteboard_snapshots", "created_by")]
     public async Task Column_HasIndex(string table, string column)
     {
         var indexes = await IndexDefinitionsAsync(table);
 
         indexes.ShouldContain(def => def.EndsWith($"({column})", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("messages", "(conversation_id, sent_at DESC, id DESC)")]
+    [InlineData("notifications", "(user_id, read_at, created_at DESC)")]
+    [InlineData("whiteboard_snapshots", "(booking_session_id, created_at)")]
+    public async Task Phase4_HasCompositeIndex(string table, string columns)
+    {
+        var indexes = await IndexDefinitionsAsync(table);
+
+        indexes.ShouldContain(def => def.EndsWith(columns, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ChatAttachments_HasPartialIndexForOrphans()
+    {
+        var indexes = await IndexDefinitionsAsync("chat_attachments");
+
+        indexes.ShouldContain(def =>
+            def.Contains("(uploaded_at)", StringComparison.Ordinal)
+            && def.Contains("WHERE (attached_at IS NULL)", StringComparison.Ordinal)
+        );
     }
 
     private Task<List<string>> IndexDefinitionsAsync(string table) =>

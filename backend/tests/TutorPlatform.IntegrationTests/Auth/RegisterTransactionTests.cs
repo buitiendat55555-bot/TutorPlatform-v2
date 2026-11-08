@@ -6,8 +6,11 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.Chat;
+using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Disputes;
 using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
@@ -98,6 +101,19 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
         public IQueryable<Withdrawal> Withdrawals => inner.Withdrawals;
 
         public IQueryable<SessionDispute> SessionDisputes => inner.SessionDisputes;
+
+        public IQueryable<Conversation> Conversations => inner.Conversations;
+
+        public IQueryable<ConversationParticipant> ConversationParticipants =>
+            inner.ConversationParticipants;
+
+        public IQueryable<Message> Messages => inner.Messages;
+
+        public IQueryable<ChatAttachment> ChatAttachments => inner.ChatAttachments;
+
+        public IQueryable<Notification> Notifications => inner.Notifications;
+
+        public IQueryable<WhiteboardSnapshot> WhiteboardSnapshots => inner.WhiteboardSnapshots;
 
         public void Add<TEntity>(TEntity entity)
             where TEntity : class => inner.Add(entity);

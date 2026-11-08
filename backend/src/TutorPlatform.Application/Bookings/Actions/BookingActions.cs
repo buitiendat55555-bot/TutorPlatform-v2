@@ -5,12 +5,14 @@ using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Application.Tutors.Common;
 using TutorPlatform.Application.Tutors.Public;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Notifications;
 
 namespace TutorPlatform.Application.Bookings.Actions;
 
@@ -24,7 +26,8 @@ public sealed class BookingActionContext(
     TimeProvider timeProvider,
     BookingSettings settings,
     IUnitOfWork unitOfWork,
-    EscrowLedger escrow
+    EscrowLedger escrow,
+    BookingNotifier notifier
 )
 {
     public IBookingRepository Bookings { get; } = bookings;
@@ -44,6 +47,8 @@ public sealed class BookingActionContext(
     public IUnitOfWork UnitOfWork { get; } = unitOfWork;
 
     public EscrowLedger Escrow { get; } = escrow;
+
+    public BookingNotifier Notifier { get; } = notifier;
 }
 
 /// <summary>Command nhắm vào một booking.</summary>
@@ -124,6 +129,8 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
             saved = await Context.UnitOfWork.ExecuteInTransactionAsync(
                 async ct =>
                 {
+                    // Thông báo thêm vào cùng giao dịch: rollback ⇒ không lưu, không đẩy.
+                    await NotifyAsync(booking, party, command, refund, ct);
                     await Context.Db.SaveChangesAsync(ct);
                     return await Context.Escrow.RefundAsync(booking, refund, ct);
                 },
@@ -156,6 +163,15 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
         BookingParty party,
         CancellationToken cancellationToken
     ) => ValueTask.FromResult<Error?>(null);
+
+    /// <summary>Thông báo cho bên liên quan sau khi đổi trạng thái (mặc định không có), trong giao dịch trước khi lưu.</summary>
+    protected virtual Task NotifyAsync(
+        Booking booking,
+        BookingParty party,
+        TCommand command,
+        decimal refund,
+        CancellationToken cancellationToken
+    ) => Task.CompletedTask;
 
     /// <summary>Gọi phương thức miền; trả về số tiền cần hoàn cho học viên (0 nếu không có).</summary>
     protected abstract decimal Apply(
@@ -201,6 +217,20 @@ public sealed class ConfirmBookingCommandHandler(BookingActionContext context)
         booking.Confirm(now, Context.Settings.Policy);
         return 0m;
     }
+
+    protected override Task NotifyAsync(
+        Booking booking,
+        BookingParty party,
+        ConfirmBookingCommand command,
+        decimal refund,
+        CancellationToken cancellationToken
+    ) =>
+        Context.Notifier.NotifyAsync(
+            booking,
+            NotificationType.BookingConfirmed,
+            BookingRecipients.Student,
+            cancellationToken: cancellationToken
+        );
 }
 
 /// <summary>Body của từ chối/huỷ lịch.</summary>
@@ -224,6 +254,21 @@ public sealed class RejectBookingCommandHandler(BookingActionContext context)
         RejectBookingCommand command,
         DateTimeOffset now
     ) => booking.Reject(command.Reason);
+
+    protected override Task NotifyAsync(
+        Booking booking,
+        BookingParty party,
+        RejectBookingCommand command,
+        decimal refund,
+        CancellationToken cancellationToken
+    ) =>
+        Context.Notifier.NotifyAsync(
+            booking,
+            NotificationType.BookingRejected,
+            BookingRecipients.Student,
+            new NotificationArgs { Reason = command.Reason, RefundAmount = refund },
+            cancellationToken
+        );
 }
 
 /// <summary>
@@ -249,6 +294,28 @@ public sealed class CancelBookingCommandHandler(BookingActionContext context)
         CancelBookingCommand command,
         DateTimeOffset now
     ) => booking.Cancel(party, command.Reason, now, Context.Settings.Policy);
+
+    /// <summary>Báo bên còn lại; gia sư chỉ được báo khi lịch đã thanh toán (lịch chưa trả gia sư chưa từng được báo).</summary>
+    protected override Task NotifyAsync(
+        Booking booking,
+        BookingParty party,
+        CancelBookingCommand command,
+        decimal refund,
+        CancellationToken cancellationToken
+    )
+    {
+        var recipient =
+            party == BookingParty.Student
+                ? (booking.PaidAt is null ? BookingRecipients.None : BookingRecipients.Tutor)
+                : BookingRecipients.Student;
+        return Context.Notifier.NotifyAsync(
+            booking,
+            NotificationType.BookingCancelled,
+            recipient,
+            new NotificationArgs { Reason = command.Reason, RefundAmount = refund },
+            cancellationToken
+        );
+    }
 }
 
 /// <summary>Gia sư đánh dấu buổi đã học (sau giờ kết thúc, lịch đã xác nhận — D7).</summary>

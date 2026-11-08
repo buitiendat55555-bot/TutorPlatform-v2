@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Ledger;
@@ -36,6 +37,7 @@ public sealed partial class DemoSeeder(
     EscrowLedger escrow,
     WalletSettings walletSettings,
     PayoutSettings payoutSettings,
+    BookingSettings bookingSettings,
     ILogger<DemoSeeder> logger
 )
 {
@@ -130,6 +132,7 @@ public sealed partial class DemoSeeder(
     /// kiểm tra toàn vẹn sau seed.</item>
     /// <item>Điểm đánh giá của gia sư demo luôn tính lại từ bảng đánh giá (D8) — nhất quán kể cả khi lần chạy trước dừng
     /// giữa chừng.</item>
+    /// <item>Realtime (GD4): hội thoại, tin nhắn và thông báo mẫu — xem <c>DemoSeeder.Realtime.cs</c>.</item>
     /// </list>
     /// </summary>
     private async Task SeedBookingDataAsync(CancellationToken cancellationToken)
@@ -196,6 +199,7 @@ public sealed partial class DemoSeeder(
         await SeedLedgerAsync(studentUserIds, tutorProfileIds, cancellationToken);
         await SeedWithdrawalAsync(userIds, cancellationToken);
         await RecalculateRatingsAsync(tutors.Values, cancellationToken);
+        await SeedRealtimeDataAsync(userIds, cancellationToken);
     }
 
     /// <summary>

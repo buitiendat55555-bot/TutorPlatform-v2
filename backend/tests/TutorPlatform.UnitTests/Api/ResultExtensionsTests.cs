@@ -15,6 +15,7 @@ public class ResultExtensionsTests
             { nameof(ErrorType.Unauthorized), StatusCodes.Status401Unauthorized },
             { nameof(ErrorType.Forbidden), StatusCodes.Status403Forbidden },
             { nameof(ErrorType.Failure), StatusCodes.Status500InternalServerError },
+            { nameof(ErrorType.TooManyRequests), StatusCodes.Status429TooManyRequests },
         };
 
     [Theory]
@@ -118,6 +119,7 @@ public class ResultExtensionsTests
             ErrorType.Unauthorized => Error.Unauthorized(code, description),
             ErrorType.Forbidden => Error.Forbidden(code, description),
             ErrorType.Failure => Error.Failure(code, description),
+            ErrorType.TooManyRequests => Error.TooManyRequests(code, description),
             _ => throw new ArgumentOutOfRangeException(nameof(type)),
         };
 }
