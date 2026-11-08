@@ -58,8 +58,10 @@ export function useMessages(conversationId: string) {
       ).data!,
     getNextPageParam: (last) => (last.hasMore && last.nextBefore ? last.nextBefore : undefined),
     enabled: conversationId.length > 0,
-    // Tin mới đến qua hub; không tự tải lại cả lịch sử khi quay lại màn hình.
+    // Khi đang mở, tin mới đến qua hub (không tự tải lại theo thời gian). Hub chat chỉ mở ở màn tin
+    // nhắn ⇒ rời trang rồi quay lại có thể đã lỡ tin: luôn tải lại khi hội thoại được mở lại.
     staleTime: Infinity,
+    refetchOnMount: 'always',
   })
 }
 

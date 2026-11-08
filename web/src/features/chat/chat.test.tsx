@@ -360,6 +360,64 @@ describe('Trang tin nhắn', () => {
     await waitFor(() => expect(messageRequests.length).toBeGreaterThan(before))
   })
 
+  it('rời màn tin nhắn rồi quay lại ⇒ tải lại lịch sử (tin đến lúc hub chat đóng không bị thiếu)', async () => {
+    signInStudent()
+    let items = [message()]
+    server.use(http.get(apiUrl('/api/bookings'), () => HttpResponse.json(paged([]))))
+    mockChat()
+    server.use(
+      http.get(apiUrl('/api/conversations/:id/messages'), () =>
+        HttpResponse.json({ items, hasMore: false, nextBefore: null }),
+      ),
+    )
+    const { router } = renderRoute(THREAD)
+    await connectedHub()
+    expect(
+      await within(await screen.findByRole('log')).findByText('Em chào cô'),
+    ).toBeInTheDocument()
+
+    await act(() => router.navigate('/hoc-vien/lich-hoc'))
+    await screen.findByRole('heading', { level: 1, name: 'Lịch học' })
+    // Tin mới tới khi đang ở trang khác (hub chat đã nhả, không nhận MessageReceived).
+    items = [
+      message({
+        id: 'm9',
+        senderId: tutorUser.id,
+        content: 'Tin lúc vắng mặt',
+        sentAt: '2026-11-11T13:00:00Z',
+      }),
+      ...items,
+    ]
+    await act(() => router.navigate(THREAD))
+    expect(
+      await within(await screen.findByRole('log')).findByText('Tin lúc vắng mặt'),
+    ).toBeInTheDocument()
+  })
+
+  it('thông báo NewMessage ⇒ làm mới lịch sử của đúng hội thoại', async () => {
+    signInStudent()
+    const { messageRequests } = mockChat()
+    const { queryClient } = renderRoute(THREAD)
+    await connectedHub()
+    await within(await screen.findByRole('log')).findByText('Cô gửi đề nhé')
+    const before = messageRequests.length
+    act(() =>
+      fakeHub('notifications').emit('NotificationReceived', {
+        id: 'n-msg',
+        type: 'NewMessage',
+        title: 'Lan gửi 1 tin nhắn',
+        body: 'Cô gửi đề nhé',
+        data: { conversationId: CONVERSATION_ID },
+        createdAt: '2026-11-11T12:05:00Z',
+        readAt: null,
+        isRead: false,
+        updatedAt: '2026-11-11T12:05:00Z',
+      }),
+    )
+    await waitFor(() => expect(messageRequests.length).toBeGreaterThan(before))
+    expect(queryClient.getQueryState(['conversations', 'messages', CONVERSATION_ID])).toBeDefined()
+  })
+
   describe('đính kèm', () => {
     const created: string[] = []
     const origCreate = URL.createObjectURL

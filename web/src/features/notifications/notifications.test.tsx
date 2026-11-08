@@ -44,6 +44,11 @@ describe('navigate', () => {
     )
     expect(keysToInvalidate('BookingConfirmed')).toEqual([['bookings'], ['wallet']])
     expect(keysToInvalidate('WithdrawalRejected')).toEqual([['wallet'], ['withdrawals']])
+    expect(keysToInvalidate('NewMessage', { conversationId: 'c1' })).toEqual([
+      ['conversations', 'list'],
+      ['conversations', 'messages', 'c1'],
+    ])
+    expect(keysToInvalidate('NewMessage', {})).toEqual([['conversations', 'list']])
   })
 })
 

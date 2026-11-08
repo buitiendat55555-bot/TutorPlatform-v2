@@ -43,7 +43,7 @@ export function useNotificationsRealtime(enabled = true) {
 
   useHubEvent<[Notification]>('notifications', 'NotificationReceived', (n) => {
     if (!upsertNotification(queryClient, n)) return
-    for (const key of keysToInvalidate(n.type))
+    for (const key of keysToInvalidate(n.type, n.data))
       void queryClient.invalidateQueries({ queryKey: key })
     if (!isRead(n)) {
       toast(n.title, {

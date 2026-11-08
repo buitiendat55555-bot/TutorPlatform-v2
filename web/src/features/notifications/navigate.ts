@@ -29,13 +29,23 @@ export function notificationPath(n: Notification, role: Role | null): string | n
   }
 }
 
-/** Cache cần làm mới khi nhận thông báo loại này (W9). */
-export function keysToInvalidate(type: Notification['type']): QueryKey[] {
+/**
+ * Cache cần làm mới khi nhận thông báo loại này (W9). `NewMessage` còn làm mới lịch sử của đúng
+ * hội thoại: hub chat chỉ mở ở màn tin nhắn nên tin đến khi đang ở trang khác không vào cache.
+ */
+export function keysToInvalidate(
+  type: Notification['type'],
+  data?: Notification['data'] | null,
+): QueryKey[] {
   if (type.startsWith('Booking') || type.startsWith('Session') || type.startsWith('Dispute'))
     return [['bookings'], ['wallet']]
   if (type === 'PayoutReleased') return [['bookings'], ['wallet']]
   if (type.startsWith('Withdrawal')) return [['wallet'], ['withdrawals']]
   if (type.startsWith('TutorProfile')) return [['tutor-me']]
-  if (type === 'NewMessage') return [['conversations', 'list']]
+  if (type === 'NewMessage') {
+    const keys: QueryKey[] = [['conversations', 'list']]
+    if (data?.conversationId) keys.push(['conversations', 'messages', data.conversationId])
+    return keys
+  }
   return []
 }
