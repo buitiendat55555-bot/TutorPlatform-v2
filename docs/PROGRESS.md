@@ -55,3 +55,18 @@ Tóm tắt kết quả từng giai đoạn (chi tiết kế hoạch ở `docs/pl
 **Tồn đọng:** trạng thái phòng học, presence và limiter nằm trong bộ nhớ nên chỉ đúng với 1 instance (Redis backplane là backlog); `schema.ts` thêm `updatedAt` bằng tay, cần chạy lại `npm run gen:api` khi API đang chạy; ghi chú xử lý khiếu nại nay hiện cho cả hai bên (GD5 cần tách ghi chú nội bộ); TURN credential tĩnh và token trong query cần lưu ý khi deploy (GD8); phân trang con trỏ không đảm bảo tin commit muộn có `sent_at` cũ hơn con trỏ.
 
 **Cách chạy thử:** chạy API → đăng nhập hai tài khoản demo → nối `/hubs/chat` (hoặc dùng `Phase4FlowTests`) → gửi tin, đặt lịch, xem `NotificationReceived`; mô tả sự kiện ở `docs/realtime-contract.md`.
+
+## Ghi nhận cho Giai đoạn 8 (từ review GĐ5)
+
+Checklist hardening khi triển khai web lên Cloudflare Pages (chưa làm ở GĐ5):
+
+- [ ] `web/public/_headers` với Content-Security-Policy:
+  - `default-src 'self'`; `script-src 'self'` (không `unsafe-inline`/`unsafe-eval`; kiểm bundle Vite không cần inline script);
+  - `frame-src https://www.youtube-nocookie.com https://player.vimeo.com blob:` (video giới thiệu, xem trước tệp);
+  - `connect-src 'self' <API_ORIGIN> wss://<API_HOST>` (REST + SignalR WebSocket; thêm TURN/STUN nếu cần);
+  - `img-src 'self' blob: data: <Cloudinary>`; `style-src 'self' 'unsafe-inline'` chỉ nếu Radix/sonner cần style inline;
+  - `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self' https://sandbox.vnpayment.vn https://pay.vnpay.vn`.
+- [ ] `Referrer-Policy: strict-origin-when-cross-origin` (hoặc `no-referrer` cho trang thanh toán/đặt lại mật khẩu), `X-Content-Type-Options: nosniff`.
+- [ ] `Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=()` (phòng học cần camera/micro/chia sẻ màn hình).
+- [ ] GitHub Actions: ghim mọi action theo SHA commit (giữ tag ở chú thích), thêm `.github/dependabot.yml` với ecosystem `github-actions` (cùng `npm`, `nuget`, `pub`) để cập nhật SHA tự động.
+- [ ] Build web production đặt `VITE_API_BASE_URL` (bản build thiếu biến này nay lỗi ngay); backend production đặt `App__WebBaseUrl` dạng `https://host` (validator từ chối http/path/query ngoài Development/Testing).

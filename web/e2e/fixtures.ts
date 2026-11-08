@@ -57,13 +57,14 @@ interface BookingSummary {
 }
 
 /**
- * Dữ liệu E2E còn sống giữa các lần chạy (CSDL cục bộ không xoá): huỷ lịch chờ / chờ thanh toán còn
- * sót của học viên để không vướng giới hạn "1 lịch chờ với mỗi gia sư".
+ * Dữ liệu E2E còn sống giữa các lần chạy (CSDL cục bộ không xoá): huỷ lịch chờ / chờ thanh toán /
+ * **đã xác nhận** (buổi tương lai chiếm khung rảnh của gia sư ⇒ lần chạy sau không còn ô trống ở tuần
+ * sau) còn sót của học viên, và để không vướng giới hạn "1 lịch chờ với mỗi gia sư".
  */
 export async function cancelOpenBookings(request: APIRequestContext, email: string) {
   const { accessToken } = await apiLogin(request, email)
   const headers = { Authorization: `Bearer ${accessToken}` }
-  for (const status of ['Pending', 'AwaitingPayment']) {
+  for (const status of ['Pending', 'AwaitingPayment', 'Confirmed']) {
     const res = await request.get(`${API_URL}/api/bookings`, {
       headers,
       params: { as: 'student', status, page: 1, pageSize: 50 },
@@ -75,6 +76,9 @@ export async function cancelOpenBookings(request: APIRequestContext, email: stri
         headers,
         data: { reason: 'Dọn dữ liệu E2E' },
       })
+      // Lịch Confirmed đã qua/đang học không huỷ được theo chính sách (4xx) — không chiếm khung
+      // tương lai nên bỏ qua; các trạng thái chờ thì phải huỷ được.
+      if (status === 'Confirmed' && cancel.status() >= 400 && cancel.status() < 500) continue
       expect(cancel.ok(), `Huỷ lịch ${b.id}: HTTP ${cancel.status()}`).toBeTruthy()
     }
   }
@@ -123,14 +127,27 @@ export async function bookFirstFreeSlotAndPay(page: Page): Promise<string> {
   return bookingId
 }
 
-/** Thu lỗi console/trang để test khẳng định "console sạch". */
+/**
+ * Trình duyệt tự ghi "Failed to load resource: … status of 4xx" ra console cho MỌI phản hồi lỗi,
+ * kể cả 4xx hợp lệ mà app xử lý có chủ đích (vd. 404 "chưa có hồ sơ gia sư", 401 trước khi refresh).
+ */
+const BROWSER_4XX_RESOURCE = /^Failed to load resource: the server responded with a status of 4\d\d/
+
+/**
+ * Thu lỗi console/trang để test khẳng định "console sạch". Bỏ dòng log 4xx tự động của trình duyệt
+ * (không phải lỗi của app), nhưng vẫn tính phản hồi 5xx từ API và mọi lỗi JS/console khác.
+ */
 export const test = base.extend<{ consoleErrors: string[] }>({
   consoleErrors: async ({ page }, provide) => {
     const errors: string[] = []
     page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text())
+      if (msg.type() === 'error' && !BROWSER_4XX_RESOURCE.test(msg.text())) errors.push(msg.text())
     })
     page.on('pageerror', (err) => errors.push(err.message))
+    page.on('response', (res) => {
+      if (res.status() >= 500 && res.url().startsWith(API_URL))
+        errors.push(`HTTP ${res.status()} ${res.request().method()} ${res.url()}`)
+    })
     await provide(errors)
   },
 })

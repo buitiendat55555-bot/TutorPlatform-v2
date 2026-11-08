@@ -61,9 +61,8 @@ export default defineConfig({
       env: {
         ASPNETCORE_ENVIRONMENT: 'Development',
         ASPNETCORE_URLS: apiUrl,
-        ConnectionStrings__Default:
-          process.env.E2E_DB_CONNECTION ??
-          'Host=localhost;Port=5432;Database=tutorplatform_e2e;Username=postgres;Password=changeme',
+        // Không có giá trị mặc định (tránh mật khẩu mẫu trong mã): bắt buộc E2E_DB_CONNECTION.
+        ConnectionStrings__Default: required('E2E_DB_CONNECTION'),
         Database__MigrateOnStartup: 'true',
         Seed__Demo: 'true',
         Seed__DemoPassword: required('E2E_DEMO_PASSWORD'),
@@ -73,7 +72,8 @@ export default defineConfig({
         Payments__Simulator__BaseUrl: apiUrl,
         App__WebBaseUrl: webUrl,
         Cors__AllowedOrigins__0: webUrl,
-        // Mỗi test đăng nhập qua API + mỗi lần tải trang gọi refresh ⇒ nới giới hạn /api/auth.
+        // Mỗi test đăng nhập thẳng qua API (/api/auth/login, 10/phút/IP) ⇒ nới ngân sách auth.
+        // /api/auth/refresh có policy riêng (RateLimiting:Refresh, 60/phút/IP) nên không cần nới.
         RateLimiting__Auth__PermitLimit: '1000',
         RateLimiting__BookingCreate__PermitLimit: '1000',
         RateLimiting__PaymentCreate__PermitLimit: '1000',

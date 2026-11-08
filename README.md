@@ -308,7 +308,7 @@ E2E chạy trên backend thật (cổng thanh toán giả lập, không cần Ol
 ```bash
 docker compose -f infra/docker-compose.yml up -d --wait   # cần PostgreSQL
 cd web
-cp .env.e2e.example .env.e2e    # rồi thay bằng giá trị ngẫu nhiên (file đã gitignore)
+cp .env.e2e.example .env.e2e    # rồi thay bằng giá trị ngẫu nhiên (file đã gitignore); E2E_DB_CONNECTION bắt buộc
 npx playwright install chromium # lần đầu
 npm run e2e                     # tự khởi động API + web, chạy xong tự tắt; npm run e2e:ui để xem từng bước
 ```
@@ -320,7 +320,7 @@ npm run e2e                     # tự khởi động API + web, chạy xong t�
 | `chat` | Học viên nhắn, gia sư đang mở hội thoại thấy ngay qua SignalR |
 | `smoke-a11y` | 14 trang chính × sáng/tối: tải được, console sạch, axe không có vi phạm `serious`/`critical` (WCAG 2.1 AA) |
 
-Ghi chú: đăng nhập trong test đi thẳng qua API rồi nạp refresh token vào `localStorage` (giới hạn `/api/auth` được nới trong môi trường E2E); trước mỗi luồng đặt lịch, test huỷ lịch chờ còn sót của học viên nên chạy lặp lại trên cùng CSDL được. Đang có server ở cổng E2E thì Playwright dùng lại (chỉ ngoài CI). Job `e2e` trên CI dùng service `pgvector/pgvector`, sinh mật khẩu/khoá ngẫu nhiên mỗi lần và tải `playwright-report/` lên khi lỗi.
+Ghi chú: đăng nhập trong test đi thẳng qua API rồi nạp refresh token vào `localStorage` (giới hạn đăng nhập `/api/auth` được nới trong môi trường E2E; `/api/auth/refresh` có ngân sách riêng `RateLimiting:Refresh` nên giữ mặc định); trước mỗi luồng đặt lịch, test huỷ lịch chờ/đã xác nhận còn sót của học viên nên chạy lặp lại trên cùng CSDL được. Đang có server ở cổng E2E thì Playwright dùng lại (chỉ ngoài CI). Job `e2e` trên CI dùng service `pgvector/pgvector`, sinh mật khẩu/khoá ngẫu nhiên mỗi lần và tải `playwright-report/` lên khi lỗi (giữ 3 ngày). Kiểm "console sạch" bỏ qua dòng log 4xx tự động của trình duyệt (4xx hợp lệ app tự xử lý) nhưng vẫn tính phản hồi 5xx từ API.
 
 ### Lưu ý trên Windows
 - **Smart App Control / App Control for Business** có thể chặn nạp DLL vừa build. Khi đó test báo lỗi `FileLoadException ... An Application Control policy has blocked this file`. Lỗi này do chính sách máy, không phải do code. Có hai cách:
