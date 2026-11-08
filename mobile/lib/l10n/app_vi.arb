@@ -1,0 +1,124 @@
+{
+  "@@locale": "vi",
+
+  "appName": "TutorPlatform",
+  "homeTagline": "Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI chạy ngay trên máy của bạn.",
+  "homeFindTutor": "Tìm gia sư",
+  "homeComingSoon": "Tính năng tìm gia sư đang được xây dựng.",
+  "homeLogin": "Đăng nhập",
+  "homeRegister": "Tạo tài khoản",
+
+  "commonRetry": "Thử lại",
+  "commonCancel": "Huỷ",
+  "commonClose": "Đóng",
+  "commonLoading": "Đang tải…",
+  "commonEmptyTitle": "Chưa có gì ở đây",
+  "commonErrorTitle": "Không tải được dữ liệu",
+  "commonBack": "Quay lại",
+  "commonComingSoon": "Sắp có",
+
+  "navExplore": "Khám phá",
+  "navSchedule": "Lịch học",
+  "navMessages": "Tin nhắn",
+  "navWallet": "Ví",
+  "navAccount": "Tài khoản",
+  "navTutorOverview": "Tổng quan",
+  "navTutorSchedule": "Lịch dạy",
+
+  "placeholderBody": "Màn hình này sẽ có trong các bước tiếp theo của giai đoạn 6.",
+
+  "sessionChecking": "Đang kiểm tra phiên đăng nhập…",
+  "sessionOfflineTitle": "Chưa kết nối được máy chủ",
+  "sessionOfflineBody": "Phiên đăng nhập của bạn vẫn được giữ. Kiểm tra mạng rồi thử lại.",
+  "sessionExpired": "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.",
+
+  "forbiddenTitle": "Bạn không có quyền xem trang này",
+  "forbiddenBody": "Trang này dành cho vai trò khác. Quay về trang chủ của bạn.",
+  "forbiddenHome": "Về trang chủ",
+
+  "adminTitle": "Quản trị dùng trên web",
+  "adminBody": "Các thao tác quản trị chưa có trên ứng dụng di động. Hãy mở trang web TutorPlatform trên máy tính.",
+
+  "fieldEmail": "Email",
+  "fieldEmailHint": "ban@vidu.vn",
+  "fieldPassword": "Mật khẩu",
+  "fieldFullName": "Họ và tên",
+  "fieldFullNameHint": "Nguyễn Minh Anh",
+  "fieldPasswordHint": "Ít nhất 8 ký tự, có ít nhất một chữ số.",
+  "showPassword": "Hiện mật khẩu",
+  "hidePassword": "Ẩn mật khẩu",
+
+  "validationEmailRequired": "Vui lòng nhập email.",
+  "validationEmailInvalid": "Email chưa đúng định dạng.",
+  "validationPasswordRequired": "Vui lòng nhập mật khẩu.",
+  "validationPasswordMin": "Mật khẩu cần ít nhất 8 ký tự.",
+  "validationPasswordMax": "Mật khẩu tối đa 128 ký tự.",
+  "validationPasswordDigit": "Mật khẩu cần có ít nhất một chữ số.",
+  "validationFullNameLength": "Họ và tên cần từ 2 đến 100 ký tự.",
+
+  "loginTitle": "Đăng nhập",
+  "loginDescription": "Chào mừng bạn quay lại. Đăng nhập để xem lịch học và tin nhắn.",
+  "loginForgot": "Quên mật khẩu?",
+  "loginSubmit": "Đăng nhập",
+  "loginNoAccount": "Chưa có tài khoản?",
+  "loginRegister": "Đăng ký",
+  "loginResendConfirmation": "Gửi lại email xác nhận",
+  "loginResendSent": "Đã gửi lại email xác nhận. Kiểm tra hộp thư (cả mục thư rác) nhé.",
+
+  "registerTitle": "Tạo tài khoản",
+  "registerDescription": "Miễn phí. Bạn cần xác nhận email trước khi đăng nhập.",
+  "registerRoleLegend": "Bạn muốn",
+  "registerRoleStudent": "Tôi muốn học",
+  "registerRoleStudentBody": "Tìm gia sư, đặt lịch, ôn bài cùng AI.",
+  "registerRoleTutor": "Tôi muốn dạy",
+  "registerRoleTutorBody": "Lập hồ sơ, mở lịch rảnh, nhận học viên.",
+  "registerSubmit": "Tạo tài khoản",
+  "registerHasAccount": "Đã có tài khoản?",
+  "registerLogin": "Đăng nhập",
+
+  "checkEmailTitle": "Kiểm tra email của bạn",
+  "checkEmailBody": "Chúng tôi đã gửi liên kết xác nhận tới {email}. Mở liên kết đó trên điện thoại này, nhập lại mật khẩu để kích hoạt tài khoản rồi quay lại ứng dụng đăng nhập.",
+  "@checkEmailBody": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "checkEmailNote": "Không thấy thư? Xem mục thư rác hoặc gửi lại sau ít phút.",
+  "checkEmailResend": "Gửi lại email",
+  "checkEmailResent": "Đã gửi lại email xác nhận.",
+  "checkEmailBackToLogin": "Về trang đăng nhập",
+
+  "forgotTitle": "Quên mật khẩu",
+  "forgotDescription": "Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu. Liên kết mở trên trang web.",
+  "forgotSubmit": "Gửi liên kết",
+  "forgotSentTitle": "Đã gửi hướng dẫn",
+  "forgotSentBody": "Nếu {email} đã đăng ký, bạn sẽ nhận được thư có liên kết đặt lại mật khẩu trong vài phút.",
+  "@forgotSentBody": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "forgotBackToLogin": "Về trang đăng nhập",
+
+  "accountTitle": "Tài khoản",
+  "accountEmail": "Email",
+  "accountRoles": "Vai trò",
+  "accountSwitchRole": "Đổi vai trò",
+  "accountCurrentRole": "Đang dùng vai trò {role}",
+  "@accountCurrentRole": {
+    "placeholders": {
+      "role": {"type": "String"}
+    }
+  },
+  "accountLogout": "Đăng xuất",
+  "accountLoggingOut": "Đang đăng xuất…",
+  "roleStudent": "Học viên",
+  "roleTutor": "Gia sư",
+  "roleAdmin": "Quản trị",
+  "accountMemberSince": "Tham gia từ {date}",
+  "@accountMemberSince": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  }
+}

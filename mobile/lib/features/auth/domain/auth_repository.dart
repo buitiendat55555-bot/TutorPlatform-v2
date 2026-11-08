@@ -1,0 +1,24 @@
+import 'package:tutorplatform/features/auth/data/dto/auth_response.dart';
+import 'package:tutorplatform/features/auth/data/dto/current_user.dart';
+
+/// Các thao tác xác thực với backend. Mọi lỗi được ném dưới dạng
+/// `AppException`.
+abstract class AuthRepository {
+  Future<AuthResponse> login({required String email, required String password});
+
+  Future<void> register({
+    required String email,
+    required String password,
+    required String fullName,
+    required String role,
+  });
+
+  Future<void> resendConfirmation(String email);
+
+  Future<void> forgotPassword(String email);
+
+  /// Thu hồi chuỗi refresh token ở server; lỗi mạng bị nuốt.
+  Future<void> logout(String refreshToken);
+
+  Future<CurrentUser> me();
+}

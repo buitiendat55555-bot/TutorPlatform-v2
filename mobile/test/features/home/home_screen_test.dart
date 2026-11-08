@@ -1,35 +1,31 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tutorplatform/app/app.dart';
-import 'package:tutorplatform/core/l10n/strings_vi.dart';
 
-Future<void> _pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(const ProviderScope(child: TutorPlatformApp()));
-  await tester.pumpAndSettle();
-}
+import '../../support/pump_app.dart';
+import '../../support/test_backend.dart';
+
+const _findTutor = 'Tìm gia sư';
 
 void main() {
   testWidgets('bấm "Tìm gia sư" hiện SnackBar báo sắp ra mắt', (tester) async {
-    await _pumpApp(tester);
+    await pumpApp(tester, backend: TestBackend());
 
     expect(find.byType(SnackBar), findsNothing);
 
-    await tester.tap(
-      find.widgetWithText(FilledButton, StringsVi.homeFindTutor),
-    );
+    await tester.tap(find.widgetWithText(FilledButton, _findTutor));
     await tester.pump();
 
     expect(find.byType(SnackBar), findsOneWidget);
-    expect(find.text(StringsVi.homeComingSoon), findsOneWidget);
+    expect(
+      find.text('Tính năng tìm gia sư đang được xây dựng.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('nút chính đủ vùng chạm tối thiểu 48dp', (tester) async {
-    await _pumpApp(tester);
+    await pumpApp(tester, backend: TestBackend());
 
-    final size = tester.getSize(
-      find.widgetWithText(FilledButton, StringsVi.homeFindTutor),
-    );
+    final size = tester.getSize(find.widgetWithText(FilledButton, _findTutor));
     expect(size.height, greaterThanOrEqualTo(48));
   });
 
@@ -37,7 +33,7 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await _pumpApp(tester);
+    await pumpApp(tester, backend: TestBackend());
 
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -48,12 +44,9 @@ void main() {
   testWidgets('theo chế độ tối của hệ điều hành thì dùng nền tối', (
     tester,
   ) async {
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await pumpApp(tester, backend: TestBackend(), brightness: Brightness.dark);
 
-    await _pumpApp(tester);
-
-    final context = tester.element(find.text(StringsVi.appName));
+    final context = tester.element(find.text('TutorPlatform'));
     final theme = Theme.of(context);
     expect(theme.brightness, Brightness.dark);
     expect(theme.scaffoldBackgroundColor, const Color(0xFF14171A));

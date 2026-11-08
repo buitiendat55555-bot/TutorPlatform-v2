@@ -1,22 +1,105 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tutorplatform/app/forbidden_screen.dart';
+import 'package:tutorplatform/app/main_shell.dart';
+import 'package:tutorplatform/app/placeholder_screen.dart';
+import 'package:tutorplatform/app/route_guard.dart';
+import 'package:tutorplatform/app/splash_screen.dart';
+import 'package:tutorplatform/core/auth/auth_controller.dart';
+import 'package:tutorplatform/features/account/presentation/account_screen.dart';
+import 'package:tutorplatform/features/account/presentation/admin_screen.dart';
+import 'package:tutorplatform/features/auth/presentation/check_email_screen.dart';
+import 'package:tutorplatform/features/auth/presentation/forgot_password_screen.dart';
+import 'package:tutorplatform/features/auth/presentation/login_screen.dart';
+import 'package:tutorplatform/features/auth/presentation/register_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
+import 'package:tutorplatform/l10n/l10n.dart';
 
-abstract final class AppRoutes {
-  static const String home = '/';
-}
+export 'package:tutorplatform/app/route_guard.dart' show AppRoutes;
 
-/// Router của ứng dụng; đặt trong provider để sau này đọc trạng thái đăng nhập
-/// cho `redirect`.
+/// Router của ứng dụng. `redirect` đọc trạng thái phiên (xem
+/// [computeRedirect]); mỗi lần phiên đổi, router được yêu cầu chạy lại
+/// `redirect`.
 final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref
+    ..listen(authControllerProvider, (_, _) => refresh.value++)
+    ..onDispose(refresh.dispose);
+
   final router = GoRouter(
+    refreshListenable: refresh,
+    redirect: (context, state) =>
+        computeRedirect(ref.read(authControllerProvider), state.uri),
     routes: [
       GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const HomeScreen(),
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.checkEmail,
+        builder: (context, state) =>
+            CheckEmailScreen(email: state.uri.queryParameters['email'] ?? ''),
+      ),
+      GoRoute(
+        path: AppRoutes.forbidden,
+        builder: (context, state) => const ForbiddenScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.admin,
+        builder: (context, state) => const AdminScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => MainShell(navigationShell: shell),
+        branches: [
+          // Thứ tự khớp ShellBranch.
+          _branch(AppRoutes.home, (_, _) => const HomeScreen()),
+          _branch(
+            AppRoutes.studentSchedule,
+            (context, _) => PlaceholderScreen(title: context.l10n.navSchedule),
+          ),
+          _branch(
+            AppRoutes.tutorHome,
+            (context, _) =>
+                PlaceholderScreen(title: context.l10n.navTutorOverview),
+          ),
+          _branch(
+            AppRoutes.tutorSchedule,
+            (context, _) =>
+                PlaceholderScreen(title: context.l10n.navTutorSchedule),
+          ),
+          _branch(
+            AppRoutes.messages,
+            (context, _) => PlaceholderScreen(title: context.l10n.navMessages),
+          ),
+          _branch(
+            AppRoutes.wallet,
+            (context, _) => PlaceholderScreen(title: context.l10n.navWallet),
+          ),
+          _branch(AppRoutes.account, (_, _) => const AccountScreen()),
+        ],
       ),
     ],
   );
   ref.onDispose(router.dispose);
   return router;
 });
+
+StatefulShellBranch _branch(
+  String path,
+  Widget Function(BuildContext, GoRouterState) builder,
+) => StatefulShellBranch(
+  routes: [GoRoute(path: path, builder: builder)],
+);

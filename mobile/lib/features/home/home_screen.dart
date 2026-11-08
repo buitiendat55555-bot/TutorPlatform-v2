@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:tutorplatform/core/l10n/strings_vi.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tutorplatform/app/route_guard.dart';
+import 'package:tutorplatform/core/auth/auth_controller.dart';
+import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/l10n/l10n.dart';
 
-/// Màn hình khung giai đoạn 0: chưa có dữ liệu nên chỉ giới thiệu ứng dụng.
-class HomeScreen extends StatelessWidget {
+/// Tab Khám phá (tạm): giới thiệu app. Task 3 thay bằng trang chủ thật.
+class HomeScreen extends ConsumerWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
+    final l10n = context.l10n;
+    final isGuest = ref.watch(authControllerProvider) is! AuthAuthenticated;
 
     return Scaffold(
       body: SafeArea(
@@ -31,12 +38,12 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Text(StringsVi.appName, style: textTheme.displaySmall),
+            Text(l10n.appName, style: textTheme.displaySmall),
             const SizedBox(height: AppSpacing.md),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: Text(
-                StringsVi.homeTagline,
+                l10n.homeTagline,
                 style: textTheme.bodyLarge?.copyWith(
                   color: context.appColors.muted,
                 ),
@@ -46,13 +53,22 @@ class HomeScreen extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: FilledButton.icon(
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text(StringsVi.homeComingSoon)),
-                ),
+                onPressed: () => ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(l10n.homeComingSoon))),
                 icon: const Icon(AppIcons.magnifyingGlass, size: 20),
-                label: const Text(StringsVi.homeFindTutor),
+                label: Text(l10n.homeFindTutor),
               ),
             ),
+            if (isGuest) ...[
+              const SizedBox(height: AppSpacing.md),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton(
+                  onPressed: () => context.go(AppRoutes.login),
+                  child: Text(l10n.homeLogin),
+                ),
+              ),
+            ],
           ],
         ),
       ),

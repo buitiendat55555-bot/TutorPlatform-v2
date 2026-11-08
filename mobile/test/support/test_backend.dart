@@ -1,0 +1,55 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:tutorplatform/core/auth/token_store.dart';
+import 'package:tutorplatform/core/network/api_client.dart';
+import 'package:tutorplatform/core/network/auth_interceptor.dart';
+
+import 'fake_http.dart';
+import 'fake_token_store.dart';
+
+typedef Handler = FutureOr<ResponseBody> Function(RequestOptions options);
+
+/// Backend giả cho test: định tuyến theo `"METHOD /path"`, ghi lại request,
+/// và dựng các override Riverpod để dùng NGUYÊN stack dio + interceptor +
+/// refresher thật của app.
+class TestBackend {
+  new({String? refreshToken, String? role})
+    : store = FakeTokenStore(refreshToken: refreshToken, role: role);
+
+  final FakeTokenStore store;
+  final Map<String, Handler> routes = {};
+
+  late final FakeAdapter api = FakeAdapter(_route);
+  late final FakeAdapter refresh = FakeAdapter(_routeRefresh);
+
+  Handler? refreshHandler;
+
+  void on(String methodAndPath, Handler handler) =>
+      routes[methodAndPath] = handler;
+
+  FutureOr<ResponseBody> _route(RequestOptions o) {
+    final handler = routes['${o.method} ${o.path}'];
+    if (handler == null) return problemBody(404, title: 'not found');
+    return handler(o);
+  }
+
+  FutureOr<ResponseBody> _routeRefresh(RequestOptions o) =>
+      (refreshHandler ?? (_) => problemBody(401))(o);
+
+  List<Override> get overrides => [
+    tokenStoreProvider.overrideWithValue(store as TokenStore),
+    refreshDioProvider.overrideWithValue(
+      Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = refresh,
+    ),
+    apiDioProvider.overrideWith((ref) {
+      final dio = Dio(BaseOptions(baseUrl: 'http://api.test'))
+        ..httpClientAdapter = api;
+      dio.interceptors.add(
+        AuthInterceptor(dio: dio, refresher: ref.watch(tokenRefresherProvider)),
+      );
+      return dio;
+    }),
+  ];
+}
