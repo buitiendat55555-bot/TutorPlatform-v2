@@ -6,6 +6,7 @@ import { admin } from './admin'
 import { auth } from './auth'
 import { booking } from './booking'
 import { chat } from './chat'
+import { classroom } from './classroom'
 import { common } from './common'
 import { design } from './design'
 import { errors } from './errors'
@@ -31,6 +32,7 @@ export const strings = {
   admin,
   notifications,
   chat,
+  classroom,
 } as const
 
 /** Thay `{ten}` trong mẫu câu bằng giá trị tương ứng; biến thiếu giữ nguyên. */

@@ -206,3 +206,10 @@ thay đổi chưa lưu. Trạng thái trực tiếp chỉ nằm trong bộ nhớ
 2. `JoinSession`; người vào **sau** (thấy đối phương trong `participants`) tạo offer → `SendSignal({type:"offer", payload:{sdp}})`.
 3. Bên kia nhận `SignalReceived(offer)` → `SendSignal({type:"answer", ...})`; hai bên trao `ice` khi có candidate.
 4. Kết thúc: `SendSignal({type:"hangup"})` rồi `LeaveSession`. Không kết nối được P2P ⇒ mở `fallbackMeetingUrl`.
+
+**Định dạng `payload` client web dùng (GD5 — mobile phải dùng y hệt để gọi được với web):**
+`offer`/`answer` ⇒ `{ description: { type: "offer" | "answer", sdp: string } }`; `ice` ⇒
+`{ candidate: RTCIceCandidateInit }` (`candidate`, `sdpMid`, `sdpMLineIndex`, `usernameFragment`); `hangup` ⇒ không
+payload. Web dùng *perfect negotiation* (học viên `polite`, gia sư `impolite`) nên **cả hai bên** có thể gửi offer
+(không chỉ người vào sau); tín hiệu được xử lý tuần tự theo thứ tự nhận. Bên không có camera/micro vẫn thêm
+transceiver `recvonly` để nhận video đối phương.

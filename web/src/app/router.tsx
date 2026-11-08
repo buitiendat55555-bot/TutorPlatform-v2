@@ -1,6 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 
 import { AppShellRoute, type ShellHandle } from '@/app/layouts/AppShellRoute'
+import { FullscreenLayout } from '@/app/layouts/FullscreenLayout'
 import { PublicLayout } from '@/app/layouts/PublicLayout'
 import { NotFoundPage } from '@/app/NotFoundPage'
 import { RouteError } from '@/app/RouteError'
@@ -84,6 +85,9 @@ const NotificationsRoute = page(async () => ({
 }))
 const ChatRoute = page(async () => ({
   Component: (await import('@/features/chat/pages/ChatPage')).ChatPage,
+}))
+const ClassroomRoute = page(async () => ({
+  Component: (await import('@/features/classroom/pages/ClassroomPage')).ClassroomPage,
 }))
 const LoginRoute = page(async () => ({
   Component: (await import('@/features/auth/pages/LoginPage')).LoginPage,
@@ -209,6 +213,17 @@ export const routes: RouteObject[] = [
                 ],
               },
             ],
+          },
+        ],
+      },
+      {
+        // Phòng học toàn màn hình, không shell (W10).
+        Component: FullscreenLayout,
+        children: [
+          {
+            ErrorBoundary: RouteError,
+            element: <RequireAuth roles={['Student', 'Tutor']} />,
+            children: [{ path: '/phong-hoc/:sessionId', lazy: ClassroomRoute }],
           },
         ],
       },

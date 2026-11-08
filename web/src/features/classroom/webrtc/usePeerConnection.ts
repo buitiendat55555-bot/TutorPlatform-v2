@@ -1,0 +1,122 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+import { hubManager } from '@/lib/realtime'
+
+import { PeerSession, type OutgoingSignal, type PeerState, type SignalType } from './peerSession'
+
+/** Mất kết nối P2P quá lâu ⇒ gợi ý link phòng dự phòng (W10). */
+export const VIDEO_LOST_AFTER_MS = 20_000
+
+interface UsePeerConnectionOptions {
+  sessionId: string
+  /** Đã vào phòng và đối phương đang trong phòng. */
+  active: boolean
+  /** Học viên `polite`, gia sư `impolite` (W10). */
+  polite: boolean
+  iceServers: RTCIceServer[]
+  localStream: MediaStream | null
+  createConnection?: (config: RTCConfiguration) => RTCPeerConnection
+}
+
+export function usePeerConnection({
+  sessionId,
+  active,
+  polite,
+  iceServers,
+  localStream,
+  createConnection,
+}: UsePeerConnectionOptions) {
+  const session = useRef<PeerSession | null>(null)
+  const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null)
+  const [state, setState] = useState<PeerState>('idle')
+  const [hungUp, setHungUp] = useState(false)
+  const [videoLost, setVideoLost] = useState(false)
+  const config = useRef({ sessionId, polite, iceServers, localStream, createConnection })
+  useEffect(() => {
+    config.current = { sessionId, polite, iceServers, localStream, createConnection }
+  })
+
+  const ensure = useCallback(() => {
+    if (session.current && !session.current.isClosed) return session.current
+    const c = config.current
+    // Trình duyệt không hỗ trợ WebRTC ⇒ chỉ dùng bảng trắng.
+    if (!c.createConnection && typeof RTCPeerConnection === 'undefined') return null
+    const send = (signal: OutgoingSignal) => {
+      hubManager.invoke('classroom', 'SendSignal', c.sessionId, signal).catch(() => {
+        // Đối phương vừa rời/hub đang nối lại: vòng đàm phán sau gửi lại.
+      })
+    }
+    const s = new PeerSession({
+      polite: c.polite,
+      iceServers: c.iceServers,
+      send,
+      onRemoteStream: setRemoteStream,
+      onState: setState,
+      createConnection: c.createConnection,
+    })
+    s.attachLocal(c.localStream)
+    session.current = s
+    return s
+  }, [])
+
+  // Có đối phương ⇒ lập kết nối; đối phương rời ⇒ đóng (không gửi hangup).
+  useEffect(() => {
+    if (!active || hungUp) return
+    ensure()
+    return () => {
+      session.current?.hangup(false)
+      session.current = null
+    }
+  }, [active, hungUp, ensure])
+
+  // Mất kết nối video kéo dài ⇒ báo để hiện link dự phòng.
+  useEffect(() => {
+    if (state !== 'disconnected' && state !== 'failed') return
+    const timer = setTimeout(() => setVideoLost(true), VIDEO_LOST_AFTER_MS)
+    return () => {
+      clearTimeout(timer)
+      setVideoLost(false)
+    }
+  }, [state])
+
+  const handleSignal = useCallback(
+    async (type: SignalType, payload: unknown) => {
+      if (type === 'hangup') {
+        session.current?.hangup(false)
+        session.current = null
+        return
+      }
+      // Đối phương gọi lại sau khi mình/họ đã gác máy ⇒ nhận cuộc gọi mới.
+      if (type === 'offer') setHungUp(false)
+      try {
+        await ensure()?.handleSignal(type, payload)
+      } catch {
+        // Ứng viên ICE lỗi (đã bỏ qua offer) — không ảnh hưởng phiên.
+      }
+    },
+    [ensure],
+  )
+
+  const hangup = useCallback(() => {
+    session.current?.hangup(true)
+    session.current = null
+    setHungUp(true)
+  }, [])
+
+  const callAgain = useCallback(() => setHungUp(false), [])
+
+  const replaceVideoTrack = useCallback(async (track: MediaStreamTrack | null) => {
+    await session.current?.replaceVideoTrack(track)
+  }, [])
+
+  return {
+    remoteStream,
+    state,
+    hungUp,
+    videoLost,
+    handleSignal,
+    hangup,
+    callAgain,
+    replaceVideoTrack,
+  }
+}
