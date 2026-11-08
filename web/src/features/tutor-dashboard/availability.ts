@@ -25,15 +25,45 @@ const DAY_NAMES = Object.fromEntries(
 
 export const cellKey = (day: number, minute: number) => `${day}:${minute}`
 
-export function slotsToCells(slots: readonly AvailabilitySlot[]): Set<string> {
+/** Khung lưu trên server không khớp lưới 30 phút (dữ liệu cũ/nhập qua API) và cách đã làm tròn. */
+export interface AdjustedSlot {
+  day: number
+  original: { start: number; end: number }
+  /** `null` ⇒ khung quá ngắn, sau khi làm tròn không còn ô nào. */
+  rounded: { start: number; end: number } | null
+}
+
+/**
+ * Khung ⇒ ô 30 phút, **làm tròn vào trong** (bắt đầu lên, kết thúc xuống, kết thúc muộn nhất
+ * 23:30) để không bao giờ mở thêm giờ gia sư chưa chọn. Khung bị đổi được báo trong `adjusted`
+ * để trang cảnh báo trước khi lưu (trước đây các ô lệch bước bị mất âm thầm khi lưu).
+ */
+export function normalizeSlots(slots: readonly AvailabilitySlot[]): {
+  cells: Set<string>
+  adjusted: AdjustedSlot[]
+} {
   const cells = new Set<string>()
+  const adjusted: AdjustedSlot[] = []
   for (const s of slots) {
     const day = DAY_INDEX[s.dayOfWeek]
-    for (let m = minutesOf(s.startTime); m < minutesOf(s.endTime); m += STEP) {
-      cells.add(cellKey(day, m))
+    const start = minutesOf(s.startTime)
+    const end = minutesOf(s.endTime)
+    const roundedStart = Math.ceil(start / STEP) * STEP
+    const roundedEnd = Math.min(Math.floor(end / STEP) * STEP, LAST_END)
+    for (let m = roundedStart; m < roundedEnd; m += STEP) cells.add(cellKey(day, m))
+    if (roundedStart !== start || roundedEnd !== end) {
+      adjusted.push({
+        day,
+        original: { start, end },
+        rounded: roundedEnd > roundedStart ? { start: roundedStart, end: roundedEnd } : null,
+      })
     }
   }
-  return cells
+  return { cells, adjusted }
+}
+
+export function slotsToCells(slots: readonly AvailabilitySlot[]): Set<string> {
+  return normalizeSlots(slots).cells
 }
 
 export interface Range {

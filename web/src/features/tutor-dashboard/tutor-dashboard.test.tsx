@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -10,7 +10,7 @@ import { catalogHandlers } from '@/test/fixtures/tutors'
 import { apiUrl, problem, server } from '@/test/msw'
 import { renderRoute } from '@/test/render'
 
-import { cellsToSlots, gridRows, slotsToCells } from './availability'
+import { cellsToSlots, gridRows, normalizeSlots, slotsToCells } from './availability'
 import { isAllowedVideoUrl, validateCertificateFile } from './schemas'
 
 type Profile = components['schemas']['MyTutorProfileDto']
@@ -100,6 +100,25 @@ describe('availability (thuần)', () => {
     // Ô 23:30 (sẽ kết thúc 24:00 — không hợp lệ với TimeOnly) bị bỏ.
     cells.add('1:1410')
     expect(cellsToSlots(cells)[0]!.endTime).toBe('23:30:00')
+  })
+
+  it('khung lệch bước 30 phút/quá 23:30 ⇒ làm tròn vào trong và được báo (không mất âm thầm)', () => {
+    const { cells, adjusted } = normalizeSlots([
+      { dayOfWeek: 'Monday', startTime: '08:15:00', endTime: '09:45:00' },
+      { dayOfWeek: 'Tuesday', startTime: '22:00:00', endTime: '23:59:00' },
+      { dayOfWeek: 'Wednesday', startTime: '10:10:00', endTime: '10:40:00' },
+      { dayOfWeek: 'Thursday', startTime: '07:00:00', endTime: '08:00:00' },
+    ])
+    expect(cellsToSlots(cells)).toEqual<Slot[]>([
+      { dayOfWeek: 'Monday', startTime: '08:30:00', endTime: '09:30:00' },
+      { dayOfWeek: 'Tuesday', startTime: '22:00:00', endTime: '23:30:00' },
+      { dayOfWeek: 'Thursday', startTime: '07:00:00', endTime: '08:00:00' },
+    ])
+    expect(adjusted).toEqual([
+      { day: 1, original: { start: 495, end: 585 }, rounded: { start: 510, end: 570 } },
+      { day: 2, original: { start: 1320, end: 1439 }, rounded: { start: 1320, end: 1410 } },
+      { day: 3, original: { start: 610, end: 640 }, rounded: null },
+    ])
   })
 
   it('lưới bắt đầu 06:00, sớm hơn nếu có khung sớm; dòng cuối 23:00', () => {
@@ -377,6 +396,33 @@ describe('AvailabilityPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('chồng lên nhau')
     await userEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }))
     expect(screen.getByRole('gridcell', { name: 'Chủ Nhật 08:00, không rảnh' })).toBeInTheDocument()
+  })
+
+  it('khung đã lưu lệch bước ⇒ cảnh báo đã làm tròn trước khi lưu', async () => {
+    setDesktop(true)
+    mockProfile(profile())
+    server.use(
+      http.get(apiUrl('/api/tutors/me/availability'), () =>
+        HttpResponse.json([{ dayOfWeek: 'Monday', startTime: '08:15:00', endTime: '09:45:00' }]),
+      ),
+    )
+    renderRoute(AVAILABILITY_URL)
+    expect(await screen.findByText(/không theo bước 30 phút/)).toBeInTheDocument()
+    expect(screen.getByText('Thứ Hai: 08:15–09:45 → 08:30–09:30')).toBeInTheDocument()
+  })
+
+  it('kéo chọn bị trình duyệt huỷ (pointercancel) ⇒ bỏ vùng kéo, không đổi lịch', async () => {
+    setDesktop(true)
+    mockProfile(profile())
+    server.use(http.get(apiUrl('/api/tutors/me/availability'), () => HttpResponse.json([])))
+    renderRoute(AVAILABILITY_URL)
+    const cell = await screen.findByRole('gridcell', { name: 'Chủ Nhật 08:00, không rảnh' })
+    expect(screen.getByRole('grid')).toHaveClass('touch-none')
+    fireEvent.pointerDown(cell, { pointerId: 1 })
+    fireEvent(window, new Event('pointercancel'))
+    fireEvent(window, new Event('pointerup'))
+    expect(screen.getByRole('gridcell', { name: 'Chủ Nhật 08:00, không rảnh' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Lưu thay đổi' })).not.toBeInTheDocument()
   })
 
   it('mobile: danh sách theo thứ, thêm khung bằng 2 ô chọn giờ', async () => {

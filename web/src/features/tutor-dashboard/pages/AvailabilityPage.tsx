@@ -37,8 +37,8 @@ import {
   LAST_END,
   MAX_SLOTS,
   rangeLabel,
+  normalizeSlots,
   sameCells,
-  slotsToCells,
   STEP,
   WEEK_ORDER,
   type Range,
@@ -78,8 +78,14 @@ function WeekGrid({
       onChange(applyRect(cells, drag.anchor, drag.current, drag.on))
       setDrag(null)
     }
+    // Trình duyệt huỷ con trỏ (cuộn bằng cảm ứng, mất tiêu điểm) ⇒ bỏ vùng kéo, không áp dụng.
+    const cancel = () => setDrag(null)
     window.addEventListener('pointerup', up)
-    return () => window.removeEventListener('pointerup', up)
+    window.addEventListener('pointercancel', cancel)
+    return () => {
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', cancel)
+    }
   }, [drag, cells, onChange])
 
   const shown = drag ? applyRect(cells, drag.anchor, drag.current, drag.on) : cells
@@ -117,7 +123,7 @@ function WeekGrid({
         ref={gridRef}
         role="grid"
         aria-label={t.gridLabel}
-        className="w-full min-w-[640px] table-fixed border-collapse select-none"
+        className="w-full min-w-[640px] table-fixed border-collapse touch-none select-none"
       >
         <thead>
           <tr>
@@ -184,7 +190,7 @@ function WeekGrid({
                     )}
                   >
                     {first && (
-                      <span className="pointer-events-none absolute top-0.5 left-2 text-[11px] leading-tight font-medium text-foreground tabular-nums">
+                      <span className="pointer-events-none absolute top-0.5 left-2 text-xs leading-tight font-medium text-foreground tabular-nums">
                         {rangeLabel({ start: m, end: rangeEnd(d, m) })}
                       </span>
                     )}
@@ -346,7 +352,7 @@ export function AvailabilityPage() {
   const query = useMyAvailability(hasProfile)
   const save = useReplaceAvailability()
   const desktop = useMediaQuery('(min-width: 768px)')
-  const saved = useMemo(() => slotsToCells(query.data ?? []), [query.data])
+  const { cells: saved, adjusted } = useMemo(() => normalizeSlots(query.data ?? []), [query.data])
   const [draft, setDraft] = useState<Set<string> | null>(null)
   const cells = draft ?? saved
   const dirty = draft !== null && !sameCells(draft, saved)
@@ -413,6 +419,26 @@ export function AvailabilityPage() {
         }
       />
       {save.isError && <InlineAlert>{getErrorMessage(save.error)}</InlineAlert>}
+      {adjusted.length > 0 && (
+        <div
+          role="status"
+          className="flex flex-col gap-2 rounded-card border border-warning bg-surface p-4 text-sm text-foreground"
+        >
+          <p className="font-semibold">{t.adjustedTitle}</p>
+          <ul className="flex list-disc flex-col gap-1 pl-5">
+            {adjusted.map((a) => (
+              <li key={`${a.day}-${a.original.start}`} className="tabular-nums">
+                {format(a.rounded ? t.adjustedItem : t.adjustedDropped, {
+                  day: longWeekday(a.day),
+                  from: rangeLabel(a.original),
+                  to: a.rounded ? rangeLabel(a.rounded) : '',
+                })}
+              </li>
+            ))}
+          </ul>
+          <p className="text-muted-foreground">{t.adjustedHint}</p>
+        </div>
+      )}
       {ranges.length === 0 && (
         <p className="rounded-card border border-warning bg-surface p-4 text-sm text-foreground">
           {t.empty}

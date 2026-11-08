@@ -226,6 +226,11 @@ export const tutor = {
     empty: 'Chưa có khung rảnh nào — học viên sẽ không đặt được lịch với bạn.',
     summary: '{count} khung · {hours} giờ mỗi tuần',
     lastSlot: 'Khung muộn nhất kết thúc lúc 23:30.',
+    adjustedTitle: 'Một số khung giờ đã lưu không theo bước 30 phút và đã được làm tròn vào trong:',
+    adjustedItem: '{day}: {from} → {to}',
+    adjustedDropped: '{day}: {from} → bỏ (ngắn hơn 30 phút sau khi làm tròn)',
+    adjustedHint:
+      'Kiểm tra lại rồi bấm Lưu để áp dụng; nếu không lưu, lịch trên hệ thống giữ nguyên.',
     addRange: 'Thêm khung',
     removeRange: 'Bỏ khung {range}',
     from: 'Từ',
