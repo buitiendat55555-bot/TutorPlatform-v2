@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/format/money.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
+import 'package:tutorplatform/core/theme/app_typography.dart';
 
 /// Số tiền VND, chữ số đều nhau (tabular) để cột tiền thẳng hàng.
 class Money extends StatelessWidget {
@@ -30,3 +31,12 @@ class VnDateTime extends StatelessWidget {
   Widget build(BuildContext context) =>
       Text(formatDateTime(time), style: style);
 }
+
+/// Kiểu chữ cho số tiền cỡ lớn: giữ cỡ của [base] nhưng dùng font thân bài vì
+/// Lora không có ký hiệu `₫`.
+TextStyle? moneyDisplayStyle(TextStyle? base) => base?.copyWith(
+  fontFamily: AppTypography.bodyFamily,
+  fontVariations: const [],
+  fontWeight: FontWeight.w600,
+  letterSpacing: 0,
+);

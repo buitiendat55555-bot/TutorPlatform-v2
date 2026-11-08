@@ -15,6 +15,8 @@ import 'package:tutorplatform/features/auth/presentation/login_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/register_screen.dart';
 import 'package:tutorplatform/features/booking/presentation/booking_wizard_screen.dart';
 import 'package:tutorplatform/features/booking/presentation/checkout_screen.dart';
+import 'package:tutorplatform/features/bookings/presentation/booking_detail_screen.dart';
+import 'package:tutorplatform/features/bookings/presentation/my_bookings_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_result_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_web_view_screen.dart';
@@ -89,11 +91,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             CheckoutScreen(bookingId: state.pathParameters['id']!),
       ),
-      // Task 5 thay bằng màn chi tiết lịch học.
       GoRoute(
         path: '/bookings/:id',
         builder: (context, state) =>
-            PlaceholderScreen(title: context.l10n.bookingDetailTitle),
+            BookingDetailScreen(bookingId: state.pathParameters['id']!),
+      ),
+      // Giữ chỗ: màn phòng học thật làm ở Task 8B.
+      GoRoute(
+        path: '/phong-hoc/:sessionId',
+        builder: (context, state) =>
+            PlaceholderScreen(title: context.l10n.classroomPlaceholderTitle),
       ),
       GoRoute(
         path: '/payments/gateway',
@@ -115,7 +122,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           _branch(AppRoutes.home, (_, _) => const HomeScreen()),
           _branch(
             AppRoutes.studentSchedule,
-            (context, _) => PlaceholderScreen(title: context.l10n.navSchedule),
+            (_, _) => const MyBookingsScreen(),
           ),
           _branch(
             AppRoutes.tutorHome,

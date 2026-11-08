@@ -490,5 +490,279 @@
       }
     }
   },
-  "checkoutRedirecting": "Đang mở cổng thanh toán…"
+  "checkoutRedirecting": "Đang mở cổng thanh toán…",
+  "bookingsTitle": "Lịch học",
+  "bookingsTabUpcoming": "Sắp tới",
+  "bookingsTabPending": "Chờ xác nhận",
+  "bookingsTabCompleted": "Đã xong",
+  "bookingsTabCancelled": "Đã huỷ",
+  "bookingsEndedFilterLabel": "Loại lịch đã kết thúc",
+  "bookingsEndedCancelled": "Đã huỷ",
+  "bookingsEndedRejected": "Bị từ chối",
+  "bookingsEndedExpired": "Hết hạn",
+  "bookingsAwaitingTitle": "Đang giữ chỗ, chờ thanh toán",
+  "bookingsPay": "Thanh toán",
+  "bookingsFindTutor": "Tìm gia sư",
+  "bookingsSubjectGrade": "{subject} · {grade}",
+  "@bookingsSubjectGrade": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingsWithTutor": "với {name}",
+  "@bookingsWithTutor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingsWithStudent": "học viên {name}",
+  "@bookingsWithStudent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingsSessionCount": "{count} buổi",
+  "@bookingsSessionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingsRecurringCount": "Định kỳ · {count} buổi",
+  "@bookingsRecurringCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingsNoNextSession": "Không còn buổi sắp tới",
+  "bookingsMonthShort": "Th{month}",
+  "@bookingsMonthShort": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingsJoin": "Vào lớp",
+  "bookingsJoinOpensAt": "Mở lúc {time}",
+  "@bookingsJoinOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingsReviewed": "Đã đánh giá",
+  "bookingsReview": "Viết đánh giá",
+  "bookingsEmptyUpcomingTitle": "Chưa có buổi học sắp tới",
+  "bookingsEmptyUpcomingBody": "Tìm một gia sư phù hợp và đặt buổi đầu tiên.",
+  "bookingsEmptyPendingTitle": "Không có lịch chờ xác nhận",
+  "bookingsEmptyPendingBody": "Lịch mới đặt sẽ nằm ở đây tới khi gia sư xác nhận.",
+  "bookingsEmptyCompletedTitle": "Chưa có buổi học nào hoàn thành",
+  "bookingsEmptyCompletedBody": "Sau mỗi buổi học, bạn có thể đánh giá gia sư tại đây.",
+  "bookingsEmptyCancelledTitle": "Không có lịch nào ở mục này",
+  "bookingsEmptyCancelledBody": "Lịch bị huỷ, bị từ chối hoặc hết hạn giữ chỗ sẽ hiện ở đây.",
+  "bookingStatusAwaitingPayment": "Chờ thanh toán",
+  "bookingStatusPending": "Chờ xác nhận",
+  "bookingStatusConfirmed": "Đã xác nhận",
+  "bookingStatusCompleted": "Hoàn thành",
+  "bookingStatusCancelled": "Đã huỷ",
+  "bookingStatusRejected": "Bị từ chối",
+  "bookingStatusExpired": "Hết hạn",
+  "bookingStatusUnknown": "Không rõ",
+  "sessionStatusUpcoming": "Sắp tới",
+  "sessionStatusLive": "Đang diễn ra",
+  "sessionStatusScheduled": "Đã lên lịch",
+  "sessionStatusAwaitingClose": "Chờ gia sư chốt buổi",
+  "sessionStatusCompleted": "Hoàn thành",
+  "sessionStatusCancelled": "Đã huỷ",
+  "sessionStatusNoShow": "Vắng mặt",
+  "payoutUnpaid": "Chưa thanh toán",
+  "payoutHeld": "Đang giữ",
+  "payoutReleasePending": "Chờ giải ngân",
+  "payoutReleased": "Đã giải ngân",
+  "payoutRefunded": "Đã hoàn tiền",
+  "payoutDisputed": "Đang khiếu nại",
+  "detailBack": "Lịch học",
+  "detailSessionsTitle": "Các buổi học",
+  "detailPaymentTitle": "Thanh toán",
+  "detailTotal": "Tổng",
+  "detailHeld": "Đang giữ",
+  "detailReleased": "Đã giải ngân",
+  "detailRefunded": "Đã hoàn",
+  "detailHourlyRate": "Học phí",
+  "detailPerHour": "{rate}/giờ",
+  "@detailPerHour": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "detailMode": "Hình thức",
+  "detailModeOnline": "Online",
+  "detailModeOffline": "Tại nhà",
+  "detailTypeSingle": "Một buổi",
+  "detailTypeRecurring": "Định kỳ hằng tuần",
+  "detailCreatedAt": "Đặt lúc",
+  "detailPay": "Thanh toán ngay",
+  "detailCancel": "Huỷ lịch",
+  "detailCancelledAt": "Huỷ lúc {time}.",
+  "@detailCancelledAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "detailCancelledByStudent": "Bạn đã huỷ lịch này.",
+  "detailCancelledByTutor": "Gia sư đã huỷ lịch này.",
+  "detailReason": "Lý do: {reason}",
+  "@detailReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "detailRejectedInfo": "Gia sư đã từ chối lịch này. Học phí đã hoàn về ví của bạn.",
+  "detailRejectedInfoTutor": "Bạn đã từ chối lịch này. Học phí đã hoàn về ví học viên.",
+  "detailAwaitingPaymentInfo": "Khung giờ đang được giữ cho bạn. Thanh toán để gửi yêu cầu tới gia sư.",
+  "detailAwaitingPaymentInfoTutor": "Học viên đang giữ chỗ và chưa thanh toán. Yêu cầu chỉ tới bạn sau khi thanh toán xong.",
+  "detailPendingInfo": "Đã thanh toán. Gia sư sẽ xác nhận trong 48 giờ, quá hạn tự hoàn tiền.",
+  "detailPendingInfoTutor": "Yêu cầu đang chờ bạn xác nhận. Xác nhận và từ chối thực hiện trên web.",
+  "detailExpiredInfo": "Lịch hết hạn: chưa thanh toán kịp hoặc gia sư chưa xác nhận trong 48 giờ.",
+  "detailReviewTitle": "Đánh giá",
+  "detailReviewDone": "Bạn đã đánh giá lịch học này. Cảm ơn bạn!",
+  "detailReviewHint": "Chia sẻ cảm nhận sau buổi học để giúp học viên khác chọn gia sư.",
+  "detailReviewLocked": "Bạn đánh giá được sau khi có ít nhất một buổi hoàn thành.",
+  "detailReportIssue": "Báo vấn đề",
+  "detailDisputeOpen": "Đã gửi khiếu nại, đang chờ quản trị xử lý.",
+  "detailDisputeUntil": "Khiếu nại được tới {time}",
+  "@detailDisputeUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "detailNotFound": "Không tìm thấy lịch học này.",
+  "detailBackToList": "Về Lịch học",
+  "cancelTitle": "Huỷ lịch học này?",
+  "cancelPolicy": "Lịch chờ xác nhận: huỷ lúc nào cũng được hoàn 100%. Lịch đã xác nhận: huỷ trước giờ học ít nhất 24 giờ được hoàn 100% các buổi chưa học.",
+  "cancelRefund": "Số tiền hoàn về ví",
+  "cancelRefundNone": "Lịch chưa thanh toán, không có khoản hoàn.",
+  "cancelSessionsCount": "{count} buổi sẽ bị huỷ",
+  "@cancelSessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelReasonLabel": "Lý do (không bắt buộc)",
+  "cancelReasonHint": "Ví dụ: trùng lịch thi ở trường",
+  "cancelReasonTooLong": "Lý do tối đa 1000 ký tự.",
+  "cancelWindowPassed": "Buổi gần nhất bắt đầu trong vòng 24 giờ nên không còn huỷ được.",
+  "cancelKeep": "Giữ lịch",
+  "cancelConfirm": "Huỷ lịch",
+  "cancelSubmitting": "Đang huỷ…",
+  "cancelSuccess": "Đã huỷ lịch học.",
+  "cancelSuccessRefund": "Đã huỷ lịch. {amount} đã hoàn về ví của bạn.",
+  "@cancelSuccessRefund": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTitle": "Đánh giá gia sư",
+  "reviewDescription": "Đánh giá của bạn hiển thị công khai trên hồ sơ của {name}.",
+  "@reviewDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewRatingLabel": "Chấm điểm",
+  "reviewStars": "{count} sao",
+  "@reviewStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewRatingRequired": "Chọn số sao từ 1 đến 5.",
+  "reviewCommentLabel": "Nhận xét (không bắt buộc)",
+  "reviewCommentHint": "Gia sư giảng dễ hiểu, đúng giờ…",
+  "reviewCommentTooLong": "Nhận xét tối đa 2000 ký tự.",
+  "reviewSubmit": "Gửi đánh giá",
+  "reviewSubmitting": "Đang gửi…",
+  "reviewSuccess": "Đã gửi đánh giá. Cảm ơn bạn!",
+  "disputeTitle": "Báo vấn đề về buổi học",
+  "disputeDescription": "Khiếu nại dừng việc chuyển tiền buổi {when} cho gia sư tới khi quản trị xem xét. Bạn khiếu nại được trong 24 giờ sau buổi học.",
+  "@disputeDescription": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "disputeReasonLabel": "Chuyện gì đã xảy ra?",
+  "disputeReasonHint": "Ví dụ: gia sư không vào lớp, buổi học kết thúc sớm 30 phút…",
+  "disputeReasonRequired": "Vui lòng mô tả vấn đề.",
+  "disputeReasonTooLong": "Mô tả tối đa 2000 ký tự.",
+  "disputeSubmit": "Gửi khiếu nại",
+  "disputeSubmitting": "Đang gửi…",
+  "disputeSuccess": "Đã gửi khiếu nại. Quản trị sẽ phản hồi qua thông báo.",
+  "classroomPlaceholderTitle": "Phòng học",
+  "walletTitle": "Ví",
+  "walletAvailable": "Dùng được",
+  "walletEscrow": "Đang giữ",
+  "walletWithdrawalHold": "Chờ rút",
+  "walletBalanceLabel": "Số dư ví",
+  "walletTransactionsTitle": "Lịch sử giao dịch",
+  "walletEmptyTitle": "Chưa có giao dịch nào",
+  "walletEmptyBody": "Thanh toán, hoàn tiền và giải ngân sẽ hiện ở đây.",
+  "walletViewBooking": "Xem lịch học",
+  "walletBalanceAfter": "Số dư sau: {amount}",
+  "@walletBalanceAfter": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletLoadMoreFailed": "Không tải thêm được giao dịch.",
+  "walletJournalDeposit": "Đang giữ",
+  "walletJournalWalletPayment": "Đang giữ",
+  "walletJournalDepositToWallet": "Nạp ví",
+  "walletJournalRelease": "Đã giải ngân",
+  "walletJournalRefund": "Hoàn tiền",
+  "walletJournalWithdrawalRequest": "Chờ rút",
+  "walletJournalWithdrawalPaid": "Đã rút",
+  "walletJournalWithdrawalReturned": "Trả lại",
+  "walletJournalUnknown": "Khác",
+  "walletAccountAvailable": "Dùng được",
+  "walletAccountEscrow": "Đang giữ",
+  "walletAccountWithdrawalHold": "Chờ rút",
+  "walletAccountPlatformRevenue": "Doanh thu",
+  "walletAccountGatewayClearing": "Cổng thanh toán",
+  "walletAccountPayoutClearing": "Chi trả",
+  "walletAccountUnknown": "Khác",
+  "walletLoginPrompt": "Đăng nhập để xem ví của bạn."
 }

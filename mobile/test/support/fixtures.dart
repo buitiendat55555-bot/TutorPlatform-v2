@@ -181,3 +181,55 @@ Map<String, Object?> paymentJson({
           .toIso8601String(),
   'processedAt': null,
 };
+
+/// Id người dùng trong `authJson()`: lịch "thuộc" học viên đăng nhập.
+const String testUserId = '11111111-1111-1111-1111-111111111111';
+
+Map<String, Object?> bookingSummaryJson({
+  String id = 'b-1',
+  String status = 'Confirmed',
+  String mode = 'Online',
+  String type = 'Single',
+  String counterpart = 'Nguyễn Thị Hoa',
+  String subject = 'Toán',
+  DateTime? next,
+  int sessions = 1,
+  num total = 375000.0,
+  bool hasReview = false,
+}) => {
+  'id': id,
+  'type': type,
+  'mode': mode,
+  'status': status,
+  'counterpartName': counterpart,
+  'subjectName': subject,
+  'gradeLevelName': 'THPT',
+  'nextSessionStartsAt': (next ?? DateTime.utc(2030, 1, 7, 12))
+      .toIso8601String(),
+  'sessionCount': sessions,
+  'totalAmount': total,
+  'createdAt': '2029-12-20T10:00:00Z',
+  'hasReview': hasReview,
+};
+
+Map<String, Object?> walletTxJson({
+  String id = 'tx-1',
+  String journalType = 'Deposit',
+  String account = 'Escrow',
+  num amount = 375000.0,
+  num balanceAfter = 375000.0,
+  String description = 'Thanh toán lịch học Toán',
+  String? bookingId = 'b-1',
+  String createdAt = '2029-12-20T10:00:00Z',
+}) => {
+  'id': id,
+  'journalId': 'j-$id',
+  'journalType': journalType,
+  'account': account,
+  'amount': amount,
+  'balanceAfter': balanceAfter,
+  'bookingId': bookingId,
+  'withdrawalId': null,
+  'description': description,
+  'createdAt': createdAt,
+};

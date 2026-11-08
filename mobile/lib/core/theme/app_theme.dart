@@ -216,6 +216,25 @@ ThemeData _buildTheme(AppColors c, Brightness brightness) {
       elevation: 0,
       labelTextStyle: WidgetStatePropertyAll(textTheme.labelSmall),
     ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: c.foreground,
+      unselectedLabelColor: c.muted,
+      indicatorColor: c.primary,
+      dividerColor: c.border,
+      labelStyle: textTheme.labelLarge,
+      unselectedLabelStyle: textTheme.labelLarge,
+      tabAlignment: TabAlignment.start,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.surface,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.card),
+        ),
+      ),
+    ),
     dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
   );
 }
