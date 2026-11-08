@@ -25,6 +25,7 @@ import {
   type Message,
   type SendMessageRequest,
 } from '../queries'
+import { visiblePendingOf, type Pending } from '../pending'
 import { createTypingNotifier } from '../typing'
 
 import { Composer } from './Composer'
@@ -36,17 +37,6 @@ const t = strings.chat
 const GROUP_GAP_MS = 5 * 60_000
 const NEAR_BOTTOM_PX = 120
 const MARK_READ_DELAY_MS = 400
-
-interface Pending {
-  clientMessageId: string
-  type: 'Text' | 'Image' | 'File'
-  content: string | null
-  file: File | null
-  attachmentId: string | null
-  sentAt: string
-  status: 'sending' | 'uploading' | 'failed'
-  error?: string
-}
 
 function newClientId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -100,7 +90,10 @@ export function MessageThread({ conversation, myId, myRole, realtime }: MessageT
     () => new Set(confirmed.map((m) => m.clientMessageId).filter(Boolean)),
     [confirmed],
   )
-  const visiblePending = pending.filter((p) => !confirmedClientIds.has(p.clientMessageId))
+  const visiblePending = useMemo(
+    () => visiblePendingOf(pending, confirmed, confirmedClientIds, myId),
+    [pending, confirmed, confirmedClientIds, myId],
+  )
 
   // ---- Đang gõ (throttle theo hợp đồng) ----
   const typing = useMemo(

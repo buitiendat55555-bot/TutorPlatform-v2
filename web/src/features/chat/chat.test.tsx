@@ -488,6 +488,8 @@ describe('Trang tin nhắn', () => {
       )
       renderRoute(THREAD)
       await connectedHub()
+      // Chờ khung soạn tin render xong (hub có thể kết nối trước khi hội thoại hiện ra).
+      await screen.findByLabelText('Tin nhắn cho Nguyễn Thị Lan')
       const input = document.querySelector('input[type="file"]') as HTMLInputElement
       await userEvent.upload(input, new File(['pdf'], 'de-thi.pdf', { type: 'application/pdf' }))
       await userEvent.click(screen.getByRole('button', { name: 'Gửi' }))

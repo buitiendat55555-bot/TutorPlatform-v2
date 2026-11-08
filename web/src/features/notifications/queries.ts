@@ -57,55 +57,72 @@ export function useUnreadCount() {
 
 const time = (iso: string) => Date.parse(iso) || 0
 
+const isUnreadOnlyKey = (key: readonly unknown[]) =>
+  (key[2] as { unreadOnly?: boolean } | undefined)?.unreadOnly === true
+
 /**
  * Upsert thông báo vào mọi danh sách đang có (hợp đồng realtime §Chống trùng): cùng `id` ⇒ thay
- * khi `updatedAt` mới hơn hoặc bằng, bỏ qua bản cũ hơn. Bản thay được đưa lên đầu (thông báo gộp
- * `NewMessage` đẩy `createdAt` lên). Danh sách "chỉ chưa đọc" bỏ thông báo đã đọc.
+ * khi `updatedAt` mới hơn hoặc bằng bản mới nhất đang có ở **bất kỳ** danh sách nào; cũ hơn ⇒ bỏ
+ * qua ở mọi danh sách (danh sách chưa có bản đó cũng không nhận bản cũ). Bản thay được đưa lên đầu
+ * (thông báo gộp `NewMessage` đẩy `createdAt` lên). Danh sách "chỉ chưa đọc" bỏ thông báo đã đọc.
  * Trả `false` nếu bản đến cũ hơn bản đang có (bị bỏ qua).
  */
 export function upsertNotification(queryClient: QueryClient, incoming: Notification): boolean {
-  let accepted = true
   const entries = queryClient.getQueriesData<NotificationPages>({
     queryKey: notificationKeys.lists(),
   })
+  const newest = entries
+    .flatMap(([, data]) => data?.pages.flatMap((p) => p.items) ?? [])
+    .filter((n) => n.id === incoming.id)
+    .reduce((max, n) => Math.max(max, time(n.updatedAt)), -Infinity)
+  if (time(incoming.updatedAt) < newest) return false
+
   for (const [key, data] of entries) {
     if (!data) continue
-    const existing = data.pages.flatMap((p) => p.items).find((n) => n.id === incoming.id)
-    if (existing && time(incoming.updatedAt) < time(existing.updatedAt)) {
-      accepted = false
-      continue
-    }
-    const unreadOnly = (key[2] as { unreadOnly?: boolean } | undefined)?.unreadOnly === true
-    const keep = !unreadOnly || !isRead(incoming)
+    const existing = data.pages.some((p) => p.items.some((n) => n.id === incoming.id))
+    const keep = !isUnreadOnlyKey(key) || !isRead(incoming)
+    const delta = (keep ? 1 : 0) - (existing ? 1 : 0)
     const pages = data.pages.map((page, index) => {
       const items = page.items.filter((n) => n.id !== incoming.id)
       if (index === 0 && keep) items.unshift(incoming)
-      const delta = (keep ? 1 : 0) - (existing ? 1 : 0)
-      return { ...page, items, totalCount: Number(page.totalCount) + delta }
+      return { ...page, items, totalCount: Math.max(0, Number(page.totalCount) + delta) }
     })
     queryClient.setQueryData<NotificationPages>(key, { ...data, pages })
   }
-  return accepted
+  return true
 }
 
+/** Đã đọc: ưu tiên `isRead`; không có thì theo `readAt` (thiếu hoặc `null` ⇒ chưa đọc). */
 export function isRead(n: Notification): boolean {
-  return n.isRead ?? n.readAt !== null
+  return n.isRead ?? (n.readAt !== null && n.readAt !== undefined)
 }
 
+/** Đánh dấu đã đọc trong cache, cùng quy tắc với upsert: danh sách "chỉ chưa đọc" bỏ mục đó. */
 function markReadLocally(queryClient: QueryClient, id: string | 'all') {
   const now = new Date().toISOString()
   const entries = queryClient.getQueriesData<NotificationPages>({
     queryKey: notificationKeys.lists(),
   })
+  const hit = (n: Notification) => (id === 'all' || n.id === id) && !isRead(n)
   for (const [key, data] of entries) {
     if (!data) continue
+    if (!isUnreadOnlyKey(key)) {
+      queryClient.setQueryData<NotificationPages>(key, {
+        ...data,
+        pages: data.pages.map((p) => ({
+          ...p,
+          items: p.items.map((n) => (hit(n) ? { ...n, isRead: true, readAt: now } : n)),
+        })),
+      })
+      continue
+    }
+    const removed = data.pages.reduce((sum, p) => sum + p.items.filter(hit).length, 0)
     queryClient.setQueryData<NotificationPages>(key, {
       ...data,
       pages: data.pages.map((p) => ({
         ...p,
-        items: p.items.map((n) =>
-          (id === 'all' || n.id === id) && !isRead(n) ? { ...n, isRead: true, readAt: now } : n,
-        ),
+        items: p.items.filter((n) => !hit(n)),
+        totalCount: Math.max(0, Number(p.totalCount) - removed),
       })),
     })
   }

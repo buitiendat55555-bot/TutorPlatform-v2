@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -10,6 +11,7 @@ import { renderRoute } from '@/test/render'
 import { fakeHub } from '@/lib/realtime/FakeHub'
 
 import { keysToInvalidate, notificationPath } from './navigate'
+import { isRead, notificationKeys, upsertNotification, type NotificationPages } from './queries'
 
 function mockList(items = [notification()], opts: { unreadCount?: number } = {}) {
   const seen: URLSearchParams[] = []
@@ -49,6 +51,39 @@ describe('navigate', () => {
       ['conversations', 'messages', 'c1'],
     ])
     expect(keysToInvalidate('NewMessage', {})).toEqual([['conversations', 'list']])
+  })
+})
+
+describe('cache thông báo (thuần)', () => {
+  function seeded() {
+    const qc = new QueryClient()
+    const page = (items: ReturnType<typeof notification>[]) => ({
+      pages: [{ items, page: 1, pageSize: 20, totalCount: items.length, totalPages: 1 }],
+      pageParams: [1],
+    })
+    const newer = notification({ id: 'n1', title: 'Bản mới', updatedAt: '2026-11-11T12:05:00Z' })
+    qc.setQueryData(notificationKeys.list(false), page([newer]))
+    qc.setQueryData(notificationKeys.list(true), page([]))
+    return qc
+  }
+  const items = (qc: QueryClient, unreadOnly: boolean) =>
+    qc.getQueryData<NotificationPages>(notificationKeys.list(unreadOnly))!.pages[0]!
+
+  it('bản cũ hơn bản ở danh sách khác ⇒ bỏ qua ở mọi danh sách', () => {
+    const qc = seeded()
+    const stale = notification({ id: 'n1', title: 'Bản cũ', updatedAt: '2026-11-11T12:00:00Z' })
+    expect(upsertNotification(qc, stale)).toBe(false)
+    expect(items(qc, true).items).toEqual([])
+    expect(items(qc, false).items[0]!.title).toBe('Bản mới')
+  })
+
+  it('isRead an toàn khi thiếu readAt/isRead', () => {
+    const base = notification()
+    const bare: Partial<typeof base> = { ...base }
+    delete bare.isRead
+    delete bare.readAt
+    expect(isRead(bare as typeof base)).toBe(false)
+    expect(isRead({ ...bare, readAt: '2026-11-11T12:00:00Z' } as typeof base)).toBe(true)
   })
 })
 

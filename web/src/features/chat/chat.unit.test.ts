@@ -5,6 +5,7 @@ import { message } from '@/test/fixtures/chat'
 
 import { validateAttachment } from './attachments'
 import { linkify, safeHttpUrl } from './linkify'
+import { visiblePendingOf } from './pending'
 import { chatKeys, flattenMessages, insertMessage, type MessagePages } from './queries'
 import { createTypingNotifier, TYPING_IDLE_MS, TYPING_INTERVAL_MS } from './typing'
 
@@ -88,5 +89,53 @@ describe('đính kèm', () => {
     Object.defineProperty(big, 'size', { value: 11 * 1024 * 1024 })
     expect(validateAttachment(big)).toBe('Tệp vượt quá 10 MB.')
     expect(validateAttachment(new File(['x'], 'anh.PNG'))).toBeNull()
+  })
+})
+
+describe('visiblePendingOf (tin chờ mồ côi)', () => {
+  const me = message().senderId
+  const failed = (
+    over: Partial<{ clientMessageId: string; content: string; sentAt: string }> = {},
+  ) => ({
+    clientMessageId: 'c1',
+    type: 'Text' as const,
+    content: 'Em gửi bài',
+    sentAt: '2026-11-11T12:00:00Z',
+    status: 'failed' as const,
+    ...over,
+  })
+
+  it('ẩn tin đã có bản server theo clientMessageId', () => {
+    const confirmed = [message({ id: 's1', clientMessageId: 'c1', content: 'Em gửi bài' })]
+    expect(visiblePendingOf([failed()], confirmed, new Set(['c1']), me)).toEqual([])
+  })
+
+  it('hub lỗi sau khi server đã lưu: lịch sử REST (không clientMessageId) cùng nội dung ±60 s ⇒ ẩn, mỗi bản ghép một lần', () => {
+    const confirmed = [
+      message({
+        id: 's1',
+        content: 'Em gửi bài',
+        sentAt: '2026-11-11T12:00:02Z',
+        clientMessageId: null,
+      }),
+    ]
+    const twice = [failed(), failed({ clientMessageId: 'c2' })]
+    expect(visiblePendingOf(twice, confirmed, new Set(), me).map((p) => p.clientMessageId)).toEqual(
+      ['c2'],
+    )
+  })
+
+  it('khác nội dung, quá cửa sổ thời gian hoặc tin của đối phương ⇒ vẫn hiện "Chưa gửi được"', () => {
+    const confirmed = [
+      message({ id: 's1', content: 'Nội dung khác', clientMessageId: null }),
+      message({
+        id: 's2',
+        content: 'Em gửi bài',
+        sentAt: '2026-11-11T12:05:00Z',
+        clientMessageId: null,
+      }),
+      message({ id: 's3', content: 'Em gửi bài', senderId: 'other', clientMessageId: null }),
+    ]
+    expect(visiblePendingOf([failed()], confirmed, new Set(), me)).toHaveLength(1)
   })
 })

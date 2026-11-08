@@ -26,7 +26,7 @@ export interface BubbleMessage {
 /** Văn bản thuần + link http(s) (W13): không bao giờ chèn HTML. */
 function MessageText({ text }: { text: string }) {
   return (
-    <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">
+    <p className="text-base leading-relaxed break-words whitespace-pre-wrap">
       {linkify(text).map((seg, i) =>
         seg.type === 'link' ? (
           <a
