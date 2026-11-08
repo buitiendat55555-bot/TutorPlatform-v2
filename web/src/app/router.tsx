@@ -59,6 +59,15 @@ const TutorBookingsRoute = page(async () => ({
 const WithdrawalsRoute = page(async () => ({
   Component: (await import('@/features/wallet/pages/WithdrawalsPage')).WithdrawalsPage,
 }))
+const AdminTutorsRoute = page(async () => ({
+  Component: (await import('@/features/admin/pages/TutorReviewListPage')).TutorReviewListPage,
+}))
+const AdminTutorRoute = page(async () => ({
+  Component: (await import('@/features/admin/pages/TutorReviewDetailPage')).TutorReviewDetailPage,
+}))
+const AdminUsersRoute = page(async () => ({
+  Component: (await import('@/features/admin/pages/UsersPage')).UsersPage,
+}))
 const LoginRoute = page(async () => ({
   Component: (await import('@/features/auth/pages/LoginPage')).LoginPage,
 }))
@@ -156,6 +165,9 @@ export const routes: RouteObject[] = [
                 element: <RequireAuth roles={['Admin']} />,
                 children: [
                   { path: '/quan-tri', element: <ComingSoonPage title={nav.adminHome} /> },
+                  { path: '/quan-tri/gia-su', lazy: AdminTutorsRoute },
+                  { path: '/quan-tri/gia-su/:id', lazy: AdminTutorRoute },
+                  { path: '/quan-tri/nguoi-dung', lazy: AdminUsersRoute },
                 ],
               },
             ],

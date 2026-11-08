@@ -2,6 +2,7 @@
  * Chuỗi hiển thị tiếng Việt, tách theo khu vực. Mọi văn bản người dùng nhìn thấy đặt ở đây,
  * không rải trong component. Dùng `format()` để thay biến `{ten}` trong mẫu câu.
  */
+import { admin } from './admin'
 import { auth } from './auth'
 import { booking } from './booking'
 import { common } from './common'
@@ -25,6 +26,7 @@ export const strings = {
   student,
   wallet,
   tutor,
+  admin,
 } as const
 
 /** Thay `{ten}` trong mẫu câu bằng giá trị tương ứng; biến thiếu giữ nguyên. */

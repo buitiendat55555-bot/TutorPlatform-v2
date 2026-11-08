@@ -32,6 +32,13 @@ export const common = {
     summary: 'Hiển thị {from}–{to} trên {total}',
     empty: 'Không có mục nào',
   },
+  table: {
+    actions: 'Thao tác',
+    filters: 'Bộ lọc',
+    clearFilters: 'Xoá bộ lọc',
+    noMatch: 'Không có kết quả khớp bộ lọc',
+    noMatchBody: 'Thử bỏ bớt điều kiện lọc.',
+  },
   theme: {
     label: 'Giao diện',
     system: 'Theo hệ thống',

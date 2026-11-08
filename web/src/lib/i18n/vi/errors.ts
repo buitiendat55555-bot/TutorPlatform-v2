@@ -24,6 +24,10 @@ export const errors = {
     'auth.google_disabled': 'Đăng nhập bằng Google chưa được bật.',
     'auth.invalid_google_token': 'Không xác minh được tài khoản Google.',
     'auth.external_login_conflict': 'Tài khoản Google này đã liên kết với người dùng khác.',
+    // Quản trị
+    'admin.cannot_lock_self': 'Bạn không thể tự khoá tài khoản của mình.',
+    'admin.cannot_lock_admin': 'Không thể khoá tài khoản quản trị.',
+    'admin.user_not_found': 'Không tìm thấy người dùng.',
     // Đặt lịch
     'booking.slot_taken': 'Khung giờ này vừa có người đặt. Bạn chọn khung khác nhé.',
     'booking.student_conflict': 'Bạn đã có lịch học khác trùng khung giờ này.',

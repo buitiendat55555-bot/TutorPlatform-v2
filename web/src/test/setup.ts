@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 
 import { resetAuthForTests } from '@/features/auth/refresh'
@@ -34,6 +34,10 @@ if (!Element.prototype.hasPointerCapture) {
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {}
 }
+
+// Lần đầu nạp route lười (import động + transform) chậm khi nhiều tệp test chạy song song:
+// nới thời gian chờ mặc định của findBy/waitFor từ 1 s lên 3 s để không chập chờn.
+configure({ asyncUtilTimeout: 3000 })
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
