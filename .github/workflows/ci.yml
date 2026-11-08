@@ -144,6 +144,10 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test
+      - name: File sinh (build_runner) phải khớp mã nguồn
+        run: |
+          dart run build_runner build -d
+          git diff --exit-code -- .
       - run: flutter analyze
       - run: flutter test
 
