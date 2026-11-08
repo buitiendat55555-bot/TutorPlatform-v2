@@ -301,6 +301,27 @@ Test tích hợp backend dùng Testcontainers (PostgreSQL + pgvector) nên cần
 
 CI (GitHub Actions, `.github/workflows/ci.yml`) chạy các bước trên cho cả ba phần, kèm kiểm tra định dạng (CSharpier, Prettier, `dart format`) và cú pháp Docker Compose.
 
+### Chạy E2E (Playwright)
+
+E2E chạy trên backend thật (cổng thanh toán giả lập, không cần Ollama) và Vite dev server, ở **cổng riêng** `5180`/`5174` và **CSDL riêng** `tutorplatform_e2e` (tự migrate + seed demo) để không đụng dev server và dữ liệu đang dùng.
+
+```bash
+docker compose -f infra/docker-compose.yml up -d --wait   # cần PostgreSQL
+cd web
+cp .env.e2e.example .env.e2e    # rồi thay bằng giá trị ngẫu nhiên (file đã gitignore)
+npx playwright install chromium # lần đầu
+npm run e2e                     # tự khởi động API + web, chạy xong tự tắt; npm run e2e:ui để xem từng bước
+```
+
+| Spec | Nội dung |
+|---|---|
+| `search-book-pay` | Khách lọc gia sư Toán → hồ sơ → đặt lịch → đăng nhập → khung trống tuần sau → giữ chỗ → VNPay giả lập → `/payments/result` thành công → Lịch học "Chờ xác nhận" → ví "Đang giữ" |
+| `tutor-confirm` | Học viên trả tiền, gia sư xác nhận ở context khác ⇒ học viên nhận thông báo realtime |
+| `chat` | Học viên nhắn, gia sư đang mở hội thoại thấy ngay qua SignalR |
+| `smoke-a11y` | 14 trang chính × sáng/tối: tải được, console sạch, axe không có vi phạm `serious`/`critical` (WCAG 2.1 AA) |
+
+Ghi chú: đăng nhập trong test đi thẳng qua API rồi nạp refresh token vào `localStorage` (giới hạn `/api/auth` được nới trong môi trường E2E); trước mỗi luồng đặt lịch, test huỷ lịch chờ còn sót của học viên nên chạy lặp lại trên cùng CSDL được. Đang có server ở cổng E2E thì Playwright dùng lại (chỉ ngoài CI). Job `e2e` trên CI dùng service `pgvector/pgvector`, sinh mật khẩu/khoá ngẫu nhiên mỗi lần và tải `playwright-report/` lên khi lỗi.
+
 ### Lưu ý trên Windows
 - **Smart App Control / App Control for Business** có thể chặn nạp DLL vừa build. Khi đó test báo lỗi `FileLoadException ... An Application Control policy has blocked this file`. Lỗi này do chính sách máy, không phải do code. Có hai cách:
   - tắt Smart App Control, hoặc đặt repo trong Dev Drive;

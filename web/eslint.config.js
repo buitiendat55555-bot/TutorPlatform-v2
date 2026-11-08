@@ -10,7 +10,7 @@ import tseslint from 'typescript-eslint'
 const VIETNAMESE = '/[À-ỹ]/u'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'src/api/generated']),
+  globalIgnores(['dist', 'coverage', 'src/api/generated', 'playwright-report', 'test-results']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
