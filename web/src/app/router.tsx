@@ -25,6 +25,15 @@ const SearchRoute = page(async () => ({
 const TutorProfileRoute = page(async () => ({
   Component: (await import('@/features/tutors/pages/TutorProfilePage')).TutorProfilePage,
 }))
+const BookingWizardRoute = page(async () => ({
+  Component: (await import('@/features/booking/pages/BookingWizardPage')).BookingWizardPage,
+}))
+const CheckoutRoute = page(async () => ({
+  Component: (await import('@/features/payments/pages/CheckoutPage')).CheckoutPage,
+}))
+const PaymentResultRoute = page(async () => ({
+  Component: (await import('@/features/payments/pages/PaymentResultPage')).PaymentResultPage,
+}))
 const LoginRoute = page(async () => ({
   Component: (await import('@/features/auth/pages/LoginPage')).LoginPage,
 }))
@@ -98,10 +107,9 @@ export const routes: RouteObject[] = [
                     path: '/hoc-vien/lich-hoc',
                     element: <ComingSoonPage title={nav.bookings} />,
                   },
-                  {
-                    path: '/dat-lich/:tutorId',
-                    element: <ComingSoonPage title={strings.public.profile.book} />,
-                  },
+                  { path: '/dat-lich/:tutorId', lazy: BookingWizardRoute },
+                  { path: '/bookings/:id/thanh-toan', lazy: CheckoutRoute },
+                  { path: '/payments/result', lazy: PaymentResultRoute },
                 ],
               },
               {

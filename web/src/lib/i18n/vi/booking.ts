@@ -87,6 +87,7 @@ export const booking = {
     alreadyPaidTitle: 'Lịch này đã được thanh toán',
     alreadyPaidBody: 'Gia sư sẽ xác nhận trong 48 giờ. Theo dõi trong Lịch học.',
     notPayableTitle: 'Lịch này không còn chờ thanh toán',
+    notPayableBody: 'Lịch đã bị huỷ, bị từ chối hoặc đã kết thúc. Bạn có thể đặt lịch mới.',
     errorTitle: 'Chưa tải được thông tin lịch học',
   },
   result: {

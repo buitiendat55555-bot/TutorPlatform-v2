@@ -1,0 +1,72 @@
+import { CheckCircleIcon, CopyIcon, XCircleIcon, ClockCountdownIcon } from '@phosphor-icons/react'
+import type { ReactNode } from 'react'
+import { toast } from 'sonner'
+
+import { copyText } from '@/lib/browser'
+import { cn } from '@/lib/cn'
+import { strings } from '@/lib/i18n/vi'
+
+const t = strings.booking.result
+
+const icons = {
+  success: (
+    <CheckCircleIcon size={40} weight="regular" aria-hidden="true" className="text-success" />
+  ),
+  failed: <XCircleIcon size={40} aria-hidden="true" className="text-danger" />,
+  waiting: <ClockCountdownIcon size={40} aria-hidden="true" className="text-warning" />,
+} as const
+
+/**
+ * Khối kết quả (thiết kế §4.6): căn trái, cột hẹp, không confetti. Biểu tượng + tiêu đề serif +
+ * mô tả + mã giao dịch (có nút sao chép) + hành động.
+ */
+export function PaymentOutcome({
+  tone,
+  title,
+  body,
+  txnRef,
+  actions,
+  className,
+}: {
+  tone: keyof typeof icons
+  title: string
+  body: ReactNode
+  txnRef?: string
+  actions: ReactNode
+  className?: string
+}) {
+  return (
+    <section
+      aria-labelledby="outcome-title"
+      className={cn('flex max-w-xl flex-col gap-5', className)}
+    >
+      {icons[tone]}
+      <div>
+        <h1 id="outcome-title" className="text-2xl font-semibold text-foreground md:text-3xl">
+          {title}
+        </h1>
+        <p className="mt-3 text-foreground">{body}</p>
+      </div>
+      {txnRef && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-muted-foreground">{t.txnRef}</span>
+          <code className="rounded-control bg-muted px-2 py-1 font-mono break-all text-foreground">
+            {txnRef}
+          </code>
+          <button
+            type="button"
+            aria-label={t.copy}
+            title={t.copy}
+            onClick={async () => {
+              if (await copyText(txnRef)) toast.success(t.copied)
+            }}
+            className="inline-flex size-11 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:size-9"
+          >
+            <CopyIcon size={18} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      <div className="flex flex-col gap-3 sm:flex-row">{actions}</div>
+    </section>
+  )
+}
