@@ -526,7 +526,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Đánh dấu đã đọc tới upToMessageId (bỏ trống = tin mới nhất); mốc không lùi. Đẩy ConversationRead tới đối phương. */
+        /** Đánh dấu đã đọc tới upToMessageId (bỏ trống = tin mới nhất); mốc không lùi. Đẩy ConversationRead tới đối phương. Tối đa 20 lần/10 giây mỗi người (429 chat.rate_limited). */
         post: operations["MarkConversationRead"];
         delete?: never;
         options?: never;
@@ -543,7 +543,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Tải tệp lên trước khi gửi tin Image/File (multipart: file). ≤ 10 MB; JPEG/PNG/WebP/GIF/PDF/DOCX/XLSX/PPTX/TXT kiểm bằng nội dung và khớp đuôi tên. Tệp không gắn tin sau 24 giờ bị dọn. */
+        /** Tải tệp lên trước khi gửi tin Image/File (multipart: file). ≤ 10 MB; JPEG/PNG/WebP/GIF/PDF/DOCX/XLSX/PPTX/TXT kiểm bằng nội dung và khớp đuôi tên. Hạn mức mỗi người: 50 MB tệp chưa gắn tin, 200 MB/24 giờ (429 chat.attachment_quota_exceeded). Tệp không gắn tin sau 1 giờ bị dọn. */
         post: operations["UploadConversationAttachment"];
         delete?: never;
         options?: never;
@@ -1676,9 +1676,9 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             readAt: null | string;
-            isRead?: boolean;
             /** Format: date-time */
             updatedAt: string;
+            isRead?: boolean;
         };
         /** @enum {unknown} */
         NotificationType: "BookingPaid" | "BookingConfirmed" | "BookingRejected" | "BookingCancelled" | "BookingExpired" | "SessionReminder" | "SessionAutoCompleted" | "PayoutReleased" | "DisputeOpened" | "DisputeResolved" | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage";
@@ -3975,6 +3975,15 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

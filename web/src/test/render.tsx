@@ -1,15 +1,21 @@
 import { render } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 
 import { AppProviders } from '@/app/providers'
-import { routes } from '@/app/router'
+import { createQueryClient } from '@/app/queryClient'
+import { routes as appRoutes } from '@/app/router'
 
-/** Render ứng dụng tại một đường dẫn, dùng memory router và đủ provider như khi chạy thật. */
-export function renderRoute(path = '/') {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
-  return render(
-    <AppProviders>
+/**
+ * Render ứng dụng tại một đường dẫn bằng memory router với đủ provider như khi chạy thật.
+ * Trả thêm `router` (đọc `router.state.location`) và `queryClient`.
+ */
+export function renderRoute(path = '/', options: { routes?: RouteObject[] } = {}) {
+  const router = createMemoryRouter(options.routes ?? appRoutes, { initialEntries: [path] })
+  const queryClient = createQueryClient()
+  const result = render(
+    <AppProviders queryClient={queryClient}>
       <RouterProvider router={router} />
     </AppProviders>,
   )
+  return { ...result, router, queryClient }
 }
