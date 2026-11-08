@@ -96,11 +96,8 @@ public static class AuthServiceCollectionExtensions
         services
             .AddOptions<AppOptions>()
             .BindConfiguration(AppOptions.SectionName)
-            .Validate(
-                o => Uri.TryCreate(o.WebBaseUrl, UriKind.Absolute, out _),
-                "App:WebBaseUrl phải là URL tuyệt đối."
-            )
             .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<AppOptions>, AppOptionsValidator>();
         services
             .AddOptions<SmtpOptions>()
             .BindConfiguration(SmtpOptions.SectionName)

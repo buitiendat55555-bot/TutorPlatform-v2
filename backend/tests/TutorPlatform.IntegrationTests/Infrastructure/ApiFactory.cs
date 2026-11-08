@@ -145,6 +145,7 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Jwt:SigningKey", TestSigningKey);
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:Refresh:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:Public:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:BookingCreate:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:PaymentCreate:PermitLimit", "100000");

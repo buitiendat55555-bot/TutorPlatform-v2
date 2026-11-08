@@ -119,7 +119,7 @@ public sealed class AuthEndpoints : IEndpointGroup
                     (await sender.Send(command, ct)).ToHttpResult()
             )
             .AllowAnonymous()
-            .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .RequireRateLimiting(RateLimiting.RefreshPolicy)
             .WithName("RefreshToken")
             .WithSummary("Đổi refresh token lấy cặp token mới (token cũ bị thu hồi).")
             .Produces<AuthResponse>()
