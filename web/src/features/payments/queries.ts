@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { api } from '@/api/client'
 import type { components } from '@/api/generated/schema'
@@ -55,6 +55,11 @@ export function isPaymentExpired(payment: Payment, now = Date.now()): boolean {
 export function usePaymentStatus(txnRef: string | null) {
   const queryClient = useQueryClient()
   const [startedAt] = useState(() => Date.now())
+  const [deadlinePassed, setDeadlinePassed] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setDeadlinePassed(true), POLL_TIMEOUT_MS)
+    return () => clearTimeout(timer)
+  }, [])
   const query = useQuery({
     queryKey: paymentKeys.detail(txnRef ?? ''),
     enabled: Boolean(txnRef),
@@ -76,9 +81,6 @@ export function usePaymentStatus(txnRef: string | null) {
     },
   })
   const payment = query.data
-  const timedOut =
-    payment?.status === 'Pending' &&
-    !isPaymentExpired(payment) &&
-    query.dataUpdatedAt - startedAt >= POLL_TIMEOUT_MS
+  const timedOut = payment?.status === 'Pending' && !isPaymentExpired(payment) && deadlinePassed
   return { ...query, timedOut }
 }
