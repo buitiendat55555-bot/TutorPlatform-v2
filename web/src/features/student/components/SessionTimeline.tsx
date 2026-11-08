@@ -1,4 +1,5 @@
 import { VideoCameraIcon, WarningIcon } from '@phosphor-icons/react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { DateTime } from '@/components/DateTime'
@@ -38,11 +39,14 @@ export function SessionTimeline({
   now,
   isStudent,
   onDispute,
+  sessionAction,
 }: {
   booking: Booking
   now: number
   isStudent: boolean
   onDispute: (session: BookingSession) => void
+  /** Hành động thêm cho từng buổi (gia sư: chốt hoàn thành/vắng mặt). */
+  sessionAction?: (session: BookingSession) => ReactNode
 }) {
   const nextId = nextSessionId(booking, now)
   const sessions = [...booking.sessions].sort(
@@ -116,23 +120,26 @@ export function SessionTimeline({
                   </p>
                 )}
               </div>
-              {joinable ? (
-                <Button asChild size="sm" className="self-start">
-                  <Link to={`/phong-hoc/${s.id}`}>
-                    <VideoCameraIcon aria-hidden="true" />
-                    {t.bookings.join}
-                  </Link>
-                </Button>
-              ) : (
-                booking.status === 'Confirmed' &&
-                booking.mode === 'Online' &&
-                phase === 'upcoming' &&
-                opensAt - now < 24 * 60 * 60_000 && (
-                  <span className="text-sm text-muted-foreground tabular-nums">
-                    {format(t.bookings.joinOpensAt, { time: formatTime(opensAt) })}
-                  </span>
-                )
-              )}
+              <div className="flex flex-col items-start gap-2 sm:items-end">
+                {joinable ? (
+                  <Button asChild size="sm">
+                    <Link to={`/phong-hoc/${s.id}`}>
+                      <VideoCameraIcon aria-hidden="true" />
+                      {t.bookings.join}
+                    </Link>
+                  </Button>
+                ) : (
+                  booking.status === 'Confirmed' &&
+                  booking.mode === 'Online' &&
+                  phase === 'upcoming' &&
+                  opensAt - now < 24 * 60 * 60_000 && (
+                    <span className="text-sm text-muted-foreground tabular-nums">
+                      {format(t.bookings.joinOpensAt, { time: formatTime(opensAt) })}
+                    </span>
+                  )
+                )}
+                {sessionAction?.(s)}
+              </div>
             </div>
           </li>
         )

@@ -92,3 +92,11 @@ export function validateCertificateFile(file: File): string | null {
   if (file.size > MAX_CERT_BYTES) return format(c.tooLarge, { name: file.name })
   return null
 }
+
+const d = strings.tutor.decision
+
+/** Từ chối lịch: API cho phép bỏ trống nhưng web bắt buộc để học viên biết lý do (Task 7). */
+export const rejectBookingSchema = z.object({
+  reason: z.string().trim().min(1, d.reasonRequired).max(1000, d.reasonTooLong),
+})
+export type RejectBookingValues = z.infer<typeof rejectBookingSchema>

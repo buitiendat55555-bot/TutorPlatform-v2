@@ -101,6 +101,9 @@ export const student = {
     cancelledByTutor: 'Gia sư đã huỷ lịch này.',
     cancelReason: 'Lý do: {reason}',
     rejectedInfo: 'Gia sư đã từ chối lịch này. Học phí đã hoàn về ví của bạn.',
+    rejectedInfoTutor: 'Bạn đã từ chối lịch này. Học phí đã hoàn về ví học viên.',
+    awaitingPaymentInfoTutor:
+      'Học viên đang giữ chỗ và chưa thanh toán. Yêu cầu chỉ tới bạn sau khi thanh toán xong.',
     expiredInfo: 'Lịch hết hạn: chưa thanh toán kịp hoặc gia sư chưa xác nhận trong 48 giờ.',
     pendingInfo: 'Đã thanh toán. Gia sư sẽ xác nhận trong 48 giờ, quá hạn tự hoàn tiền.',
     awaitingPaymentInfo: 'Khung giờ đang được giữ cho bạn. Thanh toán để gửi yêu cầu tới gia sư.',

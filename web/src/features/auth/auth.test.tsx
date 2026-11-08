@@ -213,8 +213,18 @@ describe('Bảo vệ route', () => {
     localStorage.setItem('tp.role', 'Student')
     authStore.setSession(authResponse(both))
     mockMe(both)
+    server.use(
+      http.get(apiUrl('/api/bookings'), () =>
+        HttpResponse.json({ items: [], page: 1, pageSize: 5, totalCount: 0 }),
+      ),
+      http.get(apiUrl('/api/wallet'), () =>
+        HttpResponse.json({ available: 0, escrow: 0, withdrawalHold: 0 }),
+      ),
+      http.get(apiUrl('/api/tutors/me/profile'), () => problem(404, 'tutor.profile_not_found')),
+    )
     renderRoute('/gia-su-cua-toi')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Tổng quan' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: /^Chào thầy/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Lịch dạy' }).length).toBeGreaterThan(0)
     await waitFor(() => expect(authStore.getState().activeRole).toBe('Tutor'))
     expect(localStorage.getItem('tp.role')).toBe('Tutor')
   })

@@ -81,6 +81,56 @@ export function useCancelBooking(id: string) {
   })
 }
 
+/** Gia sư xác nhận lịch đang chờ (Pending ⇒ Confirmed). */
+export function useConfirmBooking() {
+  const changed = useBookingChanged()
+  return useMutation({
+    mutationFn: async (id: string) =>
+      (await api.POST('/api/bookings/{id}/confirm', { params: { path: { id } } })).data!,
+    meta: { silent: true },
+    onSuccess: (booking) => changed(booking),
+  })
+}
+
+/** Gia sư từ chối lịch đang chờ — học phí hoàn về ví học viên. */
+export function useRejectBooking() {
+  const changed = useBookingChanged()
+  return useMutation({
+    mutationFn: async ({ id, reason }: { id: string; reason: string }) =>
+      (
+        await api.POST('/api/bookings/{id}/reject', {
+          params: { path: { id } },
+          body: { reason },
+        })
+      ).data!,
+    meta: { silent: true },
+    onSuccess: (booking) => changed(booking),
+  })
+}
+
+/** Gia sư chốt buổi đã qua giờ: hoàn thành hoặc học viên vắng mặt (bắt đầu cửa sổ khiếu nại 24 giờ). */
+export function useCloseSession(id: string) {
+  const changed = useBookingChanged()
+  return useMutation({
+    mutationFn: async ({ sessionId, outcome }: { sessionId: string; outcome: SessionOutcome }) => {
+      const path = { id, sessionId }
+      const res =
+        outcome === 'completed'
+          ? await api.POST('/api/bookings/{id}/sessions/{sessionId}/complete', {
+              params: { path },
+            })
+          : await api.POST('/api/bookings/{id}/sessions/{sessionId}/no-show', {
+              params: { path },
+            })
+      return res.data!
+    },
+    meta: { silent: true },
+    onSuccess: (booking) => changed(booking),
+  })
+}
+
+export type SessionOutcome = 'completed' | 'noShow'
+
 export function useCreateReview(id: string) {
   const queryClient = useQueryClient()
   return useMutation({

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthState } from '@/features/auth'
 import { useBooking, type Booking, type BookingSession } from '@/features/booking/queries'
+import { ConfirmRejectBar, SessionActions } from '@/features/tutor-dashboard'
 import { formatVnd } from '@/lib/format'
 import { useNow } from '@/lib/hooks'
 import { format, strings } from '@/lib/i18n/vi'
@@ -84,15 +85,17 @@ function StatusNote({ booking, isStudent }: { booking: Booking; isStudent: boole
   let text: ReactNode
   switch (booking.status) {
     case 'AwaitingPayment':
-      text = d.awaitingPaymentInfo
+      text = isStudent ? d.awaitingPaymentInfo : d.awaitingPaymentInfoTutor
       break
     case 'Pending':
+      // Gia sư thấy thanh Xác nhận/Từ chối thay cho ghi chú này.
+      if (!isStudent) return null
       text = d.pendingInfo
       break
     case 'Rejected':
       text = (
         <>
-          {d.rejectedInfo}
+          {isStudent ? d.rejectedInfo : d.rejectedInfoTutor}
           {booking.rejectionReason && (
             <span className="mt-1 block whitespace-pre-wrap">
               {format(d.cancelReason, { reason: booking.rejectionReason })}
@@ -201,6 +204,10 @@ export function BookingDetailPage() {
         }
       />
 
+      {!isStudent && b.status === 'Pending' && (
+        <ConfirmRejectBar bookingId={b.id} studentName={b.studentName} amount={b.totalAmount} />
+      )}
+
       <div className="grid gap-6 lg:grid-cols-12">
         <section
           aria-labelledby="sessions-title"
@@ -218,6 +225,9 @@ export function BookingDetailPage() {
             now={now}
             isStudent={isStudent}
             onDispute={(s) => setDisputing(s)}
+            sessionAction={
+              isStudent ? undefined : (s) => <SessionActions booking={b} session={s} now={now} />
+            }
           />
         </section>
 
