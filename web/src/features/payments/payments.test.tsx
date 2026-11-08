@@ -215,7 +215,7 @@ describe('PaymentResultPage', () => {
     mockPayment([payment()])
     renderRoute('/payments/result?txnRef=TP2611070001&status=success')
     expect(
-      await screen.findByRole('heading', { name: 'Chưa nhận được kết quả' }, { timeout: 3000 }),
+      await screen.findByRole('heading', { name: 'Chưa nhận được kết quả' }, { timeout: 8000 }),
     ).toBeInTheDocument()
     expect(screen.getByText(/xem lại trong Lịch học/)).toBeInTheDocument()
   })

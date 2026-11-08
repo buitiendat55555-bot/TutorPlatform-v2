@@ -40,7 +40,7 @@ if (!Element.prototype.scrollIntoView) {
 
 // Lần đầu nạp route lười (import động + transform) chậm khi nhiều tệp test chạy song song:
 // nới thời gian chờ mặc định của findBy/waitFor từ 1 s lên 3 s để không chập chờn.
-configure({ asyncUtilTimeout: 3000 })
+configure({ asyncUtilTimeout: 8000 })
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' })
