@@ -10,6 +10,7 @@ import { errors } from './errors'
 import { publicPages } from './public'
 import { shell } from './shell'
 import { student } from './student'
+import { tutor } from './tutor'
 import { wallet } from './wallet'
 
 export const strings = {
@@ -23,6 +24,7 @@ export const strings = {
   design,
   student,
   wallet,
+  tutor,
 } as const
 
 /** Thay `{ten}` trong mẫu câu bằng giá trị tương ứng; biến thiếu giữ nguyên. */

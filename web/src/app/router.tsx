@@ -43,6 +43,13 @@ const BookingDetailRoute = page(async () => ({
 const WalletRoute = page(async () => ({
   Component: (await import('@/features/wallet/pages/WalletPage')).WalletPage,
 }))
+const TutorProfileEditRoute = page(async () => ({
+  Component: (await import('@/features/tutor-dashboard/pages/TutorProfileEditPage'))
+    .TutorProfileEditPage,
+}))
+const AvailabilityRoute = page(async () => ({
+  Component: (await import('@/features/tutor-dashboard/pages/AvailabilityPage')).AvailabilityPage,
+}))
 const LoginRoute = page(async () => ({
   Component: (await import('@/features/auth/pages/LoginPage')).LoginPage,
 }))
@@ -130,6 +137,8 @@ export const routes: RouteObject[] = [
                 element: <RequireAuth roles={['Tutor']} />,
                 children: [
                   { path: '/gia-su-cua-toi', element: <ComingSoonPage title={nav.tutorHome} /> },
+                  { path: '/gia-su-cua-toi/ho-so', lazy: TutorProfileEditRoute },
+                  { path: '/gia-su-cua-toi/lich-ranh', lazy: AvailabilityRoute },
                   {
                     path: '/vi/rut-tien',
                     element: <ComingSoonPage title={strings.wallet.balance.withdraw} />,
