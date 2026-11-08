@@ -16,7 +16,8 @@ OpenAPI không mô tả hub, nên tài liệu này là hợp đồng giữa back
 | Kích thước | Mỗi message client gửi lên ≤ 64 KB (vượt ⇒ server đóng kết nối) |
 | Keep-alive | Server ping 15 s; timeout client 30 s |
 | Lỗi | Phương thức lỗi ⇒ `HubException` mà `message` **chỉ chứa mã lỗi** (client nhận dạng `"... HubException: <mã>"`, nên so khớp bằng `contains`). Mã chung: `validation_failed` (dữ liệu không hợp lệ — chi tiết không gửi qua hub), `auth.unauthenticated`. Lỗi không lường trước ⇒ thông điệp chung, không lộ chi tiết |
-| Chống trùng | Sự kiện mang `id` (tin nhắn, thông báo, nét vẽ) — client bỏ trùng theo `id`; dữ liệu bền vững luôn đọc lại được qua REST |
+| Chống trùng | Sự kiện mang `id` (tin nhắn, nét vẽ) — client bỏ trùng theo `id`. Thông báo là ngoại lệ: thông báo gộp (`NewMessage`) giữ nguyên `id` nhưng tăng `updatedAt`, client **thay thế (upsert)** bản cùng `id` khi `updatedAt` mới hơn (hoặc bằng), bỏ qua nếu cũ hơn. Dữ liệu bền vững luôn đọc lại được qua REST |
+| Giới hạn kết nối | Mỗi người tối đa **5 kết nối mỗi hub** (`Realtime:MaxConnectionsPerUserPerHub`); kết nối thứ 6 bị server huỷ ngay sau handshake. Phòng học còn có trần riêng 3 kết nối/người/phòng |
 | Lưu trước, phát sau | Sự kiện chat/thông báo chỉ phát **sau khi** giao dịch CSDL commit (R2) |
 
 Sơ đồ kiểu dữ liệu dưới đây dùng ký hiệu TypeScript; `Guid` là chuỗi UUID, `DateTime` là chuỗi ISO 8601.
@@ -28,13 +29,15 @@ Sơ đồ kiểu dữ liệu dưới đây dùng ký hiệu TypeScript; `Guid` l
 Hub chỉ là cổng vào: `SendMessage` gọi **cùng Command** với `POST /api/conversations/{id}/messages`. Lịch sử tin: REST
 `GET /api/conversations/{id}/messages?before=&limit=` (phân trang con trỏ).
 
+**Giới hạn của phân trang con trỏ.** Con trỏ là `(sent_at, id)` của tin. Một tin có `sent_at` cũ hơn con trỏ nhưng commit muộn (hai giao dịch gửi đồng thời, giao dịch có `sent_at` nhỏ hơn commit sau) sẽ **không** xuất hiện ở trang lịch sử đã tải xong — client chỉ nhận được nó qua sự kiện `MessageReceived` (hoặc khi tải lại từ đầu). Client nên chèn tin nhận qua hub theo `sentAt` vào danh sách thay vì giả định chỉ thêm vào cuối. `last_message_at` của hội thoại và mốc đã đọc chỉ tiến (UPDATE có điều kiện), `MarkRead` không có `upToMessageId` dùng `MAX(sent_at)` của tin.
+
 ### Phương thức server (client gọi)
 
 | Phương thức | Tham số | Trả về | Tác dụng |
 |---|---|---|---|
 | `SendMessage` | `conversationId: Guid`, `request: SendMessageRequest` | `MessageDto` | Lưu tin; `MessageReceived` tới **mọi kết nối của cả hai** thành viên (kể cả thiết bị khác của người gửi). Giới hạn 30 tin / 10 giây / người (dùng chung với REST) |
-| `Typing` | `conversationId: Guid`, `isTyping: boolean` | — | `TypingChanged` tới đối phương (không lưu) |
-| `MarkRead` | `conversationId: Guid`, `upToMessageId: Guid \| null` | `ConversationReadDto` | Đánh dấu đã đọc tới tin chỉ định (hoặc tin mới nhất); `ConversationRead` tới đối phương |
+| `Typing` | `conversationId: Guid`, `isTyping: boolean` | — | `TypingChanged` tới đối phương (không lưu). Throttle theo (người, hội thoại): tối đa 1 sự kiện/2 giây (`Chat:TypingIntervalSeconds`); sự kiện thừa **bị bỏ qua im lặng** (không lỗi, không truy vấn CSDL); "ngừng gõ" ngay sau "đang gõ" vẫn được gửi |
+| `MarkRead` | `conversationId: Guid`, `upToMessageId: Guid \| null` | `ConversationReadDto` | Đánh dấu đã đọc tới tin chỉ định (hoặc tin mới nhất); `ConversationRead` tới đối phương (chỉ khi mốc thực sự tiến; mốc không lùi kể cả đồng thời). Tối đa 20 lần/10 giây/người, vượt ⇒ `chat.rate_limited` |
 
 ```ts
 type SendMessageRequest = {
@@ -69,7 +72,8 @@ type MessageDto = {
 | Mã | Khi nào |
 |---|---|
 | `chat.conversation_not_found` | Hội thoại không tồn tại **hoặc** người gọi không phải thành viên (chống IDOR) |
-| `chat.rate_limited` | Vượt 30 tin / 10 giây |
+| `chat.rate_limited` | Vượt 30 tin / 10 giây, hoặc `MarkRead` vượt 20 lần / 10 giây |
+| `chat.attachment_quota_exceeded` | (REST upload, 429) Tệp chưa gắn tin của người tải > 50 MB hoặc tổng tải lên 24 giờ > 200 MB (`Chat:PendingAttachmentQuotaMegabytes`, `Chat:DailyAttachmentQuotaMegabytes`); tệp chưa gắn bị dọn sau 1 giờ (`Chat:OrphanAttachmentHours`) |
 | `chat.invalid_attachment` | Đính kèm không tồn tại/không thuộc hội thoại/không phải của người gửi/đã dùng/ảnh sai loại |
 | `chat.message_not_found` | `MarkRead` với `upToMessageId` không thuộc hội thoại |
 | `chat.conflict` | Ghi đồng thời xung đột |
@@ -102,10 +106,11 @@ type NotificationDto = {
     withdrawalId?: Guid; disputeId?: Guid; tutorProfileId?: Guid; count?: number;
   };
   createdAt: DateTime; readAt: DateTime | null; isRead: boolean;
+  updatedAt: DateTime;             // = createdAt lúc tạo; tăng mỗi lần gộp. Cùng `id` ⇒ upsert nếu updatedAt mới hơn
 };
 ```
 
-`NewMessage` chỉ tạo khi người nhận **không** mở `/hubs/chat` (tránh trùng với `MessageReceived`), gộp theo hội thoại.
+`NewMessage` chỉ tạo khi người nhận **không** mở `/hubs/chat` (tránh trùng với `MessageReceived`), gộp theo hội thoại. Gộp chỉ áp dụng cho thông báo **chưa đọc**; nếu người nhận vừa đọc thì tạo thông báo mới (`id` mới, `count = 1`). `createdAt` của bản gộp cũng được đẩy lên để nó nổi lên đầu danh sách.
 
 ### Mã lỗi
 Không có phương thức nên không có mã lỗi hub; kết nối không token/token hết hạn bị từ chối ở bước bắt tay (401).
@@ -123,19 +128,18 @@ và `now ∈ [startsAt − 15 phút, endsAt + 30 phút]` (cấu hình `Classroom
 ghi nhớ **kết nối này** đang ở phòng nào; mọi phương thức khác chỉ chạy khi `sessionId` khớp phòng mà chính kết nối đã join
 (không tin `sessionId` từ client) và vẫn trong cửa sổ giờ. Mỗi kết nối ở tối đa một phòng.
 
-**Giới hạn tần suất (theo kết nối, cửa sổ 1 giây):** vẽ/undo/xoá/lưu ≤ 60 sự kiện/giây
-(`Classroom:DrawEventsPerSecond`), signal ≤ 50/giây (`Classroom:SignalEventsPerSecond`).
+**Giới hạn (theo người dùng + buổi học, không theo kết nối — mở nhiều kết nối không nhân hạn mức):** vẽ/undo ≤ 60 sự kiện/giây (`Classroom:DrawEventsPerSecond`), signal ≤ 50/giây (`Classroom:SignalEventsPerSecond`), **lưu ảnh chụp/xoá bảng 1 lần mỗi 10 giây** (`Classroom:PersistIntervalSeconds`). Tối đa 3 kết nối/người/phòng (`Classroom:MaxConnectionsPerUserInRoom`, vượt ⇒ `classroom.too_many_connections` khi `JoinSession`). Mỗi buổi giữ tối đa 50 ảnh chụp (`Classroom:MaxSnapshotsPerSession`; đầy thì xoá ảnh `Manual` cũ nhất), mỗi ảnh ≤ 2 MB JSON (`Classroom:MaxSnapshotKilobytes`) — bảng vượt trần dung lượng thì nét mới bị `classroom.board_full`. Toạ độ nét được server làm tròn 4 chữ số thập phân. Booking bị huỷ/từ chối/hoàn tiền giữa giờ ⇒ sau tối đa 30 giây (`Classroom:AvailabilityRecheckSeconds`) mọi thao tác trong phòng trả `classroom.session_unavailable`. Phòng quá giờ được job nền dọn (lưu ảnh chụp) kể cả khi không ai vào.
 
 ### Phương thức server (client gọi)
 
 | Phương thức | Tham số | Trả về | Tác dụng |
 |---|---|---|---|
-| `JoinSession` | `sessionId: Guid` | `ClassroomJoinedDto` | Vào phòng; trả trạng thái bảng + người trong phòng. Người kia nhận `PeerJoined` (chỉ ở kết nối đầu tiên của mình). Gọi lại trên cùng kết nối là idempotent. Phòng đang trống mà CSDL có ảnh chụp ⇒ nạp lại từ ảnh chụp mới nhất |
+| `JoinSession` | `sessionId: Guid` | `ClassroomJoinedDto` | Vào phòng; trả trạng thái bảng + người trong phòng. Người kia nhận `PeerJoined` (chỉ ở kết nối đầu tiên của mình). Gọi lại trên cùng kết nối là idempotent. Phòng đang trống mà CSDL có ảnh chụp ⇒ nạp lại từ ảnh chụp mới nhất (kể cả khi phòng vừa bị gỡ song song lúc kết nối lại — không bao giờ trả bảng trống giả) |
 | `LeaveSession` | `sessionId: Guid` | — | Rời phòng; người kia nhận `PeerLeft` khi mình không còn kết nối nào trong phòng. Ngắt kết nối cũng tự rời phòng |
 | `DrawStroke` | `sessionId: Guid`, `stroke: StrokeDto` | — | Thêm nét; **các kết nối khác** trong phòng nhận `StrokeDrawn` (người vẽ không nhận lại) |
 | `UndoStroke` | `sessionId: Guid`, `strokeId: string` | — | Gỡ nét (của bất kỳ ai — bảng dùng chung); kết nối khác nhận `StrokeUndone` |
 | `ClearBoard` | `sessionId: Guid` | — | Lưu ảnh chụp `Cleared` (nếu bảng có nét) rồi xoá sạch; kết nối khác nhận `BoardCleared` |
-| `SaveSnapshot` | `sessionId: Guid` | `WhiteboardSnapshotDto` | Lưu ảnh chụp `Manual` trạng thái hiện tại |
+| `SaveSnapshot` | `sessionId: Guid` | `WhiteboardSnapshotDto` | Lưu ảnh chụp `Manual` trạng thái hiện tại; bảng chưa đổi từ lần lưu gần nhất ⇒ trả ảnh chụp gần nhất, không ghi CSDL |
 | `SendSignal` | `sessionId: Guid`, `signal: SignalRequest` | — | Chuyển tín hiệu WebRTC **chỉ tới các kết nối của đối phương** đang trong phòng (đối phương chưa vào ⇒ không gửi tới ai) |
 
 ```ts
@@ -185,6 +189,8 @@ theo `stroke.id`.
 | `classroom.duplicate_stroke` | Trùng `stroke.id` |
 | `classroom.board_full` | Phòng đã có 5000 nét hoặc 200 000 điểm — lưu + xoá bảng để vẽ tiếp |
 | `classroom.stroke_not_found` | `UndoStroke` với id không có trên bảng |
+| `classroom.too_many_connections` | Người này đã có đủ 3 kết nối trong phòng (429) |
+| `classroom.snapshot_too_large` | Ảnh chụp vượt 2 MB (`SaveSnapshot`/`ClearBoard`) |
 | `classroom.rate_limited` | Vượt giới hạn sự kiện/giây |
 | `validation_failed` | Nét/tín hiệu sai định dạng: tool/màu/độ dày/số điểm/toạ độ ngoài 0..1/chữ, loại signal, payload > 16 KB |
 

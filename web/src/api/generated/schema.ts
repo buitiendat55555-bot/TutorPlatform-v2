@@ -1677,6 +1677,8 @@ export interface components {
             /** Format: date-time */
             readAt: null | string;
             isRead?: boolean;
+            /** Format: date-time */
+            updatedAt: string;
         };
         /** @enum {unknown} */
         NotificationType: "BookingPaid" | "BookingConfirmed" | "BookingRejected" | "BookingCancelled" | "BookingExpired" | "SessionReminder" | "SessionAutoCompleted" | "PayoutReleased" | "DisputeOpened" | "DisputeResolved" | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage";
