@@ -1,0 +1,722 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tutorplatform/core/format/vn_time.dart';
+import 'package:tutorplatform/core/permissions/media_permissions.dart';
+import 'package:tutorplatform/core/platform/url_opener.dart';
+import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
+import 'package:tutorplatform/core/realtime/hub_providers.dart';
+import 'package:tutorplatform/core/theme/app_icons.dart';
+import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ticking_now.dart';
+import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
+import 'package:tutorplatform/features/classroom/domain/classroom_room_controller.dart';
+import 'package:tutorplatform/features/classroom/domain/lobby_controller.dart';
+import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
+import 'package:tutorplatform/features/classroom/domain/video_call_controller.dart';
+import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/whiteboard_view.dart';
+import 'package:tutorplatform/l10n/l10n.dart';
+
+/// Phòng học: tab Video (video đối phương toàn khung + video mình thu nhỏ +
+/// điều khiển) và tab Bảng trắng. Sở hữu [VideoCallController] và
+/// [ClassroomRoomController]; rời lớp dọn mọi track/PeerConnection/hub.
+class RoomView extends ConsumerStatefulWidget {
+  const new({
+    required this.info,
+    required this.myId,
+    required this.media,
+    required this.onLeft,
+    this.initialTab = 0,
+    super.key,
+  });
+
+  final ClassroomSessionInfo info;
+  final String myId;
+
+  /// Luồng xem trước chuyển từ sảnh (có thể null: vào lớp không media).
+  final MediaStreamHandle? media;
+  final VoidCallback onLeft;
+  final int initialTab;
+
+  @override
+  ConsumerState<RoomView> createState() => _RoomViewState();
+}
+
+/// Thông báo nổi phía trên thanh điều khiển (không che nút mic/camera).
+SnackBar _snack(Widget content, {SnackBarAction? action}) => SnackBar(
+  content: content,
+  action: action,
+  behavior: SnackBarBehavior.floating,
+  margin: const EdgeInsets.fromLTRB(16, 0, 16, 104),
+);
+
+class _RoomViewState extends ConsumerState<RoomView> {
+  late final VideoCallController _call;
+  late final ClassroomRoomController _room;
+  late final ScreenWakelock _wakelock;
+  StreamSubscription<RoomNotice>? _notices;
+  late int _tab = widget.initialTab;
+  bool _leaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _wakelock = ref.read(wakelockProvider);
+    unawaited(_wakelock.enable());
+    final audio = ref.read(audioRouterProvider);
+    unawaited(audio.setSpeakerOn(on: true));
+    _call = VideoCallController(
+      polite: widget.info.polite,
+      iceServers: widget.info.iceServers,
+      portFactory: ref.read(peerPortFactoryProvider),
+      sendSignal: (s) => _room.sendSignal({
+        'type': s.type.name,
+        if (s.payload != null) 'payload': s.payload,
+      }),
+      localMedia: widget.media,
+      audio: audio,
+    );
+    _room = ClassroomRoomController(
+      hub: ref.read(hubManagerProvider),
+      sessionId: widget.info.sessionId,
+      myId: widget.myId,
+      onSignal: (m) => unawaited(_call.handleSignal(m)),
+      onPeerChanged: ({required present}) =>
+          unawaited(_call.setPeerPresent(present: present)),
+    );
+    _notices = _room.notices.listen(_showNotice);
+    _room.start();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_notices?.cancel());
+    unawaited(_wakelock.disable());
+    // Rời trang không qua nút "Rời lớp" (vd. đăng xuất): vẫn dọn sạch.
+    if (!_leaving) unawaited(_room.leave());
+    _room.dispose();
+    _call.dispose();
+    super.dispose();
+  }
+
+  void _showNotice(RoomNotice n) {
+    if (!mounted) return;
+    final l10n = context.l10n;
+    final text = switch (n.kind) {
+      RoomNoticeKind.peerJoined => l10n.classroomPeerJoined(n.name ?? ''),
+      RoomNoticeKind.peerLeft => l10n.classroomPeerLeft(n.name ?? ''),
+      RoomNoticeKind.boardCleared => l10n.classroomBoardCleared,
+      RoomNoticeKind.snapshotSaved => l10n.classroomSaved(n.count ?? 0),
+      RoomNoticeKind.error => n.message ?? '',
+    };
+    if (text.isEmpty) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(_snack(Text(text)));
+  }
+
+  Future<void> _leave({bool confirm = true}) async {
+    if (_leaving) return;
+    if (confirm) {
+      final l10n = context.l10n;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.classroomLeaveTitle),
+          content: Text(l10n.classroomLeaveBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.classroomLeaveStay),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.classroomLeave),
+            ),
+          ],
+        ),
+      );
+      if (!(ok ?? false)) return;
+    }
+    _leaving = true;
+    await _call.close();
+    await _room.leave();
+    if (mounted) widget.onLeft();
+  }
+
+  /// Bật mic/cam khi đang vào lớp không media: giải thích lý do, xin quyền,
+  /// rồi thay track trong phiên đang chạy.
+  Future<void> _enableDevices() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final service = ref.read(mediaPermissionServiceProvider);
+    final devices = LobbyController(
+      permissions: service,
+      source: ref.read(localMediaSourceProvider),
+    );
+    try {
+      await devices.init();
+      if (devices.needsPermission && !devices.needsSettings && mounted) {
+        if (await showMediaRationale(context)) await devices.requestAccess();
+      }
+      final stream = devices.takeMedia();
+      if (stream != null) {
+        await _call.adoptLocalMedia(stream);
+      } else if (devices.needsSettings) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            _snack(
+              Text(l10n.classroomPermDeniedTitle),
+              action: SnackBarAction(
+                label: l10n.classroomOpenSettings,
+                onPressed: () => unawaited(service.openSettings()),
+              ),
+            ),
+          );
+      }
+    } on Object {
+      messenger.showSnackBar(_snack(Text(l10n.classroomMediaMissing)));
+    } finally {
+      devices.dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([_room, _call]),
+      builder: (context, _) {
+        if (_room.endedCode != null) {
+          return _EndedView(
+            unavailable: _room.endedCode == 'classroom.session_unavailable',
+            onBack: widget.onLeft,
+          );
+        }
+        return PopScope<void>(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) unawaited(_leave());
+          },
+          child: _scaffold(context),
+        );
+      },
+    );
+  }
+
+  Widget _scaffold(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final info = widget.info;
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: l10n.classroomLeave,
+          icon: const Icon(AppIcons.arrowLeft),
+          onPressed: _leave,
+        ),
+        titleSpacing: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.classroomTitleLine(info.subjectName, info.counterpartName),
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium,
+            ),
+            TickingNow(
+              builder: (context, now) {
+                final minutes = info.endsAt.difference(now).inMinutes;
+                final left = minutes >= 0
+                    ? l10n.classroomRemaining(minutes)
+                    : l10n.classroomOvertime(-minutes);
+                return Text(
+                  '${formatTime(info.startsAt)} – ${formatTime(info.endsAt)}'
+                  ' · $left',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: context.appColors.muted,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.lg),
+            child: _StatusDot(room: _room),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            _Banners(room: _room, call: _call, info: info),
+            _TabSwitcher(
+              index: _tab,
+              onChanged: (i) => setState(() => _tab = i),
+            ),
+            Expanded(
+              child: IndexedStack(
+                index: _tab,
+                children: [
+                  _VideoTab(
+                    room: _room,
+                    call: _call,
+                    info: info,
+                    onEnableDevices: _enableDevices,
+                  ),
+                  SingleChildScrollView(child: WhiteboardView(room: _room)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusDot extends StatelessWidget {
+  const new({required this.room});
+
+  final ClassroomRoomController room;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.appColors;
+    final status = room.hubStatus;
+    final (label, color) = switch (status) {
+      HubStatus.connected when room.joined => (
+        l10n.classroomStatusConnected,
+        colors.success,
+      ),
+      HubStatus.reconnecting => (
+        l10n.classroomStatusReconnecting,
+        colors.warning,
+      ),
+      HubStatus.disconnected || HubStatus.limited => (
+        l10n.classroomStatusDisconnected,
+        Theme.of(context).colorScheme.error,
+      ),
+      _ => (l10n.classroomStatusConnecting, colors.warning),
+    };
+    return Semantics(
+      label: label,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _TabSwitcher extends StatelessWidget {
+  const new({required this.index, required this.onChanged});
+
+  final int index;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    Widget tab(int i, IconData icon, String label) {
+      final selected = index == i;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: InkWell(
+            onTap: () => onChanged(i),
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: selected ? scheme.primary : scheme.outline,
+                    width: selected ? 2 : 1,
+                  ),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: 20,
+                    color: selected ? scheme.primary : context.appColors.muted,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: selected
+                          ? scheme.primary
+                          : context.appColors.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        tab(0, AppIcons.videoCamera, l10n.classroomTabVideo),
+        tab(1, AppIcons.chalkboard, l10n.classroomTabBoard),
+      ],
+    );
+  }
+}
+
+class _Banners extends ConsumerWidget {
+  const new({required this.room, required this.call, required this.info});
+
+  final ClassroomRoomController room;
+  final VideoCallController call;
+  final ClassroomSessionInfo info;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final items = <Widget>[];
+    Widget banner(String text, {bool warn = false, Widget? action}) => Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        0,
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: warn
+              ? context.appColors.warning.withValues(alpha: 0.12)
+              : Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          border: Border.all(
+            color: warn
+                ? context.appColors.warning
+                : Theme.of(context).colorScheme.outline,
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+            ),
+            ?action,
+          ],
+        ),
+      ),
+    );
+
+    if (room.hubStatus == HubStatus.limited) {
+      items.add(banner(l10n.classroomStatusLimited, warn: true));
+    }
+    if (room.joinError != null) {
+      items.add(
+        banner(
+          l10n.classroomErrorTitle,
+          warn: true,
+          action: TextButton(
+            onPressed: room.retry,
+            child: Text(l10n.commonRetry),
+          ),
+        ),
+      );
+    }
+    if (call.videoLost) {
+      final url = info.fallbackMeetingUrl;
+      items.add(
+        banner(
+          l10n.classroomVideoLost,
+          warn: true,
+          action: url == null
+              ? null
+              : TextButton(
+                  onPressed: () {
+                    final uri = Uri.tryParse(url);
+                    if (uri != null) ref.read(urlOpenerProvider)(uri).ignore();
+                  },
+                  child: Text(l10n.classroomFallbackLink),
+                ),
+        ),
+      );
+    }
+    if (call.unsupported) items.add(banner(l10n.classroomVideoUnsupported));
+    return Column(children: items);
+  }
+}
+
+class _VideoTab extends ConsumerWidget {
+  const new({
+    required this.room,
+    required this.call,
+    required this.info,
+    required this.onEnableDevices,
+  });
+
+  final ClassroomRoomController room;
+  final VideoCallController call;
+  final ClassroomSessionInfo info;
+  final VoidCallback onEnableDevices;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final view = ref.watch(videoViewBuilderProvider);
+    final remote = call.remoteStream;
+    final peer = room.peer;
+    final String? status;
+    if (call.hungUp) {
+      status = l10n.classroomCallEnded;
+    } else if (peer == null) {
+      status = l10n.classroomPeerWaiting(info.counterpartName);
+    } else if (remote == null || !remote.hasVideo) {
+      status = call.connecting || remote == null
+          ? l10n.classroomVideoConnecting
+          : l10n.classroomNoVideoFromPeer(peer.fullName);
+    } else {
+      status = null;
+    }
+    final showRemote = remote != null && remote.hasVideo && !call.hungUp;
+    final hasAudio = call.hasLocalAudio;
+    final hasVideo = call.hasLocalVideo;
+
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  border: Border.all(color: scheme.outline),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (showRemote)
+                      view(context, remote)
+                    else
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.xl),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                AppIcons.videoCamera,
+                                size: 48,
+                                color: scheme.primary,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              Text(
+                                info.counterpartName,
+                                style: theme.textTheme.titleLarge,
+                                textAlign: TextAlign.center,
+                              ),
+                              if (status != null) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  status,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: context.appColors.muted,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    Positioned(
+                      right: AppSpacing.md,
+                      bottom: AppSpacing.md,
+                      width: 96,
+                      height: 128,
+                      child: _SelfView(call: call, view: view),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.md,
+            children: [
+              RoundControl(
+                icon: call.micOn
+                    ? AppIcons.microphone
+                    : AppIcons.microphoneSlash,
+                label: call.micOn
+                    ? l10n.classroomMicMute
+                    : l10n.classroomMicUnmute,
+                off: !call.micOn,
+                onPressed: hasAudio ? call.toggleMic : onEnableDevices,
+              ),
+              RoundControl(
+                icon: call.camOn
+                    ? AppIcons.videoCamera
+                    : AppIcons.videoCameraSlash,
+                label: call.camOn ? l10n.classroomCamOff : l10n.classroomCamOn,
+                off: !call.camOn,
+                onPressed: hasVideo ? call.toggleCamera : onEnableDevices,
+              ),
+              RoundControl(
+                icon: AppIcons.cameraRotate,
+                label: l10n.classroomSwitchCamera,
+                onPressed: hasVideo ? () => call.switchCamera().ignore() : null,
+              ),
+              RoundControl(
+                icon: AppIcons.speakerHigh,
+                label: call.speakerOn
+                    ? l10n.classroomSpeakerOff
+                    : l10n.classroomSpeakerOn,
+                off: !call.speakerOn,
+                onPressed: () => call.toggleSpeaker().ignore(),
+              ),
+              if (call.hungUp)
+                RoundControl(
+                  icon: AppIcons.videoCamera,
+                  label: l10n.classroomCallAgain,
+                  onPressed: () => call.callAgain().ignore(),
+                )
+              else
+                RoundControl(
+                  icon: AppIcons.phoneDisconnect,
+                  label: l10n.classroomHangup,
+                  danger: true,
+                  onPressed: () => call.hangup().ignore(),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SelfView extends StatelessWidget {
+  const new({required this.call, required this.view});
+
+  final VideoCallController call;
+  final VideoViewBuilder view;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final show = call.hasLocalVideo && call.camOn;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.control),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          border: Border.all(color: scheme.outline),
+          borderRadius: BorderRadius.circular(AppRadius.control),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (show)
+              view(context, call.localStream, mirror: true)
+            else
+              Center(
+                child: Icon(
+                  AppIcons.videoCameraSlash,
+                  color: context.appColors.muted,
+                ),
+              ),
+            Positioned(
+              left: AppSpacing.xs,
+              bottom: AppSpacing.xs,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: scheme.surface.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  l10n.classroomYou,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EndedView extends StatelessWidget {
+  const new({required this.unavailable, required this.onBack});
+
+  final bool unavailable;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(AppIcons.check, size: 40, color: theme.colorScheme.primary),
+              const SizedBox(height: AppSpacing.lg),
+              Text(l10n.classroomEndedTitle, style: theme.textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                unavailable
+                    ? l10n.classroomEndedUnavailable
+                    : l10n.classroomEndedBody,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: context.appColors.muted,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              FilledButton(
+                onPressed: onBack,
+                child: Text(l10n.classroomBackToSchedule),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

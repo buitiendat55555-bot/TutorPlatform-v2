@@ -19,6 +19,7 @@ import 'package:tutorplatform/features/bookings/presentation/booking_detail_scre
 import 'package:tutorplatform/features/bookings/presentation/my_bookings_screen.dart';
 import 'package:tutorplatform/features/chat/presentation/chat_screen.dart';
 import 'package:tutorplatform/features/chat/presentation/conversations_screen.dart';
+import 'package:tutorplatform/features/classroom/presentation/classroom_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
 import 'package:tutorplatform/features/notifications/presentation/notifications_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_result_screen.dart';
@@ -109,11 +110,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             ChatScreen(conversationId: state.pathParameters['id']!),
       ),
-      // Giữ chỗ: màn phòng học thật làm ở Task 8B.
       GoRoute(
         path: '/phong-hoc/:sessionId',
         builder: (context, state) =>
-            PlaceholderScreen(title: context.l10n.classroomPlaceholderTitle),
+            ClassroomScreen(sessionId: state.pathParameters['sessionId']!),
       ),
       GoRoute(
         path: '/payments/gateway',

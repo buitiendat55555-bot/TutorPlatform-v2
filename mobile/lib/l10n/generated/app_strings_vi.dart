@@ -1583,4 +1583,307 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get chatTitleFallback => 'Cuộc trò chuyện';
+
+  @override
+  String get classroomLobbyTitle => 'Sảnh phòng học';
+
+  @override
+  String classroomTitleLine(String subject, String name) {
+    return '$subject · $name';
+  }
+
+  @override
+  String get classroomLobbyWaitingTitle => 'Chưa tới giờ vào lớp';
+
+  @override
+  String get classroomLobbyOpenTitle => 'Phòng học đã mở';
+
+  @override
+  String classroomOpensAt(String time) {
+    return 'Mở lúc $time';
+  }
+
+  @override
+  String get classroomCountdownLabel => 'Còn';
+
+  @override
+  String get classroomJoin => 'Vào lớp';
+
+  @override
+  String get classroomJoinNoMediaHint =>
+      'Bạn vẫn có thể vào lớp chỉ với bảng trắng và nghe giọng đối phương.';
+
+  @override
+  String get classroomChecking => 'Đang kiểm tra thiết bị…';
+
+  @override
+  String get classroomPreviewNoCamera => 'Chưa có hình từ camera';
+
+  @override
+  String get classroomPreviewCameraOff => 'Camera đang tắt';
+
+  @override
+  String get classroomMicMute => 'Tắt micro';
+
+  @override
+  String get classroomMicUnmute => 'Bật micro';
+
+  @override
+  String get classroomCamOff => 'Tắt camera';
+
+  @override
+  String get classroomCamOn => 'Bật camera';
+
+  @override
+  String get classroomSwitchCamera => 'Đổi camera trước/sau';
+
+  @override
+  String get classroomSpeakerOn => 'Dùng loa ngoài';
+
+  @override
+  String get classroomSpeakerOff => 'Dùng loa trong';
+
+  @override
+  String get classroomPermTitle => 'Cho phép camera và micro';
+
+  @override
+  String get classroomPermBody =>
+      'Để thầy cô và học viên thấy và nghe nhau, ứng dụng cần dùng camera và micro. Chỉ khi bạn đồng ý, hệ thống mới hỏi quyền.';
+
+  @override
+  String get classroomPermAllow => 'Cho phép';
+
+  @override
+  String get classroomRationaleTitle => 'Vì sao cần quyền này?';
+
+  @override
+  String get classroomRationaleCamera =>
+      'Camera: để đối phương nhìn thấy bạn trong buổi học.';
+
+  @override
+  String get classroomRationaleMic => 'Micro: để hai bên trò chuyện với nhau.';
+
+  @override
+  String get classroomRationaleNote =>
+      'Hình và tiếng chỉ truyền trực tiếp giữa hai người trong buổi học, không được ghi lại.';
+
+  @override
+  String get classroomRationaleContinue => 'Tiếp tục';
+
+  @override
+  String get classroomRationaleLater => 'Để sau';
+
+  @override
+  String get classroomPermDeniedTitle => 'Chưa có quyền camera hoặc micro';
+
+  @override
+  String get classroomPermDeniedBody =>
+      'Bạn đã từ chối quyền. Mở cài đặt để cấp lại, hoặc vào lớp mà không bật camera và micro.';
+
+  @override
+  String get classroomOpenSettings => 'Mở cài đặt';
+
+  @override
+  String get classroomPermPartialBody =>
+      'Còn thiếu quyền camera hoặc micro. Bạn vẫn có thể vào lớp.';
+
+  @override
+  String get classroomMediaMissing =>
+      'Không mở được camera hoặc micro (đang bận hoặc không có). Bạn vẫn vào lớp được.';
+
+  @override
+  String get classroomMediaPending =>
+      'Chưa nhận được hình từ camera. Hãy trả lời hộp xin quyền của hệ thống.';
+
+  @override
+  String get classroomFallbackLink => 'Mở phòng học dự phòng';
+
+  @override
+  String get classroomTabVideo => 'Video';
+
+  @override
+  String get classroomTabBoard => 'Bảng trắng';
+
+  @override
+  String get classroomLeave => 'Rời lớp';
+
+  @override
+  String get classroomLeaveTitle => 'Rời lớp học?';
+
+  @override
+  String get classroomLeaveBody =>
+      'Bạn có thể vào lại trong thời gian cho phép.';
+
+  @override
+  String get classroomLeaveStay => 'Ở lại';
+
+  @override
+  String classroomRemaining(int minutes) {
+    return 'Còn $minutes phút';
+  }
+
+  @override
+  String classroomOvertime(int minutes) {
+    return 'Quá giờ $minutes phút';
+  }
+
+  @override
+  String get classroomStatusConnected => 'Đã kết nối';
+
+  @override
+  String get classroomStatusConnecting => 'Đang kết nối…';
+
+  @override
+  String get classroomStatusReconnecting => 'Đang kết nối lại…';
+
+  @override
+  String get classroomStatusDisconnected => 'Mất kết nối';
+
+  @override
+  String get classroomStatusLimited =>
+      'Quá nhiều kết nối đang mở. Đóng bớt thiết bị khác rồi thử lại.';
+
+  @override
+  String classroomPeerWaiting(String name) {
+    return 'Đang chờ $name vào lớp…';
+  }
+
+  @override
+  String get classroomVideoConnecting => 'Đang kết nối video…';
+
+  @override
+  String get classroomVideoLost =>
+      'Mất hình khá lâu. Bạn có thể thử phòng học dự phòng.';
+
+  @override
+  String get classroomCallEnded => 'Bạn đã dừng cuộc gọi video.';
+
+  @override
+  String get classroomCallAgain => 'Gọi lại';
+
+  @override
+  String get classroomHangup => 'Dừng video';
+
+  @override
+  String get classroomVideoUnsupported =>
+      'Thiết bị không hỗ trợ video. Bạn vẫn dùng được bảng trắng.';
+
+  @override
+  String get classroomYou => 'Bạn';
+
+  @override
+  String classroomNoVideoFromPeer(String name) {
+    return '$name chưa bật camera';
+  }
+
+  @override
+  String classroomPeerJoined(String name) {
+    return '$name đã vào lớp';
+  }
+
+  @override
+  String classroomPeerLeft(String name) {
+    return '$name đã rời lớp';
+  }
+
+  @override
+  String get classroomBoardCleared => 'Bảng đã được xoá';
+
+  @override
+  String classroomSaved(int count) {
+    return 'Đã lưu ảnh bảng ($count nét)';
+  }
+
+  @override
+  String get classroomEndedTitle => 'Buổi học đã kết thúc';
+
+  @override
+  String get classroomEndedBody => 'Đã quá thời gian vào lớp của buổi này.';
+
+  @override
+  String get classroomEndedUnavailable =>
+      'Buổi học không còn mở (đã huỷ hoặc hoàn tiền).';
+
+  @override
+  String get classroomBackToSchedule => 'Về lịch học';
+
+  @override
+  String get classroomErrorTitle => 'Không tải được phòng học';
+
+  @override
+  String get classroomNotFound => 'Không tìm thấy buổi học này.';
+
+  @override
+  String get classroomBoardLabel => 'Bảng trắng cộng tác';
+
+  @override
+  String get classroomToolbarLabel => 'Công cụ bảng trắng';
+
+  @override
+  String get classroomToolPen => 'Bút';
+
+  @override
+  String get classroomToolHighlighter => 'Bút nhấn';
+
+  @override
+  String get classroomToolEraser => 'Tẩy';
+
+  @override
+  String get classroomToolLine => 'Đường thẳng';
+
+  @override
+  String get classroomToolRect => 'Hình chữ nhật';
+
+  @override
+  String get classroomToolEllipse => 'Hình elip';
+
+  @override
+  String get classroomToolText => 'Chữ';
+
+  @override
+  String get classroomColorInk => 'Đen';
+
+  @override
+  String get classroomColorMoss => 'Xanh rêu';
+
+  @override
+  String get classroomColorClay => 'Cam đất';
+
+  @override
+  String get classroomColorRed => 'Đỏ';
+
+  @override
+  String get classroomColorBlue => 'Xanh dương';
+
+  @override
+  String get classroomColorYellow => 'Vàng';
+
+  @override
+  String get classroomUndo => 'Hoàn tác';
+
+  @override
+  String get classroomClear => 'Xoá bảng';
+
+  @override
+  String get classroomSave => 'Lưu ảnh bảng';
+
+  @override
+  String get classroomClearConfirmTitle => 'Xoá toàn bộ bảng?';
+
+  @override
+  String get classroomClearConfirmBody =>
+      'Cả hai bên sẽ không còn thấy nét vẽ. Ảnh bảng được lưu lại trước khi xoá.';
+
+  @override
+  String get classroomTextPrompt => 'Nhập chữ';
+
+  @override
+  String get classroomTextAdd => 'Thêm';
+
+  @override
+  String get classroomRotateHint =>
+      'Xoay ngang điện thoại để có bảng rộng hơn.';
+
+  @override
+  String get classroomBoardJoining => 'Đang vào phòng…';
 }

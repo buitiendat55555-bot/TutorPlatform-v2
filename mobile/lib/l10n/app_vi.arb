@@ -764,8 +764,7 @@
   "walletAccountGatewayClearing": "Cổng thanh toán",
   "walletAccountPayoutClearing": "Chi trả",
   "walletAccountUnknown": "Khác",
-  "walletLoginPrompt": "Đăng nhập để xem ví của bạn."
-,
+  "walletLoginPrompt": "Đăng nhập để xem ví của bạn.",
   "notificationsTitle": "Thông báo",
   "notificationsMarkAll": "Đánh dấu đã đọc hết",
   "notificationsView": "Xem",
@@ -841,5 +840,161 @@
   "chatToday": "Hôm nay",
   "chatYesterday": "Hôm qua",
   "chatLinkFailed": "Không mở được đường dẫn.",
-  "chatTitleFallback": "Cuộc trò chuyện"
+  "chatTitleFallback": "Cuộc trò chuyện",
+  "classroomLobbyTitle": "Sảnh phòng học",
+  "classroomTitleLine": "{subject} · {name}",
+  "@classroomTitleLine": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomLobbyWaitingTitle": "Chưa tới giờ vào lớp",
+  "classroomLobbyOpenTitle": "Phòng học đã mở",
+  "classroomOpensAt": "Mở lúc {time}",
+  "@classroomOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomCountdownLabel": "Còn",
+  "classroomJoin": "Vào lớp",
+  "classroomJoinNoMediaHint": "Bạn vẫn có thể vào lớp chỉ với bảng trắng và nghe giọng đối phương.",
+  "classroomChecking": "Đang kiểm tra thiết bị…",
+  "classroomPreviewNoCamera": "Chưa có hình từ camera",
+  "classroomPreviewCameraOff": "Camera đang tắt",
+  "classroomMicMute": "Tắt micro",
+  "classroomMicUnmute": "Bật micro",
+  "classroomCamOff": "Tắt camera",
+  "classroomCamOn": "Bật camera",
+  "classroomSwitchCamera": "Đổi camera trước/sau",
+  "classroomSpeakerOn": "Dùng loa ngoài",
+  "classroomSpeakerOff": "Dùng loa trong",
+  "classroomPermTitle": "Cho phép camera và micro",
+  "classroomPermBody": "Để thầy cô và học viên thấy và nghe nhau, ứng dụng cần dùng camera và micro. Chỉ khi bạn đồng ý, hệ thống mới hỏi quyền.",
+  "classroomPermAllow": "Cho phép",
+  "classroomRationaleTitle": "Vì sao cần quyền này?",
+  "classroomRationaleCamera": "Camera: để đối phương nhìn thấy bạn trong buổi học.",
+  "classroomRationaleMic": "Micro: để hai bên trò chuyện với nhau.",
+  "classroomRationaleNote": "Hình và tiếng chỉ truyền trực tiếp giữa hai người trong buổi học, không được ghi lại.",
+  "classroomRationaleContinue": "Tiếp tục",
+  "classroomRationaleLater": "Để sau",
+  "classroomPermDeniedTitle": "Chưa có quyền camera hoặc micro",
+  "classroomPermDeniedBody": "Bạn đã từ chối quyền. Mở cài đặt để cấp lại, hoặc vào lớp mà không bật camera và micro.",
+  "classroomOpenSettings": "Mở cài đặt",
+  "classroomPermPartialBody": "Còn thiếu quyền camera hoặc micro. Bạn vẫn có thể vào lớp.",
+  "classroomMediaMissing": "Không mở được camera hoặc micro (đang bận hoặc không có). Bạn vẫn vào lớp được.",
+  "classroomMediaPending": "Chưa nhận được hình từ camera. Hãy trả lời hộp xin quyền của hệ thống.",
+  "classroomFallbackLink": "Mở phòng học dự phòng",
+  "classroomTabVideo": "Video",
+  "classroomTabBoard": "Bảng trắng",
+  "classroomLeave": "Rời lớp",
+  "classroomLeaveTitle": "Rời lớp học?",
+  "classroomLeaveBody": "Bạn có thể vào lại trong thời gian cho phép.",
+  "classroomLeaveStay": "Ở lại",
+  "classroomRemaining": "Còn {minutes} phút",
+  "@classroomRemaining": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomOvertime": "Quá giờ {minutes} phút",
+  "@classroomOvertime": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomStatusConnected": "Đã kết nối",
+  "classroomStatusConnecting": "Đang kết nối…",
+  "classroomStatusReconnecting": "Đang kết nối lại…",
+  "classroomStatusDisconnected": "Mất kết nối",
+  "classroomStatusLimited": "Quá nhiều kết nối đang mở. Đóng bớt thiết bị khác rồi thử lại.",
+  "classroomPeerWaiting": "Đang chờ {name} vào lớp…",
+  "@classroomPeerWaiting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomVideoConnecting": "Đang kết nối video…",
+  "classroomVideoLost": "Mất hình khá lâu. Bạn có thể thử phòng học dự phòng.",
+  "classroomCallEnded": "Bạn đã dừng cuộc gọi video.",
+  "classroomCallAgain": "Gọi lại",
+  "classroomHangup": "Dừng video",
+  "classroomVideoUnsupported": "Thiết bị không hỗ trợ video. Bạn vẫn dùng được bảng trắng.",
+  "classroomYou": "Bạn",
+  "classroomNoVideoFromPeer": "{name} chưa bật camera",
+  "@classroomNoVideoFromPeer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomPeerJoined": "{name} đã vào lớp",
+  "@classroomPeerJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomPeerLeft": "{name} đã rời lớp",
+  "@classroomPeerLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomBoardCleared": "Bảng đã được xoá",
+  "classroomSaved": "Đã lưu ảnh bảng ({count} nét)",
+  "@classroomSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomEndedTitle": "Buổi học đã kết thúc",
+  "classroomEndedBody": "Đã quá thời gian vào lớp của buổi này.",
+  "classroomEndedUnavailable": "Buổi học không còn mở (đã huỷ hoặc hoàn tiền).",
+  "classroomBackToSchedule": "Về lịch học",
+  "classroomErrorTitle": "Không tải được phòng học",
+  "classroomNotFound": "Không tìm thấy buổi học này.",
+  "classroomBoardLabel": "Bảng trắng cộng tác",
+  "classroomToolbarLabel": "Công cụ bảng trắng",
+  "classroomToolPen": "Bút",
+  "classroomToolHighlighter": "Bút nhấn",
+  "classroomToolEraser": "Tẩy",
+  "classroomToolLine": "Đường thẳng",
+  "classroomToolRect": "Hình chữ nhật",
+  "classroomToolEllipse": "Hình elip",
+  "classroomToolText": "Chữ",
+  "classroomColorInk": "Đen",
+  "classroomColorMoss": "Xanh rêu",
+  "classroomColorClay": "Cam đất",
+  "classroomColorRed": "Đỏ",
+  "classroomColorBlue": "Xanh dương",
+  "classroomColorYellow": "Vàng",
+  "classroomUndo": "Hoàn tác",
+  "classroomClear": "Xoá bảng",
+  "classroomSave": "Lưu ảnh bảng",
+  "classroomClearConfirmTitle": "Xoá toàn bộ bảng?",
+  "classroomClearConfirmBody": "Cả hai bên sẽ không còn thấy nét vẽ. Ảnh bảng được lưu lại trước khi xoá.",
+  "classroomTextPrompt": "Nhập chữ",
+  "classroomTextAdd": "Thêm",
+  "classroomRotateHint": "Xoay ngang điện thoại để có bảng rộng hơn.",
+  "classroomBoardJoining": "Đang vào phòng…"
 }

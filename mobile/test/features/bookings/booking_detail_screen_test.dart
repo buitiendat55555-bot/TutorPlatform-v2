@@ -5,9 +5,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tutorplatform/app/placeholder_screen.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/features/booking/presentation/checkout_screen.dart';
+import 'package:tutorplatform/features/classroom/presentation/classroom_screen.dart';
 import 'package:tutorplatform/features/wallet/data/wallet_api.dart';
 
 import '../../support/fake_http.dart';
@@ -117,8 +117,7 @@ void main() {
       );
       await tester.tap(find.text('Vào lớp'));
       await tester.pumpAndSettle();
-      expect(find.byType(PlaceholderScreen), findsOneWidget);
-      expect(find.text('Phòng học'), findsWidgets);
+      expect(find.byType(ClassroomScreen), findsOneWidget);
     });
 
     testApp('sau +30 phút kết thúc hoặc học tại nhà ⇒ không có nút', (

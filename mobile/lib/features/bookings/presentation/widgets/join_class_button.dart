@@ -9,7 +9,7 @@ import 'package:tutorplatform/features/booking/data/booking_api.dart';
 import 'package:tutorplatform/features/bookings/domain/booking_rules.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
-/// Đường dẫn phòng học của một buổi (màn thật làm ở Task 8B).
+/// Đường dẫn phòng học của một buổi.
 String classroomPath(String sessionId) => '/phong-hoc/$sessionId';
 
 /// "Vào lớp" của một buổi: chỉ được dựng khi buổi đang trong cửa sổ vào lớp.

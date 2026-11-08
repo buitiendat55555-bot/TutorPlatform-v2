@@ -2925,6 +2925,546 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Cuộc trò chuyện'**
   String get chatTitleFallback;
+
+  /// No description provided for @classroomLobbyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sảnh phòng học'**
+  String get classroomLobbyTitle;
+
+  /// No description provided for @classroomTitleLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'{subject} · {name}'**
+  String classroomTitleLine(String subject, String name);
+
+  /// No description provided for @classroomLobbyWaitingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tới giờ vào lớp'**
+  String get classroomLobbyWaitingTitle;
+
+  /// No description provided for @classroomLobbyOpenTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phòng học đã mở'**
+  String get classroomLobbyOpenTitle;
+
+  /// No description provided for @classroomOpensAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lúc {time}'**
+  String classroomOpensAt(String time);
+
+  /// No description provided for @classroomCountdownLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn'**
+  String get classroomCountdownLabel;
+
+  /// No description provided for @classroomJoin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào lớp'**
+  String get classroomJoin;
+
+  /// No description provided for @classroomJoinNoMediaHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn vẫn có thể vào lớp chỉ với bảng trắng và nghe giọng đối phương.'**
+  String get classroomJoinNoMediaHint;
+
+  /// No description provided for @classroomChecking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kiểm tra thiết bị…'**
+  String get classroomChecking;
+
+  /// No description provided for @classroomPreviewNoCamera.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hình từ camera'**
+  String get classroomPreviewNoCamera;
+
+  /// No description provided for @classroomPreviewCameraOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Camera đang tắt'**
+  String get classroomPreviewCameraOff;
+
+  /// No description provided for @classroomMicMute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt micro'**
+  String get classroomMicMute;
+
+  /// No description provided for @classroomMicUnmute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật micro'**
+  String get classroomMicUnmute;
+
+  /// No description provided for @classroomCamOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt camera'**
+  String get classroomCamOff;
+
+  /// No description provided for @classroomCamOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật camera'**
+  String get classroomCamOn;
+
+  /// No description provided for @classroomSwitchCamera.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi camera trước/sau'**
+  String get classroomSwitchCamera;
+
+  /// No description provided for @classroomSpeakerOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng loa ngoài'**
+  String get classroomSpeakerOn;
+
+  /// No description provided for @classroomSpeakerOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng loa trong'**
+  String get classroomSpeakerOff;
+
+  /// No description provided for @classroomPermTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép camera và micro'**
+  String get classroomPermTitle;
+
+  /// No description provided for @classroomPermBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để thầy cô và học viên thấy và nghe nhau, ứng dụng cần dùng camera và micro. Chỉ khi bạn đồng ý, hệ thống mới hỏi quyền.'**
+  String get classroomPermBody;
+
+  /// No description provided for @classroomPermAllow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép'**
+  String get classroomPermAllow;
+
+  /// No description provided for @classroomRationaleTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vì sao cần quyền này?'**
+  String get classroomRationaleTitle;
+
+  /// No description provided for @classroomRationaleCamera.
+  ///
+  /// In vi, this message translates to:
+  /// **'Camera: để đối phương nhìn thấy bạn trong buổi học.'**
+  String get classroomRationaleCamera;
+
+  /// No description provided for @classroomRationaleMic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Micro: để hai bên trò chuyện với nhau.'**
+  String get classroomRationaleMic;
+
+  /// No description provided for @classroomRationaleNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình và tiếng chỉ truyền trực tiếp giữa hai người trong buổi học, không được ghi lại.'**
+  String get classroomRationaleNote;
+
+  /// No description provided for @classroomRationaleContinue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục'**
+  String get classroomRationaleContinue;
+
+  /// No description provided for @classroomRationaleLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get classroomRationaleLater;
+
+  /// No description provided for @classroomPermDeniedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có quyền camera hoặc micro'**
+  String get classroomPermDeniedTitle;
+
+  /// No description provided for @classroomPermDeniedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã từ chối quyền. Mở cài đặt để cấp lại, hoặc vào lớp mà không bật camera và micro.'**
+  String get classroomPermDeniedBody;
+
+  /// No description provided for @classroomOpenSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở cài đặt'**
+  String get classroomOpenSettings;
+
+  /// No description provided for @classroomPermPartialBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn thiếu quyền camera hoặc micro. Bạn vẫn có thể vào lớp.'**
+  String get classroomPermPartialBody;
+
+  /// No description provided for @classroomMediaMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được camera hoặc micro (đang bận hoặc không có). Bạn vẫn vào lớp được.'**
+  String get classroomMediaMissing;
+
+  /// No description provided for @classroomMediaPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhận được hình từ camera. Hãy trả lời hộp xin quyền của hệ thống.'**
+  String get classroomMediaPending;
+
+  /// No description provided for @classroomFallbackLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở phòng học dự phòng'**
+  String get classroomFallbackLink;
+
+  /// No description provided for @classroomTabVideo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Video'**
+  String get classroomTabVideo;
+
+  /// No description provided for @classroomTabBoard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng trắng'**
+  String get classroomTabBoard;
+
+  /// No description provided for @classroomLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời lớp'**
+  String get classroomLeave;
+
+  /// No description provided for @classroomLeaveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời lớp học?'**
+  String get classroomLeaveTitle;
+
+  /// No description provided for @classroomLeaveBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có thể vào lại trong thời gian cho phép.'**
+  String get classroomLeaveBody;
+
+  /// No description provided for @classroomLeaveStay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ở lại'**
+  String get classroomLeaveStay;
+
+  /// No description provided for @classroomRemaining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {minutes} phút'**
+  String classroomRemaining(int minutes);
+
+  /// No description provided for @classroomOvertime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá giờ {minutes} phút'**
+  String classroomOvertime(int minutes);
+
+  /// No description provided for @classroomStatusConnected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết nối'**
+  String get classroomStatusConnected;
+
+  /// No description provided for @classroomStatusConnecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối…'**
+  String get classroomStatusConnecting;
+
+  /// No description provided for @classroomStatusReconnecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối lại…'**
+  String get classroomStatusReconnecting;
+
+  /// No description provided for @classroomStatusDisconnected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mất kết nối'**
+  String get classroomStatusDisconnected;
+
+  /// No description provided for @classroomStatusLimited.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá nhiều kết nối đang mở. Đóng bớt thiết bị khác rồi thử lại.'**
+  String get classroomStatusLimited;
+
+  /// No description provided for @classroomPeerWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ {name} vào lớp…'**
+  String classroomPeerWaiting(String name);
+
+  /// No description provided for @classroomVideoConnecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối video…'**
+  String get classroomVideoConnecting;
+
+  /// No description provided for @classroomVideoLost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mất hình khá lâu. Bạn có thể thử phòng học dự phòng.'**
+  String get classroomVideoLost;
+
+  /// No description provided for @classroomCallEnded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã dừng cuộc gọi video.'**
+  String get classroomCallEnded;
+
+  /// No description provided for @classroomCallAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gọi lại'**
+  String get classroomCallAgain;
+
+  /// No description provided for @classroomHangup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng video'**
+  String get classroomHangup;
+
+  /// No description provided for @classroomVideoUnsupported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị không hỗ trợ video. Bạn vẫn dùng được bảng trắng.'**
+  String get classroomVideoUnsupported;
+
+  /// No description provided for @classroomYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn'**
+  String get classroomYou;
+
+  /// No description provided for @classroomNoVideoFromPeer.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} chưa bật camera'**
+  String classroomNoVideoFromPeer(String name);
+
+  /// No description provided for @classroomPeerJoined.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đã vào lớp'**
+  String classroomPeerJoined(String name);
+
+  /// No description provided for @classroomPeerLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đã rời lớp'**
+  String classroomPeerLeft(String name);
+
+  /// No description provided for @classroomBoardCleared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng đã được xoá'**
+  String get classroomBoardCleared;
+
+  /// No description provided for @classroomSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu ảnh bảng ({count} nét)'**
+  String classroomSaved(int count);
+
+  /// No description provided for @classroomEndedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi học đã kết thúc'**
+  String get classroomEndedTitle;
+
+  /// No description provided for @classroomEndedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã quá thời gian vào lớp của buổi này.'**
+  String get classroomEndedBody;
+
+  /// No description provided for @classroomEndedUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi học không còn mở (đã huỷ hoặc hoàn tiền).'**
+  String get classroomEndedUnavailable;
+
+  /// No description provided for @classroomBackToSchedule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về lịch học'**
+  String get classroomBackToSchedule;
+
+  /// No description provided for @classroomErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được phòng học'**
+  String get classroomErrorTitle;
+
+  /// No description provided for @classroomNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy buổi học này.'**
+  String get classroomNotFound;
+
+  /// No description provided for @classroomBoardLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng trắng cộng tác'**
+  String get classroomBoardLabel;
+
+  /// No description provided for @classroomToolbarLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công cụ bảng trắng'**
+  String get classroomToolbarLabel;
+
+  /// No description provided for @classroomToolPen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bút'**
+  String get classroomToolPen;
+
+  /// No description provided for @classroomToolHighlighter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bút nhấn'**
+  String get classroomToolHighlighter;
+
+  /// No description provided for @classroomToolEraser.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tẩy'**
+  String get classroomToolEraser;
+
+  /// No description provided for @classroomToolLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường thẳng'**
+  String get classroomToolLine;
+
+  /// No description provided for @classroomToolRect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình chữ nhật'**
+  String get classroomToolRect;
+
+  /// No description provided for @classroomToolEllipse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình elip'**
+  String get classroomToolEllipse;
+
+  /// No description provided for @classroomToolText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ'**
+  String get classroomToolText;
+
+  /// No description provided for @classroomColorInk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đen'**
+  String get classroomColorInk;
+
+  /// No description provided for @classroomColorMoss.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xanh rêu'**
+  String get classroomColorMoss;
+
+  /// No description provided for @classroomColorClay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cam đất'**
+  String get classroomColorClay;
+
+  /// No description provided for @classroomColorRed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đỏ'**
+  String get classroomColorRed;
+
+  /// No description provided for @classroomColorBlue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xanh dương'**
+  String get classroomColorBlue;
+
+  /// No description provided for @classroomColorYellow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vàng'**
+  String get classroomColorYellow;
+
+  /// No description provided for @classroomUndo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác'**
+  String get classroomUndo;
+
+  /// No description provided for @classroomClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bảng'**
+  String get classroomClear;
+
+  /// No description provided for @classroomSave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ảnh bảng'**
+  String get classroomSave;
+
+  /// No description provided for @classroomClearConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá toàn bộ bảng?'**
+  String get classroomClearConfirmTitle;
+
+  /// No description provided for @classroomClearConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả hai bên sẽ không còn thấy nét vẽ. Ảnh bảng được lưu lại trước khi xoá.'**
+  String get classroomClearConfirmBody;
+
+  /// No description provided for @classroomTextPrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập chữ'**
+  String get classroomTextPrompt;
+
+  /// No description provided for @classroomTextAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm'**
+  String get classroomTextAdd;
+
+  /// No description provided for @classroomRotateHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoay ngang điện thoại để có bảng rộng hơn.'**
+  String get classroomRotateHint;
+
+  /// No description provided for @classroomBoardJoining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang vào phòng…'**
+  String get classroomBoardJoining;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

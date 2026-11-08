@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>TutorPlatform dùng camera để gia sư và học viên nhìn thấy nhau trong phòng học trực tuyến.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>TutorPlatform dùng micro để bạn trò chuyện với đối phương trong phòng học trực tuyến.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

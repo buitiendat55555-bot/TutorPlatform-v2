@@ -1,0 +1,122 @@
+import 'package:flutter/foundation.dart';
+
+/// Máy chủ ICE (STUN/TURN) lấy từ `GET /api/classroom/sessions/{id}`.
+@immutable
+class IceServer {
+  const new({required this.urls, this.username, this.credential});
+
+  factory fromJson(Map<String, Object?> json) => IceServer(
+    urls: ((json['urls'] as List?) ?? const []).whereType<String>().toList(),
+    username: json['username'] as String?,
+    credential: json['credential'] as String?,
+  );
+
+  final List<String> urls;
+  final String? username;
+  final String? credential;
+
+  /// Dạng `RTCConfiguration.iceServers` của flutter_webrtc.
+  Map<String, Object?> toConfig() => {
+    'urls': urls,
+    if (username != null) 'username': username,
+    if (credential != null) 'credential': credential,
+  };
+}
+
+/// `ClassroomSessionDto`: thông tin vào lớp một buổi.
+@immutable
+class ClassroomSessionInfo {
+  const new({
+    required this.sessionId,
+    required this.bookingId,
+    required this.subjectName,
+    required this.startsAt,
+    required this.endsAt,
+    required this.myRole,
+    required this.counterpartId,
+    required this.counterpartName,
+    required this.iceServers,
+    required this.canJoinFrom,
+    required this.canJoinUntil,
+    required this.canJoinNow,
+    this.fallbackMeetingUrl,
+  });
+
+  factory fromJson(Map<String, Object?> json) {
+    final counterpart = (json['counterpart']! as Map).cast<String, Object?>();
+    return ClassroomSessionInfo(
+      sessionId: json['sessionId']! as String,
+      bookingId: json['bookingId']! as String,
+      subjectName: json['subjectName']! as String,
+      startsAt: DateTime.parse(json['startsAt']! as String).toUtc(),
+      endsAt: DateTime.parse(json['endsAt']! as String).toUtc(),
+      myRole: json['myRole']! as String,
+      counterpartId: counterpart['id']! as String,
+      counterpartName: counterpart['fullName']! as String,
+      iceServers: ((json['iceServers'] as List?) ?? const [])
+          .map((e) => IceServer.fromJson((e! as Map).cast<String, Object?>()))
+          .toList(),
+      fallbackMeetingUrl: json['fallbackMeetingUrl'] as String?,
+      canJoinFrom: DateTime.parse(json['canJoinFrom']! as String).toUtc(),
+      canJoinUntil: DateTime.parse(json['canJoinUntil']! as String).toUtc(),
+      canJoinNow: json['canJoinNow'] as bool? ?? false,
+    );
+  }
+
+  final String sessionId;
+  final String bookingId;
+  final String subjectName;
+  final DateTime startsAt;
+  final DateTime endsAt;
+
+  /// `Student` hoặc `Tutor`.
+  final String myRole;
+  final String counterpartId;
+  final String counterpartName;
+  final List<IceServer> iceServers;
+  final String? fallbackMeetingUrl;
+  final DateTime canJoinFrom;
+  final DateTime canJoinUntil;
+  final bool canJoinNow;
+
+  /// Học viên nhường khi va chạm offer (perfect negotiation), gia sư không.
+  bool get polite => myRole != 'Tutor';
+}
+
+/// Người trong phòng.
+@immutable
+class Participant {
+  const new({required this.userId, required this.fullName});
+
+  factory fromJson(Map<String, Object?> json) => Participant(
+    userId: json['userId']! as String,
+    fullName: (json['fullName'] as String?) ?? '',
+  );
+
+  final String userId;
+  final String fullName;
+}
+
+/// Loại tín hiệu WebRTC (`SendSignal`/`SignalReceived`).
+enum SignalType {
+  offer,
+  answer,
+  ice,
+  hangup;
+
+  static SignalType? parse(Object? value) {
+    for (final t in values) {
+      if (t.name == value) return t;
+    }
+    return null;
+  }
+}
+
+/// Tín hiệu nhận từ đối phương.
+@immutable
+class SignalMessage {
+  const new({required this.type, this.payload});
+
+  final SignalType type;
+  final Object? payload;
+}

@@ -1,0 +1,77 @@
+// Provider family: kiểu suy ra từ builder.
+// ignore_for_file: specify_nonobvious_property_types
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tutorplatform/features/classroom/data/classroom_api.dart';
+import 'package:tutorplatform/features/classroom/data/webrtc_adapters.dart';
+import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
+import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
+import 'package:tutorplatform/features/classroom/domain/video_call_controller.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+/// Thông tin vào lớp một buổi (IDOR: server trả 404 nếu không thuộc mình).
+final classroomSessionProvider = FutureProvider.autoDispose
+    .family<ClassroomSessionInfo, String>(
+      (ref, sessionId) =>
+          ref.watch(classroomRepositoryProvider).session(sessionId),
+    );
+
+/// Nguồn camera/micro; test thay bằng bản giả.
+final localMediaSourceProvider = Provider<LocalMediaSource>(
+  (ref) => const WebRtcLocalMediaSource(),
+);
+
+final audioRouterProvider = Provider<AudioRouter>(
+  (ref) => const WebRtcAudioRouter(),
+);
+
+/// Dựng kết nối WebRTC; test thay bằng bản giả.
+final peerPortFactoryProvider = Provider<PeerPortFactory>(
+  (ref) => WebRtcPeerConnectionPort.create,
+);
+
+/// Vẽ một luồng video (test thay bằng khung giữ chỗ vì không có WebRTC).
+typedef VideoViewBuilder = Widget Function(
+  BuildContext context,
+  MediaStreamHandle? stream, {
+  bool mirror,
+});
+
+final videoViewBuilderProvider = Provider<VideoViewBuilder>(
+  (ref) =>
+      (context, stream, {mirror = false}) =>
+          WebRtcVideo(stream: stream, mirror: mirror),
+);
+
+/// Giữ màn hình sáng khi đang trong lớp.
+abstract class ScreenWakelock {
+  Future<void> enable();
+  Future<void> disable();
+}
+
+class _PluginWakelock implements ScreenWakelock {
+  const new();
+
+  @override
+  Future<void> enable() async {
+    try {
+      await WakelockPlus.enable();
+    } on Object {
+      // Nền tảng không hỗ trợ: bỏ qua.
+    }
+  }
+
+  @override
+  Future<void> disable() async {
+    try {
+      await WakelockPlus.disable();
+    } on Object {
+      // Bỏ qua.
+    }
+  }
+}
+
+final wakelockProvider = Provider<ScreenWakelock>(
+  (ref) => const _PluginWakelock(),
+);
