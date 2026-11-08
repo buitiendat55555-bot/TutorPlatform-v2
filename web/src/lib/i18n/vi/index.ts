@@ -3,16 +3,18 @@
  * không rải trong component. Dùng `format()` để thay biến `{ten}` trong mẫu câu.
  */
 import { auth } from './auth'
+import { booking } from './booking'
 import { common } from './common'
 import { design } from './design'
 import { errors } from './errors'
-import { home } from './home'
+import { publicPages } from './public'
 import { shell } from './shell'
 
 export const strings = {
   app: common.app,
   common,
-  home,
+  public: publicPages,
+  booking,
   shell,
   errors,
   auth,

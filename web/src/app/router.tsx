@@ -6,15 +6,40 @@ import { PublicLayout } from '@/app/layouts/PublicLayout'
 import { NotFoundPage } from '@/app/NotFoundPage'
 import { RouteError } from '@/app/RouteError'
 import { RequireAuth } from '@/features/auth'
-import { ConfirmEmailPage } from '@/features/auth/pages/ConfirmEmailPage'
-import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
-import { LoginPage } from '@/features/auth/pages/LoginPage'
-import { RegisterPage } from '@/features/auth/pages/RegisterPage'
-import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
-import { HomePage } from '@/features/home/HomePage'
 import { strings } from '@/lib/i18n/vi'
 
 const nav = strings.shell.app.nav
+
+/**
+ * Trang tải lười theo feature (code splitting): bundle chính chỉ còn khung, router, xác thực;
+ * form (zod, react-hook-form) và từng nhóm trang nằm ở chunk riêng.
+ */
+const page = (load: () => Promise<{ Component: RouteObject['Component'] }>) => load
+
+const HomeRoute = page(async () => ({
+  Component: (await import('@/features/public/HomePage')).HomePage,
+}))
+const SearchRoute = page(async () => ({
+  Component: (await import('@/features/tutors/pages/SearchPage')).SearchPage,
+}))
+const TutorProfileRoute = page(async () => ({
+  Component: (await import('@/features/tutors/pages/TutorProfilePage')).TutorProfilePage,
+}))
+const LoginRoute = page(async () => ({
+  Component: (await import('@/features/auth/pages/LoginPage')).LoginPage,
+}))
+const RegisterRoute = page(async () => ({
+  Component: (await import('@/features/auth/pages/RegisterPage')).RegisterPage,
+}))
+const ForgotPasswordRoute = page(async () => ({
+  Component: (await import('@/features/auth/pages/ForgotPasswordPage')).ForgotPasswordPage,
+}))
+const ConfirmEmailRoute = page(async () => ({
+  Component: (await import('@/features/auth/pages/ConfirmEmailPage')).ConfirmEmailPage,
+}))
+const ResetPasswordRoute = page(async () => ({
+  Component: (await import('@/features/auth/pages/ResetPasswordPage')).ResetPasswordPage,
+}))
 
 /** Trang chỉ có ở môi trường phát triển (W15). */
 const devRoutes: RouteObject[] = import.meta.env.DEV
@@ -45,12 +70,14 @@ export const routes: RouteObject[] = [
           {
             ErrorBoundary: RouteError,
             children: [
-              { index: true, Component: HomePage },
-              { path: '/dang-nhap', Component: LoginPage },
-              { path: '/dang-ky', Component: RegisterPage },
-              { path: '/quen-mat-khau', Component: ForgotPasswordPage },
-              { path: '/confirm-email', Component: ConfirmEmailPage },
-              { path: '/reset-password', Component: ResetPasswordPage },
+              { index: true, lazy: HomeRoute },
+              { path: '/tim-gia-su', lazy: SearchRoute },
+              { path: '/gia-su/:id', lazy: TutorProfileRoute },
+              { path: '/dang-nhap', lazy: LoginRoute },
+              { path: '/dang-ky', lazy: RegisterRoute },
+              { path: '/quen-mat-khau', lazy: ForgotPasswordRoute },
+              { path: '/confirm-email', lazy: ConfirmEmailRoute },
+              { path: '/reset-password', lazy: ResetPasswordRoute },
               ...devRoutes,
               { path: '*', Component: NotFoundPage },
             ],
@@ -70,6 +97,10 @@ export const routes: RouteObject[] = [
                   {
                     path: '/hoc-vien/lich-hoc',
                     element: <ComingSoonPage title={nav.bookings} />,
+                  },
+                  {
+                    path: '/dat-lich/:tutorId',
+                    element: <ComingSoonPage title={strings.public.profile.book} />,
                   },
                 ],
               },

@@ -46,6 +46,17 @@ export function formatNumber(value: number): string {
   return numberFormatter.format(value)
 }
 
+const decimalFormatter = new Intl.NumberFormat('vi-VN', {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 1,
+})
+
+/** Số thập phân một chữ số kiểu Việt Nam: `4.5` ⇒ `4,5`, `1.5` ⇒ `1,5`, `2` ⇒ `2`. */
+export function formatDecimal(value: number | string): string {
+  const n = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(n) ? decimalFormatter.format(n) : '—'
+}
+
 export type DateInput = Date | string | number
 
 function toDate(value: DateInput): Date {

@@ -158,7 +158,7 @@ function PublicFooter() {
                 <li key={l.to}>
                   <Link
                     to={l.to}
-                    className="inline-flex min-h-9 items-center text-muted-foreground hover:text-foreground"
+                    className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground md:min-h-9"
                   >
                     {l.label}
                   </Link>
