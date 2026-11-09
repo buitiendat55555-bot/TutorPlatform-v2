@@ -1,0 +1,124 @@
+#pragma warning disable CA1861 // Bản giả lập cho test/CI: mảng hằng nhỏ, không cần tối ưu.
+using System.Globalization;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.Extensions.AI;
+
+namespace TutorPlatform.Infrastructure.Ai.Fake;
+
+/// <summary>
+/// JSON mẫu hợp lệ cho provider <c>Fake</c> khi yêu cầu có <c>ResponseFormat</c> theo schema (quiz, flashcard, tóm tắt, kế hoạch).
+/// Số câu/thẻ/tuần lấy từ chính tin nhắn người dùng ("đúng N câu hỏi/thẻ/tuần") nên luôn qua được validator.
+/// </summary>
+internal static partial class FakeStructuredReplies
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    public static string? For(ChatOptions? options, IReadOnlyList<ChatMessage> messages)
+    {
+        if (options?.ResponseFormat is not ChatResponseFormatJson { SchemaName: { } name })
+        {
+            return null;
+        }
+
+        var user = string.Join(
+            '\n',
+            messages.Where(m => m.Role == ChatRole.User).Select(m => m.Text)
+        );
+        return name switch
+        {
+            "quiz" => Serialize(
+                new
+                {
+                    questions = Enumerable
+                        .Range(1, Count(QuestionCount(), user, 5))
+                        .Select(i => new
+                        {
+                            question = $"Câu hỏi mẫu số {i}?",
+                            options = new[]
+                            {
+                                "Lựa chọn A",
+                                "Lựa chọn B",
+                                "Lựa chọn C",
+                                "Lựa chọn D",
+                            },
+                            correctIndex = i % 4,
+                            explanation = $"Giải thích mẫu cho câu {i}.",
+                        }),
+                }
+            ),
+            "flashcards" => Serialize(
+                new
+                {
+                    cards = Enumerable
+                        .Range(1, Count(CardCount(), user, 8))
+                        .Select(i => new
+                        {
+                            front = $"Khái niệm mẫu {i}",
+                            back = $"Định nghĩa mẫu {i}.",
+                        }),
+                }
+            ),
+            "summary" => Serialize(
+                new
+                {
+                    keyPoints = new[]
+                    {
+                        "Ý chính thứ nhất.",
+                        "Ý chính thứ hai.",
+                        "Ý chính thứ ba.",
+                    },
+                    terms = new[] { new { term = "Thuật ngữ", meaning = "Giải nghĩa ngắn." } },
+                    homework = new[] { "Làm lại các ví dụ trong buổi học." },
+                    citations = Array.Empty<int>(),
+                }
+            ),
+            "study_plan" => Serialize(
+                new
+                {
+                    weeks = Enumerable
+                        .Range(1, Count(WeekCount(), user, 4))
+                        .Select(w => new
+                        {
+                            week = w,
+                            focus = $"Trọng tâm tuần {w}",
+                            tasks = new[]
+                            {
+                                new
+                                {
+                                    title = "Học lý thuyết",
+                                    minutes = 60,
+                                    kind = "study",
+                                },
+                                new
+                                {
+                                    title = "Làm bài tập",
+                                    minutes = 90,
+                                    kind = "practice",
+                                },
+                            },
+                        }),
+                    tips = new[] { "Học đều mỗi ngày, nghỉ ngắn giữa các buổi." },
+                }
+            ),
+            _ => null,
+        };
+    }
+
+    private static int Count(Regex pattern, string text, int fallback) =>
+        pattern.Match(text) is { Success: true } m
+        && int.TryParse(m.Groups[1].Value, CultureInfo.InvariantCulture, out var n)
+            ? Math.Clamp(n, 1, 30)
+            : fallback;
+
+    private static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Json);
+
+    [GeneratedRegex(@"đúng (\d+) câu hỏi")]
+    private static partial Regex QuestionCount();
+
+    [GeneratedRegex(@"đúng (\d+) thẻ")]
+    private static partial Regex CardCount();
+
+    [GeneratedRegex(@"đúng (\d+) tuần")]
+    private static partial Regex WeekCount();
+}

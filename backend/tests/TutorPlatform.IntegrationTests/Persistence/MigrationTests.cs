@@ -75,6 +75,8 @@ public class MigrationTests(ApiFactory factory)
                 "__EFMigrationsHistory",
                 "ai_conversations",
                 "ai_messages",
+                "ai_quiz_attempts",
+                "ai_study_items",
                 "ai_usage_daily",
                 "booking_sessions",
                 "bookings",

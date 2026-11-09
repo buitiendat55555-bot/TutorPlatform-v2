@@ -23,7 +23,22 @@ public static class PromptIds
     public const string ModeAnswer = "mode-answer";
     public const string RagContext = "rag-context";
     public const string RagEmpty = "rag-empty";
+    public const string Quiz = "quiz";
+    public const string Flashcards = "flashcards";
+    public const string Summary = "summary";
+    public const string StudyPlan = "study-plan";
 
     public static IReadOnlyList<string> Required { get; } =
-    [SystemTutor, ModeHint, ModeExplain, ModeAnswer, RagContext, RagEmpty];
+    [
+        SystemTutor,
+        ModeHint,
+        ModeExplain,
+        ModeAnswer,
+        RagContext,
+        RagEmpty,
+        Quiz,
+        Flashcards,
+        Summary,
+        StudyPlan,
+    ];
 }

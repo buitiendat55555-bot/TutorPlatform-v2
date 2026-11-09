@@ -86,6 +86,9 @@ public sealed record Error
         int? retryAfterSeconds = null
     ) => new(code, description, ErrorType.TooManyRequests, null, retryAfterSeconds);
 
+    public static Error BadGateway(string code, string description) =>
+        new(code, description, ErrorType.BadGateway);
+
     public static Error ServiceUnavailable(
         string code,
         string description,

@@ -13,6 +13,7 @@ public sealed class FakeAiBehavior
     public const string DefaultReply =
         "Đây là câu trả lời mẫu từ trợ giảng giả lập, dựa trên tài liệu của bạn [1]. Hãy thử viết lại bài toán từng bước nhé.";
 
+    private readonly System.Collections.Concurrent.ConcurrentQueue<string> _replies = new();
     private int _cancelled;
     private int _calls;
 
@@ -21,6 +22,17 @@ public sealed class FakeAiBehavior
 
     /// <summary>Nội dung trả lời; <c>null</c> = <see cref="DefaultReply"/>.</summary>
     public string? Reply { get; set; }
+
+    /// <summary>Xếp hàng các câu trả lời cho lần gọi chat kế tiếp (mỗi lần gọi lấy một câu; hết hàng thì dùng <see cref="Reply"/>) — dùng cho test thử lại JSON.</summary>
+    public void EnqueueReplies(params string[] replies)
+    {
+        foreach (var r in replies)
+        {
+            _replies.Enqueue(r);
+        }
+    }
+
+    internal string? DequeueReply() => _replies.TryDequeue(out var r) ? r : null;
 
     /// <summary>Nếu đặt, ném ngay khi bắt đầu stream (vd. <see cref="HttpRequestException"/> = mất kết nối).</summary>
     public Exception? ThrowOnStart { get; set; }
@@ -50,6 +62,7 @@ public sealed class FakeAiBehavior
     public void Reset()
     {
         TokenDelay = TimeSpan.Zero;
+        _replies.Clear();
         Reply = null;
         ThrowOnStart = null;
         ThrowOnEmbed = null;
@@ -97,7 +110,11 @@ public sealed class FakeChatClient(FakeAiBehavior behavior) : IChatClient
             throw failure;
         }
 
-        var reply = behavior.Reply ?? FakeAiBehavior.DefaultReply;
+        var reply =
+            behavior.DequeueReply()
+            ?? behavior.Reply
+            ?? FakeStructuredReplies.For(options, list)
+            ?? FakeAiBehavior.DefaultReply;
         var words = reply.Split(' ');
         var inputTokens = list.Sum(m => (m.Text?.Length ?? 0) + 2) / 3;
         for (var i = 0; i < words.Length; i++)

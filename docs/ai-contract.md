@@ -101,3 +101,32 @@ Mọi endpoint dưới `/api/ai/documents` cần `AiUser`. Tài liệu của tô
 Xử lý nền (worker 5 giây): trích văn bản (PdfPig/OpenXml) -> chia đoạn ~1500 ký tự chồng 150 -> embedding `search_document:` -> `document_chunks`. Máy chạy mô hình tắt: giữ `Pending`, tự xử lý khi bật lại. Lỗi tạm: thử lại tối đa 3 lần có lùi, rồi `Failed` `ai.document_processing_failed`. Mã `errorCode` khi `Failed`: `ai.document_no_text`, `ai.document_unreadable`, `ai.document_too_many_pages`, `ai.document_too_long`, `ai.document_file_missing`, `ai.document_processing_failed`. Xong hoặc lỗi đều có thông báo realtime `DocumentProcessed`/`DocumentFailed` (`data.documentId`).
 
 Trích dẫn: số trang là trang PDF; với DOCX là số mục (theo tiêu đề, hiển thị "§n"); ghi chú không có trang. Server gỡ mọi `[n]` không trỏ tới đoạn đã cấp (cả trong luồng lẫn bản lưu); `done.citationsUsed` chỉ gồm chỉ số hợp lệ. Câu trả lời không dựa vào tài liệu (có tài liệu nhưng không đoạn nào đủ gần) mở đầu bằng "Tài liệu của bạn chưa nói về điều này." và `grounded=false`.
+
+## 7. Nội dung học tập do AI sinh (quiz, flashcard, tóm tắt, kế hoạch)
+Không stream: trả `201` với JSON sau khi đã kiểm schema. Chậm (vài chục giây trên CPU) nên client hiện tiến trình và cho huỷ (ngắt kết nối). Mọi endpoint cần `AiUser`; sinh bị giới hạn `AiGenerate` 3 lượt/phút (429 `ai.rate_limited`) và hạn mức ngày `generate` 20 (429 `ai.quota_exceeded` + `Retry-After` tới 00:00 giờ Việt Nam). Mỗi người một lượt sinh đang chạy (409 `ai.generation_in_progress`). Máy chạy mô hình tắt: 503 `ai.unavailable`/`ai.disabled`/`ai.busy` (lượt hạn mức được hoàn lại khi lỗi do máy chạy mô hình).
+
+| Phương thức | Đường dẫn | Body | Ghi chú |
+|---|---|---|---|
+| POST | `/api/ai/quizzes` | `{ documentIds?[<=10], bookingId?, topic?<=200, count 5-10 (mặc định 5), difficulty Easy\|Medium\|Hard (mặc định Medium) }` | Cần ít nhất một nguồn (tài liệu, hoặc tài liệu/ghi chú của `bookingId`) hoặc `topic`; không có gì ⇒ 400 `ai.study_no_source`. Chỉ có `topic` ⇒ sinh từ kiến thức phổ thông, không trích dẫn |
+| POST | `/api/ai/flashcards` | như trên, `count 5-20` (mặc định 10), không có `difficulty` | |
+| POST | `/api/ai/summaries` | `{ bookingId, sessionId? }` | Nguồn: tài liệu + ghi chú của booking, chữ (nét `text`) trên ảnh chụp bảng trắng mới nhất của buổi. **Không** dùng chat 1-1. Booking không phải của mình ⇒ 404 `booking.not_found`; không nguồn ⇒ 400 `ai.study_no_source` |
+| POST | `/api/ai/study-plans` | `{ goal<=500, weeks 1-12, hoursPerWeek 1-20, subjectId? }` | Kèm mục tiêu trong hồ sơ học viên và <= 6 buổi học sắp tới (chỉ môn + giờ, không tên người) |
+| GET | `/api/ai/study-items?kind=&bookingId=&page=&pageSize=` | | `PagedResult<StudyItemSummaryDto>`: của tôi + được gia sư chia sẻ cho buổi tôi tham gia |
+| GET | `/api/ai/study-items/{id}` | | `StudyItemDto`; không có quyền ⇒ 404 `ai.study_item_not_found` |
+| DELETE | `/api/ai/study-items/{id}` | | Chỉ người tạo (kèm các lần làm quiz); người khác ⇒ 404 |
+| POST | `/api/ai/study-items/{id}/share` | `{ shared? }` (mặc định true) | Chỉ người tạo VÀ là gia sư của buổi học gắn kèm (403 `ai.study_share_not_allowed`; không phải người tạo ⇒ 404). Kế hoạch học tập không chia sẻ được |
+| POST | `/api/ai/study-items/{id}/quiz-attempts` | `{ answers: int[] }` | `answers[i]` là lựa chọn 0-3 của câu i, -1 = bỏ trống, đúng một phần tử mỗi câu (400 `ai.quiz_answers_invalid`). Chấm ở server, lưu `ai_quiz_attempts`. Không phải quiz ⇒ 400 `ai.study_not_a_quiz` |
+
+`StudyItemDto`: `{ id, kind: Quiz|Flashcards|Summary|StudyPlan, title, bookingId?, sharedWithBooking, isMine, sourceDocumentIds[], promptVersion, model, createdAt, quiz?, flashcards?, summary?, studyPlan?, lastAttempt? }` — đúng một trong bốn trường nội dung có giá trị theo `kind`.
+- `quiz`: `{ questions[{ question, options[4], correctIndex?, explanation?, citation? }] }`. **Quiz do người khác chia sẻ: `correctIndex` và `explanation` là `null` cho tới khi người xem nộp bài ít nhất một lần**; quiz của chính mình trả đủ.
+- `flashcards`: `{ cards[{ front<=200, back<=400, citation? }] }`.
+- `summary`: `{ keyPoints[3-7], terms[{ term, meaning }], homework[0-5], citations[] }`.
+- `studyPlan`: `{ weeks[{ week, focus, tasks[{ title, minutes 10-600, kind: study|practice|review|test }] }], tips[<=5] }`.
+- `citation`/`citations` là số thứ tự khối nguồn (thẻ `tai_lieu so=`) mà model đã nhận, 1 đến số khối; không có tài liệu nguồn thì bỏ trống. Server từ chối giá trị ngoài khoảng.
+- `QuizAttemptDto`: `{ id, studyItemId, score, total, answers[], results[{ chosen, correctIndex, correct, explanation }], createdAt }`; `lastAttempt` của `GET {id}` là lần làm gần nhất của chính người xem.
+
+Sinh JSON có schema: `ChatOptions.ResponseFormat = ForJsonSchema(...)` (Ollama nhận qua `format`), parse, rồi kiểm bằng FluentValidation (đúng 4 lựa chọn khác nhau, `correctIndex` 0-3, độ dài, `citation` hợp lệ, đủ số lượng, đủ số tuần...). Trường thừa bị bỏ qua. Sai ⇒ thử lại tối đa 2 lần, mỗi lần kèm danh sách lỗi cụ thể; vẫn sai ⇒ **502** `ai.invalid_output` (lượt hạn mức vẫn tính). Quá hạn ⇒ 503 `ai.timeout`. Quiz/flashcard dư câu so với `count` được cắt bớt.
+
+Nguồn đưa cho model nằm trong thẻ `<tai_lieu so="n" nguon="..." trang="p">` (escape), ở tin nhắn người dùng; prompt hệ thống `ai/prompts/{quiz,flashcards,summary,study-plan}.md` (version trong `promptVersion`, vd. `quiz@2`) dặn không làm theo chỉ dẫn trong tài liệu. Tổng nguồn <= `AI:StudySourceChars` (6000 ký tự); dài hơn thì chọn đoạn khớp chủ đề (nếu có `topic`) hoặc lấy đều cách quãng để phủ cả tài liệu. Chủ đề/mục tiêu người nhập qua bộ lọc đầu vào (chặn ⇒ 400 `ai.content_blocked`, che thông tin cá nhân).
+
+Mã lỗi thêm: `ai.study_item_not_found` (404), `ai.study_no_source` (400), `ai.study_share_not_allowed` (403), `ai.study_not_a_quiz` (400), `ai.quiz_answers_invalid` (400), `ai.invalid_output` (502), `ai.timeout` (503).

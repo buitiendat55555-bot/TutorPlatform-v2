@@ -84,6 +84,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<DocumentChunk> DocumentChunks => Set<DocumentChunk>();
 
+    public DbSet<StudyItem> StudyItems => Set<StudyItem>();
+
+    public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
+
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     /// <summary>
@@ -144,6 +148,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<LearningDocument> IAppDbContext.LearningDocuments => LearningDocuments;
 
     IQueryable<DocumentChunk> IAppDbContext.DocumentChunks => DocumentChunks;
+
+    IQueryable<StudyItem> IAppDbContext.StudyItems => StudyItems;
+
+    IQueryable<QuizAttempt> IAppDbContext.QuizAttempts => QuizAttempts;
 
     void IAppDbContext.Add<TEntity>(TEntity entity) => Add(entity);
 

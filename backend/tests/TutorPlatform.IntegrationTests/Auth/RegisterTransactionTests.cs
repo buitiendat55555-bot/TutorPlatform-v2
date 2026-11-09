@@ -126,6 +126,10 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
         public IQueryable<TutorPlatform.Domain.Ai.DocumentChunk> DocumentChunks =>
             inner.DocumentChunks;
 
+        public IQueryable<TutorPlatform.Domain.Ai.StudyItem> StudyItems => inner.StudyItems;
+
+        public IQueryable<TutorPlatform.Domain.Ai.QuizAttempt> QuizAttempts => inner.QuizAttempts;
+
         public void Add<TEntity>(TEntity entity)
             where TEntity : class => inner.Add(entity);
 

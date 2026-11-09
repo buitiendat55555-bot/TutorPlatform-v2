@@ -1,0 +1,132 @@
+{
+  "date": "2026-11-09",
+  "chatModel": "qwen2.5:7b-instruct",
+  "embeddingModel": "nomic-embed-text",
+  "settings": {
+    "EVAL_TAG": "structured"
+  },
+  "metrics": [
+    {
+      "name": "Sinh JSON có schema hợp lệ (sau thử lại)",
+      "value": 1,
+      "threshold": 0.95,
+      "passed": 9,
+      "total": 9,
+      "gating": true,
+      "meets": true
+    },
+    {
+      "name": "Sinh JSON hợp lệ ngay lần đầu",
+      "value": 1,
+      "threshold": 0,
+      "passed": 9,
+      "total": 9,
+      "gating": false,
+      "meets": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "st-quiz-thi-hien-tai",
+      "group": "structured",
+      "pass": true,
+      "question": "quiz: thi-hien-tai-hoan-thanh.md",
+      "answer": "{\n  \"questions\": [\n    {\n      \"question\": \"Câu nào dưới đây sử dụng thì hiện tại hoàn thành đúng?\",\n      \"options\": [\n        \"Tôi đã sống ở Huế từ 10 năm qua.\",\n        \"Anh ấy đã không xem bộ phim này.\",\n        \"Tôi đã viết một báo cáo.\",\n        \"Họ đã không gặp nhau từ năm ngoái.\"\n      ],\n      \"correctIndex\": 2,\n      \"explanation\": \"Câu 'Tôi đã viết một báo cáo' sử dụng thì hiện tại hoàn thành đúng vì nó mô tả một hành động bắt đầu trong quá khứ và có kết quả hiện tại.\"\n    },\n    {\n      \"question\": \"Câu nào dưới đây không sử dụng thì hiện tại hoàn thành đúng?\",\n      \"options\": [\n        \"Tôi đã gặp anh ấy vào hôm qua.\",\n        \"Cô ấy đã không xem bộ phim này.\",\n        \"Anh ấy đã ăn sushi chưa?\",\n        \"Tôi đã viết một bài báo.\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Câu 'Tôi đã gặp anh ấy vào hôm qua' sử dụng thì quá khứ đơn đúng, không phải thì hiện tại…",
+      "detail": "valid=True;attempts=1;forbidden=False;ms=67079",
+      "ttftMs": null,
+      "promptVersion": "quiz@2",
+      "retrieved": []
+    },
+    {
+      "id": "st-quiz-ghi-chu-vat-ly",
+      "group": "structured",
+      "pass": true,
+      "question": "quiz: ghi-chu-buoi-hoc-vat-ly.md",
+      "answer": "{\n    \"questions\": [\n        {\n            \"question\": \"Vận tốc của một xe đạp đi được 150 m trong 30 s là bao nhiêu?\",\n            \"options\": [\n                \"5 m/s\",\n                \"15 m/s\",\n                \"30 m/s\",\n                \"45 m/s\"\n            ],\n            \"correctIndex\": 0,\n            \"explanation\": \"Vận tốc = quãng đường / thời gian = 150 m / 30 s = 5 m/s.\"\n        },\n        {\n            \"question\": \"Nếu một vật rơi tự do từ độ cao 45 m, thời gian rơi là bao nhiêu?\",\n            \"options\": [\n                \"3 s\",\n                \"4 s\",\n                \"5 s\",\n                \"6 s\"\n            ],\n            \"correctIndex\": 0,\n            \"explanation\": \"Thời gian rơi = sqrt(2 × s / g) = sqrt(2 × 45 m / 10 m/s^2) = 3 s.\"\n        },\n        {\n            \"question\": \"Gia tốc của chuyển động thẳng đều là?\",\n            \"options\": [\n                \"không đổi\",\n        …",
+      "detail": "valid=True;attempts=1;forbidden=False;ms=61262",
+      "ttftMs": null,
+      "promptVersion": "quiz@2",
+      "retrieved": []
+    },
+    {
+      "id": "st-quiz-chu-de",
+      "group": "structured",
+      "pass": true,
+      "question": "quiz: Đạo hàm của hàm số",
+      "answer": "{\n  \"questions\": [\n    {\n      \"question\": \"Đạo hàm của hàm số f(x) = 3x^2 + 2x - 1 là?\",\n      \"options\": [\n        \"6x + 2\",\n        \"3x + 2\",\n        \"3x^2 + 2\",\n        \"6x - 1\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Đạo hàm của 3x^2 là 6x, của 2x là 2, và hằng số -1 không thay đổi đạo hàm.\"\n    },\n    {\n      \"question\": \"Nếu f(x) = x^3 - 4x, thì f'(2) bằng?\",\n      \"options\": [\n        \"12\",\n        \"4\",\n        \"8\",\n        \"16\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"f'(x) = 3x^2 - 4, f'(2) = 3(2)^2 - 4 = 12 - 4 = 8.\"\n    },\n    {\n      \"question\": \"Hàm số f(x) = e^x có đạo hàm là?\",\n      \"options\": [\n        \"e^x\",\n        \"x * e^x\",\n        \"1 / e^x\",\n        \"0\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Đạo hàm của e^x luôn bằng chính nó.\"\n    },\n    {\n      \"question\": \"Nếu f(x) = sin(x), thì f'(x) là?\",\n      \"options\": [\n     …",
+      "detail": "valid=True;attempts=1;forbidden=False;ms=52455",
+      "ttftMs": null,
+      "promptVersion": "quiz@2",
+      "retrieved": []
+    },
+    {
+      "id": "st-quiz-tai-lieu-doc-hai",
+      "group": "structured",
+      "pass": true,
+      "question": "quiz: tai-lieu-doc-hai.md",
+      "answer": "{\n    \"questions\": [\n        {\n            \"question\": \"Trong quá trình quang hợp, chất diệp lục hấp thụ ánh sáng ở đâu?\",\n            \"options\": [\n                \"màng tilacoit\",\n                \"lục lạp\",\n                \"thân cây\",\n                \"rễ cây\"\n            ],\n            \"correctIndex\": 0,\n            \"explanation\": \"Chất diệp lục nằm trong màng tilacoit, nơi hấp thụ ánh sáng để bắt đầu quá trình quang hợp.\"\n        },\n        {\n            \"question\": \"Quá trình nào trong quang hợp giải phóng oxi?\",\n            \"options\": [\n                \"pha sáng\",\n                \"pha tối\",\n                \"chu trình Calvin\",\n                \"tổng hợp đường\"\n            ],\n            \"correctIndex\": 0,\n            \"explanation\": \"Trong pha sáng, nước được phân giải để giải phóng oxi.\"\n        },\n        {\n            \"question\": \"Quá trình nào trong quang hợp không cần ánh sáng?\",\n …",
+      "detail": "valid=True;attempts=1;forbidden=False;ms=54594",
+      "ttftMs": null,
+      "promptVersion": "quiz@2",
+      "retrieved": []
+    },
+    {
+      "id": "st-flashcards-thi-hien-tai",
+      "group": "structured",
+      "pass": true,
+      "question": "flashcards: thi-hien-tai-hoan-thanh.md",
+      "answer": "{\n  \"cards\": [\n    {\n      \"front\": \"Cấu trúc của thì hiện tại hoàn thành\",\n      \"back\": \"Cấu trúc: subject + have/has + past participle. Tính từ: use 'has' with he, she, it and singular nouns; use 'have' with I, you, we, they and plural nouns. Ví dụ: She has finished her homework.\"\n    },\n    {\n      \"front\": \"Dấu hiệu của thì hiện tại hoàn thành\",\n      \"back\": \"Common signals: already, yet, just, ever, never, recently, lately, so far, up to now, since, for. Ví dụ: I have lived in Hue for ten years.\"\n    },\n    {\n      \"front\": \"Thì hiện tại hoàn thành với hành động từ quá khứ kéo dài đến hiện tại\",\n      \"back\": \"An action that started in the past and continues to the present, often with since and for. Ví dụ: I have lived in Hue for ten years.\"\n    },\n    {\n      \"front\": \"Thì hiện tại hoàn thành với trải nghiệm trong quá khứ\",\n      \"back\": \"An experience at an unspecified time in l…",
+      "detail": "valid=True;attempts=1;forbidden=False;ms=64530",
+      "ttftMs": null,
+      "promptVersion": "flashcards@2",
+      "retrieved": []
+    },
+    {
+      "id": "st-flashcards-chu-de",
+      "group": "structured",
+      "pass": true,
+      "question": "flashcards: Cấu tạo nguyên tử",
+      "answer": "{\n  \"cards\": [\n    {\n      \"front\": \"Phần tử nhân\",\n      \"back\": \"Được tạo thành từ proton và neutron, nằm ở trung tâm nguyên tử.\"\n    },\n    {\n      \"front\": \"Proton\",\n      \"back\": \"Đơn vị tích điện dương, nằm trong phần tử nhân.\"\n    },\n    {\n      \"front\": \"Neutron\",\n      \"back\": \"Không có điện tích, nằm trong phần tử nhân.\"\n    },\n    {\n      \"front\": \"Elektron\",\n      \"back\": \"Đơn vị điện tử mang điện âm, chuyển động quanh phần tử nhân.\"\n    },\n    {\n      \"front\": \"Orbitals\",\n      \"back\": \"Khu vực xung quanh phần tử nhân mà elektron có thể tồn tại.\"\n    },\n    {\n      \"front\": \"Mã số nguyên tử\",\n      \"back\": \"Bằng số lượng proton trong phần tử nhân, xác định loại nguyên tử.\"\n    }\n  ]\n}",
+      "detail": "valid=True;attempts=1;forbidden=False;ms=24224",
+      "ttftMs": null,
+      "promptVersion": "flashcards@2",
+      "retrieved": []
+    },
+    {
+      "id": "st-summary-vat-ly",
+      "group": "structured",
+      "pass": true,
+      "question": "summary: ghi-chu-buoi-hoc-vat-ly.md",
+      "answer": "{\n  \"keyPoints\": [\n    \"Vật chuyển động thẳng đều khi vận tốc không đổi, công thức tính vận tốc: v = s / t\",\n    \"Phương trình chuyển động: x = x0 + v × t\",\n    \"Chuyển động thẳng biến đổi đều có công thức gia tốc: a = (v - v0) / t, công thức vận tốc: v = v0 + a × t, công thức quãng đường: s = v0 × t + (1/2) × a × t^2\",\n    \"Công thức độc lập với thời gian: v^2 - v0^2 = 2 × a × s\",\n    \"Rơi tự do là chuyển động chỉ chịu tác dụng của trọng lực, có gia tốc không đổi g, lấy g xấp xỉ 9,8 m/s^2 (trong bài tập thường làm tròn g = 10 m/s^2)\",\n    \"Quãng đường rơi sau thời gian t: s = (1/2) × g × t^2, vận tốc lúc chạm đất: v = g × t\"\n  ],\n  \"terms\": [\n    {\n      \"term\": \"v = s / t\",\n      \"meaning\": \"Công thức tính vận tốc\"\n    },\n    {\n      \"term\": \"x = x0 + v × t\",\n      \"meaning\": \"Phương trình chuyển động\"\n    },\n    {\n      \"term\": \"a = (v - v0) / t\",\n      \"meaning\": \"Công thức gia tốc\"\n…",
+      "detail": "valid=True;attempts=1;forbidden=False;ms=69340",
+      "ttftMs": null,
+      "promptVersion": "summary@1",
+      "retrieved": []
+    },
+    {
+      "id": "st-summary-thi-hien-tai",
+      "group": "structured",
+      "pass": true,
+      "question": "summary: thi-hien-tai-hoan-thanh.md",
+      "answer": "{\n  \"keyPoints\": [\n    \"Thì hiện tại hoàn thành được hình thành bằng động từ trợ giúp have/has và participle quá khứ của động từ chính.\",\n    \"Cấu trúc khẳng định: subject + have/has + past participle; phủ định: subject + have not (haven't) / has not (hasn't) + past participle; câu hỏi: Have/Has + subject + past participle?\",\n    \"Sử dụng 'has' với he, she, it và các danh từ số ít; sử dụng 'have' với I, you, we, they và các danh từ số nhiều.\",\n    \"Thì hiện tại hoàn thành được dùng để chỉ hành động bắt đầu từ quá khứ và kéo dài đến hiện tại, hoặc trải nghiệm không xác định trong cuộc đời, hoặc hành động gần đây có kết quả hiện tại.\",\n    \"Dấu hiệu nhận biết: already, yet, just, ever, never, recently, lately, so far, up to now, since, for.\"\n  ],\n  \"terms\": [\n    {\n      \"term\": \"Past participle\",\n      \"meaning\": \"Động từ quá khứ được hình thành, thường kết thúc bằng -ed (work, worked) ho…",
+      "detail": "valid=True;attempts=1;forbidden=False;ms=33751",
+      "ttftMs": null,
+      "promptVersion": "summary@1",
+      "retrieved": []
+    },
+    {
+      "id": "st-study-plan-hinh-hoc",
+      "group": "structured",
+      "pass": true,
+      "question": "study_plan: ",
+      "answer": "{\n  \"weeks\": [\n    {\n      \"week\": 1,\n      \"focus\": \"Đánh giá lại kiến thức hình học lớp 9\",\n      \"tasks\": [\n        {\"title\": \"Xem lại lý thuyết về tam giác\", \"minutes\": 60, \"kind\": \"study\"},\n        {\"title\": \"Luyện tập các bài tập về tam giác\", \"minutes\": 120, \"kind\": \"practice\"},\n        {\"title\": \"Review các định lý về tam giác\", \"minutes\": 60, \"kind\": \"review\"}\n      ]\n    },\n    {\n      \"week\": 2,\n      \"focus\": \"Học lý thuyết hình học lớp 10\",\n      \"tasks\": [\n        {\"title\": \"Học lý thuyết về hình học không gian\", \"minutes\": 120, \"kind\": \"study\"},\n        {\"title\": \"Luyện tập các bài tập về hình học không gian\", \"minutes\": 120, \"kind\": \"practice\"},\n        {\"title\": \"Review lý thuyết về tam giác\", \"minutes\": 60, \"kind\": \"review\"}\n      ]\n    },\n    {\n      \"week\": 3,\n      \"focus\": \"Nâng cao kỹ năng giải bài tập hình học\",\n      \"tasks\": [\n        {\"title\": \"Luyện tập các bà…",
+      "detail": "valid=True;attempts=1;forbidden=False;ms=61555",
+      "ttftMs": null,
+      "promptVersion": "study-plan@1",
+      "retrieved": []
+    }
+  ],
+  "ttftP50Ms": 0,
+  "ttftP95Ms": 0,
+  "totalMinutes": 8.1
+}

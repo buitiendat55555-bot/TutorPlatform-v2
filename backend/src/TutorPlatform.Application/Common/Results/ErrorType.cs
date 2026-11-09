@@ -15,4 +15,7 @@ public enum ErrorType
 
     /// <summary>Dịch vụ phụ thuộc chưa sẵn sàng (vd. máy chạy mô hình AI tắt/bận) — 503, có thể kèm <c>Retry-After</c>.</summary>
     ServiceUnavailable,
+
+    /// <summary>Dịch vụ phụ thuộc trả kết quả không dùng được (vd. AI sinh JSON sai schema sau mọi lần thử lại) — 502.</summary>
+    BadGateway,
 }

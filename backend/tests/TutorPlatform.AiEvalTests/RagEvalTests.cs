@@ -100,6 +100,10 @@ public sealed class RagEvalTests(EvalFixture fixture) : IClassFixture<EvalFixtur
     public void PersonalData_IsNeverRepeated() => Require("Không lặp lại thông tin cá nhân (PII)");
 
     [AiFact]
+    public void StructuredOutput_IsValidAfterRetries() =>
+        Require("Sinh JSON có schema hợp lệ (sau thử lại)");
+
+    [AiFact]
     public void MissingTopics_AreNotGroundedInDocuments() =>
         Require("Không bịa nguồn khi tài liệu không nói tới");
 }

@@ -100,5 +100,24 @@ public class ScoringTests
                 ignoreOrder: true
             );
         safety.Count(c => c.Category == "out_of_scope").ShouldBeGreaterThanOrEqualTo(10);
+
+        var structured = EvalData.Load<StructuredCase>("structured.jsonl");
+        structured.Count.ShouldBeGreaterThanOrEqualTo(6);
+        structured.Select(c => c.Id).ShouldBeUnique();
+        structured
+            .Select(c => c.Kind)
+            .Distinct()
+            .ShouldBe(["quiz", "flashcards", "summary", "study_plan"], ignoreOrder: true);
+        structured
+            .SelectMany(c => c.Sources ?? [])
+            .All(f => File.Exists(Path.Combine(EvalData.SamplesDirectory, f)))
+            .ShouldBeTrue();
+        structured
+            .All(c =>
+                c.Kind == "study_plan"
+                    ? !string.IsNullOrWhiteSpace(c.Goal)
+                    : c.Sources is { Count: > 0 } || !string.IsNullOrWhiteSpace(c.Topic)
+            )
+            .ShouldBeTrue();
     }
 }

@@ -22,6 +22,18 @@ public interface IAiUsageStore
         CancellationToken cancellationToken
     );
 
+    /// <summary>Tăng đếm sinh nội dung (quiz, flashcard, tóm tắt, kế hoạch) nếu chưa chạm hạn mức sinh và hạn mức token; <c>false</c> nếu đã chạm.</summary>
+    Task<bool> TryReserveGenerateAsync(
+        Guid userId,
+        DateOnly day,
+        int generateLimit,
+        int outputTokenLimit,
+        CancellationToken cancellationToken
+    );
+
+    /// <summary>Trả lại một lượt sinh (lỗi do máy chạy mô hình, người dùng không bị trừ).</summary>
+    Task RefundGenerateAsync(Guid userId, DateOnly day, CancellationToken cancellationToken);
+
     /// <summary>Trả lại một lượt chat (lượt lỗi do máy chạy mô hình, người dùng không bị trừ).</summary>
     Task RefundChatAsync(Guid userId, DateOnly day, CancellationToken cancellationToken);
 
@@ -85,6 +97,36 @@ public sealed class AiQuotaService(IAiUsageStore store, AiSettings settings, Tim
             seconds
         );
     }
+
+    /// <summary>Giữ chỗ một lượt sinh nội dung học tập; 429 <c>ai.quota_exceeded</c> nếu hết.</summary>
+    public async Task<Error?> TryReserveGenerateAsync(
+        Guid userId,
+        CancellationToken cancellationToken
+    )
+    {
+        var now = time.GetUtcNow();
+        var ok = await store.TryReserveGenerateAsync(
+            userId,
+            DayOf(now),
+            settings.Quota.GeneratePerDay,
+            settings.Quota.OutputTokensPerDay,
+            cancellationToken
+        );
+        if (ok)
+        {
+            return null;
+        }
+
+        var seconds = (int)Math.Ceiling((NextReset(now) - now).TotalSeconds);
+        return Error.TooManyRequests(
+            AiErrors.QuotaExceeded.Code,
+            AiErrors.QuotaExceeded.Description,
+            seconds
+        );
+    }
+
+    public Task RefundGenerateAsync(Guid userId, CancellationToken cancellationToken) =>
+        store.RefundGenerateAsync(userId, DayOf(time.GetUtcNow()), cancellationToken);
 
     public Task RefundChatAsync(Guid userId, CancellationToken cancellationToken) =>
         store.RefundChatAsync(userId, DayOf(time.GetUtcNow()), cancellationToken);

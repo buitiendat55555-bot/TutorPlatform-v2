@@ -16,7 +16,7 @@ mkdir -p "$repo_root/ai/eval/results"
 
 env_args=(-e "AI__Endpoint=${AI__Endpoint:-http://host.docker.internal:11434}" -e RUN_AI_TESTS=1 -e EVAL_PROGRESS=/results/progress.log)
 for name in AI__ChatModel AI__EmbeddingModel AI__EmbeddingDimensions AI__Temperature AI__Rag__MaxDistance AI__Rag__TopK \
-  AI__Rag__Hybrid AI__Rag__ChunkChars AI__Rag__OverlapChars EVAL_TAG; do
+  AI__Rag__Hybrid AI__Rag__ChunkChars AI__Rag__OverlapChars EVAL_TAG EVAL_ONLY EVAL_FILTER EVAL_CASES; do
   if [[ -n "${!name:-}" ]]; then
     env_args+=(-e "$name=${!name}")
   fi
@@ -40,7 +40,7 @@ docker run --rm \
     tar --exclude='*/bin' --exclude='*/obj' --exclude='ai/models' --exclude='ai/eval/results' -cf - backend ai .config global.json .editorconfig | tar -xf - -C /w
     cd /w
     dotnet tool restore
-    dotnet test backend/tests/TutorPlatform.AiEvalTests --filter 'Category=AI' --logger 'console;verbosity=detailed'
+    dotnet test backend/tests/TutorPlatform.AiEvalTests --filter \"\${EVAL_FILTER:-Category=AI}\" --logger 'console;verbosity=detailed'
     status=\$?
     cp -f /w/ai/eval/results/*.json /results/ 2>/dev/null || true
     exit \$status"

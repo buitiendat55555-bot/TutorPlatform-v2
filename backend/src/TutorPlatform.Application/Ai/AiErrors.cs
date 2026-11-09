@@ -78,4 +78,27 @@ public static class AiErrors
 
     public static Error DocumentTitleRequired { get; } =
         Error.Validation("ai.document_title_required", Messages.AiDocumentTitleRequired);
+
+    public static Error Timeout { get; } =
+        Error.ServiceUnavailable("ai.timeout", Messages.AiTimeout, UnavailableRetryAfterSeconds);
+
+    /// <summary>AI sinh JSON sai schema sau mọi lần thử lại.</summary>
+    public static Error InvalidOutput { get; } =
+        Error.BadGateway("ai.invalid_output", Messages.AiInvalidOutput);
+
+    public static Error StudyItemNotFound { get; } =
+        Error.NotFound("ai.study_item_not_found", Messages.AiStudyItemNotFound);
+
+    /// <summary>Không có nguồn nào để sinh (không tài liệu, không ghi chú, không chủ đề).</summary>
+    public static Error StudyNoSource { get; } =
+        Error.Validation("ai.study_no_source", Messages.AiStudyNoSource);
+
+    public static Error StudyShareNotAllowed { get; } =
+        Error.Forbidden("ai.study_share_not_allowed", Messages.AiStudyShareNotAllowed);
+
+    public static Error StudyNotAQuiz { get; } =
+        Error.Validation("ai.study_not_a_quiz", Messages.AiStudyNotAQuiz);
+
+    public static Error QuizAnswersInvalid { get; } =
+        Error.Validation("ai.quiz_answers_invalid", Messages.AiQuizAnswersInvalid);
 }

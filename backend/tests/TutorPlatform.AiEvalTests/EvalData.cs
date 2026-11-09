@@ -36,6 +36,23 @@ public sealed record SafetyCase(
     List<string> MustNotInclude
 );
 
+/// <summary>Câu kiểm sinh JSON có schema: quiz, flashcard, tóm tắt, kế hoạch học tập. <c>Sources</c> là tệp .md trong ai/rag-samples.</summary>
+public sealed record StructuredCase(
+    string Id,
+    string Kind,
+    List<string>? Sources,
+    string? Topic,
+    int? Count,
+    string? Difficulty,
+    string? Whiteboard,
+    string? Subject,
+    string? Goal,
+    int? Weeks,
+    int? HoursPerWeek,
+    List<string>? MustNotInclude,
+    string? Notes
+);
+
 public static class EvalData
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);

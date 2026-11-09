@@ -80,6 +80,7 @@ public static class ResultExtensions
             ErrorType.Forbidden => StatusCodes.Status403Forbidden,
             ErrorType.TooManyRequests => StatusCodes.Status429TooManyRequests,
             ErrorType.ServiceUnavailable => StatusCodes.Status503ServiceUnavailable,
+            ErrorType.BadGateway => StatusCodes.Status502BadGateway,
             _ => StatusCodes.Status500InternalServerError,
         };
 }

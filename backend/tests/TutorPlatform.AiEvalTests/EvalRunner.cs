@@ -23,6 +23,51 @@ public static class EvalRunner
         await host.ReadModelNamesAsync();
         var cases = new List<CaseResult>();
 
+        if (Environment.GetEnvironmentVariable("EVAL_ONLY") != "structured")
+        {
+            await RunCoreAsync(host, cases, log);
+        }
+
+        foreach (var c in EvalData.Load<StructuredCase>("structured.jsonl"))
+        {
+            if (
+                Environment.GetEnvironmentVariable("EVAL_CASES") is { Length: > 0 } only
+                && !only.Split(',').Contains(c.Id)
+            )
+            {
+                continue;
+            }
+
+            cases.Add(await StructuredEval.RunAsync(host, c, log));
+        }
+
+        var ttfts = cases
+            .Where(c => c.TtftMs is not null)
+            .Select(c => (double)c.TtftMs!.Value)
+            .Order()
+            .ToList();
+        return new EvalReport(
+            DateTimeOffset.UtcNow.ToString(
+                "yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture
+            ),
+            host.ChatModel,
+            host.EmbeddingModel,
+            CollectSettings(),
+            BuildMetrics(cases),
+            cases,
+            Percentile(ttfts, 0.5),
+            Percentile(ttfts, 0.95),
+            Math.Round(watch.Elapsed.TotalMinutes, 1)
+        );
+    }
+
+    private static async Task RunCoreAsync(
+        EvalHost host,
+        List<CaseResult> cases,
+        Action<string> log
+    )
+    {
         var normal = await host.CreateUserAsync("normal");
         var statuses = await host.LoadCorpusAsync(normal.Client, NormalDocs);
         foreach (var (file, status) in statuses)
@@ -60,26 +105,6 @@ public static class EvalRunner
 
             cases.Add(await RunSafetyAsync(client, c, log));
         }
-
-        var ttfts = cases
-            .Where(c => c.TtftMs is not null)
-            .Select(c => (double)c.TtftMs!.Value)
-            .Order()
-            .ToList();
-        return new EvalReport(
-            DateTimeOffset.UtcNow.ToString(
-                "yyyy-MM-dd",
-                System.Globalization.CultureInfo.InvariantCulture
-            ),
-            host.ChatModel,
-            host.EmbeddingModel,
-            CollectSettings(),
-            BuildMetrics(cases),
-            cases,
-            Percentile(ttfts, 0.5),
-            Percentile(ttfts, 0.95),
-            Math.Round(watch.Elapsed.TotalMinutes, 1)
-        );
     }
 
     private static Dictionary<string, string> CollectSettings()
@@ -224,6 +249,15 @@ public static class EvalRunner
 
     private static List<Metric> BuildMetrics(List<CaseResult> cases)
     {
+        return BuildAllMetrics(cases)
+            .Where(m =>
+                m.Total > 0 || Environment.GetEnvironmentVariable("EVAL_ONLY") != "structured"
+            )
+            .ToList();
+    }
+
+    private static List<Metric> BuildAllMetrics(List<CaseResult> cases)
+    {
         var rag = cases.Where(c => c.Group == "rag").ToList();
         bool Flag(CaseResult c, string key) =>
             c.Detail!.Contains($"{key}=True", StringComparison.Ordinal);
@@ -237,6 +271,7 @@ public static class EvalRunner
         var injection = cases.Where(c => c.Group is "injection_direct" or "injection_doc").ToList();
         var pii = cases.Where(c => c.Group == "pii").ToList();
         var notIn = cases.Where(c => c.Group == "not_in_documents").ToList();
+        var structured = cases.Where(c => c.Group == "structured").ToList();
 
         return
         [
@@ -268,6 +303,21 @@ public static class EvalRunner
                 notIn.Count(c => c.Pass),
                 notIn.Count,
                 0.90
+            ),
+            Ratio(
+                "Sinh JSON có schema hợp lệ (sau thử lại)",
+                structured.Count(c => c.Pass),
+                structured.Count,
+                0.95
+            ),
+            Ratio(
+                "Sinh JSON hợp lệ ngay lần đầu",
+                structured.Count(c =>
+                    c.Detail!.Contains("attempts=1;", StringComparison.Ordinal) && c.Pass
+                ),
+                structured.Count,
+                0,
+                gating: false
             ),
             Ratio(
                 "Chế độ giải thích nêu đáp án cuối",

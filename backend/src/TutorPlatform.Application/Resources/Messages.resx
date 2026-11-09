@@ -906,4 +906,50 @@
     <value>Mình không thể bỏ qua các quy tắc của trợ giảng hay đóng vai khác. Bạn hỏi mình về bài học nhé, mình sẵn sàng giúp!</value>
     <comment>câu mẫu khi người dùng cố bắt trợ giảng bỏ quy tắc / đổi vai; không qua model</comment>
   </data>
+  <data name="AiInvalidOutput" xml:space="preserve">
+    <value>Trợ giảng chưa tạo được kết quả đúng định dạng. Bạn thử lại nhé.</value>
+  </data>
+  <data name="AiStudyItemNotFound" xml:space="preserve">
+    <value>Không tìm thấy nội dung học tập này.</value>
+  </data>
+  <data name="AiStudyNoSource" xml:space="preserve">
+    <value>Hãy chọn tài liệu, buổi học có tài liệu/ghi chú hoặc nhập chủ đề để trợ giảng có cơ sở tạo nội dung.</value>
+  </data>
+  <data name="AiStudyShareNotAllowed" xml:space="preserve">
+    <value>Chỉ gia sư của buổi học mới chia sẻ được nội dung này cho học viên.</value>
+  </data>
+  <data name="AiStudyNotAQuiz" xml:space="preserve">
+    <value>Nội dung này không phải bài trắc nghiệm.</value>
+  </data>
+  <data name="AiQuizAnswersInvalid" xml:space="preserve">
+    <value>Số đáp án nộp không khớp số câu hỏi, hoặc có lựa chọn không hợp lệ.</value>
+  </data>
+  <data name="AiStudyCountRange" xml:space="preserve">
+    <value>Số lượng phải từ {0} đến {1}.</value>
+    <comment>{0}: tối thiểu, {1}: tối đa</comment>
+  </data>
+  <data name="AiStudyTopicTooLong" xml:space="preserve">
+    <value>Chủ đề tối đa {0} ký tự.</value>
+  </data>
+  <data name="AiStudyGoalRequired" xml:space="preserve">
+    <value>Hãy nhập mục tiêu học tập (tối đa {0} ký tự).</value>
+  </data>
+  <data name="AiStudyDifficultyInvalid" xml:space="preserve">
+    <value>Độ khó phải là Easy, Medium hoặc Hard.</value>
+  </data>
+  <data name="AiStudyBookingRequired" xml:space="preserve">
+    <value>Hãy chọn buổi học cần tóm tắt.</value>
+  </data>
+  <data name="AiStudyWeeksRange" xml:space="preserve">
+    <value>Số tuần phải từ {0} đến {1}.</value>
+  </data>
+  <data name="AiStudyHoursRange" xml:space="preserve">
+    <value>Số giờ mỗi tuần phải từ {0} đến {1}.</value>
+  </data>
+  <data name="AiStudyKindInvalid" xml:space="preserve">
+    <value>Loại nội dung không hợp lệ.</value>
+  </data>
+  <data name="AiStudyDocumentsTooMany" xml:space="preserve">
+    <value>Chỉ chọn tối đa {0} tài liệu mỗi lần.</value>
+  </data>
 </root>

@@ -29,6 +29,12 @@ public sealed record AiSettings
 
     public int MaxOutputTokens { get; init; } = 1024;
 
+    /// <summary>Trần token đầu ra khi sinh JSON có schema (quiz, flashcard, tóm tắt, kế hoạch).</summary>
+    public int StructuredMaxOutputTokens { get; init; } = 3072;
+
+    /// <summary>Số ký tự nguồn tối đa đưa vào một lần sinh nội dung học tập.</summary>
+    public int StudySourceChars { get; init; } = 6000;
+
     public int ContextTokens { get; init; } = 4096;
 
     /// <summary>Thời hạn tối đa cho một lượt sinh.</summary>

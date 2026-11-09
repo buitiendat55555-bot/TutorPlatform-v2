@@ -39,6 +39,14 @@ public sealed class AiOptions
     [Range(16, 8192)]
     public int MaxOutputTokens { get; set; } = 1024;
 
+    /// <summary>Trần token đầu ra cho nội dung JSON (quiz, flashcard, tóm tắt, kế hoạch) — dài hơn câu trả lời chat.</summary>
+    [Range(256, 8192)]
+    public int StructuredMaxOutputTokens { get; set; } = 3072;
+
+    /// <summary>Số ký tự nguồn tối đa đưa vào một lần sinh nội dung học tập (vừa ngữ cảnh 4096 token).</summary>
+    [Range(500, 60000)]
+    public int StudySourceChars { get; set; } = 6000;
+
     [Range(512, 131072)]
     public int ContextTokens { get; set; } = 4096;
 
@@ -96,6 +104,8 @@ public sealed class AiOptions
             EmbeddingModel = EmbeddingModel,
             Temperature = Temperature,
             MaxOutputTokens = MaxOutputTokens,
+            StructuredMaxOutputTokens = StructuredMaxOutputTokens,
+            StudySourceChars = StudySourceChars,
             ContextTokens = ContextTokens,
             RequestTimeout = TimeSpan.FromSeconds(RequestTimeoutSeconds),
             FirstTokenTimeout = TimeSpan.FromSeconds(FirstTokenTimeoutSeconds),

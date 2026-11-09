@@ -44,6 +44,39 @@ public sealed class AiUsageStore(AppDbContext db) : IAiUsageStore
         return affected > 0;
     }
 
+    public async Task<bool> TryReserveGenerateAsync(
+        Guid userId,
+        DateOnly day,
+        int generateLimit,
+        int outputTokenLimit,
+        CancellationToken cancellationToken
+    )
+    {
+        var affected = await db.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO ai_usage_daily (user_id, day, chat, generate, transcribe, output_tokens)
+            VALUES ({userId}, {day}, 0, 1, 0, 0)
+            ON CONFLICT (user_id, day) DO UPDATE SET generate = ai_usage_daily.generate + 1
+            WHERE ai_usage_daily.generate < {generateLimit} AND ai_usage_daily.output_tokens < {outputTokenLimit}
+            """,
+            cancellationToken
+        );
+        return affected > 0;
+    }
+
+    public async Task RefundGenerateAsync(
+        Guid userId,
+        DateOnly day,
+        CancellationToken cancellationToken
+    ) =>
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            UPDATE ai_usage_daily SET generate = GREATEST(generate - 1, 0)
+            WHERE user_id = {userId} AND day = {day}
+            """,
+            cancellationToken
+        );
+
     public async Task RefundChatAsync(
         Guid userId,
         DateOnly day,

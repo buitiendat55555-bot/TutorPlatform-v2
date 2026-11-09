@@ -299,6 +299,31 @@ public class AiSafetyTests
             return Task.FromResult(true);
         }
 
+        public Task<bool> TryReserveGenerateAsync(
+            Guid userId,
+            DateOnly day,
+            int generateLimit,
+            int tokenLimit,
+            CancellationToken ct
+        )
+        {
+            var row = _rows.GetValueOrDefault((userId, day), AiUsage.None);
+            if (row.Generate >= generateLimit || row.OutputTokens >= tokenLimit)
+            {
+                return Task.FromResult(false);
+            }
+
+            _rows[(userId, day)] = row with { Generate = row.Generate + 1 };
+            return Task.FromResult(true);
+        }
+
+        public Task RefundGenerateAsync(Guid userId, DateOnly day, CancellationToken ct)
+        {
+            var row = _rows.GetValueOrDefault((userId, day), AiUsage.None);
+            _rows[(userId, day)] = row with { Generate = Math.Max(0, row.Generate - 1) };
+            return Task.CompletedTask;
+        }
+
         public Task RefundChatAsync(Guid userId, DateOnly day, CancellationToken ct)
         {
             var row = _rows.GetValueOrDefault((userId, day), AiUsage.None);
