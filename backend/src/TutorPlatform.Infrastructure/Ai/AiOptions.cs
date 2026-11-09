@@ -91,6 +91,8 @@ public sealed class AiOptions
 
     public AiTutorEmbeddingOptions TutorEmbeddings { get; set; } = new();
 
+    public AiSpeechOptions Speech { get; set; } = new();
+
     public AiFakeOptions Fake { get; set; } = new();
 
     public AiProviderKind GetProviderKind() =>
@@ -125,6 +127,11 @@ public sealed class AiOptions
                 BatchSize = Documents.BatchSize,
                 AiUnavailableDelay = TimeSpan.FromSeconds(Documents.AiUnavailableDelaySeconds),
                 RetryBaseDelay = TimeSpan.FromSeconds(Documents.RetryBaseDelaySeconds),
+            },
+            Speech = new AiSpeechSettings
+            {
+                MaxSeconds = Speech.MaxSeconds,
+                MaxBytes = Speech.MaxBytes,
             },
             Rag = new AiRagSettings
             {
@@ -290,4 +297,34 @@ public sealed class AiTutorEmbeddingOptions
 
     [Range(1, 200)]
     public int BatchSize { get; set; } = 20;
+}
+
+/// <summary>
+/// Chuyển giọng nói thành chữ cục bộ bằng Whisper.net (<c>AI:Speech</c>, A16). Thiếu model hoặc không nạp được thư viện native
+/// thì tính năng tự tắt (503 <c>ai.speech_unavailable</c>), trợ giảng vẫn chạy.
+/// </summary>
+public sealed class AiSpeechOptions
+{
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Tệp model ggml (tải bằng <c>ai/scripts/pull-whisper</c>); tương đối thì tính từ thư mục chạy hoặc gốc repo.</summary>
+    [Required]
+    public string ModelPath { get; set; } = "ai/models/ggml-base.bin";
+
+    /// <summary>Mã ngôn ngữ ISO của câu nói (Whisper không tự đoán đúng với đoạn ngắn).</summary>
+    [Required]
+    public string Language { get; set; } = "vi";
+
+    [Range(1, 300)]
+    public int MaxSeconds { get; set; } = 60;
+
+    [Range(1024, 50_000_000)]
+    public long MaxBytes { get; set; } = 2_500_000;
+
+    [Range(1, 4)]
+    public int MaxConcurrent { get; set; } = 1;
+
+    /// <summary>Thời hạn tối đa cho một lần chuyển giọng nói (giây).</summary>
+    [Range(5, 600)]
+    public int TimeoutSeconds { get; set; } = 60;
 }

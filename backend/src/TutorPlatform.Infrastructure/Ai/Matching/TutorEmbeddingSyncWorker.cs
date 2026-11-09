@@ -74,7 +74,10 @@ public sealed partial class TutorEmbeddingSyncWorker(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Đã đồng bộ embedding {Count} hồ sơ gia sư")]
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Đã đồng bộ embedding {Count} hồ sơ gia sư"
+    )]
     private static partial void LogSynced(ILogger logger, int count);
 
     [LoggerMessage(

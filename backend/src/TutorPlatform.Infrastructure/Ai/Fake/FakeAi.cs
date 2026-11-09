@@ -40,6 +40,17 @@ public sealed class FakeAiBehavior
     /// <summary>Nếu đặt, mọi lần embedding đều ném lỗi này (vd. <see cref="HttpRequestException"/> = máy chạy mô hình tắt).</summary>
     public Exception? ThrowOnEmbed { get; set; }
 
+    /// <summary>Chuyển giọng nói giả lập dùng được không (<c>false</c> ⇒ 503 <c>ai.speech_unavailable</c>).</summary>
+    public bool SpeechAvailable { get; set; } = true;
+
+    /// <summary>Văn bản trả về cho mọi đoạn âm thanh.</summary>
+    public string SpeechText { get; set; } = "Đạo hàm của x bình phương bằng bao nhiêu?";
+
+    /// <summary>Số đoạn PCM đã nhận và số byte của đoạn gần nhất (để test kiểm đã cắt đúng khối data).</summary>
+    public int SpeechCalls { get; set; }
+
+    public int LastSpeechBytes { get; set; }
+
     /// <summary>Kết quả thăm dò giả lập.</summary>
     public bool Reachable { get; set; } = true;
 
@@ -66,6 +77,10 @@ public sealed class FakeAiBehavior
         Reply = null;
         ThrowOnStart = null;
         ThrowOnEmbed = null;
+        SpeechAvailable = true;
+        SpeechText = "Đạo hàm của x bình phương bằng bao nhiêu?";
+        SpeechCalls = 0;
+        LastSpeechBytes = 0;
         Reachable = true;
         ChatModelReady = true;
         EmbeddingModelReady = true;
@@ -292,4 +307,24 @@ public sealed class DisabledEmbeddingGenerator : IEmbeddingGenerator<string, Emb
     public object? GetService(Type serviceType, object? serviceKey = null) => null;
 
     public void Dispose() { }
+}
+
+/// <summary>Chuyển giọng nói giả lập (test/CI/E2E): trả văn bản cố định, không cần model Whisper.</summary>
+public sealed class FakeSpeechToText(FakeAiBehavior behavior)
+    : TutorPlatform.Application.Ai.Speech.ISpeechToText
+{
+    public bool IsAvailable => behavior.SpeechAvailable;
+
+    public Task<TutorPlatform.Application.Common.Results.Result<string>> TranscribeAsync(
+        ReadOnlyMemory<byte> pcm16,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        behavior.SpeechCalls++;
+        behavior.LastSpeechBytes = pcm16.Length;
+        return Task.FromResult<TutorPlatform.Application.Common.Results.Result<string>>(
+            behavior.SpeechText
+        );
+    }
 }

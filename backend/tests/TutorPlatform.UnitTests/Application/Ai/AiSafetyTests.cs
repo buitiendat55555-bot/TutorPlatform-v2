@@ -317,6 +317,30 @@ public class AiSafetyTests
             return Task.FromResult(true);
         }
 
+        public Task<bool> TryReserveTranscribeAsync(
+            Guid userId,
+            DateOnly day,
+            int transcribeLimit,
+            CancellationToken ct
+        )
+        {
+            var row = _rows.GetValueOrDefault((userId, day), AiUsage.None);
+            if (row.Transcribe >= transcribeLimit)
+            {
+                return Task.FromResult(false);
+            }
+
+            _rows[(userId, day)] = row with { Transcribe = row.Transcribe + 1 };
+            return Task.FromResult(true);
+        }
+
+        public Task RefundTranscribeAsync(Guid userId, DateOnly day, CancellationToken ct)
+        {
+            var row = _rows.GetValueOrDefault((userId, day), AiUsage.None);
+            _rows[(userId, day)] = row with { Transcribe = Math.Max(0, row.Transcribe - 1) };
+            return Task.CompletedTask;
+        }
+
         public Task RefundGenerateAsync(Guid userId, DateOnly day, CancellationToken ct)
         {
             var row = _rows.GetValueOrDefault((userId, day), AiUsage.None);

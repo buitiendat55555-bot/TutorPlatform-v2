@@ -60,8 +60,7 @@ public static class TutorEmbeddingText
         {
             // Giới thiệu do gia sư tự viết có thể chứa email/số điện thoại: che trước khi vào văn bản gửi model.
             var bio = Safety.PiiMasker.Mask(source.Bio.Trim());
-            sb.Append("Giới thiệu: ")
-                .Append(bio.Length <= MaxBioChars ? bio : bio[..MaxBioChars]);
+            sb.Append("Giới thiệu: ").Append(bio.Length <= MaxBioChars ? bio : bio[..MaxBioChars]);
         }
 
         return sb.ToString().TrimEnd();

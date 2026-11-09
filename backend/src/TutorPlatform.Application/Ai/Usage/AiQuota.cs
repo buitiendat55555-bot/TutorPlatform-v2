@@ -31,6 +31,17 @@ public interface IAiUsageStore
         CancellationToken cancellationToken
     );
 
+    /// <summary>Tăng đếm chuyển giọng nói nếu chưa chạm hạn mức; <c>false</c> nếu đã chạm.</summary>
+    Task<bool> TryReserveTranscribeAsync(
+        Guid userId,
+        DateOnly day,
+        int transcribeLimit,
+        CancellationToken cancellationToken
+    );
+
+    /// <summary>Trả lại một lượt chuyển giọng nói (lỗi do máy, người dùng không bị trừ).</summary>
+    Task RefundTranscribeAsync(Guid userId, DateOnly day, CancellationToken cancellationToken);
+
     /// <summary>Trả lại một lượt sinh (lỗi do máy chạy mô hình, người dùng không bị trừ).</summary>
     Task RefundGenerateAsync(Guid userId, DateOnly day, CancellationToken cancellationToken);
 
@@ -124,6 +135,35 @@ public sealed class AiQuotaService(IAiUsageStore store, AiSettings settings, Tim
             seconds
         );
     }
+
+    /// <summary>Giữ chỗ một lượt chuyển giọng nói; 429 <c>ai.quota_exceeded</c> nếu hết.</summary>
+    public async Task<Error?> TryReserveTranscribeAsync(
+        Guid userId,
+        CancellationToken cancellationToken
+    )
+    {
+        var now = time.GetUtcNow();
+        var ok = await store.TryReserveTranscribeAsync(
+            userId,
+            DayOf(now),
+            settings.Quota.TranscribePerDay,
+            cancellationToken
+        );
+        if (ok)
+        {
+            return null;
+        }
+
+        var seconds = (int)Math.Ceiling((NextReset(now) - now).TotalSeconds);
+        return Error.TooManyRequests(
+            AiErrors.QuotaExceeded.Code,
+            AiErrors.QuotaExceeded.Description,
+            seconds
+        );
+    }
+
+    public Task RefundTranscribeAsync(Guid userId, CancellationToken cancellationToken) =>
+        store.RefundTranscribeAsync(userId, DayOf(time.GetUtcNow()), cancellationToken);
 
     public Task RefundGenerateAsync(Guid userId, CancellationToken cancellationToken) =>
         store.RefundGenerateAsync(userId, DayOf(time.GetUtcNow()), cancellationToken);

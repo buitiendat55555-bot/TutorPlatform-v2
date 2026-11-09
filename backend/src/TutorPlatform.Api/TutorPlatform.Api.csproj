@@ -14,6 +14,8 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
     <PackageReference Include="Scalar.AspNetCore" />
+    <!-- Thư viện native Whisper (CPU) chỉ được chép ra thư mục chạy khi project cuối cùng tham chiếu TRỰC TIẾP gói này (build/*.targets không đi theo ProjectReference). -->
+    <PackageReference Include="Whisper.net.Runtime" />
     <PackageReference Include="Serilog.AspNetCore" />
   </ItemGroup>
   <ItemGroup>

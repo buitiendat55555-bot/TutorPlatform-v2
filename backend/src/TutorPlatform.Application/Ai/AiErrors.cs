@@ -101,4 +101,14 @@ public static class AiErrors
 
     public static Error QuizAnswersInvalid { get; } =
         Error.Validation("ai.quiz_answers_invalid", Messages.AiQuizAnswersInvalid);
+
+    /// <summary>Không có model Whisper hoặc không nạp được thư viện native: chỉ tính năng giọng nói tắt, trợ giảng vẫn chạy.</summary>
+    public static Error SpeechUnavailable { get; } =
+        Error.ServiceUnavailable("ai.speech_unavailable", Messages.AiSpeechUnavailable);
+
+    public static Error AudioInvalidFormat { get; } =
+        Error.Validation("ai.audio_invalid_format", Messages.AiAudioInvalidFormat);
+
+    public static Error AudioTooLong(int maxSeconds) =>
+        Error.Validation("ai.audio_too_long", AiText.Format(Messages.AiAudioTooLong, maxSeconds));
 }

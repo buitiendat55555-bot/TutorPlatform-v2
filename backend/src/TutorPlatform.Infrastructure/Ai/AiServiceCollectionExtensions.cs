@@ -64,8 +64,13 @@ public static class AiServiceCollectionExtensions
                     sp.GetRequiredService<FakeAiBehavior>()
                 ));
                 services.TryAddSingleton<IAiProbe, FakeAiProbe>();
+                services.TryAddSingleton<Application.Ai.Speech.ISpeechToText, FakeSpeechToText>();
                 break;
             default:
+                services.TryAddSingleton<
+                    Application.Ai.Speech.ISpeechToText,
+                    Speech.WhisperSpeechToText
+                >();
                 services.AddChatClient(_ => new DisabledChatClient());
                 services.AddEmbeddingGenerator(_ => new DisabledEmbeddingGenerator());
                 services.TryAddSingleton<IAiProbe, DisabledAiProbe>();
@@ -120,6 +125,7 @@ public static class AiServiceCollectionExtensions
 
     private static void AddOllama(IServiceCollection services)
     {
+        services.TryAddSingleton<Application.Ai.Speech.ISpeechToText, Speech.WhisperSpeechToText>();
         services
             .AddHttpClient(HttpClientName)
             .ConfigureHttpClient(

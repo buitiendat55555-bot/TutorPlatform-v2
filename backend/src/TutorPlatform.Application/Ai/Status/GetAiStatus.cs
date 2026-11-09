@@ -1,5 +1,6 @@
 using Mediator;
 using TutorPlatform.Application.Ai.Abstractions;
+using TutorPlatform.Application.Ai.Speech;
 using TutorPlatform.Application.Ai.Usage;
 using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Common.Abstractions;
@@ -32,6 +33,7 @@ public sealed record GetAiStatusQuery : IQuery<Result<AiStatusDto>>;
 public sealed class GetAiStatusQueryHandler(
     ICurrentUser currentUser,
     IAiAvailability availability,
+    ISpeechToText speech,
     AiQuotaService quota
 ) : IQueryHandler<GetAiStatusQuery, Result<AiStatusDto>>
 {
@@ -52,7 +54,7 @@ public sealed class GetAiStatusQueryHandler(
             s.Enabled,
             s.Enabled && s.Reachable && s.ChatModelReady,
             s.Enabled && s.Reachable && s.EmbeddingModelReady,
-            Speech: false,
+            Speech: s.Enabled && speech.IsAvailable,
             s.ChatModel,
             Local: true,
             await quota.GetAsync(userId, cancellationToken)

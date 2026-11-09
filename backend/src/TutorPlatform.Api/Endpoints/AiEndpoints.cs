@@ -4,6 +4,7 @@ using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application.Ai.Chat;
 using TutorPlatform.Application.Ai.Conversations;
 using TutorPlatform.Application.Ai.Documents;
+using TutorPlatform.Application.Ai.Speech;
 using TutorPlatform.Application.Ai.Status;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Domain.Ai;
@@ -223,7 +224,55 @@ public sealed class AiEndpoints : IEndpointGroup
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         MapDocuments(group);
+        MapTranscriptions(group);
     }
+
+    private static void MapTranscriptions(RouteGroupBuilder group) =>
+        group
+            .MapPost(
+                "/transcriptions",
+                async (IFormFile? file, ISender sender, CancellationToken ct) =>
+                {
+                    if (file is null || file.Length == 0)
+                    {
+                        return (
+                            await sender.Send(
+                                new TranscribeAudioCommand(ReadOnlyMemory<byte>.Empty),
+                                ct
+                            )
+                        ).ToHttpResult();
+                    }
+
+                    // Âm thanh chỉ nằm trong bộ nhớ (đã bị chặn bởi giới hạn thân yêu cầu): không lưu file tạm.
+                    var audio = new byte[file.Length];
+                    await using (var content = file.OpenReadStream())
+                    {
+                        await content.ReadExactlyAsync(audio, ct);
+                    }
+
+                    return (
+                        await sender.Send(new TranscribeAudioCommand(audio), ct)
+                    ).ToHttpResult();
+                }
+            )
+            // Xác thực bằng Bearer header, không cookie => không có CSRF; tắt antiforgery mặc định của form binding.
+            .DisableAntiforgery()
+            .WithMaxRequestBodySize(RequestBodyLimit.AiTranscriptionMaxBodyBytes)
+            .RequireRateLimiting(RateLimiting.AiTranscribePolicy)
+            .WithName("TranscribeAiAudio")
+            .WithSummary(
+                "Chuyển giọng nói thành chữ cục bộ (multipart: file WAV PCM 16-bit, 16 kHz, mono, <= 60 giây và 2,5 MB). Trả { text, durationMs };"
+                    + " văn bản điền vào ô nhập để người dùng sửa rồi mới gửi. Không lưu âm thanh. Sai định dạng => 400 ai.audio_invalid_format,"
+                    + " quá dài => 400 ai.audio_too_long, thiếu model/thư viện => 503 ai.speech_unavailable. Tính vào hạn mức transcribe."
+            )
+            .Accepts<IFormFile>("multipart/form-data")
+            .Produces<TranscriptionDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
     private static void MapDocuments(RouteGroupBuilder group)
     {

@@ -132,4 +132,28 @@ public static class AiPaths
 
         return Path.Combine(AppContext.BaseDirectory, configured);
     }
+
+    /// <summary>Như <see cref="Resolve"/> nhưng cho một tệp (vd. model Whisper): trả đường dẫn đầu tiên tồn tại, không có thì đường dẫn cạnh ứng dụng.</summary>
+    public static string ResolveFile(string configured)
+    {
+        if (Path.IsPathRooted(configured))
+        {
+            return configured;
+        }
+
+        for (
+            var dir = new DirectoryInfo(AppContext.BaseDirectory);
+            dir is not null;
+            dir = dir.Parent
+        )
+        {
+            var candidate = Path.Combine(dir.FullName, configured);
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return Path.Combine(AppContext.BaseDirectory, configured);
+    }
 }

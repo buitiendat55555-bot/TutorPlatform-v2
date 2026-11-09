@@ -40,6 +40,16 @@ CHAT_MODEL=llama3.2:3b ai/scripts/pull-models.sh   # ghi đè tên model
 ```
 PowerShell: `./ai/scripts/pull-models.ps1 [-Small] [-EmbedOnly] [-Docker]` (biến `$env:CHAT_MODEL`, `$env:EMBED_MODEL`).
 
+## Model giọng nói (Whisper)
+Chuyển giọng nói thành chữ chạy cục bộ bằng Whisper.net (A16). Model nằm ở `ai/models/` (**gitignore**), tải có kiểm SHA-256:
+```bash
+ai/scripts/pull-whisper.sh            # ggml-base.bin ~142 MiB (mặc định, nhanh)
+ai/scripts/pull-whisper.sh --small    # ggml-small.bin ~465 MiB (chính xác hơn, chậm hơn)
+```
+PowerShell: `./ai/scripts/pull-whisper.ps1 [-Small]`. Đường dẫn model: `AI__Speech__ModelPath` (mặc định `ai/models/ggml-base.bin`). Thiếu model, hoặc thư viện native không nạp được, thì `GET /api/ai/status` báo `speech=false` và `POST /api/ai/transcriptions` trả 503 `ai.speech_unavailable`; phần còn lại của trợ giảng vẫn chạy.
+
+Yêu cầu chạy native: bản CPU của `Whisper.net.Runtime` cần OpenMP. Trên Linux/Docker phải có `libgomp1` (`apt-get install -y libgomp1`; image `mcr.microsoft.com/dotnet/sdk` và `aspnet` không có sẵn) — Dockerfile triển khai ở giai đoạn 8 phải cài. Trên Windows, chính sách Application Control/Smart App Control có thể chặn `whisper.dll`: khi đó tính năng giọng nói tự tắt (hoặc chạy backend trong container Linux). Gói `Whisper.net.Runtime` phải được tham chiếu TRỰC TIẾP bởi project chạy cuối (Api, AiEvalTests) vì thư viện native chỉ được chép ra thư mục chạy bởi `build/*.targets`.
+
 ## Kiểm tra
 ```bash
 curl http://localhost:11434/api/tags      # danh sách model đã có

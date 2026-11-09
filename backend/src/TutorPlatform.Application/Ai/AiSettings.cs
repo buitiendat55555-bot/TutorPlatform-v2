@@ -67,6 +67,8 @@ public sealed record AiSettings
     public AiDocumentSettings Documents { get; init; } = new();
 
     public AiRagSettings Rag { get; init; } = new();
+
+    public AiSpeechSettings Speech { get; init; } = new();
 }
 
 /// <summary>Hạn mức mỗi ngày (giờ Việt Nam) cho mỗi người dùng.</summary>
@@ -126,4 +128,12 @@ public sealed record AiRagSettings
 
     /// <summary>Chế độ lai: chỉ giữ đoạn vector còn khớp từ khoá của câu hỏi (<see cref="Rag.LexicalGate"/>).</summary>
     public bool Hybrid { get; init; } = true;
+}
+
+/// <summary>Giới hạn chuyển giọng nói thành chữ (A16): WAV 16 kHz mono PCM16, mặc định tối đa 60 giây và 2,5 MB.</summary>
+public sealed record AiSpeechSettings
+{
+    public int MaxSeconds { get; init; } = 60;
+
+    public long MaxBytes { get; init; } = 2_500_000;
 }
