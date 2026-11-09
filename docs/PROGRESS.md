@@ -97,3 +97,22 @@ Checklist hardening mobile (từ review GĐ6):
 **Tồn đọng:** chưa thử video với camera/mic vật lý và qua NAT/TURN; Google login chưa làm; chưa có CSP/`_headers` cho web (checklist GĐ8); job `e2e` trên CI chạy lần đầu khi push; backlog backend: `paymentExpiresAt`, `nextSessionId`/`nextSessionEndsAt` trong `BookingSummaryDto`, `counterpartLastReadAt` trong `ConversationDto`, ảnh đại diện, tín hiệu WebRTC cho nhiều tab; một test đồng thời hoàn tiền từng fail 1 lần (chập chờn, chạy lại đều xanh) cần theo dõi.
 
 **Cách chạy thử:** `docker compose -f infra/docker-compose.yml up -d` → `dotnet run --project backend/src/TutorPlatform.Api` → `cd web && npm run dev`; E2E: `cp web/.env.e2e.example web/.env.e2e` (điền giá trị) → `npx playwright test`.
+
+## Giai đoạn 6 — Mobile Flutter (☑ 2026-11-09)
+
+**Đã làm (mobile):**
+- Nền: dio + `TokenRefresher` single-flight (có bộ đếm thế hệ chống phiên sống lại sau đăng xuất), refresh token ở `flutter_secure_storage`, access token trong bộ nhớ (ADR 0011), l10n ARB, router theo vai trò, thanh dưới 5 tab.
+- Học viên: đăng nhập/đăng ký/quên mật khẩu/đổi vai trò, khám phá, tìm gia sư + lọc, hồ sơ, đặt lịch đơn/định kỳ (lưới tuần giờ VN↔UTC), thanh toán ví hoặc VNPay Simulated qua WebView (allowlist, bỏ qua `status` trên URL, poll kết quả), lịch học, chi tiết, huỷ/đánh giá/khiếu nại, ví.
+- Realtime: `HubManager` (`signalr_netcore`), thông báo (upsert theo `updatedAt`), chat 1-1 có đính kèm, theo vòng đời app.
+- Phòng học: video WebRTC P2P (`flutter_webrtc`, perfect negotiation, dùng chung signaling với web) + bảng trắng canvas; xin quyền camera/micro có giải thích trước, từ chối vẫn vào được không media.
+- Gia sư tối thiểu: tổng quan, lịch dạy, xác nhận/từ chối, chốt buổi, rút tiền. Chỗ giữ cho trợ giảng AI (GĐ7). Admin chỉ có màn "dùng web".
+
+**Kiểm thử:** `flutter analyze` sạch, `flutter test` 471 pass (11 skip: tag `screenshots`/`contract`), contract test với backend thật 12/12 (chạy từng file), `flutter build apk --debug` thành công (NDK 30). Ảnh 390×844 sáng/tối và 33 ảnh emulator trong `docs/screenshots/phase-6/`.
+
+**Chạy thật trên Android emulator (Pixel_8, API 37, backend thật):** đăng nhập, tìm gia sư, đặt lịch, thanh toán WebView (Simulated), lịch học, ví, chat hai chiều với web, thông báo realtime, sảnh + quyền camera/micro, signaling phòng học, bảng trắng đồng bộ hai chiều đều chạy được.
+
+**Review:** security-auditor — 1 Cao (đăng xuất không gửi Bearer nên không thu hồi refresh token — đã sửa, có contract test); code-reviewer — 2 Cao (race đăng xuất/refresh, rời màn chat khi đang gửi) và 6 Trung bình, đã sửa cùng các mục Thấp. Lỗi phát hiện khi chạy emulator và đã sửa: token JWT bị ghi ra logcat; nhãn thanh điều hướng bị cắt ở 360 dp / chữ 1.3×.
+
+**Tồn đọng:** video/audio hai chiều qua WebRTC chưa kiểm được trên emulator (ICE không nối vì web gửi địa chỉ mDNS `.local`; cần thiết bị thật cùng Wi-Fi hoặc trình duyệt tắt `WebRtcHideLocalIpsWithMdns`); nhánh "từ chối vĩnh viễn → mở cài đặt", chat đính kèm, rút tiền và màn gia sư mới chỉ có widget test, chưa chạy tay; chưa có FCM (GĐ8); release ký bằng khoá riêng (`android/key.properties`, thiếu thì build release fail) — cần tạo keystore ở GĐ8; CI chưa build APK; chia sẻ màn hình trên mobile, Google login, deep link để backlog; `ndkVersion` cứng 30.0.16248370 (máy khác cần cùng bản hoặc sửa dòng này).
+
+**Cách chạy thử:** xem `mobile/README.md` — backend `dotnet run --launch-profile http` (nghe 0.0.0.0, `Payments__Simulator__BaseUrl=http://10.0.2.2:5080`), `flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:5080`, cài lên emulator bằng adb.
