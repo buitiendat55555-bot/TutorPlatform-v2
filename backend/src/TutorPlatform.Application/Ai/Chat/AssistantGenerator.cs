@@ -42,7 +42,7 @@ public sealed class GenerationOutcome
     /// <summary>Đã gửi <c>done</c>/<c>error</c>/<c>moderated</c> chưa (luồng kết thúc có chủ đích).</summary>
     public bool Finished { get; set; }
 
-    internal void Append(string text) => _text.Append(text);
+    public void Append(string text) => _text.Append(text);
 
     internal void ReplaceText(string text)
     {

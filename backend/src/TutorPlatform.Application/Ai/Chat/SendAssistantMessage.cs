@@ -371,6 +371,7 @@ public sealed partial class SendAssistantMessageCommandHandler(
     )
     {
         var outcome = new GenerationOutcome();
+        var started = time.GetTimestamp();
         IOutputFilter filter = new AiOutputGuard(moderation.Blocked, Messages.AiModeratedReply);
         if (request.RagActive)
         {
@@ -389,8 +390,32 @@ public sealed partial class SendAssistantMessageCommandHandler(
         }
         finally
         {
+            if (!outcome.Finished)
+            {
+                // Bên đọc dừng giữa chừng (client ngắt lúc ghi sự kiện, bộ liệt kê bị Dispose): không phải hoàn tất.
+                MarkAbandoned(outcome, time.GetElapsedTime(started));
+            }
+
             await PersistAsync(request, conversation, assistantId, userId, outcome, filter);
         }
+    }
+
+    /// <summary>Luồng bị bỏ dở trước khi generator kết thúc có chủ đích: Cancelled, có thời lượng và số token ước lượng.</summary>
+    public static void MarkAbandoned(GenerationOutcome outcome, TimeSpan elapsed)
+    {
+        if (outcome.Status == AiMessageStatus.Completed)
+        {
+            outcome.Status = AiMessageStatus.Cancelled;
+            outcome.FinishReason = "cancelled";
+        }
+
+        outcome.DurationMs = (long)elapsed.TotalMilliseconds;
+        if (outcome.OutputTokens == 0)
+        {
+            outcome.OutputTokens = AssistantGenerator.EstimateTokens(outcome.Text);
+        }
+
+        outcome.Finished = true;
     }
 
     /// <summary>Lưu tin trợ giảng (kể cả phần dở khi huỷ/hết hạn) bằng token riêng: client đã ngắt thì vẫn lưu được.</summary>
@@ -451,6 +476,16 @@ public sealed partial class SendAssistantMessageCommandHandler(
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             AssistantLog.PersistFailed(logger, ex.GetType().Name, conversation.Id);
+            // Câu hỏi đã lưu nhưng câu trả lời thì không: người dùng không phải trả lượt hạn mức cho kết quả không còn.
+            try
+            {
+                using var refundTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await quota.RefundChatAsync(userId, refundTimeout.Token);
+            }
+            catch (Exception refundEx) when (refundEx is not OutOfMemoryException)
+            {
+                AssistantLog.PersistFailed(logger, refundEx.GetType().Name, conversation.Id);
+            }
         }
     }
 

@@ -34,59 +34,94 @@ public sealed class AssistantSseResult(AssistantReply stream) : IResult
         var abort = httpContext.RequestAborted;
         var id = 0;
 
+        // Token riêng cho generator: huỷ khi client ngắt HOẶC khi ghi sự kiện lỗi (vỡ ống) — để Ollama dừng sinh ngay.
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(abort);
+        // Nhả quyền sinh ngay khi phát hiện huỷ (trước khi lưu tin dở) để "Dừng rồi hỏi lại" không bị 409. Vẫn an toàn:
+        // token này cũng là token của yêu cầu HTTP tới Ollama, nên kết nối bị đóng và model dừng sinh cùng lúc.
+        using var releaseOnStop = stop.Token.Register(stream.Dispose);
+        IAsyncEnumerator<AiStreamEvent>? events = null;
+        Task<bool>? next = null;
+        CancellationTokenSource? ping = null;
+
         try
         {
             await response.StartAsync(abort);
-            await using var events = stream.ReadAsync(abort).GetAsyncEnumerator(abort);
-            var next = events.MoveNextAsync().AsTask();
-            var ping = new CancellationTokenSource();
+            events = stream.ReadAsync(stop.Token).GetAsyncEnumerator(stop.Token);
+            next = events.MoveNextAsync().AsTask();
+            ping = new CancellationTokenSource();
             var delay = Task.Delay(PingInterval, ping.Token);
-            try
+            while (true)
             {
-                while (true)
+                var finished = await Task.WhenAny(next, delay);
+                if (finished != next)
                 {
-                    var finished = await Task.WhenAny(next, delay);
-                    if (finished != next)
-                    {
-                        await WriteAsync(response, ": ping\n\n", abort);
-                    }
-                    else
-                    {
-                        if (!await next)
-                        {
-                            break;
-                        }
-
-                        await WriteAsync(response, Format(events.Current, ++id, json), abort);
-                        next = events.MoveNextAsync().AsTask();
-                    }
-
-                    // Mỗi lần ghi (sự kiện hay ping) đặt lại đồng hồ ping; huỷ hẹn giờ cũ để không tồn đọng.
-                    await ping.CancelAsync();
-                    ping.Dispose();
-                    ping = new CancellationTokenSource();
-                    delay = Task.Delay(PingInterval, ping.Token);
+                    await WriteAsync(response, ": ping\n\n", abort);
                 }
-            }
-            finally
-            {
+                else
+                {
+                    if (!await next)
+                    {
+                        break;
+                    }
+
+                    await WriteAsync(response, Format(events.Current, ++id, json), abort);
+                    next = events.MoveNextAsync().AsTask();
+                }
+
+                // Mỗi lần ghi (sự kiện hay ping) đặt lại đồng hồ ping; huỷ hẹn giờ cũ để không tồn đọng.
                 await ping.CancelAsync();
                 ping.Dispose();
+                ping = new CancellationTokenSource();
+                delay = Task.Delay(PingInterval, ping.Token);
             }
         }
         catch (OperationCanceledException) when (abort.IsCancellationRequested)
         {
-            // Client ngắt: bình thường, generator đã tự lưu phần dở.
+            // Client ngắt: bình thường, generator tự lưu phần dở (Cancelled).
         }
-        catch (IOException) when (abort.IsCancellationRequested) { }
+        catch (IOException)
+        {
+            // Vỡ ống khi ghi (client đã đi): coi như huỷ, không còn ai để báo lỗi.
+        }
         catch (Exception) when (!abort.IsCancellationRequested && response.HasStarted)
         {
             // Lỗi bất ngờ giữa luồng: header đã gửi nên không đổi được mã trạng thái — báo bằng sự kiện error.
-            await WriteAsync(
-                response,
-                Format(new AiErrorEvent("ai.internal"), ++id, json),
-                CancellationToken.None
-            );
+            try
+            {
+                await WriteAsync(
+                    response,
+                    Format(new AiErrorEvent("ai.internal"), ++id, json),
+                    CancellationToken.None
+                );
+            }
+            catch (IOException) { }
+        }
+        finally
+        {
+            if (ping is not null)
+            {
+                await ping.CancelAsync();
+                ping.Dispose();
+            }
+
+            // Dừng generator rồi mới Dispose: một MoveNextAsync đang chạy mà bị DisposeAsync là lỗi (và để lại luồng sinh mồ côi).
+            await stop.CancelAsync();
+            if (next is not null)
+            {
+                try
+                {
+                    await next;
+                }
+                catch (Exception)
+                {
+                    // Đã xử lý ở generator (đổi trạng thái); ở đây chỉ chờ nó dừng.
+                }
+            }
+
+            if (events is not null)
+            {
+                await events.DisposeAsync();
+            }
         }
     }
 

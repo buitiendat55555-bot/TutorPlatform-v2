@@ -410,6 +410,8 @@ public class AiConversationTests(ApiFactory factory) : AiTestBase(factory)
         assistant.Status.ShouldBe(AiMessageStatus.Cancelled);
         assistant.Content.ShouldNotBeEmpty();
         assistant.Content.Length.ShouldBeLessThan(300 * 3);
+        assistant.OutputTokens.ShouldBeGreaterThan(0);
+        assistant.DurationMs.ShouldNotBeNull().ShouldBeGreaterThan(0);
     }
 
     [Fact]
