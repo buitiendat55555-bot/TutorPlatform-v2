@@ -140,6 +140,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tình trạng trợ giảng: available (chat dùng được), enabled, chat/embeddings/speech, model, local=true và hạn mức còn lại hôm nay (giờ Việt Nam). Máy chạy mô hình tắt không làm endpoint này lỗi — available=false. */
+        get: operations["GetAiStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cuộc trò chuyện của tôi, mới hoạt động nhất trước (?page=&pageSize=). */
+        get: operations["ListAiConversations"];
+        put?: never;
+        /** Mở cuộc trò chuyện (tuỳ chọn subjectId, bookingId — buổi học phải là của chính mình, ngược lại 404 booking.not_found). Tối đa 100 cuộc mỗi người (409 ai.conversation_limit). */
+        post: operations["CreateAiConversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Một cuộc trò chuyện của tôi; không phải chủ sở hữu → 404 ai.conversation_not_found. */
+        get: operations["GetAiConversation"];
+        put?: never;
+        post?: never;
+        /** Xoá cứng cuộc trò chuyện và mọi tin của nó. */
+        delete: operations["DeleteAiConversation"];
+        options?: never;
+        head?: never;
+        /** Đổi tiêu đề (1–120 ký tự). */
+        patch: operations["RenameAiConversation"];
+        trace?: never;
+    };
+    "/api/ai/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lịch sử theo con trỏ, mới nhất trước: before = id tin cũ nhất đã có (trang kế = nextBefore), limit 1–100 (mặc định 30). */
+        get: operations["ListAiMessages"];
+        put?: never;
+        /** Hỏi trợ giảng, trả luồng SSE (meta → citations → delta… → done | error | moderated). mode: Hint | Explain | Answer (bỏ trống: học viên Hint, gia sư Explain). Lỗi trước luồng: 400 validation_failed/ai.content_blocked, 404 ai.conversation_not_found, 409 ai.generation_in_progress/ai.conversation_full, 429 ai.rate_limited/ai.quota_exceeded, 503 ai.unavailable/ai.busy/ai.disabled. Nội dung tự hại nhận câu mẫu an toàn, không qua model. */
+        post: operations["SendAiMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/register": {
         parameters: {
             query?: never;
@@ -1254,6 +1326,88 @@ export interface components {
             /** Format: date-time */
             processedAt: null | string;
         };
+        AiConversationDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: uuid */
+            subjectId: null | string;
+            /** Format: uuid */
+            bookingId: null | string;
+            /** Format: int32 */
+            messageCount: number | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastMessageAt: string;
+        };
+        AiMessageCitationDto: {
+            /** Format: int32 */
+            index: number | string;
+            /** Format: uuid */
+            documentId: string;
+            /** Format: uuid */
+            chunkId: string;
+            title: string;
+            /** Format: int32 */
+            page: null | number | string;
+        };
+        AiMessageDto: {
+            /** Format: uuid */
+            id: string;
+            role: components["schemas"]["AiMessageRole"];
+            mode: components["schemas"]["AiMode"];
+            content: string;
+            status: components["schemas"]["AiMessageStatus"];
+            citations: components["schemas"]["AiMessageCitationDto"][];
+            promptVersion: null | string;
+            model: null | string;
+            /** Format: int64 */
+            ttftMs: null | number | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AiMessagePageDto: {
+            items: components["schemas"]["AiMessageDto"][];
+            /** Format: uuid */
+            nextBefore: null | string;
+        };
+        /** @enum {unknown} */
+        AiMessageRole: "User" | "Assistant";
+        /** @enum {unknown} */
+        AiMessageStatus: "Completed" | "Cancelled" | "TimedOut" | "Failed" | "Moderated";
+        /** @enum {unknown} */
+        AiMode: "Hint" | "Explain" | "Answer";
+        AiQuotaDto: {
+            /** Format: int32 */
+            chatLimit: number | string;
+            /** Format: int32 */
+            chatRemaining: number | string;
+            /** Format: int32 */
+            generateLimit: number | string;
+            /** Format: int32 */
+            generateRemaining: number | string;
+            /** Format: int32 */
+            transcribeLimit: number | string;
+            /** Format: int32 */
+            transcribeRemaining: number | string;
+            /** Format: int32 */
+            outputTokenLimit: number | string;
+            /** Format: int32 */
+            outputTokensRemaining: number | string;
+            /** Format: date-time */
+            resetsAt: string;
+        };
+        AiStatusDto: {
+            available: boolean;
+            enabled: boolean;
+            chat: boolean;
+            embeddings: boolean;
+            speech: boolean;
+            model: string;
+            local: boolean;
+            quota: components["schemas"]["AiQuotaDto"];
+        };
         ApproveWithdrawalRequest: {
             reference: null | string;
         };
@@ -1434,6 +1588,13 @@ export interface components {
             userId: string;
             /** Format: date-time */
             lastReadAt: null | string;
+        };
+        CreateAiConversationRequest: {
+            title: null | string;
+            /** Format: uuid */
+            subjectId: null | string;
+            /** Format: uuid */
+            bookingId: null | string;
         };
         CreateBookingCommand: {
             /** Format: uuid */
@@ -1718,6 +1879,17 @@ export interface components {
             /** Format: int32 */
             totalPages?: number | string;
         };
+        PagedResultOfAiConversationDto: {
+            items: components["schemas"]["AiConversationDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
         PagedResultOfBookingSummaryDto: {
             items: components["schemas"]["BookingSummaryDto"][];
             /** Format: int32 */
@@ -1895,6 +2067,9 @@ export interface components {
         RejectWithdrawalRequest: {
             reason: null | string;
         };
+        RenameAiConversationRequest: {
+            title: null | string;
+        };
         ReplaceMyAvailabilityCommand: {
             slots: null | components["schemas"]["AvailabilitySlotDto"][];
         };
@@ -1923,6 +2098,10 @@ export interface components {
             comment: null | string;
             /** Format: date-time */
             createdAt: string;
+        };
+        SendAiMessageRequest: {
+            content: null | string;
+            mode: null | components["schemas"]["AiMode"];
         };
         SendMessageRequest: {
             type: null | components["schemas"]["MessageType"];
@@ -2502,6 +2681,460 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAiStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatusDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListAiConversations: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfAiConversationDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateAiConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAiConversationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiConversationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAiConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiConversationDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteAiConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RenameAiConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameAiConversationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiConversationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListAiMessages: {
+        parameters: {
+            query?: {
+                before?: string;
+                limit?: number | string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiMessagePageDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SendAiMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendAiMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
