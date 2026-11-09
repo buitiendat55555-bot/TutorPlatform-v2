@@ -71,6 +71,13 @@ Checklist hardening khi triển khai web lên Cloudflare Pages (chưa làm ở G
 - [ ] GitHub Actions: ghim mọi action theo SHA commit (giữ tag ở chú thích), thêm `.github/dependabot.yml` với ecosystem `github-actions` (cùng `npm`, `nuget`, `pub`) để cập nhật SHA tự động.
 - [ ] Build web production đặt `VITE_API_BASE_URL` (bản build thiếu biến này nay lỗi ngay); backend production đặt `App__WebBaseUrl` dạng `https://host` (validator từ chối http/path/query ngoài Development/Testing).
 
+Checklist hardening mobile (từ review GĐ6):
+
+- [ ] Tạo keystore release (ngoài repo), điền `mobile/android/key.properties` (storeFile, storePassword, keyAlias, keyPassword) hoặc biến môi trường `TP_KEYSTORE_FILE/TP_KEYSTORE_PASSWORD/TP_KEY_ALIAS/TP_KEY_PASSWORD` trên CI (GitHub Secrets). Build release không còn ký bằng khoá debug (thiếu khoá ⇒ Gradle báo lỗi rõ). Không commit keystore.
+- [ ] Build APK release với `--dart-define=API_BASE_URL=https://<host-api>`; `env.dart` dừng ngay nếu release mà không phải https.
+- [ ] Bật `--obfuscate --split-debug-info` cho release và lưu symbols; kiểm `usesCleartextTraffic` không bật ở release.
+- [ ] Giữ `allowBackup=false` + `dataExtractionRules` (đã loại cloud-backup và device-transfer).
+
 ## Giai đoạn 5 — Web React (☑ 2026-11-08)
 
 **Đã làm (web):**
