@@ -1,3 +1,4 @@
+using TutorPlatform.Domain.Ai;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
@@ -71,6 +72,11 @@ public interface IAppDbContext
     IQueryable<Notification> Notifications { get; }
 
     IQueryable<WhiteboardSnapshot> WhiteboardSnapshots { get; }
+
+    /// <summary>Cuộc trò chuyện với trợ giảng AI; chỉ chủ sở hữu truy cập (use case luôn lọc theo owner).</summary>
+    IQueryable<AiConversation> AiConversations { get; }
+
+    IQueryable<AiMessage> AiMessages { get; }
 
     void Add<TEntity>(TEntity entity)
         where TEntity : class;

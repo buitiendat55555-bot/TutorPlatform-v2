@@ -1,12 +1,13 @@
 using Mediator;
 using TutorPlatform.Application.Ai.Abstractions;
+using TutorPlatform.Application.Ai.Usage;
 using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 
 namespace TutorPlatform.Application.Ai.Status;
 
-/// <summary>Tình trạng trợ giảng AI cho UI (banner "đang tạm nghỉ", khoá ô nhập, nhãn "chạy trên máy").</summary>
+/// <summary>Tình trạng trợ giảng AI cho UI (banner "đang tạm nghỉ", khoá ô nhập, nhãn "chạy trên máy", hạn mức còn lại).</summary>
 /// <param name="Available">Chat dùng được ngay.</param>
 /// <param name="Enabled">Tính năng bật (provider khác Disabled).</param>
 /// <param name="Chat">Model chat sẵn sàng.</param>
@@ -14,6 +15,7 @@ namespace TutorPlatform.Application.Ai.Status;
 /// <param name="Speech">Chuyển giọng nói thành chữ dùng được.</param>
 /// <param name="Model">Tên model chat đang cấu hình.</param>
 /// <param name="Local">Luôn <c>true</c>: mọi xử lý chạy trên máy, không gửi dữ liệu ra ngoài.</param>
+/// <param name="Quota">Hạn mức còn lại hôm nay (giờ Việt Nam) của chính người gọi.</param>
 public sealed record AiStatusDto(
     bool Available,
     bool Enabled,
@@ -21,13 +23,17 @@ public sealed record AiStatusDto(
     bool Embeddings,
     bool Speech,
     string Model,
-    bool Local
+    bool Local,
+    AiQuotaDto Quota
 );
 
 public sealed record GetAiStatusQuery : IQuery<Result<AiStatusDto>>;
 
-public sealed class GetAiStatusQueryHandler(ICurrentUser currentUser, IAiAvailability availability)
-    : IQueryHandler<GetAiStatusQuery, Result<AiStatusDto>>
+public sealed class GetAiStatusQueryHandler(
+    ICurrentUser currentUser,
+    IAiAvailability availability,
+    AiQuotaService quota
+) : IQueryHandler<GetAiStatusQuery, Result<AiStatusDto>>
 {
     public async ValueTask<Result<AiStatusDto>> Handle(
         GetAiStatusQuery query,
@@ -35,7 +41,7 @@ public sealed class GetAiStatusQueryHandler(ICurrentUser currentUser, IAiAvailab
     )
     {
         ArgumentNullException.ThrowIfNull(query);
-        if (currentUser.UserId is null)
+        if (currentUser.UserId is not { } userId)
         {
             return AuthErrors.Unauthenticated;
         }
@@ -48,7 +54,8 @@ public sealed class GetAiStatusQueryHandler(ICurrentUser currentUser, IAiAvailab
             s.Enabled && s.Reachable && s.EmbeddingModelReady,
             Speech: false,
             s.ChatModel,
-            Local: true
+            Local: true,
+            await quota.GetAsync(userId, cancellationToken)
         );
     }
 }

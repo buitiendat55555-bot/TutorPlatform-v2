@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Domain.Ai;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
@@ -73,6 +74,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<WhiteboardSnapshot> WhiteboardSnapshots => Set<WhiteboardSnapshot>();
 
+    public DbSet<AiConversation> AiConversations => Set<AiConversation>();
+
+    public DbSet<AiMessage> AiMessages => Set<AiMessage>();
+
+    public DbSet<AiUsageDaily> AiUsageDaily => Set<AiUsageDaily>();
+
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     /// <summary>
@@ -125,6 +132,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<Notification> IAppDbContext.Notifications => Notifications;
 
     IQueryable<WhiteboardSnapshot> IAppDbContext.WhiteboardSnapshots => WhiteboardSnapshots;
+
+    IQueryable<AiConversation> IAppDbContext.AiConversations => AiConversations;
+
+    IQueryable<AiMessage> IAppDbContext.AiMessages => AiMessages;
 
     void IAppDbContext.Add<TEntity>(TEntity entity) => Add(entity);
 

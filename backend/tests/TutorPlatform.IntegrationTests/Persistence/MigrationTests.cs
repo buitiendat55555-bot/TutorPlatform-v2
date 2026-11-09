@@ -55,6 +55,9 @@ public class MigrationTests(ApiFactory factory)
         tables.ShouldBe(
             [
                 "__EFMigrationsHistory",
+                "ai_conversations",
+                "ai_messages",
+                "ai_usage_daily",
                 "booking_sessions",
                 "bookings",
                 "chat_attachments",

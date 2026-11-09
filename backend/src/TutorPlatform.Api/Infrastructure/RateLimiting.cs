@@ -136,6 +136,46 @@ public sealed class ChatAttachmentUploadRateLimitOptions
     public int WindowSeconds { get; set; } = 60;
 }
 
+/// <summary>Giới hạn tần suất hỏi trợ giảng AI (<c>POST /api/ai/conversations/{id}/messages</c>, mục <c>RateLimiting:AiChat</c>) theo người dùng.</summary>
+public sealed class AiChatRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:AiChat";
+
+    public int PermitLimit { get; set; } = 6;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
+/// <summary>Giới hạn tạo nội dung bằng AI (quiz, flashcard, tóm tắt, kế hoạch, gợi ý gia sư; mục <c>RateLimiting:AiGenerate</c>).</summary>
+public sealed class AiGenerateRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:AiGenerate";
+
+    public int PermitLimit { get; set; } = 3;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
+/// <summary>Giới hạn chuyển giọng nói thành chữ (mục <c>RateLimiting:AiTranscribe</c>).</summary>
+public sealed class AiTranscribeRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:AiTranscribe";
+
+    public int PermitLimit { get; set; } = 6;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
+/// <summary>Giới hạn tải tài liệu cho trợ giảng (mục <c>RateLimiting:AiDocumentUpload</c>), cửa sổ 1 giờ.</summary>
+public sealed class AiDocumentUploadRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:AiDocumentUpload";
+
+    public int PermitLimit { get; set; } = 10;
+
+    public int WindowSeconds { get; set; } = 3600;
+}
+
 public static class RateLimiting
 {
     /// <summary>Policy mở hội thoại chat: fixed window theo id người dùng.</summary>
@@ -167,6 +207,21 @@ public static class RateLimiting
 
     /// <summary>Policy cho tạo thanh toán: fixed window theo id người dùng.</summary>
     public const string PaymentCreatePolicy = "payment-create";
+
+    /// <summary>Policy hỏi trợ giảng AI: fixed window theo người dùng.</summary>
+    public const string AiChatPolicy = "ai-chat";
+
+    /// <summary>Policy tạo nội dung bằng AI (quiz, flashcard, tóm tắt, kế hoạch, gợi ý gia sư).</summary>
+    public const string AiGeneratePolicy = "ai-generate";
+
+    /// <summary>Policy chuyển giọng nói thành chữ.</summary>
+    public const string AiTranscribePolicy = "ai-transcribe";
+
+    /// <summary>Policy tải tài liệu cho trợ giảng.</summary>
+    public const string AiDocumentUploadPolicy = "ai-document-upload";
+
+    /// <summary>Mã lỗi 429 của các policy AI (tiền tố <c>ai-</c> ở tên policy).</summary>
+    public const string AiRateLimitedCode = "ai.rate_limited";
 
     public static IServiceCollection AddApiRateLimiting(this IServiceCollection services)
     {
@@ -252,6 +307,42 @@ public static class RateLimiting
             .Validate(
                 o => o.PermitLimit > 0 && o.WindowSeconds > 0,
                 "RateLimiting:DisputeCreate phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<AiChatRateLimitOptions>()
+            .BindConfiguration(AiChatRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:AiChat phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<AiGenerateRateLimitOptions>()
+            .BindConfiguration(AiGenerateRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:AiGenerate phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<AiTranscribeRateLimitOptions>()
+            .BindConfiguration(AiTranscribeRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:AiTranscribe phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<AiDocumentUploadRateLimitOptions>()
+            .BindConfiguration(AiDocumentUploadRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:AiDocumentUpload phải > 0."
             )
             .ValidateOnStart();
 
@@ -372,6 +463,50 @@ public static class RateLimiting
                     return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
                 }
             );
+            options.AddPolicy(
+                AiChatPolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<IOptions<AiChatRateLimitOptions>>()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                AiGeneratePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<IOptions<AiGenerateRateLimitOptions>>()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                AiTranscribePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<AiTranscribeRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                AiDocumentUploadPolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<AiDocumentUploadRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
             options.OnRejected = WriteRejectionAsync;
         });
 
@@ -426,6 +561,14 @@ public static class RateLimiting
         );
     }
 
+    private static string RejectionCode(HttpContext httpContext) =>
+        httpContext
+            .GetEndpoint()
+            ?.Metadata.GetMetadata<EnableRateLimitingAttribute>()
+            ?.PolicyName?.StartsWith("ai-", StringComparison.Ordinal) == true
+            ? AiRateLimitedCode
+            : "rate_limited";
+
     private static async ValueTask WriteRejectionAsync(
         OnRejectedContext context,
         CancellationToken cancellationToken
@@ -448,7 +591,7 @@ public static class RateLimiting
                 {
                     Status = StatusCodes.Status429TooManyRequests,
                     Detail = ApiMessages.RateLimited,
-                    Extensions = { [ResultExtensions.CodeExtension] = "rate_limited" },
+                    Extensions = { [ResultExtensions.CodeExtension] = RejectionCode(httpContext) },
                 },
             }
         );

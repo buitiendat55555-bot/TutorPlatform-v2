@@ -9,16 +9,31 @@ Nguồn sự thật cho web (`apiFetch` + bộ đọc SSE) và mobile (`dio` + `
 
 ## 2. Trạng thái — `GET /api/ai/status`
 ```json
-{ "available": true, "enabled": true, "chat": true, "embeddings": true, "speech": false, "model": "qwen2.5:7b-instruct", "local": true }
+{ "available": true, "enabled": true, "chat": true, "embeddings": true, "speech": false, "model": "qwen2.5:7b-instruct", "local": true,
+  "quota": { "chatLimit": 80, "chatRemaining": 72, "generateLimit": 20, "generateRemaining": 20, "transcribeLimit": 40, "transcribeRemaining": 40, "outputTokenLimit": 60000, "outputTokensRemaining": 58000, "resetsAt": "2026-11-10T17:00:00+00:00" } }
 ```
 - `available`: hỏi đáp dùng được ngay (Ollama chạy, đủ model, ngắt mạch đóng).
 - `enabled=false`: tính năng bị tắt bằng cấu hình (`AI:Provider=Disabled`).
 - Ollama tắt **không** làm endpoint này lỗi: trả 200 với `available=false`. UI hiện banner "Trợ giảng đang tạm nghỉ", khoá ô nhập, vẫn xem được lịch sử.
-- Hạn mức còn lại (`quota`) **(Task 2)**.
+- `quota`: hạn mức còn lại hôm nay (ngày theo giờ Việt Nam, đặt lại lúc 00:00 giờ VN = `resetsAt`). Hết lượt chat hoặc hết token đầu ra ⇒ `429 ai.quota_exceeded` kèm `Retry-After` tới `resetsAt`. Lượt lỗi do máy chạy mô hình (chưa có token nào) được hoàn lại.
+
+## 2b. Cuộc trò chuyện
+Riêng tư: chỉ chủ sở hữu thấy (kể cả Admin cũng không đọc); người khác nhận `404 ai.conversation_not_found`.
+
+| Phương thức | Đường dẫn | Ghi chú |
+|---|---|---|
+| GET | `/api/ai/conversations?page=&pageSize=` | `PagedResult`, mới hoạt động nhất trước |
+| POST | `/api/ai/conversations` | `{ title?, subjectId?, bookingId? }` → 201; `bookingId` phải là buổi của chính mình (`404 booking.not_found`); tối đa 100 cuộc (`409 ai.conversation_limit`); `title` rỗng cho tới câu hỏi đầu (khi đó lấy 60 ký tự đầu) |
+| GET | `/api/ai/conversations/{id}` | |
+| PATCH | `/api/ai/conversations/{id}` | `{ title }` 1–120 ký tự |
+| DELETE | `/api/ai/conversations/{id}` | xoá cứng kèm mọi tin → 204 |
+| GET | `/api/ai/conversations/{id}/messages?before=&limit=` | con trỏ, mới nhất trước; `{ items, nextBefore }`; mỗi tin có `role`, `mode`, `content`, `status` (`Completed`, `Cancelled`, `TimedOut`, `Failed`, `Moderated`), `citations`, `promptVersion`, `model`, `ttftMs` |
+| POST | `/api/ai/conversations/{id}/messages` | SSE, xem mục 3; tối đa 200 tin mỗi cuộc (`409 ai.conversation_full`) |
+
+Kiểm duyệt: câu hỏi chứa cụm trong danh sách chặn ⇒ `400 ai.content_blocked` (không gọi model, không lưu). Dấu hiệu tự hại ⇒ vẫn `200` với luồng gồm câu mẫu an toàn (nêu tổng đài 111), không qua model, không trừ hạn mức, chạy cả khi Ollama tắt. Thông tin cá nhân (email, số điện thoại, CCCD, số 9–16 chữ số) bị che thành `[đã ẩn]` trước khi gửi cho model; bản lưu giữ nguyên văn câu của chính người dùng. Đầu ra bị chặn giữa chừng ⇒ sự kiện `moderated`, tin lưu với `status=Moderated` và nội dung là câu thay thế.
 
 ## 3. Luồng trả lời (SSE)
-Hỏi nhanh không lưu (tạm, Task 1): `POST /api/ai/chat` body `{ "content": "...", "mode": "Hint" | "Explain" | "Answer" }` (`mode` mặc định `Hint`; `content` 1–2000 ký tự).
-Hội thoại có lưu **(Task 2)**: `POST /api/ai/conversations/{id}/messages`, body `{ content, mode, documentIds? }`.
+Gửi câu hỏi: `POST /api/ai/conversations/{id}/messages`, body `{ "content": "...", "mode": "Hint" | "Explain" | "Answer" }` (`mode` bỏ trống: học viên `Hint`, gia sư `Explain`; `content` 1–2000 ký tự). Giới hạn tần suất 6 lượt/phút/người.
 
 ### 3.1 Kiểm tra trước khi mở luồng
 Mọi lỗi dưới đây trả **ProblemDetails** với mã HTTP đúng nghĩa (client không phải đọc luồng để biết):
@@ -26,12 +41,12 @@ Mọi lỗi dưới đây trả **ProblemDetails** với mã HTTP đúng nghĩa 
 | HTTP | `code` | Ý nghĩa | Header |
 |---|---|---|---|
 | 400 | `validation_failed` | thiếu/quá dài `content`, `mode` sai | |
-| 400 | `ai.content_blocked` | nội dung vi phạm bộ lọc đầu vào **(Task 2)** | |
+| 400 | `ai.content_blocked` | nội dung vi phạm bộ lọc đầu vào | |
 | 401 / 403 | | chưa đăng nhập / sai vai trò | |
-| 404 | `ai.conversation_not_found` | hội thoại không tồn tại hoặc không phải của bạn **(Task 2)** | |
+| 404 | `ai.conversation_not_found` | hội thoại không tồn tại hoặc không phải của bạn | |
 | 409 | `ai.generation_in_progress` | bạn đang có một lượt trả lời chạy | |
-| 429 | `ai.rate_limited` | vượt giới hạn tần suất **(Task 2)** | `Retry-After` |
-| 429 | `ai.quota_exceeded` | hết hạn mức ngày **(Task 2)** | |
+| 429 | `ai.rate_limited` | vượt giới hạn tần suất | `Retry-After` |
+| 429 | `ai.quota_exceeded` | hết hạn mức ngày | |
 | 503 | `ai.disabled` | AI bị tắt bằng cấu hình | |
 | 503 | `ai.unavailable` | máy chạy mô hình chưa bật/thiếu model/ngắt mạch mở | `Retry-After: 30` |
 | 503 | `ai.busy` | hàng đợi sinh đầy hoặc chờ quá 10 giây | `Retry-After: 10` |
@@ -50,15 +65,15 @@ Thứ tự: `meta` → `citations` → nhiều `delta` → **một** sự kiện
 
 | Sự kiện | Dữ liệu |
 |---|---|
-| `meta` | `{ conversationId?, userMessageId?, assistantMessageId?, mode, promptVersion, model, grounded }` (id là `null` ở `/api/ai/chat`) |
+| `meta` | `{ conversationId?, userMessageId?, assistantMessageId?, mode, promptVersion, model, grounded }` |
 | `citations` | `{ items: [{ index, documentId, title, page?, snippet }] }` — gửi trước token, `items` rỗng nếu không dùng tài liệu **(Task 3)** |
 | `delta` | `{ text }` — nối vào câu trả lời |
 | `done` | `{ finishReason: "stop" \| "length", citationsUsed: [1,3], usage: { inputTokens, outputTokens }, ttftMs }` |
 | `error` | `{ code }` — `ai.timeout` (quá hạn chờ token đầu 60 s hoặc tổng 120 s), `ai.unavailable` (mất kết nối giữa chừng), `ai.internal` |
-| `moderated` | `{ replacement }` — bộ lọc đầu ra dừng sinh; client thay phần đã hiện bằng `replacement` **(Task 2)** |
+| `moderated` | `{ replacement }` — bộ lọc đầu ra dừng sinh; client thay phần đã hiện bằng `replacement` |
 
 ### 3.3 Huỷ
-Client ngắt kết nối (web `AbortController.abort()`, mobile `CancelToken.cancel()`) ⇒ server huỷ yêu cầu tới Ollama và nhả quyền sinh. Không có sự kiện kết thúc nào được gửi khi client đã đi. Với hội thoại có lưu, phần đã sinh được giữ với trạng thái `Cancelled` **(Task 2)**.
+Client ngắt kết nối (web `AbortController.abort()`, mobile `CancelToken.cancel()`) ⇒ server huỷ yêu cầu tới Ollama và nhả quyền sinh. Không có sự kiện kết thúc nào được gửi khi client đã đi. Với hội thoại có lưu, phần đã sinh được giữ với trạng thái `Cancelled`.
 
 ### 3.4 Đồng thời
 Cả máy chỉ sinh `AI:MaxConcurrentGenerations` (mặc định 1) lượt cùng lúc; hàng đợi tối đa `AI:QueueLimit` (3) người, chờ tối đa 10 giây rồi `503 ai.busy`. Mỗi người một lượt: lượt thứ hai khi lượt đầu chưa xong ⇒ `409 ai.generation_in_progress`.

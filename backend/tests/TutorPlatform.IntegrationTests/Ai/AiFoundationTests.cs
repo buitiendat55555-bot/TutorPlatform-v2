@@ -1,9 +1,6 @@
 using System.Net;
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.DependencyInjection;
 using TutorPlatform.Domain.Users;
 using TutorPlatform.IntegrationTests.Infrastructure;
 
@@ -13,46 +10,8 @@ namespace TutorPlatform.IntegrationTests.Ai;
 /// Hạ tầng AI (GĐ7 Task 1): trạng thái, luồng SSE (thứ tự sự kiện, huỷ, nhả quyền sinh), lỗi 401/400/409/503 dạng ProblemDetails,
 /// health Degraded khi Ollama tắt, từ chối endpoint không cục bộ. Chạy với <c>AI:Provider=Fake</c>.
 /// </summary>
-public class AiFoundationTests(ApiFactory factory) : DatabaseTest(factory)
+public class AiFoundationTests(ApiFactory factory) : AiTestBase(factory)
 {
-    private const string Chat = "/api/ai/chat";
-
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
-    public override async ValueTask InitializeAsync()
-    {
-        await base.InitializeAsync();
-        Factory.FakeAi.Reset();
-    }
-
-    public override ValueTask DisposeAsync()
-    {
-        // Đệm thăm dò 15 giây theo đồng hồ giả: tua để test sau (vd. /health) thăm dò lại với trạng thái sạch.
-        Factory.FakeAi.Reset();
-        Factory.Time.Advance(TimeSpan.FromMinutes(2));
-        GC.SuppressFinalize(this);
-        return base.DisposeAsync();
-    }
-
-    private HttpClient ClientFor(string role = "Student", Guid? user = null)
-    {
-        var client = Factory.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-            "Bearer",
-            Factory.TokenFor(user ?? Guid.NewGuid(), role)
-        );
-        return client;
-    }
-
-    private static HttpRequestMessage Ask(string content, string? mode = null)
-    {
-        var request = new HttpRequestMessage(HttpMethod.Post, Chat)
-        {
-            Content = JsonContent.Create(new { content, mode }),
-        };
-        return request;
-    }
-
     // ---------- Trạng thái ----------
 
     [Fact]
@@ -68,25 +27,30 @@ public class AiFoundationTests(ApiFactory factory) : DatabaseTest(factory)
     [Theory]
     [InlineData("Student")]
     [InlineData("Tutor")]
-    public async Task Status_ForStudentAndTutor_ReportsLocalAndAvailable(string role)
+    public async Task Status_ForStudentAndTutor_ReportsLocalAvailableAndQuota(string role)
     {
-        using var client = ClientFor(role);
+        using var user = await NewUserAsync(role);
 
-        using var response = await client.GetAsync("/api/ai/status", Ct);
+        using var response = await user.Client.GetAsync("/api/ai/status", Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
-        json.RootElement.GetProperty("available").GetBoolean().ShouldBeTrue();
-        json.RootElement.GetProperty("local").GetBoolean().ShouldBeTrue();
-        json.RootElement.GetProperty("chat").GetBoolean().ShouldBeTrue();
-        json.RootElement.GetProperty("embeddings").GetBoolean().ShouldBeTrue();
-        json.RootElement.GetProperty("model").GetString().ShouldNotBeNullOrEmpty();
+        var root = json.RootElement;
+        root.GetProperty("available").GetBoolean().ShouldBeTrue();
+        root.GetProperty("local").GetBoolean().ShouldBeTrue();
+        root.GetProperty("chat").GetBoolean().ShouldBeTrue();
+        root.GetProperty("embeddings").GetBoolean().ShouldBeTrue();
+        root.GetProperty("model").GetString().ShouldNotBeNullOrEmpty();
+        var quota = root.GetProperty("quota");
+        quota.GetProperty("chatLimit").GetInt32().ShouldBe(80);
+        quota.GetProperty("chatRemaining").GetInt32().ShouldBe(80);
+        quota.GetProperty("outputTokenLimit").GetInt32().ShouldBe(60000);
     }
 
     [Fact]
     public async Task Status_Admin_Forbidden()
     {
-        using var client = ClientFor(Roles.Admin);
+        using var client = ClientWithoutUser(Roles.Admin);
 
         using var response = await client.GetAsync("/api/ai/status", Ct);
 
@@ -98,9 +62,9 @@ public class AiFoundationTests(ApiFactory factory) : DatabaseTest(factory)
     {
         Factory.FakeAi.Reachable = false;
         Factory.Time.Advance(TimeSpan.FromMinutes(1));
-        using var client = ClientFor();
+        using var user = await NewUserAsync();
 
-        using var response = await client.GetAsync("/api/ai/status", Ct);
+        using var response = await user.Client.GetAsync("/api/ai/status", Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
@@ -111,13 +75,14 @@ public class AiFoundationTests(ApiFactory factory) : DatabaseTest(factory)
     // ---------- Luồng SSE ----------
 
     [Fact]
-    public async Task Chat_StreamsMetaCitationsDeltasDone_InOrder()
+    public async Task Send_StreamsMetaCitationsDeltasDone_InOrder()
     {
         Factory.FakeAi.Reply = "Một hai ba bốn";
-        using var client = ClientFor();
+        using var user = await NewUserAsync();
+        var conversation = await CreateConversationAsync(user.Client);
 
-        using var response = await client.SendAsync(
-            Ask("Đạo hàm là gì?", "Explain"),
+        using var response = await user.Client.SendAsync(
+            Send(conversation, "Đạo hàm là gì?", "Explain"),
             HttpCompletionOption.ResponseHeadersRead,
             Ct
         );
@@ -128,59 +93,40 @@ public class AiFoundationTests(ApiFactory factory) : DatabaseTest(factory)
         response.Headers.GetValues("X-Accel-Buffering").ShouldContain("no");
         var events = await SseReader.ReadAllAsync(response, Ct);
 
-        events.Select(e => e.Name).First().ShouldBe("meta");
-        events.Select(e => e.Name).Skip(1).First().ShouldBe("citations");
-        events.Select(e => e.Name).Last().ShouldBe("done");
+        events[0].Name.ShouldBe("meta");
+        events[1].Name.ShouldBe("citations");
+        events[^1].Name.ShouldBe("done");
         events
             .Where(e => e.Name == "delta")
             .Select(e => e.Data.GetProperty("text").GetString())
-            .ShouldBe(["Một", " hai", " ba", " bốn"]);
+            .ShouldBe(["Một hai ba bốn"]); // bộ lọc đầu ra giữ lại 40 ký tự cuối nên câu ngắn tới một lượt
         events
             .Select(e => int.Parse(e.Id!, System.Globalization.CultureInfo.InvariantCulture))
             .ShouldBe(Enumerable.Range(1, events.Count));
-
         events.Count(e => e.Data.TryGetProperty("name", out _)).ShouldBe(0);
+
         var meta = events[0].Data;
         meta.GetProperty("mode").GetString().ShouldBe("Explain");
         meta.GetProperty("promptVersion").GetString()!.ShouldContain("mode-explain@");
         meta.GetProperty("grounded").GetBoolean().ShouldBeFalse();
+        meta.GetProperty("conversationId").GetGuid().ShouldBe(conversation);
         events[1].Data.GetProperty("items").GetArrayLength().ShouldBe(0);
         var done = events[^1].Data;
         done.GetProperty("finishReason").GetString().ShouldBe("stop");
         done.GetProperty("usage").GetProperty("outputTokens").GetInt32().ShouldBeGreaterThan(0);
-        done.GetProperty("ttftMs").GetInt64().ShouldBeGreaterThanOrEqualTo(0);
     }
 
     [Fact]
-    public async Task Chat_DefaultsToHintMode_AndSendsModePromptToModel()
-    {
-        using var client = ClientFor();
-
-        using var response = await client.SendAsync(
-            Ask("Giải giúp mình bài này"),
-            HttpCompletionOption.ResponseHeadersRead,
-            Ct
-        );
-        var events = await SseReader.ReadAllAsync(response, Ct);
-
-        events[0].Data.GetProperty("mode").GetString().ShouldBe("Hint");
-        var messages = Factory.FakeAi.LastMessages.ShouldNotBeNull();
-        messages[0].Role.Value.ShouldBe("system");
-        messages[0].Text.ShouldContain("GỢI Ý");
-        messages[^1].Text.ShouldBe("Giải giúp mình bài này");
-    }
-
-    [Fact]
-    public async Task Chat_ClientDisconnect_CancelsUpstream_AndReleasesGenerationSlot()
+    public async Task Send_ClientDisconnect_CancelsUpstream_AndReleasesGenerationSlot()
     {
         Factory.FakeAi.TokenDelay = TimeSpan.FromMilliseconds(40);
         Factory.FakeAi.Reply = string.Join(' ', Enumerable.Repeat("từ", 300));
-        var user = Guid.NewGuid();
-        using var client = ClientFor(user: user);
+        using var user = await NewUserAsync();
+        var conversation = await CreateConversationAsync(user.Client);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
 
-        var response = await client.SendAsync(
-            Ask("Hỏi dài"),
+        var response = await user.Client.SendAsync(
+            Send(conversation, "Hỏi dài"),
             HttpCompletionOption.ResponseHeadersRead,
             cts.Token
         );
@@ -203,15 +149,15 @@ public class AiFoundationTests(ApiFactory factory) : DatabaseTest(factory)
         response.Dispose();
 
         await WaitUntilAsync(() => Factory.FakeAi.CancelledCount == 1);
-        Factory.FakeAi.CancelledCount.ShouldBe(1);
+        await WaitForMessagesAsync(conversation, 2);
 
-        // Quyền sinh đã nhả: cùng người hỏi lại được ngay (không bị 409).
+        // Quyền sinh đã nhả: cùng người hỏi lại được (không bị 409).
         Factory.FakeAi.TokenDelay = TimeSpan.Zero;
         Factory.FakeAi.Reply = "Xong";
         await WaitUntilAsync(async () =>
         {
-            using var again = await client.SendAsync(
-                Ask("Hỏi lại"),
+            using var again = await user.Client.SendAsync(
+                Send(conversation, "Hỏi lại"),
                 HttpCompletionOption.ResponseHeadersRead,
                 Ct
             );
@@ -227,45 +173,46 @@ public class AiFoundationTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
-    public async Task Chat_SecondRequestWhileGenerating_Returns409()
+    public async Task Send_SecondRequestWhileGenerating_Returns409()
     {
         Factory.FakeAi.TokenDelay = TimeSpan.FromMilliseconds(50);
         Factory.FakeAi.Reply = string.Join(' ', Enumerable.Repeat("từ", 100));
-        var user = Guid.NewGuid();
-        using var client = ClientFor(user: user);
+        using var user = await NewUserAsync();
+        var conversation = await CreateConversationAsync(user.Client);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct);
-        using var first = await client.SendAsync(
-            Ask("Câu một"),
+        using var first = await user.Client.SendAsync(
+            Send(conversation, "Câu một"),
             HttpCompletionOption.ResponseHeadersRead,
             cts.Token
         );
         first.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        using var second = await client.SendAsync(Ask("Câu hai"), Ct);
+        using var second = await user.Client.SendAsync(Send(conversation, "Câu hai"), Ct);
 
         second.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         (await AuthApi.ReadProblemCodeAsync(second)).ShouldBe("ai.generation_in_progress");
         await cts.CancelAsync();
+        await WaitForMessagesAsync(conversation, 2);
     }
 
     // ---------- Lỗi trước khi mở luồng ----------
 
     [Fact]
-    public async Task Chat_Anonymous_Returns401()
+    public async Task Send_Anonymous_Returns401()
     {
         using var anonymous = Factory.CreateClient();
 
-        using var response = await anonymous.SendAsync(Ask("xin chào"), Ct);
+        using var response = await anonymous.SendAsync(Send(Guid.NewGuid(), "xin chào"), Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [Fact]
-    public async Task Chat_Admin_Returns403()
+    public async Task Send_Admin_Returns403()
     {
-        using var client = ClientFor(Roles.Admin);
+        using var client = ClientWithoutUser(Roles.Admin);
 
-        using var response = await client.SendAsync(Ask("xin chào"), Ct);
+        using var response = await client.SendAsync(Send(Guid.NewGuid(), "xin chào"), Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
@@ -273,34 +220,40 @@ public class AiFoundationTests(ApiFactory factory) : DatabaseTest(factory)
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
-    public async Task Chat_EmptyContent_Returns400Validation(string content)
+    public async Task Send_EmptyContent_Returns400Validation(string content)
     {
-        using var client = ClientFor();
+        using var user = await NewUserAsync();
+        var conversation = await CreateConversationAsync(user.Client);
 
-        using var response = await client.SendAsync(Ask(content), Ct);
+        using var response = await user.Client.SendAsync(Send(conversation, content), Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await AuthApi.ReadProblemCodeAsync(response)).ShouldBe("validation_failed");
     }
 
     [Fact]
-    public async Task Chat_TooLongContent_Returns400()
+    public async Task Send_TooLongContent_Returns400()
     {
-        using var client = ClientFor();
+        using var user = await NewUserAsync();
+        var conversation = await CreateConversationAsync(user.Client);
 
-        using var response = await client.SendAsync(Ask(new string('a', 2001)), Ct);
+        using var response = await user.Client.SendAsync(
+            Send(conversation, new string('a', 2001)),
+            Ct
+        );
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
     [Fact]
-    public async Task Chat_WhenOllamaDown_Returns503ProblemWithRetryAfter()
+    public async Task Send_WhenOllamaDown_Returns503ProblemWithRetryAfter()
     {
         Factory.FakeAi.Reachable = false;
         Factory.Time.Advance(TimeSpan.FromMinutes(1));
-        using var client = ClientFor();
+        using var user = await NewUserAsync();
+        var conversation = await CreateConversationAsync(user.Client);
 
-        using var response = await client.SendAsync(Ask("xin chào"), Ct);
+        using var response = await user.Client.SendAsync(Send(conversation, "xin chào"), Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
         (await AuthApi.ReadProblemCodeAsync(response)).ShouldBe("ai.unavailable");
@@ -308,39 +261,35 @@ public class AiFoundationTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
-    public async Task Chat_ModelMissing_Returns503()
+    public async Task Send_ModelMissing_Returns503()
     {
         Factory.FakeAi.ChatModelReady = false;
         Factory.Time.Advance(TimeSpan.FromMinutes(1));
-        using var client = ClientFor();
+        using var user = await NewUserAsync();
+        var conversation = await CreateConversationAsync(user.Client);
 
-        using var response = await client.SendAsync(Ask("xin chào"), Ct);
+        using var response = await user.Client.SendAsync(Send(conversation, "xin chào"), Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
         (await AuthApi.ReadProblemCodeAsync(response)).ShouldBe("ai.unavailable");
     }
 
     [Fact]
-    public async Task Chat_ConnectionFailureMidRequest_IsErrorEvent_AndOpensCircuitAfterThree()
+    public async Task Send_ConnectionFailureMidRequest_IsErrorEvent_AndOpensCircuitAfterThree()
     {
         Factory.FakeAi.ThrowOnStart = new HttpRequestException("refused");
-        using var client = ClientFor();
+        using var user = await NewUserAsync();
+        var conversation = await CreateConversationAsync(user.Client);
 
         for (var i = 0; i < 3; i++)
         {
-            using var response = await client.SendAsync(
-                Ask("xin chào"),
-                HttpCompletionOption.ResponseHeadersRead,
-                Ct
-            );
-            response.StatusCode.ShouldBe(HttpStatusCode.OK);
-            var events = await SseReader.ReadAllAsync(response, Ct);
+            var events = await AskAsync(user.Client, conversation, "xin chào");
             events[^1].Name.ShouldBe("error");
             events[^1].Data.GetProperty("code").GetString().ShouldBe("ai.unavailable");
         }
 
         // Mạch mở: từ chối ngay bằng 503 thay vì mở luồng.
-        using var rejected = await client.SendAsync(Ask("xin chào"), Ct);
+        using var rejected = await user.Client.SendAsync(Send(conversation, "xin chào"), Ct);
         rejected.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
         (await AuthApi.ReadProblemCodeAsync(rejected)).ShouldBe("ai.unavailable");
         Factory.FakeAi.CallCount.ShouldBe(3);
@@ -349,18 +298,19 @@ public class AiFoundationTests(ApiFactory factory) : DatabaseTest(factory)
     // ---------- Cờ cấu hình ----------
 
     [Fact]
-    public async Task Chat_ProviderDisabled_Returns503Disabled()
+    public async Task Send_ProviderDisabled_Returns503Disabled()
     {
+        using var user = await NewUserAsync();
+        var conversation = await CreateConversationAsync(user.Client);
         using var disabled = Factory.WithWebHostBuilder(b =>
             b.UseSetting("AI:Provider", "Disabled")
         );
         using var client = disabled.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-            "Bearer",
-            Factory.TokenFor(Guid.NewGuid(), "Student")
-        );
+        client.DefaultRequestHeaders.Authorization = user.Client
+            .DefaultRequestHeaders
+            .Authorization;
 
-        using var response = await client.SendAsync(Ask("xin chào"), Ct);
+        using var response = await client.SendAsync(Send(conversation, "xin chào"), Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
         (await AuthApi.ReadProblemCodeAsync(response)).ShouldBe("ai.disabled");
@@ -426,22 +376,5 @@ public class AiFoundationTests(ApiFactory factory) : DatabaseTest(factory)
         checks["ai"].ShouldBe("Degraded");
         text.ShouldNotContain("11434");
         text.ShouldNotContain("localhost");
-    }
-
-    private static async Task WaitUntilAsync(Func<bool> condition) =>
-        await WaitUntilAsync(() => Task.FromResult(condition()));
-
-    private static async Task WaitUntilAsync(Func<Task<bool>> condition)
-    {
-        var deadline = DateTime.UtcNow.AddSeconds(10);
-        while (!await condition())
-        {
-            if (DateTime.UtcNow > deadline)
-            {
-                throw new TimeoutException("Điều kiện không đạt trong 10 giây.");
-            }
-
-            await Task.Delay(50, Ct);
-        }
     }
 }

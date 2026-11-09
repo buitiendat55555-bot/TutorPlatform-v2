@@ -52,6 +52,8 @@ public static class DependencyInjection
         services.AddScoped<Ai.AiPreconditions>();
         services.AddScoped<Ai.Chat.PromptBuilder>();
         services.AddScoped<Ai.Chat.AssistantGenerator>();
+        services.AddScoped<Ai.Safety.AiInputGuard>();
+        services.AddScoped<Ai.Usage.AiQuotaService>();
 
         return services;
     }

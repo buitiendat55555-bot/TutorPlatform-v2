@@ -73,6 +73,11 @@ public static class AiServiceCollectionExtensions
         services.TryAddSingleton<IAiAvailability, AiAvailability>();
         services.TryAddSingleton<IAiConcurrencyGate, AiConcurrencyGate>();
         services.TryAddSingleton<IPromptLibrary, FileSystemPromptLibrary>();
+        services.TryAddSingleton<
+            TutorPlatform.Application.Ai.Safety.IModerationData,
+            FileModerationData
+        >();
+        services.TryAddScoped<TutorPlatform.Application.Ai.Usage.IAiUsageStore, AiUsageStore>();
         services.AddHostedService<AiStartupCheck>();
         if (kind == AiProviderKind.Ollama)
         {
@@ -183,6 +188,7 @@ public sealed class AiStartupCheck(IServiceProvider services) : IHostedService
     public Task StartAsync(CancellationToken cancellationToken)
     {
         _ = services.GetRequiredService<IPromptLibrary>();
+        _ = services.GetRequiredService<TutorPlatform.Application.Ai.Safety.IModerationData>();
         return Task.CompletedTask;
     }
 

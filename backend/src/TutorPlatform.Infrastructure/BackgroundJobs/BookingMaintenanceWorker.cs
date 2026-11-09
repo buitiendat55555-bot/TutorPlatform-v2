@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using TutorPlatform.Application.Ai.Conversations;
 using TutorPlatform.Application.Bookings.AutoComplete;
 using TutorPlatform.Application.Bookings.ExpirePending;
 using TutorPlatform.Application.Bookings.Reminders;
@@ -126,6 +127,21 @@ public sealed partial class BookingMaintenanceWorker(
             cancellationToken
         );
         await RunSafelyAsync(
+            "CleanupAiConversations",
+            async sender =>
+            {
+                var removed = await sender.Send(
+                    new CleanupAiConversationsCommand(settings.BatchSize),
+                    cancellationToken
+                );
+                if (removed > 0)
+                {
+                    LogAiConversationsCleaned(logger, removed);
+                }
+            },
+            cancellationToken
+        );
+        await RunSafelyAsync(
             "SweepExpiredClassrooms",
             async sender =>
             {
@@ -141,6 +157,12 @@ public sealed partial class BookingMaintenanceWorker(
             cancellationToken
         );
     }
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Đã xoá {Count} cuộc trò chuyện AI quá hạn lưu"
+    )]
+    private static partial void LogAiConversationsCleaned(ILogger logger, int count);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Đã dọn {Count} phòng học quá giờ")]
     private static partial void LogClassroomsSwept(ILogger logger, int count);

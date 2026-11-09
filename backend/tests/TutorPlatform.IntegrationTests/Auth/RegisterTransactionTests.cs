@@ -115,6 +115,11 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
 
         public IQueryable<WhiteboardSnapshot> WhiteboardSnapshots => inner.WhiteboardSnapshots;
 
+        public IQueryable<TutorPlatform.Domain.Ai.AiConversation> AiConversations =>
+            inner.AiConversations;
+
+        public IQueryable<TutorPlatform.Domain.Ai.AiMessage> AiMessages => inner.AiMessages;
+
         public void Add<TEntity>(TEntity entity)
             where TEntity : class => inner.Add(entity);
 
