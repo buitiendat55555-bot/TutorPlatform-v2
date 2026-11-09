@@ -19,6 +19,9 @@ const List<String> _gatewayDomainSuffixes = ['.vnpayment.vn', '.vnpay.vn'];
 /// nhưng backend có thể phát URL bằng `localhost`.
 const Set<String> _loopbackAliases = {'localhost', '127.0.0.1', '10.0.2.2'};
 
+/// Trang trống dùng để chặn điều hướng ra ngoài allowlist.
+const String aboutBlank = 'about:blank';
+
 const String paymentResultPath = '/payments/result';
 
 enum PaymentNavKind { allow, finish, block }
@@ -66,6 +69,9 @@ bool isSafePaymentUrl(String raw, {required Uri apiBase}) {
 
 /// Quyết định cho một yêu cầu điều hướng trong WebView.
 PaymentNavDecision decidePaymentNavigation(String raw, {required Uri apiBase}) {
+  if (raw.trim() == aboutBlank) {
+    return const PaymentNavDecision(PaymentNavKind.allow);
+  }
   final url = _parse(raw);
   if (url == null) return const PaymentNavDecision(PaymentNavKind.block);
   if (url.scheme != 'https' && url.scheme != 'http') {

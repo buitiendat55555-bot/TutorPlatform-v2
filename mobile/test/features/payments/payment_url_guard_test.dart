@@ -84,9 +84,10 @@ void main() {
         decidePaymentNavigation('intent://x#Intent;end', apiBase: api).kind,
         PaymentNavKind.block,
       );
+      // about:blank là trang trống mà app tự nạp khi chặn điều hướng lạ.
       expect(
         decidePaymentNavigation('about:blank', apiBase: api).kind,
-        PaymentNavKind.block,
+        PaymentNavKind.allow,
       );
     });
   });

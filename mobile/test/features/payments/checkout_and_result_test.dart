@@ -229,6 +229,34 @@ void main() {
       },
     );
 
+    testApp('URL kết quả mang txnRef khác ⇒ vẫn tra đúng giao dịch của mình', (
+      tester,
+    ) async {
+      final b = _backend();
+      final web = await openGateway(tester, b);
+
+      web.navigate('https://web.example/payments/result?txnRef=EVIL&status=ok');
+      await pumpFrames(tester);
+
+      expect(b.api.count('/api/payments/EVIL'), 0);
+      expect(b.api.count('/api/payments/TXN1'), greaterThanOrEqualTo(1));
+    });
+
+    testApp('onPageStarted tới host lạ ⇒ báo chặn (WebView nạp about:blank)', (
+      tester,
+    ) async {
+      final web = await openGateway(tester, _backend());
+
+      expect(web.config!.onPageStarted('https://evil.example/x'), isFalse);
+      await tester.pump();
+      expect(find.textContaining('chặn một liên kết'), findsOneWidget);
+      expect(web.config!.onPageStarted('about:blank'), isTrue);
+      expect(
+        web.config!.onPageStarted('https://sandbox.vnpayment.vn/pay'),
+        isTrue,
+      );
+    });
+
     testApp('chuyển hướng tới host lạ hoặc scheme lạ bị chặn', (tester) async {
       final web = await openGateway(tester, _backend());
 

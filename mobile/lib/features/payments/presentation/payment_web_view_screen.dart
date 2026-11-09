@@ -53,7 +53,8 @@ class _PaymentWebViewScreenState extends ConsumerState<PaymentWebViewScreen> {
       case PaymentNavKind.allow:
         return true;
       case PaymentNavKind.finish:
-        _finish(decision.txnRef ?? widget.args!.txnRef);
+        // Luôn dùng txnRef của chính giao dịch này, không tin tham số trên URL.
+        _finish(widget.args!.txnRef);
         return false;
       case PaymentNavKind.block:
         if (mounted) {
@@ -65,12 +66,24 @@ class _PaymentWebViewScreenState extends ConsumerState<PaymentWebViewScreen> {
     }
   }
 
-  void _onPageStarted(String url) {
-    if (mounted) setState(() => _loading = true);
+  /// Trả `false` nếu trang bắt đầu tải nằm ngoài allowlist (lưới an toàn khi
+  /// redirect lọt qua `onNavigationRequest`): WebView sẽ chuyển về about:blank.
+  bool _onPageStarted(String url) {
     final decision = decidePaymentNavigation(url, apiBase: _apiBase);
-    if (decision.kind == PaymentNavKind.finish) {
-      _finish(decision.txnRef ?? widget.args!.txnRef);
+    if (decision.kind == PaymentNavKind.block) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(context.l10n.payWebBlocked)));
+      }
+      return false;
     }
+    if (mounted) setState(() => _loading = true);
+    if (decision.kind == PaymentNavKind.finish) {
+      _finish(widget.args!.txnRef);
+    }
+    return true;
   }
 
   Future<void> _confirmLeave() async {

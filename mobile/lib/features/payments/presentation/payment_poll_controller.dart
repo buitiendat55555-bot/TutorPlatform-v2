@@ -54,18 +54,29 @@ class PaymentPoll extends Notifier<PaymentPollState> {
       _next?.cancel();
       _deadline?.cancel();
     });
-    _deadline = Timer(paymentPollTimeout, () {
-      _next?.cancel();
-      state = state.copyWith(timedOut: true);
-    });
+    _startDeadline();
     unawaited(Future<void>.microtask(_fetch));
     return const PaymentPollState();
+  }
+
+  void _startDeadline() {
+    _deadline?.cancel();
+    _deadline = Timer(paymentPollTimeout, () {
+      _next?.cancel();
+      if (!_disposed) state = state.copyWith(timedOut: true);
+    });
   }
 
   bool get _active => !_disposed && !state.timedOut;
 
   Future<void> retry() async {
-    state = state.copyWith(clearError: true);
+    // Sau khi hết giờ, "Thử lại" mở lại một chu kỳ 30 giây mới.
+    if (state.timedOut) {
+      state = state.copyWith(timedOut: false, clearError: true);
+      _startDeadline();
+    } else {
+      state = state.copyWith(clearError: true);
+    }
     await _fetch();
   }
 
@@ -81,7 +92,11 @@ class PaymentPoll extends Notifier<PaymentPollState> {
       if (payment.status == PaymentStatus.succeeded) {
         _refreshMoneyViews(payment);
       }
-      if (!done) _schedule();
+      if (done) {
+        _deadline?.cancel(); // đã có kết quả cuối: không để đồng hồ chạy tiếp
+      } else {
+        _schedule();
+      }
     } on Object catch (e) {
       if (_disposed) return;
       if (state.payment == null) {

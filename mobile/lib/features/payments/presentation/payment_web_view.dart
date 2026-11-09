@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tutorplatform/features/payments/domain/payment_url_guard.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// Cấu hình trang web thanh toán do màn hình đưa vào; widget WebView thật
@@ -25,8 +26,8 @@ class PaymentWebViewConfig {
   final bool Function(String url) onNavigationRequest;
 
   /// Mọi trang bắt đầu tải (lưới an toàn khi redirect không qua
-  /// [onNavigationRequest]).
-  final void Function(String url) onPageStarted;
+  /// [onNavigationRequest]). Trả `false` ⇒ WebView chuyển về `about:blank`.
+  final bool Function(String url) onPageStarted;
   final VoidCallback onLoaded;
   final VoidCallback onLoadError;
 }
@@ -68,14 +69,30 @@ class _PlatformPaymentWebViewState extends State<_PlatformPaymentWebView> {
               config.onNavigationRequest(request.url)
               ? NavigationDecision.navigate
               : NavigationDecision.prevent,
-          onPageStarted: config.onPageStarted,
+          onPageStarted: (url) {
+            if (!config.onPageStarted(url)) {
+              unawaited(_controller.loadRequest(Uri.parse(aboutBlank)));
+            }
+          },
           onPageFinished: (_) => config.onLoaded(),
           onWebResourceError: (error) {
             if (error.isForMainFrame ?? true) config.onLoadError();
           },
         ),
-      )
-      ..loadRequest(config.initialUrl);
+      );
+    // Dọn cookie/cache còn sót từ phiên trước TRƯỚC khi tải cổng thanh toán.
+    unawaited(_cleanThenLoad(config.initialUrl));
+  }
+
+  Future<void> _cleanThenLoad(Uri url) async {
+    try {
+      await _controller.clearCache();
+      await _controller.clearLocalStorage();
+      await WebViewCookieManager().clearCookies();
+    } on Object {
+      // Nền tảng không hỗ trợ: vẫn tải trang.
+    }
+    if (mounted) await _controller.loadRequest(url);
   }
 
   @override
