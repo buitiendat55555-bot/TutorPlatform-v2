@@ -23,6 +23,9 @@ public static class RequestBodyLimit
     public const long ChatAttachmentUploadMaxBodyBytes =
         TutorPlatform.Domain.Chat.ChatAttachment.MaxFileSizeBytes + (64 * 1024);
 
+    /// <summary>Upload tài liệu học cho trợ giảng: tệp tối đa 10 MB + phần đầu multipart.</summary>
+    public const long AiDocumentUploadMaxBodyBytes = (10L * 1024 * 1024) + (64 * 1024);
+
     public static TBuilder WithMaxRequestBodySize<TBuilder>(this TBuilder builder, long maxBytes)
         where TBuilder : IEndpointConventionBuilder =>
         builder.WithMetadata(new RequestSizeLimitAttribute(maxBytes));

@@ -177,6 +177,9 @@ public sealed class ApiFactory(PostgresFixture postgres)
         // Trợ giảng AI: provider giả lập (không cần Ollama), không khởi động nóng model.
         builder.UseSetting("AI:Provider", "Fake");
         builder.UseSetting("AI:WarmupOnStartup", "false");
+        // Embedding giả (băm từ) cho độ tương tự thấp hơn embedding thật: nới ngưỡng khoảng cách; worker tài liệu tắt, test gọi command.
+        builder.UseSetting("AI:Rag:MaxDistance", "0.8");
+        builder.UseSetting("AI:Documents:WorkerEnabled", "false");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEndpointGroup, TestEndpoints>();

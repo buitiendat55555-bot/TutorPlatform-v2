@@ -78,6 +78,12 @@ public interface IAppDbContext
 
     IQueryable<AiMessage> AiMessages { get; }
 
+    /// <summary>Tài liệu học (nguồn RAG); use case luôn lọc theo quyền (chủ sở hữu hoặc thành viên buổi học).</summary>
+    IQueryable<LearningDocument> LearningDocuments { get; }
+
+    /// <summary>Chỉ để truy vấn; ghi đoạn + embedding qua <c>IDocumentChunkStore</c>.</summary>
+    IQueryable<DocumentChunk> DocumentChunks { get; }
+
     void Add<TEntity>(TEntity entity)
         where TEntity : class;
 

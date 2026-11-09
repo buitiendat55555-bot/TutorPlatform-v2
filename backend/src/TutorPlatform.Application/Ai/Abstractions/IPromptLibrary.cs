@@ -21,7 +21,9 @@ public static class PromptIds
     public const string ModeHint = "mode-hint";
     public const string ModeExplain = "mode-explain";
     public const string ModeAnswer = "mode-answer";
+    public const string RagContext = "rag-context";
+    public const string RagEmpty = "rag-empty";
 
     public static IReadOnlyList<string> Required { get; } =
-    [SystemTutor, ModeHint, ModeExplain, ModeAnswer];
+    [SystemTutor, ModeHint, ModeExplain, ModeAnswer, RagContext, RagEmpty];
 }

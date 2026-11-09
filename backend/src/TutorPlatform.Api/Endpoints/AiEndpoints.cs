@@ -1,7 +1,9 @@
 using Mediator;
+using Microsoft.AspNetCore.Mvc;
 using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application.Ai.Chat;
 using TutorPlatform.Application.Ai.Conversations;
+using TutorPlatform.Application.Ai.Documents;
 using TutorPlatform.Application.Ai.Status;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Domain.Ai;
@@ -16,7 +18,14 @@ public sealed record CreateAiConversationRequest(string? Title, Guid? SubjectId,
 public sealed record RenameAiConversationRequest(string? Title);
 
 /// <summary>Body gửi câu hỏi; <c>mode</c> bỏ trống = Hint (học viên) hoặc Explain (gia sư).</summary>
-public sealed record SendAiMessageRequest(string? Content, AiMode? Mode);
+public sealed record SendAiMessageRequest(
+    string? Content,
+    AiMode? Mode,
+    IReadOnlyList<Guid>? DocumentIds = null
+);
+
+/// <summary>Body tạo ghi chú học tập.</summary>
+public sealed record CreateAiNoteRequest(string? Title, string? Text, Guid? BookingId);
 
 /// <summary>
 /// Trợ giảng AI cục bộ (GĐ7). Mọi endpoint chỉ cho học viên/gia sư (<see cref="Policies.AiUser"/>); cuộc trò chuyện riêng tư —
@@ -187,7 +196,8 @@ public sealed class AiEndpoints : IEndpointGroup
                         new SendAssistantMessageCommand(
                             id,
                             request.Content ?? string.Empty,
-                            request.Mode
+                            request.Mode,
+                            request.DocumentIds
                         ),
                         ct
                     );
@@ -211,5 +221,169 @@ public sealed class AiEndpoints : IEndpointGroup
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        MapDocuments(group);
+    }
+
+    private static void MapDocuments(RouteGroupBuilder group)
+    {
+        var documents = group.MapGroup("/documents");
+
+        documents
+            .MapGet(
+                "",
+                async (
+                    Guid? bookingId,
+                    int? page,
+                    int? pageSize,
+                    ISender sender,
+                    CancellationToken ct
+                ) =>
+                    (
+                        await sender.Send(
+                            new ListDocumentsQuery(
+                                bookingId,
+                                page ?? 1,
+                                pageSize ?? PageRequest.DefaultPageSize
+                            ),
+                            ct
+                        )
+                    ).ToHttpResult()
+            )
+            .WithName("ListAiDocuments")
+            .WithSummary(
+                "Tài liệu học tôi đọc được (của tôi hoặc của buổi học tôi tham gia), mới nhất trước (?bookingId=&page=&pageSize=)."
+            )
+            .Produces<PagedResult<LearningDocumentDto>>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        documents
+            .MapPost(
+                "",
+                async (
+                    IFormFile? file,
+                    [FromForm] Guid? bookingId,
+                    [FromForm] string? title,
+                    ISender sender,
+                    CancellationToken ct
+                ) =>
+                {
+                    await using var content = file?.OpenReadStream();
+                    var result = await sender.Send(
+                        new UploadDocumentCommand(
+                            content,
+                            file?.FileName,
+                            file?.Length ?? 0,
+                            bookingId,
+                            title
+                        ),
+                        ct
+                    );
+                    return result.ToHttpResult(dto =>
+                        TypedResults.Accepted($"{GroupPath}/documents/{dto.Id}", dto)
+                    );
+                }
+            )
+            // Xác thực bằng Bearer header, không cookie => không có CSRF; tắt antiforgery mặc định của form binding.
+            .DisableAntiforgery()
+            .WithMaxRequestBodySize(RequestBodyLimit.AiDocumentUploadMaxBodyBytes)
+            .RequireRateLimiting(RateLimiting.AiDocumentUploadPolicy)
+            .WithName("UploadAiDocument")
+            .WithSummary(
+                "Tải tài liệu học (multipart: file, bookingId?, title?). PDF, DOCX (không macro), .md, .txt <= 10 MB, kiểm bằng nội dung và"
+                    + " khớp đuôi tên; hạn mức 100 MB/người (429 ai.document_quota_exceeded). Trả 202 với trạng thái Pending; trích văn bản + embedding"
+                    + " chạy nền. Cùng nội dung tải lại trả bản cũ."
+            )
+            .Accepts<IFormFile>("multipart/form-data")
+            .Produces<LearningDocumentDto>(StatusCodes.Status202Accepted)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        documents
+            .MapPost(
+                "/notes",
+                async (CreateAiNoteRequest request, ISender sender, CancellationToken ct) =>
+                    (
+                        await sender.Send(
+                            new CreateNoteCommand(request.Title, request.Text, request.BookingId),
+                            ct
+                        )
+                    ).ToHttpResult(dto =>
+                        TypedResults.Accepted($"{GroupPath}/documents/{dto.Id}", dto)
+                    )
+            )
+            .WithMaxRequestBodySize(96 * 1024)
+            .RequireRateLimiting(RateLimiting.AiDocumentUploadPolicy)
+            .WithName("CreateAiNote")
+            .WithSummary(
+                "Tạo ghi chú học tập (title, text <= 20 000 ký tự, bookingId?) làm nguồn RAG; xử lý nền như tệp."
+            )
+            .Produces<LearningDocumentDto>(StatusCodes.Status202Accepted)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        documents
+            .MapGet(
+                "/{id:guid}",
+                async (Guid id, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(new GetDocumentQuery(id), ct)).ToHttpResult()
+            )
+            .WithName("GetAiDocument")
+            .WithSummary("Một tài liệu tôi đọc được; người khác nhận 404 ai.document_not_found.")
+            .Produces<LearningDocumentDto>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        documents
+            .MapGet(
+                "/{id:guid}/chunks/{chunkId:guid}",
+                async (Guid id, Guid chunkId, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(new GetDocumentChunkQuery(id, chunkId), ct)).ToHttpResult()
+            )
+            .WithName("GetAiDocumentChunk")
+            .WithSummary(
+                "Mở đoạn được trích dẫn [n] (kèm tên tài liệu, trang); đoạn của tài liệu tôi không đọc được => 404."
+            )
+            .Produces<DocumentChunkDto>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        documents
+            .MapGet(
+                "/{id:guid}/file",
+                async (Guid id, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(new GetDocumentFileQuery(id), ct)).ToFileResult()
+            )
+            .WithName("DownloadAiDocument")
+            .WithSummary("Tải tệp gốc (luôn attachment, kèm CSP sandbox + nosniff).")
+            .Produces(StatusCodes.Status200OK, contentType: "application/octet-stream")
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        documents
+            .MapDelete(
+                "/{id:guid}",
+                async (Guid id, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(new DeleteDocumentCommand(id), ct)).ToHttpResult()
+            )
+            .WithName("DeleteAiDocument")
+            .WithSummary(
+                "Xoá tài liệu và mọi đoạn/embedding của nó. Chỉ người tải hoặc gia sư của buổi học gắn kèm; người khác 404."
+            )
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }

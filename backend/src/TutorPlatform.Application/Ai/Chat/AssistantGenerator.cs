@@ -14,7 +14,8 @@ namespace TutorPlatform.Application.Ai.Chat;
 public sealed record GenerationRequest(
     IReadOnlyList<ChatMessage> Messages,
     AiMetaEvent Meta,
-    IReadOnlyList<AiCitationDto> Citations
+    IReadOnlyList<AiCitationDto> Citations,
+    bool RagActive = false
 );
 
 /// <summary>Kết quả sau khi luồng kết thúc (ghi bởi <see cref="AssistantGenerator"/>, đọc ở finally của bên gọi để lưu).</summary>
@@ -239,7 +240,9 @@ public sealed class AssistantGenerator(
         {
             yield return new AiDoneEvent(
                 outcome.FinishReason,
-                [],
+                request.RagActive
+                    ? Rag.CitationValidator.Used(outcome.Text, request.Citations.Count)
+                    : [],
                 new AiUsageDto(outcome.InputTokens, outcome.OutputTokens),
                 outcome.TtftMs ?? 0
             );

@@ -60,7 +60,9 @@ public static class AiServiceCollectionExtensions
                 services.TryAddSingleton<FakeAiBehavior>();
                 services.TryAddSingleton<FakeChatClient>();
                 services.AddChatClient(sp => sp.GetRequiredService<FakeChatClient>());
-                services.AddEmbeddingGenerator(_ => new FakeEmbeddingGenerator());
+                services.AddEmbeddingGenerator(sp => new FakeEmbeddingGenerator(
+                    sp.GetRequiredService<FakeAiBehavior>()
+                ));
                 services.TryAddSingleton<IAiProbe, FakeAiProbe>();
                 break;
             default:
@@ -78,6 +80,23 @@ public static class AiServiceCollectionExtensions
             FileModerationData
         >();
         services.TryAddScoped<TutorPlatform.Application.Ai.Usage.IAiUsageStore, AiUsageStore>();
+        services.TryAddSingleton<
+            TutorPlatform.Application.Ai.Documents.IDocumentTextExtractor,
+            Documents.DocumentTextExtractor
+        >();
+        services.TryAddScoped<
+            TutorPlatform.Application.Ai.Documents.IDocumentChunkStore,
+            Documents.PgVectorDocumentChunkStore
+        >();
+        services.TryAddScoped<
+            TutorPlatform.Application.Ai.Documents.IDocumentClaimer,
+            Documents.PgDocumentClaimer
+        >();
+        services.TryAddScoped<
+            TutorPlatform.Application.Ai.Rag.IRagRetriever,
+            Documents.PgVectorRetriever
+        >();
+        services.AddHostedService<Documents.DocumentIngestionWorker>();
         services.AddHostedService<AiStartupCheck>();
         if (kind == AiProviderKind.Ollama)
         {

@@ -33,6 +33,10 @@ public abstract class AiTestBase(ApiFactory factory) : DatabaseTest(factory)
     public override ValueTask DisposeAsync()
     {
         Factory.FakeAi.Reset();
+        // Lỗi kết nối giả lập không được rò sang test khác qua bộ đếm ngắt mạch (singleton dùng chung).
+        Factory
+            .Services.GetRequiredService<TutorPlatform.Application.Ai.Abstractions.IAiAvailability>()
+            .ReportSuccess();
         Factory.Time.Advance(TimeSpan.FromMinutes(2));
         GC.SuppressFinalize(this);
         return base.DisposeAsync();

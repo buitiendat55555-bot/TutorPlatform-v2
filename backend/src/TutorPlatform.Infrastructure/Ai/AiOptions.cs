@@ -77,6 +77,10 @@ public sealed class AiOptions
 
     public AiQuotaOptions Quota { get; set; } = new();
 
+    public AiDocumentOptions Documents { get; set; } = new();
+
+    public AiRagOptions Rag { get; set; } = new();
+
     public AiFakeOptions Fake { get; set; } = new();
 
     public AiProviderKind GetProviderKind() =>
@@ -99,6 +103,26 @@ public sealed class AiOptions
             MaxConcurrentGenerations = MaxConcurrentGenerations,
             QueueLimit = QueueLimit,
             RetentionDays = RetentionDays,
+            EmbeddingDimensions = EmbeddingDimensions,
+            Documents = new AiDocumentSettings
+            {
+                MaxBytes = Documents.MaxBytes,
+                MaxPages = Documents.MaxPages,
+                MaxChars = Documents.MaxChars,
+                PerUserStorageBytes = Documents.PerUserStorageMb * 1024L * 1024,
+                BatchSize = Documents.BatchSize,
+                AiUnavailableDelay = TimeSpan.FromSeconds(Documents.AiUnavailableDelaySeconds),
+                RetryBaseDelay = TimeSpan.FromSeconds(Documents.RetryBaseDelaySeconds),
+            },
+            Rag = new AiRagSettings
+            {
+                TopK = Rag.TopK,
+                Candidates = Rag.Candidates,
+                MaxDistance = Rag.MaxDistance,
+                ChunkChars = Rag.ChunkChars,
+                OverlapChars = Rag.OverlapChars,
+                Hybrid = Rag.Hybrid,
+            },
             Quota = new AiQuotaSettings
             {
                 ChatPerDay = Quota.ChatPerDay,
@@ -189,4 +213,56 @@ public sealed class AiOptionsValidator : IValidateOptions<AiOptions>
     private static bool IsLocalHost(string host) =>
         LocalHosts.Contains(host, StringComparer.OrdinalIgnoreCase)
         || (System.Net.IPAddress.TryParse(host, out var ip) && System.Net.IPAddress.IsLoopback(ip));
+}
+
+/// <summary>Cấu hình tài liệu học (<c>AI:Documents</c>).</summary>
+public sealed class AiDocumentOptions
+{
+    [Range(1024, 100_000_000)]
+    public long MaxBytes { get; set; } = 10 * 1024 * 1024;
+
+    [Range(1, 1000)]
+    public int MaxPages { get; set; } = 100;
+
+    [Range(1000, 5_000_000)]
+    public int MaxChars { get; set; } = 200_000;
+
+    [Range(1, 100_000)]
+    public int PerUserStorageMb { get; set; } = 100;
+
+    [Range(1, 50)]
+    public int BatchSize { get; set; } = 3;
+
+    /// <summary>Bật worker xử lý nền (test tắt và gọi command trực tiếp).</summary>
+    public bool WorkerEnabled { get; set; } = true;
+
+    [Range(1, 3600)]
+    public int WorkerIntervalSeconds { get; set; } = 5;
+
+    [Range(1, 3600)]
+    public int AiUnavailableDelaySeconds { get; set; } = 30;
+
+    [Range(1, 3600)]
+    public int RetryBaseDelaySeconds { get; set; } = 20;
+}
+
+/// <summary>Cấu hình truy xuất RAG (<c>AI:Rag</c>).</summary>
+public sealed class AiRagOptions
+{
+    [Range(1, 20)]
+    public int TopK { get; set; } = 5;
+
+    [Range(1, 200)]
+    public int Candidates { get; set; } = 20;
+
+    [Range(0.05, 2.0)]
+    public double MaxDistance { get; set; } = 0.55;
+
+    [Range(300, 2000)]
+    public int ChunkChars { get; set; } = 1500;
+
+    [Range(0, 500)]
+    public int OverlapChars { get; set; } = 150;
+
+    public bool Hybrid { get; set; }
 }

@@ -24,6 +24,9 @@ public class MigrationTests(ApiFactory factory)
         applied.ShouldContain(m => m.EndsWith("_UniqueNormalizedEmail", StringComparison.Ordinal));
         applied.ShouldContain(m => m.EndsWith("_Phase2TutorBusiness", StringComparison.Ordinal));
         applied.ShouldContain(m => m.EndsWith("_Phase4Realtime", StringComparison.Ordinal));
+        applied.ShouldContain(m =>
+            m.EndsWith("_Phase7LearningDocuments", StringComparison.Ordinal)
+        );
     }
 
     [Fact]
@@ -46,6 +49,21 @@ public class MigrationTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task DocumentChunks_HasHnswCosineIndex_OnEmbeddingColumn()
+    {
+        var definitions = await QueryStringsAsync(
+            "SELECT indexdef FROM pg_indexes WHERE tablename = 'document_chunks'"
+        );
+
+        definitions.ShouldContain(d =>
+            d.Contains("USING hnsw", StringComparison.Ordinal)
+            && d.Contains("(embedding vector_cosine_ops)", StringComparison.Ordinal)
+            && d.Contains("m='16'", StringComparison.Ordinal)
+            && d.Contains("ef_construction='64'", StringComparison.Ordinal)
+        );
+    }
+
+    [Fact]
     public async Task Database_HasSnakeCaseTables_IncludingRenamedIdentityTables()
     {
         var tables = await QueryStringsAsync(
@@ -62,8 +80,10 @@ public class MigrationTests(ApiFactory factory)
                 "bookings",
                 "chat_attachments",
                 "conversation_participants",
+                "document_chunks",
                 "conversations",
                 "grade_levels",
+                "learning_documents",
                 "ledger_accounts",
                 "ledger_entries",
                 "ledger_journals",

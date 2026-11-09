@@ -120,6 +120,12 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
 
         public IQueryable<TutorPlatform.Domain.Ai.AiMessage> AiMessages => inner.AiMessages;
 
+        public IQueryable<TutorPlatform.Domain.Ai.LearningDocument> LearningDocuments =>
+            inner.LearningDocuments;
+
+        public IQueryable<TutorPlatform.Domain.Ai.DocumentChunk> DocumentChunks =>
+            inner.DocumentChunks;
+
         public void Add<TEntity>(TEntity entity)
             where TEntity : class => inner.Add(entity);
 

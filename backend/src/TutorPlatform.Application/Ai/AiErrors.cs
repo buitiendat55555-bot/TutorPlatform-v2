@@ -48,4 +48,34 @@ public static class AiErrors
 
     public static Error ConversationLimit(int max) =>
         Error.Conflict("ai.conversation_limit", AiText.Format(Messages.AiConversationLimit, max));
+
+    public static Error DocumentNotFound { get; } =
+        Error.NotFound("ai.document_not_found", Messages.AiDocumentNotFound);
+
+    public static Error DocumentFileRequired { get; } =
+        Error.Validation("ai.document_file_required", Messages.AiDocumentFileRequired);
+
+    public static Error DocumentEmpty { get; } =
+        Error.Validation("ai.document_empty", Messages.AiDocumentEmpty);
+
+    public static Error DocumentTooLarge(long maxBytes) =>
+        Error.Validation(
+            "ai.document_too_large",
+            AiText.Format(Messages.AiDocumentTooLarge, maxBytes / (1024 * 1024))
+        );
+
+    public static Error DocumentInvalidType { get; } =
+        Error.Validation("ai.document_invalid_type", Messages.AiDocumentInvalidType);
+
+    public static Error DocumentQuotaExceeded(long quotaBytes) =>
+        Error.TooManyRequests(
+            "ai.document_quota_exceeded",
+            AiText.Format(Messages.AiDocumentQuotaExceeded, quotaBytes / (1024 * 1024))
+        );
+
+    public static Error DocumentFileMissing { get; } =
+        Error.NotFound("ai.document_file_missing", Messages.AiDocumentFileMissing);
+
+    public static Error DocumentTitleRequired { get; } =
+        Error.Validation("ai.document_title_required", Messages.AiDocumentTitleRequired);
 }

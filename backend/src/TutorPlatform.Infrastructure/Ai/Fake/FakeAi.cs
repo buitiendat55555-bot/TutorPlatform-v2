@@ -25,6 +25,9 @@ public sealed class FakeAiBehavior
     /// <summary>Nếu đặt, ném ngay khi bắt đầu stream (vd. <see cref="HttpRequestException"/> = mất kết nối).</summary>
     public Exception? ThrowOnStart { get; set; }
 
+    /// <summary>Nếu đặt, mọi lần embedding đều ném lỗi này (vd. <see cref="HttpRequestException"/> = máy chạy mô hình tắt).</summary>
+    public Exception? ThrowOnEmbed { get; set; }
+
     /// <summary>Kết quả thăm dò giả lập.</summary>
     public bool Reachable { get; set; } = true;
 
@@ -49,6 +52,7 @@ public sealed class FakeAiBehavior
         TokenDelay = TimeSpan.Zero;
         Reply = null;
         ThrowOnStart = null;
+        ThrowOnEmbed = null;
         Reachable = true;
         ChatModelReady = true;
         EmbeddingModelReady = true;
@@ -147,7 +151,8 @@ public sealed class FakeChatClient(FakeAiBehavior behavior) : IChatClient
 /// <summary>
 /// Embedding giả lập 768 chiều, xác định: băm từng từ vào vector rồi chuẩn hoá L2, nên văn bản chia sẻ nhiều từ thì gần nhau.
 /// </summary>
-public sealed class FakeEmbeddingGenerator : IEmbeddingGenerator<string, Embedding<float>>
+public sealed class FakeEmbeddingGenerator(FakeAiBehavior? behavior = null)
+    : IEmbeddingGenerator<string, Embedding<float>>
 {
     public const int Dimensions = 768;
 
@@ -157,6 +162,11 @@ public sealed class FakeEmbeddingGenerator : IEmbeddingGenerator<string, Embeddi
         CancellationToken cancellationToken = default
     )
     {
+        if (behavior?.ThrowOnEmbed is { } failure)
+        {
+            throw failure;
+        }
+
         ArgumentNullException.ThrowIfNull(values);
         var result = new GeneratedEmbeddings<Embedding<float>>();
         foreach (var value in values)

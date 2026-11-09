@@ -80,6 +80,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<AiUsageDaily> AiUsageDaily => Set<AiUsageDaily>();
 
+    public DbSet<LearningDocument> LearningDocuments => Set<LearningDocument>();
+
+    public DbSet<DocumentChunk> DocumentChunks => Set<DocumentChunk>();
+
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     /// <summary>
@@ -136,6 +140,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<AiConversation> IAppDbContext.AiConversations => AiConversations;
 
     IQueryable<AiMessage> IAppDbContext.AiMessages => AiMessages;
+
+    IQueryable<LearningDocument> IAppDbContext.LearningDocuments => LearningDocuments;
+
+    IQueryable<DocumentChunk> IAppDbContext.DocumentChunks => DocumentChunks;
 
     void IAppDbContext.Add<TEntity>(TEntity entity) => Add(entity);
 

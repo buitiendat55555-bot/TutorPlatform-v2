@@ -68,6 +68,10 @@ public class PromptBuilderTests
         // PromptContext không có trường nào cho tên/email/số điện thoại; kiểm tra bằng phản chiếu để không ai thêm nhầm.
         var properties = typeof(PromptContext).GetProperties().Select(p => p.Name).ToArray();
 
-        properties.ShouldBe(["Mode", "UserContent", "History", "SubjectName"], ignoreOrder: true);
+        // "Rag" chứa các đoạn tài liệu (không phải dữ liệu nhận dạng người dùng).
+        properties.ShouldBe(
+            ["Mode", "UserContent", "History", "SubjectName", "Rag"],
+            ignoreOrder: true
+        );
     }
 }

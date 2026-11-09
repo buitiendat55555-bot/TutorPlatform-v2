@@ -3,6 +3,7 @@ using FluentValidation;
 using Mediator;
 using Microsoft.Extensions.Logging;
 using TutorPlatform.Application.Ai.Abstractions;
+using TutorPlatform.Application.Ai.Rag;
 using TutorPlatform.Application.Ai.Safety;
 using TutorPlatform.Application.Ai.Usage;
 using TutorPlatform.Application.Auth;
@@ -19,8 +20,12 @@ namespace TutorPlatform.Application.Ai.Chat;
 /// hợp lệ → chủ sở hữu (404) → còn chỗ → kiểm duyệt đầu vào (chặn 400; tự hại ⇒ câu mẫu, không qua model) → máy chạy mô hình sẵn
 /// sàng (503) → hạn mức ngày (429) → quyền sinh (409/503). <paramref name="Mode"/> bỏ trống: học viên Hint, gia sư Explain.
 /// </summary>
-public sealed record SendAssistantMessageCommand(Guid ConversationId, string Content, AiMode? Mode)
-    : ICommand<Result<AssistantReply>>
+public sealed record SendAssistantMessageCommand(
+    Guid ConversationId,
+    string Content,
+    AiMode? Mode,
+    IReadOnlyList<Guid>? DocumentIds = null
+) : ICommand<Result<AssistantReply>>
 {
     public const int ContentMaxLength = AiMessage.UserContentMaxLength;
 }
@@ -55,6 +60,7 @@ public sealed partial class SendAssistantMessageCommandHandler(
     IModerationData moderation,
     AiPreconditions preconditions,
     AiQuotaService quota,
+    RagService rag,
     IAiConcurrencyGate gate,
     PromptBuilder prompts,
     AssistantGenerator generator,
@@ -137,12 +143,48 @@ public sealed partial class SendAssistantMessageCommandHandler(
                 )
                 : null;
 
+            var retrieved = await rag.RetrieveAsync(
+                userId,
+                conversation,
+                check.Masked,
+                command.DocumentIds,
+                cancellationToken
+            );
+            if (retrieved.IsFailure)
+            {
+                lease.Value.Dispose();
+                await quota.RefundChatAsync(userId, CancellationToken.None);
+                return retrieved.Error;
+            }
+
             var userMessage = AiMessage.FromUser(conversation.Id, mode, check.Clean, now);
             conversation.RegisterMessage(now, check.Clean);
             db.Add(userMessage);
             await db.SaveChangesAsync(cancellationToken);
 
-            var built = prompts.Build(new PromptContext(mode, check.Masked, history, subject));
+            var chunks = retrieved.Value.Chunks;
+            var built = prompts.Build(
+                new PromptContext(
+                    mode,
+                    check.Masked,
+                    history,
+                    subject,
+                    retrieved.Value.ScopeHasDocuments ? new RagPromptInput(chunks) : null
+                )
+            );
+            var citations = chunks
+                .Select(
+                    (c, i) =>
+                        new AiCitationDto(
+                            i + 1,
+                            c.DocumentId,
+                            c.ChunkId,
+                            c.Title,
+                            c.Page,
+                            Snippet(c.Content)
+                        )
+                )
+                .ToList();
             var assistantId = Guid.CreateVersion7();
             var meta = new AiMetaEvent(
                 conversation.Id,
@@ -151,9 +193,14 @@ public sealed partial class SendAssistantMessageCommandHandler(
                 mode,
                 built.Version,
                 settings.ChatModel,
-                Grounded: false
+                Grounded: citations.Count > 0
             );
-            var request = new GenerationRequest(built.Messages, meta, []);
+            var request = new GenerationRequest(
+                built.Messages,
+                meta,
+                citations,
+                retrieved.Value.ScopeHasDocuments
+            );
             return new AssistantReply(
                 ct => RunAsync(request, conversation, assistantId, userId, ct),
                 lease.Value
@@ -166,6 +213,32 @@ public sealed partial class SendAssistantMessageCommandHandler(
             throw;
         }
     }
+
+    private static readonly System.Text.Json.JsonSerializerOptions Json = new(
+        System.Text.Json.JsonSerializerDefaults.Web
+    );
+
+    private static string Snippet(string content)
+    {
+        var flat = content.ReplaceLineEndings(" ").Trim();
+        return flat.Length <= 300 ? flat : flat[..299] + "…";
+    }
+
+    /// <summary>Trích dẫn lưu cùng tin: mọi đoạn đã cấp (chỉ số ổn định để client dựng nút [n]); rỗng khi bị kiểm duyệt.</summary>
+    private static string CitationsJson(GenerationRequest request, GenerationOutcome outcome) =>
+        request.Citations.Count == 0 || outcome.Status == AiMessageStatus.Moderated
+            ? "[]"
+            : System.Text.Json.JsonSerializer.Serialize(
+                request.Citations.Select(c => new
+                {
+                    index = c.Index,
+                    documentId = c.DocumentId,
+                    chunkId = c.ChunkId,
+                    title = c.Title,
+                    page = c.Page,
+                }),
+                Json
+            );
 
     private async Task<IReadOnlyList<HistoryItem>> LoadHistoryAsync(
         Guid conversationId,
@@ -192,7 +265,9 @@ public sealed partial class SendAssistantMessageCommandHandler(
         rows.Reverse();
         var items = rows.Select(r => new HistoryItem(
                 r.Role == AiMessageRole.User,
-                PiiMasker.Mask(r.Content)
+                r.Role == AiMessageRole.User
+                    ? PiiMasker.Mask(r.Content)
+                    : CitationValidator.Sanitize(PiiMasker.Mask(r.Content), 0)
             ))
             .ToList();
         return HistoryWindow.Select(
@@ -278,7 +353,13 @@ public sealed partial class SendAssistantMessageCommandHandler(
     )
     {
         var outcome = new GenerationOutcome();
-        var filter = new AiOutputGuard(moderation.Blocked, Messages.AiModeratedReply);
+        IOutputFilter filter = new AiOutputGuard(moderation.Blocked, Messages.AiModeratedReply);
+        if (request.RagActive)
+        {
+            // Gỡ [n] không trỏ tới đoạn đã cấp ngay khi stream (client không bao giờ thấy trích dẫn ma).
+            filter = new CitationStreamFilter(filter, request.Citations.Count);
+        }
+
         try
         {
             await foreach (
@@ -290,25 +371,31 @@ public sealed partial class SendAssistantMessageCommandHandler(
         }
         finally
         {
-            await PersistAsync(request.Meta, conversation, assistantId, userId, outcome, filter);
+            await PersistAsync(request, conversation, assistantId, userId, outcome, filter);
         }
     }
 
     /// <summary>Lưu tin trợ giảng (kể cả phần dở khi huỷ/hết hạn) bằng token riêng: client đã ngắt thì vẫn lưu được.</summary>
     private async Task PersistAsync(
-        AiMetaEvent meta,
+        GenerationRequest request,
         AiConversation conversation,
         Guid assistantId,
         Guid userId,
         GenerationOutcome outcome,
-        AiOutputGuard filter
+        IOutputFilter filter
     )
     {
+        var meta = request.Meta;
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         try
         {
             var content =
                 outcome.Status == AiMessageStatus.Moderated ? filter.Replacement : outcome.Text;
+            if (request.RagActive && outcome.Status != AiMessageStatus.Moderated)
+            {
+                content = CitationValidator.Sanitize(content, request.Citations.Count);
+            }
+
             var now = conversation.NextTimestamp(time.GetUtcNow());
             db.Add(
                 AiMessage.FromAssistant(
@@ -323,7 +410,8 @@ public sealed partial class SendAssistantMessageCommandHandler(
                     outcome.OutputTokens,
                     outcome.TtftMs,
                     outcome.DurationMs,
-                    now
+                    now,
+                    CitationsJson(request, outcome)
                 )
             );
             if (conversation.MessageCount < AiConversation.MaxMessages)

@@ -32,6 +32,7 @@ public sealed record AiMetaEvent(
 public sealed record AiCitationDto(
     int Index,
     Guid DocumentId,
+    Guid ChunkId,
     string Title,
     int? Page,
     string Snippet

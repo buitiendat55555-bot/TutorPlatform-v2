@@ -1,0 +1,119 @@
+using Microsoft.Extensions.AI;
+using TutorPlatform.Application.Ai.Abstractions;
+using TutorPlatform.Application.Ai.Documents;
+using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Domain.Ai;
+
+namespace TutorPlatform.Application.Ai.Rag;
+
+/// <summary>
+/// Truy xuất ngữ cảnh cho một câu hỏi. THỨ TỰ BẢO MẬT: (1) tính tập tài liệu được phép của người hỏi trong SQL
+/// (<see cref="DocumentAccess.Readable"/>) giao với phạm vi hội thoại/tài liệu người dùng chọn; (2) embed câu hỏi
+/// (<c>search_query:</c>); (3) chỉ tìm vector TRONG tập đó (<see cref="IRagRetriever"/>) — không bao giờ tìm toàn cục rồi lọc sau.
+/// </summary>
+public sealed class RagService(
+    IQueryExecutor executor,
+    DocumentAccess access,
+    IEmbeddingGenerator<string, Embedding<float>> embeddings,
+    IRagRetriever retriever,
+    IAiAvailability availability,
+    AiSettings settings
+)
+{
+    /// <summary>Số tài liệu tối đa đưa vào một truy vấn.</summary>
+    public const int MaxScopeDocuments = 500;
+
+    public async Task<Result<RagResult>> RetrieveAsync(
+        Guid userId,
+        AiConversation conversation,
+        string question,
+        IReadOnlyCollection<Guid>? documentIds,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(conversation);
+        var readable = access.Readable(userId);
+        var requested = documentIds?.Distinct().Take(MaxScopeDocuments).ToList();
+
+        IQueryable<LearningDocument> scope;
+        if (requested is { Count: > 0 })
+        {
+            // Tài liệu được chỉ định mà mình không đọc được ⇒ 404 (không tiết lộ có tồn tại hay không).
+            var found = await executor.CountAsync(
+                readable.Where(d => requested.Contains(d.Id)),
+                cancellationToken
+            );
+            if (found != requested.Count)
+            {
+                return AiErrors.DocumentNotFound;
+            }
+
+            scope = readable.Where(d => requested.Contains(d.Id));
+        }
+        else if (conversation.BookingId is { } bookingId)
+        {
+            scope = readable.Where(d =>
+                d.BookingId == bookingId || (d.BookingId == null && d.OwnerId == userId)
+            );
+        }
+        else
+        {
+            scope = readable;
+        }
+
+        var allowed = await executor.ToListAsync(
+            scope
+                .Where(d => d.Status == DocumentStatus.Ready && d.ChunkCount > 0)
+                .OrderByDescending(d => d.CreatedAt)
+                .Select(d => d.Id)
+                .Take(MaxScopeDocuments),
+            cancellationToken
+        );
+        if (allowed.Count == 0)
+        {
+            return RagResult.None;
+        }
+
+        float[] vector;
+        try
+        {
+            var generated = await embeddings.GenerateAsync(
+                [EmbeddingPrefixes.ForQuery(question)],
+                cancellationToken: cancellationToken
+            );
+            vector = generated[0].Vector.ToArray();
+        }
+        catch (Exception ex)
+            when (ex
+                    is HttpRequestException
+                        or IOException
+                        or TimeoutException
+                        or TaskCanceledException
+                && !cancellationToken.IsCancellationRequested
+            )
+        {
+            availability.ReportConnectionFailure();
+            return AiErrors.Unavailable;
+        }
+
+        if (vector.Length != settings.EmbeddingDimensions)
+        {
+            return AiErrors.Unavailable;
+        }
+
+        var chunks = await retriever.SearchAsync(
+            allowed,
+            vector,
+            question,
+            new RagSearchOptions(
+                settings.Rag.TopK,
+                settings.Rag.Candidates,
+                settings.Rag.MaxDistance,
+                settings.Rag.Hybrid
+            ),
+            cancellationToken
+        );
+        return new RagResult(true, chunks);
+    }
+}

@@ -835,4 +835,71 @@
   <data name="AiModeInvalid" xml:space="preserve">
     <value>Chế độ trả lời phải là Hint, Explain hoặc Answer.</value>
   </data>
+  <data name="AiDocumentNotFound" xml:space="preserve">
+    <value>Không tìm thấy tài liệu.</value>
+    <comment>ai.document_not_found (404)</comment>
+  </data>
+  <data name="AiDocumentFileRequired" xml:space="preserve">
+    <value>Hãy chọn một tệp để tải lên.</value>
+  </data>
+  <data name="AiDocumentEmpty" xml:space="preserve">
+    <value>Tệp trống.</value>
+  </data>
+  <data name="AiDocumentTooLarge" xml:space="preserve">
+    <value>Tài liệu vượt quá {0} MB.</value>
+    <comment>ai.document_too_large; {0}: dung lượng tối đa (MB)</comment>
+  </data>
+  <data name="AiDocumentInvalidType" xml:space="preserve">
+    <value>Chỉ nhận PDF, DOCX (không macro), Markdown hoặc văn bản thuần UTF-8, và đuôi tên tệp phải khớp nội dung.</value>
+    <comment>ai.document_invalid_type</comment>
+  </data>
+  <data name="AiDocumentQuotaExceeded" xml:space="preserve">
+    <value>Bạn đã dùng hết {0} MB dung lượng tài liệu. Hãy xoá bớt tài liệu cũ.</value>
+    <comment>ai.document_quota_exceeded; {0}: hạn mức (MB)</comment>
+  </data>
+  <data name="AiDocumentNoText" xml:space="preserve">
+    <value>Không đọc được chữ trong tài liệu (có thể là bản quét ảnh hoặc tài liệu rỗng).</value>
+    <comment>ai.document_no_text</comment>
+  </data>
+  <data name="AiDocumentUnreadable" xml:space="preserve">
+    <value>Tài liệu bị hỏng, đặt mật khẩu hoặc không đọc được.</value>
+    <comment>ai.document_unreadable</comment>
+  </data>
+  <data name="AiDocumentTooManyPages" xml:space="preserve">
+    <value>Tài liệu có quá nhiều trang (tối đa {0} trang).</value>
+    <comment>ai.document_too_many_pages; {0}: số trang tối đa</comment>
+  </data>
+  <data name="AiDocumentTooLong" xml:space="preserve">
+    <value>Tài liệu có quá nhiều chữ để xử lý.</value>
+    <comment>ai.document_too_long</comment>
+  </data>
+  <data name="AiDocumentProcessingFailed" xml:space="preserve">
+    <value>Không xử lý được tài liệu sau nhiều lần thử. Bạn thử tải lại sau nhé.</value>
+    <comment>ai.document_processing_failed</comment>
+  </data>
+  <data name="AiDocumentTitleRequired" xml:space="preserve">
+    <value>Hãy nhập tiêu đề tài liệu (tối đa 200 ký tự).</value>
+  </data>
+  <data name="AiNoteRequired" xml:space="preserve">
+    <value>Hãy nhập nội dung ghi chú (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="AiDocumentFileMissing" xml:space="preserve">
+    <value>Tệp gốc của tài liệu không còn.</value>
+    <comment>ai.document_file_missing</comment>
+  </data>
+  <data name="NotificationDocumentProcessedTitle" xml:space="preserve">
+    <value>Tài liệu đã sẵn sàng</value>
+  </data>
+  <data name="NotificationDocumentProcessedBody" xml:space="preserve">
+    <value>Trợ giảng đã đọc xong "{0}". Bạn có thể hỏi về tài liệu này.</value>
+    <comment>{0}: tiêu đề tài liệu</comment>
+  </data>
+  <data name="NotificationDocumentFailedTitle" xml:space="preserve">
+    <value>Không xử lý được tài liệu</value>
+  </data>
+  <data name="NotificationDocumentFailedBody" xml:space="preserve">
+    <value>Trợ giảng không đọc được "{0}". Bạn kiểm tra lại tệp rồi tải lên lần nữa nhé.</value>
+    <comment>{0}: tiêu đề tài liệu</comment>
+  </data>
 </root>

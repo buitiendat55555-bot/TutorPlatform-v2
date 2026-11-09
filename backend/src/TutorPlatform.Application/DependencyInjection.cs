@@ -54,6 +54,8 @@ public static class DependencyInjection
         services.AddScoped<Ai.Chat.AssistantGenerator>();
         services.AddScoped<Ai.Safety.AiInputGuard>();
         services.AddScoped<Ai.Usage.AiQuotaService>();
+        services.AddScoped<Ai.Documents.DocumentAccess>();
+        services.AddScoped<Ai.Rag.RagService>();
 
         return services;
     }

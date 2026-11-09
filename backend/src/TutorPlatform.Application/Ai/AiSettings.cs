@@ -53,7 +53,14 @@ public sealed record AiSettings
     /// <summary>Ngân sách ngữ cảnh lịch sử (token ước lượng).</summary>
     public int HistoryTokenBudget { get; init; } = 2500;
 
+    /// <summary>Số chiều vector embedding (phải khớp cột <c>vector(N)</c>).</summary>
+    public int EmbeddingDimensions { get; init; } = 768;
+
     public AiQuotaSettings Quota { get; init; } = new();
+
+    public AiDocumentSettings Documents { get; init; } = new();
+
+    public AiRagSettings Rag { get; init; } = new();
 }
 
 /// <summary>Hạn mức mỗi ngày (giờ Việt Nam) cho mỗi người dùng.</summary>
@@ -66,4 +73,51 @@ public sealed record AiQuotaSettings
     public int TranscribePerDay { get; init; } = 40;
 
     public int OutputTokensPerDay { get; init; } = 60_000;
+}
+
+/// <summary>Giới hạn tài liệu học (nguồn RAG).</summary>
+public sealed record AiDocumentSettings
+{
+    public long MaxBytes { get; init; } = 10 * 1024 * 1024;
+
+    public int MaxPages { get; init; } = 100;
+
+    /// <summary>Tổng số ký tự văn bản trích tối đa mỗi tài liệu.</summary>
+    public int MaxChars { get; init; } = 200_000;
+
+    public long PerUserStorageBytes { get; init; } = 100L * 1024 * 1024;
+
+    /// <summary>Số tài liệu worker nhận mỗi vòng.</summary>
+    public int BatchSize { get; init; } = 3;
+
+    /// <summary>Số đoạn embed mỗi lần gọi.</summary>
+    public int EmbedBatchSize { get; init; } = 16;
+
+    /// <summary>Tài liệu ở Processing quá lâu (worker chết giữa chừng) được nhận lại sau thời gian này.</summary>
+    public TimeSpan StaleProcessingAfter { get; init; } = TimeSpan.FromMinutes(10);
+
+    /// <summary>Chờ khi máy chạy mô hình chưa bật.</summary>
+    public TimeSpan AiUnavailableDelay { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>Độ lùi cơ sở khi thử lại sau lỗi (nhân đôi mỗi lần).</summary>
+    public TimeSpan RetryBaseDelay { get; init; } = TimeSpan.FromSeconds(20);
+}
+
+/// <summary>Tham số truy xuất RAG.</summary>
+public sealed record AiRagSettings
+{
+    public int TopK { get; init; } = 5;
+
+    /// <summary>Số ứng viên lấy từ HNSW trước khi chọn top-k.</summary>
+    public int Candidates { get; init; } = 20;
+
+    /// <summary>Khoảng cách cosine tối đa để một đoạn được coi là liên quan.</summary>
+    public double MaxDistance { get; init; } = 0.55;
+
+    public int ChunkChars { get; init; } = 1500;
+
+    public int OverlapChars { get; init; } = 150;
+
+    /// <summary>Gộp thêm kết quả khớp từ khoá (RRF) với kết quả vector.</summary>
+    public bool Hybrid { get; init; }
 }
