@@ -17,6 +17,10 @@ abstract final class ErrorMessages {
   static const notFound = 'Không tìm thấy dữ liệu yêu cầu.';
   static const tooManyRequests =
       'Thao tác quá nhanh. Bạn chờ một lát rồi thử lại.';
+  static const realtimeNotConnected =
+      'Đang mất kết nối. Tin sẽ được gửi qua đường dự phòng, bạn thử lại nhé.';
+  static const realtimeInterrupted =
+      'Kết nối bị gián đoạn khi đang gửi. Bạn thử lại nhé.';
   static const validation =
       'Thông tin chưa hợp lệ. Kiểm tra lại các trường được đánh dấu.';
 }

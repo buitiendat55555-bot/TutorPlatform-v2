@@ -36,7 +36,7 @@ class SecureTokenStore implements TokenStore {
     try {
       return await _storage.read(key: key);
     } on Object catch (e) {
-      debugPrint('TokenStore: không đọc được $key (${e.runtimeType})');
+      debugPrint('TokenStore: cannot read $key (${e.runtimeType})');
       return null;
     }
   }
@@ -45,7 +45,7 @@ class SecureTokenStore implements TokenStore {
     try {
       await _storage.write(key: key, value: value);
     } on Object catch (e) {
-      debugPrint('TokenStore: không ghi được $key (${e.runtimeType})');
+      debugPrint('TokenStore: cannot write $key (${e.runtimeType})');
     }
   }
 
@@ -67,7 +67,7 @@ class SecureTokenStore implements TokenStore {
     try {
       await _storage.delete(key: refreshTokenKey);
     } on Object catch (e) {
-      debugPrint('TokenStore: không xoá được token (${e.runtimeType})');
+      debugPrint('TokenStore: cannot delete token (${e.runtimeType})');
     }
   }
 }

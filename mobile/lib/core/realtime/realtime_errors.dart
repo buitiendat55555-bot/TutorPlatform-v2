@@ -8,11 +8,6 @@ final RegExp _closed = RegExp(
   caseSensitive: false,
 );
 
-const String realtimeNotConnected =
-    'Đang mất kết nối. Tin sẽ được gửi qua đường dự phòng, bạn thử lại nhé.';
-const String realtimeInterrupted =
-    'Kết nối bị gián đoạn khi đang gửi. Bạn thử lại nhé.';
-
 /// Mã lỗi của `HubException` (thông điệp chỉ chứa mã), hoặc mã nghiệp vụ của
 /// lỗi REST. `null` nếu không nhận dạng được.
 String? realtimeErrorCode(Object error) {
@@ -34,7 +29,9 @@ bool isConversationNotFound(Object error) {
 
 /// Câu tiếng Việt cho lỗi realtime (hub hoặc REST dự phòng).
 String realtimeErrorMessage(Object error) {
-  if (error is HubNotConnectedException) return realtimeNotConnected;
+  if (error is HubNotConnectedException) {
+    return ErrorMessages.realtimeNotConnected;
+  }
   if (error is AppException) return errorMessage(error);
   final code = realtimeErrorCode(error);
   if (code == 'validation_failed') return ErrorMessages.validation;
@@ -42,6 +39,8 @@ String realtimeErrorMessage(Object error) {
     final byCode = errorCodeMessages[code];
     if (byCode != null) return byCode;
   }
-  if (_closed.hasMatch(error.toString())) return realtimeInterrupted;
+  if (_closed.hasMatch(error.toString())) {
+    return ErrorMessages.realtimeInterrupted;
+  }
   return ErrorMessages.generic;
 }

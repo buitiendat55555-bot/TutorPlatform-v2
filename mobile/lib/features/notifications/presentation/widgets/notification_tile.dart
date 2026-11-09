@@ -65,7 +65,7 @@ class NotificationTile extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      formatRelative(n.createdAt),
+                      formatRelative(n.createdAt, context.l10n),
                       style: theme.textTheme.bodySmall?.copyWith(color: muted),
                     ),
                   ],

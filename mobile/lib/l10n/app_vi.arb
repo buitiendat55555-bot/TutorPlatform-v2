@@ -1246,5 +1246,11 @@
   "aiFeatureReviewBody": "Sinh câu hỏi trắc nghiệm, thẻ ghi nhớ và tóm tắt buổi học.",
   "aiFeatureVoiceTitle": "Hỏi bằng giọng nói",
   "aiFeatureVoiceBody": "Nói câu hỏi, trợ giảng sẽ chuyển thành chữ và trả lời.",
-  "aiFindTutor": "Tìm gia sư trong lúc chờ"
+  "aiFindTutor": "Tìm gia sư trong lúc chờ",
+  "relativeToday": "Hôm nay, {time}",
+  "@relativeToday": {"placeholders": {"time": {"type": "String"}}},
+  "relativeYesterday": "Hôm qua, {time}",
+  "@relativeYesterday": {"placeholders": {"time": {"type": "String"}}},
+  "relativeTomorrow": "Ngày mai, {time}",
+  "@relativeTomorrow": {"placeholders": {"time": {"type": "String"}}}
 }

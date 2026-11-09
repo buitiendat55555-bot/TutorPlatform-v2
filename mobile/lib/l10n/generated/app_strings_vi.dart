@@ -2275,4 +2275,19 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get aiFindTutor => 'Tìm gia sư trong lúc chờ';
+
+  @override
+  String relativeToday(String time) {
+    return 'Hôm nay, $time';
+  }
+
+  @override
+  String relativeYesterday(String time) {
+    return 'Hôm qua, $time';
+  }
+
+  @override
+  String relativeTomorrow(String time) {
+    return 'Ngày mai, $time';
+  }
 }

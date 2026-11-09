@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:tutorplatform/l10n/generated/app_strings.dart';
 
 /// Giờ Việt Nam (UTC+7, không có DST) nên cộng cố định, không cần gói
 /// timezone. DTO giữ UTC; chỉ đổi khi hiển thị (quy tắc 8).
@@ -29,7 +30,7 @@ String formatDateTime(DateTime time) =>
     DateFormat('HH:mm, dd/MM/yyyy', 'vi').format(toVn(time));
 
 /// "Hôm nay", "Hôm qua", hoặc ngày đầy đủ; kèm giờ khi cùng ngày.
-String formatRelative(DateTime time, {DateTime? now}) {
+String formatRelative(DateTime time, AppStrings strings, {DateTime? now}) {
   final target = toVn(time);
   final today = toVn(now ?? DateTime.now());
   final dayDiff = DateTime.utc(
@@ -38,8 +39,8 @@ String formatRelative(DateTime time, {DateTime? now}) {
     today.day,
   ).difference(DateTime.utc(target.year, target.month, target.day)).inDays;
   final hm = DateFormat('HH:mm', 'vi').format(target);
-  if (dayDiff == 0) return 'Hôm nay, $hm';
-  if (dayDiff == 1) return 'Hôm qua, $hm';
-  if (dayDiff == -1) return 'Ngày mai, $hm';
+  if (dayDiff == 0) return strings.relativeToday(hm);
+  if (dayDiff == 1) return strings.relativeYesterday(hm);
+  if (dayDiff == -1) return strings.relativeTomorrow(hm);
   return formatDate(time);
 }

@@ -71,7 +71,7 @@ class AuthInterceptor extends Interceptor {
     } on AppException {
       handler.next(err);
     } on Object {
-      // Mọi lỗi khác ở nhánh gửi lại (vd. StateError) cũng phải kết thúc request.
+      // Mọi lỗi khác ở nhánh gửi lại (vd. StateError) cũng phải kết thúc.
       handler.next(err);
     }
   }

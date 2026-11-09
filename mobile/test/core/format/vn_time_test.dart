@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
+import 'package:tutorplatform/l10n/generated/app_strings_vi.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('vi'));
@@ -41,15 +42,15 @@ void main() {
 
     test('hôm nay / hôm qua / ngày mai', () {
       expect(
-        formatRelative(DateTime.utc(2026, 11, 8, 1), now: now),
+        formatRelative(DateTime.utc(2026, 11, 8, 1), AppStringsVi(), now: now),
         'Hôm nay, 08:00',
       );
       expect(
-        formatRelative(DateTime.utc(2026, 11, 7, 3), now: now),
+        formatRelative(DateTime.utc(2026, 11, 7, 3), AppStringsVi(), now: now),
         'Hôm qua, 10:00',
       );
       expect(
-        formatRelative(DateTime.utc(2026, 11, 9, 3), now: now),
+        formatRelative(DateTime.utc(2026, 11, 9, 3), AppStringsVi(), now: now),
         'Ngày mai, 10:00',
       );
     });
@@ -57,14 +58,18 @@ void main() {
     test('sát nửa đêm VN tính theo ngày VN, không theo UTC', () {
       // 17:30Z ngày 8 = 00:30 VN ngày 9 => "Ngày mai".
       expect(
-        formatRelative(DateTime.utc(2026, 11, 8, 17, 30), now: now),
+        formatRelative(
+          DateTime.utc(2026, 11, 8, 17, 30),
+          AppStringsVi(),
+          now: now,
+        ),
         'Ngày mai, 00:30',
       );
     });
 
     test('xa hơn => ngày đầy đủ', () {
       expect(
-        formatRelative(DateTime.utc(2026, 10, 1, 3), now: now),
+        formatRelative(DateTime.utc(2026, 10, 1, 3), AppStringsVi(), now: now),
         '01/10/2026',
       );
     });

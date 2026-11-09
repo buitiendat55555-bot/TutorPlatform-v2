@@ -123,7 +123,7 @@ abstract final class HttpDateParser {
     final m = RegExp(
       r'^\w{3}, (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$',
     ).firstMatch(input);
-    if (m == null) throw FormatException('Ngày HTTP không hợp lệ', input);
+    if (m == null) throw FormatException('Invalid HTTP date', input);
     const months = [
       'Jan',
       'Feb',
@@ -139,7 +139,7 @@ abstract final class HttpDateParser {
       'Dec',
     ];
     final month = months.indexOf(m.group(2)!) + 1;
-    if (month == 0) throw FormatException('Tháng không hợp lệ', input);
+    if (month == 0) throw FormatException('Invalid month', input);
     return DateTime.utc(
       int.parse(m.group(3)!),
       month,

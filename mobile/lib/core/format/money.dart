@@ -17,11 +17,11 @@ int parseVnd(Object? value) {
   if (value is int) return value;
   if (value is num) {
     if (value == value.truncate()) return value.toInt();
-    throw FormatException('Số tiền không nguyên', value);
+    throw FormatException('Amount is not an integer', value);
   }
   if (value is String) {
     final parsed = num.tryParse(value.trim());
     if (parsed != null) return parseVnd(parsed);
   }
-  throw FormatException('Số tiền không hợp lệ', value);
+  throw FormatException('Invalid amount', value);
 }

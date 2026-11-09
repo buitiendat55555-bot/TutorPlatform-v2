@@ -4137,6 +4137,24 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Tìm gia sư trong lúc chờ'**
   String get aiFindTutor;
+
+  /// No description provided for @relativeToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay, {time}'**
+  String relativeToday(String time);
+
+  /// No description provided for @relativeYesterday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua, {time}'**
+  String relativeYesterday(String time);
+
+  /// No description provided for @relativeTomorrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày mai, {time}'**
+  String relativeTomorrow(String time);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

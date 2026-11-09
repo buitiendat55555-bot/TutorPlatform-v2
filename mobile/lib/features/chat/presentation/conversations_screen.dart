@@ -148,7 +148,7 @@ class _ConversationTile extends ConsumerWidget {
                       ),
                       if (at != null)
                         Text(
-                          formatRelative(at),
+                          formatRelative(at, context.l10n),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: muted,
                           ),
