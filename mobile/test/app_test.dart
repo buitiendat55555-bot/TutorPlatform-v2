@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tutorplatform/app/app.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+
+import 'support/pump_app.dart';
+import 'support/test_backend.dart';
 
 void main() {
   testWidgets('hiển thị tên ứng dụng TutorPlatform ở màn hình đầu', (
     tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: TutorPlatformApp()));
-    await tester.pumpAndSettle();
+    await pumpApp(tester, backend: TestBackend());
 
-    expect(find.text('TutorPlatform'), findsOneWidget);
+    expect(find.text('Bạn muốn học gì hôm nay?'), findsOneWidget);
   });
 
   test('màu primary của theme khớp token web', () {

@@ -1,0 +1,330 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
+import 'package:tutorplatform/core/realtime/hub_manager.dart';
+import 'package:tutorplatform/core/realtime/realtime_errors.dart';
+import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
+import 'package:tutorplatform/features/classroom/domain/whiteboard_state.dart';
+
+/// Mã lỗi nghĩa là buổi học không còn vào được ⇒ màn "Buổi học đã kết thúc".
+const Set<String> classroomEndedCodes = {
+  'classroom.session_unavailable',
+  'classroom.outside_window',
+};
+
+enum RoomNoticeKind { peerJoined, peerLeft, boardCleared, snapshotSaved, error }
+
+/// Thông báo thoáng qua (snackbar); UI dịch sang tiếng Việt.
+@immutable
+class RoomNotice {
+  const new(this.kind, {this.name, this.count, this.message});
+
+  final RoomNoticeKind kind;
+  final String? name;
+  final int? count;
+
+  /// Dành cho `error`: câu tiếng Việt đã dựng.
+  final String? message;
+}
+
+/// Phòng học `/hubs/classroom` của một buổi: `JoinSession` khi hub kết nối (và
+/// lại sau mỗi lần nối lại, vì kết nối mới chưa ở phòng nào), người trong
+/// phòng, bảng trắng, chuyển tín hiệu WebRTC. Nét/undo đi qua hàng đợi <= 50
+/// sự kiện/giây (server giới hạn 60).
+class ClassroomRoomController extends ChangeNotifier {
+  new({
+    required this._hub,
+    required this.sessionId,
+    required this.myId,
+    required this._onSignal,
+    required this._onPeerChanged,
+  }) {
+    board = WhiteboardState(
+      userId: myId,
+      onStroke: (s) => _queue.push(_Outgoing.draw(s)),
+      onUndo: (id) => _queue.push(_Outgoing.undo(id)),
+    );
+    _queue = RateLimitedQueue<_Outgoing>(_sendOutgoing);
+  }
+
+  final HubManager _hub;
+  final String sessionId;
+  final String myId;
+  final void Function(SignalMessage message) _onSignal;
+  final void Function({required bool present}) _onPeerChanged;
+
+  late final WhiteboardState board;
+  late final RateLimitedQueue<_Outgoing> _queue;
+
+  final _notices = StreamController<RoomNotice>.broadcast();
+  final List<void Function()> _cleanups = [];
+  bool _started = false;
+  bool _disposed = false;
+  bool _joined = false;
+  bool _joining = false;
+  bool _saving = false;
+  Object? _joinError;
+  String? _endedCode;
+  Participant? _peer;
+
+  Stream<RoomNotice> get notices => _notices.stream;
+  bool get joined => _joined;
+  bool get saving => _saving;
+  Object? get joinError => _joinError;
+
+  /// Mã lỗi khiến buổi học không còn vào được (nếu có).
+  String? get endedCode => _endedCode;
+  Participant? get peer => _peer;
+  HubStatus get hubStatus => _hub.statusOf(HubName.classroom);
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  void _emit(RoomNotice n) {
+    if (!_disposed && !_notices.isClosed) _notices.add(n);
+  }
+
+  bool _mine(Object? e) => e is Map && e['sessionId'] == sessionId;
+
+  /// Mở hub và vào phòng. Gọi một lần.
+  void start() {
+    if (_started) return;
+    _started = true;
+    _cleanups.add(_hub.acquire(HubName.classroom));
+    void on(String event, void Function(Map<Object?, Object?> e) handler) {
+      _cleanups.add(
+        _hub.on(HubName.classroom, event, (args) {
+          final e = args?.firstOrNull;
+          if (e is Map && _mine(e)) handler(e);
+        }),
+      );
+    }
+
+    on('PeerJoined', (e) {
+      final id = e['userId'];
+      if (id is! String || id == myId) return;
+      _peer = Participant(
+        userId: id,
+        fullName: (e['fullName'] as String?) ?? '',
+      );
+      _emit(RoomNotice(RoomNoticeKind.peerJoined, name: _peer!.fullName));
+      _onPeerChanged(present: true);
+      _notify();
+    });
+    on('PeerLeft', (e) {
+      if (e['userId'] == myId) return;
+      final p = _peer;
+      if (p == null) return;
+      _peer = null;
+      _emit(RoomNotice(RoomNoticeKind.peerLeft, name: p.fullName));
+      _onPeerChanged(present: false);
+      _notify();
+    });
+    on('StrokeDrawn', (e) {
+      final stroke = Stroke.tryParse(e['stroke']);
+      if (stroke != null) board.add(stroke);
+    });
+    on('StrokeUndone', (e) {
+      final id = e['strokeId'];
+      if (id is String) board.remove([id]);
+    });
+    on('BoardCleared', (e) {
+      board.clear();
+      _emit(RoomNotice(RoomNoticeKind.boardCleared, name: _peer?.fullName));
+    });
+    on('SignalReceived', (e) {
+      if (e['fromUserId'] == myId) return;
+      final type = SignalType.parse(e['type']);
+      if (type != null) {
+        _onSignal(SignalMessage(type: type, payload: e['payload']));
+      }
+    });
+
+    // Vào phòng mỗi khi hub (lại) kết nối: kết nối mới chưa ở phòng nào.
+    final sub = _hub.statusChanges.listen((change) {
+      if (change.$1 != HubName.classroom) return;
+      if (change.$2 == HubStatus.connected) {
+        unawaited(_join());
+      } else {
+        _joined = false;
+        _notify();
+      }
+    });
+    _cleanups.add(() => unawaited(sub.cancel()));
+    if (_hub.isConnected(HubName.classroom)) unawaited(_join());
+    _notify();
+  }
+
+  Future<void> _join() async {
+    if (_joining || _disposed) return;
+    _joining = true;
+    try {
+      final res = await _hub.invoke(HubName.classroom, 'JoinSession', [
+        sessionId,
+      ]);
+      if (_disposed) return;
+      final map = res is Map ? res : const <Object?, Object?>{};
+      final strokes = <Stroke>[
+        for (final s in (map['strokes'] as List?) ?? const <Object?>[])
+          ?Stroke.tryParse(s),
+      ];
+      board.reset(strokes);
+      final others = ((map['participants'] as List?) ?? const [])
+          .whereType<Map<Object?, Object?>>()
+          .map((p) => Participant.fromJson(p.cast<String, Object?>()))
+          .where((p) => p.userId != myId);
+      _peer = others.firstOrNull;
+      _joined = true;
+      _joinError = null;
+      _onPeerChanged(present: _peer != null);
+    } on Object catch (e) {
+      if (_disposed) return;
+      final code = realtimeErrorCode(e);
+      if (code != null && classroomEndedCodes.contains(code)) {
+        _endedCode = code;
+      } else {
+        _joinError = e;
+      }
+    } finally {
+      _joining = false;
+      _notify();
+    }
+  }
+
+  /// Thử vào lại sau lỗi (nối lại hub nếu cần).
+  void retry() {
+    _joinError = null;
+    _notify();
+    if (_hub.isConnected(HubName.classroom)) {
+      unawaited(_join());
+    } else {
+      _hub.retry(HubName.classroom);
+    }
+  }
+
+  /// Gửi tín hiệu WebRTC tới đối phương (bỏ qua im lặng nếu hub đang nối lại).
+  void sendSignal(Map<String, Object?> signal) {
+    try {
+      unawaited(
+        _hub
+            .invoke(HubName.classroom, 'SendSignal', [sessionId, signal])
+            .then<void>((_) {})
+            .catchError((Object e) => _fail(e, quiet: true)),
+      );
+    } on Object catch (e) {
+      _fail(e, quiet: true);
+    }
+  }
+
+  void _sendOutgoing(_Outgoing item) {
+    final Future<Object?> call;
+    try {
+      call = item.stroke != null
+          ? _hub.invoke(HubName.classroom, 'DrawStroke', [
+              sessionId,
+              item.stroke!.toJson(),
+            ])
+          : _hub.invoke(HubName.classroom, 'UndoStroke', [
+              sessionId,
+              item.undoId!,
+            ]);
+    } on Object catch (e) {
+      _drawFailed(item, e);
+      return;
+    }
+    unawaited(
+      call.then<void>((_) {}).catchError((Object e) => _drawFailed(item, e)),
+    );
+  }
+
+  void _drawFailed(_Outgoing item, Object error) {
+    // Nét không lưu được (bảng đầy, quá nhanh, mất kết nối…) ⇒ gỡ khỏi bảng
+    // cục bộ để hai bên khớp nhau.
+    if (item.stroke != null) board.remove([item.stroke!.id]);
+    _fail(error);
+  }
+
+  void _fail(Object error, {bool quiet = false}) {
+    final code = realtimeErrorCode(error);
+    if (code != null && classroomEndedCodes.contains(code)) {
+      _endedCode = code;
+      _notify();
+      return;
+    }
+    if (!quiet) {
+      _emit(
+        RoomNotice(RoomNoticeKind.error, message: realtimeErrorMessage(error)),
+      );
+    }
+  }
+
+  Future<void> clearBoard() async {
+    try {
+      await _hub.invoke(HubName.classroom, 'ClearBoard', [sessionId]);
+      board.clear();
+    } on Object catch (e) {
+      _fail(e);
+    }
+  }
+
+  Future<void> saveSnapshot() async {
+    _saving = true;
+    _notify();
+    try {
+      final res = await _hub.invoke(HubName.classroom, 'SaveSnapshot', [
+        sessionId,
+      ]);
+      final count = res is Map ? (res['strokeCount'] as num?)?.toInt() : null;
+      _emit(
+        RoomNotice(
+          RoomNoticeKind.snapshotSaved,
+          count: count ?? board.strokeCount,
+        ),
+      );
+    } on Object catch (e) {
+      _fail(e);
+    } finally {
+      _saving = false;
+      _notify();
+    }
+  }
+
+  /// Rời phòng: `LeaveSession` (nếu còn kết nối) rồi nhả hub.
+  Future<void> leave() async {
+    if (_hub.isConnected(HubName.classroom)) {
+      try {
+        await _hub.invoke(HubName.classroom, 'LeaveSession', [sessionId]);
+      } on Object {
+        // Đã rời / mất kết nối: server tự dọn khi ngắt.
+      }
+    }
+    _release();
+  }
+
+  void _release() {
+    for (final c in _cleanups) {
+      c();
+    }
+    _cleanups.clear();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _queue.dispose();
+    _release();
+    board.dispose();
+    unawaited(_notices.close());
+    super.dispose();
+  }
+}
+
+class _Outgoing {
+  const new draw(Stroke this.stroke) : undoId = null;
+  const new undo(String this.undoId) : stroke = null;
+
+  final Stroke? stroke;
+  final String? undoId;
+}

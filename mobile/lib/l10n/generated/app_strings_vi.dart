@@ -1,0 +1,2309 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_strings.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Vietnamese (`vi`).
+class AppStringsVi extends AppStrings {
+  AppStringsVi([String locale = 'vi']) : super(locale);
+
+  @override
+  String get appName => 'TutorPlatform';
+
+  @override
+  String get homeTagline =>
+      'Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI chạy ngay trên máy của bạn.';
+
+  @override
+  String get homeFindTutor => 'Tìm gia sư';
+
+  @override
+  String get homeLogin => 'Đăng nhập';
+
+  @override
+  String get homeRegister => 'Tạo tài khoản';
+
+  @override
+  String get commonRetry => 'Thử lại';
+
+  @override
+  String get commonCancel => 'Huỷ';
+
+  @override
+  String get commonClose => 'Đóng';
+
+  @override
+  String get commonLoading => 'Đang tải…';
+
+  @override
+  String get commonEmptyTitle => 'Chưa có gì ở đây';
+
+  @override
+  String get commonErrorTitle => 'Không tải được dữ liệu';
+
+  @override
+  String get commonBack => 'Quay lại';
+
+  @override
+  String get commonComingSoon => 'Sắp có';
+
+  @override
+  String get navExplore => 'Khám phá';
+
+  @override
+  String get navSchedule => 'Lịch học';
+
+  @override
+  String get navMessages => 'Tin nhắn';
+
+  @override
+  String get navWallet => 'Ví';
+
+  @override
+  String get navAccount => 'Tài khoản';
+
+  @override
+  String get navTutorOverview => 'Tổng quan';
+
+  @override
+  String get navTutorSchedule => 'Lịch dạy';
+
+  @override
+  String get placeholderBody =>
+      'Màn hình này sẽ có trong các bước tiếp theo của giai đoạn 6.';
+
+  @override
+  String get sessionChecking => 'Đang kiểm tra phiên đăng nhập…';
+
+  @override
+  String get sessionOfflineTitle => 'Chưa kết nối được máy chủ';
+
+  @override
+  String get sessionOfflineBody =>
+      'Phiên đăng nhập của bạn vẫn được giữ. Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get sessionExpired =>
+      'Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.';
+
+  @override
+  String get forbiddenTitle => 'Bạn không có quyền xem trang này';
+
+  @override
+  String get forbiddenBody =>
+      'Trang này dành cho vai trò khác. Quay về trang chủ của bạn.';
+
+  @override
+  String get forbiddenHome => 'Về trang chủ';
+
+  @override
+  String get adminTitle => 'Quản trị dùng trên web';
+
+  @override
+  String get adminBody =>
+      'Các thao tác quản trị chưa có trên ứng dụng di động. Hãy mở trang web TutorPlatform trên máy tính.';
+
+  @override
+  String get fieldEmail => 'Email';
+
+  @override
+  String get fieldEmailHint => 'ban@vidu.vn';
+
+  @override
+  String get fieldPassword => 'Mật khẩu';
+
+  @override
+  String get fieldFullName => 'Họ và tên';
+
+  @override
+  String get fieldFullNameHint => 'Nguyễn Minh Anh';
+
+  @override
+  String get fieldPasswordHint => 'Ít nhất 8 ký tự, có ít nhất một chữ số.';
+
+  @override
+  String get showPassword => 'Hiện mật khẩu';
+
+  @override
+  String get hidePassword => 'Ẩn mật khẩu';
+
+  @override
+  String get validationEmailRequired => 'Vui lòng nhập email.';
+
+  @override
+  String get validationEmailInvalid => 'Email chưa đúng định dạng.';
+
+  @override
+  String get validationPasswordRequired => 'Vui lòng nhập mật khẩu.';
+
+  @override
+  String get validationPasswordMin => 'Mật khẩu cần ít nhất 8 ký tự.';
+
+  @override
+  String get validationPasswordMax => 'Mật khẩu tối đa 128 ký tự.';
+
+  @override
+  String get validationPasswordDigit => 'Mật khẩu cần có ít nhất một chữ số.';
+
+  @override
+  String get validationFullNameLength => 'Họ và tên cần từ 2 đến 100 ký tự.';
+
+  @override
+  String get loginTitle => 'Đăng nhập';
+
+  @override
+  String get loginDescription =>
+      'Chào mừng bạn quay lại. Đăng nhập để xem lịch học và tin nhắn.';
+
+  @override
+  String get loginForgot => 'Quên mật khẩu?';
+
+  @override
+  String get loginSubmit => 'Đăng nhập';
+
+  @override
+  String get loginNoAccount => 'Chưa có tài khoản?';
+
+  @override
+  String get loginRegister => 'Đăng ký';
+
+  @override
+  String get loginResendConfirmation => 'Gửi lại email xác nhận';
+
+  @override
+  String get loginResendSent =>
+      'Đã gửi lại email xác nhận. Kiểm tra hộp thư (cả mục thư rác) nhé.';
+
+  @override
+  String get registerTitle => 'Tạo tài khoản';
+
+  @override
+  String get registerDescription =>
+      'Miễn phí. Bạn cần xác nhận email trước khi đăng nhập.';
+
+  @override
+  String get registerRoleLegend => 'Bạn muốn';
+
+  @override
+  String get registerRoleStudent => 'Tôi muốn học';
+
+  @override
+  String get registerRoleStudentBody => 'Tìm gia sư, đặt lịch, ôn bài cùng AI.';
+
+  @override
+  String get registerRoleTutor => 'Tôi muốn dạy';
+
+  @override
+  String get registerRoleTutorBody => 'Lập hồ sơ, mở lịch rảnh, nhận học viên.';
+
+  @override
+  String get registerSubmit => 'Tạo tài khoản';
+
+  @override
+  String get registerHasAccount => 'Đã có tài khoản?';
+
+  @override
+  String get registerLogin => 'Đăng nhập';
+
+  @override
+  String get checkEmailTitle => 'Kiểm tra email của bạn';
+
+  @override
+  String checkEmailBody(String email) {
+    return 'Chúng tôi đã gửi liên kết xác nhận tới $email. Mở liên kết đó trên điện thoại này, nhập lại mật khẩu để kích hoạt tài khoản rồi quay lại ứng dụng đăng nhập.';
+  }
+
+  @override
+  String get checkEmailNote =>
+      'Không thấy thư? Xem mục thư rác hoặc gửi lại sau ít phút.';
+
+  @override
+  String get checkEmailResend => 'Gửi lại email';
+
+  @override
+  String get checkEmailResent => 'Đã gửi lại email xác nhận.';
+
+  @override
+  String get checkEmailBackToLogin => 'Về trang đăng nhập';
+
+  @override
+  String get forgotTitle => 'Quên mật khẩu';
+
+  @override
+  String get forgotDescription =>
+      'Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu. Liên kết mở trên trang web.';
+
+  @override
+  String get forgotSubmit => 'Gửi liên kết';
+
+  @override
+  String get forgotSentTitle => 'Đã gửi hướng dẫn';
+
+  @override
+  String forgotSentBody(String email) {
+    return 'Nếu $email đã đăng ký, bạn sẽ nhận được thư có liên kết đặt lại mật khẩu trong vài phút.';
+  }
+
+  @override
+  String get forgotBackToLogin => 'Về trang đăng nhập';
+
+  @override
+  String get accountTitle => 'Tài khoản';
+
+  @override
+  String get accountEmail => 'Email';
+
+  @override
+  String get accountRoles => 'Vai trò';
+
+  @override
+  String get accountSwitchRole => 'Đổi vai trò';
+
+  @override
+  String accountCurrentRole(String role) {
+    return 'Đang dùng vai trò $role';
+  }
+
+  @override
+  String get accountLogout => 'Đăng xuất';
+
+  @override
+  String get accountLoggingOut => 'Đang đăng xuất…';
+
+  @override
+  String get roleStudent => 'Học viên';
+
+  @override
+  String get roleTutor => 'Gia sư';
+
+  @override
+  String get roleAdmin => 'Quản trị';
+
+  @override
+  String accountMemberSince(String date) {
+    return 'Tham gia từ $date';
+  }
+
+  @override
+  String get discoverGreeting => 'Bạn muốn học gì hôm nay?';
+
+  @override
+  String get discoverSearchHint => 'Tìm gia sư, môn học…';
+
+  @override
+  String get discoverSubjects => 'Môn học';
+
+  @override
+  String get discoverFeatured => 'Gia sư nổi bật';
+
+  @override
+  String get discoverSeeAll => 'Xem tất cả';
+
+  @override
+  String get discoverLoginPrompt =>
+      'Đăng nhập để đặt lịch và nhắn tin với gia sư.';
+
+  @override
+  String get discoverNoSubjects => 'Chưa có môn học nào.';
+
+  @override
+  String get discoverNoTutors => 'Chưa có gia sư nào được duyệt.';
+
+  @override
+  String get searchTitle => 'Tìm gia sư';
+
+  @override
+  String get searchFilters => 'Bộ lọc';
+
+  @override
+  String searchFiltersCount(String count) {
+    return 'Bộ lọc · $count';
+  }
+
+  @override
+  String searchResultCount(String count) {
+    return '$count gia sư';
+  }
+
+  @override
+  String get searchEmptyTitle => 'Không có gia sư khớp';
+
+  @override
+  String get searchEmptyBody => 'Thử bỏ bớt bộ lọc hoặc đổi từ khoá.';
+
+  @override
+  String get searchClearFilters => 'Xoá bộ lọc';
+
+  @override
+  String get searchLoadMoreError => 'Không tải thêm được. Chạm để thử lại.';
+
+  @override
+  String get filterTitle => 'Bộ lọc';
+
+  @override
+  String get filterSubject => 'Môn học';
+
+  @override
+  String get filterGrade => 'Cấp học';
+
+  @override
+  String get filterAll => 'Tất cả';
+
+  @override
+  String get filterPrice => 'Học phí mỗi giờ';
+
+  @override
+  String get filterPriceAny => 'Không giới hạn';
+
+  @override
+  String filterPriceRange(String min, String max) {
+    return '$min – $max';
+  }
+
+  @override
+  String filterPriceFrom(String min) {
+    return 'Từ $min';
+  }
+
+  @override
+  String filterPriceUpTo(String max) {
+    return 'Tới $max';
+  }
+
+  @override
+  String get filterRating => 'Đánh giá';
+
+  @override
+  String filterRatingAtLeast(String value) {
+    return 'Từ $value sao';
+  }
+
+  @override
+  String get filterMode => 'Hình thức';
+
+  @override
+  String get filterArea => 'Khu vực';
+
+  @override
+  String get filterAreaHint => 'Quận, thành phố…';
+
+  @override
+  String get filterSort => 'Sắp xếp';
+
+  @override
+  String get filterApply => 'Áp dụng';
+
+  @override
+  String get sortRating => 'Đánh giá cao nhất';
+
+  @override
+  String get sortPriceAsc => 'Giá thấp đến cao';
+
+  @override
+  String get sortPriceDesc => 'Giá cao đến thấp';
+
+  @override
+  String get sortExperience => 'Nhiều kinh nghiệm nhất';
+
+  @override
+  String get sortNewest => 'Mới tham gia';
+
+  @override
+  String get modeOnline => 'Online';
+
+  @override
+  String get modeOffline => 'Tại nhà';
+
+  @override
+  String get modeBoth => 'Online và tại nhà';
+
+  @override
+  String tutorPerHour(String price) {
+    return '$price/giờ';
+  }
+
+  @override
+  String tutorYears(String years) {
+    return '$years năm kinh nghiệm';
+  }
+
+  @override
+  String get tutorNoReviews => 'Chưa có đánh giá';
+
+  @override
+  String tutorRatingLabel(String rating, String count) {
+    return 'Đánh giá $rating trên 5, $count lượt';
+  }
+
+  @override
+  String get profileAbout => 'Giới thiệu';
+
+  @override
+  String get profileNoBio => 'Gia sư chưa viết phần giới thiệu.';
+
+  @override
+  String get profileSubjects => 'Môn dạy';
+
+  @override
+  String get profileAvailability => 'Lịch rảnh hằng tuần';
+
+  @override
+  String get profileAvailabilityNote => 'Theo giờ Việt Nam';
+
+  @override
+  String get profileNoAvailability => 'Gia sư chưa mở lịch rảnh.';
+
+  @override
+  String get profileReviews => 'Đánh giá';
+
+  @override
+  String get profileNoReviews => 'Chưa có đánh giá nào.';
+
+  @override
+  String get profileMoreReviews => 'Xem thêm đánh giá';
+
+  @override
+  String get profileVideo => 'Video giới thiệu';
+
+  @override
+  String get profileOpenVideo => 'Xem video';
+
+  @override
+  String get profileVideoFailed => 'Không mở được video.';
+
+  @override
+  String get profileBook => 'Đặt lịch';
+
+  @override
+  String get profileNotFoundTitle => 'Không tìm thấy gia sư';
+
+  @override
+  String get profileNotFoundBody =>
+      'Hồ sơ này không tồn tại hoặc chưa được duyệt.';
+
+  @override
+  String get profileBackToSearch => 'Về trang tìm gia sư';
+
+  @override
+  String get dayLong0 => 'Chủ nhật';
+
+  @override
+  String get dayLong1 => 'Thứ hai';
+
+  @override
+  String get dayLong2 => 'Thứ ba';
+
+  @override
+  String get dayLong3 => 'Thứ tư';
+
+  @override
+  String get dayLong4 => 'Thứ năm';
+
+  @override
+  String get dayLong5 => 'Thứ sáu';
+
+  @override
+  String get dayLong6 => 'Thứ bảy';
+
+  @override
+  String get dayShort0 => 'CN';
+
+  @override
+  String get dayShort1 => 'T2';
+
+  @override
+  String get dayShort2 => 'T3';
+
+  @override
+  String get dayShort3 => 'T4';
+
+  @override
+  String get dayShort4 => 'T5';
+
+  @override
+  String get dayShort5 => 'T6';
+
+  @override
+  String get dayShort6 => 'T7';
+
+  @override
+  String bookTitle(String name) {
+    return 'Đặt lịch với $name';
+  }
+
+  @override
+  String bookStepLabel(String step) {
+    return 'Bước $step/3';
+  }
+
+  @override
+  String get bookStepSubject => 'Môn học';
+
+  @override
+  String get bookStepTime => 'Thời gian';
+
+  @override
+  String get bookStepReview => 'Xem lại';
+
+  @override
+  String get bookSubjectLegend => 'Chọn môn và cấp học';
+
+  @override
+  String get bookModeLegend => 'Hình thức học';
+
+  @override
+  String get bookModeOnlineTitle => 'Học online';
+
+  @override
+  String get bookModeOnlineHint =>
+      'Vào phòng học trực tuyến ngay trong ứng dụng.';
+
+  @override
+  String get bookModeOfflineTitle => 'Học tại nhà';
+
+  @override
+  String bookModeOfflineHint(String area) {
+    return 'Học trực tiếp, khu vực $area.';
+  }
+
+  @override
+  String get bookModeOfflineHintNoArea =>
+      'Học trực tiếp, gia sư sẽ trao đổi địa điểm.';
+
+  @override
+  String get bookDuration => 'Thời lượng mỗi buổi';
+
+  @override
+  String bookDurationOption(String hours) {
+    return '$hours giờ';
+  }
+
+  @override
+  String get bookRepeat => 'Lặp lại hằng tuần';
+
+  @override
+  String get bookRepeatWeeks => 'Số tuần';
+
+  @override
+  String bookWeeksOption(String weeks) {
+    return '$weeks tuần';
+  }
+
+  @override
+  String get bookPickSlot => 'Chọn giờ bắt đầu';
+
+  @override
+  String get bookTimezone => 'Giờ Việt Nam (UTC+7)';
+
+  @override
+  String get bookPrevWeek => 'Tuần trước';
+
+  @override
+  String get bookNextWeek => 'Tuần sau';
+
+  @override
+  String bookWeekRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get bookNoSlotsDay => 'Không còn giờ trống';
+
+  @override
+  String get bookNoSlotsWeek => 'Tuần này không còn giờ trống. Thử tuần sau.';
+
+  @override
+  String get bookSlotRequired => 'Hãy chọn một khung giờ.';
+
+  @override
+  String get bookSlotsErrorTitle => 'Không tải được lịch bận của gia sư';
+
+  @override
+  String get bookReviewTitle => 'Xem lại lịch của bạn';
+
+  @override
+  String get bookReviewNote =>
+      'Bạn chưa bị trừ tiền. Sau khi tạo lịch, bạn có 15 phút để thanh toán và giữ chỗ.';
+
+  @override
+  String get bookSessions => 'Các buổi học';
+
+  @override
+  String get bookEdit => 'Sửa';
+
+  @override
+  String get bookContinue => 'Tiếp tục';
+
+  @override
+  String get bookBack => 'Quay lại';
+
+  @override
+  String get bookSubmit => 'Đặt lịch';
+
+  @override
+  String get bookSubmitting => 'Đang đặt…';
+
+  @override
+  String get bookTotal => 'Tổng cộng';
+
+  @override
+  String bookSessionCount(String count) {
+    return '$count buổi';
+  }
+
+  @override
+  String get bookNotBookable =>
+      'Gia sư này chưa có môn dạy hoặc chưa mở lịch rảnh nên chưa đặt được.';
+
+  @override
+  String get bookSlotRefreshed =>
+      'Mình đã tải lại các giờ trống, bạn chọn lại giờ nhé.';
+
+  @override
+  String get bookNotChosen => 'Chưa chọn giờ';
+
+  @override
+  String bookHourlyRate(String rate) {
+    return 'Học phí $rate/giờ';
+  }
+
+  @override
+  String bookSlotSelected(String slot) {
+    return 'Đã chọn: $slot';
+  }
+
+  @override
+  String get checkoutTitle => 'Thanh toán';
+
+  @override
+  String get checkoutMethod => 'Chọn cách thanh toán';
+
+  @override
+  String get checkoutVnpay => 'VNPay';
+
+  @override
+  String get checkoutVnpayHint =>
+      'Thẻ ATM, QR hoặc thẻ quốc tế qua cổng VNPay.';
+
+  @override
+  String checkoutWallet(String balance) {
+    return 'Ví TutorPlatform · $balance';
+  }
+
+  @override
+  String get checkoutWalletPlain => 'Ví TutorPlatform';
+
+  @override
+  String get checkoutWalletHint =>
+      'Trừ trực tiếp từ số dư, không cần chuyển khoản.';
+
+  @override
+  String checkoutWalletInsufficient(String missing) {
+    return 'Thiếu $missing. Chọn VNPay để thanh toán.';
+  }
+
+  @override
+  String get checkoutWalletUnavailable => 'Không đọc được số dư ví.';
+
+  @override
+  String get checkoutPolicy =>
+      'Tiền được giữ an toàn trong ví escrow và chỉ chuyển cho gia sư sau khi buổi học hoàn thành. Huỷ sớm hơn 24 giờ được hoàn đủ.';
+
+  @override
+  String checkoutPay(String amount) {
+    return 'Thanh toán $amount';
+  }
+
+  @override
+  String get checkoutPaying => 'Đang xử lý…';
+
+  @override
+  String checkoutHold(String time) {
+    return 'Giữ chỗ còn $time';
+  }
+
+  @override
+  String get checkoutExpiredTitle => 'Hết thời gian giữ chỗ';
+
+  @override
+  String get checkoutExpiredBody =>
+      'Lịch này đã quá hạn thanh toán và được nhả lại cho người khác. Bạn đặt lại giờ khác nhé.';
+
+  @override
+  String get checkoutRebook => 'Đặt lại';
+
+  @override
+  String get checkoutAlreadyPaidTitle => 'Lịch này đã được thanh toán';
+
+  @override
+  String get checkoutAlreadyPaidBody =>
+      'Bạn có thể xem chi tiết trong Lịch học.';
+
+  @override
+  String get checkoutNotPayableTitle => 'Lịch này không thể thanh toán';
+
+  @override
+  String get checkoutNotPayableBody =>
+      'Lịch đã bị huỷ, bị từ chối hoặc hết hạn.';
+
+  @override
+  String get checkoutUnsafeUrl =>
+      'Đường dẫn thanh toán không an toàn nên mình không mở.';
+
+  @override
+  String get payWebTitle => 'Cổng thanh toán';
+
+  @override
+  String get payWebClose => 'Đóng cổng thanh toán';
+
+  @override
+  String get payWebLeaveTitle => 'Bạn chưa thanh toán xong?';
+
+  @override
+  String get payWebLeaveBody =>
+      'Nếu đã thanh toán, mình sẽ kiểm tra lại kết quả. Nếu chưa, bạn vẫn thanh toán lại được trong thời gian giữ chỗ.';
+
+  @override
+  String get payWebStay => 'Tiếp tục thanh toán';
+
+  @override
+  String get payWebLeave => 'Thoát và kiểm tra';
+
+  @override
+  String get payWebLoadFailed => 'Không tải được trang thanh toán.';
+
+  @override
+  String get payWebBlocked =>
+      'Mình đã chặn một liên kết không thuộc cổng thanh toán.';
+
+  @override
+  String get resultPendingTitle => 'Đang xác nhận thanh toán…';
+
+  @override
+  String get resultPendingBody =>
+      'Cổng thanh toán đang báo kết quả về hệ thống, thường mất vài giây.';
+
+  @override
+  String get resultSuccessTitle => 'Thanh toán thành công';
+
+  @override
+  String resultSuccessBody(String amount) {
+    return 'Đã nhận $amount. Lịch học của bạn đang chờ gia sư xác nhận.';
+  }
+
+  @override
+  String get resultFailedTitle => 'Thanh toán chưa thành công';
+
+  @override
+  String get resultFailedBody =>
+      'Bạn chưa bị trừ tiền. Thử lại hoặc chọn cách thanh toán khác.';
+
+  @override
+  String get resultExpiredTitle => 'Giao dịch đã hết hạn';
+
+  @override
+  String get resultExpiredBody =>
+      'Giao dịch này quá hạn nên không còn hiệu lực. Bạn có thể thanh toán lại nếu lịch còn giữ chỗ.';
+
+  @override
+  String get resultTimeoutTitle => 'Chưa nhận được kết quả';
+
+  @override
+  String get resultTimeoutBody =>
+      'Chưa nhận được kết quả thanh toán. Xem lại trong Lịch học sau ít phút; nếu đã bị trừ tiền, hệ thống sẽ tự cập nhật.';
+
+  @override
+  String get resultInvalidTitle => 'Thiếu mã giao dịch';
+
+  @override
+  String get resultInvalidBody =>
+      'Đường dẫn này không có mã giao dịch để kiểm tra.';
+
+  @override
+  String get resultViewBookings => 'Xem lịch học';
+
+  @override
+  String get resultViewBooking => 'Xem chi tiết lịch';
+
+  @override
+  String get resultRetry => 'Thanh toán lại';
+
+  @override
+  String outcomeReference(String reference) {
+    return 'Mã giao dịch: $reference';
+  }
+
+  @override
+  String get paymentResponse24 => 'Bạn đã huỷ giao dịch trên cổng thanh toán.';
+
+  @override
+  String get paymentResponse11 => 'Hết thời gian chờ thanh toán.';
+
+  @override
+  String get paymentResponse51 => 'Tài khoản không đủ số dư.';
+
+  @override
+  String get paymentResponse65 =>
+      'Tài khoản vượt hạn mức giao dịch trong ngày.';
+
+  @override
+  String get paymentResponse75 => 'Ngân hàng đang bảo trì.';
+
+  @override
+  String get paymentResponse79 =>
+      'Nhập sai mật khẩu thanh toán quá số lần cho phép.';
+
+  @override
+  String get bookingDetailTitle => 'Chi tiết lịch học';
+
+  @override
+  String get tutorPerHourSuffix => '/giờ';
+
+  @override
+  String bookSlotFree(String time) {
+    return '$time, còn trống';
+  }
+
+  @override
+  String bookSlotUnavailable(String time) {
+    return '$time, không chọn được';
+  }
+
+  @override
+  String get bookWeeksDecrease => 'Giảm số tuần';
+
+  @override
+  String get bookWeeksIncrease => 'Tăng số tuần';
+
+  @override
+  String get bookDayFull => 'Hết giờ trống';
+
+  @override
+  String get bookRepeatHint =>
+      'Cùng giờ mỗi tuần, tiền thanh toán một lần cho cả các buổi.';
+
+  @override
+  String get bookLoadingTutor => 'Đang tải thông tin gia sư…';
+
+  @override
+  String get checkoutLeaveTitle => 'Rời trang thanh toán?';
+
+  @override
+  String get checkoutPaidWithWalletTitle => 'Thanh toán thành công';
+
+  @override
+  String checkoutPaidWithWalletBody(String amount) {
+    return 'Đã trừ $amount từ ví. Lịch học của bạn đang chờ gia sư xác nhận.';
+  }
+
+  @override
+  String get checkoutRedirecting => 'Đang mở cổng thanh toán…';
+
+  @override
+  String get bookingsTitle => 'Lịch học';
+
+  @override
+  String get bookingsTabUpcoming => 'Sắp tới';
+
+  @override
+  String get bookingsTabPending => 'Chờ xác nhận';
+
+  @override
+  String get bookingsTabCompleted => 'Đã xong';
+
+  @override
+  String get bookingsTabCancelled => 'Đã huỷ';
+
+  @override
+  String get bookingsEndedFilterLabel => 'Loại lịch đã kết thúc';
+
+  @override
+  String get bookingsEndedCancelled => 'Đã huỷ';
+
+  @override
+  String get bookingsEndedRejected => 'Bị từ chối';
+
+  @override
+  String get bookingsEndedExpired => 'Hết hạn';
+
+  @override
+  String get bookingsAwaitingTitle => 'Đang giữ chỗ, chờ thanh toán';
+
+  @override
+  String get bookingsPay => 'Thanh toán';
+
+  @override
+  String get bookingsFindTutor => 'Tìm gia sư';
+
+  @override
+  String bookingsSubjectGrade(String subject, String grade) {
+    return '$subject · $grade';
+  }
+
+  @override
+  String bookingsWithTutor(String name) {
+    return 'với $name';
+  }
+
+  @override
+  String bookingsWithStudent(String name) {
+    return 'học viên $name';
+  }
+
+  @override
+  String bookingsSessionCount(int count) {
+    return '$count buổi';
+  }
+
+  @override
+  String bookingsRecurringCount(int count) {
+    return 'Định kỳ · $count buổi';
+  }
+
+  @override
+  String get bookingsNoNextSession => 'Không còn buổi sắp tới';
+
+  @override
+  String bookingsMonthShort(int month) {
+    return 'Th$month';
+  }
+
+  @override
+  String get bookingsJoin => 'Vào lớp';
+
+  @override
+  String bookingsJoinOpensAt(String time) {
+    return 'Mở lúc $time';
+  }
+
+  @override
+  String get bookingsReviewed => 'Đã đánh giá';
+
+  @override
+  String get bookingsReview => 'Viết đánh giá';
+
+  @override
+  String get bookingsEmptyUpcomingTitle => 'Chưa có buổi học sắp tới';
+
+  @override
+  String get bookingsEmptyUpcomingBody =>
+      'Tìm một gia sư phù hợp và đặt buổi đầu tiên.';
+
+  @override
+  String get bookingsEmptyPendingTitle => 'Không có lịch chờ xác nhận';
+
+  @override
+  String get bookingsEmptyPendingBody =>
+      'Lịch mới đặt sẽ nằm ở đây tới khi gia sư xác nhận.';
+
+  @override
+  String get bookingsEmptyCompletedTitle => 'Chưa có buổi học nào hoàn thành';
+
+  @override
+  String get bookingsEmptyCompletedBody =>
+      'Sau mỗi buổi học, bạn có thể đánh giá gia sư tại đây.';
+
+  @override
+  String get bookingsEmptyCancelledTitle => 'Không có lịch nào ở mục này';
+
+  @override
+  String get bookingsEmptyCancelledBody =>
+      'Lịch bị huỷ, bị từ chối hoặc hết hạn giữ chỗ sẽ hiện ở đây.';
+
+  @override
+  String get bookingStatusAwaitingPayment => 'Chờ thanh toán';
+
+  @override
+  String get bookingStatusPending => 'Chờ xác nhận';
+
+  @override
+  String get bookingStatusConfirmed => 'Đã xác nhận';
+
+  @override
+  String get bookingStatusCompleted => 'Hoàn thành';
+
+  @override
+  String get bookingStatusCancelled => 'Đã huỷ';
+
+  @override
+  String get bookingStatusRejected => 'Bị từ chối';
+
+  @override
+  String get bookingStatusExpired => 'Hết hạn';
+
+  @override
+  String get bookingStatusUnknown => 'Không rõ';
+
+  @override
+  String get sessionStatusUpcoming => 'Sắp tới';
+
+  @override
+  String get sessionStatusLive => 'Đang diễn ra';
+
+  @override
+  String get sessionStatusScheduled => 'Đã lên lịch';
+
+  @override
+  String get sessionStatusAwaitingClose => 'Chờ gia sư chốt buổi';
+
+  @override
+  String get sessionStatusCompleted => 'Hoàn thành';
+
+  @override
+  String get sessionStatusCancelled => 'Đã huỷ';
+
+  @override
+  String get sessionStatusNoShow => 'Vắng mặt';
+
+  @override
+  String get payoutUnpaid => 'Chưa thanh toán';
+
+  @override
+  String get payoutHeld => 'Đang giữ';
+
+  @override
+  String get payoutReleasePending => 'Chờ giải ngân';
+
+  @override
+  String get payoutReleased => 'Đã giải ngân';
+
+  @override
+  String get payoutRefunded => 'Đã hoàn tiền';
+
+  @override
+  String get payoutDisputed => 'Đang khiếu nại';
+
+  @override
+  String get detailBack => 'Lịch học';
+
+  @override
+  String get detailSessionsTitle => 'Các buổi học';
+
+  @override
+  String get detailPaymentTitle => 'Thanh toán';
+
+  @override
+  String get detailTotal => 'Tổng';
+
+  @override
+  String get detailHeld => 'Đang giữ';
+
+  @override
+  String get detailReleased => 'Đã giải ngân';
+
+  @override
+  String get detailRefunded => 'Đã hoàn';
+
+  @override
+  String get detailHourlyRate => 'Học phí';
+
+  @override
+  String detailPerHour(String rate) {
+    return '$rate/giờ';
+  }
+
+  @override
+  String get detailMode => 'Hình thức';
+
+  @override
+  String get detailModeOnline => 'Online';
+
+  @override
+  String get detailModeOffline => 'Tại nhà';
+
+  @override
+  String get detailTypeSingle => 'Một buổi';
+
+  @override
+  String get detailTypeRecurring => 'Định kỳ hằng tuần';
+
+  @override
+  String get detailCreatedAt => 'Đặt lúc';
+
+  @override
+  String get detailPay => 'Thanh toán ngay';
+
+  @override
+  String get detailCancel => 'Huỷ lịch';
+
+  @override
+  String detailCancelledAt(String time) {
+    return 'Huỷ lúc $time.';
+  }
+
+  @override
+  String get detailCancelledByStudent => 'Bạn đã huỷ lịch này.';
+
+  @override
+  String get detailCancelledByTutor => 'Gia sư đã huỷ lịch này.';
+
+  @override
+  String detailReason(String reason) {
+    return 'Lý do: $reason';
+  }
+
+  @override
+  String get detailRejectedInfo =>
+      'Gia sư đã từ chối lịch này. Học phí đã hoàn về ví của bạn.';
+
+  @override
+  String get detailRejectedInfoTutor =>
+      'Bạn đã từ chối lịch này. Học phí đã hoàn về ví học viên.';
+
+  @override
+  String get detailAwaitingPaymentInfo =>
+      'Khung giờ đang được giữ cho bạn. Thanh toán để gửi yêu cầu tới gia sư.';
+
+  @override
+  String get detailAwaitingPaymentInfoTutor =>
+      'Học viên đang giữ chỗ và chưa thanh toán. Yêu cầu chỉ tới bạn sau khi thanh toán xong.';
+
+  @override
+  String get detailPendingInfo =>
+      'Đã thanh toán. Gia sư sẽ xác nhận trong 48 giờ, quá hạn tự hoàn tiền.';
+
+  @override
+  String get detailPendingInfoTutor =>
+      'Yêu cầu đang chờ bạn xác nhận hoặc từ chối.';
+
+  @override
+  String get detailExpiredInfo =>
+      'Lịch hết hạn: chưa thanh toán kịp hoặc gia sư chưa xác nhận trong 48 giờ.';
+
+  @override
+  String get detailReviewTitle => 'Đánh giá';
+
+  @override
+  String get detailReviewDone => 'Bạn đã đánh giá lịch học này. Cảm ơn bạn!';
+
+  @override
+  String get detailReviewHint =>
+      'Chia sẻ cảm nhận sau buổi học để giúp học viên khác chọn gia sư.';
+
+  @override
+  String get detailReviewLocked =>
+      'Bạn đánh giá được sau khi có ít nhất một buổi hoàn thành.';
+
+  @override
+  String get detailReportIssue => 'Báo vấn đề';
+
+  @override
+  String get detailDisputeOpen => 'Đã gửi khiếu nại, đang chờ quản trị xử lý.';
+
+  @override
+  String detailDisputeUntil(String time) {
+    return 'Khiếu nại được tới $time';
+  }
+
+  @override
+  String get detailNotFound => 'Không tìm thấy lịch học này.';
+
+  @override
+  String get detailBackToList => 'Về Lịch học';
+
+  @override
+  String get cancelTitle => 'Huỷ lịch học này?';
+
+  @override
+  String get cancelPolicy =>
+      'Lịch chờ xác nhận: huỷ lúc nào cũng được hoàn 100%. Lịch đã xác nhận: huỷ trước giờ học ít nhất 24 giờ được hoàn 100% các buổi chưa học.';
+
+  @override
+  String get cancelRefund => 'Số tiền hoàn về ví';
+
+  @override
+  String get cancelRefundNone => 'Lịch chưa thanh toán, không có khoản hoàn.';
+
+  @override
+  String cancelSessionsCount(int count) {
+    return '$count buổi sẽ bị huỷ';
+  }
+
+  @override
+  String get cancelReasonLabel => 'Lý do (không bắt buộc)';
+
+  @override
+  String get cancelReasonHint => 'Ví dụ: trùng lịch thi ở trường';
+
+  @override
+  String get cancelReasonTooLong => 'Lý do tối đa 1000 ký tự.';
+
+  @override
+  String get cancelWindowPassed =>
+      'Buổi gần nhất bắt đầu trong vòng 24 giờ nên không còn huỷ được.';
+
+  @override
+  String get cancelKeep => 'Giữ lịch';
+
+  @override
+  String get cancelConfirm => 'Huỷ lịch';
+
+  @override
+  String get cancelSubmitting => 'Đang huỷ…';
+
+  @override
+  String get cancelSuccess => 'Đã huỷ lịch học.';
+
+  @override
+  String cancelSuccessRefund(String amount) {
+    return 'Đã huỷ lịch. $amount đã hoàn về ví của bạn.';
+  }
+
+  @override
+  String get reviewTitle => 'Đánh giá gia sư';
+
+  @override
+  String reviewDescription(String name) {
+    return 'Đánh giá của bạn hiển thị công khai trên hồ sơ của $name.';
+  }
+
+  @override
+  String get reviewRatingLabel => 'Chấm điểm';
+
+  @override
+  String reviewStars(int count) {
+    return '$count sao';
+  }
+
+  @override
+  String get reviewRatingRequired => 'Chọn số sao từ 1 đến 5.';
+
+  @override
+  String get reviewCommentLabel => 'Nhận xét (không bắt buộc)';
+
+  @override
+  String get reviewCommentHint => 'Gia sư giảng dễ hiểu, đúng giờ…';
+
+  @override
+  String get reviewCommentTooLong => 'Nhận xét tối đa 2000 ký tự.';
+
+  @override
+  String get reviewSubmit => 'Gửi đánh giá';
+
+  @override
+  String get reviewSubmitting => 'Đang gửi…';
+
+  @override
+  String get reviewSuccess => 'Đã gửi đánh giá. Cảm ơn bạn!';
+
+  @override
+  String get disputeTitle => 'Báo vấn đề về buổi học';
+
+  @override
+  String disputeDescription(String when) {
+    return 'Khiếu nại dừng việc chuyển tiền buổi $when cho gia sư tới khi quản trị xem xét. Bạn khiếu nại được trong 24 giờ sau buổi học.';
+  }
+
+  @override
+  String get disputeReasonLabel => 'Chuyện gì đã xảy ra?';
+
+  @override
+  String get disputeReasonHint =>
+      'Ví dụ: gia sư không vào lớp, buổi học kết thúc sớm 30 phút…';
+
+  @override
+  String get disputeReasonRequired => 'Vui lòng mô tả vấn đề.';
+
+  @override
+  String get disputeReasonTooLong => 'Mô tả tối đa 2000 ký tự.';
+
+  @override
+  String get disputeSubmit => 'Gửi khiếu nại';
+
+  @override
+  String get disputeSubmitting => 'Đang gửi…';
+
+  @override
+  String get disputeSuccess =>
+      'Đã gửi khiếu nại. Quản trị sẽ phản hồi qua thông báo.';
+
+  @override
+  String get classroomPlaceholderTitle => 'Phòng học';
+
+  @override
+  String get walletTitle => 'Ví';
+
+  @override
+  String get walletAvailable => 'Dùng được';
+
+  @override
+  String get walletEscrow => 'Đang giữ';
+
+  @override
+  String get walletWithdrawalHold => 'Chờ rút';
+
+  @override
+  String get walletBalanceLabel => 'Số dư ví';
+
+  @override
+  String get walletTransactionsTitle => 'Lịch sử giao dịch';
+
+  @override
+  String get walletEmptyTitle => 'Chưa có giao dịch nào';
+
+  @override
+  String get walletEmptyBody =>
+      'Thanh toán, hoàn tiền và giải ngân sẽ hiện ở đây.';
+
+  @override
+  String get walletViewBooking => 'Xem lịch học';
+
+  @override
+  String walletBalanceAfter(String amount) {
+    return 'Số dư sau: $amount';
+  }
+
+  @override
+  String get walletLoadMoreFailed => 'Không tải thêm được giao dịch.';
+
+  @override
+  String get walletJournalDeposit => 'Đang giữ';
+
+  @override
+  String get walletJournalWalletPayment => 'Đang giữ';
+
+  @override
+  String get walletJournalDepositToWallet => 'Nạp ví';
+
+  @override
+  String get walletJournalRelease => 'Đã giải ngân';
+
+  @override
+  String get walletJournalRefund => 'Hoàn tiền';
+
+  @override
+  String get walletJournalWithdrawalRequest => 'Chờ rút';
+
+  @override
+  String get walletJournalWithdrawalPaid => 'Đã rút';
+
+  @override
+  String get walletJournalWithdrawalReturned => 'Trả lại';
+
+  @override
+  String get walletJournalUnknown => 'Khác';
+
+  @override
+  String get walletAccountAvailable => 'Dùng được';
+
+  @override
+  String get walletAccountEscrow => 'Đang giữ';
+
+  @override
+  String get walletAccountWithdrawalHold => 'Chờ rút';
+
+  @override
+  String get walletAccountPlatformRevenue => 'Doanh thu';
+
+  @override
+  String get walletAccountGatewayClearing => 'Cổng thanh toán';
+
+  @override
+  String get walletAccountPayoutClearing => 'Chi trả';
+
+  @override
+  String get walletAccountUnknown => 'Khác';
+
+  @override
+  String get walletLoginPrompt => 'Đăng nhập để xem ví của bạn.';
+
+  @override
+  String get notificationsTitle => 'Thông báo';
+
+  @override
+  String get notificationsMarkAll => 'Đánh dấu đã đọc hết';
+
+  @override
+  String get notificationsView => 'Xem';
+
+  @override
+  String get notificationsMore => 'Xem thêm';
+
+  @override
+  String get notificationsEmptyTitle => 'Chưa có thông báo';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Thông báo về lịch học, thanh toán và tin nhắn sẽ hiện ở đây.';
+
+  @override
+  String get notificationsBell => 'Thông báo';
+
+  @override
+  String notificationsBellUnread(int count) {
+    return 'Thông báo, $count chưa đọc';
+  }
+
+  @override
+  String get notificationsUnreadMark => 'Chưa đọc';
+
+  @override
+  String get chatEmptyTitle => 'Chưa có tin nhắn nào';
+
+  @override
+  String get chatEmptyBody =>
+      'Hãy hỏi gia sư về lịch và cách học trước khi đặt.';
+
+  @override
+  String get chatFindTutor => 'Tìm gia sư';
+
+  @override
+  String get chatLoginPrompt => 'Đăng nhập để nhắn tin với gia sư.';
+
+  @override
+  String get chatYouPrefix => 'Bạn: ';
+
+  @override
+  String get chatPreviewImage => '[Ảnh]';
+
+  @override
+  String get chatPreviewFile => '[Tệp]';
+
+  @override
+  String get chatNoMessagesYet => 'Chưa có tin nhắn';
+
+  @override
+  String get chatNotFoundTitle => 'Không tìm thấy cuộc trò chuyện';
+
+  @override
+  String get chatNotFoundBody =>
+      'Cuộc trò chuyện không tồn tại hoặc bạn không thuộc cuộc trò chuyện này.';
+
+  @override
+  String get chatBackToList => 'Về tin nhắn';
+
+  @override
+  String get chatThreadEmpty => 'Hãy gửi lời chào đầu tiên.';
+
+  @override
+  String get chatComposerHint => 'Nhập tin nhắn…';
+
+  @override
+  String chatComposerLabel(String name) {
+    return 'Tin nhắn cho $name';
+  }
+
+  @override
+  String get chatSend => 'Gửi';
+
+  @override
+  String get chatAttach => 'Đính kèm';
+
+  @override
+  String get chatAttachImage => 'Ảnh';
+
+  @override
+  String get chatAttachFile => 'Tệp';
+
+  @override
+  String get chatRemoveAttachment => 'Bỏ tệp đính kèm';
+
+  @override
+  String chatTyping(String name) {
+    return '$name đang nhập…';
+  }
+
+  @override
+  String get chatSending => 'Đang gửi…';
+
+  @override
+  String get chatUploading => 'Đang tải tệp lên…';
+
+  @override
+  String get chatFailed => 'Chưa gửi được';
+
+  @override
+  String get chatRetry => 'Gửi lại';
+
+  @override
+  String get chatDiscard => 'Bỏ';
+
+  @override
+  String get chatSeen => 'Đã xem';
+
+  @override
+  String get chatReconnecting => 'Đang kết nối lại…';
+
+  @override
+  String get chatLoadMoreError => 'Không tải thêm được tin nhắn.';
+
+  @override
+  String get chatFileType =>
+      'Chỉ gửi được ảnh (JPG, PNG, WebP, GIF), PDF, DOCX, XLSX, PPTX hoặc TXT.';
+
+  @override
+  String get chatFileTooLarge => 'Tệp vượt quá 10 MB.';
+
+  @override
+  String get chatFileEmpty => 'Tệp rỗng.';
+
+  @override
+  String get chatTooLong => 'Tin nhắn tối đa 4000 ký tự.';
+
+  @override
+  String get chatPickFailed => 'Không đọc được tệp đã chọn.';
+
+  @override
+  String get chatDownload => 'Tải về';
+
+  @override
+  String get chatDownloadFailed => 'Không tải được tệp đính kèm.';
+
+  @override
+  String get chatSaved => 'Đã lưu tệp.';
+
+  @override
+  String get chatImageFailed => 'Không hiển thị được ảnh';
+
+  @override
+  String get chatMessageTutor => 'Nhắn tin';
+
+  @override
+  String get chatMessageStudent => 'Nhắn tin cho học viên';
+
+  @override
+  String get chatViewProfile => 'Xem hồ sơ';
+
+  @override
+  String get chatRoleTutor => 'Gia sư';
+
+  @override
+  String get chatRoleStudent => 'Học viên';
+
+  @override
+  String get chatToday => 'Hôm nay';
+
+  @override
+  String get chatYesterday => 'Hôm qua';
+
+  @override
+  String get chatLinkFailed => 'Không mở được đường dẫn.';
+
+  @override
+  String chatLinkConfirmTitle(String host) {
+    return 'Mở liên kết tới $host?';
+  }
+
+  @override
+  String get chatLinkConfirmBody =>
+      'Liên kết do người khác gửi. Chỉ mở nếu bạn tin tưởng.';
+
+  @override
+  String get chatLinkInsecure =>
+      'Liên kết này dùng http, không được mã hoá. Đừng nhập mật khẩu hay thông tin nhạy cảm.';
+
+  @override
+  String get chatLinkOpen => 'Mở';
+
+  @override
+  String get chatTitleFallback => 'Cuộc trò chuyện';
+
+  @override
+  String get classroomLobbyTitle => 'Sảnh phòng học';
+
+  @override
+  String classroomTitleLine(String subject, String name) {
+    return '$subject · $name';
+  }
+
+  @override
+  String get classroomLobbyWaitingTitle => 'Chưa tới giờ vào lớp';
+
+  @override
+  String get classroomLobbyOpenTitle => 'Phòng học đã mở';
+
+  @override
+  String classroomOpensAt(String time) {
+    return 'Mở lúc $time';
+  }
+
+  @override
+  String get classroomCountdownLabel => 'Còn';
+
+  @override
+  String get classroomJoin => 'Vào lớp';
+
+  @override
+  String get classroomJoinNoMediaHint =>
+      'Bạn vẫn có thể vào lớp chỉ với bảng trắng và nghe giọng đối phương.';
+
+  @override
+  String get classroomChecking => 'Đang kiểm tra thiết bị…';
+
+  @override
+  String get classroomPreviewNoCamera => 'Chưa có hình từ camera';
+
+  @override
+  String get classroomPreviewCameraOff => 'Camera đang tắt';
+
+  @override
+  String get classroomMicMute => 'Tắt micro';
+
+  @override
+  String get classroomMicUnmute => 'Bật micro';
+
+  @override
+  String get classroomCamOff => 'Tắt camera';
+
+  @override
+  String get classroomCamOn => 'Bật camera';
+
+  @override
+  String get classroomSwitchCamera => 'Đổi camera trước/sau';
+
+  @override
+  String get classroomSpeakerOn => 'Dùng loa ngoài';
+
+  @override
+  String get classroomSpeakerOff => 'Dùng loa trong';
+
+  @override
+  String get classroomPermTitle => 'Cho phép camera và micro';
+
+  @override
+  String get classroomPermBody =>
+      'Để thầy cô và học viên thấy và nghe nhau, ứng dụng cần dùng camera và micro. Chỉ khi bạn đồng ý, hệ thống mới hỏi quyền.';
+
+  @override
+  String get classroomPermAllow => 'Cho phép';
+
+  @override
+  String get classroomRationaleTitle => 'Vì sao cần quyền này?';
+
+  @override
+  String get classroomRationaleCamera =>
+      'Camera: để đối phương nhìn thấy bạn trong buổi học.';
+
+  @override
+  String get classroomRationaleMic => 'Micro: để hai bên trò chuyện với nhau.';
+
+  @override
+  String get classroomRationaleNote =>
+      'Hình và tiếng chỉ truyền trực tiếp giữa hai người trong buổi học, không được ghi lại.';
+
+  @override
+  String get classroomRationaleContinue => 'Tiếp tục';
+
+  @override
+  String get classroomRationaleLater => 'Để sau';
+
+  @override
+  String get classroomPermDeniedTitle => 'Chưa có quyền camera hoặc micro';
+
+  @override
+  String get classroomPermDeniedBody =>
+      'Bạn đã từ chối quyền. Mở cài đặt để cấp lại, hoặc vào lớp mà không bật camera và micro.';
+
+  @override
+  String get classroomOpenSettings => 'Mở cài đặt';
+
+  @override
+  String get classroomPermPartialBody =>
+      'Còn thiếu quyền camera hoặc micro. Bạn vẫn có thể vào lớp.';
+
+  @override
+  String get classroomMediaMissing =>
+      'Không mở được camera hoặc micro (đang bận hoặc không có). Bạn vẫn vào lớp được.';
+
+  @override
+  String get classroomMediaPending =>
+      'Chưa nhận được hình từ camera. Hãy trả lời hộp xin quyền của hệ thống.';
+
+  @override
+  String get classroomFallbackLink => 'Mở phòng học dự phòng';
+
+  @override
+  String get classroomTabVideo => 'Video';
+
+  @override
+  String get classroomTabBoard => 'Bảng trắng';
+
+  @override
+  String get classroomLeave => 'Rời lớp';
+
+  @override
+  String get classroomLeaveTitle => 'Rời lớp học?';
+
+  @override
+  String get classroomLeaveBody =>
+      'Bạn có thể vào lại trong thời gian cho phép.';
+
+  @override
+  String get classroomLeaveStay => 'Ở lại';
+
+  @override
+  String classroomRemaining(int minutes) {
+    return 'Còn $minutes phút';
+  }
+
+  @override
+  String classroomOvertime(int minutes) {
+    return 'Quá giờ $minutes phút';
+  }
+
+  @override
+  String get classroomStatusConnected => 'Đã kết nối';
+
+  @override
+  String get classroomStatusConnecting => 'Đang kết nối…';
+
+  @override
+  String get classroomStatusReconnecting => 'Đang kết nối lại…';
+
+  @override
+  String get classroomStatusDisconnected => 'Mất kết nối';
+
+  @override
+  String get classroomStatusLimited =>
+      'Quá nhiều kết nối đang mở. Đóng bớt thiết bị khác rồi thử lại.';
+
+  @override
+  String classroomPeerWaiting(String name) {
+    return 'Đang chờ $name vào lớp…';
+  }
+
+  @override
+  String get classroomVideoConnecting => 'Đang kết nối video…';
+
+  @override
+  String get classroomVideoLost =>
+      'Mất hình khá lâu. Bạn có thể thử phòng học dự phòng.';
+
+  @override
+  String get classroomCallEnded => 'Bạn đã dừng cuộc gọi video.';
+
+  @override
+  String get classroomCallAgain => 'Gọi lại';
+
+  @override
+  String get classroomHangup => 'Dừng video';
+
+  @override
+  String get classroomVideoUnsupported =>
+      'Thiết bị không hỗ trợ video. Bạn vẫn dùng được bảng trắng.';
+
+  @override
+  String get classroomYou => 'Bạn';
+
+  @override
+  String classroomNoVideoFromPeer(String name) {
+    return '$name chưa bật camera';
+  }
+
+  @override
+  String classroomPeerJoined(String name) {
+    return '$name đã vào lớp';
+  }
+
+  @override
+  String classroomPeerLeft(String name) {
+    return '$name đã rời lớp';
+  }
+
+  @override
+  String get classroomBoardCleared => 'Bảng đã được xoá';
+
+  @override
+  String classroomSaved(int count) {
+    return 'Đã lưu ảnh bảng ($count nét)';
+  }
+
+  @override
+  String get classroomEndedTitle => 'Buổi học đã kết thúc';
+
+  @override
+  String get classroomEndedBody => 'Đã quá thời gian vào lớp của buổi này.';
+
+  @override
+  String get classroomEndedUnavailable =>
+      'Buổi học không còn mở (đã huỷ hoặc hoàn tiền).';
+
+  @override
+  String get classroomBackToSchedule => 'Về lịch học';
+
+  @override
+  String get classroomErrorTitle => 'Không tải được phòng học';
+
+  @override
+  String get classroomNotFound => 'Không tìm thấy buổi học này.';
+
+  @override
+  String get classroomBoardLabel => 'Bảng trắng cộng tác';
+
+  @override
+  String get classroomToolbarLabel => 'Công cụ bảng trắng';
+
+  @override
+  String get classroomToolPen => 'Bút';
+
+  @override
+  String get classroomToolHighlighter => 'Bút nhấn';
+
+  @override
+  String get classroomToolEraser => 'Tẩy';
+
+  @override
+  String get classroomToolLine => 'Đường thẳng';
+
+  @override
+  String get classroomToolRect => 'Hình chữ nhật';
+
+  @override
+  String get classroomToolEllipse => 'Hình elip';
+
+  @override
+  String get classroomToolText => 'Chữ';
+
+  @override
+  String get classroomColorInk => 'Đen';
+
+  @override
+  String get classroomColorMoss => 'Xanh rêu';
+
+  @override
+  String get classroomColorClay => 'Cam đất';
+
+  @override
+  String get classroomColorRed => 'Đỏ';
+
+  @override
+  String get classroomColorBlue => 'Xanh dương';
+
+  @override
+  String get classroomColorYellow => 'Vàng';
+
+  @override
+  String get classroomUndo => 'Hoàn tác';
+
+  @override
+  String get classroomClear => 'Xoá bảng';
+
+  @override
+  String get classroomSave => 'Lưu ảnh bảng';
+
+  @override
+  String get classroomClearConfirmTitle => 'Xoá toàn bộ bảng?';
+
+  @override
+  String get classroomClearConfirmBody =>
+      'Cả hai bên sẽ không còn thấy nét vẽ. Ảnh bảng được lưu lại trước khi xoá.';
+
+  @override
+  String get classroomTextPrompt => 'Nhập chữ';
+
+  @override
+  String get classroomTextAdd => 'Thêm';
+
+  @override
+  String get classroomRotateHint =>
+      'Xoay ngang điện thoại để có bảng rộng hơn.';
+
+  @override
+  String get classroomBoardJoining => 'Đang vào phòng…';
+
+  @override
+  String tutorHomeGreeting(String name) {
+    return 'Chào $name';
+  }
+
+  @override
+  String get tutorHomeProfileApproved => 'Hồ sơ đã được duyệt';
+
+  @override
+  String get tutorHomeProfilePending => 'Hồ sơ đang chờ duyệt';
+
+  @override
+  String get tutorHomeProfileRejected => 'Hồ sơ bị từ chối';
+
+  @override
+  String get tutorHomeProfileNone => 'Bạn chưa tạo hồ sơ gia sư';
+
+  @override
+  String get tutorHomeProfileWebNote =>
+      'Hồ sơ, bằng cấp và lịch rảnh được quản lý trên web.';
+
+  @override
+  String tutorHomeProfileReason(String reason) {
+    return 'Lý do: $reason';
+  }
+
+  @override
+  String get tutorHomeBalanceTitle => 'Số dư dùng được';
+
+  @override
+  String get tutorHomeWithdraw => 'Rút tiền';
+
+  @override
+  String get tutorHomePendingTitle => 'Yêu cầu chờ xác nhận';
+
+  @override
+  String get tutorHomePendingEmpty => 'Không có yêu cầu nào đang chờ.';
+
+  @override
+  String get tutorHomeToCloseTitle => 'Cần chốt buổi';
+
+  @override
+  String get tutorHomeUpcomingTitle => 'Buổi sắp tới';
+
+  @override
+  String get tutorHomeUpcomingEmpty => 'Chưa có buổi dạy sắp tới.';
+
+  @override
+  String get tutorHomeSeeAll => 'Xem tất cả';
+
+  @override
+  String get teachingTabPending => 'Chờ xác nhận';
+
+  @override
+  String get teachingTabUpcoming => 'Sắp tới';
+
+  @override
+  String get teachingTabCompleted => 'Đã xong';
+
+  @override
+  String get teachingTabCancelled => 'Đã huỷ';
+
+  @override
+  String get teachingEmptyPendingTitle => 'Không có yêu cầu chờ xác nhận';
+
+  @override
+  String get teachingEmptyPendingBody =>
+      'Khi học viên đặt và thanh toán, yêu cầu sẽ hiện ở đây.';
+
+  @override
+  String get teachingEmptyUpcomingTitle => 'Chưa có buổi dạy sắp tới';
+
+  @override
+  String get teachingEmptyUpcomingBody =>
+      'Các lịch bạn đã xác nhận sẽ nằm ở đây.';
+
+  @override
+  String get teachingEmptyCompletedTitle => 'Chưa có lịch đã xong';
+
+  @override
+  String get teachingEmptyCompletedBody => 'Lịch hoàn tất sẽ được lưu ở đây.';
+
+  @override
+  String get teachingEmptyCancelledTitle => 'Không có lịch đã huỷ';
+
+  @override
+  String get teachingEmptyCancelledBody =>
+      'Lịch bị huỷ, từ chối hoặc hết hạn sẽ hiện ở đây.';
+
+  @override
+  String get tutorPaidBar =>
+      'Học viên đã thanh toán. Xác nhận để giữ lịch, hoặc từ chối để hoàn tiền cho học viên.';
+
+  @override
+  String get tutorConfirm => 'Xác nhận';
+
+  @override
+  String get tutorConfirming => 'Đang xác nhận…';
+
+  @override
+  String get tutorReject => 'Từ chối';
+
+  @override
+  String get tutorConfirmed =>
+      'Đã xác nhận lịch. Học viên sẽ nhận được thông báo.';
+
+  @override
+  String get rejectTitle => 'Từ chối lịch học này?';
+
+  @override
+  String rejectBody(String amount, String name) {
+    return 'Học phí $amount sẽ hoàn về ví của $name. Lý do được gửi kèm thông báo cho học viên.';
+  }
+
+  @override
+  String get rejectReasonLabel => 'Lý do từ chối';
+
+  @override
+  String get rejectReasonHint =>
+      'Ví dụ: tuần này mình có lịch công tác, bạn đặt lại tuần sau nhé.';
+
+  @override
+  String get rejectReasonRequired =>
+      'Nhập lý do để học viên hiểu vì sao lịch bị từ chối.';
+
+  @override
+  String get rejectReasonTooLong => 'Lý do tối đa 1000 ký tự.';
+
+  @override
+  String get rejectKeep => 'Quay lại';
+
+  @override
+  String get rejectSubmit => 'Từ chối lịch';
+
+  @override
+  String get rejectSubmitting => 'Đang từ chối…';
+
+  @override
+  String get rejectDone => 'Đã từ chối lịch. Học phí đã hoàn về ví học viên.';
+
+  @override
+  String get closeCompleted => 'Hoàn thành';
+
+  @override
+  String get closeNoShow => 'Học viên vắng';
+
+  @override
+  String closeNotEnded(String time) {
+    return 'Chốt được sau khi buổi kết thúc ($time).';
+  }
+
+  @override
+  String get closeConfirmCompletedTitle => 'Chốt buổi đã hoàn thành?';
+
+  @override
+  String get closeConfirmNoShowTitle => 'Chốt học viên vắng mặt?';
+
+  @override
+  String closeConfirmBody(String when, String amount) {
+    return 'Buổi $when. Học viên có 24 giờ để khiếu nại; sau đó $amount (trừ phí nền tảng) được giải ngân vào ví của bạn.';
+  }
+
+  @override
+  String closeConfirmNoShowBody(String when) {
+    return 'Chỉ chọn khi học viên không vào lớp. Buổi $when vẫn được tính phí; học viên có 24 giờ để khiếu nại.';
+  }
+
+  @override
+  String get closeKeep => 'Quay lại';
+
+  @override
+  String get closeSubmit => 'Chốt buổi';
+
+  @override
+  String get closeSubmitting => 'Đang chốt…';
+
+  @override
+  String get closeDoneCompleted => 'Đã chốt buổi hoàn thành.';
+
+  @override
+  String get closeDoneNoShow => 'Đã chốt học viên vắng mặt.';
+
+  @override
+  String get walletWithdraw => 'Rút tiền';
+
+  @override
+  String get wdTitle => 'Rút tiền';
+
+  @override
+  String get wdDescription =>
+      'Chuyển số dư dùng được về tài khoản ngân hàng. Quản trị duyệt và chuyển khoản thủ công.';
+
+  @override
+  String get wdBack => 'Ví';
+
+  @override
+  String get wdRequest => 'Yêu cầu rút tiền';
+
+  @override
+  String get wdPendingNote =>
+      'Bạn đang có một yêu cầu chờ duyệt. Huỷ yêu cầu đó nếu muốn đổi số tiền hoặc tài khoản.';
+
+  @override
+  String wdNothing(String min) {
+    return 'Số dư dùng được dưới mức rút tối thiểu $min.';
+  }
+
+  @override
+  String get wdListTitle => 'Yêu cầu rút tiền';
+
+  @override
+  String get wdEmptyTitle => 'Chưa có yêu cầu rút tiền nào';
+
+  @override
+  String get wdEmptyBody =>
+      'Khi buổi dạy được giải ngân, bạn rút số dư dùng được về ngân hàng tại đây.';
+
+  @override
+  String wdToAccount(String bank, String account, String holder) {
+    return '$bank · $account · $holder';
+  }
+
+  @override
+  String wdCreatedAt(String time) {
+    return 'Gửi lúc $time';
+  }
+
+  @override
+  String wdProcessedAt(String time) {
+    return 'xử lý lúc $time';
+  }
+
+  @override
+  String wdReference(String ref) {
+    return 'Mã chuyển khoản: $ref';
+  }
+
+  @override
+  String wdRejectedReason(String reason) {
+    return 'Lý do từ chối: $reason';
+  }
+
+  @override
+  String get wdStatusRequested => 'Chờ duyệt';
+
+  @override
+  String get wdStatusPaid => 'Đã chuyển khoản';
+
+  @override
+  String get wdStatusRejected => 'Bị từ chối';
+
+  @override
+  String get wdStatusCancelled => 'Đã huỷ';
+
+  @override
+  String get wdStatusUnknown => 'Không rõ';
+
+  @override
+  String get wdCancel => 'Huỷ yêu cầu';
+
+  @override
+  String get wdCancelTitle => 'Huỷ yêu cầu rút tiền?';
+
+  @override
+  String wdCancelBody(String amount) {
+    return '$amount sẽ trở lại số dư dùng được của bạn.';
+  }
+
+  @override
+  String get wdKeep => 'Giữ yêu cầu';
+
+  @override
+  String get wdCancelling => 'Đang huỷ…';
+
+  @override
+  String get wdCancelled => 'Đã huỷ yêu cầu. Tiền đã trở lại số dư dùng được.';
+
+  @override
+  String get wdSheetTitle => 'Rút tiền về ngân hàng';
+
+  @override
+  String wdSheetDescription(String available) {
+    return 'Có thể rút tối đa $available. Tiền chuyển sang mục \"Chờ rút\" tới khi quản trị chuyển khoản.';
+  }
+
+  @override
+  String get wdAmount => 'Số tiền (VND)';
+
+  @override
+  String wdAmountHint(String min) {
+    return 'Tối thiểu $min, số nguyên.';
+  }
+
+  @override
+  String wdAmountInvalid(String min) {
+    return 'Nhập số tiền nguyên, tối thiểu $min.';
+  }
+
+  @override
+  String wdAmountTooHigh(String available) {
+    return 'Số tiền vượt số dư dùng được ($available).';
+  }
+
+  @override
+  String get wdAll => 'Rút hết';
+
+  @override
+  String get wdBankName => 'Ngân hàng';
+
+  @override
+  String get wdBankNameHint => 'Ví dụ: Vietcombank';
+
+  @override
+  String get wdBankNameInvalid => 'Nhập tên ngân hàng (tối đa 100 ký tự).';
+
+  @override
+  String get wdBankAccount => 'Số tài khoản';
+
+  @override
+  String get wdBankAccountHint =>
+      'Chỉ chữ số, 6–20 số. Sau khi gửi, số tài khoản chỉ hiện dạng đã che.';
+
+  @override
+  String get wdBankAccountInvalid => 'Số tài khoản gồm 6–20 chữ số.';
+
+  @override
+  String get wdHolder => 'Chủ tài khoản';
+
+  @override
+  String get wdHolderHint => 'Ví dụ: NGUYEN THI LAN';
+
+  @override
+  String get wdHolderInvalid => 'Nhập tên chủ tài khoản (tối đa 100 ký tự).';
+
+  @override
+  String get wdSubmit => 'Gửi yêu cầu';
+
+  @override
+  String get wdSubmitting => 'Đang gửi…';
+
+  @override
+  String wdSuccess(String amount) {
+    return 'Đã gửi yêu cầu rút $amount. Quản trị sẽ xử lý sớm.';
+  }
+
+  @override
+  String get aiTitle => 'Trợ giảng AI';
+
+  @override
+  String get aiCardTitle => 'Trợ giảng AI';
+
+  @override
+  String get aiCardSubtitle =>
+      'Sắp ra mắt: hỏi bài, ôn tập và tóm tắt buổi học ngay trên máy của bạn.';
+
+  @override
+  String get aiSoonBadge => 'Sắp ra mắt';
+
+  @override
+  String get aiSoonTitle => 'Trợ giảng AI đang được chuẩn bị';
+
+  @override
+  String get aiSoonBody =>
+      'Bạn sẽ sớm hỏi bài và ôn tập cùng trợ giảng chạy hoàn toàn trên máy, không gửi dữ liệu ra ngoài.';
+
+  @override
+  String get aiFeatureAskTitle => 'Hỏi đáp từng bước';
+
+  @override
+  String get aiFeatureAskBody =>
+      'Gợi ý hoặc giải thích chi tiết, có trích dẫn tài liệu buổi học.';
+
+  @override
+  String get aiFeatureReviewTitle => 'Ôn tập thông minh';
+
+  @override
+  String get aiFeatureReviewBody =>
+      'Sinh câu hỏi trắc nghiệm, thẻ ghi nhớ và tóm tắt buổi học.';
+
+  @override
+  String get aiFeatureVoiceTitle => 'Hỏi bằng giọng nói';
+
+  @override
+  String get aiFeatureVoiceBody =>
+      'Nói câu hỏi, trợ giảng sẽ chuyển thành chữ và trả lời.';
+
+  @override
+  String get aiFindTutor => 'Tìm gia sư trong lúc chờ';
+
+  @override
+  String relativeToday(String time) {
+    return 'Hôm nay, $time';
+  }
+
+  @override
+  String relativeYesterday(String time) {
+    return 'Hôm qua, $time';
+  }
+
+  @override
+  String relativeTomorrow(String time) {
+    return 'Ngày mai, $time';
+  }
+}

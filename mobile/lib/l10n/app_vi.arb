@@ -1,0 +1,1261 @@
+{
+  "@@locale": "vi",
+  "appName": "TutorPlatform",
+  "homeTagline": "Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI chạy ngay trên máy của bạn.",
+  "homeFindTutor": "Tìm gia sư",
+  "homeLogin": "Đăng nhập",
+  "homeRegister": "Tạo tài khoản",
+  "commonRetry": "Thử lại",
+  "commonCancel": "Huỷ",
+  "commonClose": "Đóng",
+  "commonLoading": "Đang tải…",
+  "commonEmptyTitle": "Chưa có gì ở đây",
+  "commonErrorTitle": "Không tải được dữ liệu",
+  "commonBack": "Quay lại",
+  "commonComingSoon": "Sắp có",
+  "navExplore": "Khám phá",
+  "navSchedule": "Lịch học",
+  "navMessages": "Tin nhắn",
+  "navWallet": "Ví",
+  "navAccount": "Tài khoản",
+  "navTutorOverview": "Tổng quan",
+  "navTutorSchedule": "Lịch dạy",
+  "placeholderBody": "Màn hình này sẽ có trong các bước tiếp theo của giai đoạn 6.",
+  "sessionChecking": "Đang kiểm tra phiên đăng nhập…",
+  "sessionOfflineTitle": "Chưa kết nối được máy chủ",
+  "sessionOfflineBody": "Phiên đăng nhập của bạn vẫn được giữ. Kiểm tra mạng rồi thử lại.",
+  "sessionExpired": "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.",
+  "forbiddenTitle": "Bạn không có quyền xem trang này",
+  "forbiddenBody": "Trang này dành cho vai trò khác. Quay về trang chủ của bạn.",
+  "forbiddenHome": "Về trang chủ",
+  "adminTitle": "Quản trị dùng trên web",
+  "adminBody": "Các thao tác quản trị chưa có trên ứng dụng di động. Hãy mở trang web TutorPlatform trên máy tính.",
+  "fieldEmail": "Email",
+  "fieldEmailHint": "ban@vidu.vn",
+  "fieldPassword": "Mật khẩu",
+  "fieldFullName": "Họ và tên",
+  "fieldFullNameHint": "Nguyễn Minh Anh",
+  "fieldPasswordHint": "Ít nhất 8 ký tự, có ít nhất một chữ số.",
+  "showPassword": "Hiện mật khẩu",
+  "hidePassword": "Ẩn mật khẩu",
+  "validationEmailRequired": "Vui lòng nhập email.",
+  "validationEmailInvalid": "Email chưa đúng định dạng.",
+  "validationPasswordRequired": "Vui lòng nhập mật khẩu.",
+  "validationPasswordMin": "Mật khẩu cần ít nhất 8 ký tự.",
+  "validationPasswordMax": "Mật khẩu tối đa 128 ký tự.",
+  "validationPasswordDigit": "Mật khẩu cần có ít nhất một chữ số.",
+  "validationFullNameLength": "Họ và tên cần từ 2 đến 100 ký tự.",
+  "loginTitle": "Đăng nhập",
+  "loginDescription": "Chào mừng bạn quay lại. Đăng nhập để xem lịch học và tin nhắn.",
+  "loginForgot": "Quên mật khẩu?",
+  "loginSubmit": "Đăng nhập",
+  "loginNoAccount": "Chưa có tài khoản?",
+  "loginRegister": "Đăng ký",
+  "loginResendConfirmation": "Gửi lại email xác nhận",
+  "loginResendSent": "Đã gửi lại email xác nhận. Kiểm tra hộp thư (cả mục thư rác) nhé.",
+  "registerTitle": "Tạo tài khoản",
+  "registerDescription": "Miễn phí. Bạn cần xác nhận email trước khi đăng nhập.",
+  "registerRoleLegend": "Bạn muốn",
+  "registerRoleStudent": "Tôi muốn học",
+  "registerRoleStudentBody": "Tìm gia sư, đặt lịch, ôn bài cùng AI.",
+  "registerRoleTutor": "Tôi muốn dạy",
+  "registerRoleTutorBody": "Lập hồ sơ, mở lịch rảnh, nhận học viên.",
+  "registerSubmit": "Tạo tài khoản",
+  "registerHasAccount": "Đã có tài khoản?",
+  "registerLogin": "Đăng nhập",
+  "checkEmailTitle": "Kiểm tra email của bạn",
+  "checkEmailBody": "Chúng tôi đã gửi liên kết xác nhận tới {email}. Mở liên kết đó trên điện thoại này, nhập lại mật khẩu để kích hoạt tài khoản rồi quay lại ứng dụng đăng nhập.",
+  "@checkEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "checkEmailNote": "Không thấy thư? Xem mục thư rác hoặc gửi lại sau ít phút.",
+  "checkEmailResend": "Gửi lại email",
+  "checkEmailResent": "Đã gửi lại email xác nhận.",
+  "checkEmailBackToLogin": "Về trang đăng nhập",
+  "forgotTitle": "Quên mật khẩu",
+  "forgotDescription": "Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu. Liên kết mở trên trang web.",
+  "forgotSubmit": "Gửi liên kết",
+  "forgotSentTitle": "Đã gửi hướng dẫn",
+  "forgotSentBody": "Nếu {email} đã đăng ký, bạn sẽ nhận được thư có liên kết đặt lại mật khẩu trong vài phút.",
+  "@forgotSentBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotBackToLogin": "Về trang đăng nhập",
+  "accountTitle": "Tài khoản",
+  "accountEmail": "Email",
+  "accountRoles": "Vai trò",
+  "accountSwitchRole": "Đổi vai trò",
+  "accountCurrentRole": "Đang dùng vai trò {role}",
+  "@accountCurrentRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "accountLogout": "Đăng xuất",
+  "accountLoggingOut": "Đang đăng xuất…",
+  "roleStudent": "Học viên",
+  "roleTutor": "Gia sư",
+  "roleAdmin": "Quản trị",
+  "accountMemberSince": "Tham gia từ {date}",
+  "@accountMemberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverGreeting": "Bạn muốn học gì hôm nay?",
+  "discoverSearchHint": "Tìm gia sư, môn học…",
+  "discoverSubjects": "Môn học",
+  "discoverFeatured": "Gia sư nổi bật",
+  "discoverSeeAll": "Xem tất cả",
+  "discoverLoginPrompt": "Đăng nhập để đặt lịch và nhắn tin với gia sư.",
+  "discoverNoSubjects": "Chưa có môn học nào.",
+  "discoverNoTutors": "Chưa có gia sư nào được duyệt.",
+  "searchTitle": "Tìm gia sư",
+  "searchFilters": "Bộ lọc",
+  "searchFiltersCount": "Bộ lọc · {count}",
+  "@searchFiltersCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "searchResultCount": "{count} gia sư",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "searchEmptyTitle": "Không có gia sư khớp",
+  "searchEmptyBody": "Thử bỏ bớt bộ lọc hoặc đổi từ khoá.",
+  "searchClearFilters": "Xoá bộ lọc",
+  "searchLoadMoreError": "Không tải thêm được. Chạm để thử lại.",
+  "filterTitle": "Bộ lọc",
+  "filterSubject": "Môn học",
+  "filterGrade": "Cấp học",
+  "filterAll": "Tất cả",
+  "filterPrice": "Học phí mỗi giờ",
+  "filterPriceAny": "Không giới hạn",
+  "filterPriceRange": "{min} – {max}",
+  "@filterPriceRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "filterPriceFrom": "Từ {min}",
+  "@filterPriceFrom": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "filterPriceUpTo": "Tới {max}",
+  "@filterPriceUpTo": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "filterRating": "Đánh giá",
+  "filterRatingAtLeast": "Từ {value} sao",
+  "@filterRatingAtLeast": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "filterMode": "Hình thức",
+  "filterArea": "Khu vực",
+  "filterAreaHint": "Quận, thành phố…",
+  "filterSort": "Sắp xếp",
+  "filterApply": "Áp dụng",
+  "sortRating": "Đánh giá cao nhất",
+  "sortPriceAsc": "Giá thấp đến cao",
+  "sortPriceDesc": "Giá cao đến thấp",
+  "sortExperience": "Nhiều kinh nghiệm nhất",
+  "sortNewest": "Mới tham gia",
+  "modeOnline": "Online",
+  "modeOffline": "Tại nhà",
+  "modeBoth": "Online và tại nhà",
+  "tutorPerHour": "{price}/giờ",
+  "@tutorPerHour": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorYears": "{years} năm kinh nghiệm",
+  "@tutorYears": {
+    "placeholders": {
+      "years": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorNoReviews": "Chưa có đánh giá",
+  "tutorRatingLabel": "Đánh giá {rating} trên 5, {count} lượt",
+  "@tutorRatingLabel": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAbout": "Giới thiệu",
+  "profileNoBio": "Gia sư chưa viết phần giới thiệu.",
+  "profileSubjects": "Môn dạy",
+  "profileAvailability": "Lịch rảnh hằng tuần",
+  "profileAvailabilityNote": "Theo giờ Việt Nam",
+  "profileNoAvailability": "Gia sư chưa mở lịch rảnh.",
+  "profileReviews": "Đánh giá",
+  "profileNoReviews": "Chưa có đánh giá nào.",
+  "profileMoreReviews": "Xem thêm đánh giá",
+  "profileVideo": "Video giới thiệu",
+  "profileOpenVideo": "Xem video",
+  "profileVideoFailed": "Không mở được video.",
+  "profileBook": "Đặt lịch",
+  "profileNotFoundTitle": "Không tìm thấy gia sư",
+  "profileNotFoundBody": "Hồ sơ này không tồn tại hoặc chưa được duyệt.",
+  "profileBackToSearch": "Về trang tìm gia sư",
+  "dayLong0": "Chủ nhật",
+  "dayLong1": "Thứ hai",
+  "dayLong2": "Thứ ba",
+  "dayLong3": "Thứ tư",
+  "dayLong4": "Thứ năm",
+  "dayLong5": "Thứ sáu",
+  "dayLong6": "Thứ bảy",
+  "dayShort0": "CN",
+  "dayShort1": "T2",
+  "dayShort2": "T3",
+  "dayShort3": "T4",
+  "dayShort4": "T5",
+  "dayShort5": "T6",
+  "dayShort6": "T7",
+  "bookTitle": "Đặt lịch với {name}",
+  "@bookTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookStepLabel": "Bước {step}/3",
+  "@bookStepLabel": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "bookStepSubject": "Môn học",
+  "bookStepTime": "Thời gian",
+  "bookStepReview": "Xem lại",
+  "bookSubjectLegend": "Chọn môn và cấp học",
+  "bookModeLegend": "Hình thức học",
+  "bookModeOnlineTitle": "Học online",
+  "bookModeOnlineHint": "Vào phòng học trực tuyến ngay trong ứng dụng.",
+  "bookModeOfflineTitle": "Học tại nhà",
+  "bookModeOfflineHint": "Học trực tiếp, khu vực {area}.",
+  "@bookModeOfflineHint": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "bookModeOfflineHintNoArea": "Học trực tiếp, gia sư sẽ trao đổi địa điểm.",
+  "bookDuration": "Thời lượng mỗi buổi",
+  "bookDurationOption": "{hours} giờ",
+  "@bookDurationOption": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "bookRepeat": "Lặp lại hằng tuần",
+  "bookRepeatWeeks": "Số tuần",
+  "bookWeeksOption": "{weeks} tuần",
+  "@bookWeeksOption": {
+    "placeholders": {
+      "weeks": {
+        "type": "String"
+      }
+    }
+  },
+  "bookPickSlot": "Chọn giờ bắt đầu",
+  "bookTimezone": "Giờ Việt Nam (UTC+7)",
+  "bookPrevWeek": "Tuần trước",
+  "bookNextWeek": "Tuần sau",
+  "bookWeekRange": "{from} – {to}",
+  "@bookWeekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "bookNoSlotsDay": "Không còn giờ trống",
+  "bookNoSlotsWeek": "Tuần này không còn giờ trống. Thử tuần sau.",
+  "bookSlotRequired": "Hãy chọn một khung giờ.",
+  "bookSlotsErrorTitle": "Không tải được lịch bận của gia sư",
+  "bookReviewTitle": "Xem lại lịch của bạn",
+  "bookReviewNote": "Bạn chưa bị trừ tiền. Sau khi tạo lịch, bạn có 15 phút để thanh toán và giữ chỗ.",
+  "bookSessions": "Các buổi học",
+  "bookEdit": "Sửa",
+  "bookContinue": "Tiếp tục",
+  "bookBack": "Quay lại",
+  "bookSubmit": "Đặt lịch",
+  "bookSubmitting": "Đang đặt…",
+  "bookTotal": "Tổng cộng",
+  "bookSessionCount": "{count} buổi",
+  "@bookSessionCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bookNotBookable": "Gia sư này chưa có môn dạy hoặc chưa mở lịch rảnh nên chưa đặt được.",
+  "bookSlotRefreshed": "Mình đã tải lại các giờ trống, bạn chọn lại giờ nhé.",
+  "bookNotChosen": "Chưa chọn giờ",
+  "bookHourlyRate": "Học phí {rate}/giờ",
+  "@bookHourlyRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "bookSlotSelected": "Đã chọn: {slot}",
+  "@bookSlotSelected": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutTitle": "Thanh toán",
+  "checkoutMethod": "Chọn cách thanh toán",
+  "checkoutVnpay": "VNPay",
+  "checkoutVnpayHint": "Thẻ ATM, QR hoặc thẻ quốc tế qua cổng VNPay.",
+  "checkoutWallet": "Ví TutorPlatform · {balance}",
+  "@checkoutWallet": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutWalletPlain": "Ví TutorPlatform",
+  "checkoutWalletHint": "Trừ trực tiếp từ số dư, không cần chuyển khoản.",
+  "checkoutWalletInsufficient": "Thiếu {missing}. Chọn VNPay để thanh toán.",
+  "@checkoutWalletInsufficient": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutWalletUnavailable": "Không đọc được số dư ví.",
+  "checkoutPolicy": "Tiền được giữ an toàn trong ví escrow và chỉ chuyển cho gia sư sau khi buổi học hoàn thành. Huỷ sớm hơn 24 giờ được hoàn đủ.",
+  "checkoutPay": "Thanh toán {amount}",
+  "@checkoutPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutPaying": "Đang xử lý…",
+  "checkoutHold": "Giữ chỗ còn {time}",
+  "@checkoutHold": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutExpiredTitle": "Hết thời gian giữ chỗ",
+  "checkoutExpiredBody": "Lịch này đã quá hạn thanh toán và được nhả lại cho người khác. Bạn đặt lại giờ khác nhé.",
+  "checkoutRebook": "Đặt lại",
+  "checkoutAlreadyPaidTitle": "Lịch này đã được thanh toán",
+  "checkoutAlreadyPaidBody": "Bạn có thể xem chi tiết trong Lịch học.",
+  "checkoutNotPayableTitle": "Lịch này không thể thanh toán",
+  "checkoutNotPayableBody": "Lịch đã bị huỷ, bị từ chối hoặc hết hạn.",
+  "checkoutUnsafeUrl": "Đường dẫn thanh toán không an toàn nên mình không mở.",
+  "payWebTitle": "Cổng thanh toán",
+  "payWebClose": "Đóng cổng thanh toán",
+  "payWebLeaveTitle": "Bạn chưa thanh toán xong?",
+  "payWebLeaveBody": "Nếu đã thanh toán, mình sẽ kiểm tra lại kết quả. Nếu chưa, bạn vẫn thanh toán lại được trong thời gian giữ chỗ.",
+  "payWebStay": "Tiếp tục thanh toán",
+  "payWebLeave": "Thoát và kiểm tra",
+  "payWebLoadFailed": "Không tải được trang thanh toán.",
+  "payWebBlocked": "Mình đã chặn một liên kết không thuộc cổng thanh toán.",
+  "resultPendingTitle": "Đang xác nhận thanh toán…",
+  "resultPendingBody": "Cổng thanh toán đang báo kết quả về hệ thống, thường mất vài giây.",
+  "resultSuccessTitle": "Thanh toán thành công",
+  "resultSuccessBody": "Đã nhận {amount}. Lịch học của bạn đang chờ gia sư xác nhận.",
+  "@resultSuccessBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "resultFailedTitle": "Thanh toán chưa thành công",
+  "resultFailedBody": "Bạn chưa bị trừ tiền. Thử lại hoặc chọn cách thanh toán khác.",
+  "resultExpiredTitle": "Giao dịch đã hết hạn",
+  "resultExpiredBody": "Giao dịch này quá hạn nên không còn hiệu lực. Bạn có thể thanh toán lại nếu lịch còn giữ chỗ.",
+  "resultTimeoutTitle": "Chưa nhận được kết quả",
+  "resultTimeoutBody": "Chưa nhận được kết quả thanh toán. Xem lại trong Lịch học sau ít phút; nếu đã bị trừ tiền, hệ thống sẽ tự cập nhật.",
+  "resultInvalidTitle": "Thiếu mã giao dịch",
+  "resultInvalidBody": "Đường dẫn này không có mã giao dịch để kiểm tra.",
+  "resultViewBookings": "Xem lịch học",
+  "resultViewBooking": "Xem chi tiết lịch",
+  "resultRetry": "Thanh toán lại",
+  "outcomeReference": "Mã giao dịch: {reference}",
+  "@outcomeReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentResponse24": "Bạn đã huỷ giao dịch trên cổng thanh toán.",
+  "paymentResponse11": "Hết thời gian chờ thanh toán.",
+  "paymentResponse51": "Tài khoản không đủ số dư.",
+  "paymentResponse65": "Tài khoản vượt hạn mức giao dịch trong ngày.",
+  "paymentResponse75": "Ngân hàng đang bảo trì.",
+  "paymentResponse79": "Nhập sai mật khẩu thanh toán quá số lần cho phép.",
+  "bookingDetailTitle": "Chi tiết lịch học",
+  "tutorPerHourSuffix": "/giờ",
+  "bookSlotFree": "{time}, còn trống",
+  "@bookSlotFree": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookSlotUnavailable": "{time}, không chọn được",
+  "@bookSlotUnavailable": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookWeeksDecrease": "Giảm số tuần",
+  "bookWeeksIncrease": "Tăng số tuần",
+  "bookDayFull": "Hết giờ trống",
+  "bookRepeatHint": "Cùng giờ mỗi tuần, tiền thanh toán một lần cho cả các buổi.",
+  "bookLoadingTutor": "Đang tải thông tin gia sư…",
+  "checkoutLeaveTitle": "Rời trang thanh toán?",
+  "checkoutPaidWithWalletTitle": "Thanh toán thành công",
+  "checkoutPaidWithWalletBody": "Đã trừ {amount} từ ví. Lịch học của bạn đang chờ gia sư xác nhận.",
+  "@checkoutPaidWithWalletBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutRedirecting": "Đang mở cổng thanh toán…",
+  "bookingsTitle": "Lịch học",
+  "bookingsTabUpcoming": "Sắp tới",
+  "bookingsTabPending": "Chờ xác nhận",
+  "bookingsTabCompleted": "Đã xong",
+  "bookingsTabCancelled": "Đã huỷ",
+  "bookingsEndedFilterLabel": "Loại lịch đã kết thúc",
+  "bookingsEndedCancelled": "Đã huỷ",
+  "bookingsEndedRejected": "Bị từ chối",
+  "bookingsEndedExpired": "Hết hạn",
+  "bookingsAwaitingTitle": "Đang giữ chỗ, chờ thanh toán",
+  "bookingsPay": "Thanh toán",
+  "bookingsFindTutor": "Tìm gia sư",
+  "bookingsSubjectGrade": "{subject} · {grade}",
+  "@bookingsSubjectGrade": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingsWithTutor": "với {name}",
+  "@bookingsWithTutor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingsWithStudent": "học viên {name}",
+  "@bookingsWithStudent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingsSessionCount": "{count} buổi",
+  "@bookingsSessionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingsRecurringCount": "Định kỳ · {count} buổi",
+  "@bookingsRecurringCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingsNoNextSession": "Không còn buổi sắp tới",
+  "bookingsMonthShort": "Th{month}",
+  "@bookingsMonthShort": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingsJoin": "Vào lớp",
+  "bookingsJoinOpensAt": "Mở lúc {time}",
+  "@bookingsJoinOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingsReviewed": "Đã đánh giá",
+  "bookingsReview": "Viết đánh giá",
+  "bookingsEmptyUpcomingTitle": "Chưa có buổi học sắp tới",
+  "bookingsEmptyUpcomingBody": "Tìm một gia sư phù hợp và đặt buổi đầu tiên.",
+  "bookingsEmptyPendingTitle": "Không có lịch chờ xác nhận",
+  "bookingsEmptyPendingBody": "Lịch mới đặt sẽ nằm ở đây tới khi gia sư xác nhận.",
+  "bookingsEmptyCompletedTitle": "Chưa có buổi học nào hoàn thành",
+  "bookingsEmptyCompletedBody": "Sau mỗi buổi học, bạn có thể đánh giá gia sư tại đây.",
+  "bookingsEmptyCancelledTitle": "Không có lịch nào ở mục này",
+  "bookingsEmptyCancelledBody": "Lịch bị huỷ, bị từ chối hoặc hết hạn giữ chỗ sẽ hiện ở đây.",
+  "bookingStatusAwaitingPayment": "Chờ thanh toán",
+  "bookingStatusPending": "Chờ xác nhận",
+  "bookingStatusConfirmed": "Đã xác nhận",
+  "bookingStatusCompleted": "Hoàn thành",
+  "bookingStatusCancelled": "Đã huỷ",
+  "bookingStatusRejected": "Bị từ chối",
+  "bookingStatusExpired": "Hết hạn",
+  "bookingStatusUnknown": "Không rõ",
+  "sessionStatusUpcoming": "Sắp tới",
+  "sessionStatusLive": "Đang diễn ra",
+  "sessionStatusScheduled": "Đã lên lịch",
+  "sessionStatusAwaitingClose": "Chờ gia sư chốt buổi",
+  "sessionStatusCompleted": "Hoàn thành",
+  "sessionStatusCancelled": "Đã huỷ",
+  "sessionStatusNoShow": "Vắng mặt",
+  "payoutUnpaid": "Chưa thanh toán",
+  "payoutHeld": "Đang giữ",
+  "payoutReleasePending": "Chờ giải ngân",
+  "payoutReleased": "Đã giải ngân",
+  "payoutRefunded": "Đã hoàn tiền",
+  "payoutDisputed": "Đang khiếu nại",
+  "detailBack": "Lịch học",
+  "detailSessionsTitle": "Các buổi học",
+  "detailPaymentTitle": "Thanh toán",
+  "detailTotal": "Tổng",
+  "detailHeld": "Đang giữ",
+  "detailReleased": "Đã giải ngân",
+  "detailRefunded": "Đã hoàn",
+  "detailHourlyRate": "Học phí",
+  "detailPerHour": "{rate}/giờ",
+  "@detailPerHour": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "detailMode": "Hình thức",
+  "detailModeOnline": "Online",
+  "detailModeOffline": "Tại nhà",
+  "detailTypeSingle": "Một buổi",
+  "detailTypeRecurring": "Định kỳ hằng tuần",
+  "detailCreatedAt": "Đặt lúc",
+  "detailPay": "Thanh toán ngay",
+  "detailCancel": "Huỷ lịch",
+  "detailCancelledAt": "Huỷ lúc {time}.",
+  "@detailCancelledAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "detailCancelledByStudent": "Bạn đã huỷ lịch này.",
+  "detailCancelledByTutor": "Gia sư đã huỷ lịch này.",
+  "detailReason": "Lý do: {reason}",
+  "@detailReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "detailRejectedInfo": "Gia sư đã từ chối lịch này. Học phí đã hoàn về ví của bạn.",
+  "detailRejectedInfoTutor": "Bạn đã từ chối lịch này. Học phí đã hoàn về ví học viên.",
+  "detailAwaitingPaymentInfo": "Khung giờ đang được giữ cho bạn. Thanh toán để gửi yêu cầu tới gia sư.",
+  "detailAwaitingPaymentInfoTutor": "Học viên đang giữ chỗ và chưa thanh toán. Yêu cầu chỉ tới bạn sau khi thanh toán xong.",
+  "detailPendingInfo": "Đã thanh toán. Gia sư sẽ xác nhận trong 48 giờ, quá hạn tự hoàn tiền.",
+  "detailPendingInfoTutor": "Yêu cầu đang chờ bạn xác nhận hoặc từ chối.",
+  "detailExpiredInfo": "Lịch hết hạn: chưa thanh toán kịp hoặc gia sư chưa xác nhận trong 48 giờ.",
+  "detailReviewTitle": "Đánh giá",
+  "detailReviewDone": "Bạn đã đánh giá lịch học này. Cảm ơn bạn!",
+  "detailReviewHint": "Chia sẻ cảm nhận sau buổi học để giúp học viên khác chọn gia sư.",
+  "detailReviewLocked": "Bạn đánh giá được sau khi có ít nhất một buổi hoàn thành.",
+  "detailReportIssue": "Báo vấn đề",
+  "detailDisputeOpen": "Đã gửi khiếu nại, đang chờ quản trị xử lý.",
+  "detailDisputeUntil": "Khiếu nại được tới {time}",
+  "@detailDisputeUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "detailNotFound": "Không tìm thấy lịch học này.",
+  "detailBackToList": "Về Lịch học",
+  "cancelTitle": "Huỷ lịch học này?",
+  "cancelPolicy": "Lịch chờ xác nhận: huỷ lúc nào cũng được hoàn 100%. Lịch đã xác nhận: huỷ trước giờ học ít nhất 24 giờ được hoàn 100% các buổi chưa học.",
+  "cancelRefund": "Số tiền hoàn về ví",
+  "cancelRefundNone": "Lịch chưa thanh toán, không có khoản hoàn.",
+  "cancelSessionsCount": "{count} buổi sẽ bị huỷ",
+  "@cancelSessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelReasonLabel": "Lý do (không bắt buộc)",
+  "cancelReasonHint": "Ví dụ: trùng lịch thi ở trường",
+  "cancelReasonTooLong": "Lý do tối đa 1000 ký tự.",
+  "cancelWindowPassed": "Buổi gần nhất bắt đầu trong vòng 24 giờ nên không còn huỷ được.",
+  "cancelKeep": "Giữ lịch",
+  "cancelConfirm": "Huỷ lịch",
+  "cancelSubmitting": "Đang huỷ…",
+  "cancelSuccess": "Đã huỷ lịch học.",
+  "cancelSuccessRefund": "Đã huỷ lịch. {amount} đã hoàn về ví của bạn.",
+  "@cancelSuccessRefund": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewTitle": "Đánh giá gia sư",
+  "reviewDescription": "Đánh giá của bạn hiển thị công khai trên hồ sơ của {name}.",
+  "@reviewDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewRatingLabel": "Chấm điểm",
+  "reviewStars": "{count} sao",
+  "@reviewStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewRatingRequired": "Chọn số sao từ 1 đến 5.",
+  "reviewCommentLabel": "Nhận xét (không bắt buộc)",
+  "reviewCommentHint": "Gia sư giảng dễ hiểu, đúng giờ…",
+  "reviewCommentTooLong": "Nhận xét tối đa 2000 ký tự.",
+  "reviewSubmit": "Gửi đánh giá",
+  "reviewSubmitting": "Đang gửi…",
+  "reviewSuccess": "Đã gửi đánh giá. Cảm ơn bạn!",
+  "disputeTitle": "Báo vấn đề về buổi học",
+  "disputeDescription": "Khiếu nại dừng việc chuyển tiền buổi {when} cho gia sư tới khi quản trị xem xét. Bạn khiếu nại được trong 24 giờ sau buổi học.",
+  "@disputeDescription": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "disputeReasonLabel": "Chuyện gì đã xảy ra?",
+  "disputeReasonHint": "Ví dụ: gia sư không vào lớp, buổi học kết thúc sớm 30 phút…",
+  "disputeReasonRequired": "Vui lòng mô tả vấn đề.",
+  "disputeReasonTooLong": "Mô tả tối đa 2000 ký tự.",
+  "disputeSubmit": "Gửi khiếu nại",
+  "disputeSubmitting": "Đang gửi…",
+  "disputeSuccess": "Đã gửi khiếu nại. Quản trị sẽ phản hồi qua thông báo.",
+  "classroomPlaceholderTitle": "Phòng học",
+  "walletTitle": "Ví",
+  "walletAvailable": "Dùng được",
+  "walletEscrow": "Đang giữ",
+  "walletWithdrawalHold": "Chờ rút",
+  "walletBalanceLabel": "Số dư ví",
+  "walletTransactionsTitle": "Lịch sử giao dịch",
+  "walletEmptyTitle": "Chưa có giao dịch nào",
+  "walletEmptyBody": "Thanh toán, hoàn tiền và giải ngân sẽ hiện ở đây.",
+  "walletViewBooking": "Xem lịch học",
+  "walletBalanceAfter": "Số dư sau: {amount}",
+  "@walletBalanceAfter": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletLoadMoreFailed": "Không tải thêm được giao dịch.",
+  "walletJournalDeposit": "Đang giữ",
+  "walletJournalWalletPayment": "Đang giữ",
+  "walletJournalDepositToWallet": "Nạp ví",
+  "walletJournalRelease": "Đã giải ngân",
+  "walletJournalRefund": "Hoàn tiền",
+  "walletJournalWithdrawalRequest": "Chờ rút",
+  "walletJournalWithdrawalPaid": "Đã rút",
+  "walletJournalWithdrawalReturned": "Trả lại",
+  "walletJournalUnknown": "Khác",
+  "walletAccountAvailable": "Dùng được",
+  "walletAccountEscrow": "Đang giữ",
+  "walletAccountWithdrawalHold": "Chờ rút",
+  "walletAccountPlatformRevenue": "Doanh thu",
+  "walletAccountGatewayClearing": "Cổng thanh toán",
+  "walletAccountPayoutClearing": "Chi trả",
+  "walletAccountUnknown": "Khác",
+  "walletLoginPrompt": "Đăng nhập để xem ví của bạn.",
+  "notificationsTitle": "Thông báo",
+  "notificationsMarkAll": "Đánh dấu đã đọc hết",
+  "notificationsView": "Xem",
+  "notificationsMore": "Xem thêm",
+  "notificationsEmptyTitle": "Chưa có thông báo",
+  "notificationsEmptyBody": "Thông báo về lịch học, thanh toán và tin nhắn sẽ hiện ở đây.",
+  "notificationsBell": "Thông báo",
+  "notificationsBellUnread": "Thông báo, {count} chưa đọc",
+  "@notificationsBellUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsUnreadMark": "Chưa đọc",
+  "chatEmptyTitle": "Chưa có tin nhắn nào",
+  "chatEmptyBody": "Hãy hỏi gia sư về lịch và cách học trước khi đặt.",
+  "chatFindTutor": "Tìm gia sư",
+  "chatLoginPrompt": "Đăng nhập để nhắn tin với gia sư.",
+  "chatYouPrefix": "Bạn: ",
+  "chatPreviewImage": "[Ảnh]",
+  "chatPreviewFile": "[Tệp]",
+  "chatNoMessagesYet": "Chưa có tin nhắn",
+  "chatNotFoundTitle": "Không tìm thấy cuộc trò chuyện",
+  "chatNotFoundBody": "Cuộc trò chuyện không tồn tại hoặc bạn không thuộc cuộc trò chuyện này.",
+  "chatBackToList": "Về tin nhắn",
+  "chatThreadEmpty": "Hãy gửi lời chào đầu tiên.",
+  "chatComposerHint": "Nhập tin nhắn…",
+  "chatComposerLabel": "Tin nhắn cho {name}",
+  "@chatComposerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSend": "Gửi",
+  "chatAttach": "Đính kèm",
+  "chatAttachImage": "Ảnh",
+  "chatAttachFile": "Tệp",
+  "chatRemoveAttachment": "Bỏ tệp đính kèm",
+  "chatTyping": "{name} đang nhập…",
+  "@chatTyping": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSending": "Đang gửi…",
+  "chatUploading": "Đang tải tệp lên…",
+  "chatFailed": "Chưa gửi được",
+  "chatRetry": "Gửi lại",
+  "chatDiscard": "Bỏ",
+  "chatSeen": "Đã xem",
+  "chatReconnecting": "Đang kết nối lại…",
+  "chatLoadMoreError": "Không tải thêm được tin nhắn.",
+  "chatFileType": "Chỉ gửi được ảnh (JPG, PNG, WebP, GIF), PDF, DOCX, XLSX, PPTX hoặc TXT.",
+  "chatFileTooLarge": "Tệp vượt quá 10 MB.",
+  "chatFileEmpty": "Tệp rỗng.",
+  "chatTooLong": "Tin nhắn tối đa 4000 ký tự.",
+  "chatPickFailed": "Không đọc được tệp đã chọn.",
+  "chatDownload": "Tải về",
+  "chatDownloadFailed": "Không tải được tệp đính kèm.",
+  "chatSaved": "Đã lưu tệp.",
+  "chatImageFailed": "Không hiển thị được ảnh",
+  "chatMessageTutor": "Nhắn tin",
+  "chatMessageStudent": "Nhắn tin cho học viên",
+  "chatViewProfile": "Xem hồ sơ",
+  "chatRoleTutor": "Gia sư",
+  "chatRoleStudent": "Học viên",
+  "chatToday": "Hôm nay",
+  "chatYesterday": "Hôm qua",
+  "chatLinkFailed": "Không mở được đường dẫn.",
+  "chatLinkConfirmTitle": "Mở liên kết tới {host}?",
+  "@chatLinkConfirmTitle": {"placeholders": {"host": {"type": "String"}}},
+  "chatLinkConfirmBody": "Liên kết do người khác gửi. Chỉ mở nếu bạn tin tưởng.",
+  "chatLinkInsecure": "Liên kết này dùng http, không được mã hoá. Đừng nhập mật khẩu hay thông tin nhạy cảm.",
+  "chatLinkOpen": "Mở",
+  "chatTitleFallback": "Cuộc trò chuyện",
+  "classroomLobbyTitle": "Sảnh phòng học",
+  "classroomTitleLine": "{subject} · {name}",
+  "@classroomTitleLine": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomLobbyWaitingTitle": "Chưa tới giờ vào lớp",
+  "classroomLobbyOpenTitle": "Phòng học đã mở",
+  "classroomOpensAt": "Mở lúc {time}",
+  "@classroomOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomCountdownLabel": "Còn",
+  "classroomJoin": "Vào lớp",
+  "classroomJoinNoMediaHint": "Bạn vẫn có thể vào lớp chỉ với bảng trắng và nghe giọng đối phương.",
+  "classroomChecking": "Đang kiểm tra thiết bị…",
+  "classroomPreviewNoCamera": "Chưa có hình từ camera",
+  "classroomPreviewCameraOff": "Camera đang tắt",
+  "classroomMicMute": "Tắt micro",
+  "classroomMicUnmute": "Bật micro",
+  "classroomCamOff": "Tắt camera",
+  "classroomCamOn": "Bật camera",
+  "classroomSwitchCamera": "Đổi camera trước/sau",
+  "classroomSpeakerOn": "Dùng loa ngoài",
+  "classroomSpeakerOff": "Dùng loa trong",
+  "classroomPermTitle": "Cho phép camera và micro",
+  "classroomPermBody": "Để thầy cô và học viên thấy và nghe nhau, ứng dụng cần dùng camera và micro. Chỉ khi bạn đồng ý, hệ thống mới hỏi quyền.",
+  "classroomPermAllow": "Cho phép",
+  "classroomRationaleTitle": "Vì sao cần quyền này?",
+  "classroomRationaleCamera": "Camera: để đối phương nhìn thấy bạn trong buổi học.",
+  "classroomRationaleMic": "Micro: để hai bên trò chuyện với nhau.",
+  "classroomRationaleNote": "Hình và tiếng chỉ truyền trực tiếp giữa hai người trong buổi học, không được ghi lại.",
+  "classroomRationaleContinue": "Tiếp tục",
+  "classroomRationaleLater": "Để sau",
+  "classroomPermDeniedTitle": "Chưa có quyền camera hoặc micro",
+  "classroomPermDeniedBody": "Bạn đã từ chối quyền. Mở cài đặt để cấp lại, hoặc vào lớp mà không bật camera và micro.",
+  "classroomOpenSettings": "Mở cài đặt",
+  "classroomPermPartialBody": "Còn thiếu quyền camera hoặc micro. Bạn vẫn có thể vào lớp.",
+  "classroomMediaMissing": "Không mở được camera hoặc micro (đang bận hoặc không có). Bạn vẫn vào lớp được.",
+  "classroomMediaPending": "Chưa nhận được hình từ camera. Hãy trả lời hộp xin quyền của hệ thống.",
+  "classroomFallbackLink": "Mở phòng học dự phòng",
+  "classroomTabVideo": "Video",
+  "classroomTabBoard": "Bảng trắng",
+  "classroomLeave": "Rời lớp",
+  "classroomLeaveTitle": "Rời lớp học?",
+  "classroomLeaveBody": "Bạn có thể vào lại trong thời gian cho phép.",
+  "classroomLeaveStay": "Ở lại",
+  "classroomRemaining": "Còn {minutes} phút",
+  "@classroomRemaining": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomOvertime": "Quá giờ {minutes} phút",
+  "@classroomOvertime": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomStatusConnected": "Đã kết nối",
+  "classroomStatusConnecting": "Đang kết nối…",
+  "classroomStatusReconnecting": "Đang kết nối lại…",
+  "classroomStatusDisconnected": "Mất kết nối",
+  "classroomStatusLimited": "Quá nhiều kết nối đang mở. Đóng bớt thiết bị khác rồi thử lại.",
+  "classroomPeerWaiting": "Đang chờ {name} vào lớp…",
+  "@classroomPeerWaiting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomVideoConnecting": "Đang kết nối video…",
+  "classroomVideoLost": "Mất hình khá lâu. Bạn có thể thử phòng học dự phòng.",
+  "classroomCallEnded": "Bạn đã dừng cuộc gọi video.",
+  "classroomCallAgain": "Gọi lại",
+  "classroomHangup": "Dừng video",
+  "classroomVideoUnsupported": "Thiết bị không hỗ trợ video. Bạn vẫn dùng được bảng trắng.",
+  "classroomYou": "Bạn",
+  "classroomNoVideoFromPeer": "{name} chưa bật camera",
+  "@classroomNoVideoFromPeer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomPeerJoined": "{name} đã vào lớp",
+  "@classroomPeerJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomPeerLeft": "{name} đã rời lớp",
+  "@classroomPeerLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomBoardCleared": "Bảng đã được xoá",
+  "classroomSaved": "Đã lưu ảnh bảng ({count} nét)",
+  "@classroomSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomEndedTitle": "Buổi học đã kết thúc",
+  "classroomEndedBody": "Đã quá thời gian vào lớp của buổi này.",
+  "classroomEndedUnavailable": "Buổi học không còn mở (đã huỷ hoặc hoàn tiền).",
+  "classroomBackToSchedule": "Về lịch học",
+  "classroomErrorTitle": "Không tải được phòng học",
+  "classroomNotFound": "Không tìm thấy buổi học này.",
+  "classroomBoardLabel": "Bảng trắng cộng tác",
+  "classroomToolbarLabel": "Công cụ bảng trắng",
+  "classroomToolPen": "Bút",
+  "classroomToolHighlighter": "Bút nhấn",
+  "classroomToolEraser": "Tẩy",
+  "classroomToolLine": "Đường thẳng",
+  "classroomToolRect": "Hình chữ nhật",
+  "classroomToolEllipse": "Hình elip",
+  "classroomToolText": "Chữ",
+  "classroomColorInk": "Đen",
+  "classroomColorMoss": "Xanh rêu",
+  "classroomColorClay": "Cam đất",
+  "classroomColorRed": "Đỏ",
+  "classroomColorBlue": "Xanh dương",
+  "classroomColorYellow": "Vàng",
+  "classroomUndo": "Hoàn tác",
+  "classroomClear": "Xoá bảng",
+  "classroomSave": "Lưu ảnh bảng",
+  "classroomClearConfirmTitle": "Xoá toàn bộ bảng?",
+  "classroomClearConfirmBody": "Cả hai bên sẽ không còn thấy nét vẽ. Ảnh bảng được lưu lại trước khi xoá.",
+  "classroomTextPrompt": "Nhập chữ",
+  "classroomTextAdd": "Thêm",
+  "classroomRotateHint": "Xoay ngang điện thoại để có bảng rộng hơn.",
+  "classroomBoardJoining": "Đang vào phòng…",
+  "tutorHomeGreeting": "Chào {name}",
+  "@tutorHomeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorHomeProfileApproved": "Hồ sơ đã được duyệt",
+  "tutorHomeProfilePending": "Hồ sơ đang chờ duyệt",
+  "tutorHomeProfileRejected": "Hồ sơ bị từ chối",
+  "tutorHomeProfileNone": "Bạn chưa tạo hồ sơ gia sư",
+  "tutorHomeProfileWebNote": "Hồ sơ, bằng cấp và lịch rảnh được quản lý trên web.",
+  "tutorHomeProfileReason": "Lý do: {reason}",
+  "@tutorHomeProfileReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "tutorHomeBalanceTitle": "Số dư dùng được",
+  "tutorHomeWithdraw": "Rút tiền",
+  "tutorHomePendingTitle": "Yêu cầu chờ xác nhận",
+  "tutorHomePendingEmpty": "Không có yêu cầu nào đang chờ.",
+  "tutorHomeToCloseTitle": "Cần chốt buổi",
+  "tutorHomeUpcomingTitle": "Buổi sắp tới",
+  "tutorHomeUpcomingEmpty": "Chưa có buổi dạy sắp tới.",
+  "tutorHomeSeeAll": "Xem tất cả",
+  "teachingTabPending": "Chờ xác nhận",
+  "teachingTabUpcoming": "Sắp tới",
+  "teachingTabCompleted": "Đã xong",
+  "teachingTabCancelled": "Đã huỷ",
+  "teachingEmptyPendingTitle": "Không có yêu cầu chờ xác nhận",
+  "teachingEmptyPendingBody": "Khi học viên đặt và thanh toán, yêu cầu sẽ hiện ở đây.",
+  "teachingEmptyUpcomingTitle": "Chưa có buổi dạy sắp tới",
+  "teachingEmptyUpcomingBody": "Các lịch bạn đã xác nhận sẽ nằm ở đây.",
+  "teachingEmptyCompletedTitle": "Chưa có lịch đã xong",
+  "teachingEmptyCompletedBody": "Lịch hoàn tất sẽ được lưu ở đây.",
+  "teachingEmptyCancelledTitle": "Không có lịch đã huỷ",
+  "teachingEmptyCancelledBody": "Lịch bị huỷ, từ chối hoặc hết hạn sẽ hiện ở đây.",
+  "tutorPaidBar": "Học viên đã thanh toán. Xác nhận để giữ lịch, hoặc từ chối để hoàn tiền cho học viên.",
+  "tutorConfirm": "Xác nhận",
+  "tutorConfirming": "Đang xác nhận…",
+  "tutorReject": "Từ chối",
+  "tutorConfirmed": "Đã xác nhận lịch. Học viên sẽ nhận được thông báo.",
+  "rejectTitle": "Từ chối lịch học này?",
+  "rejectBody": "Học phí {amount} sẽ hoàn về ví của {name}. Lý do được gửi kèm thông báo cho học viên.",
+  "@rejectBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectReasonLabel": "Lý do từ chối",
+  "rejectReasonHint": "Ví dụ: tuần này mình có lịch công tác, bạn đặt lại tuần sau nhé.",
+  "rejectReasonRequired": "Nhập lý do để học viên hiểu vì sao lịch bị từ chối.",
+  "rejectReasonTooLong": "Lý do tối đa 1000 ký tự.",
+  "rejectKeep": "Quay lại",
+  "rejectSubmit": "Từ chối lịch",
+  "rejectSubmitting": "Đang từ chối…",
+  "rejectDone": "Đã từ chối lịch. Học phí đã hoàn về ví học viên.",
+  "closeCompleted": "Hoàn thành",
+  "closeNoShow": "Học viên vắng",
+  "closeNotEnded": "Chốt được sau khi buổi kết thúc ({time}).",
+  "@closeNotEnded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "closeConfirmCompletedTitle": "Chốt buổi đã hoàn thành?",
+  "closeConfirmNoShowTitle": "Chốt học viên vắng mặt?",
+  "closeConfirmBody": "Buổi {when}. Học viên có 24 giờ để khiếu nại; sau đó {amount} (trừ phí nền tảng) được giải ngân vào ví của bạn.",
+  "@closeConfirmBody": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "closeConfirmNoShowBody": "Chỉ chọn khi học viên không vào lớp. Buổi {when} vẫn được tính phí; học viên có 24 giờ để khiếu nại.",
+  "@closeConfirmNoShowBody": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "closeKeep": "Quay lại",
+  "closeSubmit": "Chốt buổi",
+  "closeSubmitting": "Đang chốt…",
+  "closeDoneCompleted": "Đã chốt buổi hoàn thành.",
+  "closeDoneNoShow": "Đã chốt học viên vắng mặt.",
+  "walletWithdraw": "Rút tiền",
+  "wdTitle": "Rút tiền",
+  "wdDescription": "Chuyển số dư dùng được về tài khoản ngân hàng. Quản trị duyệt và chuyển khoản thủ công.",
+  "wdBack": "Ví",
+  "wdRequest": "Yêu cầu rút tiền",
+  "wdPendingNote": "Bạn đang có một yêu cầu chờ duyệt. Huỷ yêu cầu đó nếu muốn đổi số tiền hoặc tài khoản.",
+  "wdNothing": "Số dư dùng được dưới mức rút tối thiểu {min}.",
+  "@wdNothing": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "wdListTitle": "Yêu cầu rút tiền",
+  "wdEmptyTitle": "Chưa có yêu cầu rút tiền nào",
+  "wdEmptyBody": "Khi buổi dạy được giải ngân, bạn rút số dư dùng được về ngân hàng tại đây.",
+  "wdToAccount": "{bank} · {account} · {holder}",
+  "@wdToAccount": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "holder": {
+        "type": "String"
+      }
+    }
+  },
+  "wdCreatedAt": "Gửi lúc {time}",
+  "@wdCreatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wdProcessedAt": "xử lý lúc {time}",
+  "@wdProcessedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "wdReference": "Mã chuyển khoản: {ref}",
+  "@wdReference": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "wdRejectedReason": "Lý do từ chối: {reason}",
+  "@wdRejectedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "wdStatusRequested": "Chờ duyệt",
+  "wdStatusPaid": "Đã chuyển khoản",
+  "wdStatusRejected": "Bị từ chối",
+  "wdStatusCancelled": "Đã huỷ",
+  "wdStatusUnknown": "Không rõ",
+  "wdCancel": "Huỷ yêu cầu",
+  "wdCancelTitle": "Huỷ yêu cầu rút tiền?",
+  "wdCancelBody": "{amount} sẽ trở lại số dư dùng được của bạn.",
+  "@wdCancelBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wdKeep": "Giữ yêu cầu",
+  "wdCancelling": "Đang huỷ…",
+  "wdCancelled": "Đã huỷ yêu cầu. Tiền đã trở lại số dư dùng được.",
+  "wdSheetTitle": "Rút tiền về ngân hàng",
+  "wdSheetDescription": "Có thể rút tối đa {available}. Tiền chuyển sang mục \"Chờ rút\" tới khi quản trị chuyển khoản.",
+  "@wdSheetDescription": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "wdAmount": "Số tiền (VND)",
+  "wdAmountHint": "Tối thiểu {min}, số nguyên.",
+  "@wdAmountHint": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "wdAmountInvalid": "Nhập số tiền nguyên, tối thiểu {min}.",
+  "@wdAmountInvalid": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "wdAmountTooHigh": "Số tiền vượt số dư dùng được ({available}).",
+  "@wdAmountTooHigh": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "wdAll": "Rút hết",
+  "wdBankName": "Ngân hàng",
+  "wdBankNameHint": "Ví dụ: Vietcombank",
+  "wdBankNameInvalid": "Nhập tên ngân hàng (tối đa 100 ký tự).",
+  "wdBankAccount": "Số tài khoản",
+  "wdBankAccountHint": "Chỉ chữ số, 6–20 số. Sau khi gửi, số tài khoản chỉ hiện dạng đã che.",
+  "wdBankAccountInvalid": "Số tài khoản gồm 6–20 chữ số.",
+  "wdHolder": "Chủ tài khoản",
+  "wdHolderHint": "Ví dụ: NGUYEN THI LAN",
+  "wdHolderInvalid": "Nhập tên chủ tài khoản (tối đa 100 ký tự).",
+  "wdSubmit": "Gửi yêu cầu",
+  "wdSubmitting": "Đang gửi…",
+  "wdSuccess": "Đã gửi yêu cầu rút {amount}. Quản trị sẽ xử lý sớm.",
+  "@wdSuccess": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "aiTitle": "Trợ giảng AI",
+  "aiCardTitle": "Trợ giảng AI",
+  "aiCardSubtitle": "Sắp ra mắt: hỏi bài, ôn tập và tóm tắt buổi học ngay trên máy của bạn.",
+  "aiSoonBadge": "Sắp ra mắt",
+  "aiSoonTitle": "Trợ giảng AI đang được chuẩn bị",
+  "aiSoonBody": "Bạn sẽ sớm hỏi bài và ôn tập cùng trợ giảng chạy hoàn toàn trên máy, không gửi dữ liệu ra ngoài.",
+  "aiFeatureAskTitle": "Hỏi đáp từng bước",
+  "aiFeatureAskBody": "Gợi ý hoặc giải thích chi tiết, có trích dẫn tài liệu buổi học.",
+  "aiFeatureReviewTitle": "Ôn tập thông minh",
+  "aiFeatureReviewBody": "Sinh câu hỏi trắc nghiệm, thẻ ghi nhớ và tóm tắt buổi học.",
+  "aiFeatureVoiceTitle": "Hỏi bằng giọng nói",
+  "aiFeatureVoiceBody": "Nói câu hỏi, trợ giảng sẽ chuyển thành chữ và trả lời.",
+  "aiFindTutor": "Tìm gia sư trong lúc chờ",
+  "relativeToday": "Hôm nay, {time}",
+  "@relativeToday": {"placeholders": {"time": {"type": "String"}}},
+  "relativeYesterday": "Hôm qua, {time}",
+  "@relativeYesterday": {"placeholders": {"time": {"type": "String"}}},
+  "relativeTomorrow": "Ngày mai, {time}",
+  "@relativeTomorrow": {"placeholders": {"time": {"type": "String"}}}
+}

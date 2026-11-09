@@ -1,13 +1,33 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Khoá ký release: đọc android/key.properties (đã gitignore) hoặc biến môi
+// trường TP_KEYSTORE_FILE / TP_KEYSTORE_PASSWORD / TP_KEY_ALIAS / TP_KEY_PASSWORD.
+// KHÔNG commit keystore. Xem docs/PROGRESS.md (checklist Giai đoạn 8).
+val keyProps = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
+fun signingValue(prop: String, env: String): String? =
+    keyProps.getProperty(prop) ?: System.getenv(env)
+
+val releaseStoreFile = signingValue("storeFile", "TP_KEYSTORE_FILE")
+val hasReleaseSigning = releaseStoreFile != null &&
+    signingValue("storePassword", "TP_KEYSTORE_PASSWORD") != null &&
+    signingValue("keyAlias", "TP_KEY_ALIAS") != null &&
+    signingValue("keyPassword", "TP_KEY_PASSWORD") != null
+
 android {
     namespace = "vn.edu.tutorplatform"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // NDK cài sẵn trên máy dev; Flutter mặc định đòi 28.2 mà máy chỉ có 30.
+    ndkVersion = "30.0.16248370"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -29,11 +49,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = signingValue("storePassword", "TP_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "TP_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "TP_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Không có khoá release thì KHÔNG ký bằng khoá debug: build release
+            // dừng với lỗi rõ ràng (xem taskGraph bên dưới). Debug không bị ảnh hưởng.
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 }
@@ -46,4 +79,20 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+gradle.taskGraph.whenReady {
+    val wantsRelease = allTasks.any {
+        it.name.contains("Release", ignoreCase = true) &&
+            (it.name.startsWith("assemble") || it.name.startsWith("bundle") ||
+                it.name.startsWith("package"))
+    }
+    if (wantsRelease && !hasReleaseSigning) {
+        throw GradleException(
+            "Thiếu khoá ký release. Tạo android/key.properties (storeFile, " +
+                "storePassword, keyAlias, keyPassword) hoặc đặt biến môi trường " +
+                "TP_KEYSTORE_FILE, TP_KEYSTORE_PASSWORD, TP_KEY_ALIAS, TP_KEY_PASSWORD. " +
+                "Không ký release bằng khoá debug."
+        )
+    }
 }

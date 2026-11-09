@@ -1,22 +1,171 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tutorplatform/app/forbidden_screen.dart';
+import 'package:tutorplatform/app/main_shell.dart';
+import 'package:tutorplatform/app/route_guard.dart';
+import 'package:tutorplatform/app/splash_screen.dart';
+import 'package:tutorplatform/core/auth/auth_controller.dart';
+import 'package:tutorplatform/features/account/presentation/account_screen.dart';
+import 'package:tutorplatform/features/account/presentation/admin_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/ai_assistant_screen.dart';
+import 'package:tutorplatform/features/auth/presentation/check_email_screen.dart';
+import 'package:tutorplatform/features/auth/presentation/forgot_password_screen.dart';
+import 'package:tutorplatform/features/auth/presentation/login_screen.dart';
+import 'package:tutorplatform/features/auth/presentation/register_screen.dart';
+import 'package:tutorplatform/features/booking/presentation/booking_wizard_screen.dart';
+import 'package:tutorplatform/features/booking/presentation/checkout_screen.dart';
+import 'package:tutorplatform/features/bookings/presentation/booking_detail_screen.dart';
+import 'package:tutorplatform/features/bookings/presentation/my_bookings_screen.dart';
+import 'package:tutorplatform/features/chat/presentation/chat_screen.dart';
+import 'package:tutorplatform/features/chat/presentation/conversations_screen.dart';
+import 'package:tutorplatform/features/classroom/presentation/classroom_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
+import 'package:tutorplatform/features/notifications/presentation/notifications_screen.dart';
+import 'package:tutorplatform/features/payments/presentation/payment_result_screen.dart';
+import 'package:tutorplatform/features/payments/presentation/payment_web_view_screen.dart';
+import 'package:tutorplatform/features/tutor_home/presentation/tutor_bookings_screen.dart';
+import 'package:tutorplatform/features/tutor_home/presentation/tutor_home_screen.dart';
+import 'package:tutorplatform/features/tutor_home/presentation/withdrawals_screen.dart';
+import 'package:tutorplatform/features/tutors/presentation/search_screen.dart';
+import 'package:tutorplatform/features/tutors/presentation/tutor_profile_screen.dart';
+import 'package:tutorplatform/features/wallet/presentation/wallet_screen.dart';
 
-abstract final class AppRoutes {
-  static const String home = '/';
-}
+export 'package:tutorplatform/app/route_guard.dart' show AppRoutes;
 
-/// Router của ứng dụng; đặt trong provider để sau này đọc trạng thái đăng nhập
-/// cho `redirect`.
+/// Router của ứng dụng. `redirect` đọc trạng thái phiên (xem
+/// [computeRedirect]); mỗi lần phiên đổi, router được yêu cầu chạy lại
+/// `redirect`.
 final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref
+    ..listen(authControllerProvider, (_, _) => refresh.value++)
+    ..onDispose(refresh.dispose);
+
   final router = GoRouter(
+    refreshListenable: refresh,
+    redirect: (context, state) =>
+        computeRedirect(ref.read(authControllerProvider), state.uri),
     routes: [
       GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) => const HomeScreen(),
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.checkEmail,
+        builder: (context, state) =>
+            CheckEmailScreen(email: state.uri.queryParameters['email'] ?? ''),
+      ),
+      GoRoute(
+        path: AppRoutes.forbidden,
+        builder: (context, state) => const ForbiddenScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.admin,
+        builder: (context, state) => const AdminScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) => SearchScreen(
+          initialQuery: state.uri.queryParameters['q'],
+          initialSubjectId: state.uri.queryParameters['subjectId'],
+        ),
+      ),
+      GoRoute(
+        path: '/gia-su/:id',
+        builder: (context, state) =>
+            TutorProfileScreen(tutorId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/dat-lich/:tutorId',
+        builder: (context, state) =>
+            BookingWizardScreen(tutorId: state.pathParameters['tutorId']!),
+      ),
+      GoRoute(
+        path: '/bookings/:id/thanh-toan',
+        builder: (context, state) =>
+            CheckoutScreen(bookingId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/bookings/:id',
+        builder: (context, state) =>
+            BookingDetailScreen(bookingId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.withdrawals,
+        builder: (context, state) => const WithdrawalsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.aiAssistant,
+        builder: (context, state) => const AiAssistantScreen(),
+      ),
+      GoRoute(
+        path: '/thong-bao',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/tin-nhan/:id',
+        builder: (context, state) =>
+            ChatScreen(conversationId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/phong-hoc/:sessionId',
+        builder: (context, state) =>
+            ClassroomScreen(sessionId: state.pathParameters['sessionId']!),
+      ),
+      GoRoute(
+        path: '/payments/gateway',
+        builder: (context, state) => PaymentWebViewScreen(
+          args: state.extra is PaymentWebViewArgs
+              ? state.extra! as PaymentWebViewArgs
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: '/payments/result',
+        builder: (context, state) =>
+            PaymentResultScreen(txnRef: state.uri.queryParameters['txnRef']),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => MainShell(navigationShell: shell),
+        branches: [
+          // Thứ tự khớp ShellBranch.
+          _branch(AppRoutes.home, (_, _) => const HomeScreen()),
+          _branch(
+            AppRoutes.studentSchedule,
+            (_, _) => const MyBookingsScreen(),
+          ),
+          _branch(AppRoutes.tutorHome, (_, _) => const TutorHomeScreen()),
+          _branch(
+            AppRoutes.tutorSchedule,
+            (_, _) => const TutorBookingsScreen(),
+          ),
+          _branch(AppRoutes.messages, (_, _) => const ConversationsScreen()),
+          _branch(AppRoutes.wallet, (_, _) => const WalletScreen()),
+          _branch(AppRoutes.account, (_, _) => const AccountScreen()),
+        ],
       ),
     ],
   );
   ref.onDispose(router.dispose);
   return router;
 });
+
+StatefulShellBranch _branch(
+  String path,
+  Widget Function(BuildContext, GoRouterState) builder,
+) => StatefulShellBranch(
+  routes: [GoRoute(path: path, builder: builder)],
+);

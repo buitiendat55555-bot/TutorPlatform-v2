@@ -1,0 +1,4213 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_strings_vi.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppStrings
+/// returned by `AppStrings.of(context)`.
+///
+/// Applications need to include `AppStrings.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_strings.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppStrings.localizationsDelegates,
+///   supportedLocales: AppStrings.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppStrings.supportedLocales
+/// property.
+abstract class AppStrings {
+  AppStrings(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppStrings of(BuildContext context) {
+    return Localizations.of<AppStrings>(context, AppStrings)!;
+  }
+
+  static const LocalizationsDelegate<AppStrings> delegate =
+      _AppStringsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('vi')];
+
+  /// No description provided for @appName.
+  ///
+  /// In vi, this message translates to:
+  /// **'TutorPlatform'**
+  String get appName;
+
+  /// No description provided for @homeTagline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI chạy ngay trên máy của bạn.'**
+  String get homeTagline;
+
+  /// No description provided for @homeFindTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư'**
+  String get homeFindTutor;
+
+  /// No description provided for @homeLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get homeLogin;
+
+  /// No description provided for @homeRegister.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản'**
+  String get homeRegister;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get commonRetry;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get commonCancel;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get commonClose;
+
+  /// No description provided for @commonLoading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải…'**
+  String get commonLoading;
+
+  /// No description provided for @commonEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có gì ở đây'**
+  String get commonEmptyTitle;
+
+  /// No description provided for @commonErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được dữ liệu'**
+  String get commonErrorTitle;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại'**
+  String get commonBack;
+
+  /// No description provided for @commonComingSoon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp có'**
+  String get commonComingSoon;
+
+  /// No description provided for @navExplore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khám phá'**
+  String get navExplore;
+
+  /// No description provided for @navSchedule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch học'**
+  String get navSchedule;
+
+  /// No description provided for @navMessages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn'**
+  String get navMessages;
+
+  /// No description provided for @navWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get navWallet;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản'**
+  String get navAccount;
+
+  /// No description provided for @navTutorOverview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng quan'**
+  String get navTutorOverview;
+
+  /// No description provided for @navTutorSchedule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch dạy'**
+  String get navTutorSchedule;
+
+  /// No description provided for @placeholderBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Màn hình này sẽ có trong các bước tiếp theo của giai đoạn 6.'**
+  String get placeholderBody;
+
+  /// No description provided for @sessionChecking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kiểm tra phiên đăng nhập…'**
+  String get sessionChecking;
+
+  /// No description provided for @sessionOfflineTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa kết nối được máy chủ'**
+  String get sessionOfflineTitle;
+
+  /// No description provided for @sessionOfflineBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên đăng nhập của bạn vẫn được giữ. Kiểm tra mạng rồi thử lại.'**
+  String get sessionOfflineBody;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.'**
+  String get sessionExpired;
+
+  /// No description provided for @forbiddenTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không có quyền xem trang này'**
+  String get forbiddenTitle;
+
+  /// No description provided for @forbiddenBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trang này dành cho vai trò khác. Quay về trang chủ của bạn.'**
+  String get forbiddenBody;
+
+  /// No description provided for @forbiddenHome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về trang chủ'**
+  String get forbiddenHome;
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản trị dùng trên web'**
+  String get adminTitle;
+
+  /// No description provided for @adminBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các thao tác quản trị chưa có trên ứng dụng di động. Hãy mở trang web TutorPlatform trên máy tính.'**
+  String get adminBody;
+
+  /// No description provided for @fieldEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email'**
+  String get fieldEmail;
+
+  /// No description provided for @fieldEmailHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'ban@vidu.vn'**
+  String get fieldEmailHint;
+
+  /// No description provided for @fieldPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu'**
+  String get fieldPassword;
+
+  /// No description provided for @fieldFullName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ và tên'**
+  String get fieldFullName;
+
+  /// No description provided for @fieldFullNameHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguyễn Minh Anh'**
+  String get fieldFullNameHint;
+
+  /// No description provided for @fieldPasswordHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít nhất 8 ký tự, có ít nhất một chữ số.'**
+  String get fieldPasswordHint;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện mật khẩu'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn mật khẩu'**
+  String get hidePassword;
+
+  /// No description provided for @validationEmailRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập email.'**
+  String get validationEmailRequired;
+
+  /// No description provided for @validationEmailInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email chưa đúng định dạng.'**
+  String get validationEmailInvalid;
+
+  /// No description provided for @validationPasswordRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập mật khẩu.'**
+  String get validationPasswordRequired;
+
+  /// No description provided for @validationPasswordMin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu cần ít nhất 8 ký tự.'**
+  String get validationPasswordMin;
+
+  /// No description provided for @validationPasswordMax.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu tối đa 128 ký tự.'**
+  String get validationPasswordMax;
+
+  /// No description provided for @validationPasswordDigit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu cần có ít nhất một chữ số.'**
+  String get validationPasswordDigit;
+
+  /// No description provided for @validationFullNameLength.
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ và tên cần từ 2 đến 100 ký tự.'**
+  String get validationFullNameLength;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get loginTitle;
+
+  /// No description provided for @loginDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào mừng bạn quay lại. Đăng nhập để xem lịch học và tin nhắn.'**
+  String get loginDescription;
+
+  /// No description provided for @loginForgot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quên mật khẩu?'**
+  String get loginForgot;
+
+  /// No description provided for @loginSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get loginSubmit;
+
+  /// No description provided for @loginNoAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tài khoản?'**
+  String get loginNoAccount;
+
+  /// No description provided for @loginRegister.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký'**
+  String get loginRegister;
+
+  /// No description provided for @loginResendConfirmation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại email xác nhận'**
+  String get loginResendConfirmation;
+
+  /// No description provided for @loginResendSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi lại email xác nhận. Kiểm tra hộp thư (cả mục thư rác) nhé.'**
+  String get loginResendSent;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản'**
+  String get registerTitle;
+
+  /// No description provided for @registerDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miễn phí. Bạn cần xác nhận email trước khi đăng nhập.'**
+  String get registerDescription;
+
+  /// No description provided for @registerRoleLegend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn muốn'**
+  String get registerRoleLegend;
+
+  /// No description provided for @registerRoleStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi muốn học'**
+  String get registerRoleStudent;
+
+  /// No description provided for @registerRoleStudentBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư, đặt lịch, ôn bài cùng AI.'**
+  String get registerRoleStudentBody;
+
+  /// No description provided for @registerRoleTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi muốn dạy'**
+  String get registerRoleTutor;
+
+  /// No description provided for @registerRoleTutorBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lập hồ sơ, mở lịch rảnh, nhận học viên.'**
+  String get registerRoleTutorBody;
+
+  /// No description provided for @registerSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản'**
+  String get registerSubmit;
+
+  /// No description provided for @registerHasAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có tài khoản?'**
+  String get registerHasAccount;
+
+  /// No description provided for @registerLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get registerLogin;
+
+  /// No description provided for @checkEmailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra email của bạn'**
+  String get checkEmailTitle;
+
+  /// No description provided for @checkEmailBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chúng tôi đã gửi liên kết xác nhận tới {email}. Mở liên kết đó trên điện thoại này, nhập lại mật khẩu để kích hoạt tài khoản rồi quay lại ứng dụng đăng nhập.'**
+  String checkEmailBody(String email);
+
+  /// No description provided for @checkEmailNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thấy thư? Xem mục thư rác hoặc gửi lại sau ít phút.'**
+  String get checkEmailNote;
+
+  /// No description provided for @checkEmailResend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại email'**
+  String get checkEmailResend;
+
+  /// No description provided for @checkEmailResent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi lại email xác nhận.'**
+  String get checkEmailResent;
+
+  /// No description provided for @checkEmailBackToLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về trang đăng nhập'**
+  String get checkEmailBackToLogin;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quên mật khẩu'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập email đã đăng ký, chúng tôi sẽ gửi liên kết đặt lại mật khẩu. Liên kết mở trên trang web.'**
+  String get forgotDescription;
+
+  /// No description provided for @forgotSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi liên kết'**
+  String get forgotSubmit;
+
+  /// No description provided for @forgotSentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi hướng dẫn'**
+  String get forgotSentTitle;
+
+  /// No description provided for @forgotSentBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nếu {email} đã đăng ký, bạn sẽ nhận được thư có liên kết đặt lại mật khẩu trong vài phút.'**
+  String forgotSentBody(String email);
+
+  /// No description provided for @forgotBackToLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về trang đăng nhập'**
+  String get forgotBackToLogin;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản'**
+  String get accountTitle;
+
+  /// No description provided for @accountEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email'**
+  String get accountEmail;
+
+  /// No description provided for @accountRoles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò'**
+  String get accountRoles;
+
+  /// No description provided for @accountSwitchRole.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi vai trò'**
+  String get accountSwitchRole;
+
+  /// No description provided for @accountCurrentRole.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng vai trò {role}'**
+  String accountCurrentRole(String role);
+
+  /// No description provided for @accountLogout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất'**
+  String get accountLogout;
+
+  /// No description provided for @accountLoggingOut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đăng xuất…'**
+  String get accountLoggingOut;
+
+  /// No description provided for @roleStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên'**
+  String get roleStudent;
+
+  /// No description provided for @roleTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư'**
+  String get roleTutor;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản trị'**
+  String get roleAdmin;
+
+  /// No description provided for @accountMemberSince.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tham gia từ {date}'**
+  String accountMemberSince(String date);
+
+  /// No description provided for @discoverGreeting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn muốn học gì hôm nay?'**
+  String get discoverGreeting;
+
+  /// No description provided for @discoverSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư, môn học…'**
+  String get discoverSearchHint;
+
+  /// No description provided for @discoverSubjects.
+  ///
+  /// In vi, this message translates to:
+  /// **'Môn học'**
+  String get discoverSubjects;
+
+  /// No description provided for @discoverFeatured.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư nổi bật'**
+  String get discoverFeatured;
+
+  /// No description provided for @discoverSeeAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tất cả'**
+  String get discoverSeeAll;
+
+  /// No description provided for @discoverLoginPrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để đặt lịch và nhắn tin với gia sư.'**
+  String get discoverLoginPrompt;
+
+  /// No description provided for @discoverNoSubjects.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có môn học nào.'**
+  String get discoverNoSubjects;
+
+  /// No description provided for @discoverNoTutors.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có gia sư nào được duyệt.'**
+  String get discoverNoTutors;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư'**
+  String get searchTitle;
+
+  /// No description provided for @searchFilters.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc'**
+  String get searchFilters;
+
+  /// No description provided for @searchFiltersCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc · {count}'**
+  String searchFiltersCount(String count);
+
+  /// No description provided for @searchResultCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} gia sư'**
+  String searchResultCount(String count);
+
+  /// No description provided for @searchEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có gia sư khớp'**
+  String get searchEmptyTitle;
+
+  /// No description provided for @searchEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử bỏ bớt bộ lọc hoặc đổi từ khoá.'**
+  String get searchEmptyBody;
+
+  /// No description provided for @searchClearFilters.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bộ lọc'**
+  String get searchClearFilters;
+
+  /// No description provided for @searchLoadMoreError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải thêm được. Chạm để thử lại.'**
+  String get searchLoadMoreError;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc'**
+  String get filterTitle;
+
+  /// No description provided for @filterSubject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Môn học'**
+  String get filterSubject;
+
+  /// No description provided for @filterGrade.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấp học'**
+  String get filterGrade;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get filterAll;
+
+  /// No description provided for @filterPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học phí mỗi giờ'**
+  String get filterPrice;
+
+  /// No description provided for @filterPriceAny.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không giới hạn'**
+  String get filterPriceAny;
+
+  /// No description provided for @filterPriceRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'{min} – {max}'**
+  String filterPriceRange(String min, String max);
+
+  /// No description provided for @filterPriceFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {min}'**
+  String filterPriceFrom(String min);
+
+  /// No description provided for @filterPriceUpTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tới {max}'**
+  String filterPriceUpTo(String max);
+
+  /// No description provided for @filterRating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá'**
+  String get filterRating;
+
+  /// No description provided for @filterRatingAtLeast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {value} sao'**
+  String filterRatingAtLeast(String value);
+
+  /// No description provided for @filterMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình thức'**
+  String get filterMode;
+
+  /// No description provided for @filterArea.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu vực'**
+  String get filterArea;
+
+  /// No description provided for @filterAreaHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quận, thành phố…'**
+  String get filterAreaHint;
+
+  /// No description provided for @filterSort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp xếp'**
+  String get filterSort;
+
+  /// No description provided for @filterApply.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng'**
+  String get filterApply;
+
+  /// No description provided for @sortRating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá cao nhất'**
+  String get sortRating;
+
+  /// No description provided for @sortPriceAsc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá thấp đến cao'**
+  String get sortPriceAsc;
+
+  /// No description provided for @sortPriceDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá cao đến thấp'**
+  String get sortPriceDesc;
+
+  /// No description provided for @sortExperience.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều kinh nghiệm nhất'**
+  String get sortExperience;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới tham gia'**
+  String get sortNewest;
+
+  /// No description provided for @modeOnline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Online'**
+  String get modeOnline;
+
+  /// No description provided for @modeOffline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tại nhà'**
+  String get modeOffline;
+
+  /// No description provided for @modeBoth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Online và tại nhà'**
+  String get modeBoth;
+
+  /// No description provided for @tutorPerHour.
+  ///
+  /// In vi, this message translates to:
+  /// **'{price}/giờ'**
+  String tutorPerHour(String price);
+
+  /// No description provided for @tutorYears.
+  ///
+  /// In vi, this message translates to:
+  /// **'{years} năm kinh nghiệm'**
+  String tutorYears(String years);
+
+  /// No description provided for @tutorNoReviews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đánh giá'**
+  String get tutorNoReviews;
+
+  /// No description provided for @tutorRatingLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá {rating} trên 5, {count} lượt'**
+  String tutorRatingLabel(String rating, String count);
+
+  /// No description provided for @profileAbout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới thiệu'**
+  String get profileAbout;
+
+  /// No description provided for @profileNoBio.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư chưa viết phần giới thiệu.'**
+  String get profileNoBio;
+
+  /// No description provided for @profileSubjects.
+  ///
+  /// In vi, this message translates to:
+  /// **'Môn dạy'**
+  String get profileSubjects;
+
+  /// No description provided for @profileAvailability.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch rảnh hằng tuần'**
+  String get profileAvailability;
+
+  /// No description provided for @profileAvailabilityNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo giờ Việt Nam'**
+  String get profileAvailabilityNote;
+
+  /// No description provided for @profileNoAvailability.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư chưa mở lịch rảnh.'**
+  String get profileNoAvailability;
+
+  /// No description provided for @profileReviews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá'**
+  String get profileReviews;
+
+  /// No description provided for @profileNoReviews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đánh giá nào.'**
+  String get profileNoReviews;
+
+  /// No description provided for @profileMoreReviews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm đánh giá'**
+  String get profileMoreReviews;
+
+  /// No description provided for @profileVideo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Video giới thiệu'**
+  String get profileVideo;
+
+  /// No description provided for @profileOpenVideo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem video'**
+  String get profileOpenVideo;
+
+  /// No description provided for @profileVideoFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được video.'**
+  String get profileVideoFailed;
+
+  /// No description provided for @profileBook.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lịch'**
+  String get profileBook;
+
+  /// No description provided for @profileNotFoundTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy gia sư'**
+  String get profileNotFoundTitle;
+
+  /// No description provided for @profileNotFoundBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ này không tồn tại hoặc chưa được duyệt.'**
+  String get profileNotFoundBody;
+
+  /// No description provided for @profileBackToSearch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về trang tìm gia sư'**
+  String get profileBackToSearch;
+
+  /// No description provided for @dayLong0.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ nhật'**
+  String get dayLong0;
+
+  /// No description provided for @dayLong1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thứ hai'**
+  String get dayLong1;
+
+  /// No description provided for @dayLong2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thứ ba'**
+  String get dayLong2;
+
+  /// No description provided for @dayLong3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thứ tư'**
+  String get dayLong3;
+
+  /// No description provided for @dayLong4.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thứ năm'**
+  String get dayLong4;
+
+  /// No description provided for @dayLong5.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thứ sáu'**
+  String get dayLong5;
+
+  /// No description provided for @dayLong6.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thứ bảy'**
+  String get dayLong6;
+
+  /// No description provided for @dayShort0.
+  ///
+  /// In vi, this message translates to:
+  /// **'CN'**
+  String get dayShort0;
+
+  /// No description provided for @dayShort1.
+  ///
+  /// In vi, this message translates to:
+  /// **'T2'**
+  String get dayShort1;
+
+  /// No description provided for @dayShort2.
+  ///
+  /// In vi, this message translates to:
+  /// **'T3'**
+  String get dayShort2;
+
+  /// No description provided for @dayShort3.
+  ///
+  /// In vi, this message translates to:
+  /// **'T4'**
+  String get dayShort3;
+
+  /// No description provided for @dayShort4.
+  ///
+  /// In vi, this message translates to:
+  /// **'T5'**
+  String get dayShort4;
+
+  /// No description provided for @dayShort5.
+  ///
+  /// In vi, this message translates to:
+  /// **'T6'**
+  String get dayShort5;
+
+  /// No description provided for @dayShort6.
+  ///
+  /// In vi, this message translates to:
+  /// **'T7'**
+  String get dayShort6;
+
+  /// No description provided for @bookTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lịch với {name}'**
+  String bookTitle(String name);
+
+  /// No description provided for @bookStepLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước {step}/3'**
+  String bookStepLabel(String step);
+
+  /// No description provided for @bookStepSubject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Môn học'**
+  String get bookStepSubject;
+
+  /// No description provided for @bookStepTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian'**
+  String get bookStepTime;
+
+  /// No description provided for @bookStepReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lại'**
+  String get bookStepReview;
+
+  /// No description provided for @bookSubjectLegend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn môn và cấp học'**
+  String get bookSubjectLegend;
+
+  /// No description provided for @bookModeLegend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình thức học'**
+  String get bookModeLegend;
+
+  /// No description provided for @bookModeOnlineTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học online'**
+  String get bookModeOnlineTitle;
+
+  /// No description provided for @bookModeOnlineHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào phòng học trực tuyến ngay trong ứng dụng.'**
+  String get bookModeOnlineHint;
+
+  /// No description provided for @bookModeOfflineTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học tại nhà'**
+  String get bookModeOfflineTitle;
+
+  /// No description provided for @bookModeOfflineHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học trực tiếp, khu vực {area}.'**
+  String bookModeOfflineHint(String area);
+
+  /// No description provided for @bookModeOfflineHintNoArea.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học trực tiếp, gia sư sẽ trao đổi địa điểm.'**
+  String get bookModeOfflineHintNoArea;
+
+  /// No description provided for @bookDuration.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời lượng mỗi buổi'**
+  String get bookDuration;
+
+  /// No description provided for @bookDurationOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'{hours} giờ'**
+  String bookDurationOption(String hours);
+
+  /// No description provided for @bookRepeat.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lặp lại hằng tuần'**
+  String get bookRepeat;
+
+  /// No description provided for @bookRepeatWeeks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tuần'**
+  String get bookRepeatWeeks;
+
+  /// No description provided for @bookWeeksOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'{weeks} tuần'**
+  String bookWeeksOption(String weeks);
+
+  /// No description provided for @bookPickSlot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn giờ bắt đầu'**
+  String get bookPickSlot;
+
+  /// No description provided for @bookTimezone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ Việt Nam (UTC+7)'**
+  String get bookTimezone;
+
+  /// No description provided for @bookPrevWeek.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần trước'**
+  String get bookPrevWeek;
+
+  /// No description provided for @bookNextWeek.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần sau'**
+  String get bookNextWeek;
+
+  /// No description provided for @bookWeekRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'{from} – {to}'**
+  String bookWeekRange(String from, String to);
+
+  /// No description provided for @bookNoSlotsDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn giờ trống'**
+  String get bookNoSlotsDay;
+
+  /// No description provided for @bookNoSlotsWeek.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần này không còn giờ trống. Thử tuần sau.'**
+  String get bookNoSlotsWeek;
+
+  /// No description provided for @bookSlotRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy chọn một khung giờ.'**
+  String get bookSlotRequired;
+
+  /// No description provided for @bookSlotsErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được lịch bận của gia sư'**
+  String get bookSlotsErrorTitle;
+
+  /// No description provided for @bookReviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lại lịch của bạn'**
+  String get bookReviewTitle;
+
+  /// No description provided for @bookReviewNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa bị trừ tiền. Sau khi tạo lịch, bạn có 15 phút để thanh toán và giữ chỗ.'**
+  String get bookReviewNote;
+
+  /// No description provided for @bookSessions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các buổi học'**
+  String get bookSessions;
+
+  /// No description provided for @bookEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa'**
+  String get bookEdit;
+
+  /// No description provided for @bookContinue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục'**
+  String get bookContinue;
+
+  /// No description provided for @bookBack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại'**
+  String get bookBack;
+
+  /// No description provided for @bookSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lịch'**
+  String get bookSubmit;
+
+  /// No description provided for @bookSubmitting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đặt…'**
+  String get bookSubmitting;
+
+  /// No description provided for @bookTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng cộng'**
+  String get bookTotal;
+
+  /// No description provided for @bookSessionCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} buổi'**
+  String bookSessionCount(String count);
+
+  /// No description provided for @bookNotBookable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư này chưa có môn dạy hoặc chưa mở lịch rảnh nên chưa đặt được.'**
+  String get bookNotBookable;
+
+  /// No description provided for @bookSlotRefreshed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mình đã tải lại các giờ trống, bạn chọn lại giờ nhé.'**
+  String get bookSlotRefreshed;
+
+  /// No description provided for @bookNotChosen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn giờ'**
+  String get bookNotChosen;
+
+  /// No description provided for @bookHourlyRate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học phí {rate}/giờ'**
+  String bookHourlyRate(String rate);
+
+  /// No description provided for @bookSlotSelected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn: {slot}'**
+  String bookSlotSelected(String slot);
+
+  /// No description provided for @checkoutTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán'**
+  String get checkoutTitle;
+
+  /// No description provided for @checkoutMethod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn cách thanh toán'**
+  String get checkoutMethod;
+
+  /// No description provided for @checkoutVnpay.
+  ///
+  /// In vi, this message translates to:
+  /// **'VNPay'**
+  String get checkoutVnpay;
+
+  /// No description provided for @checkoutVnpayHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ ATM, QR hoặc thẻ quốc tế qua cổng VNPay.'**
+  String get checkoutVnpayHint;
+
+  /// No description provided for @checkoutWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví TutorPlatform · {balance}'**
+  String checkoutWallet(String balance);
+
+  /// No description provided for @checkoutWalletPlain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví TutorPlatform'**
+  String get checkoutWalletPlain;
+
+  /// No description provided for @checkoutWalletHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trừ trực tiếp từ số dư, không cần chuyển khoản.'**
+  String get checkoutWalletHint;
+
+  /// No description provided for @checkoutWalletInsufficient.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu {missing}. Chọn VNPay để thanh toán.'**
+  String checkoutWalletInsufficient(String missing);
+
+  /// No description provided for @checkoutWalletUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được số dư ví.'**
+  String get checkoutWalletUnavailable;
+
+  /// No description provided for @checkoutPolicy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền được giữ an toàn trong ví escrow và chỉ chuyển cho gia sư sau khi buổi học hoàn thành. Huỷ sớm hơn 24 giờ được hoàn đủ.'**
+  String get checkoutPolicy;
+
+  /// No description provided for @checkoutPay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán {amount}'**
+  String checkoutPay(String amount);
+
+  /// No description provided for @checkoutPaying.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý…'**
+  String get checkoutPaying;
+
+  /// No description provided for @checkoutHold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ chỗ còn {time}'**
+  String checkoutHold(String time);
+
+  /// No description provided for @checkoutExpiredTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết thời gian giữ chỗ'**
+  String get checkoutExpiredTitle;
+
+  /// No description provided for @checkoutExpiredBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch này đã quá hạn thanh toán và được nhả lại cho người khác. Bạn đặt lại giờ khác nhé.'**
+  String get checkoutExpiredBody;
+
+  /// No description provided for @checkoutRebook.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại'**
+  String get checkoutRebook;
+
+  /// No description provided for @checkoutAlreadyPaidTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch này đã được thanh toán'**
+  String get checkoutAlreadyPaidTitle;
+
+  /// No description provided for @checkoutAlreadyPaidBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có thể xem chi tiết trong Lịch học.'**
+  String get checkoutAlreadyPaidBody;
+
+  /// No description provided for @checkoutNotPayableTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch này không thể thanh toán'**
+  String get checkoutNotPayableTitle;
+
+  /// No description provided for @checkoutNotPayableBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch đã bị huỷ, bị từ chối hoặc hết hạn.'**
+  String get checkoutNotPayableBody;
+
+  /// No description provided for @checkoutUnsafeUrl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường dẫn thanh toán không an toàn nên mình không mở.'**
+  String get checkoutUnsafeUrl;
+
+  /// No description provided for @payWebTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cổng thanh toán'**
+  String get payWebTitle;
+
+  /// No description provided for @payWebClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng cổng thanh toán'**
+  String get payWebClose;
+
+  /// No description provided for @payWebLeaveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa thanh toán xong?'**
+  String get payWebLeaveTitle;
+
+  /// No description provided for @payWebLeaveBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nếu đã thanh toán, mình sẽ kiểm tra lại kết quả. Nếu chưa, bạn vẫn thanh toán lại được trong thời gian giữ chỗ.'**
+  String get payWebLeaveBody;
+
+  /// No description provided for @payWebStay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục thanh toán'**
+  String get payWebStay;
+
+  /// No description provided for @payWebLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thoát và kiểm tra'**
+  String get payWebLeave;
+
+  /// No description provided for @payWebLoadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được trang thanh toán.'**
+  String get payWebLoadFailed;
+
+  /// No description provided for @payWebBlocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mình đã chặn một liên kết không thuộc cổng thanh toán.'**
+  String get payWebBlocked;
+
+  /// No description provided for @resultPendingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xác nhận thanh toán…'**
+  String get resultPendingTitle;
+
+  /// No description provided for @resultPendingBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cổng thanh toán đang báo kết quả về hệ thống, thường mất vài giây.'**
+  String get resultPendingBody;
+
+  /// No description provided for @resultSuccessTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán thành công'**
+  String get resultSuccessTitle;
+
+  /// No description provided for @resultSuccessBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhận {amount}. Lịch học của bạn đang chờ gia sư xác nhận.'**
+  String resultSuccessBody(String amount);
+
+  /// No description provided for @resultFailedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán chưa thành công'**
+  String get resultFailedTitle;
+
+  /// No description provided for @resultFailedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa bị trừ tiền. Thử lại hoặc chọn cách thanh toán khác.'**
+  String get resultFailedBody;
+
+  /// No description provided for @resultExpiredTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch đã hết hạn'**
+  String get resultExpiredTitle;
+
+  /// No description provided for @resultExpiredBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch này quá hạn nên không còn hiệu lực. Bạn có thể thanh toán lại nếu lịch còn giữ chỗ.'**
+  String get resultExpiredBody;
+
+  /// No description provided for @resultTimeoutTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhận được kết quả'**
+  String get resultTimeoutTitle;
+
+  /// No description provided for @resultTimeoutBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhận được kết quả thanh toán. Xem lại trong Lịch học sau ít phút; nếu đã bị trừ tiền, hệ thống sẽ tự cập nhật.'**
+  String get resultTimeoutBody;
+
+  /// No description provided for @resultInvalidTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu mã giao dịch'**
+  String get resultInvalidTitle;
+
+  /// No description provided for @resultInvalidBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường dẫn này không có mã giao dịch để kiểm tra.'**
+  String get resultInvalidBody;
+
+  /// No description provided for @resultViewBookings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lịch học'**
+  String get resultViewBookings;
+
+  /// No description provided for @resultViewBooking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem chi tiết lịch'**
+  String get resultViewBooking;
+
+  /// No description provided for @resultRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán lại'**
+  String get resultRetry;
+
+  /// No description provided for @outcomeReference.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã giao dịch: {reference}'**
+  String outcomeReference(String reference);
+
+  /// No description provided for @paymentResponse24.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã huỷ giao dịch trên cổng thanh toán.'**
+  String get paymentResponse24;
+
+  /// No description provided for @paymentResponse11.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết thời gian chờ thanh toán.'**
+  String get paymentResponse11;
+
+  /// No description provided for @paymentResponse51.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản không đủ số dư.'**
+  String get paymentResponse51;
+
+  /// No description provided for @paymentResponse65.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản vượt hạn mức giao dịch trong ngày.'**
+  String get paymentResponse65;
+
+  /// No description provided for @paymentResponse75.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân hàng đang bảo trì.'**
+  String get paymentResponse75;
+
+  /// No description provided for @paymentResponse79.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập sai mật khẩu thanh toán quá số lần cho phép.'**
+  String get paymentResponse79;
+
+  /// No description provided for @bookingDetailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết lịch học'**
+  String get bookingDetailTitle;
+
+  /// No description provided for @tutorPerHourSuffix.
+  ///
+  /// In vi, this message translates to:
+  /// **'/giờ'**
+  String get tutorPerHourSuffix;
+
+  /// No description provided for @bookSlotFree.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time}, còn trống'**
+  String bookSlotFree(String time);
+
+  /// No description provided for @bookSlotUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time}, không chọn được'**
+  String bookSlotUnavailable(String time);
+
+  /// No description provided for @bookWeeksDecrease.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm số tuần'**
+  String get bookWeeksDecrease;
+
+  /// No description provided for @bookWeeksIncrease.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tăng số tuần'**
+  String get bookWeeksIncrease;
+
+  /// No description provided for @bookDayFull.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết giờ trống'**
+  String get bookDayFull;
+
+  /// No description provided for @bookRepeatHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cùng giờ mỗi tuần, tiền thanh toán một lần cho cả các buổi.'**
+  String get bookRepeatHint;
+
+  /// No description provided for @bookLoadingTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải thông tin gia sư…'**
+  String get bookLoadingTutor;
+
+  /// No description provided for @checkoutLeaveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời trang thanh toán?'**
+  String get checkoutLeaveTitle;
+
+  /// No description provided for @checkoutPaidWithWalletTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán thành công'**
+  String get checkoutPaidWithWalletTitle;
+
+  /// No description provided for @checkoutPaidWithWalletBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trừ {amount} từ ví. Lịch học của bạn đang chờ gia sư xác nhận.'**
+  String checkoutPaidWithWalletBody(String amount);
+
+  /// No description provided for @checkoutRedirecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mở cổng thanh toán…'**
+  String get checkoutRedirecting;
+
+  /// No description provided for @bookingsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch học'**
+  String get bookingsTitle;
+
+  /// No description provided for @bookingsTabUpcoming.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp tới'**
+  String get bookingsTabUpcoming;
+
+  /// No description provided for @bookingsTabPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ xác nhận'**
+  String get bookingsTabPending;
+
+  /// No description provided for @bookingsTabCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xong'**
+  String get bookingsTabCompleted;
+
+  /// No description provided for @bookingsTabCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get bookingsTabCancelled;
+
+  /// No description provided for @bookingsEndedFilterLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại lịch đã kết thúc'**
+  String get bookingsEndedFilterLabel;
+
+  /// No description provided for @bookingsEndedCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get bookingsEndedCancelled;
+
+  /// No description provided for @bookingsEndedRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bị từ chối'**
+  String get bookingsEndedRejected;
+
+  /// No description provided for @bookingsEndedExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn'**
+  String get bookingsEndedExpired;
+
+  /// No description provided for @bookingsAwaitingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang giữ chỗ, chờ thanh toán'**
+  String get bookingsAwaitingTitle;
+
+  /// No description provided for @bookingsPay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán'**
+  String get bookingsPay;
+
+  /// No description provided for @bookingsFindTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư'**
+  String get bookingsFindTutor;
+
+  /// No description provided for @bookingsSubjectGrade.
+  ///
+  /// In vi, this message translates to:
+  /// **'{subject} · {grade}'**
+  String bookingsSubjectGrade(String subject, String grade);
+
+  /// No description provided for @bookingsWithTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'với {name}'**
+  String bookingsWithTutor(String name);
+
+  /// No description provided for @bookingsWithStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'học viên {name}'**
+  String bookingsWithStudent(String name);
+
+  /// No description provided for @bookingsSessionCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} buổi'**
+  String bookingsSessionCount(int count);
+
+  /// No description provided for @bookingsRecurringCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Định kỳ · {count} buổi'**
+  String bookingsRecurringCount(int count);
+
+  /// No description provided for @bookingsNoNextSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn buổi sắp tới'**
+  String get bookingsNoNextSession;
+
+  /// No description provided for @bookingsMonthShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Th{month}'**
+  String bookingsMonthShort(int month);
+
+  /// No description provided for @bookingsJoin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào lớp'**
+  String get bookingsJoin;
+
+  /// No description provided for @bookingsJoinOpensAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lúc {time}'**
+  String bookingsJoinOpensAt(String time);
+
+  /// No description provided for @bookingsReviewed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đánh giá'**
+  String get bookingsReviewed;
+
+  /// No description provided for @bookingsReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Viết đánh giá'**
+  String get bookingsReview;
+
+  /// No description provided for @bookingsEmptyUpcomingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có buổi học sắp tới'**
+  String get bookingsEmptyUpcomingTitle;
+
+  /// No description provided for @bookingsEmptyUpcomingBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm một gia sư phù hợp và đặt buổi đầu tiên.'**
+  String get bookingsEmptyUpcomingBody;
+
+  /// No description provided for @bookingsEmptyPendingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có lịch chờ xác nhận'**
+  String get bookingsEmptyPendingTitle;
+
+  /// No description provided for @bookingsEmptyPendingBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch mới đặt sẽ nằm ở đây tới khi gia sư xác nhận.'**
+  String get bookingsEmptyPendingBody;
+
+  /// No description provided for @bookingsEmptyCompletedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có buổi học nào hoàn thành'**
+  String get bookingsEmptyCompletedTitle;
+
+  /// No description provided for @bookingsEmptyCompletedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sau mỗi buổi học, bạn có thể đánh giá gia sư tại đây.'**
+  String get bookingsEmptyCompletedBody;
+
+  /// No description provided for @bookingsEmptyCancelledTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có lịch nào ở mục này'**
+  String get bookingsEmptyCancelledTitle;
+
+  /// No description provided for @bookingsEmptyCancelledBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch bị huỷ, bị từ chối hoặc hết hạn giữ chỗ sẽ hiện ở đây.'**
+  String get bookingsEmptyCancelledBody;
+
+  /// No description provided for @bookingStatusAwaitingPayment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ thanh toán'**
+  String get bookingStatusAwaitingPayment;
+
+  /// No description provided for @bookingStatusPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ xác nhận'**
+  String get bookingStatusPending;
+
+  /// No description provided for @bookingStatusConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận'**
+  String get bookingStatusConfirmed;
+
+  /// No description provided for @bookingStatusCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn thành'**
+  String get bookingStatusCompleted;
+
+  /// No description provided for @bookingStatusCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get bookingStatusCancelled;
+
+  /// No description provided for @bookingStatusRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bị từ chối'**
+  String get bookingStatusRejected;
+
+  /// No description provided for @bookingStatusExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn'**
+  String get bookingStatusExpired;
+
+  /// No description provided for @bookingStatusUnknown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không rõ'**
+  String get bookingStatusUnknown;
+
+  /// No description provided for @sessionStatusUpcoming.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp tới'**
+  String get sessionStatusUpcoming;
+
+  /// No description provided for @sessionStatusLive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang diễn ra'**
+  String get sessionStatusLive;
+
+  /// No description provided for @sessionStatusScheduled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lên lịch'**
+  String get sessionStatusScheduled;
+
+  /// No description provided for @sessionStatusAwaitingClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ gia sư chốt buổi'**
+  String get sessionStatusAwaitingClose;
+
+  /// No description provided for @sessionStatusCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn thành'**
+  String get sessionStatusCompleted;
+
+  /// No description provided for @sessionStatusCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get sessionStatusCancelled;
+
+  /// No description provided for @sessionStatusNoShow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vắng mặt'**
+  String get sessionStatusNoShow;
+
+  /// No description provided for @payoutUnpaid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thanh toán'**
+  String get payoutUnpaid;
+
+  /// No description provided for @payoutHeld.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang giữ'**
+  String get payoutHeld;
+
+  /// No description provided for @payoutReleasePending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ giải ngân'**
+  String get payoutReleasePending;
+
+  /// No description provided for @payoutReleased.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã giải ngân'**
+  String get payoutReleased;
+
+  /// No description provided for @payoutRefunded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn tiền'**
+  String get payoutRefunded;
+
+  /// No description provided for @payoutDisputed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang khiếu nại'**
+  String get payoutDisputed;
+
+  /// No description provided for @detailBack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch học'**
+  String get detailBack;
+
+  /// No description provided for @detailSessionsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các buổi học'**
+  String get detailSessionsTitle;
+
+  /// No description provided for @detailPaymentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán'**
+  String get detailPaymentTitle;
+
+  /// No description provided for @detailTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng'**
+  String get detailTotal;
+
+  /// No description provided for @detailHeld.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang giữ'**
+  String get detailHeld;
+
+  /// No description provided for @detailReleased.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã giải ngân'**
+  String get detailReleased;
+
+  /// No description provided for @detailRefunded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn'**
+  String get detailRefunded;
+
+  /// No description provided for @detailHourlyRate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học phí'**
+  String get detailHourlyRate;
+
+  /// No description provided for @detailPerHour.
+  ///
+  /// In vi, this message translates to:
+  /// **'{rate}/giờ'**
+  String detailPerHour(String rate);
+
+  /// No description provided for @detailMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình thức'**
+  String get detailMode;
+
+  /// No description provided for @detailModeOnline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Online'**
+  String get detailModeOnline;
+
+  /// No description provided for @detailModeOffline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tại nhà'**
+  String get detailModeOffline;
+
+  /// No description provided for @detailTypeSingle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một buổi'**
+  String get detailTypeSingle;
+
+  /// No description provided for @detailTypeRecurring.
+  ///
+  /// In vi, this message translates to:
+  /// **'Định kỳ hằng tuần'**
+  String get detailTypeRecurring;
+
+  /// No description provided for @detailCreatedAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lúc'**
+  String get detailCreatedAt;
+
+  /// No description provided for @detailPay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán ngay'**
+  String get detailPay;
+
+  /// No description provided for @detailCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ lịch'**
+  String get detailCancel;
+
+  /// No description provided for @detailCancelledAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ lúc {time}.'**
+  String detailCancelledAt(String time);
+
+  /// No description provided for @detailCancelledByStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã huỷ lịch này.'**
+  String get detailCancelledByStudent;
+
+  /// No description provided for @detailCancelledByTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư đã huỷ lịch này.'**
+  String get detailCancelledByTutor;
+
+  /// No description provided for @detailReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do: {reason}'**
+  String detailReason(String reason);
+
+  /// No description provided for @detailRejectedInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư đã từ chối lịch này. Học phí đã hoàn về ví của bạn.'**
+  String get detailRejectedInfo;
+
+  /// No description provided for @detailRejectedInfoTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã từ chối lịch này. Học phí đã hoàn về ví học viên.'**
+  String get detailRejectedInfoTutor;
+
+  /// No description provided for @detailAwaitingPaymentInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ đang được giữ cho bạn. Thanh toán để gửi yêu cầu tới gia sư.'**
+  String get detailAwaitingPaymentInfo;
+
+  /// No description provided for @detailAwaitingPaymentInfoTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên đang giữ chỗ và chưa thanh toán. Yêu cầu chỉ tới bạn sau khi thanh toán xong.'**
+  String get detailAwaitingPaymentInfoTutor;
+
+  /// No description provided for @detailPendingInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thanh toán. Gia sư sẽ xác nhận trong 48 giờ, quá hạn tự hoàn tiền.'**
+  String get detailPendingInfo;
+
+  /// No description provided for @detailPendingInfoTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu đang chờ bạn xác nhận hoặc từ chối.'**
+  String get detailPendingInfoTutor;
+
+  /// No description provided for @detailExpiredInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch hết hạn: chưa thanh toán kịp hoặc gia sư chưa xác nhận trong 48 giờ.'**
+  String get detailExpiredInfo;
+
+  /// No description provided for @detailReviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá'**
+  String get detailReviewTitle;
+
+  /// No description provided for @detailReviewDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã đánh giá lịch học này. Cảm ơn bạn!'**
+  String get detailReviewDone;
+
+  /// No description provided for @detailReviewHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ cảm nhận sau buổi học để giúp học viên khác chọn gia sư.'**
+  String get detailReviewHint;
+
+  /// No description provided for @detailReviewLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đánh giá được sau khi có ít nhất một buổi hoàn thành.'**
+  String get detailReviewLocked;
+
+  /// No description provided for @detailReportIssue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo vấn đề'**
+  String get detailReportIssue;
+
+  /// No description provided for @detailDisputeOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi khiếu nại, đang chờ quản trị xử lý.'**
+  String get detailDisputeOpen;
+
+  /// No description provided for @detailDisputeUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khiếu nại được tới {time}'**
+  String detailDisputeUntil(String time);
+
+  /// No description provided for @detailNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy lịch học này.'**
+  String get detailNotFound;
+
+  /// No description provided for @detailBackToList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về Lịch học'**
+  String get detailBackToList;
+
+  /// No description provided for @cancelTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ lịch học này?'**
+  String get cancelTitle;
+
+  /// No description provided for @cancelPolicy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch chờ xác nhận: huỷ lúc nào cũng được hoàn 100%. Lịch đã xác nhận: huỷ trước giờ học ít nhất 24 giờ được hoàn 100% các buổi chưa học.'**
+  String get cancelPolicy;
+
+  /// No description provided for @cancelRefund.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền hoàn về ví'**
+  String get cancelRefund;
+
+  /// No description provided for @cancelRefundNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch chưa thanh toán, không có khoản hoàn.'**
+  String get cancelRefundNone;
+
+  /// No description provided for @cancelSessionsCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} buổi sẽ bị huỷ'**
+  String cancelSessionsCount(int count);
+
+  /// No description provided for @cancelReasonLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do (không bắt buộc)'**
+  String get cancelReasonLabel;
+
+  /// No description provided for @cancelReasonHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: trùng lịch thi ở trường'**
+  String get cancelReasonHint;
+
+  /// No description provided for @cancelReasonTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do tối đa 1000 ký tự.'**
+  String get cancelReasonTooLong;
+
+  /// No description provided for @cancelWindowPassed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi gần nhất bắt đầu trong vòng 24 giờ nên không còn huỷ được.'**
+  String get cancelWindowPassed;
+
+  /// No description provided for @cancelKeep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ lịch'**
+  String get cancelKeep;
+
+  /// No description provided for @cancelConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ lịch'**
+  String get cancelConfirm;
+
+  /// No description provided for @cancelSubmitting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang huỷ…'**
+  String get cancelSubmitting;
+
+  /// No description provided for @cancelSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ lịch học.'**
+  String get cancelSuccess;
+
+  /// No description provided for @cancelSuccessRefund.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ lịch. {amount} đã hoàn về ví của bạn.'**
+  String cancelSuccessRefund(String amount);
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá gia sư'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá của bạn hiển thị công khai trên hồ sơ của {name}.'**
+  String reviewDescription(String name);
+
+  /// No description provided for @reviewRatingLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm điểm'**
+  String get reviewRatingLabel;
+
+  /// No description provided for @reviewStars.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} sao'**
+  String reviewStars(int count);
+
+  /// No description provided for @reviewRatingRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn số sao từ 1 đến 5.'**
+  String get reviewRatingRequired;
+
+  /// No description provided for @reviewCommentLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận xét (không bắt buộc)'**
+  String get reviewCommentLabel;
+
+  /// No description provided for @reviewCommentHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư giảng dễ hiểu, đúng giờ…'**
+  String get reviewCommentHint;
+
+  /// No description provided for @reviewCommentTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận xét tối đa 2000 ký tự.'**
+  String get reviewCommentTooLong;
+
+  /// No description provided for @reviewSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi đánh giá'**
+  String get reviewSubmit;
+
+  /// No description provided for @reviewSubmitting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang gửi…'**
+  String get reviewSubmitting;
+
+  /// No description provided for @reviewSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi đánh giá. Cảm ơn bạn!'**
+  String get reviewSuccess;
+
+  /// No description provided for @disputeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo vấn đề về buổi học'**
+  String get disputeTitle;
+
+  /// No description provided for @disputeDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khiếu nại dừng việc chuyển tiền buổi {when} cho gia sư tới khi quản trị xem xét. Bạn khiếu nại được trong 24 giờ sau buổi học.'**
+  String disputeDescription(String when);
+
+  /// No description provided for @disputeReasonLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyện gì đã xảy ra?'**
+  String get disputeReasonLabel;
+
+  /// No description provided for @disputeReasonHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: gia sư không vào lớp, buổi học kết thúc sớm 30 phút…'**
+  String get disputeReasonHint;
+
+  /// No description provided for @disputeReasonRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng mô tả vấn đề.'**
+  String get disputeReasonRequired;
+
+  /// No description provided for @disputeReasonTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả tối đa 2000 ký tự.'**
+  String get disputeReasonTooLong;
+
+  /// No description provided for @disputeSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi khiếu nại'**
+  String get disputeSubmit;
+
+  /// No description provided for @disputeSubmitting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang gửi…'**
+  String get disputeSubmitting;
+
+  /// No description provided for @disputeSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi khiếu nại. Quản trị sẽ phản hồi qua thông báo.'**
+  String get disputeSuccess;
+
+  /// No description provided for @classroomPlaceholderTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phòng học'**
+  String get classroomPlaceholderTitle;
+
+  /// No description provided for @walletTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get walletTitle;
+
+  /// No description provided for @walletAvailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng được'**
+  String get walletAvailable;
+
+  /// No description provided for @walletEscrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang giữ'**
+  String get walletEscrow;
+
+  /// No description provided for @walletWithdrawalHold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ rút'**
+  String get walletWithdrawalHold;
+
+  /// No description provided for @walletBalanceLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư ví'**
+  String get walletBalanceLabel;
+
+  /// No description provided for @walletTransactionsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử giao dịch'**
+  String get walletTransactionsTitle;
+
+  /// No description provided for @walletEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giao dịch nào'**
+  String get walletEmptyTitle;
+
+  /// No description provided for @walletEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán, hoàn tiền và giải ngân sẽ hiện ở đây.'**
+  String get walletEmptyBody;
+
+  /// No description provided for @walletViewBooking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lịch học'**
+  String get walletViewBooking;
+
+  /// No description provided for @walletBalanceAfter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư sau: {amount}'**
+  String walletBalanceAfter(String amount);
+
+  /// No description provided for @walletLoadMoreFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải thêm được giao dịch.'**
+  String get walletLoadMoreFailed;
+
+  /// No description provided for @walletJournalDeposit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang giữ'**
+  String get walletJournalDeposit;
+
+  /// No description provided for @walletJournalWalletPayment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang giữ'**
+  String get walletJournalWalletPayment;
+
+  /// No description provided for @walletJournalDepositToWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nạp ví'**
+  String get walletJournalDepositToWallet;
+
+  /// No description provided for @walletJournalRelease.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã giải ngân'**
+  String get walletJournalRelease;
+
+  /// No description provided for @walletJournalRefund.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tiền'**
+  String get walletJournalRefund;
+
+  /// No description provided for @walletJournalWithdrawalRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ rút'**
+  String get walletJournalWithdrawalRequest;
+
+  /// No description provided for @walletJournalWithdrawalPaid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã rút'**
+  String get walletJournalWithdrawalPaid;
+
+  /// No description provided for @walletJournalWithdrawalReturned.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả lại'**
+  String get walletJournalWithdrawalReturned;
+
+  /// No description provided for @walletJournalUnknown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get walletJournalUnknown;
+
+  /// No description provided for @walletAccountAvailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng được'**
+  String get walletAccountAvailable;
+
+  /// No description provided for @walletAccountEscrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang giữ'**
+  String get walletAccountEscrow;
+
+  /// No description provided for @walletAccountWithdrawalHold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ rút'**
+  String get walletAccountWithdrawalHold;
+
+  /// No description provided for @walletAccountPlatformRevenue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Doanh thu'**
+  String get walletAccountPlatformRevenue;
+
+  /// No description provided for @walletAccountGatewayClearing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cổng thanh toán'**
+  String get walletAccountGatewayClearing;
+
+  /// No description provided for @walletAccountPayoutClearing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi trả'**
+  String get walletAccountPayoutClearing;
+
+  /// No description provided for @walletAccountUnknown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get walletAccountUnknown;
+
+  /// No description provided for @walletLoginPrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để xem ví của bạn.'**
+  String get walletLoginPrompt;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsMarkAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu đã đọc hết'**
+  String get notificationsMarkAll;
+
+  /// No description provided for @notificationsView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem'**
+  String get notificationsView;
+
+  /// No description provided for @notificationsMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm'**
+  String get notificationsMore;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thông báo'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo về lịch học, thanh toán và tin nhắn sẽ hiện ở đây.'**
+  String get notificationsEmptyBody;
+
+  /// No description provided for @notificationsBell.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo'**
+  String get notificationsBell;
+
+  /// No description provided for @notificationsBellUnread.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo, {count} chưa đọc'**
+  String notificationsBellUnread(int count);
+
+  /// No description provided for @notificationsUnreadMark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc'**
+  String get notificationsUnreadMark;
+
+  /// No description provided for @chatEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tin nhắn nào'**
+  String get chatEmptyTitle;
+
+  /// No description provided for @chatEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy hỏi gia sư về lịch và cách học trước khi đặt.'**
+  String get chatEmptyBody;
+
+  /// No description provided for @chatFindTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư'**
+  String get chatFindTutor;
+
+  /// No description provided for @chatLoginPrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để nhắn tin với gia sư.'**
+  String get chatLoginPrompt;
+
+  /// No description provided for @chatYouPrefix.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn: '**
+  String get chatYouPrefix;
+
+  /// No description provided for @chatPreviewImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'[Ảnh]'**
+  String get chatPreviewImage;
+
+  /// No description provided for @chatPreviewFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'[Tệp]'**
+  String get chatPreviewFile;
+
+  /// No description provided for @chatNoMessagesYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tin nhắn'**
+  String get chatNoMessagesYet;
+
+  /// No description provided for @chatNotFoundTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy cuộc trò chuyện'**
+  String get chatNotFoundTitle;
+
+  /// No description provided for @chatNotFoundBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cuộc trò chuyện không tồn tại hoặc bạn không thuộc cuộc trò chuyện này.'**
+  String get chatNotFoundBody;
+
+  /// No description provided for @chatBackToList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về tin nhắn'**
+  String get chatBackToList;
+
+  /// No description provided for @chatThreadEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy gửi lời chào đầu tiên.'**
+  String get chatThreadEmpty;
+
+  /// No description provided for @chatComposerHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tin nhắn…'**
+  String get chatComposerHint;
+
+  /// No description provided for @chatComposerLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn cho {name}'**
+  String chatComposerLabel(String name);
+
+  /// No description provided for @chatSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi'**
+  String get chatSend;
+
+  /// No description provided for @chatAttach.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đính kèm'**
+  String get chatAttach;
+
+  /// No description provided for @chatAttachImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh'**
+  String get chatAttachImage;
+
+  /// No description provided for @chatAttachFile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp'**
+  String get chatAttachFile;
+
+  /// No description provided for @chatRemoveAttachment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ tệp đính kèm'**
+  String get chatRemoveAttachment;
+
+  /// No description provided for @chatTyping.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đang nhập…'**
+  String chatTyping(String name);
+
+  /// No description provided for @chatSending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang gửi…'**
+  String get chatSending;
+
+  /// No description provided for @chatUploading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải tệp lên…'**
+  String get chatUploading;
+
+  /// No description provided for @chatFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi được'**
+  String get chatFailed;
+
+  /// No description provided for @chatRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại'**
+  String get chatRetry;
+
+  /// No description provided for @chatDiscard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ'**
+  String get chatDiscard;
+
+  /// No description provided for @chatSeen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xem'**
+  String get chatSeen;
+
+  /// No description provided for @chatReconnecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối lại…'**
+  String get chatReconnecting;
+
+  /// No description provided for @chatLoadMoreError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải thêm được tin nhắn.'**
+  String get chatLoadMoreError;
+
+  /// No description provided for @chatFileType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ gửi được ảnh (JPG, PNG, WebP, GIF), PDF, DOCX, XLSX, PPTX hoặc TXT.'**
+  String get chatFileType;
+
+  /// No description provided for @chatFileTooLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp vượt quá 10 MB.'**
+  String get chatFileTooLarge;
+
+  /// No description provided for @chatFileEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp rỗng.'**
+  String get chatFileEmpty;
+
+  /// No description provided for @chatTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn tối đa 4000 ký tự.'**
+  String get chatTooLong;
+
+  /// No description provided for @chatPickFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được tệp đã chọn.'**
+  String get chatPickFailed;
+
+  /// No description provided for @chatDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải về'**
+  String get chatDownload;
+
+  /// No description provided for @chatDownloadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được tệp đính kèm.'**
+  String get chatDownloadFailed;
+
+  /// No description provided for @chatSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu tệp.'**
+  String get chatSaved;
+
+  /// No description provided for @chatImageFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không hiển thị được ảnh'**
+  String get chatImageFailed;
+
+  /// No description provided for @chatMessageTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắn tin'**
+  String get chatMessageTutor;
+
+  /// No description provided for @chatMessageStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắn tin cho học viên'**
+  String get chatMessageStudent;
+
+  /// No description provided for @chatViewProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem hồ sơ'**
+  String get chatViewProfile;
+
+  /// No description provided for @chatRoleTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư'**
+  String get chatRoleTutor;
+
+  /// No description provided for @chatRoleStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên'**
+  String get chatRoleStudent;
+
+  /// No description provided for @chatToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get chatToday;
+
+  /// No description provided for @chatYesterday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua'**
+  String get chatYesterday;
+
+  /// No description provided for @chatLinkFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được đường dẫn.'**
+  String get chatLinkFailed;
+
+  /// No description provided for @chatLinkConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở liên kết tới {host}?'**
+  String chatLinkConfirmTitle(String host);
+
+  /// No description provided for @chatLinkConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết do người khác gửi. Chỉ mở nếu bạn tin tưởng.'**
+  String get chatLinkConfirmBody;
+
+  /// No description provided for @chatLinkInsecure.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết này dùng http, không được mã hoá. Đừng nhập mật khẩu hay thông tin nhạy cảm.'**
+  String get chatLinkInsecure;
+
+  /// No description provided for @chatLinkOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở'**
+  String get chatLinkOpen;
+
+  /// No description provided for @chatTitleFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cuộc trò chuyện'**
+  String get chatTitleFallback;
+
+  /// No description provided for @classroomLobbyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sảnh phòng học'**
+  String get classroomLobbyTitle;
+
+  /// No description provided for @classroomTitleLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'{subject} · {name}'**
+  String classroomTitleLine(String subject, String name);
+
+  /// No description provided for @classroomLobbyWaitingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tới giờ vào lớp'**
+  String get classroomLobbyWaitingTitle;
+
+  /// No description provided for @classroomLobbyOpenTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phòng học đã mở'**
+  String get classroomLobbyOpenTitle;
+
+  /// No description provided for @classroomOpensAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lúc {time}'**
+  String classroomOpensAt(String time);
+
+  /// No description provided for @classroomCountdownLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn'**
+  String get classroomCountdownLabel;
+
+  /// No description provided for @classroomJoin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào lớp'**
+  String get classroomJoin;
+
+  /// No description provided for @classroomJoinNoMediaHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn vẫn có thể vào lớp chỉ với bảng trắng và nghe giọng đối phương.'**
+  String get classroomJoinNoMediaHint;
+
+  /// No description provided for @classroomChecking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kiểm tra thiết bị…'**
+  String get classroomChecking;
+
+  /// No description provided for @classroomPreviewNoCamera.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hình từ camera'**
+  String get classroomPreviewNoCamera;
+
+  /// No description provided for @classroomPreviewCameraOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Camera đang tắt'**
+  String get classroomPreviewCameraOff;
+
+  /// No description provided for @classroomMicMute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt micro'**
+  String get classroomMicMute;
+
+  /// No description provided for @classroomMicUnmute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật micro'**
+  String get classroomMicUnmute;
+
+  /// No description provided for @classroomCamOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt camera'**
+  String get classroomCamOff;
+
+  /// No description provided for @classroomCamOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật camera'**
+  String get classroomCamOn;
+
+  /// No description provided for @classroomSwitchCamera.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi camera trước/sau'**
+  String get classroomSwitchCamera;
+
+  /// No description provided for @classroomSpeakerOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng loa ngoài'**
+  String get classroomSpeakerOn;
+
+  /// No description provided for @classroomSpeakerOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng loa trong'**
+  String get classroomSpeakerOff;
+
+  /// No description provided for @classroomPermTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép camera và micro'**
+  String get classroomPermTitle;
+
+  /// No description provided for @classroomPermBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để thầy cô và học viên thấy và nghe nhau, ứng dụng cần dùng camera và micro. Chỉ khi bạn đồng ý, hệ thống mới hỏi quyền.'**
+  String get classroomPermBody;
+
+  /// No description provided for @classroomPermAllow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép'**
+  String get classroomPermAllow;
+
+  /// No description provided for @classroomRationaleTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vì sao cần quyền này?'**
+  String get classroomRationaleTitle;
+
+  /// No description provided for @classroomRationaleCamera.
+  ///
+  /// In vi, this message translates to:
+  /// **'Camera: để đối phương nhìn thấy bạn trong buổi học.'**
+  String get classroomRationaleCamera;
+
+  /// No description provided for @classroomRationaleMic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Micro: để hai bên trò chuyện với nhau.'**
+  String get classroomRationaleMic;
+
+  /// No description provided for @classroomRationaleNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình và tiếng chỉ truyền trực tiếp giữa hai người trong buổi học, không được ghi lại.'**
+  String get classroomRationaleNote;
+
+  /// No description provided for @classroomRationaleContinue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục'**
+  String get classroomRationaleContinue;
+
+  /// No description provided for @classroomRationaleLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get classroomRationaleLater;
+
+  /// No description provided for @classroomPermDeniedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có quyền camera hoặc micro'**
+  String get classroomPermDeniedTitle;
+
+  /// No description provided for @classroomPermDeniedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã từ chối quyền. Mở cài đặt để cấp lại, hoặc vào lớp mà không bật camera và micro.'**
+  String get classroomPermDeniedBody;
+
+  /// No description provided for @classroomOpenSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở cài đặt'**
+  String get classroomOpenSettings;
+
+  /// No description provided for @classroomPermPartialBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn thiếu quyền camera hoặc micro. Bạn vẫn có thể vào lớp.'**
+  String get classroomPermPartialBody;
+
+  /// No description provided for @classroomMediaMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được camera hoặc micro (đang bận hoặc không có). Bạn vẫn vào lớp được.'**
+  String get classroomMediaMissing;
+
+  /// No description provided for @classroomMediaPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhận được hình từ camera. Hãy trả lời hộp xin quyền của hệ thống.'**
+  String get classroomMediaPending;
+
+  /// No description provided for @classroomFallbackLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở phòng học dự phòng'**
+  String get classroomFallbackLink;
+
+  /// No description provided for @classroomTabVideo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Video'**
+  String get classroomTabVideo;
+
+  /// No description provided for @classroomTabBoard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng trắng'**
+  String get classroomTabBoard;
+
+  /// No description provided for @classroomLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời lớp'**
+  String get classroomLeave;
+
+  /// No description provided for @classroomLeaveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời lớp học?'**
+  String get classroomLeaveTitle;
+
+  /// No description provided for @classroomLeaveBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có thể vào lại trong thời gian cho phép.'**
+  String get classroomLeaveBody;
+
+  /// No description provided for @classroomLeaveStay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ở lại'**
+  String get classroomLeaveStay;
+
+  /// No description provided for @classroomRemaining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {minutes} phút'**
+  String classroomRemaining(int minutes);
+
+  /// No description provided for @classroomOvertime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá giờ {minutes} phút'**
+  String classroomOvertime(int minutes);
+
+  /// No description provided for @classroomStatusConnected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết nối'**
+  String get classroomStatusConnected;
+
+  /// No description provided for @classroomStatusConnecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối…'**
+  String get classroomStatusConnecting;
+
+  /// No description provided for @classroomStatusReconnecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối lại…'**
+  String get classroomStatusReconnecting;
+
+  /// No description provided for @classroomStatusDisconnected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mất kết nối'**
+  String get classroomStatusDisconnected;
+
+  /// No description provided for @classroomStatusLimited.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá nhiều kết nối đang mở. Đóng bớt thiết bị khác rồi thử lại.'**
+  String get classroomStatusLimited;
+
+  /// No description provided for @classroomPeerWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ {name} vào lớp…'**
+  String classroomPeerWaiting(String name);
+
+  /// No description provided for @classroomVideoConnecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối video…'**
+  String get classroomVideoConnecting;
+
+  /// No description provided for @classroomVideoLost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mất hình khá lâu. Bạn có thể thử phòng học dự phòng.'**
+  String get classroomVideoLost;
+
+  /// No description provided for @classroomCallEnded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã dừng cuộc gọi video.'**
+  String get classroomCallEnded;
+
+  /// No description provided for @classroomCallAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gọi lại'**
+  String get classroomCallAgain;
+
+  /// No description provided for @classroomHangup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng video'**
+  String get classroomHangup;
+
+  /// No description provided for @classroomVideoUnsupported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị không hỗ trợ video. Bạn vẫn dùng được bảng trắng.'**
+  String get classroomVideoUnsupported;
+
+  /// No description provided for @classroomYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn'**
+  String get classroomYou;
+
+  /// No description provided for @classroomNoVideoFromPeer.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} chưa bật camera'**
+  String classroomNoVideoFromPeer(String name);
+
+  /// No description provided for @classroomPeerJoined.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đã vào lớp'**
+  String classroomPeerJoined(String name);
+
+  /// No description provided for @classroomPeerLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đã rời lớp'**
+  String classroomPeerLeft(String name);
+
+  /// No description provided for @classroomBoardCleared.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng đã được xoá'**
+  String get classroomBoardCleared;
+
+  /// No description provided for @classroomSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu ảnh bảng ({count} nét)'**
+  String classroomSaved(int count);
+
+  /// No description provided for @classroomEndedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi học đã kết thúc'**
+  String get classroomEndedTitle;
+
+  /// No description provided for @classroomEndedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã quá thời gian vào lớp của buổi này.'**
+  String get classroomEndedBody;
+
+  /// No description provided for @classroomEndedUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi học không còn mở (đã huỷ hoặc hoàn tiền).'**
+  String get classroomEndedUnavailable;
+
+  /// No description provided for @classroomBackToSchedule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về lịch học'**
+  String get classroomBackToSchedule;
+
+  /// No description provided for @classroomErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được phòng học'**
+  String get classroomErrorTitle;
+
+  /// No description provided for @classroomNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy buổi học này.'**
+  String get classroomNotFound;
+
+  /// No description provided for @classroomBoardLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng trắng cộng tác'**
+  String get classroomBoardLabel;
+
+  /// No description provided for @classroomToolbarLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công cụ bảng trắng'**
+  String get classroomToolbarLabel;
+
+  /// No description provided for @classroomToolPen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bút'**
+  String get classroomToolPen;
+
+  /// No description provided for @classroomToolHighlighter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bút nhấn'**
+  String get classroomToolHighlighter;
+
+  /// No description provided for @classroomToolEraser.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tẩy'**
+  String get classroomToolEraser;
+
+  /// No description provided for @classroomToolLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường thẳng'**
+  String get classroomToolLine;
+
+  /// No description provided for @classroomToolRect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình chữ nhật'**
+  String get classroomToolRect;
+
+  /// No description provided for @classroomToolEllipse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình elip'**
+  String get classroomToolEllipse;
+
+  /// No description provided for @classroomToolText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ'**
+  String get classroomToolText;
+
+  /// No description provided for @classroomColorInk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đen'**
+  String get classroomColorInk;
+
+  /// No description provided for @classroomColorMoss.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xanh rêu'**
+  String get classroomColorMoss;
+
+  /// No description provided for @classroomColorClay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cam đất'**
+  String get classroomColorClay;
+
+  /// No description provided for @classroomColorRed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đỏ'**
+  String get classroomColorRed;
+
+  /// No description provided for @classroomColorBlue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xanh dương'**
+  String get classroomColorBlue;
+
+  /// No description provided for @classroomColorYellow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vàng'**
+  String get classroomColorYellow;
+
+  /// No description provided for @classroomUndo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác'**
+  String get classroomUndo;
+
+  /// No description provided for @classroomClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bảng'**
+  String get classroomClear;
+
+  /// No description provided for @classroomSave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ảnh bảng'**
+  String get classroomSave;
+
+  /// No description provided for @classroomClearConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá toàn bộ bảng?'**
+  String get classroomClearConfirmTitle;
+
+  /// No description provided for @classroomClearConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả hai bên sẽ không còn thấy nét vẽ. Ảnh bảng được lưu lại trước khi xoá.'**
+  String get classroomClearConfirmBody;
+
+  /// No description provided for @classroomTextPrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập chữ'**
+  String get classroomTextPrompt;
+
+  /// No description provided for @classroomTextAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm'**
+  String get classroomTextAdd;
+
+  /// No description provided for @classroomRotateHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoay ngang điện thoại để có bảng rộng hơn.'**
+  String get classroomRotateHint;
+
+  /// No description provided for @classroomBoardJoining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang vào phòng…'**
+  String get classroomBoardJoining;
+
+  /// No description provided for @tutorHomeGreeting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào {name}'**
+  String tutorHomeGreeting(String name);
+
+  /// No description provided for @tutorHomeProfileApproved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ đã được duyệt'**
+  String get tutorHomeProfileApproved;
+
+  /// No description provided for @tutorHomeProfilePending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ đang chờ duyệt'**
+  String get tutorHomeProfilePending;
+
+  /// No description provided for @tutorHomeProfileRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ bị từ chối'**
+  String get tutorHomeProfileRejected;
+
+  /// No description provided for @tutorHomeProfileNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa tạo hồ sơ gia sư'**
+  String get tutorHomeProfileNone;
+
+  /// No description provided for @tutorHomeProfileWebNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ, bằng cấp và lịch rảnh được quản lý trên web.'**
+  String get tutorHomeProfileWebNote;
+
+  /// No description provided for @tutorHomeProfileReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do: {reason}'**
+  String tutorHomeProfileReason(String reason);
+
+  /// No description provided for @tutorHomeBalanceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư dùng được'**
+  String get tutorHomeBalanceTitle;
+
+  /// No description provided for @tutorHomeWithdraw.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút tiền'**
+  String get tutorHomeWithdraw;
+
+  /// No description provided for @tutorHomePendingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu chờ xác nhận'**
+  String get tutorHomePendingTitle;
+
+  /// No description provided for @tutorHomePendingEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có yêu cầu nào đang chờ.'**
+  String get tutorHomePendingEmpty;
+
+  /// No description provided for @tutorHomeToCloseTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần chốt buổi'**
+  String get tutorHomeToCloseTitle;
+
+  /// No description provided for @tutorHomeUpcomingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi sắp tới'**
+  String get tutorHomeUpcomingTitle;
+
+  /// No description provided for @tutorHomeUpcomingEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có buổi dạy sắp tới.'**
+  String get tutorHomeUpcomingEmpty;
+
+  /// No description provided for @tutorHomeSeeAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tất cả'**
+  String get tutorHomeSeeAll;
+
+  /// No description provided for @teachingTabPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ xác nhận'**
+  String get teachingTabPending;
+
+  /// No description provided for @teachingTabUpcoming.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp tới'**
+  String get teachingTabUpcoming;
+
+  /// No description provided for @teachingTabCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xong'**
+  String get teachingTabCompleted;
+
+  /// No description provided for @teachingTabCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get teachingTabCancelled;
+
+  /// No description provided for @teachingEmptyPendingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có yêu cầu chờ xác nhận'**
+  String get teachingEmptyPendingTitle;
+
+  /// No description provided for @teachingEmptyPendingBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi học viên đặt và thanh toán, yêu cầu sẽ hiện ở đây.'**
+  String get teachingEmptyPendingBody;
+
+  /// No description provided for @teachingEmptyUpcomingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có buổi dạy sắp tới'**
+  String get teachingEmptyUpcomingTitle;
+
+  /// No description provided for @teachingEmptyUpcomingBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các lịch bạn đã xác nhận sẽ nằm ở đây.'**
+  String get teachingEmptyUpcomingBody;
+
+  /// No description provided for @teachingEmptyCompletedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lịch đã xong'**
+  String get teachingEmptyCompletedTitle;
+
+  /// No description provided for @teachingEmptyCompletedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch hoàn tất sẽ được lưu ở đây.'**
+  String get teachingEmptyCompletedBody;
+
+  /// No description provided for @teachingEmptyCancelledTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có lịch đã huỷ'**
+  String get teachingEmptyCancelledTitle;
+
+  /// No description provided for @teachingEmptyCancelledBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch bị huỷ, từ chối hoặc hết hạn sẽ hiện ở đây.'**
+  String get teachingEmptyCancelledBody;
+
+  /// No description provided for @tutorPaidBar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên đã thanh toán. Xác nhận để giữ lịch, hoặc từ chối để hoàn tiền cho học viên.'**
+  String get tutorPaidBar;
+
+  /// No description provided for @tutorConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận'**
+  String get tutorConfirm;
+
+  /// No description provided for @tutorConfirming.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xác nhận…'**
+  String get tutorConfirming;
+
+  /// No description provided for @tutorReject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get tutorReject;
+
+  /// No description provided for @tutorConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận lịch. Học viên sẽ nhận được thông báo.'**
+  String get tutorConfirmed;
+
+  /// No description provided for @rejectTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối lịch học này?'**
+  String get rejectTitle;
+
+  /// No description provided for @rejectBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học phí {amount} sẽ hoàn về ví của {name}. Lý do được gửi kèm thông báo cho học viên.'**
+  String rejectBody(String amount, String name);
+
+  /// No description provided for @rejectReasonLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do từ chối'**
+  String get rejectReasonLabel;
+
+  /// No description provided for @rejectReasonHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: tuần này mình có lịch công tác, bạn đặt lại tuần sau nhé.'**
+  String get rejectReasonHint;
+
+  /// No description provided for @rejectReasonRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lý do để học viên hiểu vì sao lịch bị từ chối.'**
+  String get rejectReasonRequired;
+
+  /// No description provided for @rejectReasonTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do tối đa 1000 ký tự.'**
+  String get rejectReasonTooLong;
+
+  /// No description provided for @rejectKeep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại'**
+  String get rejectKeep;
+
+  /// No description provided for @rejectSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối lịch'**
+  String get rejectSubmit;
+
+  /// No description provided for @rejectSubmitting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang từ chối…'**
+  String get rejectSubmitting;
+
+  /// No description provided for @rejectDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã từ chối lịch. Học phí đã hoàn về ví học viên.'**
+  String get rejectDone;
+
+  /// No description provided for @closeCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn thành'**
+  String get closeCompleted;
+
+  /// No description provided for @closeNoShow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên vắng'**
+  String get closeNoShow;
+
+  /// No description provided for @closeNotEnded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chốt được sau khi buổi kết thúc ({time}).'**
+  String closeNotEnded(String time);
+
+  /// No description provided for @closeConfirmCompletedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chốt buổi đã hoàn thành?'**
+  String get closeConfirmCompletedTitle;
+
+  /// No description provided for @closeConfirmNoShowTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chốt học viên vắng mặt?'**
+  String get closeConfirmNoShowTitle;
+
+  /// No description provided for @closeConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi {when}. Học viên có 24 giờ để khiếu nại; sau đó {amount} (trừ phí nền tảng) được giải ngân vào ví của bạn.'**
+  String closeConfirmBody(String when, String amount);
+
+  /// No description provided for @closeConfirmNoShowBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ chọn khi học viên không vào lớp. Buổi {when} vẫn được tính phí; học viên có 24 giờ để khiếu nại.'**
+  String closeConfirmNoShowBody(String when);
+
+  /// No description provided for @closeKeep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại'**
+  String get closeKeep;
+
+  /// No description provided for @closeSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chốt buổi'**
+  String get closeSubmit;
+
+  /// No description provided for @closeSubmitting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chốt…'**
+  String get closeSubmitting;
+
+  /// No description provided for @closeDoneCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chốt buổi hoàn thành.'**
+  String get closeDoneCompleted;
+
+  /// No description provided for @closeDoneNoShow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chốt học viên vắng mặt.'**
+  String get closeDoneNoShow;
+
+  /// No description provided for @walletWithdraw.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút tiền'**
+  String get walletWithdraw;
+
+  /// No description provided for @wdTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút tiền'**
+  String get wdTitle;
+
+  /// No description provided for @wdDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển số dư dùng được về tài khoản ngân hàng. Quản trị duyệt và chuyển khoản thủ công.'**
+  String get wdDescription;
+
+  /// No description provided for @wdBack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get wdBack;
+
+  /// No description provided for @wdRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu rút tiền'**
+  String get wdRequest;
+
+  /// No description provided for @wdPendingNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang có một yêu cầu chờ duyệt. Huỷ yêu cầu đó nếu muốn đổi số tiền hoặc tài khoản.'**
+  String get wdPendingNote;
+
+  /// No description provided for @wdNothing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư dùng được dưới mức rút tối thiểu {min}.'**
+  String wdNothing(String min);
+
+  /// No description provided for @wdListTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu rút tiền'**
+  String get wdListTitle;
+
+  /// No description provided for @wdEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có yêu cầu rút tiền nào'**
+  String get wdEmptyTitle;
+
+  /// No description provided for @wdEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi buổi dạy được giải ngân, bạn rút số dư dùng được về ngân hàng tại đây.'**
+  String get wdEmptyBody;
+
+  /// No description provided for @wdToAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{bank} · {account} · {holder}'**
+  String wdToAccount(String bank, String account, String holder);
+
+  /// No description provided for @wdCreatedAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lúc {time}'**
+  String wdCreatedAt(String time);
+
+  /// No description provided for @wdProcessedAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'xử lý lúc {time}'**
+  String wdProcessedAt(String time);
+
+  /// No description provided for @wdReference.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã chuyển khoản: {ref}'**
+  String wdReference(String ref);
+
+  /// No description provided for @wdRejectedReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do từ chối: {reason}'**
+  String wdRejectedReason(String reason);
+
+  /// No description provided for @wdStatusRequested.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt'**
+  String get wdStatusRequested;
+
+  /// No description provided for @wdStatusPaid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chuyển khoản'**
+  String get wdStatusPaid;
+
+  /// No description provided for @wdStatusRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bị từ chối'**
+  String get wdStatusRejected;
+
+  /// No description provided for @wdStatusCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get wdStatusCancelled;
+
+  /// No description provided for @wdStatusUnknown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không rõ'**
+  String get wdStatusUnknown;
+
+  /// No description provided for @wdCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ yêu cầu'**
+  String get wdCancel;
+
+  /// No description provided for @wdCancelTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ yêu cầu rút tiền?'**
+  String get wdCancelTitle;
+
+  /// No description provided for @wdCancelBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} sẽ trở lại số dư dùng được của bạn.'**
+  String wdCancelBody(String amount);
+
+  /// No description provided for @wdKeep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ yêu cầu'**
+  String get wdKeep;
+
+  /// No description provided for @wdCancelling.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang huỷ…'**
+  String get wdCancelling;
+
+  /// No description provided for @wdCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ yêu cầu. Tiền đã trở lại số dư dùng được.'**
+  String get wdCancelled;
+
+  /// No description provided for @wdSheetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút tiền về ngân hàng'**
+  String get wdSheetTitle;
+
+  /// No description provided for @wdSheetDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có thể rút tối đa {available}. Tiền chuyển sang mục \"Chờ rút\" tới khi quản trị chuyển khoản.'**
+  String wdSheetDescription(String available);
+
+  /// No description provided for @wdAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền (VND)'**
+  String get wdAmount;
+
+  /// No description provided for @wdAmountHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối thiểu {min}, số nguyên.'**
+  String wdAmountHint(String min);
+
+  /// No description provided for @wdAmountInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số tiền nguyên, tối thiểu {min}.'**
+  String wdAmountInvalid(String min);
+
+  /// No description provided for @wdAmountTooHigh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền vượt số dư dùng được ({available}).'**
+  String wdAmountTooHigh(String available);
+
+  /// No description provided for @wdAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút hết'**
+  String get wdAll;
+
+  /// No description provided for @wdBankName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân hàng'**
+  String get wdBankName;
+
+  /// No description provided for @wdBankNameHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Vietcombank'**
+  String get wdBankNameHint;
+
+  /// No description provided for @wdBankNameInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên ngân hàng (tối đa 100 ký tự).'**
+  String get wdBankNameInvalid;
+
+  /// No description provided for @wdBankAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tài khoản'**
+  String get wdBankAccount;
+
+  /// No description provided for @wdBankAccountHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ chữ số, 6–20 số. Sau khi gửi, số tài khoản chỉ hiện dạng đã che.'**
+  String get wdBankAccountHint;
+
+  /// No description provided for @wdBankAccountInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tài khoản gồm 6–20 chữ số.'**
+  String get wdBankAccountInvalid;
+
+  /// No description provided for @wdHolder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ tài khoản'**
+  String get wdHolder;
+
+  /// No description provided for @wdHolderHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: NGUYEN THI LAN'**
+  String get wdHolderHint;
+
+  /// No description provided for @wdHolderInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên chủ tài khoản (tối đa 100 ký tự).'**
+  String get wdHolderInvalid;
+
+  /// No description provided for @wdSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi yêu cầu'**
+  String get wdSubmit;
+
+  /// No description provided for @wdSubmitting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang gửi…'**
+  String get wdSubmitting;
+
+  /// No description provided for @wdSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi yêu cầu rút {amount}. Quản trị sẽ xử lý sớm.'**
+  String wdSuccess(String amount);
+
+  /// No description provided for @aiTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng AI'**
+  String get aiTitle;
+
+  /// No description provided for @aiCardTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng AI'**
+  String get aiCardTitle;
+
+  /// No description provided for @aiCardSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp ra mắt: hỏi bài, ôn tập và tóm tắt buổi học ngay trên máy của bạn.'**
+  String get aiCardSubtitle;
+
+  /// No description provided for @aiSoonBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp ra mắt'**
+  String get aiSoonBadge;
+
+  /// No description provided for @aiSoonTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng AI đang được chuẩn bị'**
+  String get aiSoonTitle;
+
+  /// No description provided for @aiSoonBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn sẽ sớm hỏi bài và ôn tập cùng trợ giảng chạy hoàn toàn trên máy, không gửi dữ liệu ra ngoài.'**
+  String get aiSoonBody;
+
+  /// No description provided for @aiFeatureAskTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi đáp từng bước'**
+  String get aiFeatureAskTitle;
+
+  /// No description provided for @aiFeatureAskBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý hoặc giải thích chi tiết, có trích dẫn tài liệu buổi học.'**
+  String get aiFeatureAskBody;
+
+  /// No description provided for @aiFeatureReviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn tập thông minh'**
+  String get aiFeatureReviewTitle;
+
+  /// No description provided for @aiFeatureReviewBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sinh câu hỏi trắc nghiệm, thẻ ghi nhớ và tóm tắt buổi học.'**
+  String get aiFeatureReviewBody;
+
+  /// No description provided for @aiFeatureVoiceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bằng giọng nói'**
+  String get aiFeatureVoiceTitle;
+
+  /// No description provided for @aiFeatureVoiceBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nói câu hỏi, trợ giảng sẽ chuyển thành chữ và trả lời.'**
+  String get aiFeatureVoiceBody;
+
+  /// No description provided for @aiFindTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư trong lúc chờ'**
+  String get aiFindTutor;
+
+  /// No description provided for @relativeToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay, {time}'**
+  String relativeToday(String time);
+
+  /// No description provided for @relativeYesterday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua, {time}'**
+  String relativeYesterday(String time);
+
+  /// No description provided for @relativeTomorrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày mai, {time}'**
+  String relativeTomorrow(String time);
+}
+
+class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
+  const _AppStringsDelegate();
+
+  @override
+  Future<AppStrings> load(Locale locale) {
+    return SynchronousFuture<AppStrings>(lookupAppStrings(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['vi'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppStringsDelegate old) => false;
+}
+
+AppStrings lookupAppStrings(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'vi':
+      return AppStringsVi();
+  }
+
+  throw FlutterError(
+    'AppStrings.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

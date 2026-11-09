@@ -1,0 +1,8 @@
+# Hai tag chạy riêng, bị bỏ qua trong `flutter test` mặc định (và CI):
+#   flutter test --run-skipped --tags screenshots --update-goldens test/screenshots
+#   flutter test --run-skipped --tags contract --dart-define=API_BASE_URL=http://localhost:5080 test/contract
+tags:
+  screenshots:
+    skip: "Chạy riêng với --run-skipped --tags screenshots (render lệch giữa OS)"
+  contract:
+    skip: "Chạy riêng với --run-skipped --tags contract (cần backend thật)"
