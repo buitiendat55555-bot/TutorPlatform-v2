@@ -534,6 +534,35 @@ void main() {
       });
     });
 
+    test('huỷ trong lúc dựng cổng ⇒ đóng cổng, không rò', () async {
+      final call = make();
+      final gate = Completer<PeerConnectionPort>();
+      final other = VideoCallController(
+        polite: true,
+        iceServers: const [],
+        portFactory: (_) => gate.future,
+        sendSignal: sent.add,
+      );
+      final pending = other.setPeerPresent(present: true);
+      await Future<void>.delayed(Duration.zero);
+      other.dispose();
+      gate.complete(port);
+      await pending;
+      expect(port.closed, isTrue);
+      expect(other.hasSession, isFalse);
+      call.dispose();
+    });
+
+    test('attachLocal ném ⇒ đóng phiên, KHÔNG đặt unsupported', () async {
+      final call = make(local: FakeStream());
+      port.failAddTrack = true;
+      await call.setPeerPresent(present: true);
+      expect(port.closed, isTrue);
+      expect(call.hasSession, isFalse);
+      expect(call.unsupported, isFalse);
+      call.dispose();
+    });
+
     test('không dựng được WebRTC ⇒ unsupported, không ném', () async {
       final call = make(failCreate: true);
       await call.setPeerPresent(present: true);

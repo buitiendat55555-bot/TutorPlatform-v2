@@ -130,6 +130,7 @@ class FakePeerPort implements PeerConnectionPort {
   bool closed = false;
   bool replaceResult = true;
   bool failIce = false;
+  bool failAddTrack = false;
 
   /// Làm `setRemoteDescription` chờ (để kiểm tuần tự hoá).
   Completer<void>? remoteGate;
@@ -176,6 +177,7 @@ class FakePeerPort implements PeerConnectionPort {
     MediaTrackHandle track,
     MediaStreamHandle stream,
   ) async {
+    if (failAddTrack) throw StateError('addTrack');
     addedTracks.add(track.kind);
   }
 

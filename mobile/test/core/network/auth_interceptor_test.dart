@@ -146,4 +146,28 @@ void main() {
       expect(store.refreshToken, isNull);
     },
   );
+
+  test(
+    '401 với FormData đã finalize => dựng bản sao và gửi lại được',
+    () async {
+      build(validTokens: {'new'});
+      await signInWith('old');
+      final uploads = FakeAdapter((o) async {
+        // Dio tự finalize FormData trước mỗi lần gửi (lần 2 ném nếu dùng lại).
+        final token = (o.headers['Authorization'] as String?)?.substring(7);
+        return token == 'new' ? jsonBody({'ok': true}) : problemBody(401);
+      });
+      dio.httpClientAdapter = uploads;
+
+      final response = await dio.post<Object?>(
+        '/api/upload',
+        data: FormData.fromMap({
+          'file': MultipartFile.fromBytes([1, 2, 3], filename: 'a.png'),
+        }),
+      );
+
+      expect(response.statusCode, 200);
+      expect(uploads.requests, hasLength(2));
+    },
+  );
 }

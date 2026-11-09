@@ -101,24 +101,46 @@ class VideoCallController extends ChangeNotifier {
     final live = _session;
     if (live != null && !live.isClosed) return live;
     if (_disposed) return null;
+    final PeerConnectionPort port;
     try {
-      final port = await _portFactory(iceServers);
-      final session = PeerSession(
-        polite: polite,
-        port: port,
-        send: _send,
-        onRemoteStream: _onRemote,
-        onState: _onState,
-      );
-      _session = session;
-      await session.attachLocal(_local);
-      _unsupported = false;
-      return session;
+      port = await _portFactory(iceServers);
     } on Object {
+      // Chỉ khi chính việc dựng kết nối thất bại mới coi là không hỗ trợ.
       _unsupported = true;
       _session = null;
       _notify();
       return null;
+    }
+    if (_disposed) {
+      // Bị huỷ trong lúc chờ: đóng cổng vừa dựng, không để rò PeerConnection.
+      unawaited(_closePort(port));
+      return null;
+    }
+    final session = PeerSession(
+      polite: polite,
+      port: port,
+      send: _send,
+      onRemoteStream: _onRemote,
+      onState: _onState,
+    );
+    _session = session;
+    try {
+      await session.attachLocal(_local);
+    } on Object {
+      if (identical(_session, session)) _session = null;
+      await session.hangup(notify: false);
+      _notify();
+      return null;
+    }
+    _unsupported = false;
+    return session;
+  }
+
+  Future<void> _closePort(PeerConnectionPort port) async {
+    try {
+      await port.close();
+    } on Object {
+      // Đã đóng.
     }
   }
 

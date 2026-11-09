@@ -61,11 +61,17 @@ class AuthInterceptor extends Interceptor {
       options.extra[_retriedKey] = true;
       options.extra[_sentTokenKey] = fresh;
       options.headers['Authorization'] = 'Bearer $fresh';
+      final body = options.data;
+      // FormData chỉ finalize được một lần: dựng bản sao cho lần gửi lại.
+      if (body is FormData && body.isFinalized) options.data = body.clone();
       final response = await _dio.fetch<Object?>(options);
       handler.resolve(response);
     } on DioException catch (e) {
       handler.next(e);
     } on AppException {
+      handler.next(err);
+    } on Object {
+      // Mọi lỗi khác ở nhánh gửi lại (vd. StateError) cũng phải kết thúc request.
       handler.next(err);
     }
   }
