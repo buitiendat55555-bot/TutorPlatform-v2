@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/auth/current_user.dart';
+import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/features/ai/application/ai_providers.dart';
 import 'package:tutorplatform/features/ai/data/ai_api.dart';
 import 'package:tutorplatform/features/ai/data/dto/ai_conversation.dart';
@@ -13,6 +14,12 @@ import 'package:tutorplatform/features/ai/domain/ai_chat_repository.dart';
 
 /// Gộp `delta` theo khung thời gian này (không setState từng token).
 const Duration deltaFlush = Duration(milliseconds: 50);
+
+/// Chờ trước khi thử lại một lần khi server còn đang kết thúc lượt trước (409).
+const Duration conflictRetryDelay = Duration(milliseconds: 500);
+
+/// Chờ server lưu phần dở sau khi huỷ rồi mới tải lại lịch sử.
+const Duration stopRefetchDelay = Duration(milliseconds: 700);
 
 enum EntryKind { question, answer }
 
@@ -145,6 +152,7 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
   CancelToken? _token;
   StreamSubscription<AiChunk>? _sub;
   Timer? _flush;
+  Timer? _refetch;
   final StringBuffer _pending = StringBuffer();
   String? _answerKey;
   int _seq = 0;
@@ -163,6 +171,7 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
     ref.onDispose(() {
       _disposed = true;
       _flush?.cancel();
+      _refetch?.cancel();
       _token?.cancel('left');
       unawaited(_sub?.cancel());
       if (!(_done?.isCompleted ?? true)) _done!.complete();
@@ -233,6 +242,7 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
     lastMode = mode;
     lastDocumentIds = documentIds;
     _userStopped = false;
+    _refetch?.cancel();
     final id = ++_seq;
     final qKey = 'local-q-$id';
     final aKey = 'local-a-$id';
@@ -258,9 +268,21 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
         ],
       ),
     );
+    final done = _done = Completer<void>();
+    _listen(aKey, question, mode, documentIds, done, retried: false);
+    await done.future;
+  }
+
+  void _listen(
+    String aKey,
+    String question,
+    AiMode mode,
+    List<String> documentIds,
+    Completer<void> done, {
+    required bool retried,
+  }) {
     final token = CancelToken();
     _token = token;
-    final done = _done = Completer<void>();
     _sub = ref
         .read(aiChatRepositoryProvider)
         .ask(
@@ -277,6 +299,28 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
             if (_userStopped ||
                 (e is DioException && CancelToken.isCancel(e))) {
               _finish(aKey, EntryStatus.stopped);
+            } else if (!retried &&
+                !_disposed &&
+                AppException.from(e).code == 'ai.generation_in_progress') {
+              // Lượt trước (vừa Dừng) chưa kết thúc ở server: thử lại 1 lần.
+              _token = null;
+              unawaited(
+                Future<void>.delayed(conflictRetryDelay).then((_) {
+                  if (_disposed || _userStopped) {
+                    if (!done.isCompleted) done.complete();
+                    return;
+                  }
+                  _listen(
+                    aKey,
+                    question,
+                    mode,
+                    documentIds,
+                    done,
+                    retried: true,
+                  );
+                }),
+              );
+              return;
             } else {
               _update(
                 (x) => x.copyWith(status: EntryStatus.failed, error: e),
@@ -303,7 +347,6 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
           },
           cancelOnError: true,
         );
-    await done.future;
   }
 
   void _onChunk(AiChunk chunk, String key) {
@@ -360,6 +403,37 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
     _finish(key, EntryStatus.stopped);
     unawaited(_sub?.cancel());
     if (!(_done?.isCompleted ?? true)) _done!.complete();
+    _refetch?.cancel();
+    _refetch = Timer(stopRefetchDelay, () => unawaited(_refetchHistory()));
+  }
+
+  /// Sau khi Dừng, server lưu phần dở: tải lại trang mới nhất để khớp server
+  /// (id thật, trạng thái "Cancelled"). Bỏ qua nếu đã có lượt mới.
+  Future<void> _refetchHistory() async {
+    if (_disposed || (state.value?.streaming ?? true)) return;
+    try {
+      final page = await ref
+          .read(aiRepositoryProvider)
+          .messages(conversationId);
+      final current = state.value;
+      if (_disposed || current == null || current.streaming) return;
+      final fresh = _fromHistory(page.items.reversed);
+      final freshKeys = {for (final e in fresh) e.key};
+      final older = <ThreadEntry>[];
+      for (final e in current.entries) {
+        if (e.key.startsWith('local-') || freshKeys.contains(e.key)) break;
+        older.add(e);
+      }
+      state = AsyncData(
+        current.copyWith(
+          entries: [...older, ...fresh],
+          nextBefore: older.isEmpty ? page.nextBefore : current.nextBefore,
+          clearNextBefore: older.isEmpty && page.nextBefore == null,
+        ),
+      );
+    } on Object {
+      // Giữ trạng thái cục bộ; lần mở lại sẽ đồng bộ.
+    }
   }
 
   /// "Tiếp tục hỏi" / "Thử lại": hỏi lại câu gần nhất.

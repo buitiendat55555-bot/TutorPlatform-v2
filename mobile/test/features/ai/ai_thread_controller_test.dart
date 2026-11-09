@@ -59,6 +59,7 @@ Future<_Env> _env({List<Map<String, Object?>>? history}) async {
 }
 
 void main() {
+  _conflictTests();
   test(
     'tải lịch sử: đảo về thứ tự thời gian, ánh xạ trạng thái và trích dẫn',
     () async {
@@ -235,4 +236,70 @@ void main() {
       expect(env.answer.error, 'ai.unavailable');
     },
   );
+}
+
+AppException _conflict() => const AppException(
+  status: 409,
+  code: 'ai.generation_in_progress',
+);
+
+void _conflictTests() {
+  group('409 sau khi Dừng', () {
+    test('thử lại đúng 1 lần sau ~500ms rồi chạy bình thường', () async {
+      final env = await _env();
+      env.chat.failuresOnce.add(_conflict());
+      final send = env.notifier.send('x', mode: AiMode.hint);
+      await Future<void>.delayed(Duration.zero);
+      expect(env.chat.calls, hasLength(1));
+      // Chưa báo lỗi trong lúc chờ thử lại.
+      expect(env.answer.status, EntryStatus.streaming);
+
+      await Future<void>.delayed(
+        conflictRetryDelay + const Duration(milliseconds: 100),
+      );
+      expect(env.chat.calls, hasLength(2));
+      env.chat.emitAll(['ok']);
+      await env.chat.close();
+      await send;
+      expect(env.answer.status, EntryStatus.done);
+      expect(env.answer.text, 'ok');
+    });
+
+    test('409 lần hai => báo lỗi, không thử thêm', () async {
+      final env = await _env();
+      env.chat.failuresOnce.addAll([_conflict(), _conflict()]);
+      await env.notifier.send('x', mode: AiMode.hint);
+      expect(env.chat.calls, hasLength(2));
+      expect(env.answer.status, EntryStatus.failed);
+    });
+  });
+
+  test('sau Dừng, lịch sử được tải lại từ server (id thật, đã dừng)', () async {
+    final history = <Map<String, Object?>>[];
+    final env = await _env(history: history);
+    env.sendNoWait('Đạo hàm?');
+    await Future<void>.delayed(Duration.zero);
+    env.chat.emit(const AiTextChunk('Một phần'));
+    await Future<void>.delayed(_wait);
+    env.notifier.stop();
+    expect(env.answer.key, startsWith('local-'));
+
+    history
+      ..add(
+        aiMessageJson(
+          id: 'm2',
+          role: 'Assistant',
+          content: 'Một phần',
+          status: 'Cancelled',
+        ),
+      )
+      ..add(aiMessageJson(id: 'm1', role: 'User', content: 'Đạo hàm?'));
+    await Future<void>.delayed(
+      stopRefetchDelay + const Duration(milliseconds: 200),
+    );
+
+    expect(env.state.entries.map((e) => e.key), ['m1', 'm2']);
+    expect(env.answer.status, EntryStatus.stopped);
+    expect(env.answer.text, 'Một phần');
+  });
 }

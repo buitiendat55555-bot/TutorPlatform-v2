@@ -34,6 +34,9 @@ class FakeAiChat implements AiChatRepository {
   /// Ném ngay (trước khi mở luồng), như 429/503 của server.
   Object? failWith;
 
+  /// Lỗi ném lần lượt cho các lần `ask` đầu, rồi chạy bình thường.
+  final List<Object> failuresOnce = [];
+
   bool get cancelled => calls.lastOrNull?.token?.isCancelled ?? false;
 
   @override
@@ -53,6 +56,9 @@ class FakeAiChat implements AiChatRepository {
         token: cancelToken,
       ),
     );
+    if (failuresOnce.isNotEmpty) {
+      return Stream<AiChunk>.error(failuresOnce.removeAt(0));
+    }
     if (failWith != null) return Stream<AiChunk>.error(failWith!);
     return (_controller = StreamController<AiChunk>()).stream;
   }
