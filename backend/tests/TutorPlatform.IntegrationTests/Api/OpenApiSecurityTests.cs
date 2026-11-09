@@ -67,6 +67,8 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/conversations/{id}/read",
         "POST /api/conversations/{id}/attachments",
         "GET /api/conversations/{id}/attachments/{attachmentId}",
+        "GET /api/ai/status",
+        "POST /api/ai/chat",
         "GET /api/notifications",
         "GET /api/notifications/unread-count",
         "POST /api/notifications/{id}/read",

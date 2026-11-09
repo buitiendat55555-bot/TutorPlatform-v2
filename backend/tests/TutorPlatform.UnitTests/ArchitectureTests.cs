@@ -55,6 +55,29 @@ public class ArchitectureTests
         AssertNoReferencedAssembly(DomainAssembly, forbidden);
     }
 
+    // A1: Application chỉ biết abstraction Microsoft.Extensions.AI; provider (Ollama), Whisper, trích văn bản nằm ở Infrastructure.
+    [Fact]
+    public void Application_ShouldNotDependOn_AiProviders()
+    {
+        string[] forbidden =
+        [
+            "OllamaSharp",
+            "Whisper",
+            "UglyToad.PdfPig",
+            "DocumentFormat.OpenXml",
+        ];
+
+        var result = Types
+            .InAssembly(ApplicationAssembly)
+            .ShouldNot()
+            .HaveDependencyOnAny(forbidden)
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, FailingTypes(result));
+        AssertNoReferencedAssembly(ApplicationAssembly, forbidden);
+        AssertNoReferencedAssembly(DomainAssembly, forbidden);
+    }
+
     [Fact]
     public void Application_ShouldNotDependOn_InfrastructureOrApi()
     {

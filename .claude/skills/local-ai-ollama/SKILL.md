@@ -13,10 +13,10 @@ description: Kiến thức xây trợ giảng AI chạy cục bộ - Ollama, Mic
 Dùng gói `Microsoft.Extensions.AI` + `OllamaSharp` (OllamaApiClient implement `IChatClient` và `IEmbeddingGenerator`). Tra phiên bản mới nhất qua MCP trước khi thêm gói.
 ```csharp
 builder.Services.AddChatClient(sp => new OllamaApiClient(new Uri(cfg["AI:Endpoint"]!), cfg["AI:ChatModel"]))
-    .UseFunctionInvocation().UseLogging();
+    ; // không UseFunctionInvocation/UseLogging (ADR 0012); mã thật ở Infrastructure/Ai/AiServiceCollectionExtensions.cs
 builder.Services.AddEmbeddingGenerator(sp => new OllamaApiClient(new Uri(cfg["AI:Endpoint"]!), cfg["AI:EmbeddingModel"]));
 ```
-Streaming: `await foreach (var u in chat.GetStreamingResponseAsync(messages, options, ct))` → đẩy từng đoạn qua SignalR `AssistantHub`.
+Streaming: `await foreach (var u in chat.GetStreamingResponseAsync(messages, options, ct))` → ghi từng đoạn thành SSE (`text/event-stream`), không dùng SignalR (ADR 0012, `docs/ai-contract.md`). Không `UseFunctionInvocation`/`UseLogging` (ADR 0012).
 
 ## Các chế độ trợ giảng (prompt trong ai/prompts/)
 | Chế độ | Hành vi |

@@ -4,10 +4,11 @@ Thư mục chứa mọi thứ phục vụ trợ giảng AI ngoài mã nguồn ba
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `scripts/` | Script tải model Ollama (`pull-models.sh`, `pull-models.ps1`) |
-| `prompts/` | Prompt hệ thống tiếng Việt, có phiên bản (giai đoạn 7) |
+| `scripts/` | Script tải model Ollama (`pull-models.*`) và tạo model tuỳ biến (`create-model.*`) |
+| `prompts/` | Prompt hệ thống tiếng Việt, có phiên bản (front-matter `id`/`version`/`updated`); backend nạp lúc khởi động, thiếu file thì không chạy |
 | `rag-samples/` | Tài liệu mẫu cho RAG và seed demo (giai đoạn 7) |
-| `Modelfile`, `eval/` | Tuỳ biến model và bộ câu hỏi đánh giá `*.jsonl` (giai đoạn 7) |
+| `Modelfile` | Tuỳ chọn: model `tutorplatform-qwen` (chỉ `num_ctx`, `temperature`; system prompt nằm ở `prompts/`) |
+| `eval/` | Bộ câu hỏi đánh giá `*.jsonl` (giai đoạn 7, Task 3) |
 
 Model mặc định: `qwen2.5:7b-instruct` (chat) và `nomic-embed-text` (embedding, 768 chiều).
 
@@ -45,5 +46,19 @@ curl http://localhost:11434/api/tags      # danh sách model đã có
 ```
 
 ## Nguyên tắc
-- Mọi xử lý AI chạy trên máy, **không gửi dữ liệu ra Internet**. Chỉ dùng AI cloud khi cấu hình rõ `AI:Provider` khác `Ollama`.
+- Mọi xử lý AI chạy trên máy, **không gửi dữ liệu ra Internet**. Không có provider đám mây: `AI:Provider` chỉ nhận `Ollama`, `Fake` (test) hoặc `Disabled`, và endpoint chỉ được là máy cục bộ (ADR 0012).
 - Khi đổi model: ghi yêu cầu phần cứng và model đã thử vào `docs/adr/`.
+
+## Cấu hình backend (`AI:*`)
+Mặc định trong `backend/src/TutorPlatform.Api/appsettings.json`; đổi bằng biến môi trường (`AI__ChatModel=qwen2.5:3b-instruct`). `AI__Provider` = `Ollama` | `Fake` | `Disabled`; endpoint chỉ được là máy cục bộ (xem `docs/adr/0012-tro-giang-ai-cuc-bo.md`). Hợp đồng API/SSE: `docs/ai-contract.md`.
+
+## Prompt
+Sửa nội dung một file trong `prompts/` thì **tăng `version`** (nhãn phiên bản được lưu theo từng tin trả lời) và chạy lại bộ đánh giá.
+
+## Test cần Ollama thật
+`backend/tests/TutorPlatform.AiEvalTests` (gắn `[Trait("Category","AI")]`) **mặc định bị bỏ qua** để `dotnet test backend/TutorPlatform.slnx` không chạy nhầm; CI lọc `Category!=AI`. Chạy có chủ đích:
+```bash
+RUN_AI_TESTS=1 dotnet test backend/tests/TutorPlatform.AiEvalTests --filter "Category=AI"
+# PowerShell: $env:RUN_AI_TESTS = "1"; dotnet test backend/tests/TutorPlatform.AiEvalTests --filter "Category=AI"
+```
+Endpoint/model lấy từ `AI__Endpoint`, `AI__ChatModel`… như ứng dụng.

@@ -49,6 +49,10 @@ public static class DependencyInjection
         >();
         services.AddScoped<Classroom.ClassroomSweeper>();
 
+        services.AddScoped<Ai.AiPreconditions>();
+        services.AddScoped<Ai.Chat.PromptBuilder>();
+        services.AddScoped<Ai.Chat.AssistantGenerator>();
+
         return services;
     }
 }

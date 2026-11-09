@@ -59,6 +59,10 @@ public sealed class ApiFactory(PostgresFixture postgres)
     /// <summary>Sự kiện log Serilog phát ra trong test.</summary>
     public CapturingLogSink Logs { get; } = new();
 
+    /// <summary>Hành vi của trợ giảng giả lập (độ trễ, lỗi, thăm dò…) — gọi <c>Reset()</c> đầu mỗi test AI.</summary>
+    public TutorPlatform.Infrastructure.Ai.Fake.FakeAiBehavior FakeAi =>
+        Services.GetRequiredService<TutorPlatform.Infrastructure.Ai.Fake.FakeAiBehavior>();
+
     /// <summary>Client id Google giả đặt trong cấu hình test để bật đăng nhập Google.</summary>
     public const string TestGoogleClientId = "test-client-id.apps.googleusercontent.com";
 
@@ -166,6 +170,9 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("FileStorage:RootPath", UploadRoot);
         // Job nhắc lịch/hết hạn lịch chờ tắt: test gọi command trực tiếp, không để job nền sửa dữ liệu giữa chừng.
         builder.UseSetting("Reminders:Enabled", "false");
+        // Trợ giảng AI: provider giả lập (không cần Ollama), không khởi động nóng model.
+        builder.UseSetting("AI:Provider", "Fake");
+        builder.UseSetting("AI:WarmupOnStartup", "false");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEndpointGroup, TestEndpoints>();

@@ -1,0 +1,27 @@
+namespace TutorPlatform.Application.Ai.Abstractions;
+
+/// <summary>Một prompt hệ thống nạp từ <c>ai/prompts/*.md</c> (có phiên bản).</summary>
+public sealed record AiPrompt(string Id, int Version, string Content)
+{
+    /// <summary>Nhãn phiên bản, vd. <c>system-tutor@1</c>.</summary>
+    public string Label => $"{Id}@{Version}";
+}
+
+/// <summary>Thư viện prompt, nạp một lần lúc khởi động (thiếu file ⇒ app dừng).</summary>
+public interface IPromptLibrary
+{
+    /// <summary>Lấy prompt theo id; ném <see cref="KeyNotFoundException"/> nếu không có.</summary>
+    AiPrompt Get(string id);
+}
+
+/// <summary>Id các prompt bắt buộc phải có.</summary>
+public static class PromptIds
+{
+    public const string SystemTutor = "system-tutor";
+    public const string ModeHint = "mode-hint";
+    public const string ModeExplain = "mode-explain";
+    public const string ModeAnswer = "mode-answer";
+
+    public static IReadOnlyList<string> Required { get; } =
+    [SystemTutor, ModeHint, ModeExplain, ModeAnswer];
+}

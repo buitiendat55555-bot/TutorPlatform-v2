@@ -1,6 +1,6 @@
 namespace TutorPlatform.Application.Common.Results;
 
-/// <summary>Loại lỗi nghiệp vụ; lớp Api ánh xạ sang mã HTTP (400, 404, 409, 401, 403, 500, 429).</summary>
+/// <summary>Loại lỗi nghiệp vụ; lớp Api ánh xạ sang mã HTTP (400, 404, 409, 401, 403, 500, 429, 503).</summary>
 public enum ErrorType
 {
     Validation,
@@ -12,4 +12,7 @@ public enum ErrorType
 
     /// <summary>Vượt giới hạn tần suất do use case tự kiểm (vd. gửi tin nhắn chat — dùng chung REST và hub).</summary>
     TooManyRequests,
+
+    /// <summary>Dịch vụ phụ thuộc chưa sẵn sàng (vd. máy chạy mô hình AI tắt/bận) — 503, có thể kèm <c>Retry-After</c>.</summary>
+    ServiceUnavailable,
 }

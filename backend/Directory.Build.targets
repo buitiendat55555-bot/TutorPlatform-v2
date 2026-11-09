@@ -15,4 +15,14 @@
       <StronglyTypedFileName>$(IntermediateOutputPath)%(Filename).Designer.cs</StronglyTypedFileName>
     </EmbeddedResource>
   </ItemGroup>
+  <!-- OllamaSharp kèm source generator cho tool-calling; ta không dùng tool-calling (ADR 0012) nên gỡ analyzer đó khỏi biên dịch
+       ở mọi project (máy dev Windows có Application Control chặn nạp DLL analyzer chưa ký, 0x800711C7). -->
+  <Target Name="RemoveOllamaSharpAnalyzer" BeforeTargets="CoreCompile;CompileDesignTime">
+    <ItemGroup>
+      <Analyzer
+        Remove="@(Analyzer)"
+        Condition="$([System.String]::Copy('%(Identity)').Contains('OllamaSharp.SourceGenerators'))"
+      />
+    </ItemGroup>
+  </Target>
 </Project>

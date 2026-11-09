@@ -1,0 +1,51 @@
+using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Resources;
+
+namespace TutorPlatform.Application.Ai;
+
+/// <summary>Lỗi nghiệp vụ của trợ giảng AI (<c>ai.*</c>). Không phải chủ sở hữu ⇒ cùng lỗi "không tìm thấy" (chống IDOR).</summary>
+public static class AiErrors
+{
+    /// <summary>Gợi ý thử lại (giây) khi máy chạy mô hình không tới được.</summary>
+    public const int UnavailableRetryAfterSeconds = 30;
+
+    /// <summary>Gợi ý thử lại (giây) khi hàng đợi sinh đầy.</summary>
+    public const int BusyRetryAfterSeconds = 10;
+
+    public static Error Disabled { get; } =
+        Error.ServiceUnavailable("ai.disabled", Messages.AiDisabled);
+
+    public static Error Unavailable { get; } =
+        Error.ServiceUnavailable(
+            "ai.unavailable",
+            Messages.AiUnavailable,
+            UnavailableRetryAfterSeconds
+        );
+
+    public static Error Busy { get; } =
+        Error.ServiceUnavailable("ai.busy", Messages.AiBusy, BusyRetryAfterSeconds);
+
+    public static Error GenerationInProgress { get; } =
+        Error.Conflict("ai.generation_in_progress", Messages.AiGenerationInProgress);
+
+    public static Error RateLimited { get; } =
+        Error.TooManyRequests("ai.rate_limited", Messages.AiRateLimited);
+
+    public static Error QuotaExceeded { get; } =
+        Error.TooManyRequests("ai.quota_exceeded", Messages.AiQuotaExceeded);
+
+    public static Error ContentBlocked { get; } =
+        Error.Validation("ai.content_blocked", Messages.AiContentBlocked);
+
+    public static Error ConversationNotFound { get; } =
+        Error.NotFound("ai.conversation_not_found", Messages.AiConversationNotFound);
+
+    public static Error SubjectNotFound { get; } =
+        Error.Validation("ai.subject_not_found", Messages.AiSubjectNotFound);
+
+    public static Error ConversationFull(int max) =>
+        Error.Conflict("ai.conversation_full", AiText.Format(Messages.AiConversationFull, max));
+
+    public static Error ConversationLimit(int max) =>
+        Error.Conflict("ai.conversation_limit", AiText.Format(Messages.AiConversationLimit, max));
+}

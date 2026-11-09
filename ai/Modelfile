@@ -1,0 +1,6 @@
+# Tuỳ chọn: model "tutorplatform-qwen" = qwen2.5 với tham số suy luận cố định cho trợ giảng.
+# Tạo bằng:  ai/scripts/create-model.sh  (hoặc create-model.ps1)  rồi đặt  AI__ChatModel=tutorplatform-qwen.
+# System prompt KHÔNG đặt ở đây: nằm ở ai/prompts/*.md (có phiên bản, backend nạp lúc khởi động).
+FROM qwen2.5:7b-instruct
+PARAMETER num_ctx 4096
+PARAMETER temperature 0.3

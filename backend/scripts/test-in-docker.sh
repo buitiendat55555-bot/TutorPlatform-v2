@@ -43,7 +43,7 @@ docker run --rm \
   "$image" \
   bash -c "set -euo pipefail
     mkdir /w && cd /src
-    tar --exclude='*/bin' --exclude='*/obj' -cf - backend .config global.json .editorconfig | tar -xf - -C /w
+    tar --exclude='*/bin' --exclude='*/obj' --exclude='ai/models' -cf - backend ai .config global.json .editorconfig | tar -xf - -C /w
     cd /w
     dotnet tool restore
     dotnet test backend/TutorPlatform.slnx $quoted_args"

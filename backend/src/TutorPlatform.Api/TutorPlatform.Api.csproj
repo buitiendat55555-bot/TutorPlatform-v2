@@ -17,6 +17,21 @@
     <PackageReference Include="Serilog.AspNetCore" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Prompt hệ thống và dữ liệu kiểm duyệt của trợ giảng AI (nguồn ở gốc repo, ai/) được chép cạnh ứng dụng. -->
+    <Content
+      Include="..\..\..\ai\prompts\**\*.md"
+      Link="ai\prompts\%(Filename)%(Extension)"
+      CopyToOutputDirectory="PreserveNewest"
+      CopyToPublishDirectory="PreserveNewest"
+    />
+    <Content
+      Include="..\..\..\ai\moderation\**\*.txt"
+      Link="ai\moderation\%(Filename)%(Extension)"
+      CopyToOutputDirectory="PreserveNewest"
+      CopyToPublishDirectory="PreserveNewest"
+    />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\TutorPlatform.Application\TutorPlatform.Application.csproj" />
     <ProjectReference Include="..\TutorPlatform.Infrastructure\TutorPlatform.Infrastructure.csproj" />
   </ItemGroup>

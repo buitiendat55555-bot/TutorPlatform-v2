@@ -14,4 +14,7 @@ public static class Policies
 
     /// <summary>Người dùng chat được (học viên hoặc gia sư) — admin không đọc chat (R1).</summary>
     public const string ChatUser = "ChatUser";
+
+    /// <summary>Dùng trợ giảng AI (học viên hoặc gia sư) — admin không đọc nội dung học tập của người dùng.</summary>
+    public const string AiUser = "AiUser";
 }

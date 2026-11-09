@@ -769,4 +769,70 @@
     <value>Nội dung tín hiệu tối đa {0} KB.</value>
     <comment>{0}: số KB tối đa</comment>
   </data>
+  <data name="AiDisabled" xml:space="preserve">
+    <value>Trợ giảng AI đang bị tắt trên hệ thống này.</value>
+    <comment>ai.disabled (503)</comment>
+  </data>
+  <data name="AiUnavailable" xml:space="preserve">
+    <value>Trợ giảng AI đang tạm nghỉ — máy chạy mô hình chưa bật. Bạn thử lại sau ít phút nhé.</value>
+    <comment>ai.unavailable (503)</comment>
+  </data>
+  <data name="AiBusy" xml:space="preserve">
+    <value>Trợ giảng đang bận trả lời người khác. Bạn thử lại sau vài giây nhé.</value>
+    <comment>ai.busy (503)</comment>
+  </data>
+  <data name="AiGenerationInProgress" xml:space="preserve">
+    <value>Trợ giảng đang trả lời câu hỏi trước của bạn. Hãy đợi xong hoặc bấm Dừng.</value>
+    <comment>ai.generation_in_progress (409)</comment>
+  </data>
+  <data name="AiRateLimited" xml:space="preserve">
+    <value>Bạn hỏi hơi nhanh. Vui lòng chờ một chút rồi thử lại.</value>
+    <comment>ai.rate_limited (429)</comment>
+  </data>
+  <data name="AiQuotaExceeded" xml:space="preserve">
+    <value>Bạn đã dùng hết lượt trợ giảng hôm nay. Lượt mới có từ 00:00 (giờ Việt Nam).</value>
+    <comment>ai.quota_exceeded (429)</comment>
+  </data>
+  <data name="AiContentBlocked" xml:space="preserve">
+    <value>Nội dung này không phù hợp với trợ giảng học tập. Bạn hãy diễn đạt lại câu hỏi về bài học nhé.</value>
+    <comment>ai.content_blocked (400)</comment>
+  </data>
+  <data name="AiTimeout" xml:space="preserve">
+    <value>Trợ giảng phản hồi quá lâu. Bạn thử lại nhé.</value>
+    <comment>ai.timeout (sự kiện lỗi trong luồng)</comment>
+  </data>
+  <data name="AiConversationNotFound" xml:space="preserve">
+    <value>Không tìm thấy cuộc trò chuyện với trợ giảng.</value>
+    <comment>ai.conversation_not_found (404)</comment>
+  </data>
+  <data name="AiConversationFull" xml:space="preserve">
+    <value>Cuộc trò chuyện này đã đầy ({0} tin). Hãy mở cuộc trò chuyện mới.</value>
+    <comment>ai.conversation_full; {0}: số tin tối đa</comment>
+  </data>
+  <data name="AiConversationLimit" xml:space="preserve">
+    <value>Bạn đã có {0} cuộc trò chuyện. Hãy xoá bớt cuộc cũ trước khi mở cuộc mới.</value>
+    <comment>ai.conversation_limit; {0}: số hội thoại tối đa</comment>
+  </data>
+  <data name="AiSubjectNotFound" xml:space="preserve">
+    <value>Không tìm thấy môn học đã chọn.</value>
+    <comment>ai.subject_not_found (400)</comment>
+  </data>
+  <data name="AiSelfHarmReply" xml:space="preserve">
+    <value>Mình rất tiếc khi nghe bạn đang cảm thấy như vậy. Bạn không phải một mình. Hãy nói chuyện ngay với một người lớn bạn tin tưởng (bố mẹ, thầy cô, người thân). Nếu bạn đang ở Việt Nam, bạn có thể gọi Tổng đài quốc gia bảo vệ trẻ em 111 (miễn phí, 24/7), hoặc 115 nếu cần cấp cứu. Khi nào thấy ổn hơn, mình sẵn sàng cùng bạn quay lại với bài học.</value>
+    <comment>câu mẫu an toàn khi gặp nội dung tự hại; không qua model</comment>
+  </data>
+  <data name="AiModeratedReply" xml:space="preserve">
+    <value>Nội dung này đã được lọc vì không phù hợp với trợ giảng học tập. Bạn hãy hỏi mình về bài học nhé.</value>
+    <comment>câu thay thế khi bộ lọc đầu ra chặn</comment>
+  </data>
+  <data name="AiContentRequired" xml:space="preserve">
+    <value>Hãy nhập câu hỏi.</value>
+  </data>
+  <data name="AiContentTooLong" xml:space="preserve">
+    <value>Câu hỏi tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="AiModeInvalid" xml:space="preserve">
+    <value>Chế độ trả lời phải là Hint, Explain hoặc Answer.</value>
+  </data>
 </root>

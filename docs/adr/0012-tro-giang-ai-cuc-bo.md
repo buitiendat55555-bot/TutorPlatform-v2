@@ -1,0 +1,26 @@
+# ADR 0012 — Trợ giảng AI chạy cục bộ: Microsoft.Extensions.AI + OllamaSharp, cờ `AI:Provider`, luồng SSE
+
+- Trạng thái: Chấp nhận
+- Ngày: 2026-11-09
+- Giai đoạn: 7 (Trợ giảng AI cục bộ) — quyết định A1–A5, A9, A17, A18, A22, A25, A26 trong `docs/plans/phase-7.md`
+
+## Bối cảnh
+Bản cũ gọi Groq (cloud). Yêu cầu của đồ án: trợ giảng chạy 100% cục bộ, không gửi dữ liệu học tập ra Internet, đổi được nhà cung cấp mà không đụng nghiệp vụ, có giới hạn tần suất và kiểm duyệt, hoạt động khi ngắt mạng.
+
+## Quyết định
+1. **Chỉ phụ thuộc abstraction.** Application tham chiếu duy nhất `Microsoft.Extensions.AI.Abstractions` và dùng `IChatClient`, `IEmbeddingGenerator<string, Embedding<float>>`. Provider cài ở Infrastructure bằng **OllamaSharp 5.5.2** (`OllamaApiClient` cài cả hai interface). Không dùng `Microsoft.Extensions.AI.Ollama` (dừng ở bản preview 9.7, Microsoft khuyên chuyển sang OllamaSharp). Test kiến trúc cấm Application/Domain tham chiếu `OllamaSharp`, `Whisper*`, `UglyToad.PdfPig`, `DocumentFormat.OpenXml`.
+2. **Cờ `AI:Provider`** = `Ollama` (mặc định) | `Fake` (test/CI/E2E, không cần Ollama) | `Disabled` (mọi endpoint AI trả 503 `ai.disabled`). Không có provider đám mây trong giai đoạn 7; giá trị khác làm app **dừng khi khởi động** (`ValidateOnStart`).
+3. **Chỉ gọi đúng máy cục bộ.** `AI:Endpoint` phải là loopback, `host.docker.internal` hoặc tên service `ollama`, trừ khi đặt rõ `AI:AllowRemoteEndpoint=true` (giai đoạn 8: Cloudflare Tunnel tới Ollama trên chính máy mình). Thêm `LocalOnlyGuardHandler` trên HttpClient `ollama`: mọi yêu cầu tới host:cổng khác endpoint đã cấu hình bị từ chối trước khi rời tiến trình; `AllowAutoRedirect=false`. Có test.
+4. **Không cấp tool cho model.** Pipeline `IChatClient` **không** `UseFunctionInvocation` (prompt injection không có gì để "gọi"; tác động tối đa là câu trả lời sai) và **không** `UseLogging` (`LoggingChatClient` ghi nội dung ở mức Trace). Vì không dùng tool-calling, analyzer (source generator) kèm gói OllamaSharp bị gỡ khỏi biên dịch trong `Directory.Build.targets`; việc này cũng tránh lỗi Application Control chặn nạp DLL analyzer chưa ký trên máy dev Windows.
+5. **Streaming bằng SSE qua `POST`, không dùng SignalR `AssistantHub`.** Hub không trả mã HTTP (429/503 phải mã hoá trong `HubException`), không đi qua rate limiter/ProblemDetails/validator chuẩn, chiếm thêm kết nối (trần 5/hub/người), giới hạn 64 KB/message, huỷ stream trên `signalr_netcore` chưa chắc gửi `CancelInvocation`, và vòng đời mobile (ngắt hub khi `paused`) làm rơi câu trả lời. Một câu hỏi ⇒ một luồng trả lời là mô hình request/response nên SSE khớp hơn và test được bằng `HttpClient`. Lỗi kiểm trước khi mở luồng trả ProblemDetails đúng mã; lỗi giữa chừng là sự kiện `error`. Tự viết bộ ghi SSE (`AssistantSseResult`) thay `TypedResults.ServerSentEvents` để chèn được comment `: ping` mỗi 15 giây (giữ kết nối qua proxy Render/Cloudflare) và nhả quyền sinh chắc chắn. Hợp đồng sự kiện: `docs/ai-contract.md`. Skill `signalr-realtime` đã được sửa theo (bỏ `AssistantHub`).
+6. **Thời hạn, huỷ, đồng thời.** Chờ token đầu tối đa 60 s (nạp model 7B trên CPU có thể ~30 s), tổng tối đa 120 s; client ngắt ⇒ `RequestAborted` ⇒ huỷ yêu cầu tới Ollama. `AiConcurrencyGate` giới hạn số lượt sinh đồng thời của cả máy (mặc định 1) với hàng đợi 3 người chờ tối đa 10 s (`503 ai.busy`), và mỗi người một lượt (`409 ai.generation_in_progress`).
+7. **Chịu lỗi Ollama.** `AiAvailability` thăm dò `GET /api/tags` (timeout 2 s, đệm 15 s) kiểm cả hai model; 3 lỗi kết nối liên tiếp ⇒ **ngắt mạch** 30 s: trả ngay `503 ai.unavailable` + `Retry-After: 30` thay vì để mỗi yêu cầu chờ hết thời hạn. Health check AI báo **Degraded** (không Unhealthy) nên `/health` vẫn 200. Khởi động nóng model (`keep_alive`) ở nền, không chặn khởi động.
+8. **Log không chứa nội dung.** Chỉ ghi `model`, `mode`, `promptVersion`, số token, `ttftMs`, `durationMs`, `status`, mã lỗi; Serilog đặt `Microsoft.Extensions.AI` và `OllamaSharp` ở `Warning`. Có test bắt log.
+9. **Prompt hệ thống** ở `ai/prompts/*.md` (tiếng Việt, front-matter `id`/`version`/`updated`), nạp lúc khởi động (thiếu ⇒ dừng), mỗi tin AI lưu nhãn phiên bản `system-tutor@1+mode-hint@1`. Đổi nội dung ⇒ tăng `version` + chạy lại bộ đánh giá.
+10. **Hạn mức và kiểm duyệt** (Task 2): giới hạn tần suất theo người dùng, hạn mức ngày theo giờ Việt Nam, bộ lọc đầu vào/đầu ra cục bộ (danh sách chặn tiếng Việt, che thông tin cá nhân trước khi gửi model). Không dùng API kiểm duyệt đám mây.
+
+## Hệ quả
+- Đổi provider/model chỉ động tới Infrastructure và cấu hình; mỗi lần đổi model ghi ADR 0014 (phần cứng, TTFT, kết quả đánh giá).
+- Test tích hợp và CI dùng `AI:Provider=Fake` nên không cần Ollama; test cần Ollama thật nằm ở `backend/tests/TutorPlatform.AiEvalTests`, gắn `[Trait("Category","AI")]` và **mặc định bị bỏ qua** (cần `RUN_AI_TESTS=1`), nên `dotnet test backend/TutorPlatform.slnx` không chạy nhầm.
+- SSE qua `POST` không dùng được `EventSource` của trình duyệt; web và mobile dùng `fetch`/`dio` stream và bộ đọc SSE tự viết (có test) — không thêm thư viện ít bảo trì.
+- Một lượt sinh tại một thời điểm trên máy dev (CPU/GPU nhỏ) là giới hạn thật; triển khai công khai cần máy mạnh hơn hoặc tăng `MaxConcurrentGenerations` (ADR 0014).

@@ -1,0 +1,268 @@
+using System.Runtime.CompilerServices;
+using System.Text;
+using Microsoft.Extensions.AI;
+
+namespace TutorPlatform.Infrastructure.Ai.Fake;
+
+/// <summary>
+/// Hành vi điều khiển được của provider <c>Fake</c> (test/CI/E2E): độ trễ từng từ, nội dung trả lời, lỗi, trạng thái thăm dò,
+/// và các số liệu để test kiểm (tin đã nhận, số lần bị huỷ). Singleton; test phải gọi <see cref="Reset"/> trước khi dùng.
+/// </summary>
+public sealed class FakeAiBehavior
+{
+    public const string DefaultReply =
+        "Đây là câu trả lời mẫu từ trợ giảng giả lập, dựa trên tài liệu của bạn [1]. Hãy thử viết lại bài toán từng bước nhé.";
+
+    private int _cancelled;
+    private int _calls;
+
+    /// <summary>Độ trễ giữa các từ.</summary>
+    public TimeSpan TokenDelay { get; set; }
+
+    /// <summary>Nội dung trả lời; <c>null</c> = <see cref="DefaultReply"/>.</summary>
+    public string? Reply { get; set; }
+
+    /// <summary>Nếu đặt, ném ngay khi bắt đầu stream (vd. <see cref="HttpRequestException"/> = mất kết nối).</summary>
+    public Exception? ThrowOnStart { get; set; }
+
+    /// <summary>Kết quả thăm dò giả lập.</summary>
+    public bool Reachable { get; set; } = true;
+
+    public bool ChatModelReady { get; set; } = true;
+
+    public bool EmbeddingModelReady { get; set; } = true;
+
+    /// <summary>Các tin của lần gọi chat gần nhất (để test kiểm prompt, che PII…).</summary>
+    public IReadOnlyList<ChatMessage>? LastMessages { get; set; }
+
+    /// <summary>Số lần stream bị huỷ giữa chừng.</summary>
+    public int CancelledCount => Volatile.Read(ref _cancelled);
+
+    public int CallCount => Volatile.Read(ref _calls);
+
+    internal void NoteCancelled() => Interlocked.Increment(ref _cancelled);
+
+    internal void NoteCall() => Interlocked.Increment(ref _calls);
+
+    public void Reset()
+    {
+        TokenDelay = TimeSpan.Zero;
+        Reply = null;
+        ThrowOnStart = null;
+        Reachable = true;
+        ChatModelReady = true;
+        EmbeddingModelReady = true;
+        LastMessages = null;
+        Interlocked.Exchange(ref _cancelled, 0);
+        Interlocked.Exchange(ref _calls, 0);
+    }
+}
+
+/// <summary>Trợ giảng giả lập: stream câu trả lời cố định theo từng từ, tôn trọng huỷ.</summary>
+public sealed class FakeChatClient(FakeAiBehavior behavior) : IChatClient
+{
+    public async Task<ChatResponse> GetResponseAsync(
+        IEnumerable<ChatMessage> messages,
+        ChatOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var text = new StringBuilder();
+        await foreach (
+            var update in GetStreamingResponseAsync(messages, options, cancellationToken)
+        )
+        {
+            text.Append(update.Text);
+        }
+
+        return new ChatResponse(new ChatMessage(ChatRole.Assistant, text.ToString()));
+    }
+
+    public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+        IEnumerable<ChatMessage> messages,
+        ChatOptions? options = null,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(messages);
+        var list = messages.ToList();
+        behavior.LastMessages = list;
+        behavior.NoteCall();
+        if (behavior.ThrowOnStart is { } failure)
+        {
+            throw failure;
+        }
+
+        var reply = behavior.Reply ?? FakeAiBehavior.DefaultReply;
+        var words = reply.Split(' ');
+        var inputTokens = list.Sum(m => (m.Text?.Length ?? 0) + 2) / 3;
+        for (var i = 0; i < words.Length; i++)
+        {
+            try
+            {
+                if (behavior.TokenDelay > TimeSpan.Zero)
+                {
+                    await Task.Delay(behavior.TokenDelay, cancellationToken);
+                }
+                else
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                behavior.NoteCancelled();
+                throw;
+            }
+
+            yield return new ChatResponseUpdate(
+                ChatRole.Assistant,
+                i == 0 ? words[i] : " " + words[i]
+            );
+        }
+
+        yield return new ChatResponseUpdate
+        {
+            Role = ChatRole.Assistant,
+            FinishReason = ChatFinishReason.Stop,
+            Contents =
+            [
+                new UsageContent(
+                    new UsageDetails
+                    {
+                        InputTokenCount = inputTokens,
+                        OutputTokenCount = words.Length,
+                    }
+                ),
+            ],
+        };
+    }
+
+    public object? GetService(Type serviceType, object? serviceKey = null) =>
+        serviceKey is null && serviceType.IsInstanceOfType(this) ? this : null;
+
+    public void Dispose() { }
+}
+
+/// <summary>
+/// Embedding giả lập 768 chiều, xác định: băm từng từ vào vector rồi chuẩn hoá L2, nên văn bản chia sẻ nhiều từ thì gần nhau.
+/// </summary>
+public sealed class FakeEmbeddingGenerator : IEmbeddingGenerator<string, Embedding<float>>
+{
+    public const int Dimensions = 768;
+
+    public Task<GeneratedEmbeddings<Embedding<float>>> GenerateAsync(
+        IEnumerable<string> values,
+        EmbeddingGenerationOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        var result = new GeneratedEmbeddings<Embedding<float>>();
+        foreach (var value in values)
+        {
+            result.Add(new Embedding<float>(Embed(value)));
+        }
+
+        return Task.FromResult(result);
+    }
+
+    public static float[] Embed(string text)
+    {
+        var vector = new float[Dimensions];
+        var token = new StringBuilder();
+        foreach (var ch in text.ToLowerInvariant().Normalize(NormalizationForm.FormC) + " ")
+        {
+            if (char.IsLetterOrDigit(ch))
+            {
+                token.Append(ch);
+                continue;
+            }
+
+            if (token.Length > 0)
+            {
+                var hash = Fnv1a(token.ToString());
+                vector[(int)(hash % Dimensions)] += (hash & 0x80000000u) == 0 ? 1f : -1f;
+                token.Clear();
+            }
+        }
+
+        var norm = MathF.Sqrt(vector.Sum(v => v * v));
+        if (norm > 0)
+        {
+            for (var i = 0; i < vector.Length; i++)
+            {
+                vector[i] /= norm;
+            }
+        }
+        else
+        {
+            vector[0] = 1f;
+        }
+
+        return vector;
+    }
+
+    private static uint Fnv1a(string text)
+    {
+        var hash = 2166136261u;
+        foreach (var ch in text)
+        {
+            hash = (hash ^ ch) * 16777619u;
+        }
+
+        return hash;
+    }
+
+    public object? GetService(Type serviceType, object? serviceKey = null) =>
+        serviceKey is null && serviceType.IsInstanceOfType(this) ? this : null;
+
+    public void Dispose() { }
+}
+
+/// <summary>Thăm dò giả lập, theo <see cref="FakeAiBehavior"/>.</summary>
+public sealed class FakeAiProbe(FakeAiBehavior behavior) : IAiProbe
+{
+    public Task<AiProbeResult> ProbeAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(
+            new AiProbeResult(
+                behavior.Reachable,
+                behavior.Reachable && behavior.ChatModelReady,
+                behavior.Reachable && behavior.EmbeddingModelReady
+            )
+        );
+}
+
+/// <summary>Client khi <c>AI:Provider=Disabled</c>: không bao giờ được gọi (use case kiểm trước), gọi nhầm thì ném lỗi.</summary>
+public sealed class DisabledChatClient : IChatClient
+{
+    public Task<ChatResponse> GetResponseAsync(
+        IEnumerable<ChatMessage> messages,
+        ChatOptions? options = null,
+        CancellationToken cancellationToken = default
+    ) => throw new InvalidOperationException("Trợ giảng AI đang tắt (AI:Provider=Disabled).");
+
+    public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+        IEnumerable<ChatMessage> messages,
+        ChatOptions? options = null,
+        CancellationToken cancellationToken = default
+    ) => throw new InvalidOperationException("Trợ giảng AI đang tắt (AI:Provider=Disabled).");
+
+    public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+    public void Dispose() { }
+}
+
+/// <summary>Embedding khi <c>AI:Provider=Disabled</c>.</summary>
+public sealed class DisabledEmbeddingGenerator : IEmbeddingGenerator<string, Embedding<float>>
+{
+    public Task<GeneratedEmbeddings<Embedding<float>>> GenerateAsync(
+        IEnumerable<string> values,
+        EmbeddingGenerationOptions? options = null,
+        CancellationToken cancellationToken = default
+    ) => throw new InvalidOperationException("Trợ giảng AI đang tắt (AI:Provider=Disabled).");
+
+    public object? GetService(Type serviceType, object? serviceKey = null) => null;
+
+    public void Dispose() { }
+}
