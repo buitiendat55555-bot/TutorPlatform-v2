@@ -298,10 +298,14 @@ export function Composer({
             {t.stop}
           </Button>
         ) : (
-          <Button onClick={onSend} disabled={!canSend} className="ml-auto sm:ml-0">
-            <PaperPlaneRightIcon aria-hidden="true" />
-            {t.send}
-          </Button>
+          // Đang ghi âm/chuyển chữ: nút chính là "Xong" của khối ghi âm ⇒ ẩn Gửi (một nút chính).
+          voice.phase !== 'recording' &&
+          voice.phase !== 'transcribing' && (
+            <Button onClick={onSend} disabled={!canSend} className="ml-auto sm:ml-0">
+              <PaperPlaneRightIcon aria-hidden="true" />
+              {t.send}
+            </Button>
+          )
         )}
       </div>
     </div>

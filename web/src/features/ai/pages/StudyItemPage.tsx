@@ -74,7 +74,7 @@ export function StudyItemPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         eyebrow={back}
-        title={`${t.kinds[data.kind]} · ${data.title}`}
+        title={data.title}
         description={
           <>
             {source}

@@ -284,7 +284,7 @@ export function AssistantPage() {
   return (
     <div
       className={cn(
-        'grid min-h-0 md:h-[calc(100dvh-3.5rem)] md:grid-cols-[300px_minmax(0,1fr)]',
+        'grid min-h-0 grid-cols-[minmax(0,1fr)] md:h-[calc(100dvh-3.5rem)] md:grid-cols-[300px_minmax(0,1fr)]',
         showThreadOnMobile
           ? 'h-[calc(100dvh-3.5rem)]'
           : 'h-[calc(100dvh-7.5rem-env(safe-area-inset-bottom))]',
@@ -313,6 +313,7 @@ export function AssistantPage() {
             <ErrorState
               error={conversations.error}
               title={t.listError}
+              className="sm:flex-col"
               onRetry={() => conversations.refetch()}
             />
           </div>
@@ -336,7 +337,7 @@ export function AssistantPage() {
         </nav>
       </aside>
 
-      <div className={cn('flex min-h-0 md:flex', showThreadOnMobile ? 'flex' : 'hidden')}>
+      <div className={cn('min-h-0 min-w-0 md:flex', showThreadOnMobile ? 'flex' : 'hidden')}>
         <section aria-label={title} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <header className="flex min-h-14 items-center gap-2 border-b border-border px-4 py-2 md:px-6">
             <Button asChild variant="ghost" size="icon-sm" className="md:hidden">

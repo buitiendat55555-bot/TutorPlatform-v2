@@ -197,7 +197,7 @@ export function QuizResult({
         <h2 className="font-sans text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {t.resultTitle}
         </h2>
-        <p className="mt-1 font-serif text-4xl font-semibold text-foreground tabular-nums">
+        <p className="mt-1 font-serif text-3xl font-semibold text-foreground sm:text-4xl">
           {format(t.score, { score: Number(attempt.score), total: Number(attempt.total) })}
         </p>
       </div>

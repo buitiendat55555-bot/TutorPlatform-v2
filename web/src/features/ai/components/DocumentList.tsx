@@ -125,7 +125,7 @@ export function DocumentList({
           return (
             <li
               key={doc.id}
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 p-4 md:grid-cols-[auto_minmax(0,2fr)_minmax(0,1.3fr)_8rem_auto_auto]"
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 p-4 md:grid-cols-[auto_minmax(0,2fr)_minmax(0,1.3fr)_8rem_9rem_2.75rem]"
             >
               <KindIcon doc={doc} />
               <span className="truncate font-medium text-foreground" title={doc.title}>

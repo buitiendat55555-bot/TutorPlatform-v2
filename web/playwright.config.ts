@@ -79,6 +79,10 @@ export default defineConfig({
         RateLimiting__PaymentCreate__PermitLimit: '1000',
         // Job nền (nhắc lịch, hết hạn giữ chỗ, giải ngân) chạy theo giờ thật ⇒ tắt cho kết quả ổn định.
         Reminders__Enabled: 'false',
+        // Trợ giảng AI giả lập (GĐ7): không cần Ollama; tài liệu được embedding giả nên vẫn qua
+        // worker tới Ready, quiz/flashcard trả JSON mẫu hợp lệ.
+        AI__Provider: 'Fake',
+        AI__WarmupOnStartup: 'false',
       },
     },
     {
