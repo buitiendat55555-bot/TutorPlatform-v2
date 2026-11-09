@@ -96,7 +96,16 @@ public static class AiServiceCollectionExtensions
             TutorPlatform.Application.Ai.Rag.IRagRetriever,
             Documents.PgVectorRetriever
         >();
+        services.TryAddScoped<
+            TutorPlatform.Application.Ai.Matching.ITutorEmbeddingStore,
+            Matching.PgTutorEmbeddingStore
+        >();
+        services.TryAddScoped<
+            TutorPlatform.Application.Ai.Matching.ITutorVectorSearch,
+            Matching.PgVectorTutorSearch
+        >();
         services.AddHostedService<Documents.DocumentIngestionWorker>();
+        services.AddHostedService<Matching.TutorEmbeddingSyncWorker>();
         services.AddHostedService<AiStartupCheck>();
         if (kind == AiProviderKind.Ollama)
         {

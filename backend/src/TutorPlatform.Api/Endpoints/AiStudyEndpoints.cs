@@ -1,5 +1,6 @@
 using Mediator;
 using TutorPlatform.Api.Infrastructure;
+using TutorPlatform.Application.Ai.Matching;
 using TutorPlatform.Application.Ai.Study;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Domain.Ai;
@@ -35,6 +36,9 @@ public sealed record CreateAiStudyPlanRequest(
     Guid? SubjectId
 );
 
+/// <summary>Body gợi ý gia sư: mô tả nhu cầu bằng ngôn ngữ tự nhiên, tối đa 500 ký tự.</summary>
+public sealed record RecommendAiTutorsRequest(string? Need);
+
 /// <summary>Body nộp bài quiz: <c>answers[i]</c> là lựa chọn 0 đến 3 của câu i (-1 = bỏ trống).</summary>
 public sealed record SubmitAiQuizAttemptRequest(IReadOnlyList<int>? Answers);
 
@@ -55,6 +59,7 @@ public sealed class AiStudyEndpoints : IEndpointGroup
         var group = app.MapGroup(GroupPath).WithTags("AI").RequireAuthorization(Policies.AiUser);
 
         MapGenerate(group);
+        MapTutorRecommendations(group);
         MapItems(group);
     }
 
@@ -152,6 +157,36 @@ public sealed class AiStudyEndpoints : IEndpointGroup
             )
             .WithGenerateResponses();
     }
+
+    private static void MapTutorRecommendations(RouteGroupBuilder group) =>
+        group
+            .MapPost(
+                "/tutor-recommendations",
+                async (RecommendAiTutorsRequest request, ISender sender, CancellationToken ct) =>
+                    (
+                        await sender.Send(
+                            new RecommendTutorsQuery(request.Need ?? string.Empty),
+                            ct
+                        )
+                    ).ToHttpResult()
+            )
+            .RequireAuthorization(Policies.Student)
+            .WithMaxRequestBodySize(4 * 1024)
+            .RequireRateLimiting(RateLimiting.AiGeneratePolicy)
+            .WithName("RecommendAiTutors")
+            .WithSummary(
+                "Gợi ý 5 gia sư từ mô tả nhu cầu (need <= 500 ký tự): model trích bộ lọc (môn, cấp, hình thức, ngân sách, khu vực) kiểm theo danh mục thật,"
+                    + " SQL lọc hồ sơ Approved, xếp theo độ gần embedding; matchReasons dựng từ dữ liệu. Chỉ Student (Tutor => 403). Tính vào hạn mức sinh."
+                    + " Ollama tắt => 503 (UI dùng bộ lọc thường)."
+            )
+            .Produces<TutorRecommendationsDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status502BadGateway)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
     private static void MapItems(RouteGroupBuilder group)
     {

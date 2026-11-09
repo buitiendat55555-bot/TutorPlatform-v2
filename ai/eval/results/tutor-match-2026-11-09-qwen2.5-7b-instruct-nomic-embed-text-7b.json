@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-09",
+  "chatModel": "qwen2.5:7b-instruct",
+  "embeddingModel": "nomic-embed-text",
+  "passed": 5,
+  "total": 5,
+  "cases": [
+    {
+      "id": "nd-hinh-hoc-lop10",
+      "need": "con lớp 10 yếu hình học, học online buổi tối, dưới 200k",
+      "pass": true,
+      "top": [
+        "hinh-hoc"
+      ],
+      "expected": [
+        "hinh-hoc"
+      ],
+      "filters": "{\"subjectId\":\"01a1c02e-d15a-7a24-845d-7023639e8aa7\",\"subject\":\"Toán\",\"gradeLevelId\":\"01a1c02e-d16b-7818-a268-3b5a6d735ae9\",\"gradeLevel\":\"THPT\",\"mode\":\"Online\",\"maxHourlyRate\":200000,\"area\":null}"
+    },
+    {
+      "id": "nd-luyen-thi-toan",
+      "need": "em cần luyện thi đại học môn Toán phần tích phân và số phức, học trực tiếp ở Cầu Giấy",
+      "pass": true,
+      "top": [
+        "dai-so"
+      ],
+      "expected": [
+        "dai-so"
+      ],
+      "filters": "{\"subjectId\":\"01a1c02e-d15a-7a24-845d-7023639e8aa7\",\"subject\":\"Toán\",\"gradeLevelId\":\"01a1c02e-d16b-73c2-9c1b-a666bfce78c6\",\"gradeLevel\":\"Luyện thi đại học\",\"mode\":\"Offline\",\"maxHourlyRate\":null,\"area\":\"Cầu Giấy\"}"
+    },
+    {
+      "id": "nd-ielts-nguoi-di-lam",
+      "need": "mình đi làm cần luyện nói IELTS vào buổi tối, học online",
+      "pass": true,
+      "top": [
+        "ielts"
+      ],
+      "expected": [
+        "ielts"
+      ],
+      "filters": "{\"subjectId\":\"01a1c02e-d15b-73d4-9780-430c269a7d54\",\"subject\":\"IELTS\",\"gradeLevelId\":null,\"gradeLevel\":null,\"mode\":\"Online\",\"maxHourlyRate\":null,\"area\":null}"
+    },
+    {
+      "id": "nd-toan-lop8-tai-nha",
+      "need": "con lớp 8 học Toán cần người kèm tại nhà ở quận 1",
+      "pass": true,
+      "top": [
+        "toan-thcs"
+      ],
+      "expected": [
+        "toan-thcs"
+      ],
+      "filters": "{\"subjectId\":\"01a1c02e-d15a-7a24-845d-7023639e8aa7\",\"subject\":\"Toán\",\"gradeLevelId\":\"01a1c02e-d16b-7d45-a0fc-0e48c7d125cc\",\"gradeLevel\":\"THCS\",\"mode\":\"Offline\",\"maxHourlyRate\":null,\"area\":\"quận 1\"}"
+    },
+    {
+      "id": "nd-python-sinh-vien",
+      "need": "sinh viên năm hai cần người dạy Python và cấu trúc dữ liệu",
+      "pass": true,
+      "top": [
+        "lap-trinh"
+      ],
+      "expected": [
+        "lap-trinh"
+      ],
+      "filters": "{\"subjectId\":\"01a1c02e-d15b-7200-86ed-180901a1bae1\",\"subject\":\"Lập trình\",\"gradeLevelId\":\"01a1c02e-d16b-7fee-a924-302473a146c2\",\"gradeLevel\":\"Đại học\",\"mode\":null,\"maxHourlyRate\":null,\"area\":null}"
+    }
+  ]
+}

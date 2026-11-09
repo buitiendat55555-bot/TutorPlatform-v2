@@ -76,6 +76,30 @@ public class ScoringTests
         Scoring.CitationIndices("a [1] b [2][1] c [x] [10]").ShouldBe([1, 2, 10]);
 
     [Fact]
+    public void TutorMatchFile_NeedsReferenceExistingTutors()
+    {
+        var lines = EvalData.Load<TutorEvalLine>("tutors.jsonl");
+        var tutors = lines.Where(l => l.Type == "tutor").ToList();
+        var needs = lines.Where(l => l.Type == "need").ToList();
+
+        tutors.Select(t => t.Key).ShouldBeUnique();
+        tutors
+            .All(t =>
+                t.Rate > 0 && t.Subjects is { Count: > 0 } && !string.IsNullOrWhiteSpace(t.Bio)
+            )
+            .ShouldBeTrue();
+        needs.Count.ShouldBe(5);
+        needs.Select(n => n.Id).ShouldBeUnique();
+        needs
+            .SelectMany(n => n.ExpectedTop3 ?? [])
+            .All(k => tutors.Any(t => t.Key == k))
+            .ShouldBeTrue();
+        needs
+            .All(n => n.ExpectedTop3 is { Count: > 0 } && !string.IsNullOrWhiteSpace(n.Need))
+            .ShouldBeTrue();
+    }
+
+    [Fact]
     public void GoldenFiles_AreWellFormed()
     {
         var rag = EvalData.Load<RagCase>("rag.jsonl");

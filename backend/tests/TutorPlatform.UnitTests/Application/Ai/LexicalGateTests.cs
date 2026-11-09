@@ -26,7 +26,8 @@ public sealed class LexicalGateTests
     [Fact]
     public void Overlaps_OnlyStopWordsInCommon_IsFalse()
     {
-        LexicalGate.Overlaps("Ai là tác giả của truyện Kiều?", "Đạo hàm là gì? Nó là tốc độ biến thiên.")
+        LexicalGate
+            .Overlaps("Ai là tác giả của truyện Kiều?", "Đạo hàm là gì? Nó là tốc độ biến thiên.")
             .ShouldBeFalse();
     }
 

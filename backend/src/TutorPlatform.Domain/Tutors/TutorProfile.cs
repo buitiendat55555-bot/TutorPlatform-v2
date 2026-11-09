@@ -75,6 +75,13 @@ public sealed class TutorProfile : AuditableEntity
 
     public int ReviewCount { get; private set; }
 
+    /// <summary>
+    /// Văn bản dùng để gợi ý bằng embedding (giới thiệu, môn–cấp, hình thức, khu vực, kinh nghiệm) hoặc trạng thái duyệt đã đổi,
+    /// cần đồng bộ lại vector. Đặt trong cùng giao dịch với thay đổi; <c>TutorEmbeddingSyncWorker</c> nhận việc và xoá cờ (A15).
+    /// Hồ sơ mới mặc định cần đồng bộ.
+    /// </summary>
+    public bool EmbeddingStale { get; private set; } = true;
+
     public IReadOnlyCollection<TutorSubject> Subjects => _subjects.AsReadOnly();
 
     public IReadOnlyCollection<TutorCertificate> Certificates => _certificates.AsReadOnly();
@@ -159,6 +166,16 @@ public sealed class TutorProfile : AuditableEntity
             throw new DomainException("tutor.area_required", DomainMessages.TutorAreaRequired);
         }
 
+        if (
+            Bio != validBio
+            || YearsOfExperience != yearsOfExperience
+            || TeachingMode != teachingMode
+            || Area != validArea
+        )
+        {
+            EmbeddingStale = true;
+        }
+
         Bio = validBio;
         YearsOfExperience = yearsOfExperience;
         TeachingMode = teachingMode;
@@ -169,6 +186,7 @@ public sealed class TutorProfile : AuditableEntity
     {
         EnsurePending();
         Status = TutorStatus.Approved;
+        EmbeddingStale = true;
         RejectionReason = null;
     }
 
@@ -185,6 +203,7 @@ public sealed class TutorProfile : AuditableEntity
             )
         );
         Status = TutorStatus.Rejected;
+        EmbeddingStale = true;
     }
 
     public void AddSubject(Guid subjectId, Guid gradeLevelId)
@@ -204,10 +223,18 @@ public sealed class TutorProfile : AuditableEntity
         }
 
         _subjects.Add(new TutorSubject(Id, subjectId, gradeLevelId));
+        EmbeddingStale = true;
     }
 
-    public void RemoveSubject(Guid subjectId, Guid gradeLevelId) =>
-        _subjects.RemoveAll(s => s.SubjectId == subjectId && s.GradeLevelId == gradeLevelId);
+    public void RemoveSubject(Guid subjectId, Guid gradeLevelId)
+    {
+        if (
+            _subjects.RemoveAll(s => s.SubjectId == subjectId && s.GradeLevelId == gradeLevelId) > 0
+        )
+        {
+            EmbeddingStale = true;
+        }
+    }
 
     /// <summary>Gia sư có dạy môn <paramref name="subjectId"/> cho cấp <paramref name="gradeLevelId"/>.</summary>
     public bool Teaches(Guid subjectId, Guid gradeLevelId) =>
@@ -226,6 +253,7 @@ public sealed class TutorProfile : AuditableEntity
 
         Status = TutorStatus.Pending;
         RejectionReason = null;
+        EmbeddingStale = true;
     }
 
     /// <summary>Đặt/xoá (<c>null</c> hoặc rỗng) video giới thiệu: URL https của YouTube hoặc Vimeo.</summary>
@@ -286,7 +314,11 @@ public sealed class TutorProfile : AuditableEntity
             );
         }
 
-        _subjects.RemoveAll(s => !list.Contains((s.SubjectId, s.GradeLevelId)));
+        if (_subjects.RemoveAll(s => !list.Contains((s.SubjectId, s.GradeLevelId))) > 0)
+        {
+            EmbeddingStale = true;
+        }
+
         foreach (var (subjectId, gradeLevelId) in list)
         {
             if (!Teaches(subjectId, gradeLevelId))

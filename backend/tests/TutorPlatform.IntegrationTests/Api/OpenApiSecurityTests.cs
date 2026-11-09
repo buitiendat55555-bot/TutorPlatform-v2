@@ -86,6 +86,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/ai/flashcards",
         "POST /api/ai/summaries",
         "POST /api/ai/study-plans",
+        "POST /api/ai/tutor-recommendations",
         "GET /api/ai/study-items",
         "GET /api/ai/study-items/{id}",
         "DELETE /api/ai/study-items/{id}",

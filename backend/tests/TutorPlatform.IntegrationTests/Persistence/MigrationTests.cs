@@ -64,6 +64,23 @@ public class MigrationTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task TutorProfileEmbeddings_HasHnswCosineIndex_AndStaleFlagDefaultsToTrue()
+    {
+        var definitions = await QueryStringsAsync(
+            "SELECT indexdef FROM pg_indexes WHERE tablename = 'tutor_profile_embeddings'"
+        );
+        var stale = await QueryStringsAsync(
+            "SELECT column_default FROM information_schema.columns WHERE table_name = 'tutor_profiles' AND column_name = 'embedding_stale'"
+        );
+
+        definitions.ShouldContain(d =>
+            d.Contains("USING hnsw", StringComparison.Ordinal)
+            && d.Contains("(embedding vector_cosine_ops)", StringComparison.Ordinal)
+        );
+        stale.ShouldBe(["true"]);
+    }
+
+    [Fact]
     public async Task Database_HasSnakeCaseTables_IncludingRenamedIdentityTables()
     {
         var tables = await QueryStringsAsync(
@@ -101,6 +118,7 @@ public class MigrationTests(ApiFactory factory)
                 "subjects",
                 "tutor_availabilities",
                 "tutor_certificates",
+                "tutor_profile_embeddings",
                 "tutor_profiles",
                 "tutor_subjects",
                 "user_claims",

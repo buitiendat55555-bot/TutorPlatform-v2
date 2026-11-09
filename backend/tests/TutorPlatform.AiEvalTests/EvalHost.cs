@@ -120,6 +120,7 @@ public sealed class EvalHost : WebApplicationFactory<Program>
         builder.UseSetting("AI:FirstTokenTimeoutSeconds", "600");
         builder.UseSetting("AI:WarmupOnStartup", "false");
         builder.UseSetting("AI:Documents:WorkerEnabled", "false");
+        builder.UseSetting("AI:TutorEmbeddings:WorkerEnabled", "false");
         builder.UseSetting("AI:Quota:ChatPerDay", "100000");
         builder.UseSetting("AI:Quota:OutputTokensPerDay", "100000000");
         foreach (var name in new[] { "AiChat", "AiGenerate", "AiTranscribe", "AiDocumentUpload" })
@@ -363,12 +364,16 @@ public sealed class EvalHost : WebApplicationFactory<Program>
         var sp = scope.ServiceProvider;
         var db = sp.GetRequiredService<AppDbContext>();
         var ids = await db.LearningDocuments.AsNoTracking().Select(d => d.Id).ToListAsync();
-        var embeddings = sp.GetRequiredService<
-            Microsoft.Extensions.AI.IEmbeddingGenerator<string, Microsoft.Extensions.AI.Embedding<float>>
-        >();
+        var embeddings = sp.GetRequiredService<Microsoft.Extensions.AI.IEmbeddingGenerator<
+            string,
+            Microsoft.Extensions.AI.Embedding<float>
+        >>();
         var vector = (
-            await embeddings.GenerateAsync([TutorPlatform.Application.Ai.Rag.EmbeddingPrefixes.ForQuery(question)])
-        )[0].Vector.ToArray();
+            await embeddings.GenerateAsync([
+                TutorPlatform.Application.Ai.Rag.EmbeddingPrefixes.ForQuery(question),
+            ])
+        )[0]
+            .Vector.ToArray();
         var retriever = sp.GetRequiredService<TutorPlatform.Application.Ai.Rag.IRagRetriever>();
         var found = await retriever.SearchAsync(
             ids,
@@ -378,7 +383,9 @@ public sealed class EvalHost : WebApplicationFactory<Program>
         );
         return string.Join(
             ",",
-            found.Select(f => f.Distance.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture))
+            found.Select(f =>
+                f.Distance.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)
+            )
         );
     }
 

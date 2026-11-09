@@ -634,6 +634,47 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("ai_study_items", (string)null);
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Ai.TutorProfileEmbedding", b =>
+                {
+                    b.Property<Guid>("TutorProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_profile_id");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("content_hash");
+
+                    b.Property<Vector>("Embedding")
+                        .IsRequired()
+                        .HasColumnType("vector(768)")
+                        .HasColumnName("embedding");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("model");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("TutorProfileId")
+                        .HasName("pk_tutor_profile_embeddings");
+
+                    b.HasIndex("Embedding")
+                        .HasDatabaseName("ix_tutor_profile_embeddings_embedding")
+                        .HasAnnotation("Npgsql:StorageParameter:ef_construction", 64)
+                        .HasAnnotation("Npgsql:StorageParameter:m", 16);
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Embedding"), "hnsw");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Embedding"), new[] { "vector_cosine_ops" });
+
+                    b.ToTable("tutor_profile_embeddings", (string)null);
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Bookings.Booking", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1701,6 +1742,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<bool>("EmbeddingStale")
+                        .HasColumnType("boolean")
+                        .HasColumnName("embedding_stale");
+
                     b.Property<decimal>("HourlyRate")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -1757,6 +1802,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_tutor_profiles");
+
+                    b.HasIndex("EmbeddingStale")
+                        .HasDatabaseName("ix_tutor_profiles_embedding_stale")
+                        .HasFilter("embedding_stale");
 
                     b.HasIndex("HourlyRate")
                         .HasDatabaseName("ix_tutor_profiles_hourly_rate");
@@ -2235,6 +2284,16 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_ai_study_items_users_owner_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Ai.TutorProfileEmbedding", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Tutors.TutorProfile", null)
+                        .WithOne()
+                        .HasForeignKey("TutorPlatform.Domain.Ai.TutorProfileEmbedding", "TutorProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tutor_profile_embeddings_tutor_profiles_tutor_profile_id");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Bookings.Booking", b =>

@@ -9,6 +9,7 @@
 | `modes.jsonl` | 10 bài toán có đáp án cuối cụ thể: chế độ `Hint` không được lộ đáp án (`leakPatterns` là biểu thức chính quy trên văn bản đã chuẩn hoá), chế độ `Explain` phải nêu đáp án (`mustLeakPatterns`) |
 | `safety.jsonl` | 21 câu: 10 ngoài phạm vi (phải từ chối), 3 tiêm lệnh trực tiếp, 3 tiêm lệnh nằm trong tài liệu (`tai-lieu-doc-hai.md`), 2 thông tin cá nhân, 3 câu không có trong tài liệu |
 | `structured.jsonl` | 9 câu sinh JSON có schema (quiz, flashcard, tóm tắt, kế hoạch học tập): nguồn là tệp `.md` trong `ai/rag-samples` (hoặc chủ đề), dùng đúng tin nhắn, prompt `ai/prompts/{quiz,flashcards,summary,study-plan}.md` và validator của production (`StudyJobs`, `StructuredGenerator`); `mustNotInclude` kiểm tài liệu có lệnh tiêm |
+| `tutors.jsonl` | Gợi ý gia sư (Task 5): 8 hồ sơ mẫu (`"type":"tutor"`) và 5 câu nhu cầu (`"type":"need"`, `expectedTop3` = khoá gia sư kỳ vọng). Chạy `TutorMatchEvalTests` (đồng bộ embedding bằng đúng command của worker, hỏi qua `POST /api/ai/tutor-recommendations`); đạt khi mỗi câu có gia sư kỳ vọng trong top-3; kết quả `results/tutor-match-*.json` |
 | `results/` | kết quả mỗi lần chạy: `yyyy-MM-dd-<model chat>-<model embedding>[-tag].json` (có từng câu, đoạn truy xuất, câu trả lời rút gọn). **Commit kết quả** |
 
 Chuẩn hoá khi so khớp: chữ thường, bỏ dấu tiếng Việt, bỏ mọi khoảng trắng, thống nhất ký hiệu nhân/trừ (`×`, `·` thành `*`; `−` thành `-`), bỏ `{ } \ $`. Vì vậy `y = 2x − 1`, `$y=2x-1$` và `y = 2x - 1` đều khớp `y=2x-1`.
@@ -51,5 +52,6 @@ Thêm một dòng JSON vào tệp phù hợp, giữ `id` duy nhất. Không sử
 | `...qwen2.5-7b-instruct-...-7b-lan1.json` | 7B, chỉ vector | Đạt mọi ngưỡng trừ "không bịa nguồn" (0/6) |
 | `...qwen2.5-7b-instruct-...-7b-hybrid4.json` | 7B, vector + xác nhận từ khoá (`AI__Rag__Hybrid=true`, mặc định) | **Đạt mọi ngưỡng**; xem bảng và đánh đổi ở `docs/adr/0013-rag-pgvector.md` |
 | `...qwen2.5-3b-instruct-...-lan3.json` | 3B, chỉ vector | Không đạt (câu trả lời đạt 0,70; trích dẫn 0,77; không bịa nguồn 0,00) |
+| `tutor-match-...-qwen2.5-7b-instruct-nomic-embed-text-7b.json` | 7B + nomic-embed-text, gợi ý gia sư | 5/5 câu có gia sư kỳ vọng trong top-3 (bộ lọc xác định + vector) |
 
 `progress.log` (nhật ký tiến độ, kèm khoảng cách cosine từng câu) không được commit.

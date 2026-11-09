@@ -89,6 +89,8 @@ public sealed class AiOptions
 
     public AiRagOptions Rag { get; set; } = new();
 
+    public AiTutorEmbeddingOptions TutorEmbeddings { get; set; } = new();
+
     public AiFakeOptions Fake { get; set; } = new();
 
     public AiProviderKind GetProviderKind() =>
@@ -275,4 +277,17 @@ public sealed class AiRagOptions
     public int OverlapChars { get; set; } = 150;
 
     public bool Hybrid { get; set; } = true;
+}
+
+/// <summary>Cấu hình đồng bộ embedding hồ sơ gia sư (<c>AI:TutorEmbeddings</c>).</summary>
+public sealed class AiTutorEmbeddingOptions
+{
+    /// <summary>Bật worker nền (test tắt và gọi command trực tiếp).</summary>
+    public bool WorkerEnabled { get; set; } = true;
+
+    [Range(1, 3600)]
+    public int IntervalSeconds { get; set; } = 30;
+
+    [Range(1, 200)]
+    public int BatchSize { get; set; } = 20;
 }

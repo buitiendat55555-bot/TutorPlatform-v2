@@ -180,6 +180,7 @@ public sealed class ApiFactory(PostgresFixture postgres)
         // Embedding giả (băm từ) cho độ tương tự thấp hơn embedding thật: nới ngưỡng khoảng cách; worker tài liệu tắt, test gọi command.
         builder.UseSetting("AI:Rag:MaxDistance", "0.8");
         builder.UseSetting("AI:Documents:WorkerEnabled", "false");
+        builder.UseSetting("AI:TutorEmbeddings:WorkerEnabled", "false");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEndpointGroup, TestEndpoints>();

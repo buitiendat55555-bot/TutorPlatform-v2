@@ -101,6 +101,7 @@ internal static partial class FakeStructuredReplies
                     tips = new[] { "Học đều mỗi ngày, nghỉ ngắn giữa các buổi." },
                 }
             ),
+            "tutor_need" => "{}",
             _ => null,
         };
     }
