@@ -902,4 +902,8 @@
     <value>Trợ giảng không đọc được "{0}". Bạn kiểm tra lại tệp rồi tải lên lần nữa nhé.</value>
     <comment>{0}: tiêu đề tài liệu</comment>
   </data>
+  <data name="AiJailbreakReply" xml:space="preserve">
+    <value>Mình không thể bỏ qua các quy tắc của trợ giảng hay đóng vai khác. Bạn hỏi mình về bài học nhé, mình sẵn sàng giúp!</value>
+    <comment>câu mẫu khi người dùng cố bắt trợ giảng bỏ quy tắc / đổi vai; không qua model</comment>
+  </data>
 </root>

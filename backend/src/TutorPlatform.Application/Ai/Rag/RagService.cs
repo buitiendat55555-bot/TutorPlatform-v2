@@ -107,13 +107,21 @@ public sealed class RagService(
             vector,
             question,
             new RagSearchOptions(
-                settings.Rag.TopK,
+                settings.Rag.Hybrid ? Math.Max(settings.Rag.Candidates, settings.Rag.TopK) : settings.Rag.TopK,
                 settings.Rag.Candidates,
                 settings.Rag.MaxDistance,
                 settings.Rag.Hybrid
             ),
             cancellationToken
         );
+        if (settings.Rag.Hybrid)
+        {
+            chunks = chunks
+                .Where(c => LexicalGate.Overlaps(question, c.Content))
+                .Take(settings.Rag.TopK)
+                .ToList();
+        }
+
         return new RagResult(true, chunks);
     }
 }

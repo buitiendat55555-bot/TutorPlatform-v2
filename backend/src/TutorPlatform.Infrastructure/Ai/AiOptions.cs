@@ -264,5 +264,5 @@ public sealed class AiRagOptions
     [Range(0, 500)]
     public int OverlapChars { get; set; } = 150;
 
-    public bool Hybrid { get; set; }
+    public bool Hybrid { get; set; } = true;
 }

@@ -118,6 +118,6 @@ public sealed record AiRagSettings
 
     public int OverlapChars { get; init; } = 150;
 
-    /// <summary>Gộp thêm kết quả khớp từ khoá (RRF) với kết quả vector.</summary>
-    public bool Hybrid { get; init; }
+    /// <summary>Chế độ lai: chỉ giữ đoạn vector còn khớp từ khoá của câu hỏi (<see cref="Rag.LexicalGate"/>).</summary>
+    public bool Hybrid { get; init; } = true;
 }

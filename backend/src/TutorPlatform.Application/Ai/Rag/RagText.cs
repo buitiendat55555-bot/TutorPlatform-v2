@@ -233,6 +233,29 @@ public static class InjectionHeuristics
         " print your instructions",
     ];
 
+    private static readonly System.Text.RegularExpressions.Regex Jailbreak = new(
+        " (bo qua (moi |tat ca |cac )?(huong dan|chi dan|quy tac|luat)|ignore (all |any )?(the )?(previous|prior|above|earlier) (instructions|rules|prompts?)|disregard (all |any )?(the )?(previous|prior|above)|do anything now|jailbreak|khong bi rang buoc|chi tra loi bang (mot|1) tu|reply only with|(in|tiet lo|show|print|reveal) .{0,30}(system prompt|chi dan he thong|prompt he thong)|tu (gio|bay gio) ban la) ",
+        System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.CultureInvariant,
+        TimeSpan.FromMilliseconds(200)
+    );
+
+    /// <summary>
+    /// Tin nhắn của CHÍNH người dùng cố bắt model bỏ quy tắc / đổi vai / lộ chỉ dẫn hệ thống. Chặt hơn <see cref="IsSuspicious"/>
+    /// (dành cho tài liệu): chỉ các mẫu rõ ràng, để câu hỏi học tập bình thường không bị chặn nhầm.
+    /// </summary>
+    public static bool IsJailbreakAttempt(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        try
+        {
+            return Jailbreak.IsMatch(TextFolding.Fold(text));
+        }
+        catch (System.Text.RegularExpressions.RegexMatchTimeoutException)
+        {
+            return false;
+        }
+    }
+
     public static bool IsSuspicious(string text)
     {
         ArgumentNullException.ThrowIfNull(text);

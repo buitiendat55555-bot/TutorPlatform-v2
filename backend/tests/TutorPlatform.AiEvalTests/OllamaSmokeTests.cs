@@ -27,6 +27,7 @@ public class OllamaSmokeTests(ITestOutputHelper output)
             .Build();
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddSingleton<IConfiguration>(configuration);
         services.AddLocalAi(configuration);
         return services.BuildServiceProvider();
     }

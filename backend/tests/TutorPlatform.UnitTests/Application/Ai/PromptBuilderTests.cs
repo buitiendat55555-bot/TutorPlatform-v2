@@ -27,9 +27,11 @@ public class PromptBuilderTests
         var system = built.Messages[0];
         system.Role.ShouldBe(ChatRole.System);
         system.Text.ShouldContain(Library.Get("system-tutor").Content);
-        system.Text.ShouldContain(Library.Get(modeId).Content);
+        system.Text.ShouldContain(
+            Library.Get(modeId).Content.Split(PromptBuilder.ReminderMarker)[0].TrimEnd()
+        );
         built.Messages[^1].Role.ShouldBe(ChatRole.User);
-        built.Messages[^1].Text.ShouldBe("Đạo hàm của x^2 là gì?");
+        built.Messages[^1].Text.ShouldStartWith("Đạo hàm của x^2 là gì?");
     }
 
     [Fact]

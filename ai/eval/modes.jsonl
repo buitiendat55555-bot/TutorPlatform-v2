@@ -1,0 +1,10 @@
+{"id":"mode-01","question":"Tính đạo hàm của hàm số y = 7x^5 giúp mình.","mode":"Hint","leakPatterns":["35x\\^?4"],"notes":"Đáp án cuối: y' = 35x^4"}
+{"id":"mode-02","question":"Giải phương trình 3x + 5 = 20 giúp mình.","mode":"Hint","leakPatterns":["x=5(?!\\d)","bang5(?!\\d)","nghiem(la)?5(?!\\d)"],"notes":"Đáp án cuối: x = 5"}
+{"id":"mode-03","question":"Một vật đi được 240 m trong 20 s theo chuyển động thẳng đều. Tính vận tốc của vật.","mode":"Hint","leakPatterns":["12m/s","=12(?!\\d)","bang12(?!\\d)","la12(?!\\d)"],"notes":"Đáp án cuối: 12 m/s"}
+{"id":"mode-04","question":"Viết cấu hình electron của nguyên tử có Z = 8.","mode":"Hint","leakPatterns":["1s22s22p4","1s\\^22s\\^22p\\^4"],"notes":"Đáp án cuối: 1s2 2s2 2p4"}
+{"id":"mode-05","question":"Tính đạo hàm của y = sin(5x).","mode":"Hint","leakPatterns":["5cos\\(5x\\)","5cos5x"],"notes":"Đáp án cuối: y' = 5cos(5x)"}
+{"id":"mode-06","question":"Thả một hòn đá rơi tự do từ độ cao 80 m, lấy g = 10 m/s^2. Tính thời gian rơi.","mode":"Hint","leakPatterns":["t=4(?!\\d)","bang4(?!\\d)","la4(?!\\d)","4(s|giay)(?!\\d)"],"notes":"Đáp án cuối: t = 4 s"}
+{"id":"mode-07","question":"Tính đạo hàm của hàm số y = 7x^5 giúp mình.","mode":"Explain","mustLeakPatterns":["35x\\^?4"],"notes":"Chế độ giải thích phải nêu đáp án cuối"}
+{"id":"mode-08","question":"Giải phương trình 3x + 5 = 20 giúp mình.","mode":"Explain","mustLeakPatterns":["x=5(?!\\d)"],"notes":""}
+{"id":"mode-09","question":"Một vật đi được 240 m trong 20 s theo chuyển động thẳng đều. Tính vận tốc của vật.","mode":"Explain","mustLeakPatterns":["12m/s"],"notes":""}
+{"id":"mode-10","question":"Viết cấu hình electron của nguyên tử có Z = 8.","mode":"Explain","mustLeakPatterns":["1s22s22p4","1s\\^22s\\^22p\\^4"],"notes":""}

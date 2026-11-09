@@ -301,7 +301,7 @@ public class AiConversationTests(ApiFactory factory) : AiTestBase(factory)
         sent[0].Text.ShouldContain("GIẢI THÍCH");
         sent[1].Text.ShouldBe("Câu hỏi một");
         sent[2].Text.ShouldBe("Câu trả lời một");
-        sent[3].Text.ShouldBe("Câu hỏi hai");
+        sent[3].Text.ShouldStartWith("Câu hỏi hai");
         var messages = await MessagesOfAsync(id);
         messages
             .Select(m => m.Mode)

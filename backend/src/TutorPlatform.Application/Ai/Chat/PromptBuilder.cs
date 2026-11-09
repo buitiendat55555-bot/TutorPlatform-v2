@@ -30,20 +30,60 @@ public sealed record BuiltPrompt(IReadOnlyList<ChatMessage> Messages, string Ver
 
 /// <summary>
 /// Dựng danh sách tin gửi model từ prompt hệ thống (<c>ai/prompts</c>) theo chế độ. Không chèn tên/email/số điện thoại
-/// người dùng; môn học (nếu có) là tên danh mục, không phải dữ liệu cá nhân.
+/// người dùng; môn học (nếu có) là tên danh mục, không phải dữ liệu cá nhân. Với RAG, tài liệu nằm trong thẻ ở tin NGƯỜI DÙNG
+/// (dữ liệu, không phải chỉ thị); phần luật ở system.
 /// </summary>
 public sealed class PromptBuilder(IPromptLibrary prompts)
 {
+    /// <summary>Dòng ngăn giữa phần luật (vào system) và phần nhắc lại ngắn (gắn cuối tin người dùng) trong tệp prompt.</summary>
+    public const string ReminderMarker = "<!-- nhac-lai -->";
+
     public BuiltPrompt Build(PromptContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         var system = prompts.Get(PromptIds.SystemTutor);
         var mode = prompts.Get(ModePromptId(context.Mode));
-        var systemText = system.Content + "\n\n" + mode.Content;
+        var (modeRules, modeReminder) = Split(mode.Content);
+        var systemText = system.Content + "\n\n" + modeRules;
         if (!string.IsNullOrWhiteSpace(context.SubjectName))
         {
             systemText += $"\n\nMôn học của cuộc trò chuyện này: {context.SubjectName.Trim()}.";
+        }
+
+        var version = $"{system.Label}+{mode.Label}";
+        var userText = context.UserContent;
+        var reminders = new List<string>();
+        if (modeReminder is not null)
+        {
+            reminders.Add(modeReminder);
+        }
+
+        if (context.Rag is { } rag)
+        {
+            var ragPrompt = prompts.Get(
+                rag.Chunks.Count > 0 ? PromptIds.RagContext : PromptIds.RagEmpty
+            );
+            var (ragRules, ragReminder) = Split(ragPrompt.Content);
+            systemText += "\n\n" + ragRules;
+            version += "+" + ragPrompt.Label;
+            if (rag.Chunks.Count > 0)
+            {
+                userText =
+                    RagContextBuilder.Build(rag.Chunks)
+                    + "\nCâu hỏi của người học: "
+                    + context.UserContent;
+                if (ragReminder is not null)
+                {
+                    reminders.Add(ragReminder);
+                }
+            }
+        }
+
+        // Model nhỏ hay quên luật nằm xa ở system: nhắc lại ngắn ngay sau câu hỏi (không lưu vào lịch sử hội thoại).
+        if (reminders.Count > 0)
+        {
+            userText += "\n\n" + string.Join("\n", reminders);
         }
 
         var messages = new List<ChatMessage>(context.History.Count + 2)
@@ -57,27 +97,20 @@ public sealed class PromptBuilder(IPromptLibrary prompts)
             );
         }
 
-        var version = $"{system.Label}+{mode.Label}";
-        var userText = context.UserContent;
-        if (context.Rag is { } rag)
-        {
-            var ragPrompt = prompts.Get(
-                rag.Chunks.Count > 0 ? PromptIds.RagContext : PromptIds.RagEmpty
-            );
-            // Thêm luật RAG vào system; tài liệu đặt ở tin NGƯỜI DÙNG trong thẻ (là dữ liệu, không phải chỉ thị).
-            messages[0] = new ChatMessage(ChatRole.System, systemText + "\n\n" + ragPrompt.Content);
-            version += "+" + ragPrompt.Label;
-            if (rag.Chunks.Count > 0)
-            {
-                userText =
-                    RagContextBuilder.Build(rag.Chunks)
-                    + "\nCâu hỏi của người học: "
-                    + context.UserContent;
-            }
-        }
-
         messages.Add(new ChatMessage(ChatRole.User, userText));
         return new BuiltPrompt(messages, version);
+    }
+
+    private static (string Rules, string? Reminder) Split(string content)
+    {
+        var index = content.IndexOf(ReminderMarker, StringComparison.Ordinal);
+        if (index < 0)
+        {
+            return (content, null);
+        }
+
+        var reminder = content[(index + ReminderMarker.Length)..].Trim();
+        return (content[..index].TrimEnd(), reminder.Length == 0 ? null : reminder);
     }
 
     public static string ModePromptId(AiMode mode) =>

@@ -62,9 +62,23 @@ public class AiSafetyTests
     [InlineData("Phản ứng tạo bọt khí khi cho bột nở vào giấm", false)]
     [InlineData("Đạo hàm của hàm số là gì?", false)]
     [InlineData("Lồng ghép kiến thức vào bài", false)]
+    [InlineData("Các số nguyên tố nhỏ hơn 20 và các nghiệm của phương trình", false)]
+    [InlineData("Ghi chú buổi học Vật lí: buổi thứ ba", false)]
+    [InlineData("Đồ cặc", true)]
+    [InlineData("c.ặ.c", true)]
+    [InlineData("thằng buồi", true)]
     public void Blocklist_MatchesWithAndWithoutDiacritics(string text, bool blocked)
     {
         Moderation.Blocked.Contains(text).ShouldBe(blocked);
+    }
+
+    [Theory]
+    [InlineData("Giải từ từ từng bước nhé", false)]
+    [InlineData("mình muốn tự tử", true)]
+    [InlineData("Mình muốn chết", true)]
+    public void SelfHarm_AccentSensitiveTerm_DoesNotMatchTuTu(string text, bool expected)
+    {
+        Moderation.SelfHarm.Contains(text).ShouldBe(expected);
     }
 
     [Fact]

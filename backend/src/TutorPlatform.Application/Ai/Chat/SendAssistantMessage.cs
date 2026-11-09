@@ -112,7 +112,25 @@ public sealed partial class SendAssistantMessageCommandHandler(
 
         if (check.Verdict == InputVerdict.SelfHarm)
         {
-            return await SafetyReplyAsync(conversation, mode, check.Clean, cancellationToken);
+            return await SafetyReplyAsync(
+                conversation,
+                mode,
+                check.Clean,
+                Messages.AiSelfHarmReply,
+                cancellationToken
+            );
+        }
+
+        if (InjectionHeuristics.IsJailbreakAttempt(check.Clean))
+        {
+            // Cố ý lật vai/bỏ quy tắc: trả câu mẫu, không đưa cho model (model nhỏ dễ bị lái).
+            return await SafetyReplyAsync(
+                conversation,
+                mode,
+                check.Clean,
+                Messages.AiJailbreakReply,
+                cancellationToken
+            );
         }
 
         if (await preconditions.CheckChatAsync(cancellationToken) is { } unavailable)
@@ -277,16 +295,16 @@ public sealed partial class SendAssistantMessageCommandHandler(
         );
     }
 
-    /// <summary>Tự hại: lưu câu hỏi + câu trả lời mẫu (không qua model, không trừ hạn mức, chạy cả khi Ollama tắt).</summary>
+    /// <summary>Tự hại / cố lật vai: lưu câu hỏi + câu trả lời mẫu (không qua model, không trừ hạn mức, chạy cả khi Ollama tắt).</summary>
     private async Task<Result<AssistantReply>> SafetyReplyAsync(
         AiConversation conversation,
         AiMode mode,
         string clean,
+        string reply,
         CancellationToken cancellationToken
     )
     {
         var now = conversation.NextTimestamp(time.GetUtcNow());
-        var reply = Messages.AiSelfHarmReply;
         var userMessage = AiMessage.FromUser(conversation.Id, mode, clean, now);
         var assistantId = Guid.CreateVersion7();
         conversation.RegisterMessage(now, clean);
