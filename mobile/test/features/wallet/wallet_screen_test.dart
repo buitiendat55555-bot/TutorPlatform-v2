@@ -57,9 +57,9 @@ void main() {
   group('Ví', () {
     testWidgets('ba số dư: dùng được, đang giữ, chờ rút', (tester) async {
       await pumpApp(tester, backend: _backend(), location: '/vi');
-      expect(find.text('1.250.000 ₫'), findsOneWidget);
-      expect(find.text('375.000 ₫'), findsOneWidget);
-      expect(find.text('50.000 ₫'), findsOneWidget);
+      expect(find.text('1.250.000 ₫'), findsOneWidget);
+      expect(find.text('375.000 ₫'), findsOneWidget);
+      expect(find.text('50.000 ₫'), findsOneWidget);
       expect(find.text('Đang giữ'), findsOneWidget);
       expect(find.text('Chờ rút'), findsOneWidget);
     });
@@ -100,8 +100,8 @@ void main() {
       expect(find.text('Đang giữ'), findsWidgets);
       expect(find.text('Đã giải ngân'), findsOneWidget);
       expect(find.text('Hoàn tiền'), findsWidgets);
-      expect(find.text('+300.000 ₫'), findsOneWidget);
-      expect(find.text('-75.000 ₫'), findsOneWidget);
+      expect(find.text('+300.000 ₫'), findsOneWidget);
+      expect(find.text('-75.000 ₫'), findsOneWidget);
       // Chỉ bút toán có bookingId mới dẫn tới lịch học.
       expect(find.text('Xem lịch học'), findsOneWidget);
     });
@@ -153,7 +153,7 @@ void main() {
               : jsonBody(paged([walletTxJson()])),
         );
       await pumpApp(tester, backend: b, location: '/vi');
-      expect(find.text('1.250.000 ₫'), findsOneWidget);
+      expect(find.text('1.250.000 ₫'), findsOneWidget);
       expect(find.text('Thử lại'), findsOneWidget);
       fail = false;
       await tester.tap(find.text('Thử lại'));
@@ -180,12 +180,12 @@ void main() {
             (_) => jsonBody(_wallet(available: available)),
           );
         final container = await pumpApp(tester, backend: b, location: '/vi');
-        expect(find.text('1.250.000 ₫'), findsOneWidget);
+        expect(find.text('1.250.000 ₫'), findsOneWidget);
 
         available = 1550000;
         container.read(walletRefresherProvider)();
         await tester.pumpAndSettle();
-        expect(find.text('1.550.000 ₫'), findsOneWidget);
+        expect(find.text('1.550.000 ₫'), findsOneWidget);
         expect(b.api.count('/api/wallet'), 2);
         expect(b.api.count('/api/wallet/transactions'), 2);
       },

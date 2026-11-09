@@ -158,7 +158,7 @@ void main() {
       await tester.tap(find.text('Huỷ lịch'));
       await tester.pumpAndSettle();
       expect(find.text('Huỷ lịch học này?'), findsOneWidget);
-      expect(find.text('375.000 ₫'), findsWidgets);
+      expect(find.text('375.000 ₫'), findsWidgets);
       expect(find.text('1 buổi sẽ bị huỷ'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'Trùng lịch thi');

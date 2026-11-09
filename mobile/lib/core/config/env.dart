@@ -12,12 +12,12 @@ const String _rawApiBaseUrl = String.fromEnvironment(
 String validateApiBaseUrl(String url, {required bool release}) {
   final uri = Uri.tryParse(url);
   if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
-    throw StateError('API_BASE_URL không hợp lệ: "$url".');
+    throw StateError('API_BASE_URL is invalid: "$url".');
   }
   if (release && uri.scheme != 'https') {
     throw StateError(
-      'Bản release yêu cầu API_BASE_URL dạng https:// (đang là "$url"). '
-      'Build lại với --dart-define=API_BASE_URL=https://<host>.',
+      'Release builds require an https:// API_BASE_URL (got "$url"). '
+      'Rebuild with --dart-define=API_BASE_URL=https://<host>.',
     );
   }
   return url;

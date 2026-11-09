@@ -91,9 +91,9 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Tiếp tục'));
     await tester.pumpAndSettle();
 
-    // Bước xem lại: 1 buổi 90 phút = 375.000 ₫.
+    // Bước xem lại: 1 buổi 90 phút = 375.000 ₫.
     expect(find.text('Xem lại lịch của bạn'), findsOneWidget);
-    expect(find.text('375.000 ₫'), findsWidgets);
+    expect(find.text('375.000 ₫'), findsWidgets);
     await tester.tap(find.widgetWithText(FilledButton, 'Đặt lịch'));
     await tester.pump();
     await pumpFrames(tester);
@@ -130,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 5 buổi x 375.000 = 1.875.000.
-    expect(find.text('1.875.000 ₫'), findsWidgets);
+    expect(find.text('1.875.000 ₫'), findsWidgets);
     expect(find.textContaining('Thứ hai, 28/01'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Đặt lịch'));
     await tester.pump();

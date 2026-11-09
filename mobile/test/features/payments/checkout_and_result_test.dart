@@ -79,11 +79,11 @@ void main() {
     testApp('ví không đủ ⇒ thẻ ví bị khoá và nêu số còn thiếu', (tester) async {
       await _checkout(tester, _backend());
 
-      expect(find.textContaining('Thiếu 275.000 ₫'), findsOneWidget);
+      expect(find.textContaining('Thiếu 275.000 ₫'), findsOneWidget);
       await tester.tap(find.textContaining('Ví TutorPlatform'));
       await tester.pump();
       // Vẫn đang chọn VNPay: nút thanh toán ghi đủ số tiền, bấm sẽ gọi cổng.
-      expect(find.text('Thanh toán 375.000 ₫'), findsOneWidget);
+      expect(find.text('Thanh toán 375.000 ₫'), findsOneWidget);
     });
 
     testApp('trả bằng ví ⇒ POST pay-with-wallet, báo thành công, làm mới ví', (
@@ -94,12 +94,12 @@ void main() {
 
       await tester.tap(find.textContaining('Ví TutorPlatform'));
       await tester.pump();
-      await tester.tap(find.text('Thanh toán 375.000 ₫'));
+      await tester.tap(find.text('Thanh toán 375.000 ₫'));
       await pumpFrames(tester);
 
       expect(b.api.count('/api/bookings/b-1/pay-with-wallet'), 1);
       expect(find.text('Thanh toán thành công'), findsOneWidget);
-      expect(find.textContaining('Đã trừ 375.000 ₫'), findsOneWidget);
+      expect(find.textContaining('Đã trừ 375.000 ₫'), findsOneWidget);
     });
 
     testApp('VNPay ⇒ mở WebView với URL hợp lệ', (tester) async {
@@ -107,7 +107,7 @@ void main() {
       final b = _backend();
       await _checkout(tester, b, web: web);
 
-      await tester.tap(find.text('Thanh toán 375.000 ₫'));
+      await tester.tap(find.text('Thanh toán 375.000 ₫'));
       await pumpFrames(tester);
 
       expect(b.api.count('/api/bookings/b-1/payments'), 1);
@@ -123,7 +123,7 @@ void main() {
         final web = FakeWebViewHost();
         await _checkout(tester, _backend(paymentUrl: bad), web: web);
 
-        await tester.tap(find.text('Thanh toán 375.000 ₫'));
+        await tester.tap(find.text('Thanh toán 375.000 ₫'));
         await pumpFrames(tester);
 
         expect(web.builds, 0);
@@ -142,7 +142,7 @@ void main() {
       await _checkout(tester, b);
       await tester.tap(find.textContaining('Ví TutorPlatform'));
       await tester.pump();
-      await tester.tap(find.text('Thanh toán 375.000 ₫'));
+      await tester.tap(find.text('Thanh toán 375.000 ₫'));
       await pumpFrames(tester);
 
       expect(find.text('Hết thời gian giữ chỗ'), findsOneWidget);
@@ -198,7 +198,7 @@ void main() {
     ) async {
       final web = FakeWebViewHost();
       await _checkout(tester, b, web: web);
-      await tester.tap(find.text('Thanh toán 375.000 ₫'));
+      await tester.tap(find.text('Thanh toán 375.000 ₫'));
       await pumpFrames(tester);
       return web;
     }

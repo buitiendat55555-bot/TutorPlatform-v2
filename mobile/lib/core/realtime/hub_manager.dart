@@ -150,7 +150,11 @@ class HubManager {
     if (!reconnect) _setStatus(name, e, HubStatus.connecting);
     try {
       await e.conn.start();
-      if (e.stopping || e.refs == 0 || e.paused) return;
+      if (e.stopping || e.refs == 0 || e.paused) {
+        // Bị nhả/tạm dừng trong lúc bắt tay: đóng kết nối vừa mở, không để rò.
+        await _safeStop(e);
+        return;
+      }
       _markConnected(name, e, reconnected: reconnect);
     } on Object {
       // Thư viện không tự thử lại bắt tay lần đầu ⇒ tự lên lịch.

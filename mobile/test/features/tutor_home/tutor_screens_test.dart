@@ -171,7 +171,7 @@ void main() {
       );
       await f.open(tester, '/gia-su-cua-toi');
       expect(find.text('Hồ sơ đã được duyệt'), findsOneWidget);
-      expect(find.text('1.250.000 ₫'), findsOneWidget);
+      expect(find.text('1.250.000 ₫'), findsOneWidget);
       expect(find.text('Yêu cầu chờ xác nhận'), findsOneWidget);
       expect(find.text('Xác nhận'), findsOneWidget);
       expect(find.text('Từ chối'), findsOneWidget);
@@ -408,7 +408,7 @@ void main() {
     testApp('số dư dưới mức tối thiểu ⇒ nút khoá + ghi chú', (tester) async {
       await _Fixture(available: 20000).open(tester, '/vi/rut-tien');
       expect(
-        find.text('Số dư dùng được dưới mức rút tối thiểu 50.000 ₫.'),
+        find.text('Số dư dùng được dưới mức rút tối thiểu 50.000 ₫.'),
         findsOneWidget,
       );
       final request = tester.widget<FilledButton>(
@@ -430,7 +430,7 @@ void main() {
       await tester.tap(find.text('Gửi yêu cầu'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Nhập số tiền nguyên, tối thiểu 50.000 ₫.'),
+        find.text('Nhập số tiền nguyên, tối thiểu 50.000 ₫.'),
         findsOneWidget,
       );
       expect(find.text('Số tài khoản gồm 6–20 chữ số.'), findsOneWidget);
@@ -442,7 +442,7 @@ void main() {
       await tester.tap(find.text('Gửi yêu cầu'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Số tiền vượt số dư dùng được (500.000 ₫).'),
+        find.text('Số tiền vượt số dư dùng được (500.000 ₫).'),
         findsOneWidget,
       );
 
@@ -463,7 +463,7 @@ void main() {
       expect(find.text('Rút tiền về ngân hàng'), findsNothing);
       expect(find.text('Chờ duyệt'), findsOneWidget);
       expect(find.textContaining('0123456789'), findsNothing);
-      expect(find.text('300.000 ₫'), findsWidgets);
+      expect(find.text('300.000 ₫'), findsWidgets);
     });
 
     testApp('lỗi máy chủ theo trường hiện dưới ô nhập', (tester) async {

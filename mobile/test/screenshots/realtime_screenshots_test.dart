@@ -48,7 +48,7 @@ TestBackend _backend() => TestBackend(refreshToken: 'rt')
         notificationJson(
           id: 'n-3',
           type: 'PayoutReleased',
-          title: 'Đã giải ngân 225.000 ₫',
+          title: 'Đã giải ngân 225.000 ₫',
           body: 'Buổi học Vật lý đã hoàn thành, tiền đã vào ví gia sư.',
           createdAt: '2030-01-06T18:00:00Z',
           read: true,

@@ -60,6 +60,23 @@ void main() {
     expect(manager.statusOf(HubName.chat), HubStatus.idle);
   });
 
+  testWidgets('pauseAll giữa lúc bắt tay ⇒ kết nối vừa mở bị đóng lại', (
+    tester,
+  ) async {
+    final gate = Completer<String>();
+    final hubs2 = FakeHubFactory();
+    final m = HubManager(factory: hubs2.call, accessToken: () => gate.future);
+    final release = m.acquire(HubName.chat);
+    await _settle(tester);
+    m.pauseAll();
+    gate.complete('t');
+    await _settle(tester);
+    expect(hubs2.of(HubName.chat).state, HubLinkState.disconnected);
+    release();
+    await _settle(tester, const Duration(seconds: 2));
+    m.stopAll();
+  });
+
   testWidgets('bắt tay lần đầu lỗi ⇒ tự thử lại', (tester) async {
     final hub = (hubs.call(HubName.chat, () async => 'x') as FakeHub)
       ..failNextStart = Exception('mạng');

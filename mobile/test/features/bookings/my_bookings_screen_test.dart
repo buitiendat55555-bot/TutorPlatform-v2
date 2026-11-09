@@ -114,7 +114,7 @@ void main() {
         expect(find.text('Toán · THPT'), findsOneWidget);
         expect(find.text('với Nguyễn Thị Hoa'), findsOneWidget);
         expect(find.text('Đã xác nhận'), findsOneWidget);
-        expect(find.text('375.000 ₫'), findsOneWidget);
+        expect(find.text('375.000 ₫'), findsOneWidget);
         // 12:00Z = 19:00 VN; phòng mở 15 phút trước ⇒ 18:45 VN.
         expect(find.text('Mở lúc 18:45'), findsOneWidget);
         expect(find.text('Vào lớp'), findsNothing);
