@@ -147,7 +147,10 @@ jobs:
       - name: File sinh (build_runner) phải khớp mã nguồn
         run: |
           dart run build_runner build -d
+          # Tính cả file sinh mới chưa được track (git diff thường bỏ sót).
+          git add -N .
           git diff --exit-code -- .
+          test -z "$(git status --porcelain -- .)"
       - run: flutter analyze
       - run: flutter test
 

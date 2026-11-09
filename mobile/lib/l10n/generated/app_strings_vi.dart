@@ -1582,6 +1582,22 @@ class AppStringsVi extends AppStrings {
   String get chatLinkFailed => 'Không mở được đường dẫn.';
 
   @override
+  String chatLinkConfirmTitle(String host) {
+    return 'Mở liên kết tới $host?';
+  }
+
+  @override
+  String get chatLinkConfirmBody =>
+      'Liên kết do người khác gửi. Chỉ mở nếu bạn tin tưởng.';
+
+  @override
+  String get chatLinkInsecure =>
+      'Liên kết này dùng http, không được mã hoá. Đừng nhập mật khẩu hay thông tin nhạy cảm.';
+
+  @override
+  String get chatLinkOpen => 'Mở';
+
+  @override
   String get chatTitleFallback => 'Cuộc trò chuyện';
 
   @override

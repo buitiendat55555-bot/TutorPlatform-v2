@@ -35,9 +35,38 @@ class _LinkifiedTextState extends ConsumerState<LinkifiedText> {
     super.dispose();
   }
 
+  /// Hỏi trước khi mở link do người khác gửi; cảnh báo riêng cho `http`.
+  Future<bool> _confirm(Uri uri) async {
+    final l10n = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.chatLinkConfirmTitle(uri.host)),
+        content: Text(
+          [
+            l10n.chatLinkConfirmBody,
+            if (uri.scheme == 'http') l10n.chatLinkInsecure,
+          ].join(' '),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.chatLinkOpen),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
+
   Future<void> _open(Uri uri) async {
     final messenger = ScaffoldMessenger.of(context);
     final message = context.l10n.chatLinkFailed;
+    if (!await _confirm(uri)) return;
     final ok = await ref.read(urlOpenerProvider)(uri);
     if (!ok) messenger.showSnackBar(SnackBar(content: Text(message)));
   }

@@ -2920,6 +2920,30 @@ abstract class AppStrings {
   /// **'Không mở được đường dẫn.'**
   String get chatLinkFailed;
 
+  /// No description provided for @chatLinkConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở liên kết tới {host}?'**
+  String chatLinkConfirmTitle(String host);
+
+  /// No description provided for @chatLinkConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết do người khác gửi. Chỉ mở nếu bạn tin tưởng.'**
+  String get chatLinkConfirmBody;
+
+  /// No description provided for @chatLinkInsecure.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết này dùng http, không được mã hoá. Đừng nhập mật khẩu hay thông tin nhạy cảm.'**
+  String get chatLinkInsecure;
+
+  /// No description provided for @chatLinkOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở'**
+  String get chatLinkOpen;
+
   /// No description provided for @chatTitleFallback.
   ///
   /// In vi, this message translates to:

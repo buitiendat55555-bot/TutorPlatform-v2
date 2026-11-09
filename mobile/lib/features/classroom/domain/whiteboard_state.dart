@@ -101,6 +101,11 @@ class Stroke {
   });
 
   /// Nét từ JSON của server; `null` nếu sai định dạng (bỏ qua, không ném).
+  /// Giới hạn theo `docs/realtime-contract.md` (StrokeDto).
+  static const int maxStrokePoints = 2000;
+  static const int minStrokeWidth = 1;
+  static const int maxStrokeWidth = 50;
+
   static Stroke? tryParse(Object? json) {
     if (json is! Map) return null;
     final tool = StrokeTool.parse(json['tool']);
@@ -109,6 +114,7 @@ class Stroke {
     if (tool == null || id is! String || rawPoints is! List) return null;
     final points = <BoardPoint>[];
     for (final p in rawPoints) {
+      if (points.length >= maxStrokePoints) break; // hợp đồng: ≤ 2000 điểm
       if (p is List && p.length >= 2 && p[0] is num && p[1] is num) {
         points.add(
           BoardPoint((p[0] as num).toDouble(), (p[1] as num).toDouble()),
@@ -120,7 +126,10 @@ class Stroke {
       id: id,
       tool: tool,
       color: json['color'] is String ? json['color'] as String : '#1B1F23',
-      width: (json['width'] as num?)?.toInt() ?? tool.defaultWidth,
+      width: ((json['width'] as num?)?.toInt() ?? tool.defaultWidth).clamp(
+        minStrokeWidth,
+        maxStrokeWidth,
+      ),
       points: points,
       text: json['text'] as String?,
     );

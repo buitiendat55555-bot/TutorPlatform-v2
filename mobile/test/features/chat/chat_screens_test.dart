@@ -270,9 +270,34 @@ void main() {
       );
       _tapLink(tester, 'https://vidu.vn/bai');
       await pumpFrames(tester);
+      // Hỏi trước khi mở; huỷ thì không mở.
+      expect(find.text('Mở liên kết tới vidu.vn?'), findsOneWidget);
+      expect(opened, isEmpty);
+      await tester.tap(find.text('Huỷ'));
+      await pumpFrames(tester);
+      expect(opened, isEmpty);
+      _tapLink(tester, 'https://vidu.vn/bai');
+      await pumpFrames(tester);
+      await tester.tap(find.text('Mở'));
+      await pumpFrames(tester);
       expect(opened.map((u) => u.toString()), ['https://vidu.vn/bai']);
       _tapLink(tester, 'javascript:alert(1)');
       expect(opened, hasLength(1));
+    });
+
+    testApp('link http: hộp thoại cảnh báo không mã hoá', (tester) async {
+      final backend = _backend(
+        messages: [messageJson(id: 'm-1', content: 'xem http://vidu.vn/a')],
+      );
+      await pumpApp(
+        tester,
+        backend: backend,
+        location: '/tin-nhan/c-1',
+        extra: [urlOpenerProvider.overrideWithValue((uri) async => true)],
+      );
+      _tapLink(tester, 'http://vidu.vn/a');
+      await pumpFrames(tester);
+      expect(find.textContaining('không được mã hoá'), findsOneWidget);
     });
 
     testApp('cuộn lên đầu ⇒ tải thêm bằng con trỏ before', (tester) async {

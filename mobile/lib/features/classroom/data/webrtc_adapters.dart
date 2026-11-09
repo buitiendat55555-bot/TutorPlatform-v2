@@ -134,12 +134,7 @@ class WebRtcPeerConnectionPort implements PeerConnectionPort {
         sdpMLineIndex: c.sdpMLineIndex,
       ));
     };
-    _pc.onTrack = (event) {
-      final stream = event.streams.isNotEmpty ? event.streams.first : null;
-      if (stream != null) {
-        onRemoteStream?.call(WebRtcStream(stream, owned: false));
-      }
-    };
+    _pc.onTrack = (event) => unawaited(_onTrack(event));
     _pc.onConnectionState = (s) {
       onConnectionState?.call(switch (s) {
         rtc.RTCPeerConnectionState.RTCPeerConnectionStateNew ||
@@ -155,6 +150,27 @@ class WebRtcPeerConnectionPort implements PeerConnectionPort {
           PeerState.closed,
       });
     };
+  }
+
+  rtc.MediaStream? _announced;
+  rtc.MediaStream? _fallback;
+
+  Future<void> _onTrack(rtc.RTCTrackEvent event) async {
+    var stream = event.streams.isNotEmpty ? event.streams.first : null;
+    if (stream == null) {
+      // Đối phương không gắn stream (addTrack không kèm stream): gom các track
+      // vào MỘT MediaStream dự phòng.
+      try {
+        stream = _fallback ??= await rtc.createLocalMediaStream('remote');
+        await stream.addTrack(event.track);
+      } on Object {
+        return;
+      }
+    }
+    // Cùng một stream (video rồi audio): giữ nguyên, không tạo handle mới.
+    if (_announced?.id == stream.id) return;
+    _announced = stream;
+    onRemoteStream?.call(WebRtcStream(stream, owned: false));
   }
 
   static Future<WebRtcPeerConnectionPort> create(

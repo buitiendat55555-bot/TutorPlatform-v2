@@ -54,6 +54,28 @@ void main() {
       expect(b.strokeCount, 0);
     });
 
+    test('Stroke.tryParse giới hạn 2000 điểm và độ rộng 1..50', () {
+      final many = Stroke.tryParse({
+        'id': 'big',
+        'tool': 'pen',
+        'width': 999,
+        'points': [
+          for (var i = 0; i < 2500; i++) [0.1, 0.2],
+        ],
+      });
+      expect(many!.points, hasLength(2000));
+      expect(many.width, 50);
+      final thin = Stroke.tryParse({
+        'id': 'thin',
+        'tool': 'pen',
+        'width': -4,
+        'points': [
+          [0.1, 0.2],
+        ],
+      });
+      expect(thin!.width, 1);
+    });
+
     test('Stroke.tryParse từ JSON hub; sai định dạng ⇒ null', () {
       final s = Stroke.tryParse({
         'id': 'x',

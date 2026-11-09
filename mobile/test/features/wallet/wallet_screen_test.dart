@@ -1,6 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutorplatform/core/auth/auth_controller.dart';
+import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/features/wallet/data/dto/wallet_transaction.dart';
 import 'package:tutorplatform/features/wallet/data/wallet_api.dart';
 import 'package:tutorplatform/features/wallet/presentation/wallet_controllers.dart';
@@ -211,8 +214,29 @@ void main() {
     );
     expect(tx.amount, -50000);
     expect(tx.journalType, JournalType.unknown);
-    expect(walletBalanceProvider, isNotNull);
   });
+
+  test(
+    'số dư ví tải lại khi đổi tài khoản (không giữ cache người cũ)',
+    () async {
+      final b = _backend();
+      final c = ProviderContainer(overrides: b.overrides);
+      addTearDown(c.dispose);
+      c.read(authControllerProvider);
+      for (var i = 0; i < 50; i++) {
+        await Future<void>.delayed(Duration.zero);
+        if (c.read(authControllerProvider) is AuthAuthenticated) break;
+      }
+      c.listen(walletBalanceProvider, (_, _) {});
+      expect((await c.read(walletBalanceProvider.future)).available, 1250000);
+      expect(b.api.count('/api/wallet'), 1);
+
+      await c.read(authControllerProvider.notifier).signOut();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(b.api.count('/api/wallet'), 2);
+    },
+  );
 }
 
 String _wire(JournalType t) => switch (t) {
