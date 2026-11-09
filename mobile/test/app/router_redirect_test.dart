@@ -136,13 +136,23 @@ void main() {
       expect(_redirect(both, '/gia-su-cua-toi'), isNull);
     });
 
-    test('rút tiền chỉ dành cho gia sư; trợ giảng AI công khai', () {
+    test('rút tiền chỉ dành cho gia sư; trợ giảng AI cần đăng nhập', () {
       expect(_redirect(_user(['Tutor']), '/vi/rut-tien'), isNull);
       expect(
         _redirect(_user(['Student']), '/vi/rut-tien'),
         AppRoutes.forbidden,
       );
-      expect(_redirect(const AuthAnonymous(), '/tro-giang'), isNull);
+      expect(
+        _redirect(const AuthAnonymous(), '/tro-giang'),
+        '/dang-nhap?next=%2Ftro-giang',
+      );
+      expect(_redirect(_user(['Student']), '/tro-giang'), isNull);
+      expect(_redirect(_user(['Tutor']), '/tro-giang/c-1'), isNull);
+      expect(_redirect(_user(['Student']), '/tim-gia-su/goi-y'), isNull);
+      expect(
+        _redirect(_user(['Tutor']), '/tim-gia-su/goi-y'),
+        AppRoutes.forbidden,
+      );
     });
 
     test('quản trị chỉ có một màn trên mobile', () {

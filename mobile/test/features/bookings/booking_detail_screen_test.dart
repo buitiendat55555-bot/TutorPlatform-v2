@@ -277,6 +277,10 @@ void main() {
 
     testApp('chưa có buổi hoàn thành ⇒ khoá, nêu lý do', (tester) async {
       await _open(tester, _backend());
+      await tester.scrollUntilVisible(
+        find.text('Bạn đánh giá được sau khi có ít nhất một buổi hoàn thành.'),
+        200,
+      );
       expect(find.text('Viết đánh giá'), findsNothing);
       expect(
         find.text('Bạn đánh giá được sau khi có ít nhất một buổi hoàn thành.'),
