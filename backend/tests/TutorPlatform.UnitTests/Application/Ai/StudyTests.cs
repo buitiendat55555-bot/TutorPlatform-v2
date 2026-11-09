@@ -3,11 +3,13 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
+using NSubstitute;
 using TutorPlatform.Application.Ai;
 using TutorPlatform.Application.Ai.Abstractions;
 using TutorPlatform.Application.Ai.Structured;
 using TutorPlatform.Application.Ai.Study;
 using TutorPlatform.Application.Ai.Study.Schemas;
+using TutorPlatform.Application.Ai.Usage;
 using TutorPlatform.Domain.Ai;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Infrastructure.Ai;
@@ -194,6 +196,95 @@ public class StudyTests
         await Should.ThrowAsync<OperationCanceledException>(() =>
             generator.GenerateAsync(Prompt, QuizSpec(), cts.Token)
         );
+    }
+
+    // ---------- StudyContentService: hoàn hạn mức ----------
+
+    private (StudyContentService Service, IAiUsageStore Store) CreateService()
+    {
+        var settings = new AiSettings { Provider = AiProviderKind.Fake };
+        var (generator, availability) = Create(settings);
+        var store = Substitute.For<IAiUsageStore>();
+        store
+            .TryReserveGenerateAsync(
+                Arg.Any<Guid>(),
+                Arg.Any<DateOnly>(),
+                Arg.Any<int>(),
+                Arg.Any<int>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(true);
+        var prompts = Substitute.For<IPromptLibrary>();
+        prompts.Get(Arg.Any<string>()).Returns(new AiPrompt("quiz", 1, "hệ thống"));
+        var service = new StudyContentService(
+            new AiPreconditions(availability),
+            new AiQuotaService(store, settings, _time),
+            new AiConcurrencyGate(settings),
+            generator,
+            prompts,
+            Substitute.For<TutorPlatform.Application.Common.Abstractions.IAppDbContext>(),
+            settings,
+            _time
+        );
+        return (service, store);
+    }
+
+    private static GenerationPlan<QuizDto> QuizPlan() =>
+        new(StudyItemKind.Quiz, null, [], "Quiz", "quiz", "tạo quiz", QuizSpec());
+
+    [Fact]
+    public async Task Service_ClientCancel_DoesNotRefundQuota()
+    {
+        var (service, store) = CreateService();
+        _behavior.TokenDelay = TimeSpan.FromSeconds(5);
+        _behavior.Reply = QuizJson(3);
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+
+        await Should.ThrowAsync<OperationCanceledException>(() =>
+            service.GenerateAsync(Guid.NewGuid(), QuizPlan(), cts.Token)
+        );
+
+        await store.DidNotReceiveWithAnyArgs().RefundGenerateAsync(default, default, Ct);
+    }
+
+    [Fact]
+    public async Task Service_MachineFault_RefundsQuota()
+    {
+        var (service, store) = CreateService();
+        _behavior.ThrowOnStart = new HttpRequestException("tắt");
+
+        var result = await service.GenerateAsync(Guid.NewGuid(), QuizPlan(), Ct);
+
+        result.Error!.Code.ShouldBe("ai.unavailable");
+        await store
+            .Received(1)
+            .RefundGenerateAsync(
+                Arg.Any<Guid>(),
+                Arg.Any<DateOnly>(),
+                Arg.Any<CancellationToken>()
+            );
+    }
+
+    [Theory]
+    [InlineData("ai.unavailable", true)]
+    [InlineData("ai.timeout", true)]
+    [InlineData("ai.busy", true)]
+    [InlineData("ai.speech_unavailable", true)]
+    [InlineData("ai.invalid_output", false)]
+    [InlineData("ai.content_blocked", false)]
+    public void IsMachineFault_ClassifiesByCode(string code, bool expected)
+    {
+        var error = code switch
+        {
+            "ai.unavailable" => AiErrors.Unavailable,
+            "ai.timeout" => AiErrors.Timeout,
+            "ai.busy" => AiErrors.Busy,
+            "ai.speech_unavailable" => AiErrors.SpeechUnavailable,
+            "ai.invalid_output" => AiErrors.InvalidOutput,
+            _ => AiErrors.ContentBlocked,
+        };
+
+        AiErrors.IsMachineFault(error).ShouldBe(expected);
     }
 
     [Theory]

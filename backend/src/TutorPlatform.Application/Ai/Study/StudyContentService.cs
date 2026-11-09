@@ -107,27 +107,19 @@ public sealed class StudyContentService(
 
         using var held = lease.Value;
         var prompt = prompts.Get(plan.PromptId);
-        Result<StructuredResult<T>> generated;
-        try
-        {
-            generated = await generator.GenerateAsync(
-                [
-                    new ChatMessage(ChatRole.System, prompt.Content),
-                    new ChatMessage(ChatRole.User, plan.UserMessage),
-                ],
-                plan.Spec,
-                cancellationToken
-            );
-        }
-        catch (OperationCanceledException)
-        {
-            await quota.RefundGenerateAsync(userId, CancellationToken.None);
-            throw;
-        }
+        // Client huỷ (OperationCanceledException) thì KHÔNG hoàn lượt: model đã tốn tài nguyên.
+        var generated = await generator.GenerateAsync(
+            [
+                new ChatMessage(ChatRole.System, prompt.Content),
+                new ChatMessage(ChatRole.User, plan.UserMessage),
+            ],
+            plan.Spec,
+            cancellationToken
+        );
 
         if (generated.IsFailure)
         {
-            if (generated.Error.Code is "ai.unavailable" or "ai.timeout")
+            if (AiErrors.IsMachineFault(generated.Error))
             {
                 await quota.RefundGenerateAsync(userId, CancellationToken.None);
             }

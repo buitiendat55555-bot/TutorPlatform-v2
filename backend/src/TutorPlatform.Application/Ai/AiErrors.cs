@@ -111,4 +111,18 @@ public static class AiErrors
 
     public static Error AudioTooLong(int maxSeconds) =>
         Error.Validation("ai.audio_too_long", AiText.Format(Messages.AiAudioTooLong, maxSeconds));
+
+    /// <summary>
+    /// Lỗi do máy chạy mô hình (mất kết nối, quá hạn, bận, thiếu model giọng nói): người dùng không có lỗi nên được hoàn lượt
+    /// hạn mức. Client tự huỷ hoặc dữ liệu sai thì KHÔNG hoàn (tài nguyên đã tiêu tốn).
+    /// </summary>
+    public static bool IsMachineFault(Error error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        return error.Code
+            is "ai.unavailable"
+                or "ai.timeout"
+                or "ai.busy"
+                or "ai.speech_unavailable";
+    }
 }

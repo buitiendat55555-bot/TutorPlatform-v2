@@ -55,23 +55,18 @@ public sealed class TranscribeAudioCommandHandler(
             return exceeded;
         }
 
-        Result<string> text;
-        try
-        {
-            text = await speech.TranscribeAsync(
-                command.Audio.Slice(wav.Value.DataOffset, wav.Value.DataLength),
-                cancellationToken
-            );
-        }
-        catch (OperationCanceledException)
-        {
-            await quota.RefundTranscribeAsync(userId, CancellationToken.None);
-            throw;
-        }
-
+        // Client huỷ (OperationCanceledException) không được hoàn lượt; chỉ lỗi do máy (model, quá hạn, bận) mới hoàn.
+        var text = await speech.TranscribeAsync(
+            command.Audio.Slice(wav.Value.DataOffset, wav.Value.DataLength),
+            cancellationToken
+        );
         if (text.IsFailure)
         {
-            await quota.RefundTranscribeAsync(userId, CancellationToken.None);
+            if (AiErrors.IsMachineFault(text.Error))
+            {
+                await quota.RefundTranscribeAsync(userId, CancellationToken.None);
+            }
+
             return text.Error;
         }
 

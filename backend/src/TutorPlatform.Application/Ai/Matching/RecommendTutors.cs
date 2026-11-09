@@ -125,21 +125,19 @@ public sealed class RecommendTutorsQueryHandler(
         }
 
         using var held = lease.Value;
-        try
+        // Client huỷ (OperationCanceledException) không được hoàn lượt; chỉ lỗi do máy chạy mô hình mới hoàn.
+        var result = await RecommendAsync(check.Masked, cancellationToken);
+        if (result.IsFailure)
         {
-            var result = await RecommendAsync(check.Masked, cancellationToken);
-            if (result.IsFailure && result.Error.Code is "ai.unavailable" or "ai.timeout")
+            if (AiErrors.IsMachineFault(result.Error))
             {
                 await quota.RefundGenerateAsync(userId, CancellationToken.None);
             }
 
-            return result.IsFailure ? result.Error : await Finish(userId, result.Value);
+            return result.Error;
         }
-        catch (OperationCanceledException)
-        {
-            await quota.RefundGenerateAsync(userId, CancellationToken.None);
-            throw;
-        }
+
+        return await Finish(userId, result.Value);
     }
 
     private async Task<Result<TutorRecommendationsDto>> Finish(Guid userId, Recommended r)

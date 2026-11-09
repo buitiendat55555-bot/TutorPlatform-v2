@@ -294,13 +294,38 @@ public class SpeechTests
     }
 
     [Fact]
-    public async Task Handler_Cancelled_RefundsQuota_AndRethrows()
+    public async Task Handler_Cancelled_DoesNotRefundQuota_AndRethrows()
     {
         var f = new Fixture();
         f.Speech.TranscribeAsync(Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
             .Returns<Task<Result<string>>>(_ => throw new OperationCanceledException());
 
         await Should.ThrowAsync<OperationCanceledException>(() => f.RunAsync(Wav()));
+
+        await f.Store.DidNotReceiveWithAnyArgs().RefundTranscribeAsync(default, default, Ct);
+    }
+
+    [Fact]
+    public async Task Handler_NonMachineFailure_DoesNotRefundQuota()
+    {
+        var f = new Fixture();
+        f.Speech.TranscribeAsync(Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
+            .Returns(Result<string>.Failure(AiErrors.AudioInvalidFormat));
+
+        var result = await f.RunAsync(Wav());
+
+        result.Error!.Code.ShouldBe("ai.audio_invalid_format");
+        await f.Store.DidNotReceiveWithAnyArgs().RefundTranscribeAsync(default, default, Ct);
+    }
+
+    [Fact]
+    public async Task Handler_Busy_RefundsQuota()
+    {
+        var f = new Fixture();
+        f.Speech.TranscribeAsync(Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
+            .Returns(Result<string>.Failure(AiErrors.Busy));
+
+        await f.RunAsync(Wav());
 
         await f
             .Store.Received(1)
