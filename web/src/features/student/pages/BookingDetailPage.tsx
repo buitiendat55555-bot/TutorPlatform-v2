@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, InfoIcon } from '@phosphor-icons/react'
 import { useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 
 import { isApiError } from '@/api/problem'
 import { NotFoundPage } from '@/app/NotFoundPage'
@@ -12,6 +12,8 @@ import { StartChatButton } from '@/features/chat'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { BookingAiPanel } from '@/features/ai'
 import { useAuthState } from '@/features/auth'
 import { useBooking, type Booking, type BookingSession } from '@/features/booking/queries'
 import { ConfirmRejectBar, SessionActions } from '@/features/tutor-dashboard'
@@ -153,6 +155,8 @@ export function BookingDetailPage() {
   const [cancelOpen, setCancelOpen] = useState(false)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [disputing, setDisputing] = useState<BookingSession | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab = searchParams.get('tab') === 'tro-giang' ? 'ai' : 'overview'
 
   if (query.isPending) return <DetailSkeleton />
   if (query.isError) {
@@ -218,89 +222,111 @@ export function BookingDetailPage() {
         <ConfirmRejectBar bookingId={b.id} studentName={b.studentName} amount={b.totalAmount} />
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <section
-          aria-labelledby="sessions-title"
-          className="flex min-w-0 flex-col gap-5 rounded-card border border-border bg-surface p-5 lg:col-span-8"
-        >
-          <h2
-            id="sessions-title"
-            className="font-sans text-base font-semibold tracking-normal text-foreground"
-          >
-            {d.sessionsTitle}
-          </h2>
-          <StatusNote booking={b} isStudent={isStudent} />
-          <SessionTimeline
-            booking={b}
-            now={now}
-            isStudent={isStudent}
-            onDispute={(s) => setDisputing(s)}
-            sessionAction={
-              isStudent ? undefined : (s) => <SessionActions booking={b} session={s} now={now} />
-            }
+      <Tabs
+        value={tab}
+        onValueChange={(v) =>
+          setSearchParams(v === 'ai' ? { tab: 'tro-giang' } : {}, { replace: true })
+        }
+      >
+        <TabsList>
+          <TabsTrigger value="overview">{strings.ai.booking.tabOverview}</TabsTrigger>
+          <TabsTrigger value="ai">{strings.ai.booking.tabAi}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="ai">
+          <BookingAiPanel
+            bookingId={b.id}
+            isTutor={!isStudent}
+            sessions={b.sessions.map((s) => ({ id: s.id, startsAt: s.startsAt }))}
           />
-        </section>
+        </TabsContent>
+        <TabsContent value="overview">
+          <div className="grid gap-6 lg:grid-cols-12">
+            <section
+              aria-labelledby="sessions-title"
+              className="flex min-w-0 flex-col gap-5 rounded-card border border-border bg-surface p-5 lg:col-span-8"
+            >
+              <h2
+                id="sessions-title"
+                className="font-sans text-base font-semibold tracking-normal text-foreground"
+              >
+                {d.sessionsTitle}
+              </h2>
+              <StatusNote booking={b} isStudent={isStudent} />
+              <SessionTimeline
+                booking={b}
+                now={now}
+                isStudent={isStudent}
+                onDispute={(s) => setDisputing(s)}
+                sessionAction={
+                  isStudent
+                    ? undefined
+                    : (s) => <SessionActions booking={b} session={s} now={now} />
+                }
+              />
+            </section>
 
-        <aside className="flex flex-col gap-6 lg:col-span-4">
-          <Card title={d.paymentTitle}>
-            <dl className="divide-y divide-border">
-              <div className="flex items-baseline justify-between gap-4 pb-3">
-                <dt className="text-sm text-muted-foreground">{d.total}</dt>
-                <dd className="font-serif text-2xl font-semibold text-foreground">
-                  <Money value={money.total} />
-                </dd>
-              </div>
-              <div className="py-2">
-                {money.held > 0 && (
-                  <Row label={d.held}>
-                    <Money value={money.held} />
-                  </Row>
-                )}
-                {money.released > 0 && (
-                  <Row label={d.released}>
-                    <Money value={money.released} />
-                  </Row>
-                )}
-                {money.refunded > 0 && (
-                  <Row label={d.refunded}>
-                    <Money value={money.refunded} />
-                  </Row>
-                )}
-                <Row label={d.hourlyRate}>
-                  <span className="tabular-nums">
-                    {format(d.perHour, { rate: formatVnd(b.hourlyRate) })}
-                  </span>
-                </Row>
-                <Row label={d.mode}>
-                  {d.modes[b.mode]} · {d.type[b.type]}
-                </Row>
-                <Row label={d.createdAt}>
-                  <DateTime value={b.createdAt} />
-                </Row>
-              </div>
-            </dl>
-          </Card>
+            <aside className="flex flex-col gap-6 lg:col-span-4">
+              <Card title={d.paymentTitle}>
+                <dl className="divide-y divide-border">
+                  <div className="flex items-baseline justify-between gap-4 pb-3">
+                    <dt className="text-sm text-muted-foreground">{d.total}</dt>
+                    <dd className="font-serif text-2xl font-semibold text-foreground">
+                      <Money value={money.total} />
+                    </dd>
+                  </div>
+                  <div className="py-2">
+                    {money.held > 0 && (
+                      <Row label={d.held}>
+                        <Money value={money.held} />
+                      </Row>
+                    )}
+                    {money.released > 0 && (
+                      <Row label={d.released}>
+                        <Money value={money.released} />
+                      </Row>
+                    )}
+                    {money.refunded > 0 && (
+                      <Row label={d.refunded}>
+                        <Money value={money.refunded} />
+                      </Row>
+                    )}
+                    <Row label={d.hourlyRate}>
+                      <span className="tabular-nums">
+                        {format(d.perHour, { rate: formatVnd(b.hourlyRate) })}
+                      </span>
+                    </Row>
+                    <Row label={d.mode}>
+                      {d.modes[b.mode]} · {d.type[b.type]}
+                    </Row>
+                    <Row label={d.createdAt}>
+                      <DateTime value={b.createdAt} />
+                    </Row>
+                  </div>
+                </dl>
+              </Card>
 
-          {isStudent && (
-            <Card title={d.reviewTitle}>
-              {b.hasReview ? (
-                <p className="text-sm text-muted-foreground">{d.reviewDone}</p>
-              ) : canReview(b) ? (
-                <div className="flex flex-col gap-3">
-                  <p className="text-sm text-muted-foreground">{d.reviewHint}</p>
-                  <Button onClick={() => setReviewOpen(true)} className="self-start">
-                    {t.bookings.review}
-                  </Button>
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  {hasCompletedSession(b) ? d.reviewDone : d.reviewLocked}
-                </p>
+              {isStudent && (
+                <Card title={d.reviewTitle}>
+                  {b.hasReview ? (
+                    <p className="text-sm text-muted-foreground">{d.reviewDone}</p>
+                  ) : canReview(b) ? (
+                    <div className="flex flex-col gap-3">
+                      <p className="text-sm text-muted-foreground">{d.reviewHint}</p>
+                      <Button onClick={() => setReviewOpen(true)} className="self-start">
+                        {t.bookings.review}
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      {hasCompletedSession(b) ? d.reviewDone : d.reviewLocked}
+                    </p>
+                  )}
+                </Card>
               )}
-            </Card>
-          )}
-        </aside>
-      </div>
+            </aside>
+          </div>
+        </TabsContent>
+      </Tabs>
 
       {isStudent && (
         <>

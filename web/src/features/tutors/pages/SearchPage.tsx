@@ -1,6 +1,6 @@
 import { FadersHorizontalIcon, MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react'
 import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
@@ -216,7 +216,17 @@ export function SearchPage() {
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 md:py-12 lg:px-8">
       <PageHeader
         title={t.title}
-        description={t.description}
+        description={
+          <>
+            {t.description}{' '}
+            <Link
+              to="/tim-gia-su/goi-y"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {strings.ai.match.entry}
+            </Link>
+          </>
+        }
         actions={
           <div className="hidden items-center gap-3 lg:flex">
             <KeywordForm value={filters.q} onSubmit={(q) => change({ q })} />
