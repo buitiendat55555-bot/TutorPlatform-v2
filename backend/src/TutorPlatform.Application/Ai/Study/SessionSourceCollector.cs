@@ -5,6 +5,7 @@ using TutorPlatform.Application.Ai.Rag;
 using TutorPlatform.Application.Bookings;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Resources;
 using TutorPlatform.Domain.Ai;
 
 namespace TutorPlatform.Application.Ai.Study;
@@ -149,7 +150,7 @@ public sealed class SessionSourceCollector(
                     new StudySourceBlock(
                         0,
                         null,
-                        "Bảng trắng buổi học",
+                        Messages.AiWhiteboardSourceTitle,
                         null,
                         text,
                         InjectionHeuristics.IsSuspicious(text)

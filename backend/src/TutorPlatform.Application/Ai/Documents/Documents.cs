@@ -212,7 +212,7 @@ public sealed partial class UploadDocumentCommandHandler(
         chosen = chosen.Trim();
         if (chosen.Length == 0)
         {
-            chosen = "Tài liệu";
+            chosen = Messages.AiDocumentDefaultTitle;
         }
 
         return chosen.Length > LearningDocument.TitleMaxLength

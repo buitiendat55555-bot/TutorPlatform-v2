@@ -219,7 +219,12 @@ public class AiTutorMatchTests(ApiFactory factory) : AiTestBase(factory)
         var id = await TutorAsync("A", 150_000m, TeachingMode.Online, "Dạy hình học", _math, _thpt);
         var now = Factory.Time.GetUtcNow();
         var lease = new DateTimeOffset(
-            now.UtcDateTime.AddMinutes(5).Date.AddHours(12),
+            new DateTime(
+                now.UtcDateTime.AddMinutes(5).Ticks
+                    / TimeSpan.TicksPerSecond
+                    * TimeSpan.TicksPerSecond,
+                DateTimeKind.Utc
+            ),
             TimeSpan.Zero
         );
         await using var scope = Factory.CreateScope();
@@ -245,7 +250,12 @@ public class AiTutorMatchTests(ApiFactory factory) : AiTestBase(factory)
         await MutateAsync(id, t => t.UpdateDetails("Bản mô tả cũ", 3, TeachingMode.Online, null));
         var now = Factory.Time.GetUtcNow();
         var lease = new DateTimeOffset(
-            now.UtcDateTime.AddMinutes(5).Date.AddHours(12),
+            new DateTime(
+                now.UtcDateTime.AddMinutes(5).Ticks
+                    / TimeSpan.TicksPerSecond
+                    * TimeSpan.TicksPerSecond,
+                DateTimeKind.Utc
+            ),
             TimeSpan.Zero
         );
         await using (var scope = Factory.CreateScope())
@@ -272,7 +282,12 @@ public class AiTutorMatchTests(ApiFactory factory) : AiTestBase(factory)
         var id = await TutorAsync("A", 150_000m, TeachingMode.Online, "Dạy hình học", _math, _thpt);
         var now = Factory.Time.GetUtcNow();
         var lease = new DateTimeOffset(
-            now.UtcDateTime.AddMinutes(5).Date.AddHours(12),
+            new DateTime(
+                now.UtcDateTime.AddMinutes(5).Ticks
+                    / TimeSpan.TicksPerSecond
+                    * TimeSpan.TicksPerSecond,
+                DateTimeKind.Utc
+            ),
             TimeSpan.Zero
         );
         await using var scope = Factory.CreateScope();

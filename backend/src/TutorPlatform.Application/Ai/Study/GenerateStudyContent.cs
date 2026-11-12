@@ -172,7 +172,7 @@ public sealed class GenerateQuizCommandHandler(
                 command.BookingId,
                 sources.Value.DocumentIds,
                 StudyContentService.Title(
-                    "Trắc nghiệm",
+                    Messages.AiStudyTitleQuiz,
                     topic.Value.Length > 0 ? topic.Value : StudyLimits.FirstTitle(sources.Value)
                 ),
                 PromptIds.Quiz,
@@ -264,7 +264,7 @@ public sealed class GenerateFlashcardsCommandHandler(
                 command.BookingId,
                 sources.Value.DocumentIds,
                 StudyContentService.Title(
-                    "Flashcard",
+                    Messages.AiStudyTitleFlashcards,
                     topic.Value.Length > 0 ? topic.Value : StudyLimits.FirstTitle(sources.Value)
                 ),
                 PromptIds.Flashcards,
@@ -345,7 +345,7 @@ public sealed class SummarizeSessionCommandHandler(
                 StudyItemKind.Summary,
                 command.BookingId,
                 sources.Value.DocumentIds,
-                StudyContentService.Title("Tóm tắt buổi học", subject),
+                StudyContentService.Title(Messages.AiStudyTitleSummary, subject),
                 PromptIds.Summary,
                 message,
                 spec
@@ -493,7 +493,7 @@ public sealed class CreateStudyPlanCommandHandler(
                 StudyItemKind.StudyPlan,
                 null,
                 [],
-                StudyContentService.Title("Kế hoạch học tập", subject ?? goal.Value),
+                StudyContentService.Title(Messages.AiStudyTitlePlan, subject ?? goal.Value),
                 PromptIds.StudyPlan,
                 sb.ToString(),
                 spec

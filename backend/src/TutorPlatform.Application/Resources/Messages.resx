@@ -997,4 +997,22 @@
   <data name="AiAudioTooLong" xml:space="preserve">
     <value>Đoạn ghi âm tối đa {0} giây.</value>
   </data>
+  <data name="AiDocumentDefaultTitle" xml:space="preserve">
+    <value>Tài liệu</value>
+  </data>
+  <data name="AiStudyTitleQuiz" xml:space="preserve">
+    <value>Trắc nghiệm</value>
+  </data>
+  <data name="AiStudyTitleFlashcards" xml:space="preserve">
+    <value>Flashcard</value>
+  </data>
+  <data name="AiStudyTitleSummary" xml:space="preserve">
+    <value>Tóm tắt buổi học</value>
+  </data>
+  <data name="AiStudyTitlePlan" xml:space="preserve">
+    <value>Kế hoạch học tập</value>
+  </data>
+  <data name="AiWhiteboardSourceTitle" xml:space="preserve">
+    <value>Bảng trắng buổi học</value>
+  </data>
 </root>
