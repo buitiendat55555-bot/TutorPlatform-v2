@@ -187,11 +187,7 @@ public sealed partial class DemoSeeder(
             .Select(p => p.UserId)
             .ToListAsync(cancellationToken);
         var tutorProfileIds = tutors.Values.Select(t => t.Id).ToList();
-        var hasBookings = await db.Bookings.AnyAsync(
-            b => studentUserIds.Contains(b.StudentId) && tutorProfileIds.Contains(b.TutorProfileId),
-            cancellationToken
-        );
-        if (!hasBookings && studentUserIds.Count > 0)
+        if (studentUserIds.Count > 0)
         {
             await CreateBookingsAsync(userIds, studentUserIds, tutors, cancellationToken);
         }
@@ -200,6 +196,7 @@ public sealed partial class DemoSeeder(
         await SeedWithdrawalAsync(userIds, cancellationToken);
         await RecalculateRatingsAsync(tutors.Values, cancellationToken);
         await SeedRealtimeDataAsync(userIds, cancellationToken);
+        await SeedAiAsync(userIds, cancellationToken);
     }
 
     /// <summary>
@@ -427,14 +424,49 @@ public sealed partial class DemoSeeder(
                 continue;
             }
 
-            var firstStart = FirstSlotStart(
-                tutor,
-                today.AddDays(seed.StartDayOffset),
-                seed.DurationMinutes,
-                timeZone
-            );
+            // Idempotent theo cặp học viên–gia sư: mỗi cặp trong SeedData chỉ có một lịch mẫu.
+            if (
+                await db.Bookings.AnyAsync(
+                    b => b.StudentId == studentId && b.TutorProfileId == tutor.Id,
+                    cancellationToken
+                )
+            )
+            {
+                continue;
+            }
+
+            DateTimeOffset firstStart;
+            if (seed.StartInMinutes is { } soon)
+            {
+                var step = TimeSpan.FromMinutes(30).Ticks;
+                var raw = now.AddMinutes(soon).UtcTicks;
+                firstStart = new DateTimeOffset((raw + step - 1) / step * step, TimeSpan.Zero);
+                var local = TimeZoneInfo.ConvertTime(firstStart, timeZone);
+                var end = firstStart.AddMinutes(seed.DurationMinutes);
+                if (!tutor.IsAvailable(firstStart, end, timeZone))
+                {
+                    LogSoonBookingSkipped(
+                        seed.TutorEmail,
+                        local.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+                    );
+                    continue;
+                }
+            }
+            else
+            {
+                firstStart = FirstSlotStart(
+                    tutor,
+                    today.AddDays(seed.StartDayOffset),
+                    seed.DurationMinutes,
+                    timeZone
+                );
+            }
+
             // Lịch trong quá khứ: "đặt" 3 ngày trước buổi đầu để qua được quy tắc đặt trước (D3).
-            var bookedAt = firstStart < now ? firstStart.AddDays(-3) : now;
+            var bookedAt =
+                seed.StartInMinutes is not null ? firstStart.AddHours(-3)
+                : firstStart < now ? firstStart.AddDays(-3)
+                : now;
             var booking = Booking.Create(
                 studentId,
                 tutor,
@@ -668,4 +700,10 @@ public sealed partial class DemoSeeder(
         Message = "Seed demo: tạo yêu cầu rút tiền chờ duyệt cho {Email}."
     )]
     private partial void LogWithdrawalSeeded(string email);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Seed demo: bỏ qua lịch \"sắp diễn ra\" của {Email} vì giờ {LocalTime} nằm ngoài lịch rảnh; chạy lại seed vào giờ khác."
+    )]
+    private partial void LogSoonBookingSkipped(string email, string localTime);
 }
