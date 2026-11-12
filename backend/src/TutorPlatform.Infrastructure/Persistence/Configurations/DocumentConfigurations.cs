@@ -25,7 +25,16 @@ internal sealed class LearningDocumentConfiguration : IEntityTypeConfiguration<L
 
         // Danh sách của tôi; tìm bản trùng; tài liệu của một buổi học; worker nhận việc.
         builder.HasIndex(d => new { d.OwnerId, d.CreatedAt }).IsDescending(false, true);
-        builder.HasIndex(d => new { d.OwnerId, d.Sha256 });
+        // Chống trùng nội dung (cùng chủ + cùng buổi học + cùng SHA-256); NULLS NOT DISTINCT để bookingId = null cũng được kiểm.
+        builder
+            .HasIndex(d => new
+            {
+                d.OwnerId,
+                d.BookingId,
+                d.Sha256,
+            })
+            .IsUnique()
+            .AreNullsDistinct(false);
         builder.HasIndex(d => d.BookingId);
         builder.HasIndex(d => new { d.Status, d.NextAttemptAt });
 

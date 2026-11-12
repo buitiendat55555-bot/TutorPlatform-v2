@@ -69,6 +69,10 @@ public static class DependencyInjection
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IQueryExecutor, EfQueryExecutor>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        services.AddScoped<
+            TutorPlatform.Application.Ai.Documents.IDocumentUserLock,
+            DocumentUserLock
+        >();
         services.AddScoped<IUserDirectory, UserDirectory>();
         services.AddScoped<ITutorProfileRepository, TutorProfileRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();

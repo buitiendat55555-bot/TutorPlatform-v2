@@ -34,6 +34,8 @@ public sealed partial class UploadDocumentCommandHandler(
     IQueryExecutor executor,
     DocumentAccess access,
     IFileStorage storage,
+    IUnitOfWork unitOfWork,
+    IDocumentUserLock userLock,
     AiSettings settings,
     TimeProvider time,
     ILogger<UploadDocumentCommandHandler> logger
@@ -109,100 +111,129 @@ public sealed partial class UploadDocumentCommandHandler(
             SHA256.HashData(buffer.GetBuffer().AsSpan(0, (int)buffer.Length))
         );
         var now = time.GetUtcNow();
-        var existing = await executor.FirstOrDefaultAsync(
-            db.LearningDocuments.Where(d =>
-                d.OwnerId == userId && d.Sha256 == sha && d.BookingId == command.BookingId
-            ),
-            cancellationToken
-        );
-        if (existing is not null)
-        {
-            if (existing.Status == DocumentStatus.Failed)
-            {
-                existing.Requeue(now);
-                await db.SaveChangesAsync(cancellationToken);
-            }
-
-            return DocumentAccess.ToDto(existing, userId, canDelete: true);
-        }
-
-        var used = await executor.SumAsync(
-            db.LearningDocuments.Where(d => d.OwnerId == userId).Select(d => d.SizeBytes),
-            cancellationToken
-        );
-        if (used + buffer.Length > settings.Documents.PerUserStorageBytes)
-        {
-            return AiErrors.DocumentQuotaExceeded(settings.Documents.PerUserStorageBytes);
-        }
-
         var title = ResolveTitle(command.Title, command.FileName);
+        string? savedKey = null;
         try
         {
-            if (kind.IsText)
-            {
-                var text = DocumentText.Normalize(
-                    await DocumentSignature.ReadTextAsync(buffer, cancellationToken)
-                );
-                if (text.Length == 0)
+            // Khoá theo người dùng trong giao dịch: kiểm trùng + hạn mức + INSERT của cùng một người chạy tuần tự (T4/L3).
+            return await unitOfWork.ExecuteInTransactionAsync<Result<LearningDocumentDto>>(
+                async ct =>
                 {
-                    return AiErrors.DocumentEmpty;
-                }
+                    await userLock.LockAsync(userId, ct);
+                    var existing = await FindExistingAsync(userId, sha, command.BookingId, ct);
+                    if (existing is not null)
+                    {
+                        if (existing.Status == DocumentStatus.Failed)
+                        {
+                            existing.Requeue(now);
+                            await db.SaveChangesAsync(ct);
+                        }
 
-                if (text.Length > settings.Documents.MaxChars)
-                {
-                    return Error.Validation("ai.document_too_long", Messages.AiDocumentTooLong);
-                }
+                        return DocumentAccess.ToDto(existing, userId, canDelete: true);
+                    }
 
-                var note = LearningDocument.CreateNote(
-                    userId,
-                    command.BookingId,
-                    title,
-                    text,
-                    sha,
-                    now,
-                    command.FileName,
-                    settings.Documents.MaxChars
-                );
-                db.Add(note);
-                await db.SaveChangesAsync(cancellationToken);
-                return DocumentAccess.ToDto(note, userId, canDelete: true);
-            }
+                    var used = await executor.SumAsync(
+                        db.LearningDocuments.Where(d => d.OwnerId == userId)
+                            .Select(d => d.SizeBytes),
+                        ct
+                    );
+                    if (used + buffer.Length > settings.Documents.PerUserStorageBytes)
+                    {
+                        return AiErrors.DocumentQuotaExceeded(
+                            settings.Documents.PerUserStorageBytes
+                        );
+                    }
 
-            var key = await storage.SaveAsync(
-                StorageCategory,
-                buffer,
-                kind.Extension,
+                    if (kind.IsText)
+                    {
+                        var text = DocumentText.Normalize(
+                            await DocumentSignature.ReadTextAsync(buffer, ct)
+                        );
+                        if (text.Length == 0)
+                        {
+                            return AiErrors.DocumentEmpty;
+                        }
+
+                        if (text.Length > settings.Documents.MaxChars)
+                        {
+                            return Error.Validation(
+                                "ai.document_too_long",
+                                Messages.AiDocumentTooLong
+                            );
+                        }
+
+                        var note = LearningDocument.CreateNote(
+                            userId,
+                            command.BookingId,
+                            title,
+                            text,
+                            sha,
+                            now,
+                            command.FileName,
+                            settings.Documents.MaxChars
+                        );
+                        db.Add(note);
+                        await db.SaveChangesAsync(ct);
+                        return DocumentAccess.ToDto(note, userId, canDelete: true);
+                    }
+
+                    savedKey = await storage.SaveAsync(StorageCategory, buffer, kind.Extension, ct);
+                    var document = LearningDocument.UploadFile(
+                        userId,
+                        command.BookingId,
+                        kind.Kind,
+                        title,
+                        Path.GetFileName(command.FileName!.Trim()),
+                        kind.ContentType,
+                        buffer.Length,
+                        sha,
+                        savedKey,
+                        now
+                    );
+                    db.Add(document);
+                    await db.SaveChangesAsync(ct);
+                    return DocumentAccess.ToDto(document, userId, canDelete: true);
+                },
                 cancellationToken
             );
-            try
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            // Chốt cuối: unique (owner, booking, sha256) bị vi phạm ⇒ tiến trình khác vừa commit cùng nội dung. Xoá tệp vừa
+            // lưu và trả bản đã có.
+            await DeleteFileAsync(savedKey);
+            var winner = await FindExistingAsync(userId, sha, command.BookingId, cancellationToken);
+            if (winner is null)
             {
-                var document = LearningDocument.UploadFile(
-                    userId,
-                    command.BookingId,
-                    kind.Kind,
-                    title,
-                    Path.GetFileName(command.FileName!.Trim()),
-                    kind.ContentType,
-                    buffer.Length,
-                    sha,
-                    key,
-                    now
-                );
-                db.Add(document);
-                await db.SaveChangesAsync(cancellationToken);
-                return DocumentAccess.ToDto(document, userId, canDelete: true);
-            }
-            catch
-            {
-                await DeleteFileAsync(key);
                 throw;
             }
+
+            return DocumentAccess.ToDto(winner, userId, canDelete: true);
         }
         catch (DomainException)
         {
+            await DeleteFileAsync(savedKey);
             return AiErrors.DocumentTitleRequired;
         }
+        catch
+        {
+            await DeleteFileAsync(savedKey);
+            throw;
+        }
     }
+
+    private Task<LearningDocument?> FindExistingAsync(
+        Guid userId,
+        string sha,
+        Guid? bookingId,
+        CancellationToken cancellationToken
+    ) =>
+        executor.FirstOrDefaultAsync(
+            db.LearningDocuments.Where(d =>
+                d.OwnerId == userId && d.Sha256 == sha && d.BookingId == bookingId
+            ),
+            cancellationToken
+        );
 
     private static string ResolveTitle(string? title, string? fileName)
     {
@@ -241,8 +272,13 @@ public sealed partial class UploadDocumentCommandHandler(
         }
     }
 
-    private async Task DeleteFileAsync(string key)
+    private async Task DeleteFileAsync(string? key)
     {
+        if (key is null)
+        {
+            return;
+        }
+
         try
         {
             await storage.DeleteAsync(key, CancellationToken.None);
@@ -286,6 +322,8 @@ public sealed class CreateNoteCommandHandler(
     IAppDbContext db,
     IQueryExecutor executor,
     DocumentAccess access,
+    IUnitOfWork unitOfWork,
+    IDocumentUserLock userLock,
     AiSettings settings,
     TimeProvider time
 ) : ICommandHandler<CreateNoteCommand, Result<LearningDocumentDto>>
@@ -317,39 +355,67 @@ public sealed class CreateNoteCommandHandler(
 
         var sha = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
         var now = time.GetUtcNow();
-        var existing = await executor.FirstOrDefaultAsync(
-            db.LearningDocuments.Where(d =>
-                d.OwnerId == userId && d.Sha256 == sha && d.BookingId == command.BookingId
-            ),
-            cancellationToken
-        );
-        if (existing is not null)
-        {
-            return DocumentAccess.ToDto(existing, userId, canDelete: true);
-        }
-
-        var used = await executor.SumAsync(
-            db.LearningDocuments.Where(d => d.OwnerId == userId).Select(d => d.SizeBytes),
-            cancellationToken
-        );
-        if (used + Encoding.UTF8.GetByteCount(text) > settings.Documents.PerUserStorageBytes)
-        {
-            return AiErrors.DocumentQuotaExceeded(settings.Documents.PerUserStorageBytes);
-        }
+        Task<LearningDocument?> FindAsync(CancellationToken ct) =>
+            executor.FirstOrDefaultAsync(
+                db.LearningDocuments.Where(d =>
+                    d.OwnerId == userId && d.Sha256 == sha && d.BookingId == command.BookingId
+                ),
+                ct
+            );
 
         try
         {
-            var note = LearningDocument.CreateNote(
-                userId,
-                command.BookingId,
-                command.Title!,
-                text,
-                sha,
-                now
+            // Khoá theo người dùng: kiểm trùng + hạn mức + INSERT tuần tự (T4/L3).
+            return await unitOfWork.ExecuteInTransactionAsync<Result<LearningDocumentDto>>(
+                async ct =>
+                {
+                    await userLock.LockAsync(userId, ct);
+                    var existing = await FindAsync(ct);
+                    if (existing is not null)
+                    {
+                        return DocumentAccess.ToDto(existing, userId, canDelete: true);
+                    }
+
+                    var used = await executor.SumAsync(
+                        db.LearningDocuments.Where(d => d.OwnerId == userId)
+                            .Select(d => d.SizeBytes),
+                        ct
+                    );
+                    if (
+                        used + Encoding.UTF8.GetByteCount(text)
+                        > settings.Documents.PerUserStorageBytes
+                    )
+                    {
+                        return AiErrors.DocumentQuotaExceeded(
+                            settings.Documents.PerUserStorageBytes
+                        );
+                    }
+
+                    var note = LearningDocument.CreateNote(
+                        userId,
+                        command.BookingId,
+                        command.Title!,
+                        text,
+                        sha,
+                        now
+                    );
+                    db.Add(note);
+                    await db.SaveChangesAsync(ct);
+                    return DocumentAccess.ToDto(note, userId, canDelete: true);
+                },
+                cancellationToken
             );
-            db.Add(note);
-            await db.SaveChangesAsync(cancellationToken);
-            return DocumentAccess.ToDto(note, userId, canDelete: true);
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            // Chốt cuối: bản trùng vừa được tiến trình khác commit ⇒ trả bản đó.
+            var winner = await FindAsync(cancellationToken);
+            if (winner is null)
+            {
+                throw;
+            }
+
+            return DocumentAccess.ToDto(winner, userId, canDelete: true);
         }
         catch (DomainException)
         {
