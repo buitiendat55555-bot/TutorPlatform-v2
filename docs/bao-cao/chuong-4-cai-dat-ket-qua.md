@@ -144,7 +144,7 @@ Mỗi giai đoạn có rà soát mã và rà soát bảo mật độc lập; m�
 | 6 | Đăng xuất không thu hồi refresh token; race đăng xuất/refresh; rời màn chat khi đang gửi; token JWT bị ghi ra logcat (phát hiện khi chạy emulator) |
 | 7 | Phạm vi tài liệu RAG chỉ booking đã thanh toán và mặc định chỉ tài liệu của mình; rate limit theo người dùng; luồng SSE bị ngắt lưu `Cancelled`; XSS/link trong câu trả lời |
 
-> **Còn trống, bổ sung sau:** kết quả rà soát bảo mật giai đoạn 8 trong `docs/security-audit-phase-8.md` (chưa tồn tại tại thời điểm viết). Báo cáo không khẳng định "checklist sạch" khi chưa có tệp đó.
+Giai đoạn 8 (`docs/security-audit-phase-8.md`): 0 Nghiêm trọng, 0 Cao, 2 Trung bình (một mục chưa xác minh), 13 Thấp; các quét NuGet, npm, osv-scanner, gitleaks (8 dương tính giả) và trivy không thấy lỗ hổng mức Cao trở lên. Tóm tắt đầy đủ và giới hạn của lần rà soát ở mục 3.8. Đây là kết quả rà soát; các mục Trung bình/Thấp chưa được ghi nhận là đã sửa.
 
 ## 4.5. Đánh giá trợ giảng AI
 
@@ -228,7 +228,7 @@ Phần này liệt kê thẳng những điều **chưa đạt hoặc chưa làm*
 - **Offline lớp (c)** (tắt Wi-Fi thật) chưa làm; mới có lớp (a) test tự động và lớp (b) mạng Docker cô lập.
 - **Triển khai cloud chưa thực hiện**: chưa có tài khoản Neon, Render, Cloudflare, chưa chạy `deploy.yml`, chưa phát hành APK; mới có cấu hình (`render.yaml`, `infra/Dockerfile.*`, `.github/workflows/`) và checklist (`docs/DEPLOY-CHECKLIST.md`). Chưa có `IFileStorage` Cloudinary, Sentry, FCM trong mã. Buổi bảo vệ chạy hoàn toàn trên máy.
 - **Ảnh emulator cho màn hình AI trên mobile chưa chụp**; ảnh mobile giai đoạn 7 là ảnh golden từ widget test (mục 4.3.6). Emulator không khởi động được ở giai đoạn 7.
-- **Kết quả rà soát bảo mật giai đoạn 8** chưa có (mục 3.8, 4.4.3).
+- Rà soát bảo mật giai đoạn 8 còn 2 mục Trung bình và 13 mục Thấp chưa ghi nhận đã sửa; chưa chạy DAST; chưa kiểm hành vi trên Render/Neon thật (mục 3.8).
 - Độ chính xác nhận dạng tiếng Việt của Whisper `base` **chưa đo**: tệp mẫu `cau-hoi-mau.wav` không có giọng người thật nên văn bản rỗng.
 - API p95 khi AI đang sinh với **Ollama 7B** chưa đo (đã đo Fake và 3B).
 

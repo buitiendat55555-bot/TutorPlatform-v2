@@ -1076,4 +1076,12 @@ Các biện pháp thiết kế chính (nguồn: ADR và PROGRESS):
 
 Mỗi giai đoạn đều có rà soát bảo mật độc lập; kết quả từng giai đoạn nằm trong `docs/PROGRESS.md` (ví dụ: giai đoạn 3 không có mục Nghiêm trọng/Cao sau khi sửa; giai đoạn 6 có một mục Cao về thu hồi refresh token khi đăng xuất, đã sửa).
 
-> **Còn trống, bổ sung sau:** kết quả rà soát bảo mật tổng thể của giai đoạn 8 sẽ nằm ở `docs/security-audit-phase-8.md` (tệp do tác vụ khác đang soạn, chưa tồn tại tại thời điểm viết). Khi có, cần trích tóm tắt (số mục theo mức độ, trạng thái đã sửa) vào mục này và mục 4.4; báo cáo này không nêu kết quả đó.
+**Rà soát bảo mật giai đoạn 8** (`docs/security-audit-phase-8.md`, ngày 2026-11-12, mã đọc tại commit `1fa8837`, do subagent `security-auditor` thực hiện, chỉ đọc mã): không có mục Nghiêm trọng hay Cao; 2 mục Trung bình (một mục chưa xác minh); 13 mục Thấp. Đây là kết quả rà soát, chưa phải xác nhận các mục đã được sửa; báo cáo audit khuyến nghị sửa M1 trước khi triển khai.
+
+- M1 (Trung bình): `appsettings.Production.json` bị `.gitignore` loại nên image dựng từ git thiếu cấu hình production; các khoá an ninh chính đã được `render.yaml` đặt lại bằng biến môi trường.
+- M2 (Trung bình, chưa xác minh): `ForwardLimit=1` tin mục cuối của `X-Forwarded-For` khi chưa biết chuỗi proxy thật của Render; cần kiểm sau lần triển khai đầu.
+- 13 mục Thấp gồm thiếu `Cache-Control: no-store` cho một số đường dẫn, thiếu `.dockerignore` gốc, `AllowedHosts: "*"`, thiếu HSTS ở API, APK chưa làm rối mã, image nền chưa ghim digest, Caddy chuyển tiếp mọi đường dẫn Ollama, TURN credential tĩnh (hiện chỉ có STUN), v.v.
+
+Quét tự động (đều chạy bằng Docker): NuGet 7/7 project không có gói lỗ hổng; `npm audit --omit=dev` 0 lỗ hổng; osv-scanner trên `pubspec.lock` (162 gói) không có vấn đề; gitleaks trên 239 commit có 8 phát hiện, cả 8 là dương tính giả (giá trị giữ chỗ hoặc khoá chỉ dùng cho test); trivy trên image API: 0 CRITICAL, 0 HIGH, 17 MEDIUM ở gói hệ điều hành Ubuntu 24.04; 7 action GitHub ghim SHA đều khớp tag.
+
+Giới hạn của lần rà soát: chưa có môi trường Render/Neon thật nên M2 và một số mục chưa kiểm được; chưa chạy DAST (ví dụ OWASP ZAP); chưa quét image web bằng trivy; gitleaks dùng bộ quy tắc mặc định.

@@ -76,7 +76,8 @@
 ### Slide 16. Kiểm thử và bảo mật
 - 2106 test backend đạt (1303 + 777 + 26); web 352 Vitest và 31 E2E (số ghi ở giai đoạn 5); mobile 471 test (giai đoạn 6)
 - Rà soát mã và bảo mật mỗi giai đoạn; mục Cao đã sửa
-- Kết quả rà soát giai đoạn 8: **bổ sung từ `docs/security-audit-phase-8.md` khi có**
+- Audit giai đoạn 8: 0 Nghiêm trọng, 0 Cao, 2 Trung bình, 13 Thấp; NuGet/npm/pub không có lỗ hổng, gitleaks 8 dương tính giả, trivy 0 HIGH/CRITICAL (`docs/security-audit-phase-8.md`)
+- Nói rõ: chưa chạy DAST, chưa kiểm trên Render/Neon thật; M1 nên sửa trước khi deploy
 - Ghi chú: không có số độ phủ vì chưa đo.
 
 ### Slide 17. Chạy offline và triển khai

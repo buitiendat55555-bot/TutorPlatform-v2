@@ -13,6 +13,7 @@ Những kết quả chính, kèm bằng chứng:
 - **Trợ giảng AI cục bộ**: bộ đánh giá trên Ollama thật với `qwen2.5:7b-instruct` đạt mọi ngưỡng đã đặt (Recall@5 0,97; câu trả lời đạt 0,97; trích dẫn hợp lệ 1,00; chống injection 1,00), và có bằng chứng chạy trong mạng Docker không có đường ra Internet (ADR 0013, 0014).
 - **Hiệu năng API**: trong thử nghiệm k6 trên máy phát triển (20 VU × 2 phút), mọi endpoint đọc có p95 tối đa 38,4 ms, thấp hơn ngưỡng 300 ms, kể cả khi AI đang sinh.
 - **Kiểm thử**: lần chạy backend gần nhất gồm 2106 test đạt, 0 lỗi, 0 bỏ qua (1303 unit, 777 integration, 26 eval không cần Ollama).
+- **Bảo mật**: audit giai đoạn 8 không có mục Nghiêm trọng hay Cao; quét NuGet, npm và pub không thấy lỗ hổng đã biết.
 - **Tài liệu**: 14 ADR, bộ sơ đồ (use case, kiến trúc, ERD, sequence, trạng thái, triển khai), kịch bản demo và 35 câu hỏi dự kiến.
 
 ## 2. Hạn chế
@@ -25,7 +26,7 @@ Báo cáo nêu thẳng các hạn chế (chi tiết ở mục 4.7):
 - Ảnh chụp emulator cho màn hình AI trên mobile chưa có (emulator không khởi động được ở giai đoạn 7).
 - Thanh toán chưa thử với tài khoản VNPay sandbox thật; video WebRTC chưa kiểm qua NAT/TURN với camera thật; chưa có FCM, đăng nhập Google trên web; chưa có bài tập, mã giảm giá, gamification.
 - Độ chính xác Whisper với tiếng Việt chưa đo; chưa đo độ phủ mã; bộ eval AI nhỏ nên có nhiễu thống kê.
-- Kết quả rà soát bảo mật giai đoạn 8 chưa được tích hợp vào báo cáo (chờ `docs/security-audit-phase-8.md`).
+- Rà soát bảo mật giai đoạn 8: không có mục Nghiêm trọng/Cao, còn 2 Trung bình và 13 Thấp chưa ghi nhận đã sửa; chưa chạy DAST và chưa kiểm trên Render/Neon thật (`docs/security-audit-phase-8.md`).
 
 ## 3. Hướng phát triển
 
