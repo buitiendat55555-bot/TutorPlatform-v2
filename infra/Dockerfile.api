@@ -25,7 +25,7 @@ RUN dotnet tool restore \
         --startup-project backend/src/TutorPlatform.Api \
         --self-contained -r "$rid" --force -o /bundle/efbundle
 
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0 AS migrate
+FROM mcr.microsoft.com/dotnet/runtime-deps:11.0 AS migrate
 WORKDIR /app
 COPY --from=migrations-build /bundle/efbundle .
 # Bundle vẫn dựng host của app để lấy DbContext nên cần khoá cấu hình tồn tại; --connection khi chạy sẽ ghi đè.
