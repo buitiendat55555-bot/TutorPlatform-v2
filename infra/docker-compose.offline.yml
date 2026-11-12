@@ -72,7 +72,7 @@ services:
     networks: [internal]
 
   edge:
-    image: alpine/socat:1.8.0.1
+    image: alpine/socat:1.8.1.1
     command: TCP-LISTEN:8080,fork,reuseaddr TCP:api:8080
     depends_on: [api]
     ports:
