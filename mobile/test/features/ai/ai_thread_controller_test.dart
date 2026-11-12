@@ -238,10 +238,8 @@ void main() {
   );
 }
 
-AppException _conflict() => const AppException(
-  status: 409,
-  code: 'ai.generation_in_progress',
-);
+AppException _conflict() =>
+    const AppException(status: 409, code: 'ai.generation_in_progress');
 
 void _conflictTests() {
   group('409 sau khi Dừng', () {

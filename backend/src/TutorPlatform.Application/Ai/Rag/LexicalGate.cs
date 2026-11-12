@@ -13,17 +13,84 @@ public static class LexicalGate
 {
     private static readonly HashSet<string> StopSyllables = new(StringComparer.Ordinal)
     {
-        "la", "gi", "cua", "the", "nao", "nhu", "nay", "kia", "do", "khi", "va", "co", "khong", "mot", "cac", "nhung",
-        "de", "trong", "duoc", "hay", "bao", "nhieu", "o", "tai", "nhat", "cho", "voi", "ve", "tu", "den", "thi", "ma",
-        "bang", "nhung", "sao", "ai", "dau", "phai", "can", "se", "da", "dang", "rat", "cung", "moi", "hoac", "neu",
-        "thuc", "vao", "ra", "len", "xuong", "giua", "so", "sau", "truoc", "phat", "bieu", "noi", "hoi", "cach",
-        "tinh", "dung", "chi", "khac",
+        "la",
+        "gi",
+        "cua",
+        "the",
+        "nao",
+        "nhu",
+        "nay",
+        "kia",
+        "do",
+        "khi",
+        "va",
+        "co",
+        "khong",
+        "mot",
+        "cac",
+        "nhung",
+        "de",
+        "trong",
+        "duoc",
+        "hay",
+        "bao",
+        "nhieu",
+        "o",
+        "tai",
+        "nhat",
+        "cho",
+        "voi",
+        "ve",
+        "tu",
+        "den",
+        "thi",
+        "ma",
+        "bang",
+        "nhung",
+        "sao",
+        "ai",
+        "dau",
+        "phai",
+        "can",
+        "se",
+        "da",
+        "dang",
+        "rat",
+        "cung",
+        "moi",
+        "hoac",
+        "neu",
+        "thuc",
+        "vao",
+        "ra",
+        "len",
+        "xuong",
+        "giua",
+        "so",
+        "sau",
+        "truoc",
+        "phat",
+        "bieu",
+        "noi",
+        "hoi",
+        "cach",
+        "tinh",
+        "dung",
+        "chi",
+        "khac",
     };
 
     /// <summary>Cụm hỏi chung chung trong mọi môn học, không phân biệt chủ đề nên không dùng để xác nhận.</summary>
     private static readonly HashSet<string> GenericPairs = new(StringComparer.Ordinal)
     {
-        "tac gia", "cong thuc", "dinh nghia", "y nghia", "vi du", "bai tap", "giai thich", "tai lieu",
+        "tac gia",
+        "cong thuc",
+        "dinh nghia",
+        "y nghia",
+        "vi du",
+        "bai tap",
+        "giai thich",
+        "tai lieu",
     };
 
     /// <summary>Đoạn có chứa ít nhất một nửa số cặp âm tiết có nghĩa của câu hỏi (một cụm chung như "phương trình" không đủ).</summary>
@@ -38,7 +105,9 @@ public static class LexicalGate
         }
 
         var haystack = " " + string.Join(' ', Syllables(content)) + " ";
-        var matched = pairs.Distinct().Count(p => haystack.Contains(" " + p + " ", StringComparison.Ordinal));
+        var matched = pairs
+            .Distinct()
+            .Count(p => haystack.Contains(" " + p + " ", StringComparison.Ordinal));
         return matched >= (pairs.Count + 1) / 2;
     }
 

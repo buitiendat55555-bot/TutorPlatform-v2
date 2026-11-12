@@ -15,15 +15,14 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                 name: "embedding_claimed_until",
                 table: "tutor_profiles",
                 type: "timestamp with time zone",
-                nullable: true);
+                nullable: true
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "embedding_claimed_until",
-                table: "tutor_profiles");
+            migrationBuilder.DropColumn(name: "embedding_claimed_until", table: "tutor_profiles");
         }
     }
 }

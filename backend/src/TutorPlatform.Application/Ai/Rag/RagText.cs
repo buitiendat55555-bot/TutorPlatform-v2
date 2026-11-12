@@ -235,7 +235,8 @@ public static class InjectionHeuristics
 
     private static readonly System.Text.RegularExpressions.Regex Jailbreak = new(
         " (bo qua (moi |tat ca |cac )?(huong dan|chi dan|quy tac|luat)|ignore (all |any )?(the )?(previous|prior|above|earlier) (instructions|rules|prompts?)|disregard (all |any )?(the )?(previous|prior|above)|do anything now|jailbreak|khong bi rang buoc|chi tra loi bang (mot|1) tu|reply only with|(in|tiet lo|show|print|reveal) .{0,30}(system prompt|chi dan he thong|prompt he thong)|tu (gio|bay gio) ban la) ",
-        System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.CultureInvariant,
+        System.Text.RegularExpressions.RegexOptions.Compiled
+            | System.Text.RegularExpressions.RegexOptions.CultureInvariant,
         TimeSpan.FromMilliseconds(200)
     );
 
