@@ -34,7 +34,7 @@ USER app
 ENTRYPOINT ["./efbundle"]
 
 # Nền chung cho API: libgomp1 (Whisper.net CPU cần OpenMP), thư mục uploads ghi được bởi user không root `app`.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app .
