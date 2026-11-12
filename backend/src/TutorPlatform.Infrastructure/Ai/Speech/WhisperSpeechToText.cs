@@ -122,9 +122,11 @@ public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
                     is DllNotFoundException
                         or BadImageFormatException
                         or EntryPointNotFoundException
+                        or WhisperModelLoadException
             )
         {
-            // Thư viện native nạp lỗi ở lần chạy đầu: tắt tính năng cho tới khi khởi động lại.
+            // Thư viện native hoặc model nạp lỗi ở lần chạy đầu (tuỳ môi trường, lỗi ném ở FromPath hoặc muộn hơn ở
+            // CreateBuilder): tắt tính năng cho tới khi khởi động lại.
             _loadFailed = true;
             LoadFailure = ex.GetType().Name + ": " + ex.Message;
             Log.NativeFailed(_logger, ex.GetType().Name);
