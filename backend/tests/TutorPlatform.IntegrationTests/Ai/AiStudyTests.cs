@@ -47,7 +47,7 @@ public class AiStudyTests(ApiFactory factory) : AiTestBase(factory)
         await _scenario.InitializeAsync();
         var student = await _scenario.StudentAsync();
         var other = await _scenario.StudentAsync();
-        var booking = await _scenario.BookAsync(student);
+        var booking = await _scenario.BookPaidAsync(student);
         return (
             ClientFor(_scenario.StudentToken(student)),
             ClientFor(_scenario.TutorToken()),
@@ -552,6 +552,29 @@ public class AiStudyTests(ApiFactory factory) : AiTestBase(factory)
             HttpStatusCode.NotFound,
             "ai.document_not_found"
         );
+        Factory.FakeAi.CallCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Quiz_WithBookingAndDocumentOfAnotherBooking_Returns404()
+    {
+        var (_, tutor, booking, _) = await BookingAsync();
+        var otherStudent = await _scenario!.StudentAsync();
+        var otherBooking = await _scenario.BookPaidAsync(otherStudent, _scenario.Start(3));
+        var foreignNote = await NoteAsync(
+            ClientFor(_scenario.StudentToken(otherStudent)),
+            otherBooking
+        );
+        await ProcessDocumentsAsync();
+
+        // Gia sư đọc được cả hai buổi, nhưng một lần sinh theo buổi A không được trộn tài liệu của buổi B.
+        using var response = await PostAsync(
+            tutor,
+            "/api/ai/quizzes",
+            new { bookingId = booking, documentIds = new[] { foreignNote } }
+        );
+
+        await ShouldBeProblemAsync(response, HttpStatusCode.NotFound, "ai.document_not_found");
         Factory.FakeAi.CallCount.ShouldBe(0);
     }
 

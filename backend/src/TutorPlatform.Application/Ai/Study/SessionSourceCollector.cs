@@ -97,9 +97,18 @@ public sealed class SessionSourceCollector(
             }
         }
 
-        var readable = access
-            .Readable(userId)
-            .Where(d => d.Status == DocumentStatus.Ready && d.ChunkCount > 0);
+        // Có bookingId: tài liệu chỉ định phải thuộc booking đó hoặc là của chính mình không gắn booking (không trộn nguồn buổi học khác).
+        var allowedByScope = access.Readable(userId);
+        if (bookingId is { } limitBooking)
+        {
+            allowedByScope = allowedByScope.Where(d =>
+                d.BookingId == limitBooking || (d.BookingId == null && d.OwnerId == userId)
+            );
+        }
+
+        var readable = allowedByScope.Where(d =>
+            d.Status == DocumentStatus.Ready && d.ChunkCount > 0
+        );
         var requested = documentIds?.Distinct().Take(MaxDocuments + 1).ToList();
         IQueryable<LearningDocument>? scope = null;
         if (requested is { Count: > 0 })
@@ -110,7 +119,7 @@ public sealed class SessionSourceCollector(
             }
 
             var visible = await executor.CountAsync(
-                access.Readable(userId).Where(d => requested.Contains(d.Id)),
+                allowedByScope.Where(d => requested.Contains(d.Id)),
                 cancellationToken
             );
             if (visible != requested.Count)
@@ -136,7 +145,16 @@ public sealed class SessionSourceCollector(
             var text = await WhiteboardTextAsync(wbBooking, sessionId, cancellationToken);
             if (text.Length > 0)
             {
-                blocks.Add(new StudySourceBlock(0, null, "Bảng trắng buổi học", null, text, false));
+                blocks.Add(
+                    new StudySourceBlock(
+                        0,
+                        null,
+                        "Bảng trắng buổi học",
+                        null,
+                        text,
+                        InjectionHeuristics.IsSuspicious(text)
+                    )
+                );
             }
         }
 

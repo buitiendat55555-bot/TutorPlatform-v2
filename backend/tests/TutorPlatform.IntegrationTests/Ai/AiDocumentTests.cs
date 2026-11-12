@@ -12,6 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TutorPlatform.Application.Ai.Documents;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Ai;
+using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.IntegrationTests.Infrastructure;
@@ -196,7 +197,7 @@ public class AiDocumentTests(ApiFactory factory) : AiTestBase(factory)
         await _scenario.InitializeAsync();
         var student = await _scenario.StudentAsync();
         var other = await _scenario.StudentAsync();
-        var booking = await _scenario.BookAsync(student);
+        var booking = await _scenario.BookPaidAsync(student);
         return (
             ClientFor(_scenario.StudentToken(student)),
             ClientFor(_scenario.TutorToken()),
@@ -813,6 +814,90 @@ public class AiDocumentTests(ApiFactory factory) : AiTestBase(factory)
         Named(studentEvents, "citations")[0].Data.GetProperty("items").GetArrayLength().ShouldBe(1);
         Named(tutorEvents, "citations")[0].Data.GetProperty("items").GetArrayLength().ShouldBe(1);
         Named(tutorEvents, "meta")[0].Data.GetProperty("grounded").GetBoolean().ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Chat_ConversationWithoutBooking_UsesOnlyOwnDocuments_NotBookingMembersDocuments()
+    {
+        var (student, tutor, booking, _) = await BookingAsync();
+        var shared = await NoteOkAsync(
+            tutor,
+            "Tài liệu của gia sư",
+            $"{Marker} đạo hàm của hàm số bậc hai bằng hai x theo quy tắc luỹ thừa trong giải tích.",
+            booking
+        );
+        await ProcessAsync();
+        const string question = "đạo hàm của hàm số bậc hai bằng hai x theo quy tắc luỹ thừa";
+
+        var plain = await AskAsync(student, await ConversationAsync(student), question);
+        var withBooking = await AskAsync(
+            student,
+            await ConversationAsync(student, booking),
+            question
+        );
+
+        // Hội thoại không gắn buổi học không tự lấy tài liệu của buổi học.
+        Named(plain, "citations")[0].Data.GetProperty("items").GetArrayLength().ShouldBe(0);
+        Named(withBooking, "citations")[0].Data.GetProperty("items").GetArrayLength().ShouldBe(1);
+
+        // Chủ động chọn tài liệu (đọc được) thì vẫn dùng được.
+        var conversation = await ConversationAsync(student);
+        using var request = Send(conversation, question);
+        request.Content = JsonContent.Create(
+            new { content = question, documentIds = new[] { shared } }
+        );
+        using var response = await student.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            Ct
+        );
+        var picked = await SseReader.ReadAllAsync(response, Ct);
+        Named(picked, "citations")[0].Data.GetProperty("items").GetArrayLength().ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Documents_OfUnpaidBooking_AreNotAccessible()
+    {
+        var (_, _, _, _) = await BookingAsync();
+        var student = await _scenario!.StudentAsync();
+        var unpaid = await _scenario.BookAsync(student, _scenario.Start(3));
+        var client = ClientFor(_scenario.StudentToken(student));
+
+        using var response = await client.PostAsync(
+            Docs,
+            Form(BuildPdf("text for an unpaid booking"), "a.pdf", unpaid, null),
+            Ct
+        );
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Theory]
+    [InlineData(BookingStatus.Cancelled)]
+    [InlineData(BookingStatus.Expired)]
+    [InlineData(BookingStatus.Rejected)]
+    public async Task Documents_OfDeadBooking_AreHiddenFromTutor_ButStillOwnedByUploader(
+        BookingStatus status
+    )
+    {
+        var (student, tutor, booking, _) = await BookingAsync();
+        var id = await NoteOkAsync(
+            student,
+            "Ghi chú",
+            "Nội dung ghi chú về đạo hàm của hàm số bậc hai.",
+            booking
+        );
+        (await tutor.GetAsync($"{Docs}/{id}", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db
+                .Bookings.Where(b => b.Id == booking)
+                .ExecuteUpdateAsync(s => s.SetProperty(b => b.Status, status), Ct);
+        }
+
+        (await tutor.GetAsync($"{Docs}/{id}", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await student.GetAsync($"{Docs}/{id}", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Fact]

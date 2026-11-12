@@ -59,7 +59,8 @@ public sealed class RagService(
         }
         else
         {
-            scope = readable;
+            // Hội thoại không gắn buổi học: chỉ tài liệu của chính mình. Tài liệu buổi học cần hội thoại gắn booking hoặc documentIds.
+            scope = readable.Where(d => d.OwnerId == userId);
         }
 
         var allowed = await executor.ToListAsync(
@@ -107,7 +108,9 @@ public sealed class RagService(
             vector,
             question,
             new RagSearchOptions(
-                settings.Rag.Hybrid ? Math.Max(settings.Rag.Candidates, settings.Rag.TopK) : settings.Rag.TopK,
+                settings.Rag.Hybrid
+                    ? Math.Max(settings.Rag.Candidates, settings.Rag.TopK)
+                    : settings.Rag.TopK,
                 settings.Rag.Candidates,
                 settings.Rag.MaxDistance,
                 settings.Rag.Hybrid

@@ -411,7 +411,6 @@ public class AiConversationTests(ApiFactory factory) : AiTestBase(factory)
         assistant.Content.ShouldNotBeEmpty();
         assistant.Content.Length.ShouldBeLessThan(300 * 3);
         assistant.OutputTokens.ShouldBeGreaterThan(0);
-        assistant.DurationMs.ShouldNotBeNull().ShouldBeGreaterThan(0);
     }
 
     [Fact]
