@@ -1,0 +1,63 @@
+# Render Blueprint cho API TutorPlatform (gói Free). Tạo: Dashboard -> New -> Blueprint -> chọn repo này.
+# Biến `sync: false` KHÔNG có giá trị trong repo: điền tay trên Dashboard (xem infra/.env.production.example).
+# Triển khai do GitHub Actions (.github/workflows/deploy.yml) gọi Deploy Hook, nên tắt auto deploy theo commit.
+# Image build từ infra/Dockerfile.api, target cuối cùng (production) khi không chỉ định target.
+# Render Free: ngủ sau 15 phút không có request; đĩa tạm (tệp tải lên mất khi khởi động lại).
+services:
+  - type: web
+    name: tutorplatform-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./infra/Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Render đặt PORT=10000; Dockerfile đọc biến này.
+      - key: ForwardedHeaders__Enabled
+        value: "true"
+      - key: Database__MigrateOnStartup
+        value: "false" # migration chạy bằng bundle ở deploy.yml
+      - key: Seed__Demo
+        value: "false"
+      # --- Bí mật / phụ thuộc môi trường: điền trên Dashboard ---
+      - key: ConnectionStrings__Default # Neon POOLED + SSL Mode=Require
+        sync: false
+      - key: Jwt__SigningKey # >= 32 ký tự ngẫu nhiên
+        sync: false
+      - key: Seed__AdminPassword
+        sync: false
+      - key: App__WebBaseUrl # vd. https://tutorplatform.pages.dev (chỉ scheme + host)
+        sync: false
+      - key: Cors__AllowedOrigins__0 # cùng origin với App__WebBaseUrl
+        sync: false
+      # Thanh toán: VnPay sandbox, hoặc Simulated + Payments__Simulator__AllowInNonDevelopment=true (tiền giả lập)
+      - key: Payments__Provider
+        sync: false
+      - key: VnPay__TmnCode
+        sync: false
+      - key: VnPay__HashSecret
+        sync: false
+      - key: VnPay__ReturnUrl
+        sync: false
+      # AI qua Cloudflare Tunnel (xem infra/tunnel/README.md). Bỏ trống thì AI ngoại tuyến, phần còn lại vẫn chạy.
+      - key: AI__Endpoint
+        sync: false
+      - key: AI__AllowRemoteEndpoint
+        value: "true"
+      - key: AI__EndpointHeaders__X-Tunnel-Key
+        sync: false
+      # Email (Brevo SMTP): để trống thì không gửi được thư quên mật khẩu.
+      - key: Smtp__Host
+        sync: false
+      - key: Smtp__Port
+        value: "587"
+      - key: Smtp__User
+        sync: false
+      - key: Smtp__Password
+        sync: false
+      - key: Smtp__From
+        sync: false
