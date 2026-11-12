@@ -162,6 +162,118 @@ describe('trợ giảng — luồng trả lời', () => {
     expect(screen.getByRole('button', { name: 'Gửi' })).toBeInTheDocument()
   })
 
+  it('Dừng ⇒ làm mới lịch sử trễ, lặp tới khi có tin assistant đã lưu (T7)', async () => {
+    signInStudent()
+    const sse = controlledSse()
+    let stoppedAt = 0
+    const getsAfterStop: number[] = []
+    mockAiBasics()
+    server.use(
+      http.post(apiUrl(`/api/ai/conversations/${CONV_ID}/messages`), () => sse.response()),
+      http.get(apiUrl('/api/ai/conversations/:id/messages'), () => {
+        if (!stoppedAt) return HttpResponse.json({ items: [], nextBefore: null })
+        getsAfterStop.push(Date.now() - stoppedAt)
+        // Lần làm mới đầu sau Dừng: server chưa kịp lưu phần dở.
+        const saved = getsAfterStop.length >= 2
+        return HttpResponse.json({
+          items: saved
+            ? [
+                {
+                  id: 'u1',
+                  role: 'User',
+                  mode: 'Hint',
+                  content: 'Giải giúp mình',
+                  status: 'Completed',
+                  citations: [],
+                  promptVersion: null,
+                  model: null,
+                  ttftMs: null,
+                  createdAt: '2026-11-10T10:00:00Z',
+                },
+                {
+                  id: 'a1',
+                  role: 'Assistant',
+                  mode: 'Hint',
+                  content: 'Bước một',
+                  status: 'Cancelled',
+                  citations: [],
+                  promptVersion: null,
+                  model: null,
+                  ttftMs: null,
+                  createdAt: '2026-11-10T10:00:01Z',
+                },
+              ]
+            : [],
+          nextBefore: null,
+        })
+      }),
+    )
+    renderRoute(THREAD)
+    await ask('Giải giúp mình')
+    act(() => {
+      sse.send('meta', {
+        mode: 'Hint',
+        grounded: false,
+        userMessageId: 'u1',
+        assistantMessageId: 'a1',
+      })
+      sse.send('delta', { text: 'Bước một' })
+    })
+    expect(await screen.findByText(/Bước một/)).toBeInTheDocument()
+    stoppedAt = Date.now()
+    await userEvent.click(screen.getByRole('button', { name: 'Dừng' }))
+    expect(await screen.findByText('Đã dừng.')).toBeInTheDocument()
+
+    await waitFor(() => expect(getsAfterStop).toHaveLength(2), { timeout: 3000 })
+    // Không làm mới ngay lúc Dừng (server chưa lưu), lần đầu sau mốc trễ đầu tiên.
+    expect(getsAfterStop[0]).toBeGreaterThanOrEqual(250)
+    // Đã thấy tin a1 ⇒ ngừng làm mới.
+    await new Promise((r) => setTimeout(r, 1700))
+    expect(getsAfterStop).toHaveLength(2)
+    expect(screen.getByText('Bước một')).toBeInTheDocument()
+  })
+
+  it('409 generation_in_progress ngay sau Dừng ⇒ tự thử lại một lần (C2)', async () => {
+    signInStudent()
+    mockAiBasics()
+    const calls: number[] = []
+    server.use(
+      http.post(apiUrl(`/api/ai/conversations/${CONV_ID}/messages`), () => {
+        calls.push(Date.now())
+        if (calls.length === 1) return problem(409, 'ai.generation_in_progress')
+        const sse = controlledSse()
+        sse.send('meta', { mode: 'Hint', grounded: false })
+        sse.send('delta', { text: 'Trả lời sau khi thử lại' })
+        sse.send('done', { finishReason: 'stop', citationsUsed: [] })
+        sse.close()
+        return sse.response()
+      }),
+    )
+    renderRoute(THREAD)
+    await ask('Hỏi lại')
+    expect(await screen.findByText('Trả lời sau khi thử lại')).toBeInTheDocument()
+    expect(calls).toHaveLength(2)
+    expect(calls[1]! - calls[0]!).toBeGreaterThanOrEqual(400)
+    expect(screen.queryByText(/đang trả lời câu trước/)).not.toBeInTheDocument()
+  })
+
+  it('409 generation_in_progress lặp lại ⇒ chỉ thử lại một lần rồi báo lỗi (C2)', async () => {
+    signInStudent()
+    mockAiBasics()
+    let calls = 0
+    server.use(
+      http.post(apiUrl(`/api/ai/conversations/${CONV_ID}/messages`), () => {
+        calls += 1
+        return problem(409, 'ai.generation_in_progress')
+      }),
+    )
+    renderRoute(THREAD)
+    await ask('Hỏi lại')
+    expect(await screen.findByText(/đang trả lời câu trước của bạn/)).toBeInTheDocument()
+    expect(calls).toBe(2)
+    expect(screen.getByRole('textbox', { name: 'Câu hỏi cho trợ giảng' })).toHaveValue('Hỏi lại')
+  })
+
   it('sự kiện error giữa luồng ⇒ khối viền lỗi + Thử lại gửi lại câu hỏi', async () => {
     signInStudent()
     mockAiBasics()
@@ -296,6 +408,24 @@ describe('AnswerBlock — markdown an toàn', () => {
     expect(container.querySelector('img')).toBeNull()
     expect(screen.getByText(/<img src=x onerror=/)).toBeInTheDocument()
     expect(screen.getByText('đậm').tagName).toBe('STRONG')
+  })
+
+  it('URL trong câu trả lời hiện chữ thường, không có link bấm được (M1)', () => {
+    const queryClient = createQueryClient()
+    const { container } = render(
+      <AppProviders queryClient={queryClient}>
+        <AnswerBlock
+          mode="Explain"
+          text={'Đăng nhập lại tại https://lua-dao.vn/dang-nhap để xem đáp án [1].'}
+          state="done"
+          citations={[]}
+          onOpenCitation={() => {}}
+        />
+      </AppProviders>,
+    )
+    expect(container.querySelector('a')).toBeNull()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.getByText(/https:\/\/lua-dao\.vn\/dang-nhap/)).toBeInTheDocument()
   })
 })
 

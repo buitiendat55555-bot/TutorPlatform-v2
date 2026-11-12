@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { readSse, SseParser, type SseMessage } from './sse'
 
@@ -81,5 +81,46 @@ describe('readSse', () => {
     )
     expect(out.map((m) => m.event)).toEqual(['meta', 'done'])
     expect(out[1]!.id).toBe('2')
+  })
+
+  it('bên gọi dừng sớm ⇒ huỷ luồng nguồn (đóng kết nối), không chỉ nhả khoá (T8)', async () => {
+    const cancel = vi.fn()
+    const encoder = new TextEncoder()
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('event: delta\ndata: {}\n\n'))
+        // Không close: server vẫn đang sinh.
+      },
+      cancel,
+    })
+    for await (const m of readSse(body)) {
+      expect(m.event).toBe('delta')
+      break
+    }
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(body.locked).toBe(false)
+  })
+
+  it('signal bị huỷ khi đang chờ read() ⇒ huỷ luồng và kết thúc vòng lặp (T8)', async () => {
+    const cancel = vi.fn()
+    const body = new ReadableStream<Uint8Array>({ cancel })
+    const controller = new AbortController()
+    const reading = (async () => {
+      const out: SseMessage[] = []
+      for await (const m of readSse(body, controller.signal)) out.push(m)
+      return out
+    })()
+    controller.abort()
+    await expect(reading).resolves.toEqual([])
+    expect(cancel).toHaveBeenCalled()
+  })
+
+  it('luồng đọc lỗi ⇒ giữ lỗi gốc dù cancel cũng lỗi', async () => {
+    const body = new ReadableStream<Uint8Array>({
+      pull() {
+        throw new Error('mạng đứt')
+      },
+    })
+    await expect(collect(body)).rejects.toThrow('mạng đứt')
   })
 })

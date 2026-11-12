@@ -97,9 +97,17 @@ export class SseParser {
 /**
  * Đọc thân response `text/event-stream` thành chuỗi sự kiện. `TextDecoder` ở chế độ `stream` giữ
  * byte dở của ký tự UTF-8 bị cắt giữa hai mảnh mạng (chữ tiếng Việt 2–3 byte).
+ * `signal` bị huỷ khi đang chờ `read()` ⇒ huỷ luồng ngay (read trả `done`), không phụ thuộc việc
+ * fetch có tự làm `read()` reject hay không.
  */
-export async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator<SseMessage> {
+export async function* readSse(
+  body: ReadableStream<Uint8Array>,
+  signal?: AbortSignal,
+): AsyncGenerator<SseMessage> {
   const reader = body.getReader()
+  const onAbort = () => void reader.cancel().catch(() => {})
+  if (signal?.aborted) onAbort()
+  else signal?.addEventListener('abort', onAbort, { once: true })
   const decoder = new TextDecoder('utf-8')
   const parser = new SseParser()
   try {
@@ -114,7 +122,11 @@ export async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator
       yield* parser.push(decoder.decode(value, { stream: true }))
     }
   } finally {
-    // Bên gọi dừng sớm (break/abort) ⇒ nhả reader để huỷ kết nối.
+    signal?.removeEventListener('abort', onAbort)
+    // Bên gọi dừng sớm (break/abort) ⇒ `cancel` để thật sự đóng kết nối (releaseLock một mình chỉ
+    // nhả khoá, luồng vẫn mở và server tiếp tục sinh). Luồng đã đóng/lỗi ⇒ cancel no-op hoặc reject,
+    // nuốt lỗi để không che lỗi gốc.
+    await reader.cancel().catch(() => {})
     reader.releaseLock()
   }
 }

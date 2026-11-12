@@ -5,7 +5,7 @@ import { aiStatus, document } from '@/test/fixtures/ai'
 import { checkDocumentFile, parseAssistantEvent } from './api'
 import { encodeWav, mixToMono } from './audio/wav'
 import { pageLabel, usedIndices } from './citations'
-import { parseBlocks, parseInline, safeHref } from './markdown'
+import { parseBlocks, parseInline } from './markdown'
 import { failedReason, quotaState } from './rules'
 import { pairTurns } from './thread'
 
@@ -17,7 +17,7 @@ describe('markdown tối giản', () => {
     expect(blocks[3]).toEqual({ kind: 'code', text: 'x = 1' })
   })
 
-  it('inline: đậm, code, trích dẫn, link http(s); HTML giữ nguyên là chữ', () => {
+  it('inline: đậm, code, trích dẫn; HTML giữ nguyên là chữ', () => {
     expect(parseInline('**đậm** và `f(x)` [1]')).toEqual([
       { kind: 'strong', children: [{ kind: 'text', text: 'đậm' }] },
       { kind: 'text', text: ' và ' },
@@ -27,16 +27,20 @@ describe('markdown tối giản', () => {
     ])
     const html = parseInline('<img src=x onerror="alert(1)">')
     expect(html).toEqual([{ kind: 'text', text: '<img src=x onerror="alert(1)">' }])
-    expect(parseInline('xem https://vi.wikipedia.org/wiki/Đạo_hàm.')).toEqual([
-      { kind: 'text', text: 'xem ' },
-      { kind: 'link', href: 'https://vi.wikipedia.org/wiki/%C4%90%E1%BA%A1o_h%C3%A0m' },
-      { kind: 'text', text: '.' },
-    ])
   })
 
-  it('safeHref chỉ nhận http/https', () => {
-    expect(safeHref('javascript:alert(1)')).toBeNull()
-    expect(safeHref('https://example.com/a')).toBe('https://example.com/a')
+  it('URL trong câu trả lời là chữ thường, không thành link (M1)', () => {
+    expect(parseInline('xem https://vi.wikipedia.org/wiki/Đạo_hàm.')).toEqual([
+      { kind: 'text', text: 'xem https://vi.wikipedia.org/wiki/Đạo_hàm.' },
+    ])
+    // `[1]`/`**` nằm trong URL không bị hiểu thành trích dẫn hay chữ đậm.
+    expect(parseInline('https://lua-dao.vn/a[1]**b** [2]')).toEqual([
+      { kind: 'text', text: 'https://lua-dao.vn/a[1]**b** ' },
+      { kind: 'cite', index: 2 },
+    ])
+    expect(parseInline('javascript:alert(1)')).toEqual([
+      { kind: 'text', text: 'javascript:alert(1)' },
+    ])
   })
 })
 

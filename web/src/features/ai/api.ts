@@ -132,7 +132,7 @@ export async function* streamAssistantMessage(
   )
   const response = await apiFetch(request)
   if (!response.body) return
-  for await (const message of readSse(response.body)) {
+  for await (const message of readSse(response.body, signal)) {
     const event = parseAssistantEvent(message.event, message.data)
     if (event) yield event
   }

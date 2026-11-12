@@ -1,6 +1,8 @@
 /**
  * Markdown tối giản cho câu trả lời của trợ giảng (phase-7 A24): đoạn, danh sách `-`/`*`/`1.`,
- * **đậm**, `code`, khối ``` cuộn ngang, link `http(s)` đã kiểm, `[n]` thành nút trích dẫn.
+ * **đậm**, `code`, khối ``` cuộn ngang, `[n]` thành nút trích dẫn. URL trong câu trả lời
+ * hiện thành CHỮ THƯỜNG, không bấm được (review M1): model có thể bịa hoặc bị tài liệu chèn link lừa đảo
+ * (prompt injection); URL vẫn được nhận diện để `[n]`/`**` bên trong nó không bị hiểu nhầm.
  * Dựng thẳng React element — KHÔNG `dangerouslySetInnerHTML`, không thư viện HTML: mọi ký tự
  * (`<img onerror=…>`) đều hiện thành chữ. Công thức hiện nguyên văn (KaTeX là backlog).
  */
@@ -65,40 +67,30 @@ export type Inline =
   | { kind: 'strong'; children: Inline[] }
   | { kind: 'code'; text: string }
   | { kind: 'cite'; index: number }
-  | { kind: 'link'; href: string }
 
-const TOKEN = /(`[^`\n]+`)|(\*\*[^*\n]+?\*\*)|(\[(\d{1,2})\])|(https?:\/\/[^\s<>()[\]"']+)/g
-
-/** Chỉ nhận URL http/https hợp lệ (không `javascript:`, không ký tự điều khiển). */
-export function safeHref(raw: string): string | null {
-  const trimmed = raw.replace(/[.,;:!?]+$/, '')
-  try {
-    const url = new URL(trimmed)
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null
-  } catch {
-    return null
-  }
-}
+/** Nhóm 5 bắt URL chỉ để giữ nguyên nó thành chữ (không link, không tách `[n]` bên trong). */
+const TOKEN =
+  /(`[^`\n]+`)|(\*\*[^*\n]+?\*\*)|(\[(\d{1,2})\])|((?:https?|ftp|javascript|data):[^\s<>"']+)/gi
 
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = []
   let last = 0
   for (const m of text.matchAll(TOKEN)) {
     const at = m.index
-    if (at > last) out.push({ kind: 'text', text: text.slice(last, at) })
+    if (at > last) pushText(out, text.slice(last, at))
     if (m[1]) out.push({ kind: 'code', text: m[1].slice(1, -1) })
     else if (m[2]) out.push({ kind: 'strong', children: parseInline(m[2].slice(2, -2)) })
     else if (m[3]) out.push({ kind: 'cite', index: Number(m[4]) })
-    else if (m[5]) {
-      const href = safeHref(m[5])
-      if (href) {
-        const raw = m[5].replace(/[.,;:!?]+$/, '')
-        out.push({ kind: 'link', href })
-        if (raw.length < m[5].length) out.push({ kind: 'text', text: m[5].slice(raw.length) })
-      } else out.push({ kind: 'text', text: m[5] })
-    }
+    else if (m[5]) pushText(out, m[5])
     last = at + m[0].length
   }
-  if (last < text.length) out.push({ kind: 'text', text: text.slice(last) })
+  if (last < text.length) pushText(out, text.slice(last))
   return out
+}
+
+/** Gộp chữ liền kề (URL nằm giữa câu ⇒ một node chữ duy nhất). */
+function pushText(out: Inline[], text: string) {
+  const prev = out[out.length - 1]
+  if (prev?.kind === 'text') prev.text += text
+  else out.push({ kind: 'text', text })
 }

@@ -43,18 +43,6 @@ function InlineNodes({
             const node = renderCitation?.(n.index)
             return <Fragment key={i}>{node ?? `[${n.index}]`}</Fragment>
           }
-          case 'link':
-            return (
-              <a
-                key={i}
-                href={n.href}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="break-all text-primary underline underline-offset-2"
-              >
-                {n.href}
-              </a>
-            )
         }
       })}
     </>
@@ -66,7 +54,7 @@ export function Markdown({ text, renderCitation, tail }: MarkdownProps) {
   const lastIndex = blocks.length - 1
   if (blocks.length === 0) return tail ? <p>{tail}</p> : null
   return (
-    <div className="flex flex-col gap-3 text-base leading-relaxed text-foreground">
+    <div className="flex flex-col gap-3 text-base leading-relaxed break-words text-foreground">
       {blocks.map((b, bi) => {
         const end = bi === lastIndex ? tail : null
         switch (b.kind) {
