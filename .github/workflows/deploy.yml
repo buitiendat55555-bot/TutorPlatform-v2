@@ -1,0 +1,82 @@
+# Triển khai bản demo công khai: migration lên Neon -> Render deploy hook -> kiểm tra /health.
+# Chạy khi push main hoặc bấm tay. TỰ BỎ QUA (xanh) khi thiếu secrets, nên fork/CI chưa cấu hình vẫn qua.
+# Secrets cần: NEON_DIRECT_CONNECTION (chuỗi DIRECT, không qua pooler), RENDER_DEPLOY_HOOK_URL.
+# Variable (không bí mật): API_HEALTH_URL, vd. https://tutorplatform-api.onrender.com/health
+# Web do Cloudflare Pages tự build từ repo, không đi qua workflow này.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Kiểm tra secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      has_neon: ${{ steps.check.outputs.has_neon }}
+      has_render: ${{ steps.check.outputs.has_render }}
+      has_health: ${{ steps.check.outputs.has_health }}
+    env:
+      NEON_DIRECT_CONNECTION: ${{ secrets.NEON_DIRECT_CONNECTION }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      API_HEALTH_URL: ${{ vars.API_HEALTH_URL }}
+    steps:
+      - id: check
+        run: |
+          for pair in "has_neon:NEON_DIRECT_CONNECTION" "has_render:RENDER_DEPLOY_HOOK_URL" "has_health:API_HEALTH_URL"; do
+            out="${pair%%:*}"; name="${pair##*:}"
+            if [ -n "${!name}" ]; then echo "$out=true" >> "$GITHUB_OUTPUT"; else echo "$out=false" >> "$GITHUB_OUTPUT"; echo "::notice::Thiếu $name, bỏ qua bước tương ứng."; fi
+          done
+
+  migrate:
+    name: Migration lên Neon
+    needs: preflight
+    if: ${{ needs.preflight.outputs.has_neon == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Dựng bundle migration (target migrate)
+        run: docker build -f infra/Dockerfile.api --target migrate -t tutorplatform-migrate .
+      - name: Áp migration
+        env:
+          NEON_DIRECT_CONNECTION: ${{ secrets.NEON_DIRECT_CONNECTION }}
+        run: docker run --rm tutorplatform-migrate --connection "$NEON_DIRECT_CONNECTION"
+
+  deploy-api:
+    name: Render deploy hook
+    needs: [preflight, migrate]
+    # Migration phải thành công hoặc được bỏ qua (chưa cấu hình Neon); thất bại thì KHÔNG deploy.
+    if: ${{ !cancelled() && needs.preflight.outputs.has_render == 'true' && needs.migrate.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      API_HEALTH_URL: ${{ vars.API_HEALTH_URL }}
+    steps:
+      - name: Gọi deploy hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 5 -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+      - name: Kiểm tra /health (có thử lại)
+        if: ${{ needs.preflight.outputs.has_health == 'true' }}
+        run: |
+          # Render Free khởi động nguội tới vài phút: thử tối đa 40 lần x 15 giây (10 phút).
+          for i in $(seq 1 40); do
+            if curl --fail --silent --max-time 15 "$API_HEALTH_URL" > /dev/null; then
+              echo "API sẵn sàng sau lần thử $i"; exit 0
+            fi
+            echo "Lần $i: chưa sẵn sàng, chờ 15 giây"; sleep 15
+          done
+          echo "::error::API không trả 200 tại $API_HEALTH_URL sau 10 phút"; exit 1
