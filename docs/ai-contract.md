@@ -158,3 +158,16 @@ Giới hạn: rate limit `AiTranscribe` (6/phút) và hạn mức ngày `transcr
 Mã lỗi: `400 ai.audio_invalid_format` (không phải WAV chuẩn / sai tần số-kênh-bit / `data` khai sai / thiếu `file`), `400 ai.audio_too_long` (quá 60 giây hoặc 2,5 MB), `503 ai.speech_unavailable` (tắt bằng cấu hình, thiếu model Whisper, hoặc thư viện native không nạp được), `503 ai.busy`/`ai.timeout`, `429`, `413`.
 
 Tắt mềm: `ISpeechToText.IsAvailable=false` khi `AI:Speech:Enabled=false`, `AI:Provider=Disabled`, thiếu tệp `AI:Speech:ModelPath`, hoặc lần nạp trước thất bại (thiếu DLL, bị chính sách hệ thống chặn, CPU không hỗ trợ). `GET /api/ai/status` trả `speech` tương ứng để UI ẩn/khoá nút micro kèm lý do; chat, tài liệu, quiz… không bị ảnh hưởng. Model nạp **lười** ở lần chuyển đầu tiên (vài giây, ~200 MB RAM). Provider `Fake` dùng `FakeSpeechToText` (văn bản cố định) nên CI/E2E không cần model.
+
+## 10. Giám sát AI cho quản trị — `GET /api/admin/ai/overview?days=7`
+Chỉ vai trò **Admin** (policy `Admin`; Student/Tutor 403, chưa đăng nhập 401). `days` 1–30 (mặc định 7, ngoài khoảng ⇒ 400 `validation_failed`). Chỉ có **số liệu tổng hợp**: không bao giờ có nội dung hội thoại, tiêu đề, tài liệu hay định danh người dùng. Ngày tính theo giờ Việt Nam (UTC+7); `perDay` luôn đủ `days` phần tử, cũ nhất trước, ngày không có dữ liệu = 0. Một "yêu cầu" = một tin trợ giảng đã lưu trong khoảng `[from, to]`.
+```json
+{ "days": 7, "from": "2026-11-06T00:00:00+07:00", "to": "2026-11-12T10:15:00+00:00",
+  "health": { "provider": "Ollama", "enabled": true, "reachable": true, "chatModelReady": true, "embeddingModelReady": true,
+              "circuitOpen": false, "chatModel": "qwen2.5:7b-instruct", "embeddingModel": "nomic-embed-text", "checkedAt": "2026-11-12T10:14:50+00:00" },
+  "requests": 120, "completed": 110, "moderated": 3, "failed": 2, "cancelled": 4, "timedOut": 1,
+  "ttft": { "samples": 118, "p50Ms": 2100, "p95Ms": 6400 },
+  "perDay": [ { "day": "2026-11-06", "requests": 10, "completed": 9, "moderated": 0, "failed": 0, "cancelled": 1, "timedOut": 0, "outputTokens": 5400 } ],
+  "documents": { "pending": 0, "processing": 0, "ready": 12, "failed": 1 } }
+```
+`ttft.p50Ms/p95Ms` là `null` khi chưa có mẫu (nearest-rank trên các tin có TTFT > 0). `documents` đếm toàn hệ thống theo trạng thái xử lý.
