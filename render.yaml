@@ -19,6 +19,9 @@ services:
       # Render đặt PORT=10000; Dockerfile đọc biến này.
       - key: ForwardedHeaders__Enabled
         value: "true"
+      # Host cho phép (phân tách ";"), vd. tutorplatform-api.onrender.com. Điền trên Dashboard; để trống = "*" (appsettings.json).
+      - key: AllowedHosts
+        sync: false
       - key: Database__MigrateOnStartup
         value: "false" # migration chạy bằng bundle ở deploy.yml
       - key: Seed__Demo
@@ -27,6 +30,9 @@ services:
       - key: ConnectionStrings__Default # Neon POOLED + SSL Mode=Require
         sync: false
       - key: Jwt__SigningKey # >= 32 ký tự ngẫu nhiên
+        sync: false
+      # Admin đầu tiên (bootstrap độc lập với Seed__Demo): tạo khi CẢ HAI có giá trị; idempotent, không ghi mật khẩu vào log.
+      - key: Seed__AdminEmail
         sync: false
       - key: Seed__AdminPassword
         sync: false

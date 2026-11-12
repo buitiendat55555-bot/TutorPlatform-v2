@@ -122,6 +122,7 @@ public static class DependencyInjection
 
         services.AddOptions<SeedOptions>().BindConfiguration(SeedOptions.SectionName);
         services.AddScoped<ReferenceDataSeeder>();
+        services.AddScoped<AdminBootstrapSeeder>();
         services.AddScoped<DemoSeeder>();
 
         return services;

@@ -32,6 +32,12 @@ public static partial class DatabaseSeedingExtensions
                     .SeedAsync(cancellationToken);
             }
 
+            // Admin đầu tiên cho production (Seed:Demo=false); cần vai trò từ ReferenceData.
+            if (options.ReferenceData)
+            {
+                await provider.GetRequiredService<AdminBootstrapSeeder>().SeedAsync();
+            }
+
             if (options.Demo)
             {
                 await provider.GetRequiredService<DemoSeeder>().SeedAsync(cancellationToken);

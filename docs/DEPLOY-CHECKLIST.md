@@ -51,7 +51,8 @@ Biến phải điền tay trên Dashboard (`sync: false`):
 |---|---|
 | `ConnectionStrings__Default` | Neon, chuỗi pooled (bước 1) |
 | `Jwt__SigningKey` | tự sinh: `openssl rand -base64 48` (ít nhất 32 ký tự; thiếu thì API không chạy) |
-| `Seed__AdminPassword` | tự đặt mật khẩu mạnh cho admin (`Seed__AdminEmail` mặc định `admin@tutorplatform.local`, đổi được) |
+| `Seed__AdminEmail`, `Seed__AdminPassword` | admin đầu tiên, tạo lúc khởi động khi CẢ HAI có giá trị (độc lập với `Seed__Demo`, idempotent, không ghi mật khẩu vào log). Email nên đổi khỏi mặc định `admin@tutorplatform.local`; mật khẩu tự đặt mạnh |
+| `AllowedHosts` | host của API, vd. `tutorplatform-api.onrender.com` (nhiều host: ngăn bằng `;`). Bỏ trống = `*`. Nếu sau deploy health check bị 400 thì thêm host mà Render dùng |
 | `App__WebBaseUrl` | origin của web trên Cloudflare Pages, dạng `https://<ten>.pages.dev`, **chỉ scheme + host** (validator từ chối http, path, query ngoài Development) |
 | `Cors__AllowedOrigins__0` | cùng origin với `App__WebBaseUrl` |
 | `Payments__Provider` | `VnPay` (mục 4) hoặc `Simulated` kèm `Payments__Simulator__AllowInNonDevelopment=true` và `Payments__Simulator__BaseUrl=https://<ten>.onrender.com` (tiền giả lập) |
@@ -219,3 +220,15 @@ Thư mục `docs/bieu-mau/` chưa tồn tại. Cần bạn đưa file hướng d
 - Tắt Wi-Fi thật và chạy demo AI (lớp c của bằng chứng offline), chụp ảnh vào `docs/screenshots/phase-7/`.
 - Thu số đo TTFT trên máy có GPU 8 GB nếu muốn chứng minh mục tiêu dưới 3 giây (máy dev 4 GB chưa đạt).
 - Push nhánh, mở PR, merge, đẩy tag `v*` để phát hành APK.
+
+## 13. Kiểm sau lần deploy đầu
+
+Các mục audit GĐ8 (`docs/security-audit-phase-8.md`) chưa kiểm được vì chưa có môi trường thật. Làm ngay sau lần deploy đầu và ghi kết quả vào ADR 0015.
+
+- [ ] **ForwardLimit theo số tầng proxy của Render (M2).** `ForwardedHeadersSetup` đang đặt `ForwardLimit=1`. Gửi vài request từ hai mạng khác nhau (kèm `X-Forwarded-For` giả) và xem `RemoteIpAddress` thực nhận (log tạm rồi gỡ). Nếu mọi người dùng cùng một IP thì rate limit `Auth` (10 yêu cầu/60 s) thành dùng chung, kẻ tấn công làm hết ngân sách đăng nhập của tất cả. Khi đó đặt `ForwardLimit` đúng số tầng hoặc đọc header mà Render ghi đè theo tài liệu Render.
+- [ ] **Log truy cập ở edge có ghi `access_token` không (L10).** Hub SignalR nhận token qua query `?access_token=`. Xem log HTTP của Render (và Cloudflare nếu có) xem query có bị ghi. Nếu có: chấp nhận rủi ro (token sống 15 phút) hoặc đổi sang vé hub ngắn hạn dùng một lần.
+- [ ] **TURN (L11).** Cấu hình mặc định chỉ có STUN. Nếu thêm TURN thì phải dùng credential có hạn (TURN REST API, HMAC theo thời gian) và chỉ phát cho người tham gia buổi học; không dùng `Credential` tĩnh.
+- [ ] **Dữ liệu AI qua Cloudflare Tunnel (L12).** Trên bản cloud, câu hỏi và tài liệu đi qua Cloudflare (TLS kết thúc ở đó) nên rời khỏi máy; lời hứa "không gửi dữ liệu ra ngoài" chỉ đúng với bản chạy trên máy. Nói rõ khi bảo vệ và chỉ dùng dữ liệu demo.
+- [ ] **Simulator thanh toán (L13).** Nếu bật `Payments__Simulator__AllowInNonDevelopment=true`: giao diện phải ghi rõ "tiền giả lập" và không duyệt chi rút tiền thật. Ưu tiên VNPay sandbox.
+- [ ] **Tài khoản admin.** Đăng nhập bằng `Seed__AdminEmail`/`Seed__AdminPassword` vừa đặt; log khởi động có dòng "Bootstrap admin" ở lần đầu. Sau đó có thể xoá `Seed__AdminPassword` khỏi Dashboard (tài khoản đã tạo, giữ nguyên).
+- [ ] **AllowedHosts.** `curl -i -H "Host: khac.example" https://<ten>.onrender.com/health` phải 400 sau khi đặt `AllowedHosts`; `/health` bằng host thật vẫn 200.

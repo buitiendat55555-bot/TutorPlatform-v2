@@ -77,6 +77,48 @@ public class StartupSeedingTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task DemoFalse_WithAdminPassword_BootstrapsAdmin_IdempotentAndNoDemoAccounts()
+    {
+        const string email = "boot-admin@example.com";
+        for (var run = 0; run < 2; run++)
+        {
+            await using var boot = Factory.WithWebHostBuilder(b =>
+                b.UseSetting("Seed:Demo", "false")
+                    .UseSetting("Seed:AdminEmail", email)
+                    .UseSetting("Seed:AdminPassword", AdminPassword)
+            );
+            var api = new AuthApi(Factory, boot.CreateClient());
+
+            using var login = await api.LoginAsync(email, AdminPassword);
+
+            login.StatusCode.ShouldBe(HttpStatusCode.OK);
+            using var json = await AuthApi.ReadJsonAsync(login);
+            json.RootElement.GetProperty("user")
+                .GetProperty("roles")
+                .EnumerateArray()
+                .Select(r => r.GetString())
+                .ShouldBe(["Admin"]);
+        }
+
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        (await db.Users.CountAsync(Ct)).ShouldBe(1);
+        Factory.Logs.Events.ShouldNotContain(e => e.RenderMessage(null).Contains(AdminPassword));
+    }
+
+    [Fact]
+    public async Task DemoFalse_WithoutAdminPassword_NoAdminCreated()
+    {
+        await using var boot = Factory.WithWebHostBuilder(b => b.UseSetting("Seed:Demo", "false"));
+        using var client = boot.CreateClient();
+
+        (await client.GetAsync("/health", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        (await db.Users.CountAsync(Ct)).ShouldBe(0);
+    }
+
+    [Fact]
     public async Task DemoTrue_WithoutPasswords_StartupSucceeds_WithoutAccounts()
     {
         await using var demo = Factory.WithWebHostBuilder(b => b.UseSetting("Seed:Demo", "true"));
