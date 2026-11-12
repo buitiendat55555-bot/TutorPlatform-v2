@@ -53,7 +53,13 @@ public static class SecurityHeaders
                         headers["Referrer-Policy"] = "no-referrer";
                         if (IsNoStore(ctx.Request.Path))
                         {
-                            headers.CacheControl = "no-store";
+                            // Giữ chỉ thị đã có (vd. SSE đặt "no-cache"), chỉ bổ sung no-store.
+                            var existing = headers.CacheControl.ToString();
+                            headers.CacheControl =
+                                string.IsNullOrEmpty(existing) ? "no-store"
+                                : existing.Contains("no-store", StringComparison.OrdinalIgnoreCase)
+                                    ? existing
+                                : existing + ", no-store";
                         }
 
                         return Task.CompletedTask;
