@@ -203,7 +203,7 @@ export function TutorHomePage() {
               pendingTotal > 5 ? (
                 <Link
                   to="/gia-su-cua-toi/lich-day"
-                  className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline md:min-h-0"
                 >
                   {format(t.pendingMore, { count: pendingTotal })}
                 </Link>
@@ -255,7 +255,7 @@ export function TutorHomePage() {
             aside={
               <Link
                 to="/gia-su-cua-toi/lich-day?tab=sap-toi"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline md:min-h-0"
               >
                 {t.allTeaching}
                 <ArrowRightIcon size={14} aria-hidden="true" />

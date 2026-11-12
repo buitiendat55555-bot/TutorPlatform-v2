@@ -65,7 +65,7 @@ export function ModeSwitch({
               disabled={disabled}
               onClick={() => onChange(mode)}
               className={cn(
-                'inline-flex min-h-9 shrink-0 items-center rounded-control border px-3 text-sm whitespace-nowrap transition-colors duration-150 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50',
+                'inline-flex min-h-11 shrink-0 items-center rounded-control border px-3 text-sm whitespace-nowrap transition-colors duration-150 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50 sm:min-h-9',
                 selected
                   ? 'border-primary bg-primary-soft font-semibold text-primary'
                   : 'border-border text-muted-foreground hover:border-primary hover:text-foreground',

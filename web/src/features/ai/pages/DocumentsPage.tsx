@@ -59,7 +59,10 @@ export function DocumentsPage() {
     >
       <PageHeader
         eyebrow={
-          <Link to="/tro-giang" className="hover:text-foreground">
+          <Link
+            to="/tro-giang"
+            className="inline-flex min-h-11 items-center hover:text-foreground md:min-h-0"
+          >
             ← {strings.ai.assistant.title}
           </Link>
         }
@@ -91,7 +94,7 @@ export function DocumentsPage() {
             aria-checked={filter === f}
             onClick={() => setFilter(f)}
             className={cn(
-              'min-h-9 rounded-control border px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+              'min-h-11 rounded-control border px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:min-h-9',
               filter === f
                 ? 'border-primary bg-primary-soft font-semibold text-primary'
                 : 'border-border text-muted-foreground hover:text-foreground',

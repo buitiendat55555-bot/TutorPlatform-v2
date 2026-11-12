@@ -42,7 +42,7 @@ function PeriodSwitch({ value, onChange }: { value: AiPeriod; onChange: (p: AiPe
             aria-pressed={selected}
             onClick={() => onChange(p)}
             className={cn(
-              'min-h-9 rounded-[6px] px-3 text-sm whitespace-nowrap tabular-nums transition-colors duration-150 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+              'min-h-11 rounded-[6px] px-3 text-sm whitespace-nowrap tabular-nums transition-colors duration-150 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:min-h-9',
               selected
                 ? 'bg-primary-soft font-semibold text-primary'
                 : 'text-muted-foreground hover:text-foreground',
