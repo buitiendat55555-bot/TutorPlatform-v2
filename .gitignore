@@ -8,6 +8,8 @@
 **/appsettings.Local.json
 **/appsettings.Production.json
 **/appsettings.Staging.json
+# Ngoại lệ: cấu hình production không chứa bí mật (bí mật qua biến môi trường), phải có trong repo để image dựng từ git đủ cấu hình.
+!backend/src/TutorPlatform.Api/appsettings.Production.json
 **/secrets.json
 *.pfx
 *.keystore
