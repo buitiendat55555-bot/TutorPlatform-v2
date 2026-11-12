@@ -31,6 +31,11 @@ public static class SecurityHeaders
         "/api/notifications",
         // Phòng học: link phòng dự phòng, ICE/TURN credential.
         "/api/classroom",
+        // Trợ giảng AI: hội thoại, tài liệu, quiz/flashcard (nội dung học tập riêng tư) và tổng quan AI của admin.
+        "/api/ai",
+        "/api/admin/ai",
+        // Danh sách người dùng (email, họ tên) của admin.
+        "/api/admin/users",
     ];
 
     /// <summary>Đặt NGOÀI CÙNG pipeline để áp cho cả response lỗi, 401/403, 429.</summary>
