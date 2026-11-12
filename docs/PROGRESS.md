@@ -128,7 +128,7 @@ Checklist hardening mobile (từ review GĐ6):
 
 **Tồn đọng / hoãn:**
 - Hoãn: T4/L3 (mục trong kế hoạch), trang quản trị tổng quan AI (admin AI overview) và ngăn trợ giảng trong phòng học chưa làm; viewer tài liệu (xem nội dung ngay trong ứng dụng) chưa có, hiện chỉ mở đoạn trích dẫn và tải về.
-- Contract test mobile với backend thật và ảnh emulator cho màn AI chưa chạy vì CSDL dev chưa áp 4 migration mới (chờ người dùng xác nhận `dotnet ef database update`; không tự cập nhật DB dev).
+- Đã áp migration phase 7 lên CSDL dev (2026-11-12, người dùng xác nhận): 3 migration còn thiếu (StudyItems, TutorEmbeddings, TutorEmbeddingLease), chạy `dotnet ef database update` trong container SDK vì Smart App Control chặn DLL trên máy. Contract test mobile `ai_contract_test.dart` chạy với API thật (`AI__Provider=Fake`, CSDL tạm) trong container Flutter 3.47.9: 5/5 pass (`flutter_tester.exe` trên máy cũng bị chặn). Ảnh emulator màn AI vẫn chưa chụp: emulator Pixel_8 không boot được (adb `offline` sau ~10 phút, máy 16 GB RAM); ảnh mobile trong `docs/screenshots/phase-7/` là ảnh golden từ widget test.
 - STT: `ai/eval/audio/cau-hoi-mau.wav` không phải giọng người thật (văn bản rỗng) nên độ chính xác tiếng Việt của Whisper `base` chưa đo; cần thu mẫu giọng thật.
 - Dockerfile cho GĐ8: `infra/Dockerfile.api` đã có `libgomp1` (Whisper cần OpenMP); CI chưa build image.
 - Tắt Wi-Fi thật (lớp c) chưa làm; TTFT < 3 s chưa đạt trên GPU 4 GB, chưa có số đo cho GPU 8 GB; API p95 < 300 ms khi AI đang sinh chưa đo; chỉ số "có trích dẫn" 0,90 đúng ngưỡng nên cần theo dõi khi đổi prompt/model.
