@@ -56,9 +56,85 @@ public class AiInfrastructureTests
         result.Failed.ShouldBeTrue();
         result.FailureMessage.ShouldContain("AI:Endpoint");
 
+        var headers = new Dictionary<string, string> { ["CF-Access-Client-Id"] = "id.access" };
         Validator
-            .Validate(null, new AiOptions { Endpoint = endpoint, AllowRemoteEndpoint = true })
+            .Validate(
+                null,
+                new AiOptions
+                {
+                    Endpoint = endpoint,
+                    AllowRemoteEndpoint = true,
+                    EndpointHeaders = headers,
+                }
+            )
             .Succeeded.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("", "v")]
+    [InlineData("CF-Access-Client-Id", " ")]
+    public void Options_RemoteEndpoint_RequiresNonEmptyAuthHeaders(string name, string value)
+    {
+        var noHeaders = Validator.Validate(
+            null,
+            new AiOptions { Endpoint = "https://ai.example.com", AllowRemoteEndpoint = true }
+        );
+        var blank = Validator.Validate(
+            null,
+            new AiOptions
+            {
+                Endpoint = "https://ai.example.com",
+                AllowRemoteEndpoint = true,
+                EndpointHeaders = new Dictionary<string, string> { [name] = value },
+            }
+        );
+
+        noHeaders.Failed.ShouldBeTrue();
+        noHeaders.FailureMessage.ShouldContain("AI:EndpointHeaders");
+        blank.Failed.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Options_LocalEndpoint_DoesNotRequireHeaders() =>
+        Validator
+            .Validate(null, new AiOptions { Endpoint = "http://localhost:11434" })
+            .Succeeded.ShouldBeTrue();
+
+    [Fact]
+    public void EndpointHeaders_AreSentOnEveryRequest()
+    {
+        using var http = new HttpClient();
+
+        AiServiceCollectionExtensions.ApplyEndpointHeaders(
+            http,
+            new Dictionary<string, string> { ["CF-Access-Client-Id"] = "abc" }
+        );
+
+        http.DefaultRequestHeaders.GetValues("CF-Access-Client-Id").ShouldBe(["abc"]);
+    }
+
+    [Fact]
+    public void FakeProvider_AppliesConfiguredTokenDelay_AndKeepsItAfterReset()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["AI:Provider"] = "Fake",
+                    ["AI:Fake:TokenDelayMs"] = "60",
+                }
+            )
+            .Build();
+        var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(configuration);
+        services.AddLocalAi(configuration);
+        using var provider = services.BuildServiceProvider();
+        var behavior = provider.GetRequiredService<FakeAiBehavior>();
+
+        behavior.TokenDelay.ShouldBe(TimeSpan.FromMilliseconds(60));
+        behavior.TokenDelay = TimeSpan.Zero;
+        behavior.Reset();
+        behavior.TokenDelay.ShouldBe(TimeSpan.FromMilliseconds(60));
     }
 
     [Fact]

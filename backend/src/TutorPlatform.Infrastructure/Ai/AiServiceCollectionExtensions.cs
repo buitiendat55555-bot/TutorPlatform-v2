@@ -57,7 +57,12 @@ public static class AiServiceCollectionExtensions
                 AddOllama(services);
                 break;
             case AiProviderKind.Fake:
-                services.TryAddSingleton<FakeAiBehavior>();
+                // AI:Fake:TokenDelayMs đặt độ trễ mặc định giữa các từ (E2E/demo thấy luồng chảy); Reset() trả về giá trị này.
+                services.TryAddSingleton(sp => new FakeAiBehavior(
+                    TimeSpan.FromMilliseconds(
+                        sp.GetRequiredService<IOptions<AiOptions>>().Value.Fake.TokenDelayMs
+                    )
+                ));
                 services.TryAddSingleton<FakeChatClient>();
                 services.AddChatClient(sp => sp.GetRequiredService<FakeChatClient>());
                 services.AddEmbeddingGenerator(sp => new FakeEmbeddingGenerator(
@@ -133,6 +138,7 @@ public static class AiServiceCollectionExtensions
                 {
                     var options = sp.GetRequiredService<IOptions<AiOptions>>().Value;
                     http.BaseAddress = EndpointUri(options.Endpoint);
+                    ApplyEndpointHeaders(http, options.EndpointHeaders);
                     // Stream dài: thời hạn do CancellationTokenSource của từng lượt sinh quyết định (AssistantGenerator).
                     http.Timeout = Timeout.InfiniteTimeSpan;
                 }
@@ -169,6 +175,21 @@ public static class AiServiceCollectionExtensions
             return new OllamaApiClient(http, options.EmbeddingModel);
         });
         services.TryAddSingleton<IAiProbe, OllamaProbe>();
+    }
+
+    /// <summary>Gắn header xác thực cấu hình ở <c>AI:EndpointHeaders</c> vào mọi yêu cầu của client (chỉ tới endpoint đã cấu hình nhờ <see cref="LocalOnlyGuardHandler"/>).</summary>
+    public static void ApplyEndpointHeaders(
+        HttpClient http,
+        IReadOnlyDictionary<string, string> headers
+    )
+    {
+        ArgumentNullException.ThrowIfNull(http);
+        ArgumentNullException.ThrowIfNull(headers);
+        foreach (var (name, value) in headers)
+        {
+            http.DefaultRequestHeaders.Remove(name);
+            http.DefaultRequestHeaders.TryAddWithoutValidation(name, value);
+        }
     }
 
     /// <summary>Endpoint có dấu <c>/</c> cuối để URL tương đối (<c>api/tags</c>) ghép đúng.</summary>

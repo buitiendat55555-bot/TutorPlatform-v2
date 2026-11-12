@@ -23,6 +23,13 @@ public sealed class AiOptions
     /// </summary>
     public bool AllowRemoteEndpoint { get; set; }
 
+    /// <summary>
+    /// Header gửi kèm mọi yêu cầu tới Ollama (vd. Cloudflare Access service token: <c>CF-Access-Client-Id</c>, <c>CF-Access-Client-Secret</c>).
+    /// BẮT BUỘC khi <see cref="AllowRemoteEndpoint"/> = true và endpoint không phải máy cục bộ: không để Ollama từ xa mở không xác thực.
+    /// Đặt giá trị bằng user-secrets/biến môi trường (<c>AI__EndpointHeaders__CF-Access-Client-Id</c>), không commit.
+    /// </summary>
+    public Dictionary<string, string> EndpointHeaders { get; set; } = [];
+
     [Required]
     public string ChatModel { get; set; } = "qwen2.5:7b-instruct";
 
@@ -223,6 +230,22 @@ public sealed class AiOptionsValidator : IValidateOptions<AiOptions>
             return ValidateOptionsResult.Fail(
                 "AI:Endpoint chỉ được là máy cục bộ (localhost, 127.0.0.1, host.docker.internal hoặc service 'ollama'). "
                     + "Đặt AI:AllowRemoteEndpoint=true nếu endpoint là Ollama trên máy của bạn qua đường hầm."
+            );
+        }
+
+        if (
+            !IsLocalHost(uri.Host)
+            && (
+                options.EndpointHeaders.Count == 0
+                || options.EndpointHeaders.Any(h =>
+                    string.IsNullOrWhiteSpace(h.Key) || string.IsNullOrWhiteSpace(h.Value)
+                )
+            )
+        )
+        {
+            return ValidateOptionsResult.Fail(
+                "AI:EndpointHeaders là bắt buộc khi AI:Endpoint không phải máy cục bộ (AllowRemoteEndpoint=true): "
+                    + "đặt header xác thực (vd. Cloudflare Access service token), khoá và giá trị không được rỗng."
             );
         }
 

@@ -14,8 +14,15 @@ public sealed class FakeAiBehavior
         "Đây là câu trả lời mẫu từ trợ giảng giả lập, dựa trên tài liệu của bạn [1]. Hãy thử viết lại bài toán từng bước nhé.";
 
     private readonly System.Collections.Concurrent.ConcurrentQueue<string> _replies = new();
+    private readonly TimeSpan _defaultTokenDelay;
     private int _cancelled;
     private int _calls;
+
+    public FakeAiBehavior(TimeSpan defaultTokenDelay = default)
+    {
+        _defaultTokenDelay = defaultTokenDelay;
+        TokenDelay = defaultTokenDelay;
+    }
 
     /// <summary>Độ trễ giữa các từ.</summary>
     public TimeSpan TokenDelay { get; set; }
@@ -72,7 +79,7 @@ public sealed class FakeAiBehavior
 
     public void Reset()
     {
-        TokenDelay = TimeSpan.Zero;
+        TokenDelay = _defaultTokenDelay;
         _replies.Clear();
         Reply = null;
         ThrowOnStart = null;
