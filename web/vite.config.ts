@@ -1,9 +1,13 @@
 /// <reference types="vitest/config" />
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+
+import { buildPagesHeaders } from './build/pagesHeaders.ts'
 
 /** Bản build production phải biết địa chỉ API (không mặc định localhost của người dùng). */
 function requireApiBaseUrl(): Plugin {
@@ -20,9 +24,36 @@ function requireApiBaseUrl(): Plugin {
   }
 }
 
+/**
+ * Cloudflare Pages: sinh `dist/_headers` (CSP theo origin API, header bảo mật, cache assets) và chặn
+ * `404.html` ở gốc (có tệp này Pages tắt chế độ SPA mặc định: đường dẫn lạ không còn trả index.html).
+ */
+function cloudflarePagesHeaders(): Plugin {
+  let apiBaseUrl = ''
+  let publicDir = ''
+  return {
+    name: 'tp-cloudflare-pages-headers',
+    apply: 'build',
+    configResolved(config) {
+      apiBaseUrl = config.env.VITE_API_BASE_URL?.trim() ?? ''
+      publicDir = config.publicDir
+    },
+    generateBundle(_options, bundle) {
+      if (!apiBaseUrl) return
+      if ('404.html' in bundle || (publicDir && existsSync(join(publicDir, '404.html'))))
+        this.error('404.html would disable Cloudflare Pages SPA fallback.')
+      this.emitFile({
+        type: 'asset',
+        fileName: '_headers',
+        source: buildPagesHeaders({ apiBaseUrl }),
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), requireApiBaseUrl()],
+  plugins: [react(), tailwindcss(), requireApiBaseUrl(), cloudflarePagesHeaders()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -50,7 +81,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'build/**/*.test.ts'],
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     restoreMocks: true,

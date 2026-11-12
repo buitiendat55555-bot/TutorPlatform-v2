@@ -117,6 +117,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      - name: CSP + header Cloudflare Pages trên bản build (dist/_headers)
+        run: npm run e2e:pages
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
