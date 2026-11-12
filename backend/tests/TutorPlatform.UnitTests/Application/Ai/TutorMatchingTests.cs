@@ -216,6 +216,12 @@ public class TutorMatchingTests
     [InlineData("không quá 1,5 triệu một giờ", 1_500_000)]
     [InlineData("tối đa 250 nghìn", 250_000)]
     [InlineData("dưới 300000", 300_000)]
+    [InlineData("dưới 300.000", 300_000)]
+    [InlineData("dưới 300.000 ₫", 300_000)]
+    [InlineData("không quá 300.000đ một giờ", 300_000)]
+    [InlineData("tối đa 500.000 đồng", 500_000)]
+    [InlineData("ngân sách 300,000 vnđ", 300_000)]
+    [InlineData("dưới 1.5 triệu", 1_500_000)]
     public async Task Extract_ParsesBudgetPhrases(string need, int expected)
     {
         var result = await Extractor(new FakeAiBehavior { Reply = "{}" })

@@ -240,10 +240,22 @@ public sealed partial class NeedFilterExtractor(
     private static decimal? BudgetFromText(string need)
     {
         var match = Budget().Match(need);
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        var unit = match.Groups[3].Value.ToLowerInvariant();
+        var number = match.Groups[2].Value;
+        // "300.000" / "1.500.000" (không đơn vị) là dấu phân cách hàng nghìn kiểu Việt Nam, không phải số thập phân.
+        number =
+            unit is "" or "đ" or "₫" or "đồng" or "vnd" or "vnđ"
+            && ThousandsGrouped().IsMatch(number)
+                ? number.Replace(".", string.Empty).Replace(",", string.Empty)
+                : number.Replace(',', '.');
         if (
-            !match.Success
-            || !decimal.TryParse(
-                match.Groups[2].Value.Replace(',', '.'),
+            !decimal.TryParse(
+                number,
                 NumberStyles.AllowDecimalPoint,
                 CultureInfo.InvariantCulture,
                 out var amount
@@ -253,7 +265,6 @@ public sealed partial class NeedFilterExtractor(
             return null;
         }
 
-        var unit = match.Groups[3].Value.ToLowerInvariant();
         var vnd = unit switch
         {
             "k" or "nghìn" or "ngàn" => amount * 1_000m,
@@ -270,10 +281,13 @@ public sealed partial class NeedFilterExtractor(
     private static partial Regex ClassNumber();
 
     [GeneratedRegex(
-        @"(dưới|không\s+quá|tối\s+đa|ngân\s+sách)\s*(\d+(?:[.,]\d+)?)\s*(k|nghìn|ngàn|triệu|tr)?\b",
+        @"(dưới|không\s+quá|tối\s+đa|ngân\s+sách)\s*(\d+(?:[.,]\d+)*)\s*(k|nghìn|ngàn|triệu|tr|đồng|vnđ|vnd|đ|₫)?(?![\p{L}\p{N}])",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
     )]
     private static partial Regex Budget();
+
+    [GeneratedRegex(@"^\d{1,3}(?:[.,]\d{3})+$", RegexOptions.CultureInvariant)]
+    private static partial Regex ThousandsGrouped();
 }
 
 /// <summary>Bộ lọc đã trích kèm số token đầu ra model đã sinh (0 khi chỉ dùng phần xác định).</summary>
