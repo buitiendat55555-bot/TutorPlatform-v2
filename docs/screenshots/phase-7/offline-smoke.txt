@@ -1,0 +1,71 @@
+# Kiểm chứng offline lớp (b) - GĐ7. Cấu hình: infra/docker-compose.offline.yml (mạng `internal: true`), api build từ infra/Dockerfile.api,
+# Ollama 0.40.13 TRONG CONTAINER (CPU, không GPU) mount chỉ đọc thư mục model có sẵn của máy (không tải gì), chat qwen2.5:3b-instruct,
+# embedding nomic-embed-text, Whisper ggml-base mount ai/models. CSDL riêng (volume offline_pgdata), KHÔNG đụng CSDL dev.
+# Giới hạn: (1) dùng 3B trên CPU vì RAM 16 GB không đủ chạy 7B trong container cùng Docker; (2) tệp wav mẫu không có giọng thật nên
+# văn bản STT rỗng; (3) container `edge` (socat) nằm ở cả hai mạng chỉ để publish cổng 127.0.0.1, api/ollama/postgres không có đường ra;
+# (4) lớp (c) tắt Wi-Fi thật chưa làm.
+Thời điểm: 2026-11-12T05:20:54Z   API: http://127.0.0.1:5081
+
+=== 0. Chứng minh không có Internet trong mạng nội bộ (kỳ vọng: thất bại) ===
+[api] curl -m 5 https://example.com -> exit=6  (curl: (6) Could not resolve host: example.com
+000)
+OK   api không ra được Internet
+[ollama] không có curl, bỏ qua
+[postgres] không có curl, bỏ qua
+[ollama] kiểm bằng ollama pull (cần registry ngoài, kỳ vọng lỗi):
+pulling manifest 
+Error: pull model manifest: Get "https://registry.ollama.ai/v2/library/busybox-khong-ton-tai/manifests/latest": dial tcp: lookup registry.ollama.ai on 127.0.0.11:53: server misbehaving
+
+=== 1. Chờ API sẵn sàng ===
+GET /health -> Healthy
+OK   API sống
+
+=== 2. Đăng nhập học viên demo ===
+OK   có accessToken (455 ký tự)
+
+=== 3. Trạng thái AI ===
+{"available":true,"enabled":true,"chat":true,"embeddings":true,"speech":true,"model":"qwen2.5:3b-instruct","local":true,"quota":{"chatLimit":80,"chatRemaining":77,"generateLimit":20,"generateRemaining":19,"transcribeLimit":40,"transcribeRemaining":39,"outputTokenLimit":60000,"outputTokensRemaining":59068,"resetsAt":"2026-11-13T00:00:00+07:00"}}
+OK   local=true
+OK   AI sẵn sàng
+OK   speech=true (Whisper nạp được)
+
+=== 4. Tạo hội thoại + hỏi (SSE) ===
+OK   hội thoại 01a1ce33-b0b6-7416-bc30-f948ff0ae577
+      1 event: citations
+    135 event: delta
+      1 event: done
+      1 event: meta
+      1 id: 1
+      1 id: 10
+      1 id: 100
+      1 id: 101
+      1 id: 102
+      1 id: 103
+data: {"finishReason":"stop","citationsUsed":[],"usage":{"inputTokens":1111,"outputTokens":146},"ttftMs":4892}
+tổng thời gian: 14143 ms
+OK   SSE có delta + done
+
+=== 5. Upload tài liệu và chờ Ready ===
+OK   tài liệu 01a1ce2e-cd44-75c9-aafa-4b498d15485a
+status=Ready
+OK   Ready
+
+=== 6. Hỏi có trích dẫn ===
+data: {"items":[{"index":1,"documentId":"01a1ce2e-cd44-75c9-aafa-4b498d15485a","chunkId":"01a1ce2e-d47e-7368-90ed-300c8ee03f61","title":"ghi-chu-buoi-hoc-vat-ly","page":null,"snippet":"# Ghi chú buổi học Vật lí 10: Chuyển động thẳng  Ngày học: buổi thứ ba của khoá Vật lí 
+Trả lời: Theo tài liệu, xe đạp có vận tốc là 5 m/s [1].
+OK   có citations
+OK   câu trả lời có [1]
+OK   done
+
+=== 7. Sinh quiz từ tài liệu ===
+HTTP 201
+{"id":"01a1ce35-1513-7cf4-bf46-488171043a11","kind":"Quiz","title":"Trắc nghiệm: ghi-chu-buoi-hoc-vat-ly","bookingId":null,"sharedWithBooking":false,"isMine":true,"sourceDocumentIds":["01a1ce2e-cd44-75c9-aafa-4b498d15485a"],"promptVersion":"quiz@2","model":"qwen2.5:3b-instruct","createdAt":"2026-11-12T05:22:27.7315208+00:00","quiz":{"questions":[{"question":"Vận tốc của một ô tô tăn
+OK   quiz 201
+
+=== 8. Speech-to-text (Whisper trong tiến trình) ===
+{"text":"","durationMs":3000}
+HTTP 200
+OK   STT 200
+CHÚ Ý: văn bản rỗng - tệp mẫu là âm tổng hợp/không có giọng nói thật, nên chỉ chứng minh đường STT chạy offline, chưa đo độ chính xác (xem PROGRESS: giọng thật còn tồn đọng).
+
+KẾT QUẢ: ĐẠT
