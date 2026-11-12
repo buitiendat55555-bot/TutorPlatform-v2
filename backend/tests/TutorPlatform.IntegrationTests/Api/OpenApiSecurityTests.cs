@@ -20,6 +20,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/admin/users",
         "POST /api/admin/users/{id}/lock",
         "POST /api/admin/users/{id}/unlock",
+        "GET /api/admin/ai/overview",
         "GET /api/tutors/me/profile",
         "PUT /api/tutors/me/profile",
         "PUT /api/tutors/me/subjects",
