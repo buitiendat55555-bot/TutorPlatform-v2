@@ -1,12 +1,16 @@
-trùng giờ ⇒ 409 `booking.slot_taken` ([ADR 0004](docs/adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md)); tối đa `Booking:MaxPendingPerStudent` lịch chờ và 1 lịch chờ/gia sư ⇒ 409 `booking.too_many_pending`; rate limit `RateLimiting:BookingCreate` theo người dùng ⇒ 429 |# TutorPlatform
+# TutorPlatform
 
 [![CI](https://github.com/buitiendat55555-bot/TutorPlatform-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/buitiendat55555-bot/TutorPlatform-v2/actions/workflows/ci.yml)
 
 Nền tảng kết nối gia sư trực tuyến, kèm ứng dụng di động và trợ giảng AI chạy cục bộ (Ollama), không gửi dữ liệu học tập ra ngoài. Đồ án chuyên ngành.
 
 - Yêu cầu: [docs/YEU-CAU.md](docs/YEU-CAU.md)
-- Lộ trình và trạng thái: [docs/ROADMAP.md](docs/ROADMAP.md)
+- Lộ trình và trạng thái: [docs/ROADMAP.md](docs/ROADMAP.md), nhật ký số liệu thật: [docs/PROGRESS.md](docs/PROGRESS.md)
 - Quyết định kiến trúc: [docs/adr/](docs/adr/)
+- Hướng dẫn chạy chi tiết (dev, Docker, offline, APK, sự cố): [docs/HUONG-DAN-CHAY.md](docs/HUONG-DAN-CHAY.md)
+- Việc cần tài khoản/khoá để triển khai bản demo công khai: [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md)
+- Sơ đồ (Mermaid): [docs/diagrams/](docs/diagrams/) gồm [use case](docs/diagrams/use-case.md), [ERD](docs/diagrams/erd.md), [kiến trúc](docs/diagrams/kien-truc.md), [triển khai](docs/diagrams/trien-khai.md), [đặt lịch](docs/diagrams/seq-dat-lich.md), [IPN thanh toán](docs/diagrams/seq-thanh-toan-ipn.md), [trợ giảng RAG](docs/diagrams/seq-tro-giang-rag.md), [chat SignalR](docs/diagrams/seq-signalr-chat.md), [trạng thái lịch đặt](docs/diagrams/state-booking.md)
+- Tài liệu bảo vệ: [kịch bản demo](docs/bao-ve/kich-ban-demo.md), [câu hỏi dự kiến](docs/bao-ve/cau-hoi-du-kien.md)
 
 ## Cấu trúc
 
@@ -51,6 +55,8 @@ cd web && npm ci && npm run dev
 # 5. Mobile (Android emulator gọi máy chủ qua 10.0.2.2)
 cd mobile && flutter pub get && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5080
 ```
+
+Bước 3 cần `Jwt:SigningKey` và (để có dữ liệu demo) mật khẩu seed, xem hai mục "Bí mật của backend" và "Seed dữ liệu" bên dưới; chạy bằng `--launch-profile http` thì tự migrate và seed demo. Chạy trọn bộ trong Docker thay vì `dotnet run` và `npm run dev`: xem [docs/HUONG-DAN-CHAY.md](docs/HUONG-DAN-CHAY.md) (profile `app`).
 
 Không cần file `.env` để chạy với giá trị mặc định. Muốn đổi mật khẩu hay cổng: sao chép `.env.example` thành `.env` (không commit), rồi thêm `--env-file .env` vào lệnh `docker compose`. Bí mật của backend lưu bằng `dotnet user-secrets`, không ghi vào `appsettings.json`.
 
@@ -290,6 +296,36 @@ Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua S
 | `Classroom:FallbackMeetingBaseUrl` | `https://meet.jit.si/` | gốc link phòng dự phòng khi P2P không nối được; bỏ trống ⇒ không có link |
 
 Thử nhanh với dữ liệu demo: đăng nhập `khanhlinh.le@demo.tutorplatform.local` và `quan.tran@demo.tutorplatform.local` ở hai trình duyệt → `GET /api/conversations` (đã có hội thoại mẫu) → gửi tin qua hub hoặc REST, bên kia nhận `MessageReceived`. Chỉ có STUN thì một số mạng (NAT đối xứng, mạng công ty chặn UDP) không gọi video P2P được — dùng `fallbackMeetingUrl`. Trạng thái realtime (presence, bảng trắng) nằm trong bộ nhớ một instance; chạy nhiều instance cần Redis backplane (Backlog).
+
+### Trợ giảng AI cục bộ — giai đoạn 7
+
+Chạy hoàn toàn trên máy qua Ollama (`qwen2.5:7b-instruct` chat, `nomic-embed-text` embedding), không gửi dữ liệu học tập ra Internet. Kiến trúc và quyết định: [ADR 0012](docs/adr/0012-tro-giang-ai-cuc-bo.md) (cờ `AI:Provider`, SSE), [ADR 0013](docs/adr/0013-rag-pgvector.md) (RAG pgvector, trích dẫn), [ADR 0014](docs/adr/0014-model-va-phan-cung.md) (model, phần cứng, số đo, bằng chứng offline). Hợp đồng API: [docs/ai-contract.md](docs/ai-contract.md). Nhóm `/api/ai` (đăng nhập): `status`, `conversations` (+ `/{id}/messages` trả luồng SSE), `transcriptions` (Whisper), `documents` (+ `/notes`, `/{id}/chunks/{chunkId}`), sinh `quizzes`/`flashcards`/`summaries`/`study-plans`, `tutor-recommendations`, `study-items`; admin: `GET /api/admin/ai/overview` (không trả nội dung hội thoại).
+
+| Khoá cấu hình | Mặc định | Ý nghĩa |
+|---|---|---|
+| `AI:Provider` | `Ollama` | `Ollama`, `Fake` (test/CI/E2E, không cần Ollama), `Disabled` (endpoint AI trả 503 `ai.disabled`) |
+| `AI:Endpoint` | `http://localhost:11434` | chỉ nhận địa chỉ cục bộ, trừ khi `AI:AllowRemoteEndpoint=true` (bản demo công khai qua Cloudflare Tunnel) |
+| `AI:ChatModel`, `AI:EmbeddingModel` | `qwen2.5:7b-instruct`, `nomic-embed-text` | đổi model thì chạy lại `backend/scripts/eval-in-docker.sh` |
+| `AI:Quota:ChatPerDay` ... | `80`, `20` (sinh), `40` (STT) | hạn mức theo người dùng mỗi ngày |
+
+Số đo thật (máy dev RTX 3050 4 GB, 16 GB RAM): bộ đánh giá RAG với 7B đạt mọi ngưỡng (Recall@5 0,97; câu trả lời đạt 0,97; trích dẫn hợp lệ 1,00). **Thời gian tới token đầu (TTFT) chưa đạt mục tiêu dưới 3 s**: 7B nóng p50 9,25 s, 3B nóng p50 3,55 s với 5 đoạn RAG. Chạy khi ngắt Internet đã kiểm bằng test CI và mạng Docker cô lập; **chưa thử tắt Wi-Fi thật**. Chi tiết và cách khắc phục: ADR 0014.
+
+### Bảng lệnh thường dùng
+
+| Việc | Lệnh (từ gốc repo) |
+|---|---|
+| Dựng hạ tầng dev | `docker compose -f infra/docker-compose.yml up -d --wait` |
+| Chạy trọn bộ trong Docker (api + web) | `docker compose -f infra/docker-compose.yml --profile app up -d --build` (cần `APP_JWT_KEY`, `APP_ADMIN_PASSWORD`, `APP_DEMO_PASSWORD` trong shell) |
+| Tải model AI | `./ai/scripts/pull-models.sh` (`.\ai\scripts\pull-models.ps1`), thêm `--small` cho 3B |
+| Backend | `dotnet run --project backend/src/TutorPlatform.Api` (cổng 5080, tài liệu API `/scalar`) |
+| Test backend (CI) | `dotnet test backend/TutorPlatform.slnx --filter "Category!=AI"` |
+| Test backend khi Windows chặn DLL | `backend/scripts/test-in-docker.sh` |
+| Đánh giá AI với Ollama thật | `backend/scripts/eval-in-docker.sh` |
+| Migration mới | `dotnet ef migrations add <Ten> -p backend/src/TutorPlatform.Infrastructure -s backend/src/TutorPlatform.Api` |
+| Web | `cd web && npm ci && npm run dev` / `npm run lint` / `npm run test -- --run` / `npm run e2e` / `npm run gen:api` |
+| Mobile | `cd mobile && flutter pub get && flutter analyze && flutter test` |
+| Đặt lại dữ liệu demo | `infra/scripts/reset-demo.sh` (`infra/scripts/reset-demo.ps1`) |
+| Kiểm chứng offline (mạng Docker cô lập) | `docker compose -f infra/docker-compose.offline.yml up -d --build` rồi `bash ai/scripts/offline-smoke.sh` |
 
 ## Kiểm thử
 
