@@ -1,0 +1,125 @@
+﻿{
+    "date":  "2026-11-12T11:40:33.5424181+07:00",
+    "model":  "qwen2.5:7b-instruct",
+    "endpoint":  "http://localhost:11434",
+    "numCtx":  4096,
+    "numPredict":  160,
+    "ragChunks":  5,
+    "hardware":  {
+                     "cpu":  "12th Gen Intel(R) Core(TM) i5-12500H",
+                     "gpu":  "NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB",
+                     "ramFreeMbAtStart":  5543,
+                     "ramTotalMb":  16088
+                 },
+    "ollamaPs":  "NAME                   ID              SIZE      PROCESSOR          CONTEXT    RUNNER      UNTIL               \r\nqwen2.5:7b-instruct    845dbda0ea48    5.2 GB    52%/48% CPU/GPU    4096       llamacpp    29 minutes from now",
+    "cold":  {
+                 "ttftMs":  22834,
+                 "totalMs":  30225,
+                 "promptTokens":  2674,
+                 "outputTokens":  81,
+                 "promptEvalMs":  12030,
+                 "loadMs":  10753,
+                 "tokensPerSec":  10.91
+             },
+    "warm":  [
+                 {
+                     "ttftMs":  9274,
+                     "totalMs":  17292,
+                     "promptTokens":  2671,
+                     "outputTokens":  81,
+                     "promptEvalMs":  9179,
+                     "loadMs":  15,
+                     "tokensPerSec":  10.1
+                 },
+                 {
+                     "ttftMs":  9306,
+                     "totalMs":  14495,
+                     "promptTokens":  2673,
+                     "outputTokens":  57,
+                     "promptEvalMs":  9122,
+                     "loadMs":  7,
+                     "tokensPerSec":  10.99
+                 },
+                 {
+                     "ttftMs":  9369,
+                     "totalMs":  14337,
+                     "promptTokens":  2673,
+                     "outputTokens":  57,
+                     "promptEvalMs":  9225,
+                     "loadMs":  6,
+                     "tokensPerSec":  11.47
+                 },
+                 {
+                     "ttftMs":  9244,
+                     "totalMs":  16378,
+                     "promptTokens":  2674,
+                     "outputTokens":  77,
+                     "promptEvalMs":  9096,
+                     "loadMs":  10,
+                     "tokensPerSec":  10.79
+                 },
+                 {
+                     "ttftMs":  9228,
+                     "totalMs":  14655,
+                     "promptTokens":  2673,
+                     "outputTokens":  61,
+                     "promptEvalMs":  9071,
+                     "loadMs":  15,
+                     "tokensPerSec":  11.24
+                 },
+                 {
+                     "ttftMs":  9127,
+                     "totalMs":  18052,
+                     "promptTokens":  2672,
+                     "outputTokens":  95,
+                     "promptEvalMs":  9030,
+                     "loadMs":  6,
+                     "tokensPerSec":  10.64
+                 },
+                 {
+                     "ttftMs":  9250,
+                     "totalMs":  16240,
+                     "promptTokens":  2673,
+                     "outputTokens":  75,
+                     "promptEvalMs":  9149,
+                     "loadMs":  12,
+                     "tokensPerSec":  10.73
+                 },
+                 {
+                     "ttftMs":  9499,
+                     "totalMs":  16996,
+                     "promptTokens":  2674,
+                     "outputTokens":  81,
+                     "promptEvalMs":  9394,
+                     "loadMs":  6,
+                     "tokensPerSec":  10.8
+                 },
+                 {
+                     "ttftMs":  9621,
+                     "totalMs":  14775,
+                     "promptTokens":  2675,
+                     "outputTokens":  57,
+                     "promptEvalMs":  9468,
+                     "loadMs":  7,
+                     "tokensPerSec":  11.06
+                 },
+                 {
+                     "ttftMs":  9185,
+                     "totalMs":  15988,
+                     "promptTokens":  2675,
+                     "outputTokens":  75,
+                     "promptEvalMs":  9072,
+                     "loadMs":  17,
+                     "tokensPerSec":  11.02
+                 }
+             ],
+    "summary":  {
+                    "warmN":  10,
+                    "ttftP50Ms":  9250,
+                    "ttftP95Ms":  9621,
+                    "ttftMinMs":  9127,
+                    "ttftMaxMs":  9621,
+                    "tokensPerSecMedian":  10.8,
+                    "under3sWarm":  0
+                }
+}

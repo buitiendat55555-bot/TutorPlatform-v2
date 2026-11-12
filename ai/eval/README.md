@@ -53,5 +53,7 @@ Thêm một dòng JSON vào tệp phù hợp, giữ `id` duy nhất. Không sử
 | `...qwen2.5-7b-instruct-...-7b-hybrid4.json` | 7B, vector + xác nhận từ khoá (`AI__Rag__Hybrid=true`, mặc định) | **Đạt mọi ngưỡng**; xem bảng và đánh đổi ở `docs/adr/0013-rag-pgvector.md` |
 | `...qwen2.5-3b-instruct-...-lan3.json` | 3B, chỉ vector | Không đạt (câu trả lời đạt 0,70; trích dẫn 0,77; không bịa nguồn 0,00) |
 | `tutor-match-...-qwen2.5-7b-instruct-nomic-embed-text-7b.json` | 7B + nomic-embed-text, gợi ý gia sư | 5/5 câu có gia sư kỳ vọng trong top-3 (bộ lọc xác định + vector) |
+| `2026-11-12-...-7b-instruct-...-gd7-final.json` (+ `tutor-match-2026-11-12-...`) | 7B + lai, sau khi đổi phạm vi RAG (M1)/prompt (chạy cuối GĐ7) | **Đạt mọi ngưỡng** (có trích dẫn 0,90 đúng ngưỡng); bảng ở ADR 0014 |
+| `ttft-2026-11-12-*.json` | Đo TTFT 7B và 3B (`ai/scripts/bench-ttft.ps1`) | 7B nóng p50 9,25 s; 3B p50 3,55 s: chưa đạt < 3 s trên GPU 4 GB |
 
 `progress.log` (nhật ký tiến độ, kèm khoảng cách cosine từng câu) không được commit.
