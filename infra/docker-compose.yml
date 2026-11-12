@@ -27,7 +27,7 @@ services:
   # Bật bằng --profile ollama khi máy KHÔNG cài Ollama trực tiếp (cài trực tiếp trên Windows/macOS dùng GPU dễ hơn).
   # Hai cách đều nghe ở cổng 11434 nên backend không cần đổi cấu hình.
   ollama:
-    image: ollama/ollama:0.40.13
+    image: ollama/ollama:0.40.14
     profiles: ["ollama"]
     restart: unless-stopped
     environment:
