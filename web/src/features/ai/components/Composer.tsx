@@ -253,7 +253,7 @@ export function Composer({
           aria-label={t.label}
           aria-describedby={value.length > 1800 ? counterId : undefined}
           aria-invalid={tooLong || undefined}
-          className="max-h-60 min-h-14 w-full resize-none bg-transparent px-1 text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+          className="max-h-60 min-h-14 w-full resize-none rounded-control bg-transparent px-1 text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed"
         />
       )}
 
