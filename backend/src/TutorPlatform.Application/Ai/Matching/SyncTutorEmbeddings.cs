@@ -26,6 +26,8 @@ public sealed partial class SyncTutorEmbeddingsCommandHandler(
     ILogger<SyncTutorEmbeddingsCommandHandler> logger
 ) : ICommandHandler<SyncTutorEmbeddingsCommand, int>
 {
+    private static readonly TimeSpan LeaseDuration = TimeSpan.FromMinutes(5);
+
     public async ValueTask<int> Handle(
         SyncTutorEmbeddingsCommand command,
         CancellationToken cancellationToken
@@ -38,12 +40,27 @@ public sealed partial class SyncTutorEmbeddingsCommandHandler(
             return 0;
         }
 
-        var ids = await store.ClaimStaleAsync(command.BatchSize, cancellationToken);
+        var now = time.GetUtcNow();
+        // Lease tròn giây (timestamptz so sánh bằng nhau tuyệt đối); tiến trình chết thì hết lease là hồ sơ được nhận lại.
+        var leaseUntil = new DateTimeOffset(
+            (now + LeaseDuration).UtcDateTime.Ticks
+                / TimeSpan.TicksPerSecond
+                * TimeSpan.TicksPerSecond,
+            TimeSpan.Zero
+        );
+        var ids = await store.ClaimStaleAsync(
+            command.BatchSize,
+            now,
+            leaseUntil,
+            cancellationToken
+        );
         for (var i = 0; i < ids.Count; i++)
         {
             try
             {
                 await SyncOneAsync(ids[i], cancellationToken);
+                // Chỉ xoá cờ stale SAU khi đã ghi xong; hồ sơ bị sửa giữa chừng (mất lease) vẫn stale cho vòng sau.
+                await store.CompleteAsync(ids[i], leaseUntil, cancellationToken);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {

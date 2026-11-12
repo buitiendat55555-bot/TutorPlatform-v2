@@ -77,10 +77,22 @@ public sealed class TutorProfile : AuditableEntity
 
     /// <summary>
     /// Văn bản dùng để gợi ý bằng embedding (giới thiệu, môn–cấp, hình thức, khu vực, kinh nghiệm) hoặc trạng thái duyệt đã đổi,
-    /// cần đồng bộ lại vector. Đặt trong cùng giao dịch với thay đổi; <c>TutorEmbeddingSyncWorker</c> nhận việc và xoá cờ (A15).
+    /// cần đồng bộ lại vector. Đặt trong cùng giao dịch với thay đổi; <c>TutorEmbeddingSyncWorker</c> nhận việc (lease) và chỉ xoá cờ sau khi ghi embedding (A15).
     /// Hồ sơ mới mặc định cần đồng bộ.
     /// </summary>
     public bool EmbeddingStale { get; private set; } = true;
+
+    /// <summary>
+    /// Worker đang giữ hồ sơ này tới mốc này (lease): <c>embedding_stale</c> chỉ được xoá SAU khi đã ghi embedding và nếu lease
+    /// còn nguyên. Mọi lần sửa nội dung xoá lease (<see cref="MarkEmbeddingStale"/>) nên bản sửa giữa chừng không bị mất.
+    /// </summary>
+    public DateTimeOffset? EmbeddingClaimedUntil { get; private set; }
+
+    private void MarkEmbeddingStale()
+    {
+        EmbeddingStale = true;
+        EmbeddingClaimedUntil = null;
+    }
 
     public IReadOnlyCollection<TutorSubject> Subjects => _subjects.AsReadOnly();
 
@@ -173,7 +185,7 @@ public sealed class TutorProfile : AuditableEntity
             || Area != validArea
         )
         {
-            EmbeddingStale = true;
+            MarkEmbeddingStale();
         }
 
         Bio = validBio;
@@ -186,7 +198,7 @@ public sealed class TutorProfile : AuditableEntity
     {
         EnsurePending();
         Status = TutorStatus.Approved;
-        EmbeddingStale = true;
+        MarkEmbeddingStale();
         RejectionReason = null;
     }
 
@@ -203,7 +215,7 @@ public sealed class TutorProfile : AuditableEntity
             )
         );
         Status = TutorStatus.Rejected;
-        EmbeddingStale = true;
+        MarkEmbeddingStale();
     }
 
     public void AddSubject(Guid subjectId, Guid gradeLevelId)
@@ -223,7 +235,7 @@ public sealed class TutorProfile : AuditableEntity
         }
 
         _subjects.Add(new TutorSubject(Id, subjectId, gradeLevelId));
-        EmbeddingStale = true;
+        MarkEmbeddingStale();
     }
 
     public void RemoveSubject(Guid subjectId, Guid gradeLevelId)
@@ -232,7 +244,7 @@ public sealed class TutorProfile : AuditableEntity
             _subjects.RemoveAll(s => s.SubjectId == subjectId && s.GradeLevelId == gradeLevelId) > 0
         )
         {
-            EmbeddingStale = true;
+            MarkEmbeddingStale();
         }
     }
 
@@ -253,7 +265,7 @@ public sealed class TutorProfile : AuditableEntity
 
         Status = TutorStatus.Pending;
         RejectionReason = null;
-        EmbeddingStale = true;
+        MarkEmbeddingStale();
     }
 
     /// <summary>Đặt/xoá (<c>null</c> hoặc rỗng) video giới thiệu: URL https của YouTube hoặc Vimeo.</summary>
@@ -316,7 +328,7 @@ public sealed class TutorProfile : AuditableEntity
 
         if (_subjects.RemoveAll(s => !list.Contains((s.SubjectId, s.GradeLevelId))) > 0)
         {
-            EmbeddingStale = true;
+            MarkEmbeddingStale();
         }
 
         foreach (var (subjectId, gradeLevelId) in list)

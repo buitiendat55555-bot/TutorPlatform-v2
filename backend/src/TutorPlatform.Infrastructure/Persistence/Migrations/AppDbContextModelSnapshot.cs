@@ -1742,6 +1742,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("EmbeddingClaimedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("embedding_claimed_until");
+
                     b.Property<bool>("EmbeddingStale")
                         .HasColumnType("boolean")
                         .HasColumnName("embedding_stale");

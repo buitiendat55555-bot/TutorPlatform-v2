@@ -13,16 +13,19 @@ public sealed class PgTutorEmbeddingStore(AppDbContext db) : ITutorEmbeddingStor
 {
     public async Task<IReadOnlyList<Guid>> ClaimStaleAsync(
         int batchSize,
+        DateTimeOffset now,
+        DateTimeOffset leaseUntil,
         CancellationToken cancellationToken
     ) =>
         await db
             .Database.SqlQuery<Guid>(
                 $"""
                 UPDATE tutor_profiles
-                SET embedding_stale = false
+                SET embedding_claimed_until = {leaseUntil}
                 WHERE id IN (
                     SELECT id FROM tutor_profiles
                     WHERE embedding_stale
+                      AND (embedding_claimed_until IS NULL OR embedding_claimed_until < {now})
                     ORDER BY created_at
                     LIMIT {batchSize}
                     FOR UPDATE SKIP LOCKED
@@ -31,6 +34,20 @@ public sealed class PgTutorEmbeddingStore(AppDbContext db) : ITutorEmbeddingStor
                 """
             )
             .ToListAsync(cancellationToken);
+
+    public async Task CompleteAsync(
+        Guid tutorProfileId,
+        DateTimeOffset leaseUntil,
+        CancellationToken cancellationToken
+    ) =>
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            UPDATE tutor_profiles
+            SET embedding_stale = false, embedding_claimed_until = NULL
+            WHERE id = {tutorProfileId} AND embedding_claimed_until = {leaseUntil}
+            """,
+            cancellationToken
+        );
 
     public async Task ReleaseAsync(
         IReadOnlyCollection<Guid> ids,
@@ -44,7 +61,7 @@ public sealed class PgTutorEmbeddingStore(AppDbContext db) : ITutorEmbeddingStor
 
         var array = ids.ToArray();
         await db.Database.ExecuteSqlInterpolatedAsync(
-            $"UPDATE tutor_profiles SET embedding_stale = true WHERE id = ANY({array})",
+            $"UPDATE tutor_profiles SET embedding_stale = true, embedding_claimed_until = NULL WHERE id = ANY({array})",
             cancellationToken
         );
     }

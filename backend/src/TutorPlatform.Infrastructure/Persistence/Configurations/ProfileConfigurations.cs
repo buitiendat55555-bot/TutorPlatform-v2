@@ -66,6 +66,7 @@ internal sealed class TutorProfileConfiguration : IEntityTypeConfiguration<Tutor
         builder.HasIndex(p => p.Status);
         // Worker đồng bộ embedding chỉ quét các hồ sơ đang chờ (chỉ mục từng phần nên nhỏ).
         builder.HasIndex(p => p.EmbeddingStale).HasFilter("embedding_stale");
+        builder.Property(p => p.EmbeddingClaimedUntil);
 
         builder
             .HasOne<AppUser>()

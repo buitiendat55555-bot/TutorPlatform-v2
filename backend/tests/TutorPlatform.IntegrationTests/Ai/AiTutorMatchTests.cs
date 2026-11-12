@@ -213,6 +213,78 @@ public class AiTutorMatchTests(ApiFactory factory) : AiTestBase(factory)
     }
 
     [Fact]
+    public async Task Claim_KeepsStaleFlag_UntilCompleted_AndExpiredLeaseIsReclaimed()
+    {
+        await SeedCatalogAsync();
+        var id = await TutorAsync("A", 150_000m, TeachingMode.Online, "Dạy hình học", _math, _thpt);
+        var now = Factory.Time.GetUtcNow();
+        var lease = new DateTimeOffset(
+            now.UtcDateTime.AddMinutes(5).Date.AddHours(12),
+            TimeSpan.Zero
+        );
+        await using var scope = Factory.CreateScope();
+        var store = scope.ServiceProvider.GetRequiredService<ITutorEmbeddingStore>();
+
+        (await store.ClaimStaleAsync(10, now, lease, Ct)).ShouldContain(id);
+
+        // Tiến trình "chết": cờ vẫn stale, worker khác không giành được khi lease còn hạn, nhận lại được khi lease hết hạn.
+        (await IsStaleAsync(id)).ShouldBeTrue();
+        (await store.ClaimStaleAsync(10, now, lease.AddMinutes(5), Ct)).ShouldNotContain(id);
+        (
+            await store.ClaimStaleAsync(10, lease.AddSeconds(1), lease.AddMinutes(10), Ct)
+        ).ShouldContain(id);
+    }
+
+    [Fact]
+    public async Task Complete_AfterEditDuringProcessing_KeepsStaleSoTheEditIsNotLost()
+    {
+        await SeedCatalogAsync();
+        var id = await TutorAsync("A", 150_000m, TeachingMode.Online, "Dạy hình học", _math, _thpt);
+        await SyncAsync();
+        (await IsStaleAsync(id)).ShouldBeFalse();
+        await MutateAsync(id, t => t.UpdateDetails("Bản mô tả cũ", 3, TeachingMode.Online, null));
+        var now = Factory.Time.GetUtcNow();
+        var lease = new DateTimeOffset(
+            now.UtcDateTime.AddMinutes(5).Date.AddHours(12),
+            TimeSpan.Zero
+        );
+        await using (var scope = Factory.CreateScope())
+        {
+            var store = scope.ServiceProvider.GetRequiredService<ITutorEmbeddingStore>();
+            (await store.ClaimStaleAsync(10, now, lease, Ct)).ShouldContain(id);
+        }
+
+        // Gia sư sửa hồ sơ trong lúc worker đang embed bản cũ.
+        await MutateAsync(id, t => t.UpdateDetails("Bản mô tả mới", 4, TeachingMode.Online, null));
+        await using (var scope = Factory.CreateScope())
+        {
+            var store = scope.ServiceProvider.GetRequiredService<ITutorEmbeddingStore>();
+            await store.CompleteAsync(id, lease, Ct);
+        }
+
+        (await IsStaleAsync(id)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Complete_WithoutInterference_ClearsStale()
+    {
+        await SeedCatalogAsync();
+        var id = await TutorAsync("A", 150_000m, TeachingMode.Online, "Dạy hình học", _math, _thpt);
+        var now = Factory.Time.GetUtcNow();
+        var lease = new DateTimeOffset(
+            now.UtcDateTime.AddMinutes(5).Date.AddHours(12),
+            TimeSpan.Zero
+        );
+        await using var scope = Factory.CreateScope();
+        var store = scope.ServiceProvider.GetRequiredService<ITutorEmbeddingStore>();
+        await store.ClaimStaleAsync(10, now, lease, Ct);
+
+        await store.CompleteAsync(id, lease, Ct);
+
+        (await IsStaleAsync(id)).ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task Sync_UnchangedContent_DoesNotEmbedAgain_ChangedBioDoes()
     {
         await SeedCatalogAsync();
