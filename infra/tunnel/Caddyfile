@@ -1,0 +1,26 @@
+# Cổng xác thực đứng trước Ollama. Chỉ request có header X-Tunnel-Key đúng mới được chuyển tiếp; còn lại 401.
+# Backend gửi header này nhờ AI__EndpointHeaders__X-Tunnel-Key (cùng giá trị với TUNNEL_SECRET).
+# Ghi chú: so khớp header của Caddy không phải so sánh thời gian hằng; chấp nhận được vì bí mật dài, ngẫu nhiên và
+# có thể đổi bất kỳ lúc nào. Muốn chặt hơn: dùng thêm Cloudflare Access service token.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	@authorized header X-Tunnel-Key {env.TUNNEL_SECRET}
+
+	handle @authorized {
+		reverse_proxy {$OLLAMA_UPSTREAM} {
+			# Không bắt đệm: Ollama stream NDJSON từng token.
+			flush_interval -1
+			header_up -X-Tunnel-Key
+			# Ollama chỉ nhận Host nội bộ.
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	handle {
+		respond "Unauthorized" 401
+	}
+}
