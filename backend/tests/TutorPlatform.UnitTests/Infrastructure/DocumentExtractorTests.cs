@@ -150,6 +150,23 @@ public class DocumentExtractorTests
     }
 
     [Fact]
+    public async Task Pdf_ExceedingExtractionTimeout_IsUnreadable_NotHanging()
+    {
+        await using var stream = new MemoryStream(BuildPdf("a page of text"));
+
+        var result = await _extractor
+            .ExtractAsync(
+                stream,
+                DocumentKind.Pdf,
+                new ExtractionLimits(100, 200_000, TimeSpan.Zero),
+                TestContext.Current.CancellationToken
+            )
+            .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        result.Failure.ShouldBe(ExtractionFailure.Unreadable);
+    }
+
+    [Fact]
     public async Task Pdf_Garbage_IsUnreadable_NotAnException()
     {
         await using var stream = new MemoryStream("%PDF-1.4 this is not a pdf at all"u8.ToArray());

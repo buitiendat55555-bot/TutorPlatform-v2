@@ -121,7 +121,7 @@ public sealed partial class StructuredGenerator(
                 Log.TimedOut(logger, spec.Name, attempt);
                 return AiErrors.Timeout;
             }
-            catch (Exception ex) when (IsConnectionFailure(ex))
+            catch (Exception ex) when (AiFailure.IsConnectionFailure(ex))
             {
                 availability.ReportConnectionFailure();
                 Log.ConnectionLost(logger, spec.Name, ex.GetType().Name);
@@ -214,25 +214,6 @@ public sealed partial class StructuredGenerator(
         var start = text.IndexOf('{', StringComparison.Ordinal);
         var end = text.LastIndexOf('}');
         return start >= 0 && end > start ? text[start..(end + 1)] : null;
-    }
-
-    private static bool IsConnectionFailure(Exception ex)
-    {
-        for (var e = ex; e is not null; e = e.InnerException)
-        {
-            if (
-                e
-                is HttpRequestException
-                    or System.Net.Sockets.SocketException
-                    or IOException
-                    or TimeoutException
-            )
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static partial class Log

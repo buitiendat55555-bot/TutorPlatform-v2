@@ -53,7 +53,7 @@ public sealed partial class SyncTutorEmbeddingsCommandHandler(
             catch (Exception ex)
             {
                 // Lỗi mạng làm cả lô dừng; lỗi khác chỉ hồ sơ này thử lại (vòng sau).
-                var network = IsConnectionFailure(ex);
+                var network = AiFailure.IsConnectionFailure(ex);
                 if (network)
                 {
                     availability.ReportConnectionFailure();
@@ -133,25 +133,6 @@ public sealed partial class SyncTutorEmbeddingsCommandHandler(
             time.GetUtcNow(),
             cancellationToken
         );
-    }
-
-    private static bool IsConnectionFailure(Exception ex)
-    {
-        for (var e = ex; e is not null; e = e.InnerException)
-        {
-            if (
-                e
-                is HttpRequestException
-                    or System.Net.Sockets.SocketException
-                    or IOException
-                    or TimeoutException
-            )
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static partial class SyncLog

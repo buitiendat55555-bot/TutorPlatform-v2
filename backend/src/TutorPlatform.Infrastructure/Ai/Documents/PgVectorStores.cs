@@ -81,20 +81,37 @@ public sealed class PgDocumentClaimer(AppDbContext db) : IDocumentClaimer
         var staleBefore = now - staleAfter;
         var pending = nameof(DocumentStatus.Pending);
         var processing = nameof(DocumentStatus.Processing);
+        var failed = nameof(DocumentStatus.Failed);
+        var maxAttempts = LearningDocument.MaxAttempts;
+        const string failedCode = "ai.document_processing_failed";
+        // Tài liệu Processing quá cũ (worker chết giữa chừng, có thể do chính nó làm sập tiến trình) tính một lần lỗi; quá
+        // MaxAttempts thì Failed thay vì nhận lại mãi. Chỉ trả những tài liệu thực sự được nhận (không trả cái vừa Failed).
         return await db
             .Database.SqlQuery<Guid>(
                 $"""
-                UPDATE learning_documents
-                SET status = {processing}, processing_started_at = {now}
-                WHERE id IN (
+                WITH picked AS (
                     SELECT id FROM learning_documents
                     WHERE (status = {pending} AND next_attempt_at <= {now})
                        OR (status = {processing} AND processing_started_at < {staleBefore})
                     ORDER BY created_at
                     LIMIT {batchSize}
                     FOR UPDATE SKIP LOCKED
+                ), updated AS (
+                    UPDATE learning_documents d
+                    SET attempts = CASE WHEN d.status = {processing} THEN d.attempts + 1 ELSE d.attempts END,
+                        status = CASE WHEN d.status = {processing} AND d.attempts + 1 >= {maxAttempts}
+                                      THEN {failed} ELSE {processing} END,
+                        error_code = CASE WHEN d.status = {processing} AND d.attempts + 1 >= {maxAttempts}
+                                          THEN {failedCode} ELSE d.error_code END,
+                        processed_at = CASE WHEN d.status = {processing} AND d.attempts + 1 >= {maxAttempts}
+                                            THEN {now} ELSE d.processed_at END,
+                        processing_started_at = CASE WHEN d.status = {processing} AND d.attempts + 1 >= {maxAttempts}
+                                                     THEN NULL ELSE {now} END
+                    FROM picked
+                    WHERE d.id = picked.id
+                    RETURNING d.id, d.status
                 )
-                RETURNING id AS "Value"
+                SELECT id AS "Value" FROM updated WHERE status = {processing}
                 """
             )
             .ToListAsync(cancellationToken);

@@ -581,6 +581,77 @@ public class AiDocumentTests(ApiFactory factory) : AiTestBase(factory)
         (await DocAsync(id)).Status.ShouldBe(DocumentStatus.Ready);
     }
 
+    [Fact]
+    public async Task Processing_StaleDocumentThatKeepsDying_BecomesFailedAfterMaxAttempts()
+    {
+        using var user = await NewUserAsync();
+        var id = await NoteOkAsync(
+            user.Client,
+            "Ghi chú",
+            "Nội dung ghi chú về đạo hàm của hàm số bậc hai."
+        );
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var started = Factory.Time.GetUtcNow() - TimeSpan.FromMinutes(30);
+            var attempts = LearningDocument.MaxAttempts - 1;
+            await db
+                .LearningDocuments.Where(d => d.Id == id)
+                .ExecuteUpdateAsync(
+                    s =>
+                        s.SetProperty(d => d.Status, DocumentStatus.Processing)
+                            .SetProperty(d => d.Attempts, attempts)
+                            .SetProperty(d => d.ProcessingStartedAt, started),
+                    Ct
+                );
+        }
+
+        // Nhận lại lần này là lần lỗi thứ MaxAttempts: không xử lý nữa, đánh dấu Failed.
+        (await ProcessAsync()).ShouldBe(0);
+
+        var doc = await DocAsync(id);
+        doc.Status.ShouldBe(DocumentStatus.Failed);
+        doc.Attempts.ShouldBe(LearningDocument.MaxAttempts);
+        doc.ErrorCode.ShouldBe("ai.document_processing_failed");
+    }
+
+    [Fact]
+    public async Task Claim_TwoWorkersConcurrently_NeverTakeTheSameDocument()
+    {
+        using var user = await NewUserAsync();
+        var created = new List<Guid>();
+        for (var i = 0; i < 6; i++)
+        {
+            created.Add(
+                await NoteOkAsync(
+                    user.Client,
+                    $"Ghi chú {i}",
+                    $"Nội dung ghi chú số {i} về đạo hàm."
+                )
+            );
+        }
+
+        async Task<IReadOnlyList<Guid>> WorkerAsync()
+        {
+            await using var scope = Factory.CreateScope();
+            var claimer = scope.ServiceProvider.GetRequiredService<IDocumentClaimer>();
+            return await claimer.ClaimAsync(
+                6,
+                Factory.Time.GetUtcNow(),
+                TimeSpan.FromMinutes(10),
+                Ct
+            );
+        }
+
+        var results = await Task.WhenAll(
+            Enumerable.Range(0, 4).Select(_ => Task.Run(WorkerAsync, Ct))
+        );
+
+        var all = results.SelectMany(r => r).ToList();
+        all.Count.ShouldBe(all.Distinct().Count());
+        all.Order().ShouldBe(created.Order());
+    }
+
     // ---------- Quyền truy cập (chống IDOR) ----------
 
     [Fact]

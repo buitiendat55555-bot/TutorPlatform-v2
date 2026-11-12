@@ -3,7 +3,13 @@ using TutorPlatform.Domain.Ai;
 namespace TutorPlatform.Application.Ai.Documents;
 
 /// <summary>Giới hạn khi trích văn bản.</summary>
-public sealed record ExtractionLimits(int MaxPages, int MaxChars);
+/// <param name="Timeout">Quá hạn trích (tệp độc hại/PDF quái dị) ⇒ Unreadable, tài liệu Failed chứ không thử lại mãi. Bỏ trống = 60 giây.</param>
+public sealed record ExtractionLimits(int MaxPages, int MaxChars, TimeSpan? Timeout = null)
+{
+    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(60);
+
+    public TimeSpan EffectiveTimeout => Timeout ?? DefaultTimeout;
+}
 
 public enum ExtractionFailure
 {

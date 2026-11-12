@@ -104,6 +104,9 @@ public sealed record AiDocumentSettings
     /// <summary>Tài liệu ở Processing quá lâu (worker chết giữa chừng) được nhận lại sau thời gian này.</summary>
     public TimeSpan StaleProcessingAfter { get; init; } = TimeSpan.FromMinutes(10);
 
+    /// <summary>Hạn trích văn bản một tài liệu (PDF/DOCX quái dị không được treo worker).</summary>
+    public TimeSpan ExtractionTimeout { get; init; } = TimeSpan.FromSeconds(60);
+
     /// <summary>Chờ khi máy chạy mô hình chưa bật.</summary>
     public TimeSpan AiUnavailableDelay { get; init; } = TimeSpan.FromSeconds(30);
 

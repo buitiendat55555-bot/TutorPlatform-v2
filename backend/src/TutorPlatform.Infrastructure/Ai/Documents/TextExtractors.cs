@@ -17,7 +17,7 @@ public sealed class DocumentTextExtractor : IDocumentTextExtractor
 {
     private const int ShortPrefaceChars = 100;
 
-    public Task<ExtractionResult> ExtractAsync(
+    public async Task<ExtractionResult> ExtractAsync(
         Stream content,
         DocumentKind kind,
         ExtractionLimits limits,
@@ -26,25 +26,42 @@ public sealed class DocumentTextExtractor : IDocumentTextExtractor
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(limits);
-        return Task.Run(
+        // Hạn 60 giây (cấu hình qua limits): kiểm token mỗi trang/phần tử + WaitAsync để chặn cả trường hợp một trang treo.
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        deadline.CancelAfter(limits.EffectiveTimeout);
+        var token = deadline.Token;
+        var work = Task.Run(
             () =>
             {
                 try
                 {
                     return kind switch
                     {
-                        DocumentKind.Pdf => ExtractPdf(content, limits, cancellationToken),
-                        DocumentKind.Docx => ExtractDocx(content, limits, cancellationToken),
+                        DocumentKind.Pdf => ExtractPdf(content, limits, token),
+                        DocumentKind.Docx => ExtractDocx(content, limits, token),
                         _ => ExtractionResult.Fail(ExtractionFailure.Unreadable),
                     };
+                }
+                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+                {
+                    return ExtractionResult.Fail(ExtractionFailure.Unreadable);
                 }
                 catch (Exception ex) when (IsParserFailure(ex))
                 {
                     return ExtractionResult.Fail(ExtractionFailure.Unreadable);
                 }
             },
-            cancellationToken
+            CancellationToken.None
         );
+        try
+        {
+            return await work.WaitAsync(limits.EffectiveTimeout, cancellationToken);
+        }
+        catch (TimeoutException)
+        {
+            await deadline.CancelAsync();
+            return ExtractionResult.Fail(ExtractionFailure.Unreadable);
+        }
     }
 
     private static bool IsParserFailure(Exception ex) =>

@@ -255,7 +255,7 @@ public sealed class AssistantGenerator(
 
     private void Classify(Exception ex, GenerationOutcome outcome)
     {
-        if (IsConnectionFailure(ex))
+        if (AiFailure.IsConnectionFailure(ex))
         {
             availability.ReportConnectionFailure();
             outcome.Status = AiMessageStatus.Failed;
@@ -267,25 +267,6 @@ public sealed class AssistantGenerator(
         outcome.Status = AiMessageStatus.Failed;
         outcome.ErrorCode = "ai.internal";
         AssistantLog.Failed(logger, ex);
-    }
-
-    private static bool IsConnectionFailure(Exception ex)
-    {
-        for (var e = ex; e is not null; e = e.InnerException)
-        {
-            if (
-                e
-                is HttpRequestException
-                    or System.Net.Sockets.SocketException
-                    or IOException
-                    or TimeoutException
-            )
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 }
 

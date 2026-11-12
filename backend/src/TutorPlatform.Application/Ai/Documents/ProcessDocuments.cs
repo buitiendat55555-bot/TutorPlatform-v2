@@ -72,6 +72,7 @@ public sealed partial class ProcessPendingDocumentsCommandHandler(
         }
 
         var now = time.GetUtcNow();
+        var embedding = false;
         try
         {
             var pages = await LoadPagesAsync(document, cancellationToken);
@@ -94,7 +95,10 @@ public sealed partial class ProcessPendingDocumentsCommandHandler(
                 return;
             }
 
+            // Chỉ lỗi trong giai đoạn embedding mới nghĩa là Ollama sập; lỗi đọc file/PdfPig/CSDL tính vào lần lỗi của tài liệu.
+            embedding = true;
             var stored = await EmbedAsync(document.Title, chunks, cancellationToken);
+            embedding = false;
             await chunkStore.ReplaceAsync(
                 document.Id,
                 document.OwnerId,
@@ -121,7 +125,8 @@ public sealed partial class ProcessPendingDocumentsCommandHandler(
         {
             throw;
         }
-        catch (Exception ex) when (IsConnectionFailure(ex))
+        catch (Exception ex)
+            when (embedding && AiFailure.IsConnectionFailure(ex, includeTaskCanceled: true))
         {
             availability.ReportConnectionFailure();
             document.DeferUntilAiAvailable(now, settings.Documents.AiUnavailableDelay);
@@ -189,7 +194,11 @@ public sealed partial class ProcessPendingDocumentsCommandHandler(
             return await extractor.ExtractAsync(
                 stream,
                 document.Kind,
-                new ExtractionLimits(settings.Documents.MaxPages, settings.Documents.MaxChars),
+                new ExtractionLimits(
+                    settings.Documents.MaxPages,
+                    settings.Documents.MaxChars,
+                    settings.Documents.ExtractionTimeout
+                ),
                 cancellationToken
             );
         }
@@ -287,26 +296,6 @@ public sealed partial class ProcessPendingDocumentsCommandHandler(
             ExtractionFailure.TooLong => "ai.document_too_long",
             _ => "ai.document_unreadable",
         };
-
-    private static bool IsConnectionFailure(Exception ex)
-    {
-        for (var e = ex; e is not null; e = e.InnerException)
-        {
-            if (
-                e
-                is HttpRequestException
-                    or System.Net.Sockets.SocketException
-                    or IOException
-                    or TimeoutException
-                    or TaskCanceledException
-            )
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     private static partial class ProcessingLog
     {
