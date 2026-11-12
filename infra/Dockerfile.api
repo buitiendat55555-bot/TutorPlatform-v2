@@ -1,5 +1,7 @@
-# Image API (ASP.NET Core 10) cho kiểm chứng offline và (GĐ8) triển khai. Build context = GỐC REPO:
-#   docker build -f infra/Dockerfile.api -t tutorplatform-api .
+# Image API (ASP.NET Core 10). Build context = GỐC REPO:
+#   docker build -f infra/Dockerfile.api -t tutorplatform-api .                    # production (mặc định, cuối tệp)
+#   docker build -f infra/Dockerfile.api --target offline -t tutorplatform-api:offline .   # thêm curl cho kiểm chứng offline
+#   docker build -f infra/Dockerfile.api --target migrate -t tutorplatform-migrate .       # bundle migration EF Core
 # Prompt/kiểm duyệt (ai/prompts, ai/moderation) được chép vào bản publish qua Api.csproj.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
@@ -10,11 +12,47 @@ COPY ai/moderation ai/moderation
 COPY backend backend
 RUN dotnet publish backend/src/TutorPlatform.Api -c Release -o /app --nologo
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
-# libgomp1: Whisper.net (CPU) cần OpenMP. curl: chỉ để kiểm chứng "không ra được Internet" trong container.
-RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libgomp1 curl && rm -rf /var/lib/apt/lists/*
+# Bundle migration: tệp thực thi tự chứa, chạy ở bước triển khai (Database:MigrateOnStartup=false ở production):
+#   docker run --rm tutorplatform-migrate --connection "<chuỗi kết nối DIRECT, không qua pooler>"
+FROM build AS migrations-build
+ARG TARGETARCH
+# Chuỗi giả chỉ để nạp DbContext lúc thiết kế; bundle nhận chuỗi thật qua --connection khi chạy.
+ENV ConnectionStrings__Default="Host=design-time;Database=design;Username=design;Password=design"
+RUN dotnet tool restore \
+    && case "${TARGETARCH:-amd64}" in arm64) rid=linux-arm64 ;; *) rid=linux-x64 ;; esac \
+    && dotnet ef migrations bundle \
+        --project backend/src/TutorPlatform.Infrastructure \
+        --startup-project backend/src/TutorPlatform.Api \
+        --self-contained -r "$rid" --force -o /bundle/efbundle
+
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0 AS migrate
+WORKDIR /app
+COPY --from=migrations-build /bundle/efbundle .
+# Bundle vẫn dựng host của app để lấy DbContext nên cần khoá cấu hình tồn tại; --connection khi chạy sẽ ghi đè.
+ENV ConnectionStrings__Default="Host=design-time;Database=design;Username=design;Password=design"
+USER app
+ENTRYPOINT ["./efbundle"]
+
+# Nền chung cho API: libgomp1 (Whisper.net CPU cần OpenMP), thư mục uploads ghi được bởi user không root `app`.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app .
-ENV ASPNETCORE_URLS=http://+:8080
+RUN mkdir -p /app/uploads && chown -R app:app /app/uploads
+# Cổng theo biến PORT (Render đặt PORT=10000); mặc định 8080.
+ENV PORT=8080
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "TutorPlatform.Api.dll"]
+USER app
+# Không cần curl: bash mở TCP tới chính API và kiểm dòng trạng thái 200.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/${PORT:-8080} && printf 'GET /health HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+ENTRYPOINT ["sh", "-c", "ASPNETCORE_URLS=\"http://+:${PORT:-8080}\" exec dotnet TutorPlatform.Api.dll"]
+
+# Chỉ để kiểm chứng "không ra được Internet" trong container (offline-smoke.sh dùng curl).
+FROM base AS offline
+USER root
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+USER app
+
+# Mặc định khi không chỉ định --target: bản production không có curl.
+FROM base AS production

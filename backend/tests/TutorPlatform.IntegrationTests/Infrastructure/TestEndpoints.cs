@@ -44,6 +44,18 @@ public sealed class TestEndpoints : IEndpointGroup
             IResult () => throw new TransientDatabaseConflictException("40P01")
         );
 
+        group.MapGet(
+            "/client-info",
+            (HttpContext http) =>
+                TypedResults.Ok(
+                    new
+                    {
+                        ip = http.Connection.RemoteIpAddress?.ToString(),
+                        scheme = http.Request.Scheme,
+                    }
+                )
+        );
+
         group.MapPost("/echo", (EchoRequest request) => TypedResults.Ok(request));
 
         group.MapGet(

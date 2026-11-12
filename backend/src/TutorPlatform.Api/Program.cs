@@ -14,6 +14,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApiServices(builder.Configuration);
 builder.Services.AddEndpointGroups(typeof(Program).Assembly);
 builder.Services.AddRealtime();
+builder.Services.AddConfiguredForwardedHeaders(builder.Configuration);
 
 var app = builder.Build();
 
@@ -31,11 +32,13 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 
 await app.Services.SeedDatabaseAsync(app.Lifetime.ApplicationStopping);
 
-// Thứ tự middleware: header bảo mật → log request → lỗi → status code pages → routing → CORS → giới hạn body (413) → xác thực → rate limit → phân quyền
+// Thứ tự middleware: forwarded headers → header bảo mật → log request → lỗi → status code pages → routing → CORS → giới hạn body (413) → xác thực → rate limit → phân quyền
 // → endpoint. Log request ngoài cùng để ghi mã trạng thái THẬT sau khi exception handler đã xử lý (nằm trong thì
 // nó thấy exception đi qua và ghi 500 dù client nhận 400). Rate limit sau routing (policy gắn theo endpoint) và
 // sau xác thực (chỉ đọc JWT, không truy vấn CSDL) để policy đặt lịch phân vùng theo người dùng; vẫn trước
 // phân quyền; 401/403 không có body được UseStatusCodePages viết thành ProblemDetails.
+// UseForwardedHeaders đứng đầu (khi ForwardedHeaders:Enabled=true) để mọi middleware sau thấy IP/scheme thật.
+app.UseConfiguredForwardedHeaders();
 app.UseSecurityHeaders();
 app.UseApiRequestLogging();
 app.UseExceptionHandler();

@@ -49,6 +49,7 @@ services:
     build:
       context: ..
       dockerfile: infra/Dockerfile.api
+      target: offline
     depends_on:
       postgres: { condition: service_healthy }
       ollama: { condition: service_healthy }
