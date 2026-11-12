@@ -16,11 +16,14 @@ export function ModeSwitch({
   onChange,
   disabled,
   compact,
+  short,
 }: {
   value: AiMode
   onChange: (mode: AiMode) => void
   disabled?: boolean
   compact?: boolean
+  /** Luôn dùng nhãn ngắn (vùng hẹp như ngăn trợ giảng phòng học, bất kể cỡ màn hình). */
+  short?: boolean
 }) {
   const helpId = useId()
 
@@ -68,7 +71,9 @@ export function ModeSwitch({
                   : 'border-border text-muted-foreground hover:border-primary hover:text-foreground',
               )}
             >
-              {compact ? (
+              {short ? (
+                t.short[mode]
+              ) : compact ? (
                 <>
                   <span className="sm:hidden">{t.short[mode]}</span>
                   <span className="hidden sm:inline">{t[mode]}</span>

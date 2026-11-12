@@ -44,7 +44,7 @@ export interface AssistantThreadProps {
   onOpenCitation: (c: CitationRef, trigger: HTMLButtonElement) => void
   onRetry: (question: string, mode: AiMode) => void
   onFollowUp: () => void
-  onFlashcard: (question: string) => void
+  onFlashcard?: (question: string) => void
   empty: ReactNode
 }
 
@@ -128,7 +128,9 @@ export function AssistantThread({
                     turn.question ? () => onRetry(turn.question, turn.answer!.mode) : undefined
                   }
                   onFollowUp={onFollowUp}
-                  onFlashcard={turn.question ? () => onFlashcard(turn.question) : undefined}
+                  onFlashcard={
+                    turn.question && onFlashcard ? () => onFlashcard(turn.question) : undefined
+                  }
                 />
               )}
             </section>
@@ -147,7 +149,7 @@ export function AssistantThread({
                 onOpenCitation={onOpenCitation}
                 onRetry={() => onRetry(live.question, live.mode)}
                 onFollowUp={onFollowUp}
-                onFlashcard={() => onFlashcard(live.question)}
+                onFlashcard={onFlashcard ? () => onFlashcard(live.question) : undefined}
               />
             </section>
           )}
