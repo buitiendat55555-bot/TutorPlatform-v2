@@ -123,7 +123,16 @@ public sealed class EvalHost : WebApplicationFactory<Program>
         builder.UseSetting("AI:TutorEmbeddings:WorkerEnabled", "false");
         builder.UseSetting("AI:Quota:ChatPerDay", "100000");
         builder.UseSetting("AI:Quota:OutputTokensPerDay", "100000000");
-        foreach (var name in new[] { "AiChat", "AiGenerate", "AiTranscribe", "AiDocumentUpload" })
+        foreach (
+            var name in new[]
+            {
+                "AiChat",
+                "AiGenerate",
+                "AiTranscribe",
+                "AiDocumentUpload",
+                "AiStudyWrite",
+            }
+        )
         {
             builder.UseSetting($"RateLimiting:{name}:PermitLimit", "100000");
         }

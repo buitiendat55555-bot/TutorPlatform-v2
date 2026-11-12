@@ -272,6 +272,7 @@ public sealed class AiStudyEndpoints : IEndpointGroup
                     ).ToHttpResult()
             )
             .WithMaxRequestBodySize(1024)
+            .RequireRateLimiting(RateLimiting.AiStudyWritePolicy)
             .WithName("ShareAiStudyItem")
             .WithSummary(
                 "Chia sẻ (shared=true, mặc định) hoặc thu hồi nội dung gắn buổi học cho học viên của buổi. Chỉ gia sư của buổi, là người tạo"
@@ -296,6 +297,7 @@ public sealed class AiStudyEndpoints : IEndpointGroup
                     ).ToHttpResult()
             )
             .WithMaxRequestBodySize(2 * 1024)
+            .RequireRateLimiting(RateLimiting.AiStudyWritePolicy)
             .WithName("SubmitAiQuizAttempt")
             .WithSummary(
                 "Nộp bài quiz, chấm ở server: answers có đúng một phần tử mỗi câu (0-3, -1 bỏ trống). Trả điểm, đáp án đúng và giải thích."

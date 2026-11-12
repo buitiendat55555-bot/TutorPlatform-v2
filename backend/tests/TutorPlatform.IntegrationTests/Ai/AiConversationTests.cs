@@ -517,6 +517,35 @@ public class AiConversationTests(ApiFactory factory) : AiTestBase(factory)
 
     // ---------- Giới hạn tần suất + hạn mức ----------
 
+    private static readonly int[] Answers = [0];
+
+    [Fact]
+    public async Task RateLimit_AiStudyWrite_QuizAttemptsAndShare_Return429PerUser()
+    {
+        await using var custom = Custom(b =>
+            b.UseSetting("RateLimiting:AiStudyWrite:PermitLimit", "2")
+        );
+        using var a = await NewUserAsync();
+        using var client = custom.ClientFor(a);
+        var path = $"/api/ai/study-items/{Guid.NewGuid()}/quiz-attempts";
+
+        for (var i = 0; i < 2; i++)
+        {
+            using var ok = await client.PostAsJsonAsync(path, new { answers = Answers }, Ct);
+            ok.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        }
+
+        using var third = await client.PostAsJsonAsync(path, new { answers = Answers }, Ct);
+        third.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+        (await AuthApi.ReadProblemCodeAsync(third)).ShouldBe("ai.rate_limited");
+        using var share = await client.PostAsJsonAsync(
+            $"/api/ai/study-items/{Guid.NewGuid()}/share",
+            new { shared = true },
+            Ct
+        );
+        share.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+    }
+
     [Fact]
     public async Task RateLimit_AiChat_Returns429WithRetryAfter_AndAiCode()
     {

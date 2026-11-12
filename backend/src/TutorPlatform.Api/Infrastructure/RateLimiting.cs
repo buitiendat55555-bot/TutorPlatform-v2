@@ -166,6 +166,16 @@ public sealed class AiTranscribeRateLimitOptions
     public int WindowSeconds { get; set; } = 60;
 }
 
+/// <summary>Giới hạn thao tác ghi nhẹ của nội dung học tập (nộp quiz, chia sẻ; mục <c>RateLimiting:AiStudyWrite</c>) theo người dùng.</summary>
+public sealed class AiStudyWriteRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:AiStudyWrite";
+
+    public int PermitLimit { get; set; } = 30;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
 /// <summary>Giới hạn tải tài liệu cho trợ giảng (mục <c>RateLimiting:AiDocumentUpload</c>), cửa sổ 1 giờ.</summary>
 public sealed class AiDocumentUploadRateLimitOptions
 {
@@ -216,6 +226,9 @@ public static class RateLimiting
 
     /// <summary>Policy chuyển giọng nói thành chữ.</summary>
     public const string AiTranscribePolicy = "ai-transcribe";
+
+    /// <summary>Policy nộp quiz / chia sẻ nội dung học tập: fixed window theo người dùng.</summary>
+    public const string AiStudyWritePolicy = "ai-study-write";
 
     /// <summary>Policy tải tài liệu cho trợ giảng.</summary>
     public const string AiDocumentUploadPolicy = "ai-document-upload";
@@ -334,6 +347,15 @@ public static class RateLimiting
             .Validate(
                 o => o.PermitLimit > 0 && o.WindowSeconds > 0,
                 "RateLimiting:AiTranscribe phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<AiStudyWriteRateLimitOptions>()
+            .BindConfiguration(AiStudyWriteRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:AiStudyWrite phải > 0."
             )
             .ValidateOnStart();
 
@@ -490,6 +512,18 @@ public static class RateLimiting
                     var limits = httpContext
                         .RequestServices.GetRequiredService<
                             IOptions<AiTranscribeRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                AiStudyWritePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<AiStudyWriteRateLimitOptions>
                         >()
                         .Value;
                     return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
