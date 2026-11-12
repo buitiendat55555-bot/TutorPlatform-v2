@@ -78,7 +78,9 @@ test('hỏi trợ giảng trong phòng học: hội thoại riêng gắn buổi,
   const question = `Đạo hàm của x bình phương là gì? (${Date.now()})`
   await input.fill(question)
   await input.press('Enter')
-  await expect(panel.getByText(/câu trả lời mẫu từ trợ giảng giả lập/)).toBeVisible()
+  // Lịch sử của buổi còn câu trả lời từ lần chạy trước ⇒ chỉ xét lượt vừa hỏi.
+  const turn = panel.locator('section').filter({ hasText: question })
+  await expect(turn.getByText(/câu trả lời mẫu từ trợ giảng giả lập/)).toBeVisible()
   await expect(panel.getByRole('button', { name: 'Gửi' })).toBeVisible({ timeout: 30_000 })
 
   // Hội thoại được tạo là của chính học viên và gắn đúng lịch đặt.
