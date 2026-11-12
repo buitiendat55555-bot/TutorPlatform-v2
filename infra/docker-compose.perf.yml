@@ -1,0 +1,9 @@
+# Ghi đè cho đo hiệu năng (perf/README.md): AI giả có độ trễ từng từ, nới giới hạn tần suất công khai theo IP
+# (mặc định 120/phút/IP làm 20 VU của k6 bị 429 — con số này được ghi vào báo cáo đo). Giới hạn đăng nhập giữ mặc định.
+# Dùng:  docker compose -p tpperf -f infra/docker-compose.yml -f infra/docker-compose.perf.yml --profile app up -d api
+services:
+  api:
+    environment:
+      AI__Provider: ${PERF_AI_PROVIDER:-Fake}
+      AI__Fake__TokenDelayMs: ${PERF_FAKE_TOKEN_DELAY_MS:-0}
+      RateLimiting__Public__PermitLimit: ${PERF_PUBLIC_LIMIT:-1000000}

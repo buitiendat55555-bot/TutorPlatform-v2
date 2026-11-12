@@ -132,3 +132,20 @@ Checklist hardening mobile (từ review GĐ6):
 - STT: `ai/eval/audio/cau-hoi-mau.wav` không phải giọng người thật (văn bản rỗng) nên độ chính xác tiếng Việt của Whisper `base` chưa đo; cần thu mẫu giọng thật.
 - Dockerfile cho GĐ8: `infra/Dockerfile.api` đã có `libgomp1` (Whisper cần OpenMP); CI chưa build image.
 - Tắt Wi-Fi thật (lớp c) chưa làm; TTFT < 3 s chưa đạt trên GPU 4 GB, chưa có số đo cho GPU 8 GB; API p95 < 300 ms khi AI đang sinh chưa đo; chỉ số "có trích dẫn" 0,90 đúng ngưỡng nên cần theo dõi khi đổi prompt/model.
+
+## Giai đoạn 8 — Số đo hiệu năng API (2026-11-12)
+Đo bằng k6 (Docker) trên API Release dựng bằng compose project riêng `tpperf` (CSDL riêng, cổng 55080/55432, mật khẩu/khoá sinh ngẫu nhiên, đã dọn sau khi đo). 20 VU × 2 phút, 8 endpoint đọc; login đo riêng. Máy: i5-12500H, 15,7 GB RAM (Docker 7,6 GB), RTX 3050 4 GB; k6, API, CSDL cùng một máy. Chi tiết, cách chạy, rate limit đã nới và hạn chế: `perf/README.md`; số gốc: `perf/results/*.json`.
+
+| Endpoint (ms, p50 / p95 / p99) | Dữ liệu phóng to, không AI | + AI Fake đang sinh | + Ollama 3B thật |
+|---|---|---|---|
+| tìm gia sư (lọc, trang 1) | 7,5 / 15,3 / 20,5 | 8,5 / 17,3 / 25,6 | 5,2 / 11,4 / 17,8 |
+| tìm gia sư (từ khoá, trang 2) | 20,4 / 34,1 / 44,6 | 22,7 / 38,4 / 49,0 | 14,3 / 28,0 / 38,7 |
+| hồ sơ gia sư | 5,9 / 12,6 / 16,2 | 6,1 / 11,7 / 16,0 | 3,9 / 8,6 / 12,6 |
+| `/api/bookings` | 10,0 / 16,4 / 20,9 | 10,1 / 15,4 / 20,2 | 7,5 / 13,6 / 22,5 |
+| `/api/wallet` | 2,5 / 6,8 / 9,5 | 2,7 / 6,8 / 10,1 | 1,6 / 4,4 / 8,0 |
+| `/api/notifications` | 6,2 / 11,0 / 14,4 | 6,5 / 11,1 / 14,6 | 4,6 / 8,8 / 15,1 |
+| `/api/ai/conversations` | 3,2 / 7,7 / 10,7 | 3,5 / 7,9 / 10,6 | 2,4 / 5,5 / 9,1 |
+| `/api/ai/documents` | 5,6 / 10,4 / 13,5 | 5,9 / 10,8 / 14,3 | 4,8 / 8,9 / 14,2 |
+| login (riêng, không tính p95) | 61,9 / 88,7 / 97,1 | 61,2 / 93,3 / 108,7 | 60,1 / 97,1 / 111,0 |
+
+**Kết luận:** mọi endpoint đọc p95 ≤ 38,4 ms (< 300 ms), 0 lỗi; p95 khi AI đang sinh tăng tối đa ~4 ms (Fake) và không tăng với Ollama 3B thật (chênh giữa các lần chạy cỡ ±30% là nhiễu máy dùng chung). Không endpoint nào vượt ngưỡng nên không thêm index/migration. **Điều chưa đạt / chưa đo:** (1) mặc định `RateLimiting:Public` 120/phút/IP làm 20 VU bị 429 (3214/3333 yêu cầu công khai); các lần đo chính nới tới 1.000.000 qua `infra/docker-compose.perf.yml` và ghi rõ, giới hạn Auth/AiChat giữ mặc định; (2) chỉ đo đường đọc, chưa đo ghi (đặt lịch, thanh toán) và SignalR; (3) chưa đo trên Render Free/Neon; (4) k6 đo tổng thời gian luồng AI, không đo TTFT; hàng đợi sinh AI (1 luồng + 3 chờ) trả 503 `ai.busy` cho 20–23 yêu cầu khi 8 người hỏi cùng lúc; (5) 20 VU, chưa tìm điểm bão hoà; dữ liệu phóng to là tổng hợp (`perf/sql/scale-data.sql`).
