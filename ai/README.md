@@ -15,7 +15,9 @@ Model mặc định: `qwen2.5:7b-instruct` (chat) và `nomic-embed-text` (embedd
 ## Yêu cầu phần cứng gợi ý
 | Máy | Model chat | Ghi chú |
 |---|---|---|
-| GPU NVIDIA từ 8 GB VRAM | `qwen2.5:7b-instruct` (~4,7 GB) | Mặc định |
+| GPU NVIDIA từ 8 GB VRAM | `qwen2.5:7b-instruct` (~4,7 GB) | Mặc định; đạt mọi ngưỡng đánh giá. Chưa đo TTFT trên 8 GB (không có máy) |
+| GPU 4 GB (RTX 3050 Laptop) + 16 GB RAM | `qwen2.5:7b-instruct` | Chạy 52% CPU/48% GPU: TTFT nóng p50 **9,3 s** với 5 đoạn RAG, 10,8 token/s, lạnh 23 s (đã đo) |
+| GPU 4 GB + 16 GB RAM | `qwen2.5:3b-instruct` | Toàn GPU: TTFT nóng p50 **3,5 s**, 62 token/s, lạnh 11 s; chất lượng không đạt ngưỡng đánh giá |
 | Chỉ CPU, RAM 8–16 GB | `qwen2.5:3b-instruct` (~1,9 GB) | Dùng `--small` / `-Small` |
 
 `nomic-embed-text` (~270 MB) chạy tốt cả trên CPU.
@@ -72,3 +74,7 @@ RUN_AI_TESTS=1 dotnet test backend/tests/TutorPlatform.AiEvalTests --filter "Cat
 # PowerShell: $env:RUN_AI_TESTS = "1"; dotnet test backend/tests/TutorPlatform.AiEvalTests --filter "Category=AI"
 ```
 Endpoint/model lấy từ `AI__Endpoint`, `AI__ChatModel`… như ứng dụng.
+
+## Đo hiệu năng và kiểm chứng offline
+- `scripts/bench-ttft.ps1 -Models qwen2.5:7b-instruct,qwen2.5:3b-instruct`: TTFT lạnh/nóng p50/p95, token/giây, RAM trống; ghi `eval/results/ttft-*.json`. Số đo và giải thích: `docs/adr/0014-model-va-phan-cung.md`.
+- `scripts/offline-smoke.{sh,ps1}` + `infra/docker-compose.offline.yml`: chạy toàn bộ luồng trợ giảng trong mạng không có Internet (xem đầu tệp compose để biết biến cần đặt trong shell). Nhật ký mẫu: `docs/screenshots/phase-7/offline-smoke.txt`.
