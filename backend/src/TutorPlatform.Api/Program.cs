@@ -54,6 +54,7 @@ if (app.Environment.IsDevelopmentOrTesting())
 }
 
 app.MapHealthChecks("/health").AllowAnonymous();
+app.MapHealthChecks("/health/ready", HealthResponses.ReadyOptions()).AllowAnonymous();
 app.MapEndpointGroups();
 app.MapRealtimeHubs();
 

@@ -9,6 +9,11 @@ import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/features/account/presentation/account_screen.dart';
 import 'package:tutorplatform/features/account/presentation/admin_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/ai_assistant_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/ai_thread_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/documents_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/study_item_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/study_items_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/tutor_match_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/check_email_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/forgot_password_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/login_screen.dart';
@@ -110,6 +115,29 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.aiAssistant,
         builder: (context, state) => const AiAssistantScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.aiDocuments,
+        builder: (context, state) =>
+            DocumentsScreen(bookingId: state.uri.queryParameters['bookingId']),
+      ),
+      GoRoute(
+        path: AppRoutes.aiStudy,
+        builder: (context, state) => const StudyItemsScreen(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.aiStudy}/:id',
+        builder: (context, state) =>
+            StudyItemScreen(itemId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/tro-giang/:id',
+        builder: (context, state) =>
+            AiThreadScreen(conversationId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.aiTutorMatch,
+        builder: (context, state) => const TutorMatchScreen(),
       ),
       GoRoute(
         path: '/thong-bao',

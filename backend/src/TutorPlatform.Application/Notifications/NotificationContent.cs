@@ -102,6 +102,17 @@ public static class NotificationContent
                     )
                     : Text(args.Preview, Messages.NotificationNewMessageFallback)
             ),
+            NotificationType.DocumentProcessed => (
+                Messages.NotificationDocumentProcessedTitle,
+                F(
+                    Messages.NotificationDocumentProcessedBody,
+                    Text(args.DocumentTitle, string.Empty)
+                )
+            ),
+            NotificationType.DocumentFailed => (
+                Messages.NotificationDocumentFailedTitle,
+                F(Messages.NotificationDocumentFailedBody, Text(args.DocumentTitle, string.Empty))
+            ),
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         };
 

@@ -203,61 +203,17 @@ public sealed class SearchTutorsQueryHandler(
         return new PagedResult<TutorSummaryDto>(items, page.Page, page.PageSize, page.TotalCount);
     }
 
-    private IQueryable<TutorProfile> FilterProfiles(SearchTutorsQuery query)
-    {
-        var profiles = db.TutorProfiles.Where(p => p.Status == TutorStatus.Approved);
-        if (query.SubjectId is not null || query.GradeLevelId is not null)
-        {
-            var subjects = db.TutorSubjects;
-            if (query.SubjectId is { } subjectId)
-            {
-                subjects = subjects.Where(s => s.SubjectId == subjectId);
-            }
-
-            if (query.GradeLevelId is { } gradeLevelId)
-            {
-                subjects = subjects.Where(s => s.GradeLevelId == gradeLevelId);
-            }
-
-            // Cùng một cặp môn–cấp phải khớp cả hai điều kiện (không ghép "môn A cấp X" với "môn B cấp Y").
-            profiles = profiles.Where(p => subjects.Any(s => s.TutorProfileId == p.Id));
-        }
-
-        if (query.MinRate is { } minRate)
-        {
-            profiles = profiles.Where(p => p.HourlyRate >= minRate);
-        }
-
-        if (query.MaxRate is { } maxRate)
-        {
-            profiles = profiles.Where(p => p.HourlyRate <= maxRate);
-        }
-
-        if (query.MinRating is { } minRating)
-        {
-            profiles = profiles.Where(p => p.RatingAverage >= minRating);
-        }
-
-        profiles = query.Mode switch
-        {
-            TeachingMode.Online => profiles.Where(p =>
-                p.TeachingMode == TeachingMode.Online || p.TeachingMode == TeachingMode.Both
-            ),
-            TeachingMode.Offline => profiles.Where(p =>
-                p.TeachingMode == TeachingMode.Offline || p.TeachingMode == TeachingMode.Both
-            ),
-            TeachingMode.Both => profiles.Where(p => p.TeachingMode == TeachingMode.Both),
-            _ => profiles,
-        };
-
-        if (!string.IsNullOrWhiteSpace(query.Area))
-        {
-            var areaPattern = TextSearch.ContainsPattern(query.Area.Trim());
-            profiles = profiles.Where(p => TextSearch.ILike(p.Area, areaPattern));
-        }
-
-        return profiles;
-    }
+    private IQueryable<TutorProfile> FilterProfiles(SearchTutorsQuery query) =>
+        TutorProfileFilters.Apply(
+            db,
+            query.SubjectId,
+            query.GradeLevelId,
+            query.MinRate,
+            query.MaxRate,
+            query.MinRating,
+            query.Mode,
+            query.Area
+        );
 
     private sealed record SummaryRow(
         Guid Id,

@@ -15,7 +15,8 @@ public sealed record Error
         string code,
         string description,
         ErrorType type,
-        IReadOnlyDictionary<string, string[]>? validationErrors = null
+        IReadOnlyDictionary<string, string[]>? validationErrors = null,
+        int? retryAfterSeconds = null
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
@@ -24,6 +25,7 @@ public sealed record Error
         Description = description;
         Type = type;
         ValidationErrors = validationErrors;
+        RetryAfterSeconds = retryAfterSeconds;
     }
 
     public string Code { get; }
@@ -31,6 +33,9 @@ public sealed record Error
     public string Description { get; }
 
     public ErrorType Type { get; }
+
+    /// <summary>Gợi ý thời gian thử lại (giây) cho 429/503; lớp Api đặt thành header <c>Retry-After</c>.</summary>
+    public int? RetryAfterSeconds { get; }
 
     /// <summary>
     /// Lỗi theo từng trường (chỉ có khi <see cref="Type"/> là <see cref="ErrorType.Validation"/>). Khoá là đường dẫn
@@ -75,6 +80,18 @@ public sealed record Error
     public static Error Failure(string code, string description) =>
         new(code, description, ErrorType.Failure);
 
-    public static Error TooManyRequests(string code, string description) =>
-        new(code, description, ErrorType.TooManyRequests);
+    public static Error TooManyRequests(
+        string code,
+        string description,
+        int? retryAfterSeconds = null
+    ) => new(code, description, ErrorType.TooManyRequests, null, retryAfterSeconds);
+
+    public static Error BadGateway(string code, string description) =>
+        new(code, description, ErrorType.BadGateway);
+
+    public static Error ServiceUnavailable(
+        string code,
+        string description,
+        int? retryAfterSeconds = null
+    ) => new(code, description, ErrorType.ServiceUnavailable, null, retryAfterSeconds);
 }

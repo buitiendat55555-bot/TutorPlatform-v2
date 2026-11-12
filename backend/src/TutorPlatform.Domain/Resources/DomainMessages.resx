@@ -342,4 +342,8 @@
   <data name="BookingInvalidMeetingUrl" xml:space="preserve">
     <value>Link phòng học phải là địa chỉ http/https hợp lệ.</value>
   </data>
+  <data name="AiInvalidArgument" xml:space="preserve">
+    <value>Dữ liệu cuộc trò chuyện với trợ giảng không hợp lệ.</value>
+    <comment>ai.invalid_argument</comment>
+  </data>
 </root>

@@ -41,6 +41,7 @@ export const shell = {
       adminDisputes: 'Khiếu nại',
       adminWithdrawals: 'Rút tiền',
       adminFinance: 'Tài chính',
+      assistant: 'Trợ giảng AI',
     },
   },
 } as const

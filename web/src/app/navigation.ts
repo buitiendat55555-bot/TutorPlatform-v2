@@ -1,6 +1,7 @@
 import {
   BankIcon,
   BellIcon,
+  BookOpenTextIcon,
   CalendarCheckIcon,
   ChalkboardTeacherIcon,
   ChartLineUpIcon,
@@ -45,6 +46,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/hoc-vien/lich-hoc', label: n.bookings, icon: CalendarCheckIcon, bottom: true },
     { to: '/tim-gia-su', label: n.findTutor, icon: MagnifyingGlassIcon, bottom: true },
     { to: '/tin-nhan', label: n.messages, icon: ChatCircleIcon, bottom: true },
+    { to: '/tro-giang', label: n.assistant, icon: BookOpenTextIcon },
     { to: '/vi', label: n.wallet, icon: WalletIcon, bottom: true },
     { to: '/thong-bao', label: n.notifications, icon: BellIcon },
   ],
@@ -59,6 +61,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/gia-su-cua-toi/ho-so', label: n.profile, icon: IdentificationCardIcon },
     { to: '/gia-su-cua-toi/lich-ranh', label: n.availability, icon: ClockIcon },
     { to: '/tin-nhan', label: n.messages, icon: ChatCircleIcon, bottom: true },
+    { to: '/tro-giang', label: n.assistant, icon: BookOpenTextIcon },
     { to: '/vi', label: n.walletWithdraw, icon: WalletIcon, bottom: true },
     { to: '/thong-bao', label: n.notifications, icon: BellIcon },
   ],

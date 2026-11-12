@@ -19,6 +19,9 @@ abstract final class AppRoutes {
   static const wallet = '/vi';
   static const withdrawals = '/vi/rut-tien';
   static const aiAssistant = '/tro-giang';
+  static const aiDocuments = '/tro-giang/tai-lieu';
+  static const aiStudy = '/tro-giang/on-tap';
+  static const aiTutorMatch = '/tim-gia-su/goi-y';
   static const account = '/tai-khoan';
 
   /// Các trang chỉ dành cho khách (đã đăng nhập thì chuyển đi).
@@ -34,13 +37,13 @@ bool _isPublic(String path) =>
     path == AppRoutes.home ||
     path == AppRoutes.search ||
     path.startsWith('/gia-su/') ||
-    path == AppRoutes.aiAssistant ||
     AppRoutes.authPages.contains(path);
 
 AppRole? _requiredRole(String path) {
   if (path == '/hoc-vien' ||
       path.startsWith('/hoc-vien/') ||
-      path.startsWith('/dat-lich/')) {
+      path.startsWith('/dat-lich/') ||
+      path == AppRoutes.aiTutorMatch) {
     return AppRole.student;
   }
   if (path == AppRoutes.tutorHome ||

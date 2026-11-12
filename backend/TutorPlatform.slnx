@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/TutorPlatform.UnitTests/TutorPlatform.UnitTests.csproj" />
     <Project Path="tests/TutorPlatform.IntegrationTests/TutorPlatform.IntegrationTests.csproj" />
+    <Project Path="tests/TutorPlatform.AiEvalTests/TutorPlatform.AiEvalTests.csproj" />
   </Folder>
 </Solution>

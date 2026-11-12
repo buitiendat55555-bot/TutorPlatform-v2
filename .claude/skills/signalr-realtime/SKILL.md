@@ -1,10 +1,10 @@
 ---
 name: signalr-realtime
-description: Mẫu triển khai SignalR cho chat, thông báo, bảng trắng, streaming AI - phía server .NET, web React và Flutter. Dùng khi làm tính năng realtime.
+description: Mẫu triển khai SignalR cho chat, thông báo, bảng trắng, phía server .NET, web React và Flutter. Dùng khi làm tính năng realtime.
 ---
 # SignalR
 
-- Hubs trong `TutorPlatform.Api/Hubs`: `ChatHub`, `NotificationHub`, `ClassroomHub` (bảng trắng), `AssistantHub` (stream AI). Map tại `/hubs/<ten>`; `[Authorize]`.
+- Hubs trong `TutorPlatform.Api/Hubs`: `ChatHub`, `NotificationHub`, `ClassroomHub` (bảng trắng). Map tại `/hubs/<ten>`; `[Authorize]`. Stream trả lời AI **không** dùng hub: dùng SSE qua `POST /api/ai/conversations/{id}/messages` (xem `docs/adr/0012-tro-giang-ai-cuc-bo.md`, `docs/ai-contract.md`).
 - JWT cho WebSocket: đọc `access_token` từ query string trong `JwtBearerEvents.OnMessageReceived` khi path bắt đầu `/hubs`.
 - Dùng hub có kiểu: `Hub<IChatClientContract>`; gửi theo user (`Clients.User(id)`) hoặc group (`conversation:{id}`, `classroom:{bookingId}`), kiểm tra quyền trước khi `Groups.AddToGroupAsync`.
 - Tin nhắn lưu DB trước rồi mới broadcast; client nhận kèm `id` để chống trùng; hỗ trợ tải lịch sử qua REST có phân trang.

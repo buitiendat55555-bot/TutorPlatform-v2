@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Domain.Ai;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
@@ -73,6 +74,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<WhiteboardSnapshot> WhiteboardSnapshots => Set<WhiteboardSnapshot>();
 
+    public DbSet<AiConversation> AiConversations => Set<AiConversation>();
+
+    public DbSet<AiMessage> AiMessages => Set<AiMessage>();
+
+    public DbSet<AiUsageDaily> AiUsageDaily => Set<AiUsageDaily>();
+
+    public DbSet<LearningDocument> LearningDocuments => Set<LearningDocument>();
+
+    public DbSet<DocumentChunk> DocumentChunks => Set<DocumentChunk>();
+
+    public DbSet<StudyItem> StudyItems => Set<StudyItem>();
+
+    public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
+
+    public DbSet<TutorProfileEmbedding> TutorProfileEmbeddings => Set<TutorProfileEmbedding>();
+
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     /// <summary>
@@ -125,6 +142,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<Notification> IAppDbContext.Notifications => Notifications;
 
     IQueryable<WhiteboardSnapshot> IAppDbContext.WhiteboardSnapshots => WhiteboardSnapshots;
+
+    IQueryable<AiConversation> IAppDbContext.AiConversations => AiConversations;
+
+    IQueryable<AiMessage> IAppDbContext.AiMessages => AiMessages;
+
+    IQueryable<LearningDocument> IAppDbContext.LearningDocuments => LearningDocuments;
+
+    IQueryable<DocumentChunk> IAppDbContext.DocumentChunks => DocumentChunks;
+
+    IQueryable<StudyItem> IAppDbContext.StudyItems => StudyItems;
+
+    IQueryable<QuizAttempt> IAppDbContext.QuizAttempts => QuizAttempts;
 
     void IAppDbContext.Add<TEntity>(TEntity entity) => Add(entity);
 

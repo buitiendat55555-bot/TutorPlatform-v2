@@ -42,6 +42,20 @@ public static class FileResultExtensions
             );
         });
 
+    /// <summary>Tài liệu học của trợ giảng: luôn <c>attachment</c>, kèm sandbox + nosniff; tên tệp mã hoá theo RFC 6266.</summary>
+    public static IResult ToFileResult(
+        this Result<TutorPlatform.Application.Ai.Documents.DocumentFile> result
+    ) =>
+        result.ToHttpResult(file =>
+        {
+            var disposition = new ContentDispositionHeaderValue("attachment");
+            disposition.SetHttpFileName(file.FileName);
+            return new SandboxedResult(
+                TypedResults.File(file.Content, file.ContentType, enableRangeProcessing: false),
+                disposition.ToString()
+            );
+        });
+
     /// <summary>Gắn <c>Content-Security-Policy: sandbox</c> (và Content-Disposition nếu có) rồi ghi kết quả bên trong.</summary>
     private sealed class SandboxedResult(IResult inner, string? contentDisposition = null) : IResult
     {

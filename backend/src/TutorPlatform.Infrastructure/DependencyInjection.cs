@@ -12,6 +12,7 @@ using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payments.Abstractions;
 using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Application.Withdrawals.Abstractions;
+using TutorPlatform.Infrastructure.Ai;
 using TutorPlatform.Infrastructure.BackgroundJobs;
 using TutorPlatform.Infrastructure.Files;
 using TutorPlatform.Infrastructure.Identity;
@@ -110,6 +111,8 @@ public static class DependencyInjection
 
         services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);
         services.TryAddSingleton<IFileStorage, LocalFileStorage>();
+
+        services.AddLocalAi(configuration);
 
         services.AddAuthInfrastructure();
 

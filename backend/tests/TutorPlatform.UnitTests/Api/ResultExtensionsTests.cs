@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application.Common.Results;
 
@@ -16,6 +18,7 @@ public class ResultExtensionsTests
             { nameof(ErrorType.Forbidden), StatusCodes.Status403Forbidden },
             { nameof(ErrorType.Failure), StatusCodes.Status500InternalServerError },
             { nameof(ErrorType.TooManyRequests), StatusCodes.Status429TooManyRequests },
+            { nameof(ErrorType.ServiceUnavailable), StatusCodes.Status503ServiceUnavailable },
         };
 
     [Theory]
@@ -111,6 +114,33 @@ public class ResultExtensionsTests
         called.ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task ErrorWithRetryAfter_WritesRetryAfterHeader_AndProblemBody()
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddLogging();
+        services.AddProblemDetails();
+        await using var provider = services.BuildServiceProvider();
+        var context = new DefaultHttpContext { RequestServices = provider };
+        context.Response.Body = new MemoryStream();
+
+        var http = Result
+            .Failure(Error.ServiceUnavailable("ai.unavailable", "Tạm nghỉ.", 30))
+            .ToHttpResult();
+        await http.ExecuteAsync(context);
+
+        context.Response.StatusCode.ShouldBe(StatusCodes.Status503ServiceUnavailable);
+        context.Response.Headers.RetryAfter.ToString().ShouldBe("30");
+    }
+
+    [Fact]
+    public void ErrorWithoutRetryAfter_IsPlainProblemResult()
+    {
+        var http = Result.Failure(Error.ServiceUnavailable("ai.disabled", "Tắt.")).ToHttpResult();
+
+        http.ShouldBeOfType<ProblemHttpResult>().StatusCode.ShouldBe(503);
+    }
+
     private static Error Create(ErrorType type, string code, string description) =>
         type switch
         {
@@ -120,6 +150,7 @@ public class ResultExtensionsTests
             ErrorType.Forbidden => Error.Forbidden(code, description),
             ErrorType.Failure => Error.Failure(code, description),
             ErrorType.TooManyRequests => Error.TooManyRequests(code, description),
+            ErrorType.ServiceUnavailable => Error.ServiceUnavailable(code, description),
             _ => throw new ArgumentOutOfRangeException(nameof(type)),
         };
 }

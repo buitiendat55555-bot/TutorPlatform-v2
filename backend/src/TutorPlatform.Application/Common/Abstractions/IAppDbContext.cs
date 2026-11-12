@@ -1,3 +1,4 @@
+using TutorPlatform.Domain.Ai;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
@@ -71,6 +72,22 @@ public interface IAppDbContext
     IQueryable<Notification> Notifications { get; }
 
     IQueryable<WhiteboardSnapshot> WhiteboardSnapshots { get; }
+
+    /// <summary>Cuộc trò chuyện với trợ giảng AI; chỉ chủ sở hữu truy cập (use case luôn lọc theo owner).</summary>
+    IQueryable<AiConversation> AiConversations { get; }
+
+    IQueryable<AiMessage> AiMessages { get; }
+
+    /// <summary>Tài liệu học (nguồn RAG); use case luôn lọc theo quyền (chủ sở hữu hoặc thành viên buổi học).</summary>
+    IQueryable<LearningDocument> LearningDocuments { get; }
+
+    /// <summary>Chỉ để truy vấn; ghi đoạn + embedding qua <c>IDocumentChunkStore</c>.</summary>
+    IQueryable<DocumentChunk> DocumentChunks { get; }
+
+    /// <summary>Nội dung học tập do AI sinh; use case luôn lọc theo quyền (chủ sở hữu hoặc thành viên buổi học được chia sẻ).</summary>
+    IQueryable<StudyItem> StudyItems { get; }
+
+    IQueryable<QuizAttempt> QuizAttempts { get; }
 
     void Add<TEntity>(TEntity entity)
         where TEntity : class;

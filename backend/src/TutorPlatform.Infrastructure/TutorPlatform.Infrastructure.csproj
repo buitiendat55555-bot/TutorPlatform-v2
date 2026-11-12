@@ -7,6 +7,11 @@
     <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="Google.Apis.Auth" />
     <PackageReference Include="MailKit" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="OllamaSharp" />
+    <PackageReference Include="PdfPig" />
+    <PackageReference Include="Whisper.net" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />

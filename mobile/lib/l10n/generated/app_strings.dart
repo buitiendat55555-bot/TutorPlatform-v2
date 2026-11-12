@@ -4099,68 +4099,788 @@ abstract class AppStrings {
   /// No description provided for @aiCardSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Sắp ra mắt: hỏi bài, ôn tập và tóm tắt buổi học ngay trên máy của bạn.'**
+  /// **'Hỏi bài, ôn tập từ tài liệu buổi học, chạy ngay trên máy của bạn.'**
   String get aiCardSubtitle;
 
-  /// No description provided for @aiSoonBadge.
+  /// No description provided for @aiOpen.
   ///
   /// In vi, this message translates to:
-  /// **'Sắp ra mắt'**
-  String get aiSoonBadge;
+  /// **'Mở trợ giảng'**
+  String get aiOpen;
 
-  /// No description provided for @aiSoonTitle.
+  /// No description provided for @aiLocalBadge.
   ///
   /// In vi, this message translates to:
-  /// **'Trợ giảng AI đang được chuẩn bị'**
-  String get aiSoonTitle;
+  /// **'Chạy trên máy · không gửi dữ liệu ra ngoài'**
+  String get aiLocalBadge;
 
-  /// No description provided for @aiSoonBody.
+  /// No description provided for @aiNewChat.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn sẽ sớm hỏi bài và ôn tập cùng trợ giảng chạy hoàn toàn trên máy, không gửi dữ liệu ra ngoài.'**
-  String get aiSoonBody;
+  /// **'Cuộc trò chuyện mới'**
+  String get aiNewChat;
 
-  /// No description provided for @aiFeatureAskTitle.
+  /// No description provided for @aiUntitled.
   ///
   /// In vi, this message translates to:
-  /// **'Hỏi đáp từng bước'**
-  String get aiFeatureAskTitle;
+  /// **'Cuộc trò chuyện mới'**
+  String get aiUntitled;
 
-  /// No description provided for @aiFeatureAskBody.
+  /// No description provided for @aiLoginPrompt.
   ///
   /// In vi, this message translates to:
-  /// **'Gợi ý hoặc giải thích chi tiết, có trích dẫn tài liệu buổi học.'**
-  String get aiFeatureAskBody;
+  /// **'Đăng nhập để hỏi trợ giảng'**
+  String get aiLoginPrompt;
 
-  /// No description provided for @aiFeatureReviewTitle.
+  /// No description provided for @aiListEmptyTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Ôn tập thông minh'**
-  String get aiFeatureReviewTitle;
+  /// **'Chưa có cuộc trò chuyện nào'**
+  String get aiListEmptyTitle;
 
-  /// No description provided for @aiFeatureReviewBody.
+  /// No description provided for @aiListEmptyBody.
   ///
   /// In vi, this message translates to:
-  /// **'Sinh câu hỏi trắc nghiệm, thẻ ghi nhớ và tóm tắt buổi học.'**
-  String get aiFeatureReviewBody;
+  /// **'Hỏi trợ giảng một bài toán, một khái niệm hoặc nhờ ôn lại tài liệu buổi học.'**
+  String get aiListEmptyBody;
 
-  /// No description provided for @aiFeatureVoiceTitle.
+  /// No description provided for @aiStartChat.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu hỏi'**
+  String get aiStartChat;
+
+  /// No description provided for @aiEntryDocuments.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài liệu'**
+  String get aiEntryDocuments;
+
+  /// No description provided for @aiEntryDocumentsHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải tài liệu lên để trợ giảng trích dẫn'**
+  String get aiEntryDocumentsHint;
+
+  /// No description provided for @aiEntryStudy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn tập'**
+  String get aiEntryStudy;
+
+  /// No description provided for @aiEntryStudyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu trắc nghiệm và thẻ ghi nhớ đã tạo'**
+  String get aiEntryStudyHint;
+
+  /// No description provided for @aiEntryMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý gia sư'**
+  String get aiEntryMatch;
+
+  /// No description provided for @aiEntryMatchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả nhu cầu, tìm gia sư phù hợp'**
+  String get aiEntryMatchHint;
+
+  /// No description provided for @aiDeleteChat.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá cuộc trò chuyện'**
+  String get aiDeleteChat;
+
+  /// No description provided for @aiDeleteChatConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá cuộc trò chuyện này cùng toàn bộ tin nhắn?'**
+  String get aiDeleteChatConfirm;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get commonDelete;
+
+  /// No description provided for @aiBannerOffTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang tạm nghỉ'**
+  String get aiBannerOffTitle;
+
+  /// No description provided for @aiBannerOffBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chạy mô hình chưa bật. Bạn vẫn xem được lịch sử và tải tài liệu lên.'**
+  String get aiBannerOffBody;
+
+  /// No description provided for @aiBannerDisabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang bị tắt trên hệ thống.'**
+  String get aiBannerDisabled;
+
+  /// No description provided for @aiRecheck.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại'**
+  String get aiRecheck;
+
+  /// No description provided for @aiQuotaLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {remaining}/{limit} câu hỏi hôm nay'**
+  String aiQuotaLeft(String remaining, String limit);
+
+  /// No description provided for @aiQuotaOut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã dùng hết lượt hôm nay, lượt mới lúc 00:00.'**
+  String get aiQuotaOut;
+
+  /// No description provided for @aiThreadFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng'**
+  String get aiThreadFallback;
+
+  /// No description provided for @aiBookingChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gắn với buổi học'**
+  String get aiBookingChip;
+
+  /// No description provided for @aiThreadEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy đặt câu hỏi đầu tiên'**
+  String get aiThreadEmptyTitle;
+
+  /// No description provided for @aiThreadEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn chế độ bên dưới: gợi ý, giải thích từng bước hoặc trả lời nhanh.'**
+  String get aiThreadEmptyBody;
+
+  /// No description provided for @aiLoadOlder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải tin cũ hơn'**
+  String get aiLoadOlder;
+
+  /// No description provided for @aiModeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý'**
+  String get aiModeHint;
+
+  /// No description provided for @aiModeExplain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải thích'**
+  String get aiModeExplain;
+
+  /// No description provided for @aiModeAnswer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả lời nhanh'**
+  String get aiModeAnswer;
+
+  /// No description provided for @aiModeHintDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mình sẽ gợi ý từng bước, không đưa đáp án ngay.'**
+  String get aiModeHintDesc;
+
+  /// No description provided for @aiModeExplainDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mình sẽ giải thích chi tiết từng bước.'**
+  String get aiModeExplainDesc;
+
+  /// No description provided for @aiModeAnswerDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mình sẽ đưa câu trả lời gọn, kèm lý do ngắn.'**
+  String get aiModeAnswerDesc;
+
+  /// No description provided for @aiAnswerLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng · {mode}'**
+  String aiAnswerLabel(String mode);
+
+  /// No description provided for @aiComposerHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi về bài học…'**
+  String get aiComposerHint;
+
+  /// No description provided for @aiComposerOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang tạm nghỉ'**
+  String get aiComposerOff;
+
+  /// No description provided for @aiSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi'**
+  String get aiSend;
+
+  /// No description provided for @aiStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng'**
+  String get aiStop;
+
+  /// No description provided for @aiReadingDocs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc tài liệu…'**
+  String get aiReadingDocs;
+
+  /// No description provided for @aiWriting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang soạn câu trả lời…'**
+  String get aiWriting;
+
+  /// No description provided for @aiStopped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã dừng.'**
+  String get aiStopped;
+
+  /// No description provided for @aiContinueAsking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục hỏi'**
+  String get aiContinueAsking;
+
+  /// No description provided for @aiModerated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung đã được lọc'**
+  String get aiModerated;
+
+  /// No description provided for @aiNotGrounded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không dựa trên tài liệu'**
+  String get aiNotGrounded;
+
+  /// No description provided for @aiNotGroundedPrefix.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài liệu của bạn chưa nói về điều này.'**
+  String get aiNotGroundedPrefix;
+
+  /// No description provided for @aiSources.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn'**
+  String get aiSources;
+
+  /// No description provided for @aiCitationChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn {index}'**
+  String aiCitationChip(String index);
+
+  /// No description provided for @aiPageShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'tr. {page}'**
+  String aiPageShort(String page);
+
+  /// No description provided for @aiCitationPage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trang {page}'**
+  String aiCitationPage(String page);
+
+  /// No description provided for @aiCitationFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được đoạn trích này.'**
+  String get aiCitationFailed;
+
+  /// No description provided for @aiCopy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép'**
+  String get aiCopy;
+
+  /// No description provided for @aiCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép'**
+  String get aiCopied;
+
+  /// No description provided for @aiDocsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài liệu'**
+  String get aiDocsTitle;
+
+  /// No description provided for @aiDocsUpload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải tài liệu lên'**
+  String get aiDocsUpload;
+
+  /// No description provided for @aiDocsEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tài liệu'**
+  String get aiDocsEmptyTitle;
+
+  /// No description provided for @aiDocsEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải PDF, DOCX, Markdown hoặc văn bản để trợ giảng trích dẫn khi trả lời.'**
+  String get aiDocsEmptyBody;
+
+  /// No description provided for @aiDocPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ'**
+  String get aiDocPending;
+
+  /// No description provided for @aiDocProcessing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý'**
+  String get aiDocProcessing;
+
+  /// No description provided for @aiDocReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẵn sàng'**
+  String get aiDocReady;
+
+  /// No description provided for @aiDocFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi'**
+  String get aiDocFailed;
+
+  /// No description provided for @aiDocMeta.
+  ///
+  /// In vi, this message translates to:
+  /// **'{pages} trang · {chunks} đoạn'**
+  String aiDocMeta(String pages, String chunks);
+
+  /// No description provided for @aiDocUploaded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tải lên, đang xử lý.'**
+  String get aiDocUploaded;
+
+  /// No description provided for @aiDocDeleteConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá tài liệu này?'**
+  String get aiDocDeleteConfirm;
+
+  /// No description provided for @aiDocPickFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chọn được tệp.'**
+  String get aiDocPickFailed;
+
+  /// No description provided for @aiStudyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn tập'**
+  String get aiStudyTitle;
+
+  /// No description provided for @aiStudyEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bài ôn tập'**
+  String get aiStudyEmptyTitle;
+
+  /// No description provided for @aiStudyEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo câu trắc nghiệm hoặc thẻ ghi nhớ từ tài liệu hay một chủ đề.'**
+  String get aiStudyEmptyBody;
+
+  /// No description provided for @aiStudyCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bài ôn tập'**
+  String get aiStudyCreate;
+
+  /// No description provided for @aiKindQuiz.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trắc nghiệm'**
+  String get aiKindQuiz;
+
+  /// No description provided for @aiKindFlashcards.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ ghi nhớ'**
+  String get aiKindFlashcards;
+
+  /// No description provided for @aiKindSummary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tóm tắt buổi học'**
+  String get aiKindSummary;
+
+  /// No description provided for @aiKindPlan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kế hoạch học tập'**
+  String get aiKindPlan;
+
+  /// No description provided for @aiItemCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} mục'**
+  String aiItemCount(String count);
+
+  /// No description provided for @aiGenTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bài ôn tập'**
+  String get aiGenTitle;
+
+  /// No description provided for @aiGenKind.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại'**
+  String get aiGenKind;
+
+  /// No description provided for @aiGenTopic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ đề (tuỳ chọn)'**
+  String get aiGenTopic;
+
+  /// No description provided for @aiGenTopicHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: đạo hàm của hàm số hợp'**
+  String get aiGenTopicHint;
+
+  /// No description provided for @aiGenDocs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài liệu nguồn'**
+  String get aiGenDocs;
+
+  /// No description provided for @aiGenNoDocs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tài liệu sẵn sàng. Bạn có thể nhập chủ đề.'**
+  String get aiGenNoDocs;
+
+  /// No description provided for @aiGenSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo'**
+  String get aiGenSubmit;
+
+  /// No description provided for @aiGenCreating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạo, có thể mất vài chục giây…'**
+  String get aiGenCreating;
+
+  /// No description provided for @aiGenNeedSource.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tài liệu hoặc nhập chủ đề.'**
+  String get aiGenNeedSource;
+
+  /// No description provided for @aiQuizProgress.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {n}/{total}'**
+  String aiQuizProgress(String n, String total);
+
+  /// No description provided for @aiQuizNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu tiếp'**
+  String get aiQuizNext;
+
+  /// No description provided for @aiQuizSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nộp bài'**
+  String get aiQuizSubmit;
+
+  /// No description provided for @aiQuizScore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đúng {score}/{total} câu'**
+  String aiQuizScore(String score, String total);
+
+  /// No description provided for @aiQuizCorrect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đúng'**
+  String get aiQuizCorrect;
+
+  /// No description provided for @aiQuizWrong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai'**
+  String get aiQuizWrong;
+
+  /// No description provided for @aiQuizSkipped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ trống'**
+  String get aiQuizSkipped;
+
+  /// No description provided for @aiQuizCorrectAnswer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án đúng: {answer}'**
+  String aiQuizCorrectAnswer(String answer);
+
+  /// No description provided for @aiQuizRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm lại'**
+  String get aiQuizRetry;
+
+  /// No description provided for @aiQuizReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả'**
+  String get aiQuizReview;
+
+  /// No description provided for @aiCardProgress.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ {n}/{total}'**
+  String aiCardProgress(String n, String total);
+
+  /// No description provided for @aiCardFlip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm để lật thẻ'**
+  String get aiCardFlip;
+
+  /// No description provided for @aiCardKnown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhớ'**
+  String get aiCardKnown;
+
+  /// No description provided for @aiCardUnknown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhớ'**
+  String get aiCardUnknown;
+
+  /// No description provided for @aiCardDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xem hết bộ thẻ: nhớ {known}/{total}'**
+  String aiCardDone(String known, String total);
+
+  /// No description provided for @aiCardAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn lại từ đầu'**
+  String get aiCardAgain;
+
+  /// No description provided for @aiSummaryKeyPoints.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ý chính'**
+  String get aiSummaryKeyPoints;
+
+  /// No description provided for @aiSummaryTerms.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuật ngữ'**
+  String get aiSummaryTerms;
+
+  /// No description provided for @aiSummaryHomework.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài tập về nhà'**
+  String get aiSummaryHomework;
+
+  /// No description provided for @aiPlanWeek.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần {week}'**
+  String aiPlanWeek(String week);
+
+  /// No description provided for @aiPlanMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút'**
+  String aiPlanMinutes(String minutes);
+
+  /// No description provided for @aiPlanTips.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lời khuyên'**
+  String get aiPlanTips;
+
+  /// No description provided for @aiMatchTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý gia sư'**
+  String get aiMatchTitle;
+
+  /// No description provided for @aiMatchLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn cần học gì?'**
+  String get aiMatchLabel;
+
+  /// No description provided for @aiMatchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Cần gia sư Toán lớp 11, học online, dưới 200k một giờ'**
+  String get aiMatchHint;
+
+  /// No description provided for @aiMatchSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư'**
+  String get aiMatchSubmit;
+
+  /// No description provided for @aiMatchSearching.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tìm gia sư phù hợp…'**
+  String get aiMatchSearching;
+
+  /// No description provided for @aiMatchEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có gia sư khớp mô tả. Hãy thử mô tả khác hoặc dùng bộ lọc.'**
+  String get aiMatchEmpty;
+
+  /// No description provided for @aiMatchFilters.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc đã áp dụng'**
+  String get aiMatchFilters;
+
+  /// No description provided for @aiMatchBudget.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa {amount} mỗi giờ'**
+  String aiMatchBudget(String amount);
+
+  /// No description provided for @aiMatchWhy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phù hợp vì'**
+  String get aiMatchWhy;
+
+  /// No description provided for @aiMatchUseFilters.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng bộ lọc thường'**
+  String get aiMatchUseFilters;
+
+  /// No description provided for @aiVoiceTooltip.
   ///
   /// In vi, this message translates to:
   /// **'Hỏi bằng giọng nói'**
-  String get aiFeatureVoiceTitle;
+  String get aiVoiceTooltip;
 
-  /// No description provided for @aiFeatureVoiceBody.
+  /// No description provided for @aiVoiceUnavailable.
   ///
   /// In vi, this message translates to:
-  /// **'Nói câu hỏi, trợ giảng sẽ chuyển thành chữ và trả lời.'**
-  String get aiFeatureVoiceBody;
+  /// **'Chuyển giọng nói thành chữ chưa sẵn sàng'**
+  String get aiVoiceUnavailable;
 
-  /// No description provided for @aiFindTutor.
+  /// No description provided for @aiVoiceRationaleTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm gia sư trong lúc chờ'**
-  String get aiFindTutor;
+  /// **'Cho phép dùng micro?'**
+  String get aiVoiceRationaleTitle;
+
+  /// No description provided for @aiVoiceRationaleBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Micro chỉ dùng khi bạn bấm ghi một câu hỏi. Âm thanh được chuyển thành chữ trên máy chủ của nền tảng và không được lưu lại.'**
+  String get aiVoiceRationaleBody;
+
+  /// No description provided for @aiVoiceAllow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép'**
+  String get aiVoiceAllow;
+
+  /// No description provided for @aiVoiceDenied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có quyền dùng micro. Bạn vẫn có thể gõ câu hỏi.'**
+  String get aiVoiceDenied;
+
+  /// No description provided for @aiVoiceDeniedForever.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quyền micro đã bị chặn. Mở cài đặt để bật lại.'**
+  String get aiVoiceDeniedForever;
+
+  /// No description provided for @aiVoiceOpenSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở cài đặt'**
+  String get aiVoiceOpenSettings;
+
+  /// No description provided for @aiVoiceRecording.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ghi âm'**
+  String get aiVoiceRecording;
+
+  /// No description provided for @aiVoiceDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get aiVoiceDone;
+
+  /// No description provided for @aiVoiceTranscribing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chuyển thành chữ…'**
+  String get aiVoiceTranscribing;
+
+  /// No description provided for @aiVoiceFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chuyển được giọng nói. Thử lại hoặc gõ câu hỏi.'**
+  String get aiVoiceFailed;
+
+  /// No description provided for @aiVoiceEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không nghe rõ lời nói. Thử lại nhé.'**
+  String get aiVoiceEmpty;
+
+  /// No description provided for @aiVoiceTimer.
+  ///
+  /// In vi, this message translates to:
+  /// **'{elapsed} / {max}'**
+  String aiVoiceTimer(String elapsed, String max);
+
+  /// No description provided for @aiAskAboutBooking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi trợ giảng về buổi này'**
+  String get aiAskAboutBooking;
 
   /// No description provided for @relativeToday.
   ///

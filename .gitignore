@@ -48,3 +48,6 @@ web/coverage/
 *.DotSettings.user
 .superpowers/
 .playwright-mcp/
+
+# Nhật ký tiến độ của lần chạy đánh giá AI
+ai/eval/results/*.log

@@ -205,4 +205,46 @@ const Map<String, String> errorCodeMessages = {
   'classroom.stroke_not_found': 'Không tìm thấy nét vẽ.',
   'classroom.invalid_snapshot': 'Ảnh bảng trắng không hợp lệ.',
   'classroom.snapshot_too_large': 'Ảnh bảng trắng quá lớn.',
+  'ai.content_blocked':
+      'Nội dung này không phù hợp để hỏi trợ giảng. Bạn thử diễn đạt khác nhé.',
+  'ai.conversation_not_found': 'Không tìm thấy cuộc trò chuyện với trợ giảng.',
+  'ai.conversation_limit':
+      'Bạn đã có quá nhiều cuộc trò chuyện. Xoá bớt cuộc cũ rồi tạo mới.',
+  'ai.conversation_full':
+      'Cuộc trò chuyện này đã đầy. Hãy bắt đầu một cuộc mới.',
+  'ai.generation_in_progress':
+      'Trợ giảng đang trả lời bạn ở một lượt khác. Chờ xong rồi hỏi tiếp nhé.',
+  'ai.rate_limited': 'Bạn hỏi hơi nhanh. Chờ một lát rồi thử lại.',
+  'ai.quota_exceeded': 'Bạn đã dùng hết lượt hôm nay. Lượt mới có lúc 00:00.',
+  'ai.disabled': 'Trợ giảng đang bị tắt.',
+  'ai.unavailable':
+      'Trợ giảng đang tạm nghỉ vì máy chạy mô hình chưa bật. Thử lại sau.',
+  'ai.busy': 'Trợ giảng đang bận trả lời người khác. Thử lại sau giây lát.',
+  'ai.timeout': 'Trợ giảng phản hồi quá lâu. Bạn thử lại nhé.',
+  'ai.internal': 'Trợ giảng gặp sự cố. Bạn thử lại sau.',
+  'ai.invalid_output': 'Trợ giảng tạo nội dung chưa đạt. Bạn thử lại nhé.',
+  'ai.document_not_found': 'Không tìm thấy tài liệu.',
+  'ai.document_invalid_type': 'Chỉ nhận tệp PDF, DOCX, Markdown hoặc văn bản.',
+  'ai.document_too_large': 'Tệp vượt quá 10 MB.',
+  'ai.document_empty': 'Tệp rỗng.',
+  'ai.document_file_required': 'Chưa chọn tệp.',
+  'ai.document_quota_exceeded':
+      'Bạn đã dùng hết dung lượng tài liệu (100 MB). Xoá bớt tài liệu cũ.',
+  'ai.document_no_text':
+      'Không đọc được chữ trong tài liệu (có thể là ảnh quét).',
+  'ai.document_unreadable': 'Không đọc được tệp này.',
+  'ai.document_too_many_pages': 'Tài liệu có quá nhiều trang.',
+  'ai.document_too_long': 'Tài liệu quá dài.',
+  'ai.document_file_missing': 'Tệp tài liệu không còn trên máy chủ.',
+  'ai.document_processing_failed': 'Xử lý tài liệu thất bại. Thử tải lại.',
+  'ai.study_item_not_found': 'Không tìm thấy nội dung ôn tập.',
+  'ai.study_no_source':
+      'Chưa có nguồn để tạo nội dung. Chọn tài liệu hoặc nhập chủ đề.',
+  'ai.study_share_not_allowed': 'Bạn không thể chia sẻ nội dung này.',
+  'ai.study_not_a_quiz': 'Nội dung này không phải bài trắc nghiệm.',
+  'ai.quiz_answers_invalid': 'Câu trả lời chưa hợp lệ.',
+  'ai.audio_invalid_format': 'Bản ghi âm không đúng định dạng.',
+  'ai.audio_too_long': 'Bản ghi âm dài quá 60 giây.',
+  'ai.speech_unavailable':
+      'Chức năng chuyển giọng nói thành chữ chưa sẵn sàng. Bạn gõ câu hỏi nhé.',
 };

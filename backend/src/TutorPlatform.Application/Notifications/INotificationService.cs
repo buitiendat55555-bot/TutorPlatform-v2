@@ -70,6 +70,11 @@ public sealed record NotificationArgs
 
     public Guid? BookingId { get; init; }
 
+    /// <summary>Tài liệu học vừa xử lý xong/lỗi.</summary>
+    public Guid? DocumentId { get; init; }
+
+    public string? DocumentTitle { get; init; }
+
     public Guid? SessionId { get; init; }
 
     public Guid? ConversationId { get; init; }

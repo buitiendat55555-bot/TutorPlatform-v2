@@ -89,6 +89,24 @@ const ChatRoute = page(async () => ({
 const ClassroomRoute = page(async () => ({
   Component: (await import('@/features/classroom/pages/ClassroomPage')).ClassroomPage,
 }))
+const AssistantRoute = page(async () => ({
+  Component: (await import('@/features/ai/pages/AssistantPage')).AssistantPage,
+}))
+const AiDocumentsRoute = page(async () => ({
+  Component: (await import('@/features/ai/pages/DocumentsPage')).DocumentsPage,
+}))
+const StudyListRoute = page(async () => ({
+  Component: (await import('@/features/ai/pages/StudyListPage')).StudyListPage,
+}))
+const StudyItemRoute = page(async () => ({
+  Component: (await import('@/features/ai/pages/StudyItemPage')).StudyItemPage,
+}))
+const StudyPlanRoute = page(async () => ({
+  Component: (await import('@/features/ai/pages/StudyPlanPage')).StudyPlanPage,
+}))
+const TutorMatchRoute = page(async () => ({
+  Component: (await import('@/features/ai/pages/TutorMatchPage')).TutorMatchPage,
+}))
 const LoginRoute = page(async () => ({
   Component: (await import('@/features/auth/pages/LoginPage')).LoginPage,
 }))
@@ -170,12 +188,33 @@ export const routes: RouteObject[] = [
                     lazy: ChatRoute,
                     handle: { flush: true, hideBottomNav: true } satisfies ShellHandle,
                   },
+                  // Trợ giảng AI (GĐ7): danh sách + thread như tin nhắn; trang con thường.
+                  {
+                    path: '/tro-giang',
+                    lazy: AssistantRoute,
+                    handle: { flush: true } satisfies ShellHandle,
+                  },
+                  {
+                    path: '/tro-giang/moi',
+                    lazy: AssistantRoute,
+                    handle: { flush: true, hideBottomNav: true } satisfies ShellHandle,
+                  },
+                  {
+                    path: '/tro-giang/:conversationId',
+                    lazy: AssistantRoute,
+                    handle: { flush: true, hideBottomNav: true } satisfies ShellHandle,
+                  },
+                  { path: '/tro-giang/tai-lieu', lazy: AiDocumentsRoute },
+                  { path: '/tro-giang/on-tap', lazy: StudyListRoute },
+                  { path: '/tro-giang/on-tap/:id', lazy: StudyItemRoute },
+                  { path: '/tro-giang/ke-hoach', lazy: StudyPlanRoute },
                 ],
               },
               {
                 element: <RequireAuth roles={['Student']} />,
                 children: [
                   { path: '/hoc-vien/lich-hoc', lazy: MyBookingsRoute },
+                  { path: '/tim-gia-su/goi-y', lazy: TutorMatchRoute },
                   { path: '/dat-lich/:tutorId', lazy: BookingWizardRoute },
                   { path: '/bookings/:id/thanh-toan', lazy: CheckoutRoute },
                   { path: '/payments/result', lazy: PaymentResultRoute },

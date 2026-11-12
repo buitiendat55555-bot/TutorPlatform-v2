@@ -16,6 +16,7 @@ import 'package:tutorplatform/core/widgets/money.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/core/widgets/status_badge.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/ask_assistant_button.dart';
 import 'package:tutorplatform/features/booking/data/booking_api.dart';
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/bookings/domain/booking_rules.dart';
@@ -175,6 +176,8 @@ class _DetailBody extends ConsumerWidget {
           tutorId: isStudent ? b.tutorId : null,
           studentId: isStudent ? null : b.studentId,
         ),
+        const SizedBox(height: AppSpacing.sm),
+        AskAssistantButton(bookingId: b.id),
         if (isStudent &&
             (b.status == BookingStatus.awaitingPayment || showCancel)) ...[
           const SizedBox(height: AppSpacing.lg),

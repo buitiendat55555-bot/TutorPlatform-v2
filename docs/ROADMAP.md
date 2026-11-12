@@ -11,5 +11,7 @@ Mỗi giai đoạn chạy bằng `/phase <số>`. Claude cập nhật cột Tr�
 | 4 | Realtime | SignalR: chat 1-1, thông báo, bảng trắng; phòng học video (Jitsi nhúng hoặc WebRTC) | 2 client chat được; thông báo đặt lịch realtime | ☑ |
 | 5 | Web React | Trang công khai, học viên, gia sư, admin; client API sinh từ OpenAPI | E2E Playwright cho tìm → đặt → thanh toán | ☑ |
 | 6 | Mobile Flutter | Đăng nhập, tìm gia sư, đặt lịch, thanh toán (WebView VNPay), lịch học, chat, thông báo | Chạy trên Android emulator; widget test màn chính | ☑ |
-| 7 | Trợ giảng AI cục bộ | Ollama chat streaming, chế độ gợi ý/giải thích, RAG pgvector + trích dẫn, sinh quiz/flashcard/tóm tắt, gợi ý gia sư bằng embedding, Whisper.net STT, giới hạn + kiểm duyệt; tích hợp web + mobile | Hoạt động khi ngắt Internet; bộ câu hỏi đánh giá RAG đạt ngưỡng | ☐ |
+| 7 | Trợ giảng AI cục bộ | Ollama chat streaming, chế độ gợi ý/giải thích, RAG pgvector + trích dẫn, sinh quiz/flashcard/tóm tắt, gợi ý gia sư bằng embedding, Whisper.net STT, giới hạn + kiểm duyệt; tích hợp web + mobile | Hoạt động khi ngắt Internet; bộ câu hỏi đánh giá RAG đạt ngưỡng | ☑ |
 | 8 | Hoàn thiện + triển khai | Triển khai miễn phí (Neon, Render, Cloudflare Pages, Cloudflare Tunnel cho Ollama, APK trên GitHub Releases), security audit, hiệu năng, dọn code, seed demo đẹp, tài liệu, sơ đồ, báo cáo + slide bảo vệ | Checklist `security-auditor` sạch; báo cáo đủ chương | ☐ |
+
+Ghi chú giai đoạn 7 (trung thực): tiêu chí ROADMAP đạt qua offline lớp (a) test CI + lớp (b) Docker mạng cô lập và eval đạt mọi ngưỡng với 7B; lớp (c) tắt Wi-Fi thật chưa làm; mục tiêu YEU-CAU TTFT < 3 s chưa đạt trên máy dev GPU 4 GB (7B 9,25 s, 3B 3,55 s). Chi tiết: `docs/adr/0014-model-va-phan-cung.md`, `docs/PROGRESS.md`.

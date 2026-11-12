@@ -1,0 +1,88 @@
+# Kiểm chứng "chạy khi ngắt Internet" (GĐ7, lớp b). MẠNG NỘI BỘ `internal: true`: container không có đường ra Internet.
+# Postgres + Ollama + API nằm trong mạng đó; chỉ có một container chuyển tiếp TCP (`edge`) nằm ở cả hai mạng để
+# publish cổng API ra 127.0.0.1 (Docker không publish cổng cho container chỉ ở mạng internal).
+#
+# Cần (đặt trong shell, KHÔNG ghi vào tệp): OFFLINE_DB_PASSWORD, OFFLINE_JWT_KEY (>= 32 ký tự), OFFLINE_ADMIN_PASSWORD,
+# OFFLINE_DEMO_PASSWORD. Model Ollama lấy từ thư mục model có sẵn trên máy (mount chỉ đọc), không tải gì:
+#   OLLAMA_MODELS_DIR (mặc định ~/.ollama/models). Whisper: ai/models/ggml-base.bin (đã tải bằng ai/scripts/pull-whisper).
+#
+#   docker compose -f infra/docker-compose.offline.yml up -d --build
+#   bash ai/scripts/offline-smoke.sh        # hoặc ai/scripts/offline-smoke.ps1
+#   docker compose -f infra/docker-compose.offline.yml down -v
+# CSDL riêng (volume offline_pgdata), không đụng CSDL dev.
+name: tutorplatform-offline
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${OFFLINE_DB_PASSWORD:?đặt OFFLINE_DB_PASSWORD trong shell}
+      POSTGRES_DB: tutorplatform
+    volumes:
+      - offline_pgdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tutorplatform"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:0.40.13
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+    volumes:
+      - type: bind
+        source: ${OLLAMA_MODELS_DIR:-${USERPROFILE:-${HOME}}/.ollama/models}
+        target: /root/.ollama/models
+        read_only: true
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    depends_on:
+      postgres: { condition: service_healthy }
+      ollama: { condition: service_healthy }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=tutorplatform;Username=postgres;Password=${OFFLINE_DB_PASSWORD:?}
+      Database__MigrateOnStartup: "true"
+      Jwt__SigningKey: ${OFFLINE_JWT_KEY:?đặt OFFLINE_JWT_KEY (>= 32 ký tự)}
+      Seed__Demo: "true"
+      Seed__AdminPassword: ${OFFLINE_ADMIN_PASSWORD:?}
+      Seed__DemoPassword: ${OFFLINE_DEMO_PASSWORD:?}
+      AI__Provider: Ollama
+      AI__Endpoint: http://ollama:11434
+      AI__ChatModel: ${OFFLINE_CHAT_MODEL:-qwen2.5:3b-instruct}
+      AI__Speech__ModelPath: /models/ggml-base.bin
+      Cors__AllowedOrigins__0: http://localhost:5173
+    volumes:
+      - ../ai/models:/models:ro
+      - api_uploads:/app/uploads
+    networks: [internal]
+
+  edge:
+    image: alpine/socat:1.8.0.1
+    command: TCP-LISTEN:8080,fork,reuseaddr TCP:api:8080
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:${OFFLINE_API_PORT:-5081}:8080"
+    networks: [internal, edge]
+
+networks:
+  internal:
+    internal: true
+  edge: {}
+
+volumes:
+  offline_pgdata:
+  api_uploads:

@@ -3,6 +3,7 @@
  * không rải trong component. Dùng `format()` để thay biến `{ten}` trong mẫu câu.
  */
 import { admin } from './admin'
+import { ai } from './ai'
 import { auth } from './auth'
 import { booking } from './booking'
 import { chat } from './chat'
@@ -33,6 +34,7 @@ export const strings = {
   notifications,
   chat,
   classroom,
+  ai,
 } as const
 
 /** Thay `{ten}` trong mẫu câu bằng giá trị tương ứng; biến thiếu giữ nguyên. */

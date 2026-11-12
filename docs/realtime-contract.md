@@ -99,11 +99,13 @@ type NotificationDto = {
   id: Guid;
   type: "BookingPaid" | "BookingConfirmed" | "BookingRejected" | "BookingCancelled" | "BookingExpired"
       | "SessionReminder" | "SessionAutoCompleted" | "PayoutReleased" | "DisputeOpened" | "DisputeResolved"
-      | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage";
+      | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage"
+      | "DocumentProcessed" | "DocumentFailed";
   title: string; body: string;     // tiếng Việt, dựng sẵn ở server
   data: {                          // id điều hướng; trường không liên quan vắng mặt/null
     bookingId?: Guid; sessionId?: Guid; conversationId?: Guid; messageId?: Guid;
     withdrawalId?: Guid; disputeId?: Guid; tutorProfileId?: Guid; count?: number;
+    documentId?: Guid;             // DocumentProcessed/DocumentFailed: tài liệu học của trợ giảng AI
   };
   createdAt: DateTime; readAt: DateTime | null; isRead: boolean;
   updatedAt: DateTime;             // = createdAt lúc tạo; tăng mỗi lần gộp. Cùng `id` ⇒ upsert nếu updatedAt mới hơn

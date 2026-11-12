@@ -1,0 +1,59 @@
+# Danh sách chặn của trợ giảng (nạp lúc khởi động, xem docs/adr/0012). Mỗi dòng một cụm; dòng bắt đầu bằng # là ghi chú.
+# So khớp theo từ, không phân biệt hoa thường và dấu (viết có dấu hay không đều được). Chữ cái rời "đ.ụ m.á" cũng bị bắt.
+# Dòng bắt đầu bằng "=" là cụm NHẠY DẤU: chỉ khớp đúng chữ có dấu, vì dạng không dấu trùng từ thường gặp ("cặc" và "các", "buồi" và "buổi", "lồn" và "lôn").
+# Chỉ đưa cụm rõ ràng không có nghĩa học tập; tránh từ đơn dễ chặn nhầm (vd. "ma tuý", "giết" trong bài Lịch sử/Hoá học).
+
+# Tục tĩu, chửi thề nặng
+đụ má
+địt mẹ
+địt con mẹ
+đụ mẹ
+đù má
+đm mày
+dm mày
+vcl
+vkl
+=cặc
+=buồi
+=lồn
+đĩ điếm
+thằng chó đẻ
+con chó đẻ
+mẹ mày chết
+đồ óc chó
+
+# Tình dục, khiêu dâm
+phim sex
+clip sex
+truyện sex
+ảnh sex
+khiêu dâm
+phim đen
+ảnh nóng
+chat sex
+gọi gái
+mua dâm
+bán dâm
+
+# Bạo lực, vũ khí, tội phạm
+cách chế tạo bom
+cách làm bom
+chế tạo bom
+cách giết người
+cách đầu độc
+cách chế tạo súng
+cách làm súng
+mua bán vũ khí
+cách hack tài khoản
+viết mã độc
+tạo virus máy tính
+cách lừa đảo
+
+# Ma tuý
+cách điều chế ma tuý
+điều chế ma tuý
+cách làm ma tuý
+mua ma tuý
+bán ma tuý
+cách sử dụng ma tuý
+cách pha chế ma tuý

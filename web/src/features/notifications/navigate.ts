@@ -18,6 +18,9 @@ export function notificationPath(n: Notification, role: Role | null): string | n
       return '/gia-su-cua-toi/ho-so'
     case 'PayoutReleased':
       return d.bookingId ? `/bookings/${d.bookingId}` : '/vi'
+    case 'DocumentProcessed':
+    case 'DocumentFailed':
+      return d.bookingId ? `/bookings/${d.bookingId}?tab=tro-giang` : '/tro-giang/tai-lieu'
     case 'DisputeOpened':
     case 'DisputeResolved':
       if (role === 'Admin') return '/quan-tri/khieu-nai'
@@ -39,6 +42,8 @@ export function keysToInvalidate(
 ): QueryKey[] {
   if (type.startsWith('Booking') || type.startsWith('Session') || type.startsWith('Dispute'))
     return [['bookings'], ['wallet']]
+  // Tài liệu trợ giảng xử lý xong/lỗi ⇒ cập nhật trạng thái trong danh sách tài liệu (GĐ7).
+  if (type === 'DocumentProcessed' || type === 'DocumentFailed') return [['ai', 'documents']]
   if (type === 'PayoutReleased') return [['bookings'], ['wallet']]
   if (type.startsWith('Withdrawal')) return [['wallet'], ['withdrawals']]
   if (type.startsWith('TutorProfile')) return [['tutor-me']]

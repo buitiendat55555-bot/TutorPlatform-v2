@@ -59,6 +59,10 @@ public sealed class ApiFactory(PostgresFixture postgres)
     /// <summary>Sự kiện log Serilog phát ra trong test.</summary>
     public CapturingLogSink Logs { get; } = new();
 
+    /// <summary>Hành vi của trợ giảng giả lập (độ trễ, lỗi, thăm dò…) — gọi <c>Reset()</c> đầu mỗi test AI.</summary>
+    public TutorPlatform.Infrastructure.Ai.Fake.FakeAiBehavior FakeAi =>
+        Services.GetRequiredService<TutorPlatform.Infrastructure.Ai.Fake.FakeAiBehavior>();
+
     /// <summary>Client id Google giả đặt trong cấu hình test để bật đăng nhập Google.</summary>
     public const string TestGoogleClientId = "test-client-id.apps.googleusercontent.com";
 
@@ -154,6 +158,11 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("RateLimiting:DisputeCreate:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:ChatConversationCreate:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:ChatAttachmentUpload:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:AiChat:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:AiGenerate:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:AiTranscribe:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:AiDocumentUpload:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:AiStudyWrite:PermitLimit", "100000");
         // Cổng VNPay với khoá giả (giống production); test cổng giả lập dựng host riêng với Provider=Simulated.
         builder.UseSetting("Payments:Provider", "VnPay");
         builder.UseSetting("VnPay:TmnCode", TestVnPayTmnCode);
@@ -166,6 +175,13 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("FileStorage:RootPath", UploadRoot);
         // Job nhắc lịch/hết hạn lịch chờ tắt: test gọi command trực tiếp, không để job nền sửa dữ liệu giữa chừng.
         builder.UseSetting("Reminders:Enabled", "false");
+        // Trợ giảng AI: provider giả lập (không cần Ollama), không khởi động nóng model.
+        builder.UseSetting("AI:Provider", "Fake");
+        builder.UseSetting("AI:WarmupOnStartup", "false");
+        // Embedding giả (băm từ) cho độ tương tự thấp hơn embedding thật: nới ngưỡng khoảng cách; worker tài liệu tắt, test gọi command.
+        builder.UseSetting("AI:Rag:MaxDistance", "0.8");
+        builder.UseSetting("AI:Documents:WorkerEnabled", "false");
+        builder.UseSetting("AI:TutorEmbeddings:WorkerEnabled", "false");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEndpointGroup, TestEndpoints>();

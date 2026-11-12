@@ -40,20 +40,34 @@ public static class ResultExtensions
 
         var extensions = new Dictionary<string, object?> { [CodeExtension] = error.Code };
 
-        if (error.Type == ErrorType.Validation)
-        {
-            return TypedResults.ValidationProblem(
-                error.ValidationErrors ?? new Dictionary<string, string[]>(),
-                detail: error.Description,
-                extensions: extensions
-            );
-        }
+        IResult problem =
+            error.Type == ErrorType.Validation
+                ? TypedResults.ValidationProblem(
+                    error.ValidationErrors ?? new Dictionary<string, string[]>(),
+                    detail: error.Description,
+                    extensions: extensions
+                )
+                : TypedResults.Problem(
+                    detail: error.Description,
+                    statusCode: StatusCodeFor(error.Type),
+                    extensions: extensions
+                );
 
-        return TypedResults.Problem(
-            detail: error.Description,
-            statusCode: StatusCodeFor(error.Type),
-            extensions: extensions
-        );
+        return error.RetryAfterSeconds is { } seconds
+            ? new RetryAfterResult(problem, seconds)
+            : problem;
+    }
+
+    /// <summary>Thêm header <c>Retry-After</c> (giây) vào một kết quả có sẵn.</summary>
+    private sealed class RetryAfterResult(IResult inner, int seconds) : IResult
+    {
+        public Task ExecuteAsync(HttpContext httpContext)
+        {
+            httpContext.Response.Headers.RetryAfter = seconds.ToString(
+                System.Globalization.CultureInfo.InvariantCulture
+            );
+            return inner.ExecuteAsync(httpContext);
+        }
     }
 
     public static int StatusCodeFor(ErrorType type) =>
@@ -65,6 +79,8 @@ public static class ResultExtensions
             ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
             ErrorType.Forbidden => StatusCodes.Status403Forbidden,
             ErrorType.TooManyRequests => StatusCodes.Status429TooManyRequests,
+            ErrorType.ServiceUnavailable => StatusCodes.Status503ServiceUnavailable,
+            ErrorType.BadGateway => StatusCodes.Status502BadGateway,
             _ => StatusCodes.Status500InternalServerError,
         };
 }

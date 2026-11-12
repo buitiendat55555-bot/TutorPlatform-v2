@@ -21,4 +21,10 @@ public enum NotificationType
 
     /// <summary>Tin nhắn mới khi người nhận không mở kết nối chat.</summary>
     NewMessage = 14,
+
+    /// <summary>Tài liệu học đã xử lý xong, dùng được cho trợ giảng.</summary>
+    DocumentProcessed = 15,
+
+    /// <summary>Tài liệu học không xử lý được.</summary>
+    DocumentFailed = 16,
 }

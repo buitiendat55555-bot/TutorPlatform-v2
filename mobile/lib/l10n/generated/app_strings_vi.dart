@@ -2256,41 +2256,443 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get aiCardSubtitle =>
-      'Sắp ra mắt: hỏi bài, ôn tập và tóm tắt buổi học ngay trên máy của bạn.';
+      'Hỏi bài, ôn tập từ tài liệu buổi học, chạy ngay trên máy của bạn.';
 
   @override
-  String get aiSoonBadge => 'Sắp ra mắt';
+  String get aiOpen => 'Mở trợ giảng';
 
   @override
-  String get aiSoonTitle => 'Trợ giảng AI đang được chuẩn bị';
+  String get aiLocalBadge => 'Chạy trên máy · không gửi dữ liệu ra ngoài';
 
   @override
-  String get aiSoonBody =>
-      'Bạn sẽ sớm hỏi bài và ôn tập cùng trợ giảng chạy hoàn toàn trên máy, không gửi dữ liệu ra ngoài.';
+  String get aiNewChat => 'Cuộc trò chuyện mới';
 
   @override
-  String get aiFeatureAskTitle => 'Hỏi đáp từng bước';
+  String get aiUntitled => 'Cuộc trò chuyện mới';
 
   @override
-  String get aiFeatureAskBody =>
-      'Gợi ý hoặc giải thích chi tiết, có trích dẫn tài liệu buổi học.';
+  String get aiLoginPrompt => 'Đăng nhập để hỏi trợ giảng';
 
   @override
-  String get aiFeatureReviewTitle => 'Ôn tập thông minh';
+  String get aiListEmptyTitle => 'Chưa có cuộc trò chuyện nào';
 
   @override
-  String get aiFeatureReviewBody =>
-      'Sinh câu hỏi trắc nghiệm, thẻ ghi nhớ và tóm tắt buổi học.';
+  String get aiListEmptyBody =>
+      'Hỏi trợ giảng một bài toán, một khái niệm hoặc nhờ ôn lại tài liệu buổi học.';
 
   @override
-  String get aiFeatureVoiceTitle => 'Hỏi bằng giọng nói';
+  String get aiStartChat => 'Bắt đầu hỏi';
 
   @override
-  String get aiFeatureVoiceBody =>
-      'Nói câu hỏi, trợ giảng sẽ chuyển thành chữ và trả lời.';
+  String get aiEntryDocuments => 'Tài liệu';
 
   @override
-  String get aiFindTutor => 'Tìm gia sư trong lúc chờ';
+  String get aiEntryDocumentsHint => 'Tải tài liệu lên để trợ giảng trích dẫn';
+
+  @override
+  String get aiEntryStudy => 'Ôn tập';
+
+  @override
+  String get aiEntryStudyHint => 'Câu trắc nghiệm và thẻ ghi nhớ đã tạo';
+
+  @override
+  String get aiEntryMatch => 'Gợi ý gia sư';
+
+  @override
+  String get aiEntryMatchHint => 'Mô tả nhu cầu, tìm gia sư phù hợp';
+
+  @override
+  String get aiDeleteChat => 'Xoá cuộc trò chuyện';
+
+  @override
+  String get aiDeleteChatConfirm =>
+      'Xoá cuộc trò chuyện này cùng toàn bộ tin nhắn?';
+
+  @override
+  String get commonDelete => 'Xoá';
+
+  @override
+  String get aiBannerOffTitle => 'Trợ giảng đang tạm nghỉ';
+
+  @override
+  String get aiBannerOffBody =>
+      'Máy chạy mô hình chưa bật. Bạn vẫn xem được lịch sử và tải tài liệu lên.';
+
+  @override
+  String get aiBannerDisabled => 'Trợ giảng đang bị tắt trên hệ thống.';
+
+  @override
+  String get aiRecheck => 'Kiểm tra lại';
+
+  @override
+  String aiQuotaLeft(String remaining, String limit) {
+    return 'Còn $remaining/$limit câu hỏi hôm nay';
+  }
+
+  @override
+  String get aiQuotaOut => 'Bạn đã dùng hết lượt hôm nay, lượt mới lúc 00:00.';
+
+  @override
+  String get aiThreadFallback => 'Trợ giảng';
+
+  @override
+  String get aiBookingChip => 'Gắn với buổi học';
+
+  @override
+  String get aiThreadEmptyTitle => 'Hãy đặt câu hỏi đầu tiên';
+
+  @override
+  String get aiThreadEmptyBody =>
+      'Chọn chế độ bên dưới: gợi ý, giải thích từng bước hoặc trả lời nhanh.';
+
+  @override
+  String get aiLoadOlder => 'Tải tin cũ hơn';
+
+  @override
+  String get aiModeHint => 'Gợi ý';
+
+  @override
+  String get aiModeExplain => 'Giải thích';
+
+  @override
+  String get aiModeAnswer => 'Trả lời nhanh';
+
+  @override
+  String get aiModeHintDesc =>
+      'Mình sẽ gợi ý từng bước, không đưa đáp án ngay.';
+
+  @override
+  String get aiModeExplainDesc => 'Mình sẽ giải thích chi tiết từng bước.';
+
+  @override
+  String get aiModeAnswerDesc => 'Mình sẽ đưa câu trả lời gọn, kèm lý do ngắn.';
+
+  @override
+  String aiAnswerLabel(String mode) {
+    return 'Trợ giảng · $mode';
+  }
+
+  @override
+  String get aiComposerHint => 'Hỏi về bài học…';
+
+  @override
+  String get aiComposerOff => 'Trợ giảng đang tạm nghỉ';
+
+  @override
+  String get aiSend => 'Gửi';
+
+  @override
+  String get aiStop => 'Dừng';
+
+  @override
+  String get aiReadingDocs => 'Đang đọc tài liệu…';
+
+  @override
+  String get aiWriting => 'Đang soạn câu trả lời…';
+
+  @override
+  String get aiStopped => 'Đã dừng.';
+
+  @override
+  String get aiContinueAsking => 'Tiếp tục hỏi';
+
+  @override
+  String get aiModerated => 'Nội dung đã được lọc';
+
+  @override
+  String get aiNotGrounded => 'Không dựa trên tài liệu';
+
+  @override
+  String get aiNotGroundedPrefix => 'Tài liệu của bạn chưa nói về điều này.';
+
+  @override
+  String get aiSources => 'Nguồn';
+
+  @override
+  String aiCitationChip(String index) {
+    return 'Nguồn $index';
+  }
+
+  @override
+  String aiPageShort(String page) {
+    return 'tr. $page';
+  }
+
+  @override
+  String aiCitationPage(String page) {
+    return 'Trang $page';
+  }
+
+  @override
+  String get aiCitationFailed => 'Không mở được đoạn trích này.';
+
+  @override
+  String get aiCopy => 'Sao chép';
+
+  @override
+  String get aiCopied => 'Đã sao chép';
+
+  @override
+  String get aiDocsTitle => 'Tài liệu';
+
+  @override
+  String get aiDocsUpload => 'Tải tài liệu lên';
+
+  @override
+  String get aiDocsEmptyTitle => 'Chưa có tài liệu';
+
+  @override
+  String get aiDocsEmptyBody =>
+      'Tải PDF, DOCX, Markdown hoặc văn bản để trợ giảng trích dẫn khi trả lời.';
+
+  @override
+  String get aiDocPending => 'Đang chờ';
+
+  @override
+  String get aiDocProcessing => 'Đang xử lý';
+
+  @override
+  String get aiDocReady => 'Sẵn sàng';
+
+  @override
+  String get aiDocFailed => 'Lỗi';
+
+  @override
+  String aiDocMeta(String pages, String chunks) {
+    return '$pages trang · $chunks đoạn';
+  }
+
+  @override
+  String get aiDocUploaded => 'Đã tải lên, đang xử lý.';
+
+  @override
+  String get aiDocDeleteConfirm => 'Xoá tài liệu này?';
+
+  @override
+  String get aiDocPickFailed => 'Không chọn được tệp.';
+
+  @override
+  String get aiStudyTitle => 'Ôn tập';
+
+  @override
+  String get aiStudyEmptyTitle => 'Chưa có bài ôn tập';
+
+  @override
+  String get aiStudyEmptyBody =>
+      'Tạo câu trắc nghiệm hoặc thẻ ghi nhớ từ tài liệu hay một chủ đề.';
+
+  @override
+  String get aiStudyCreate => 'Tạo bài ôn tập';
+
+  @override
+  String get aiKindQuiz => 'Trắc nghiệm';
+
+  @override
+  String get aiKindFlashcards => 'Thẻ ghi nhớ';
+
+  @override
+  String get aiKindSummary => 'Tóm tắt buổi học';
+
+  @override
+  String get aiKindPlan => 'Kế hoạch học tập';
+
+  @override
+  String aiItemCount(String count) {
+    return '$count mục';
+  }
+
+  @override
+  String get aiGenTitle => 'Tạo bài ôn tập';
+
+  @override
+  String get aiGenKind => 'Loại';
+
+  @override
+  String get aiGenTopic => 'Chủ đề (tuỳ chọn)';
+
+  @override
+  String get aiGenTopicHint => 'Ví dụ: đạo hàm của hàm số hợp';
+
+  @override
+  String get aiGenDocs => 'Tài liệu nguồn';
+
+  @override
+  String get aiGenNoDocs =>
+      'Chưa có tài liệu sẵn sàng. Bạn có thể nhập chủ đề.';
+
+  @override
+  String get aiGenSubmit => 'Tạo';
+
+  @override
+  String get aiGenCreating => 'Đang tạo, có thể mất vài chục giây…';
+
+  @override
+  String get aiGenNeedSource => 'Chọn tài liệu hoặc nhập chủ đề.';
+
+  @override
+  String aiQuizProgress(String n, String total) {
+    return 'Câu $n/$total';
+  }
+
+  @override
+  String get aiQuizNext => 'Câu tiếp';
+
+  @override
+  String get aiQuizSubmit => 'Nộp bài';
+
+  @override
+  String aiQuizScore(String score, String total) {
+    return 'Đúng $score/$total câu';
+  }
+
+  @override
+  String get aiQuizCorrect => 'Đúng';
+
+  @override
+  String get aiQuizWrong => 'Sai';
+
+  @override
+  String get aiQuizSkipped => 'Bỏ trống';
+
+  @override
+  String aiQuizCorrectAnswer(String answer) {
+    return 'Đáp án đúng: $answer';
+  }
+
+  @override
+  String get aiQuizRetry => 'Làm lại';
+
+  @override
+  String get aiQuizReview => 'Kết quả';
+
+  @override
+  String aiCardProgress(String n, String total) {
+    return 'Thẻ $n/$total';
+  }
+
+  @override
+  String get aiCardFlip => 'Chạm để lật thẻ';
+
+  @override
+  String get aiCardKnown => 'Đã nhớ';
+
+  @override
+  String get aiCardUnknown => 'Chưa nhớ';
+
+  @override
+  String aiCardDone(String known, String total) {
+    return 'Đã xem hết bộ thẻ: nhớ $known/$total';
+  }
+
+  @override
+  String get aiCardAgain => 'Ôn lại từ đầu';
+
+  @override
+  String get aiSummaryKeyPoints => 'Ý chính';
+
+  @override
+  String get aiSummaryTerms => 'Thuật ngữ';
+
+  @override
+  String get aiSummaryHomework => 'Bài tập về nhà';
+
+  @override
+  String aiPlanWeek(String week) {
+    return 'Tuần $week';
+  }
+
+  @override
+  String aiPlanMinutes(String minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get aiPlanTips => 'Lời khuyên';
+
+  @override
+  String get aiMatchTitle => 'Gợi ý gia sư';
+
+  @override
+  String get aiMatchLabel => 'Bạn cần học gì?';
+
+  @override
+  String get aiMatchHint =>
+      'Ví dụ: Cần gia sư Toán lớp 11, học online, dưới 200k một giờ';
+
+  @override
+  String get aiMatchSubmit => 'Tìm gia sư';
+
+  @override
+  String get aiMatchSearching => 'Đang tìm gia sư phù hợp…';
+
+  @override
+  String get aiMatchEmpty =>
+      'Chưa có gia sư khớp mô tả. Hãy thử mô tả khác hoặc dùng bộ lọc.';
+
+  @override
+  String get aiMatchFilters => 'Bộ lọc đã áp dụng';
+
+  @override
+  String aiMatchBudget(String amount) {
+    return 'Tối đa $amount mỗi giờ';
+  }
+
+  @override
+  String get aiMatchWhy => 'Phù hợp vì';
+
+  @override
+  String get aiMatchUseFilters => 'Dùng bộ lọc thường';
+
+  @override
+  String get aiVoiceTooltip => 'Hỏi bằng giọng nói';
+
+  @override
+  String get aiVoiceUnavailable => 'Chuyển giọng nói thành chữ chưa sẵn sàng';
+
+  @override
+  String get aiVoiceRationaleTitle => 'Cho phép dùng micro?';
+
+  @override
+  String get aiVoiceRationaleBody =>
+      'Micro chỉ dùng khi bạn bấm ghi một câu hỏi. Âm thanh được chuyển thành chữ trên máy chủ của nền tảng và không được lưu lại.';
+
+  @override
+  String get aiVoiceAllow => 'Cho phép';
+
+  @override
+  String get aiVoiceDenied =>
+      'Chưa có quyền dùng micro. Bạn vẫn có thể gõ câu hỏi.';
+
+  @override
+  String get aiVoiceDeniedForever =>
+      'Quyền micro đã bị chặn. Mở cài đặt để bật lại.';
+
+  @override
+  String get aiVoiceOpenSettings => 'Mở cài đặt';
+
+  @override
+  String get aiVoiceRecording => 'Đang ghi âm';
+
+  @override
+  String get aiVoiceDone => 'Xong';
+
+  @override
+  String get aiVoiceTranscribing => 'Đang chuyển thành chữ…';
+
+  @override
+  String get aiVoiceFailed =>
+      'Không chuyển được giọng nói. Thử lại hoặc gõ câu hỏi.';
+
+  @override
+  String get aiVoiceEmpty => 'Không nghe rõ lời nói. Thử lại nhé.';
+
+  @override
+  String aiVoiceTimer(String elapsed, String max) {
+    return '$elapsed / $max';
+  }
+
+  @override
+  String get aiAskAboutBooking => 'Hỏi trợ giảng về buổi này';
 
   @override
   String relativeToday(String time) {

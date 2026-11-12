@@ -23,7 +23,9 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(
             typeof(AssemblyReference).Assembly,
             ServiceLifetime.Scoped,
-            includeInternalTypes: true
+            includeInternalTypes: true,
+            // Validator của đầu ra model (Study.Schemas) cần tham số số học dựng tay lúc chạy, không phải dịch vụ DI.
+            filter: r => r.ValidatorType.Namespace != "TutorPlatform.Application.Ai.Study.Schemas"
         );
 
         services.AddScoped<EmailConfirmationSender>();
@@ -48,6 +50,19 @@ public static class DependencyInjection
             Classroom.CachedClassroomAvailability
         >();
         services.AddScoped<Classroom.ClassroomSweeper>();
+
+        services.AddScoped<Ai.AiPreconditions>();
+        services.AddScoped<Ai.Chat.PromptBuilder>();
+        services.AddScoped<Ai.Chat.AssistantGenerator>();
+        services.AddScoped<Ai.Safety.AiInputGuard>();
+        services.AddScoped<Ai.Usage.AiQuotaService>();
+        services.AddScoped<Ai.Documents.DocumentAccess>();
+        services.AddScoped<Ai.Rag.RagService>();
+        services.AddScoped<Ai.Structured.StructuredGenerator>();
+        services.AddScoped<Ai.Study.SessionSourceCollector>();
+        services.AddScoped<Ai.Study.StudyAccess>();
+        services.AddScoped<Ai.Study.StudyContentService>();
+        services.AddScoped<Ai.Matching.NeedFilterExtractor>();
 
         return services;
     }

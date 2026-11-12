@@ -3,10 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
-import 'package:tutorplatform/core/widgets/status_badge.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
-/// Thẻ "Trợ giảng AI — sắp ra mắt" ở tab Khám phá, mở `/tro-giang`.
+/// Thẻ lối vào "Trợ giảng AI" ở tab Khám phá, mở `/tro-giang` (cần đăng nhập).
 class AiTeaserCard extends StatelessWidget {
   const new({super.key});
 
@@ -50,7 +49,12 @@ class AiTeaserCard extends StatelessWidget {
                           l10n.aiCardTitle,
                           style: theme.textTheme.titleMedium,
                         ),
-                        StatusBadge(label: l10n.aiSoonBadge),
+                        Text(
+                          l10n.aiOpen,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
