@@ -47,6 +47,7 @@ const signedInPages: { email: string; path: string }[] = [
   { email: accounts.tutorMath, path: '/gia-su-cua-toi/lich-ranh' },
   { email: accounts.admin, path: '/quan-tri' },
   { email: accounts.admin, path: '/quan-tri/gia-su' },
+  { email: accounts.admin, path: '/quan-tri/tro-giang' },
 ]
 
 for (const scheme of ['light', 'dark'] as const) {

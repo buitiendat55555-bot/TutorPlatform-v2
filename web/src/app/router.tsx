@@ -80,6 +80,9 @@ const AdminWithdrawalsRoute = page(async () => ({
 const AdminFinanceRoute = page(async () => ({
   Component: (await import('@/features/admin/pages/FinancePage')).FinancePage,
 }))
+const AdminAiRoute = page(async () => ({
+  Component: (await import('@/features/admin/pages/AiOverviewPage')).AiOverviewPage,
+}))
 const NotificationsRoute = page(async () => ({
   Component: (await import('@/features/notifications/pages/NotificationsPage')).NotificationsPage,
 }))
@@ -249,6 +252,7 @@ export const routes: RouteObject[] = [
                   { path: '/quan-tri/khieu-nai', lazy: AdminDisputesRoute },
                   { path: '/quan-tri/rut-tien', lazy: AdminWithdrawalsRoute },
                   { path: '/quan-tri/tai-chinh', lazy: AdminFinanceRoute },
+                  { path: '/quan-tri/tro-giang', lazy: AdminAiRoute },
                 ],
               },
             ],
