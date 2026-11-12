@@ -1,0 +1,39 @@
+# Context của infra/Dockerfile.api là GỐC REPO. Loại bí mật cục bộ và rác build khỏi context.
+# (Dockerfile.web dùng infra/Dockerfile.web.dockerignore riêng, ưu tiên hơn tệp này.)
+# API chỉ cần: global.json, .editorconfig, .config, ai/prompts, ai/moderation, backend.
+
+# Bí mật / cấu hình cục bộ
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.example
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/appsettings.Staging.json
+**/secrets.json
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/*.pem
+**/*.key
+
+# Rác build, dữ liệu chạy
+**/bin
+**/obj
+**/TestResults
+**/node_modules
+**/uploads
+.git
+.vs
+.claude
+.playwright-mcp
+.superpowers
+
+# Phần không thuộc image API
+web
+mobile
+docs
+perf
+infra
+ai/models
+ai/eval
