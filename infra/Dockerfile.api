@@ -3,7 +3,7 @@
 #   docker build -f infra/Dockerfile.api --target offline -t tutorplatform-api:offline .   # thêm curl cho kiểm chứng offline
 #   docker build -f infra/Dockerfile.api --target migrate -t tutorplatform-migrate .       # bundle migration EF Core
 # Prompt/kiểm duyệt (ai/prompts, ai/moderation) được chép vào bản publish qua Api.csproj.
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY global.json .editorconfig ./
 COPY .config .config
