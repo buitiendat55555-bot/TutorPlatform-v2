@@ -1,7 +1,7 @@
 # Image web (React build tĩnh + nginx không root) cho profile `app` của docker compose.
 # Build context = GỐC REPO:  docker build -f infra/Dockerfile.web --build-arg VITE_API_BASE_URL=http://localhost:5080 .
 # Bản demo công khai dùng Cloudflare Pages (không dùng image này); đây là cách chạy trọn bộ trên máy.
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
