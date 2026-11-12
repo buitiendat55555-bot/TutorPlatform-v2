@@ -1,0 +1,30 @@
+# Đưa Ollama trên máy cá nhân ra Internet an toàn cho bản demo cloud:
+#   Internet -> Cloudflare Tunnel (cloudflared) -> Caddy (kiểm header bí mật) -> Ollama trên máy.
+# Chạy:  cd infra/tunnel && cp .env.example .env  (điền TUNNEL_SECRET, TUNNEL_TOKEN)  && docker compose up -d
+# Ollama KHÔNG được publish thẳng ra ngoài; Caddy chỉ nghe trong mạng compose (cổng 8080 mở ở 127.0.0.1 để tự kiểm).
+name: tutorplatform-tunnel
+
+services:
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    environment:
+      TUNNEL_SECRET: ${TUNNEL_SECRET:?đặt TUNNEL_SECRET (chuỗi ngẫu nhiên dài) trong infra/tunnel/.env}
+      # Ollama native trên Windows/macOS: host.docker.internal. Ollama trong compose dev: ollama:11434.
+      OLLAMA_UPSTREAM: ${OLLAMA_UPSTREAM:-host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - "127.0.0.1:${TUNNEL_LOCAL_PORT:-8088}:8080"
+
+  # Chế độ token (tạo tunnel trong Cloudflare Zero Trust, public hostname -> http://caddy:8080).
+  # Chế độ có tệp cấu hình: xem config.example.yml.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.3.0
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?đặt TUNNEL_TOKEN (lấy từ Cloudflare Zero Trust) trong infra/tunnel/.env}
+    depends_on: [caddy]

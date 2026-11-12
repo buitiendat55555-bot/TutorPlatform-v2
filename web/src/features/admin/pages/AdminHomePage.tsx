@@ -47,7 +47,7 @@ function TodoRow({ label, to, query }: Todo) {
         <Link
           to={to}
           aria-label={format(t.openLabel, { label })}
-          className="inline-flex min-h-11 items-center gap-1 rounded-control text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:min-h-0"
+          className="inline-flex min-h-11 min-w-11 items-center gap-1 rounded-control text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:min-h-0"
         >
           {t.open}
           <ArrowRightIcon size={14} aria-hidden="true" />

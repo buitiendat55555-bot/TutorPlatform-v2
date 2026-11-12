@@ -69,6 +69,10 @@ public static class DependencyInjection
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IQueryExecutor, EfQueryExecutor>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        services.AddScoped<
+            TutorPlatform.Application.Ai.Documents.IDocumentUserLock,
+            DocumentUserLock
+        >();
         services.AddScoped<IUserDirectory, UserDirectory>();
         services.AddScoped<ITutorProfileRepository, TutorProfileRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
@@ -118,6 +122,7 @@ public static class DependencyInjection
 
         services.AddOptions<SeedOptions>().BindConfiguration(SeedOptions.SectionName);
         services.AddScoped<ReferenceDataSeeder>();
+        services.AddScoped<AdminBootstrapSeeder>();
         services.AddScoped<DemoSeeder>();
 
         return services;

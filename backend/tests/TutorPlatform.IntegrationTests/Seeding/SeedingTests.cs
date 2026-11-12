@@ -9,6 +9,7 @@ using TutorPlatform.Application.Admin.Users.ListUsers;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Application.Ledger;
 using TutorPlatform.Application.Payouts;
+using TutorPlatform.Domain.Ai;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Disputes;
 using TutorPlatform.Domain.Ledger;
@@ -87,13 +88,13 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         await RunDemoAsync(FullDemo);
         var second = await CountsAsync();
 
-        first.Users.ShouldBe(10);
+        first.Users.ShouldBe(1 + SeedData.Students.Count + SeedData.Tutors.Count);
         first.Students.ShouldBe(3);
-        first.Tutors.ShouldBe(6);
+        first.Tutors.ShouldBe(SeedData.Tutors.Count);
         first.Availabilities.ShouldBeGreaterThan(0);
-        first.Bookings.ShouldBe(SeedData.Bookings.Count);
-        first.Sessions.ShouldBe(SeedData.Bookings.Sum(b => b.Weeks));
-        first.Reviews.ShouldBe(3);
+        first.Bookings.ShouldBe(SeedData.Bookings.Count - SoonSkipped());
+        first.Sessions.ShouldBe(SeedData.Bookings.Sum(b => b.Weeks) - SoonSkipped());
+        first.Reviews.ShouldBe(6);
         second.ShouldBe(first);
     }
 
@@ -108,11 +109,12 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         (await db.Users.AllAsync(u => u.EmailConfirmed, Ct)).ShouldBeTrue();
         (
             await db.Users.CountAsync(u => u.Email!.EndsWith("@demo.tutorplatform.local"), Ct)
-        ).ShouldBe(9);
+        ).ShouldBe(SeedData.Students.Count + SeedData.Tutors.Count);
 
         var tutors = await db.TutorProfiles.AsNoTracking().Include(t => t.Subjects).ToListAsync(Ct);
-        tutors.Count(t => t.Status == TutorStatus.Approved).ShouldBe(4);
+        tutors.Count(t => t.Status == TutorStatus.Approved).ShouldBe(12);
         tutors.Count(t => t.Status == TutorStatus.Pending).ShouldBe(2);
+        tutors.Count.ShouldBeInRange(12, 15);
         tutors.ShouldAllBe(t => t.Subjects.Count >= 1 && t.Subjects.Count <= 3);
         tutors.ShouldAllBe(t => t.HourlyRate >= 150_000m && t.HourlyRate <= 500_000m);
         tutors.Where(t => t.TeachingMode != TeachingMode.Online).ShouldAllBe(t => t.Area != null);
@@ -136,7 +138,7 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         await RunDemoAsync(new SeedOptions { Demo = true, DemoPassword = DemoPassword });
 
         var counts = await CountsAsync();
-        counts.Users.ShouldBe(9);
+        counts.Users.ShouldBe(SeedData.Students.Count + SeedData.Tutors.Count);
         await using var scope = Factory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         (
@@ -200,8 +202,8 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
                 Ct
             )
         )!;
-        page.TotalCount.ShouldBe(10);
-        page.Items.Count(u => u.Roles.Contains("Tutor")).ShouldBe(6);
+        page.TotalCount.ShouldBe(1 + SeedData.Students.Count + SeedData.Tutors.Count);
+        page.Items.Count(u => u.Roles.Contains("Tutor")).ShouldBe(SeedData.Tutors.Count);
         page.Items.Count(u => u.Roles.Contains("Student")).ShouldBe(3);
 
         // Học viên demo đăng nhập được bằng mật khẩu demo.
@@ -225,27 +227,44 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
             .Where(t => t.Status == TutorStatus.Approved)
             .ToListAsync(Ct);
         approved.ShouldAllBe(t => t.Availability.Count > 0);
-        approved.ShouldAllBe(t => t.IntroVideoUrl != null && t.IntroVideoUrl.Contains("youtu"));
+        approved
+            .Count(t => t.IntroVideoUrl != null)
+            .ShouldBe(SeedData.Tutors.Count(t => t.Approved && t.IntroVideoUrl != null));
+        approved
+            .Where(t => t.IntroVideoUrl != null)
+            .ShouldAllBe(t => t.IntroVideoUrl!.Contains("youtu"));
         // Ngày nào trong tuần cũng có khung rảnh.
         approved.ShouldAllBe(t => t.Availability.Select(a => a.DayOfWeek).Distinct().Count() == 7);
 
         var bookings = await db.Bookings.AsNoTracking().Include(b => b.Sessions).ToListAsync(Ct);
         var completed = bookings.Where(b => b.Status == BookingStatus.Completed).ToList();
-        // 3 lịch đã học xong + đã giải ngân, 1 lịch hôm qua đang bị khiếu nại (cũng đã hoàn thành).
-        completed.Count.ShouldBe(4);
+        // 6 lịch đã học xong + đã giải ngân, 1 lịch hôm qua đang bị khiếu nại (cũng đã hoàn thành).
+        completed.Count.ShouldBe(7);
         completed
             .SelectMany(b => b.Sessions)
             .ShouldAllBe(s => s.Status == SessionStatus.Completed && s.EndsAt < now);
         var released = completed
             .Where(b => b.Sessions.All(s => s.PayoutStatus == PayoutStatus.Released))
             .ToList();
-        released.Count.ShouldBe(3);
+        released.Count.ShouldBe(6);
         completed
             .Except(released)
             .Single()
             .Sessions.Single()
             .PayoutStatus.ShouldBe(PayoutStatus.Disputed);
-        var confirmed = bookings.Single(b => b.Status == BookingStatus.Confirmed);
+        var confirmed = bookings.Single(b =>
+            b.Status == BookingStatus.Confirmed && b.Sessions.Count == 4
+        );
+        var soon = bookings
+            .Where(b => b.Status == BookingStatus.Confirmed && b.Sessions.Count == 1)
+            .ToList();
+        soon.Count.ShouldBe(1 - SoonSkipped());
+        soon.SelectMany(b => b.Sessions)
+            .ShouldAllBe(s =>
+                s.StartsAt > now
+                && s.StartsAt <= now.AddHours(2)
+                && s.Status == SessionStatus.Scheduled
+            );
         confirmed.Sessions.Count.ShouldBe(4);
         confirmed.Sessions.ShouldAllBe(s =>
             s.Status == SessionStatus.Scheduled && s.StartsAt > now
@@ -300,7 +319,7 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
                 t => t.Status == TutorStatus.Approved && t.IntroVideoUrl == null,
                 Ct
             )
-        ).ShouldBe(0);
+        ).ShouldBe(SeedData.Tutors.Count(t => t.Approved && t.IntroVideoUrl == null));
     }
 
     [Fact]
@@ -334,11 +353,11 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         var second = await FinanceCountsAsync();
 
         second.ShouldBe(first);
-        var paidBookings = SeedData.Bookings.Count;
+        var paidBookings = SeedData.Bookings.Count - SoonSkipped();
         first.Payments.ShouldBe(paidBookings);
         first.Deposits.ShouldBe(paidBookings);
-        // Lịch hoàn thành: Lan 2 + 1 buổi, Quân 1 buổi.
-        first.Releases.ShouldBe(4);
+        // Lịch hoàn thành: Lan 3 buổi, Quân 1 buổi, Hương/Duyên/Khoa mỗi người 1 buổi.
+        first.Releases.ShouldBe(7);
         first.OpenDisputes.ShouldBe(1);
         first.RequestedWithdrawals.ShouldBe(1);
         await Factory.ShouldHaveConsistentLedgerAsync();
@@ -403,8 +422,8 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         first.Conversations.ShouldBe(SeedData.Conversations.Count);
         first.Messages.ShouldBe(SeedData.Conversations.Sum(c => c.Messages.Count));
         // Lịch chờ xác nhận 2 (BookingPaid chưa đọc) + đã xác nhận 2 (BookingPaid + BookingConfirmed, đã đọc) + 4 buổi
-        // đã giải ngân (đã đọc) + 1 khiếu nại đang mở (chưa đọc) + 1 tin nhắn gia sư chưa đọc.
-        first.Notifications.ShouldBe(10);
+        // đã giải ngân (đã đọc) + 3 buổi hoàn thành mới (đã đọc) + 2 thông báo của buổi sắp diễn ra (đã đọc, nếu không bị bỏ qua) + 1 khiếu nại đang mở (chưa đọc) + 1 tin nhắn gia sư chưa đọc.
+        first.Notifications.ShouldBe(13 + (2 * (1 - SoonSkipped())));
         first.Unread.ShouldBe(4);
 
         await using (var scope = Factory.CreateScope())
@@ -507,6 +526,53 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         int OpenDisputes,
         int RequestedWithdrawals
     );
+
+    /// <summary>1 nếu buổi "sắp diễn ra" bị bỏ qua vì giờ làm tròn rơi sát nửa đêm (ngoài lịch rảnh cả ngày), ngược lại 0.</summary>
+    private int SoonSkipped()
+    {
+        var step = TimeSpan.FromMinutes(30).Ticks;
+        var raw = Factory.Time.GetUtcNow().AddMinutes(60).UtcTicks;
+        var start = new DateTimeOffset((raw + step - 1) / step * step, TimeSpan.Zero);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(BookingPolicy.TimeZoneId);
+        return TimeZoneInfo.ConvertTime(start, zone).TimeOfDay > new TimeSpan(22, 30, 0) ? 1 : 0;
+    }
+
+    [Fact]
+    public async Task Demo_SeedsAiNotesQuizAndFlashcardsPerStudent_Idempotent()
+    {
+        await Factory.SeedReferenceDataAsync();
+        await RunDemoAsync(FullDemo);
+        var first = await AiCountsAsync();
+        await RunDemoAsync(FullDemo);
+        var second = await AiCountsAsync();
+
+        second.ShouldBe(first);
+        first.Notes.ShouldBe(AiDemoData.PerStudent.Sum(s => s.Notes.Count));
+        first.Quizzes.ShouldBe(SeedData.Students.Count);
+        first.Decks.ShouldBe(SeedData.Students.Count);
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        (
+            await db.LearningDocuments.AllAsync(d => d.Status == DocumentStatus.Pending, Ct)
+        ).ShouldBeTrue();
+        foreach (var student in AiDemoData.PerStudent)
+        {
+            student.Quiz.Questions.ShouldAllBe(q =>
+                q.Options.Count == 4 && q.CorrectIndex >= 0 && q.CorrectIndex < 4
+            );
+        }
+    }
+
+    private async Task<(int Notes, int Quizzes, int Decks)> AiCountsAsync()
+    {
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        return (
+            await db.LearningDocuments.CountAsync(Ct),
+            await db.StudyItems.CountAsync(i => i.Kind == StudyItemKind.Quiz, Ct),
+            await db.StudyItems.CountAsync(i => i.Kind == StudyItemKind.Flashcards, Ct)
+        );
+    }
 
     private async Task RunDemoAsync(SeedOptions options)
     {

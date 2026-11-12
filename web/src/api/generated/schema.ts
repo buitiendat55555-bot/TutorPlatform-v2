@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/admin/ai/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tổng quan trợ giảng AI: trạng thái máy chạy mô hình, lượt trả lời theo ngày (giờ Việt Nam), TTFT p50/p95, số Moderated/Failed/Cancelled/TimedOut, tài liệu theo trạng thái. ?days=1..30 (mặc định 7). Không trả nội dung. */
+        get: operations["AdminAiOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/tutors": {
         parameters: {
             query?: never;
@@ -1584,6 +1601,78 @@ export interface components {
             /** Format: date-time */
             processedAt: null | string;
         };
+        AiAdminDayDto: {
+            /** Format: date */
+            day: string;
+            /** Format: int32 */
+            requests: number | string;
+            /** Format: int32 */
+            completed: number | string;
+            /** Format: int32 */
+            moderated: number | string;
+            /** Format: int32 */
+            failed: number | string;
+            /** Format: int32 */
+            cancelled: number | string;
+            /** Format: int32 */
+            timedOut: number | string;
+            /** Format: int64 */
+            outputTokens: number | string;
+        };
+        AiAdminDocumentsDto: {
+            /** Format: int32 */
+            pending: number | string;
+            /** Format: int32 */
+            processing: number | string;
+            /** Format: int32 */
+            ready: number | string;
+            /** Format: int32 */
+            failed: number | string;
+        };
+        AiAdminHealthDto: {
+            provider: string;
+            enabled: boolean;
+            reachable: boolean;
+            chatModelReady: boolean;
+            embeddingModelReady: boolean;
+            circuitOpen: boolean;
+            chatModel: string;
+            embeddingModel: string;
+            /** Format: date-time */
+            checkedAt: string;
+        };
+        AiAdminOverviewDto: {
+            /** Format: int32 */
+            days: number | string;
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            health: components["schemas"]["AiAdminHealthDto"];
+            /** Format: int32 */
+            requests: number | string;
+            /** Format: int32 */
+            completed: number | string;
+            /** Format: int32 */
+            moderated: number | string;
+            /** Format: int32 */
+            failed: number | string;
+            /** Format: int32 */
+            cancelled: number | string;
+            /** Format: int32 */
+            timedOut: number | string;
+            ttft: components["schemas"]["AiAdminTtftDto"];
+            perDay: components["schemas"]["AiAdminDayDto"][];
+            documents: components["schemas"]["AiAdminDocumentsDto"];
+        };
+        AiAdminTtftDto: {
+            /** Format: int32 */
+            samples: number | string;
+            /** Format: int64 */
+            p50Ms: null | number | string;
+            /** Format: int64 */
+            p95Ms: null | number | string;
+        };
         AiConversationDto: {
             /** Format: uuid */
             id: string;
@@ -2766,6 +2855,55 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    AdminAiOverview: {
+        parameters: {
+            query?: {
+                days?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiAdminOverviewDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     AdminListTutors: {
         parameters: {
             query?: {

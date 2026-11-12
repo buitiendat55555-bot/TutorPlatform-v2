@@ -114,7 +114,7 @@ export function LoginPage() {
           labelAside={
             <Link
               to="/quen-mat-khau"
-              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline md:min-h-0"
             >
               {t.forgot}
             </Link>

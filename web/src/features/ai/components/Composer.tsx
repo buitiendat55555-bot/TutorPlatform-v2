@@ -116,6 +116,8 @@ export interface ComposerProps {
   onSelectDocuments?: (ids: string[]) => void
   error?: string | null
   compact?: boolean
+  /** Vùng hẹp cố định (ngăn phòng học): nhãn chế độ ngắn. */
+  narrow?: boolean
   inputRef?: RefObject<HTMLTextAreaElement | null>
 }
 
@@ -137,6 +139,7 @@ export function Composer({
   onSelectDocuments,
   error,
   compact,
+  narrow,
   inputRef,
 }: ComposerProps) {
   const ownRef = useRef<HTMLTextAreaElement>(null)
@@ -178,7 +181,7 @@ export function Composer({
 
   return (
     <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3 shadow-soft md:p-4">
-      <ModeSwitch value={mode} onChange={onModeChange} compact={compact} />
+      <ModeSwitch value={mode} onChange={onModeChange} compact={compact} short={narrow} />
 
       {error && <InlineAlert>{error}</InlineAlert>}
       {voice.error && <InlineAlert>{voice.error}</InlineAlert>}
@@ -204,7 +207,11 @@ export function Composer({
       {recording ? (
         <div
           className="flex min-h-14 flex-wrap items-center gap-3 rounded-control border border-border px-3 py-2"
-          onKeyDown={(e) => e.key === 'Escape' && voice.cancel()}
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape') return
+            e.preventDefault()
+            voice.cancel()
+          }}
         >
           <span role="status" className="inline-flex items-center gap-2 text-sm text-foreground">
             <span
@@ -246,7 +253,7 @@ export function Composer({
           aria-label={t.label}
           aria-describedby={value.length > 1800 ? counterId : undefined}
           aria-invalid={tooLong || undefined}
-          className="max-h-60 min-h-14 w-full resize-none bg-transparent px-1 text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+          className="max-h-60 min-h-14 w-full resize-none rounded-control bg-transparent px-1 text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed"
         />
       )}
 

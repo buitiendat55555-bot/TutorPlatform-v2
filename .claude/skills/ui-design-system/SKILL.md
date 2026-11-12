@@ -80,9 +80,17 @@ Mục tiêu: giao diện trông như do một đội thiết kế sản phẩm l
 - Tuỳ biến `FilledButtonTheme`, `InputDecorationTheme`, `CardTheme`, `NavigationBarTheme` cho khớp web. Không dùng màu tím mặc định của Material.
 - Haptic nhẹ khi đặt lịch/thanh toán thành công.
 
+## 9b. Quan hệ với skill `ui-ux-pro-max`
+- **`ui-design-system` (file này) là chuẩn BẮT BUỘC** về màu, font, phong cách, icon, hình khối và danh sách CẤM (mục 2). Không skill nào được thay đổi bản sắc này.
+- **`ui-ux-pro-max` chỉ dùng để rà soát**: khả năng truy cập (tương phản, focus, nhãn, bàn phím), cảm ứng và kích thước chạm, trạng thái tương tác (hover/focus/active/disabled/loading), chuyển động (thời lượng, `prefers-reduced-motion`), biểu mẫu, điều hướng, biểu đồ (chú giải, tooltip, không chỉ dựa vào màu).
+- **Không dùng** `ui-ux-pro-max` để chọn bảng màu, cặp font, style (glassmorphism, neon, gradient…) hay sinh lại hệ thống thiết kế (`--design-system`, `--persist`). Cũng không thêm font, icon set hoặc màu từ dữ liệu của nó.
+- Khi lời khuyên của `ui-ux-pro-max` mâu thuẫn với skill này (ví dụ gợi ý style hoặc màu khác), giữ skill này; chỉ nhận phần không đổi bản sắc (ví dụ tăng tương phản nhưng vẫn dùng token hiện có, thêm trạng thái focus, nới vùng chạm lên 44px).
+- Cách dùng khi rà soát: `python .claude/skills/ui-ux-pro-max/scripts/search.py "<một ý, 2–5 từ>" --domain ux|chart|icons` hoặc `--stack react|flutter`. Máy dev không có Python trong PATH: chạy qua Docker, ví dụ `docker run --rm -v "$PWD:/w:ro" -w /w python:3-slim python .claude/skills/ui-ux-pro-max/scripts/search.py "focus modal" --domain ux`. Đọc `references/quick-reference.md` và checklist trong `references/pro-rules.md` để đối chiếu.
+
 ## 10. Quy trình bắt buộc khi làm UI
 1. Đọc skill này (và dùng `frontend-design` để lên ý tưởng bố cục cho trang mới).
 2. Dựng UI với token; không có mã màu hex hay font lạ trong component.
 3. **Tự kiểm tra bằng mắt**: web dùng MCP `playwright` mở trang ở 1440px và 390px, sáng và tối, chụp màn hình, tự soi theo mục 2 (danh sách CẤM) và sửa. Flutter: chạy trên emulator, chụp màn hình (`flutter screenshot`).
 4. Lưu ảnh chụp vào `docs/screenshots/<tinh-nang>/` (dùng cho báo cáo).
-5. Báo cáo: đã kiểm tra những gì, còn điểm nào chưa ưng.
+5. Rà soát bằng `ui-ux-pro-max` theo mục 9b (truy cập, trạng thái tương tác, chuyển động, biểu đồ) sau khi đã đúng token; ghi những gì đã sửa.
+6. Báo cáo: đã kiểm tra những gì, còn điểm nào chưa ưng.

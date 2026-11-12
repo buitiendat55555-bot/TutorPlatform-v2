@@ -1,3 +1,4 @@
+import '@/lib/zodConfig'
 import '@fontsource/be-vietnam-pro/latin-400.css'
 import '@fontsource/be-vietnam-pro/latin-500.css'
 import '@fontsource/be-vietnam-pro/latin-600.css'

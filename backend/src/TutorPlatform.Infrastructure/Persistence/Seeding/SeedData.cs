@@ -77,6 +77,8 @@ public sealed record DemoConversationSeed(
 /// <summary>
 /// Lịch đặt demo giữa học viên và gia sư demo (theo email). Ngày buổi đầu tính tương đối với "hôm nay" theo giờ Việt
 /// Nam (<see cref="StartDayOffset"/> âm = quá khứ); giờ bắt đầu là đầu khung rảnh đầu tiên của ngày đó đủ dài.
+/// Khi có <see cref="StartInMinutes"/> thì bỏ qua ngày/khung: buổi đầu bắt đầu sau khoảng ngần ấy phút kể từ lúc seed
+/// (làm tròn lên mốc 30 phút) — để demo có buổi "sắp diễn ra"; bỏ qua nếu rơi ngoài lịch rảnh của gia sư.
 /// </summary>
 public sealed record DemoBookingSeed(
     string StudentEmail,
@@ -88,7 +90,8 @@ public sealed record DemoBookingSeed(
     int Weeks,
     DemoBookingOutcome Outcome,
     int? Rating = null,
-    string? Comment = null
+    string? Comment = null,
+    int? StartInMinutes = null
 );
 
 /// <summary>
@@ -213,6 +216,111 @@ public static class SeedData
             Evenings(17, 19, weekendMorning: true),
             null
         ),
+        // Gia sư bổ sung (GĐ8): phủ thêm môn/cấp, giá 160k–500k; video giới thiệu để trống (không dùng liên kết giả).
+        new(
+            Demo("huy.bui"),
+            "Bùi Quang Huy",
+            200_000m,
+            TeachingMode.Both,
+            "TP. Hồ Chí Minh",
+            4,
+            "Dạy Toán tiểu học và THCS, giải thích bằng hình vẽ trực quan; lịch linh hoạt cả ngày.",
+            Approved: true,
+            [new("toan", "tieu-hoc"), new("toan", "thcs")],
+            AllDay(),
+            null
+        ),
+        new(
+            Demo("huong.ngo"),
+            "Ngô Thanh Hương",
+            280_000m,
+            TeachingMode.Both,
+            "Hà Nội",
+            7,
+            "Cử nhân Hoá học, luyện thi đại học khối A, B với hệ thống bài tập phân loại theo mức độ.",
+            Approved: true,
+            [new("hoa-hoc", "thpt"), new("hoa-hoc", "luyen-thi-dai-hoc")],
+            Evenings(18, 21, weekendMorning: true),
+            null
+        ),
+        new(
+            Demo("khoa.do"),
+            "Đỗ Văn Khoa",
+            260_000m,
+            TeachingMode.Online,
+            null,
+            5,
+            "Giảng viên Sinh học, ôn thi THPT quốc gia và học sinh giỏi, chú trọng sơ đồ tư duy.",
+            Approved: true,
+            [new("sinh-hoc", "thpt"), new("sinh-hoc", "luyen-thi-dai-hoc")],
+            Evenings(19, 22, weekendMorning: false),
+            null
+        ),
+        new(
+            Demo("duyen.phan"),
+            "Phan Mỹ Duyên",
+            350_000m,
+            TeachingMode.Online,
+            null,
+            6,
+            "TOEIC 950, luyện thi TOEIC và tiếng Anh công sở cho người đi làm.",
+            Approved: true,
+            [new("toeic", "nguoi-di-lam"), new("tieng-anh", "nguoi-di-lam")],
+            Evenings(19, 22, weekendMorning: true),
+            null
+        ),
+        new(
+            Demo("giahuy.hoang"),
+            "Hoàng Gia Huy",
+            450_000m,
+            TeachingMode.Online,
+            null,
+            9,
+            "Lập trình viên backend, dạy C#, Python và tư duy giải thuật cho sinh viên mới bắt đầu.",
+            Approved: true,
+            [new("lap-trinh", "dai-hoc"), new("lap-trinh", "nguoi-di-lam"), new("tin-hoc", "thpt")],
+            Evenings(20, 23, weekendMorning: true),
+            null
+        ),
+        new(
+            Demo("tram.ly"),
+            "Lý Ngọc Trâm",
+            170_000m,
+            TeachingMode.Offline,
+            "TP. Hồ Chí Minh",
+            3,
+            "Dạy tiếng Anh cho học sinh tiểu học và THCS bằng trò chơi, phát âm chuẩn.",
+            Approved: true,
+            [new("tieng-anh", "tieu-hoc"), new("tieng-anh", "thcs")],
+            Evenings(17, 20, weekendMorning: true),
+            null
+        ),
+        new(
+            Demo("chau.trinh"),
+            "Trịnh Bảo Châu",
+            160_000m,
+            TeachingMode.Both,
+            "Huế",
+            4,
+            "Giáo viên Sử – Địa, kể chuyện lịch sử và dùng bản đồ tư duy để học nhớ lâu.",
+            Approved: true,
+            [new("lich-su", "thpt"), new("dia-ly", "thpt")],
+            Evenings(18, 21, weekendMorning: true),
+            null
+        ),
+        new(
+            Demo("dang.vu"),
+            "Vũ Hải Đăng",
+            500_000m,
+            TeachingMode.Online,
+            null,
+            10,
+            "IELTS 8.5, chuyên Writing và Speaking, đã đưa hơn 80 học viên đạt 7.0 trở lên.",
+            Approved: true,
+            [new("ielts", "thpt"), new("ielts", "dai-hoc")],
+            Evenings(20, 23, weekendMorning: true),
+            null
+        ),
     ];
 
     /// <summary>
@@ -299,6 +407,54 @@ public static class SeedData
             DemoBookingOutcome.Disputed,
             Comment: "Gia sư đến muộn 30 phút và kết thúc sớm, em đề nghị xem xét hoàn tiền buổi này."
         ),
+        // GĐ8: buổi sắp diễn ra trong ~1 giờ (đã xác nhận) và thêm 3 lịch đã hoàn thành có đánh giá, mỗi cặp học viên-gia sư là duy nhất.
+        new(
+            Demo("minhanh.nguyen"),
+            Demo("huy.bui"),
+            new("toan", "thcs"),
+            BookingMode.Online,
+            StartDayOffset: 0,
+            DurationMinutes: 60,
+            Weeks: 1,
+            DemoBookingOutcome.Confirmed,
+            StartInMinutes: 60
+        ),
+        new(
+            Demo("giabao.tran"),
+            Demo("huong.ngo"),
+            new("hoa-hoc", "thpt"),
+            BookingMode.Online,
+            StartDayOffset: -9,
+            DurationMinutes: 90,
+            Weeks: 1,
+            DemoBookingOutcome.Completed,
+            Rating: 5,
+            Comment: "Cô chữa bài tập hữu cơ rất chi tiết, em hiểu cách cân bằng phản ứng hơn nhiều."
+        ),
+        new(
+            Demo("khanhlinh.le"),
+            Demo("duyen.phan"),
+            new("toeic", "nguoi-di-lam"),
+            BookingMode.Online,
+            StartDayOffset: -11,
+            DurationMinutes: 60,
+            Weeks: 1,
+            DemoBookingOutcome.Completed,
+            Rating: 4,
+            Comment: "Chị hướng dẫn mẹo làm Part 5 và 6 rất thực tế, tiếc là buổi hơi ngắn."
+        ),
+        new(
+            Demo("minhanh.nguyen"),
+            Demo("khoa.do"),
+            new("sinh-hoc", "thpt"),
+            BookingMode.Online,
+            StartDayOffset: -20,
+            DurationMinutes: 60,
+            Weeks: 1,
+            DemoBookingOutcome.Completed,
+            Rating: 3,
+            Comment: "Nội dung ổn nhưng thầy giảng hơi nhanh, em mong có thêm bài tập sau buổi học."
+        ),
     ];
 
     /// <summary>Yêu cầu rút tiền đang chờ duyệt của gia sư Lan (trích từ tiền đã giải ngân).</summary>
@@ -355,6 +511,12 @@ public static class SeedData
     ];
 
     private static string Demo(string localPart) => $"{localPart}@{DemoEmailDomain}";
+
+    /// <summary>Rảnh mỗi ngày cả ngày 00:00–23:30 (buổi "sắp diễn ra" gần như giờ nào cũng có chỗ, trừ lúc sát nửa đêm).</summary>
+    private static List<AvailabilitySeed> AllDay() =>
+        Enum.GetValues<DayOfWeek>()
+            .Select(d => new AvailabilitySeed(d, new TimeOnly(0, 0), new TimeOnly(23, 30)))
+            .ToList();
 
     /// <summary>
     /// Lịch rảnh hằng tuần: thứ Hai–Sáu từ <paramref name="fromHour"/> tới <paramref name="toHour"/>; cuối tuần

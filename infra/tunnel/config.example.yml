@@ -1,0 +1,11 @@
+# Mẫu cấu hình cloudflared khi dùng tunnel có tên + tệp credentials (thay cho TUNNEL_TOKEN):
+#   cloudflared tunnel login && cloudflared tunnel create tutorplatform-ai
+#   cloudflared tunnel route dns tutorplatform-ai ollama.example.com
+#   cloudflared tunnel --config config.yml run
+# GIÁ TRỊ GIẢ - không commit tệp credentials (*.json).
+tunnel: 00000000-0000-0000-0000-000000000000
+credentials-file: /etc/cloudflared/00000000-0000-0000-0000-000000000000.json
+ingress:
+  - hostname: ollama.example.com
+    service: http://caddy:8080
+  - service: http_status:404

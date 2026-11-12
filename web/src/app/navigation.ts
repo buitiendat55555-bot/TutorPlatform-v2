@@ -5,6 +5,7 @@ import {
   CalendarCheckIcon,
   ChalkboardTeacherIcon,
   ChartLineUpIcon,
+  CpuIcon,
   ChatCircleIcon,
   ClockIcon,
   CreditCardIcon,
@@ -73,6 +74,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/quan-tri/khieu-nai', label: n.adminDisputes, icon: ScalesIcon },
     { to: '/quan-tri/rut-tien', label: n.adminWithdrawals, icon: BankIcon },
     { to: '/quan-tri/tai-chinh', label: n.adminFinance, icon: ChartLineUpIcon },
+    { to: '/quan-tri/tro-giang', label: n.adminAi, icon: CpuIcon },
   ],
 }
 

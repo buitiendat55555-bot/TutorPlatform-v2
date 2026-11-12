@@ -509,11 +509,14 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .IsDescending(false, true)
                         .HasDatabaseName("ix_learning_documents_owner_id_created_at");
 
-                    b.HasIndex("OwnerId", "Sha256")
-                        .HasDatabaseName("ix_learning_documents_owner_id_sha256");
-
                     b.HasIndex("Status", "NextAttemptAt")
                         .HasDatabaseName("ix_learning_documents_status_next_attempt_at");
+
+                    b.HasIndex("OwnerId", "BookingId", "Sha256")
+                        .IsUnique()
+                        .HasDatabaseName("ix_learning_documents_owner_id_booking_id_sha256");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("OwnerId", "BookingId", "Sha256"), false);
 
                     b.ToTable("learning_documents", (string)null);
                 });

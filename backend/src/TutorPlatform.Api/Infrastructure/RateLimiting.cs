@@ -581,7 +581,7 @@ public static class RateLimiting
         int windowSeconds
     )
     {
-        // Sau reverse proxy (Render) cần UseForwardedHeaders để RemoteIpAddress là IP thật (giai đoạn 8).
+        // Sau reverse proxy (Render) bật ForwardedHeaders:Enabled để RemoteIpAddress là IP thật (xem ForwardedHeadersSetup).
         // Mỗi policy có tập partition riêng nên ngân sách "auth" và "public" không ảnh hưởng nhau.
         var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         return RateLimitPartition.GetFixedWindowLimiter(

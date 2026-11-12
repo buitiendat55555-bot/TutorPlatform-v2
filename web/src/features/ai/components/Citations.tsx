@@ -88,12 +88,16 @@ export function CitationPanel({
   citation,
   onClose,
   returnFocus,
+  asSheet = false,
 }: {
   citation: CitationRef | null
   onClose: () => void
   returnFocus?: HTMLElement | null
+  /** Luôn mở dạng bottom sheet (vd. trong ngăn trợ giảng hẹp của phòng học). */
+  asSheet?: boolean
 }) {
-  const wide = useMediaQuery('(min-width: 1024px)')
+  const wideQuery = useMediaQuery('(min-width: 1024px)')
+  const wide = wideQuery && !asSheet
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {

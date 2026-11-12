@@ -1,0 +1,10 @@
+# Cloudflare Pages - định tuyến SPA.
+#
+# Cố ý KHÔNG có quy tắc "/* /index.html 200": theo tài liệu Pages, quy tắc trong _redirects luôn
+# được áp kể cả khi có tệp tĩnh khớp, nên catch-all có nguy cơ trả index.html thay cho /assets/*.js.
+# Khi thư mục xuất không có 404.html ở gốc, Pages tự trả index.html cho mọi đường dẫn không
+# khớp tệp tĩnh (SPA mặc định), nên deep link như /tro-giang/... và /phong-hoc/... vẫn mở được.
+# Plugin tp-cloudflare-pages-headers trong vite.config.ts chặn build nếu có 404.html.
+# Tài liệu: https://developers.cloudflare.com/pages/configuration/serving-pages/
+#
+# Chuyển hướng đường dẫn cũ (nếu cần) đặt dưới đây, dạng: /cu /moi 301

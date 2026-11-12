@@ -374,4 +374,15 @@ export const ai = {
     studyItems: 'Ôn tập của buổi',
     noStudyItems: 'Chưa có quiz hay flashcard cho buổi này.',
   },
+  /** Ngăn trợ giảng trong phòng học (thiết kế §2.9). */
+  classroom: {
+    open: 'Trợ giảng',
+    openLabel: 'Mở trợ giảng của buổi này',
+    title: 'Trợ giảng · Buổi này',
+    close: 'Đóng trợ giảng',
+    private: 'Chỉ bạn thấy. Câu hỏi không chia sẻ cho người cùng lớp.',
+    emptyTitle: 'Hỏi nhanh về bài đang học',
+    emptyBody: 'Trợ giảng dùng tài liệu của buổi này để trả lời và ghi nguồn.',
+    loadError: 'Chưa tải được trợ giảng',
+  },
 } as const

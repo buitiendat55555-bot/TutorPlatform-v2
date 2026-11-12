@@ -1,4 +1,9 @@
-import { ArrowLeftIcon, ArrowSquareOutIcon, FlagCheckeredIcon } from '@phosphor-icons/react'
+import {
+  ArrowLeftIcon,
+  ArrowSquareOutIcon,
+  FlagCheckeredIcon,
+  NotePencilIcon,
+} from '@phosphor-icons/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -8,6 +13,7 @@ import { NotFoundPage } from '@/app/NotFoundPage'
 import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ClassroomAssistant } from '@/features/ai'
 import { useAuthState } from '@/features/auth'
 import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/format'
@@ -115,6 +121,8 @@ function Room({
     signalHandler.current = (e) => void peer.handleSignal(e.type, e.payload)
   })
 
+  const [aiOpen, setAiOpen] = useState(false)
+  const aiButton = useRef<HTMLButtonElement>(null)
   const [micOn, setMicOn] = useState(true)
   const [camOn, setCamOn] = useState(true)
   const [sharing, setSharing] = useState<MediaStreamTrack | null>(null)
@@ -209,7 +217,7 @@ function Room({
 
   const video = (
     <VideoPanel
-      compact={!wide}
+      compact={!wide || aiOpen}
       peerName={info.counterpart.fullName}
       remoteStream={peer.remoteStream}
       localStream={localView}
@@ -255,9 +263,28 @@ function Room({
           </p>
         </div>
         <StatusDot status={room.status} joined={room.joined} />
+        <Button
+          ref={aiButton}
+          variant={aiOpen ? 'secondary' : 'ghost'}
+          className="shrink-0"
+          aria-label={strings.ai.classroom.openLabel}
+          aria-expanded={aiOpen}
+          aria-controls={aiOpen ? 'classroom-ai' : undefined}
+          onClick={() => setAiOpen((o) => !o)}
+        >
+          <NotePencilIcon aria-hidden="true" />
+          <span className="max-sm:sr-only">{strings.ai.classroom.open}</span>
+        </Button>
       </header>
 
-      <div className="mx-auto grid w-full max-w-[1440px] flex-1 gap-4 p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div
+        className={cn(
+          'mx-auto grid w-full max-w-[1440px] flex-1 gap-4 p-3 sm:p-4',
+          wide && aiOpen
+            ? 'lg:grid-cols-[minmax(0,1fr)_360px]'
+            : 'lg:grid-cols-[minmax(0,1fr)_320px]',
+        )}
+      >
         <div className="flex min-w-0 flex-col gap-3">
           {room.status === 'limited' && (
             <Banner tone="warning">
@@ -298,7 +325,7 @@ function Room({
             </Banner>
           )}
           {peer.hungUp && <Banner tone="muted">{t.video.callEnded}</Banner>}
-          {!wide && video}
+          {(!wide || aiOpen) && video}
           <Whiteboard
             strokes={room.strokes}
             userId={myId}
@@ -311,7 +338,17 @@ function Room({
           />
           <p className="text-xs text-muted-foreground sm:hidden">{t.board.rotateHint}</p>
         </div>
-        {wide && <aside className="flex flex-col gap-4">{video}</aside>}
+        {wide && !aiOpen && <aside className="flex flex-col gap-4">{video}</aside>}
+        {(aiOpen || !wide) && (
+          <ClassroomAssistant
+            id="classroom-ai"
+            bookingId={info.bookingId}
+            open={aiOpen}
+            onOpenChange={setAiOpen}
+            docked={wide}
+            returnFocus={aiButton}
+          />
+        )}
       </div>
     </div>
   )

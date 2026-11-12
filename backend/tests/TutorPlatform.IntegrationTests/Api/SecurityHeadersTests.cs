@@ -70,6 +70,21 @@ public class SecurityHeadersTests(ApiFactory factory)
         IsNoStore(response).ShouldBeTrue();
     }
 
+    [Theory]
+    [InlineData("/api/ai/conversations")]
+    [InlineData("/api/admin/ai/overview")]
+    [InlineData("/api/admin/users")]
+    public async Task AiAndAdminUserPaths_HaveNoStore(string path)
+    {
+        // Không cần đăng nhập: 401 từ StatusCodePages cũng phải mang no-store (header đặt theo đường dẫn).
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(path, Ct);
+
+        ShouldHaveBaseHeaders(response);
+        IsNoStore(response).ShouldBeTrue();
+    }
+
     [Fact]
     public async Task UnhandledException_500_StillHasBaseHeaders()
     {

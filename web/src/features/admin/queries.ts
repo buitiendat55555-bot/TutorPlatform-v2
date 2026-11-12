@@ -323,3 +323,25 @@ export function useLedgerIntegrity() {
     staleTime: Infinity,
   })
 }
+
+// ---------- Trợ giảng AI ----------
+
+export type AiOverview = components['schemas']['AiAdminOverviewDto']
+export type AiOverviewDay = components['schemas']['AiAdminDayDto']
+export type AiHealth = components['schemas']['AiAdminHealthDto']
+
+export const aiAdminKeys = {
+  overview: (days: number) => ['admin', 'ai', 'overview', days] as const,
+}
+
+/** `GET /api/admin/ai/overview?days=` — chỉ số liệu tổng hợp, không có nội dung hội thoại. */
+export function useAiOverview(days: number) {
+  return useQuery({
+    queryKey: aiAdminKeys.overview(days),
+    queryFn: async ({ signal }) =>
+      (await api.GET('/api/admin/ai/overview', { params: { query: { days } }, signal })).data!,
+    placeholderData: keepPreviousData,
+    // Trạng thái máy chạy mô hình đổi theo thời gian thực ⇒ làm mới mỗi phút khi trang mở.
+    refetchInterval: 60_000,
+  })
+}

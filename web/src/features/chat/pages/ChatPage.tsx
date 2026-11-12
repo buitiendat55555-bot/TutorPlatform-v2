@@ -52,7 +52,7 @@ export function ChatPage() {
   return (
     <div
       className={cn(
-        'grid min-h-0 md:h-[calc(100dvh-3.5rem)] md:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)]',
+        'grid min-h-0 grid-cols-[minmax(0,1fr)] md:h-[calc(100dvh-3.5rem)] md:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)]',
         conversationId
           ? 'h-[calc(100dvh-3.5rem)]'
           : 'h-[calc(100dvh-7.5rem-env(safe-area-inset-bottom))]',
