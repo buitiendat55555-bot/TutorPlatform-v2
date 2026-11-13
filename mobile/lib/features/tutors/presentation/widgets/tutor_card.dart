@@ -31,6 +31,7 @@ class TutorCard extends StatelessWidget {
     final shown = names.take(_maxTags).toList();
     final extra = names.length - shown.length;
     final bio = tutor.bio?.trim();
+    final years = l10n.tutorYears('${tutor.yearsOfExperience}');
     final place = [
       l10n.teachingModeLabel(tutor.teachingMode),
       if (tutor.area != null && tutor.area!.isNotEmpty) tutor.area!,
@@ -73,7 +74,7 @@ class TutorCard extends StatelessWidget {
                               count: tutor.reviewCount,
                             ),
                             Text(
-                              '· ${l10n.tutorYears('${tutor.yearsOfExperience}')}',
+                              '· $years',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: muted,
                               ),

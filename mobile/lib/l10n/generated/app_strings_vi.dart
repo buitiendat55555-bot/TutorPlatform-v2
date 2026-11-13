@@ -438,6 +438,11 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
+  String profileTagline(String subject) {
+    return 'Gia sư $subject';
+  }
+
+  @override
   String get profileAbout => 'Giới thiệu';
 
   @override

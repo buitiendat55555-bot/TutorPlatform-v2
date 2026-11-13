@@ -874,6 +874,12 @@ abstract class AppStrings {
   /// **'Đánh giá {rating} trên 5, {count} lượt'**
   String tutorRatingLabel(String rating, String count);
 
+  /// No description provided for @profileTagline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư {subject}'**
+  String profileTagline(String subject);
+
   /// No description provided for @profileAbout.
   ///
   /// In vi, this message translates to:

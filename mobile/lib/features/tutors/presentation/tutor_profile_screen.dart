@@ -139,9 +139,22 @@ class _ProfileBody extends ConsumerWidget {
     final video = safeVideoUri(tutor.introVideoUrl);
 
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(
+        top: AppSpacing.xxl,
+        bottom: AppSpacing.md,
+      ),
       child: Text(text, style: theme.textTheme.titleLarge),
     );
+
+    final subjectNames = distinctSubjectNames(tutor.subjects);
+    final tagline = [
+      if (subjectNames.isNotEmpty) l10n.profileTagline(subjectNames.first),
+      if (tutor.area != null && tutor.area!.isNotEmpty) tutor.area!,
+    ].join(' · ');
+    final canChat = switch (ref.watch(authControllerProvider)) {
+      AuthAuthenticated(activeRole: AppRole.tutor) => false,
+      _ => true,
+    };
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -159,25 +172,49 @@ class _ProfileBody extends ConsumerWidget {
           AppSpacing.xl,
         ),
         children: [
+          const SizedBox(height: AppSpacing.sm),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AppAvatar(size: 88),
+              AppAvatar(size: 96, semanticLabel: tutor.fullName),
               const SizedBox(width: AppSpacing.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(tutor.fullName, style: theme.textTheme.headlineSmall),
-                    const SizedBox(height: AppSpacing.xs),
-                    RatingBadge(
-                      rating: tutor.ratingAverage,
-                      count: tutor.reviewCount,
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        tutor.fullName,
+                        style: theme.textTheme.headlineMedium,
+                      ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.tutorYears('${tutor.yearsOfExperience}'),
-                      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                    if (tagline.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        tagline,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: muted,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        RatingBadge(
+                          rating: tutor.ratingAverage,
+                          count: tutor.reviewCount,
+                        ),
+                        Text(
+                          '· ${l10n.tutorYears('${tutor.yearsOfExperience}')}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: muted,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -185,34 +222,24 @@ class _ProfileBody extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
-          if (ref.watch(authControllerProvider) case final AuthAuthenticated a
-              when a.activeRole == AppRole.tutor)
-            const SizedBox.shrink()
-          else ...[
-            SizedBox(
-              width: double.infinity,
-              child: StartChatButton(
-                label: l10n.chatMessageTutor,
-                returnTo: '/gia-su/',
-                tutorId: tutor.id,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-          ],
           Row(
             children: [
               Icon(AppIcons.mapPin, size: 18, color: muted),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  [
-                    l10n.teachingModeLabel(tutor.teachingMode),
-                    if (tutor.area != null && tutor.area!.isNotEmpty)
-                      tutor.area!,
-                  ].join(' · '),
+                  l10n.teachingModeLabel(tutor.teachingMode),
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
+              if (canChat) ...[
+                const SizedBox(width: AppSpacing.sm),
+                StartChatButton(
+                  label: l10n.chatMessageTutor,
+                  returnTo: '/gia-su/',
+                  tutorId: tutor.id,
+                ),
+              ],
             ],
           ),
           heading(l10n.profileAbout),
@@ -252,7 +279,28 @@ class _ProfileBody extends ConsumerWidget {
               },
             ),
           ],
-          heading(l10n.profileReviews),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: AppSpacing.xxl,
+              bottom: AppSpacing.md,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.profileReviews,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+                if (tutor.reviewCount > 0)
+                  RatingBadge(
+                    rating: tutor.ratingAverage,
+                    count: tutor.reviewCount,
+                  ),
+              ],
+            ),
+          ),
           _Reviews(tutorId: tutor.id),
         ],
       ),
@@ -276,8 +324,13 @@ class _AvailabilitySummary extends StatelessWidget {
         style: theme.textTheme.bodyMedium?.copyWith(color: muted),
       );
     }
-    // Thứ Hai đứng đầu, Chủ nhật cuối.
+    // Thứ Hai đứng đầu, Chủ nhật cuối. Mỗi khung giờ là một ô nền
+    // `primarySoft` (khớp lưới lịch rảnh trên web), chữ số đều nhau.
     const order = [1, 2, 3, 4, 5, 6, 0];
+    final slotStyle = theme.textTheme.labelMedium?.copyWith(
+      color: theme.colorScheme.primary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -289,33 +342,50 @@ class _AvailabilitySummary extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: 96,
-                    child: Text(
-                      l10n.dayLong(day),
-                      style: theme.textTheme.bodyMedium,
+                    width: 88,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs + 2),
+                      child: Text(
+                        l10n.dayLong(day),
+                        style: theme.textTheme.bodyMedium,
+                      ),
                     ),
                   ),
                   Expanded(
-                    child: Text(
-                      ([
-                            for (final s in slots)
-                              if (s.dayOfWeek.index == day) s,
-                          ]..sort((a, b) => a.startMinute - b.startMinute))
-                          .map(
-                            (s) =>
+                    child: Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        for (final s in [
+                          for (final s in slots)
+                            if (s.dayOfWeek.index == day) s,
+                        ]..sort((a, b) => a.startMinute - b.startMinute))
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: context.appColors.primarySoft,
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.control,
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm + 2,
+                                vertical: AppSpacing.xs + 2,
+                              ),
+                              child: Text(
                                 '${formatMinutes(s.startMinute)}–'
                                 '${formatMinutes(s.endMinute)}',
-                          )
-                          .join(',  '),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                                style: slotStyle,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           l10n.profileAvailabilityNote,
           style: theme.textTheme.bodySmall?.copyWith(color: muted),
@@ -447,15 +517,19 @@ class _ProfileSkeleton extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          SizedBox(height: AppSpacing.sm),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Skeleton(width: 88, height: 88, radius: AppRadius.avatar),
+              Skeleton(width: 96, height: 96, radius: AppRadius.avatar),
               SizedBox(width: AppSpacing.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Skeleton(width: 180, height: 24),
+                    Skeleton(width: 180, height: 28),
+                    SizedBox(height: AppSpacing.sm),
+                    Skeleton(width: 140, height: 14),
                     SizedBox(height: AppSpacing.sm),
                     Skeleton(width: 120, height: 14),
                   ],

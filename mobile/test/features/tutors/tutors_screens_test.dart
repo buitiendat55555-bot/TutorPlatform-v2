@@ -241,10 +241,12 @@ void main() {
       expect(find.text('Nguyễn Thị Hoa'), findsOneWidget);
       expect(find.text('Toán · THPT'), findsOneWidget);
       expect(find.text('Vật lý · THCS'), findsOneWidget);
-      expect(find.text('Dạy rất dễ hiểu #10'), findsOneWidget);
       await _scrollTo(tester, find.text('Thứ hai'));
       expect(find.text('18:00–21:00'), findsOneWidget);
       expect(find.text('08:00–11:30'), findsOneWidget);
+      // Đánh giá nằm dưới màn đầu (khối đầu hồ sơ cao hơn sau nâng cấp UI).
+      await _scrollTo(tester, find.text('Dạy rất dễ hiểu #10'));
+      expect(find.text('Dạy rất dễ hiểu #10'), findsOneWidget);
 
       await _scrollTo(tester, find.text('Xem thêm đánh giá'));
       await tester.tap(find.text('Xem thêm đánh giá'));

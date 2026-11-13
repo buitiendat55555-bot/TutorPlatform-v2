@@ -227,6 +227,14 @@
       }
     }
   },
+  "profileTagline": "Gia sư {subject}",
+  "@profileTagline": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
   "profileAbout": "Giới thiệu",
   "profileNoBio": "Gia sư chưa viết phần giới thiệu.",
   "profileSubjects": "Môn dạy",
