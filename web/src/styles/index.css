@@ -2,6 +2,21 @@
 @import 'tw-animate-css';
 @import './tokens.css';
 
+/*
+ * Giấy kẻ dòng (motif "sổ ghi chép" của trợ giảng, mục 8 skill): các vạch ngang mảnh màu `border`
+ * cách nhau 2rem, bắt đầu dưới mép trên một dòng. Chỉ là hoạ tiết nền, không phải gradient màu.
+ */
+@utility bg-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(2rem - 1px),
+    color-mix(in srgb, var(--border) 70%, transparent) calc(2rem - 1px),
+    color-mix(in srgb, var(--border) 70%, transparent) 2rem
+  );
+  background-position: 0 1rem;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;

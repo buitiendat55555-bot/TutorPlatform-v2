@@ -3,6 +3,18 @@ export const publicPages = {
   home: {
     eyebrow: 'Nền tảng gia sư trực tuyến',
     title: 'Học cùng gia sư thật, ôn bài cùng trợ giảng AI ngay trên máy.',
+    /** Tiêu đề tách phần nhấn (in nghiêng serif): lead + accent + rest = `title`. */
+    titleParts: {
+      lead: 'Học cùng ',
+      accent: 'gia sư thật',
+      rest: ', ôn bài cùng trợ giảng AI ngay trên máy.',
+    },
+    /** Cam kết có thật của nền tảng (không phải số liệu). */
+    facts: [
+      'Học phí giữ trong ví escrow tới khi buổi học xong',
+      'Huỷ trước 24 giờ, hoàn 100% về ví',
+      'Trợ giảng AI chạy trên máy, không gửi dữ liệu ra ngoài',
+    ],
     description:
       'Tìm gia sư theo môn và cấp học, đặt buổi lẻ hoặc định kỳ, học trực tuyến hoặc gặp tại nhà. Học phí chỉ tới tay gia sư khi buổi học đã xong.',
     searchLabel: 'Tìm nhanh gia sư',
@@ -36,7 +48,13 @@ export const publicPages = {
     aiBody:
       'Hỏi lại bài sau buổi học, nhận gợi ý từng bước thay vì đáp án có sẵn, ôn tập bằng câu hỏi trắc nghiệm sinh từ tài liệu của chính buổi học.',
     aiNote: 'Chạy trên máy · không gửi dữ liệu ra ngoài',
-    aiSoon: 'Đang hoàn thiện, sẽ có trong bản tiếp theo.',
+    aiPoints: [
+      'Gợi ý từng bước hoặc giải thích đầy đủ, bạn chọn',
+      'Trả lời có trích dẫn [1] từ tài liệu bạn tải lên',
+      'Sinh trắc nghiệm, flashcard, tóm tắt buổi học',
+    ],
+    aiCta: 'Mở trợ giảng',
+    aiCtaNote: 'Dành cho học viên và gia sư đã đăng nhập.',
   },
   card: {
     perHour: '/ giờ',
