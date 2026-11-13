@@ -285,7 +285,7 @@ export function SearchPage() {
             <h2
               id="results-title"
               aria-live="polite"
-              className="font-sans text-base font-semibold tracking-normal text-foreground tabular-nums"
+              className="text-xl font-semibold text-foreground tabular-nums"
             >
               {total !== undefined && !error ? format(t.resultCount, { count: total }) : t.results}
             </h2>

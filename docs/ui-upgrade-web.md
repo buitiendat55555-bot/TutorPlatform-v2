@@ -30,5 +30,10 @@ Ngày bắt đầu 13/11/2026, nhánh `chat-luong-ra-soat-toan-he-thong`. Chuẩ
 - Sau: tiêu đề 56px có phần nhấn "gia sư thật" in nghiêng Lora màu `primary` (phân cấp serif); dưới ô tìm nhanh là 3 cam kết thật (escrow, hoàn 100 %, AI chạy trên máy) — không bịa số liệu. Cột phải là "tờ giấy" kẻ dòng (`bg-surface` + `bg-ruled`, vạch lề dọc `highlight/50` — điểm nhấn cam thứ 2 và cuối của màn) với minh hoạ góc học tập mới `StudyCornerIllustration` (cửa sổ, nắng, cây, laptop, vở, ghế), lệch nhịp −1rem so với mép lưới; thẻ gia sư thật nổi chồng lên mép trái dưới. Khối AI: 3 điểm đánh số serif, nút "Mở trợ giảng" thật tới `/tro-giang`, minh hoạ sổ đặt trên giấy kẻ dòng.
 - Ảnh: `trang-chu-{1440,390}-{sang,toi}-{truoc,sau}.png`.
 
+### Thẻ gia sư + tìm gia sư (`TutorCard.tsx`, `Avatar.tsx`, `SearchPage.tsx`)
+- Trước: 12 gia sư cùng một chân dung (4 kiểu tóc, cùng nền), giá sans, "Xem hồ sơ" tĩnh.
+- Sau: `Avatar` chọn theo hash id thêm nền (`primary-soft`/`muted`), cổ áo (3), kính — mỗi người một dáng, có `ring-1 ring-border` để khung ảnh rõ trên `surface`; vẫn không dùng chữ viết tắt (API chưa có `avatarUrl`). Thẻ dạng hàng: ảnh 112px, giá/giờ serif 28px `tabular-nums` căn phải (cùng giọng với thẻ số dư ví), "Xem hồ sơ" có mũi tên và sáng `primary-soft` khi rê cả thẻ (`group-hover`, 200ms); chip môn nền `background` để tách khỏi thẻ. Thẻ dạng ô (trang chủ): mũi tên góc phải hiện khi rê/focus. Số kết quả "12 gia sư phù hợp" lên serif 22px cho phân cấp rõ.
+- Ảnh: `tim-gia-su-*`, `trang-chu-*`.
+
 ## Điều chưa ưng / chưa làm
 (điền cuối)
