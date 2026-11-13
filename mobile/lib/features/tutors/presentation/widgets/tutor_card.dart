@@ -11,8 +11,10 @@ import 'package:tutorplatform/features/tutors/presentation/widgets/rating_stars.
 import 'package:tutorplatform/features/tutors/presentation/widgets/tutor_labels.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
-/// Thẻ gia sư: ảnh đại diện, tên (serif), đánh giá, môn dạy (chip viền) và
-/// học phí/giờ căn phải. Chạm để mở hồ sơ.
+/// Thẻ gia sư ("chữ ký" của sản phẩm, skill `ui-design-system` mục 8): ảnh
+/// 72px bo 16, tên serif, sao `accent` + số lượt, môn dạng chip viền, một
+/// đoạn giới thiệu 2 dòng, hình thức/khu vực và học phí/giờ `tabular-nums`
+/// căn phải. Cả thẻ là một vùng chạm mở hồ sơ.
 class TutorCard extends StatelessWidget {
   const new({required this.tutor, super.key});
 
@@ -28,6 +30,11 @@ class TutorCard extends StatelessWidget {
     final names = distinctSubjectNames(tutor.subjects);
     final shown = names.take(_maxTags).toList();
     final extra = names.length - shown.length;
+    final bio = tutor.bio?.trim();
+    final place = [
+      l10n.teachingModeLabel(tutor.teachingMode),
+      if (tutor.area != null && tutor.area!.isNotEmpty) tutor.area!,
+    ].join(' · ');
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -41,8 +48,8 @@ class TutorCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AppAvatar(size: 64),
-                  const SizedBox(width: AppSpacing.lg),
+                  AppAvatar(size: 72, semanticLabel: tutor.fullName),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,12 +59,12 @@ class TutorCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleLarge?.copyWith(
-                            fontSize: 18,
+                            fontSize: 20,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Wrap(
-                          spacing: AppSpacing.md,
+                          spacing: AppSpacing.sm,
                           runSpacing: AppSpacing.xs,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
@@ -66,29 +73,41 @@ class TutorCard extends StatelessWidget {
                               count: tutor.reviewCount,
                             ),
                             Text(
-                              l10n.tutorYears('${tutor.yearsOfExperience}'),
+                              '· ${l10n.tutorYears('${tutor.yearsOfExperience}')}',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: muted,
                               ),
                             ),
                           ],
                         ),
+                        if (shown.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Wrap(
+                            spacing: AppSpacing.xs + 2,
+                            runSpacing: AppSpacing.xs + 2,
+                            children: [
+                              for (final name in shown) SubjectTag(name),
+                              if (extra > 0) SubjectTag('+$extra'),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),
                 ],
               ),
-              if (shown.isNotEmpty) ...[
+              if (bio != null && bio.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    for (final name in shown) SubjectTag(name),
-                    if (extra > 0) SubjectTag('+$extra'),
-                  ],
+                // Nội dung do gia sư nhập: hiển thị như chữ thuần, cắt 2 dòng.
+                Text(
+                  bio,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: muted),
                 ),
               ],
+              const SizedBox(height: AppSpacing.md),
+              Divider(height: 1, color: theme.colorScheme.outline),
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
@@ -96,20 +115,21 @@ class TutorCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
-                      [
-                        l10n.teachingModeLabel(tutor.teachingMode),
-                        if (tutor.area != null && tutor.area!.isNotEmpty)
-                          tutor.area!,
-                      ].join(' · '),
+                      place,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(color: muted),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Money(tutor.hourlyRate, style: theme.textTheme.titleSmall),
+                  Money(
+                    tutor.hourlyRate,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   Text(
-                    context.l10n.tutorPerHourSuffix,
+                    l10n.tutorPerHourSuffix,
                     style: theme.textTheme.bodySmall?.copyWith(color: muted),
                   ),
                 ],
@@ -135,31 +155,42 @@ class TutorCardSkeleton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Skeleton(width: 64, height: 64, radius: AppRadius.avatar),
-                SizedBox(width: AppSpacing.lg),
+                Skeleton(width: 72, height: 72, radius: AppRadius.avatar),
+                SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Skeleton(width: 160, height: 20),
+                      Skeleton(width: 160, height: 22),
                       SizedBox(height: AppSpacing.sm),
-                      Skeleton(width: 110, height: 14),
+                      Skeleton(width: 120, height: 14),
+                      SizedBox(height: AppSpacing.sm),
+                      Row(
+                        children: [
+                          Skeleton(width: 56, height: 22),
+                          SizedBox(width: AppSpacing.sm),
+                          Skeleton(width: 72, height: 22),
+                        ],
+                      ),
                     ],
                   ),
                 ),
               ],
             ),
             SizedBox(height: AppSpacing.md),
+            Skeleton(height: 14),
+            SizedBox(height: AppSpacing.sm),
+            Skeleton(width: 220, height: 14),
+            SizedBox(height: AppSpacing.lg),
             Row(
               children: [
-                Skeleton(width: 64, height: 22),
-                SizedBox(width: AppSpacing.sm),
-                Skeleton(width: 80, height: 22),
+                Skeleton(width: 140, height: 14),
+                Spacer(),
+                Skeleton(width: 96, height: 20),
               ],
             ),
-            SizedBox(height: AppSpacing.md),
-            Skeleton(height: 14),
           ],
         ),
       ),
