@@ -96,31 +96,65 @@ export function TutorProfilePage() {
 
       <div className="mt-4 grid gap-12 lg:grid-cols-12 lg:gap-12">
         <div className="flex min-w-0 flex-col gap-12 lg:col-span-8">
-          <header className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-8">
-            <Avatar id={tutor.id} className="size-24 sm:size-40" />
-            <div className="flex min-w-0 flex-col gap-2">
-              <h1 className="text-3xl font-semibold text-foreground">{tutor.fullName}</h1>
-              <p className="text-muted-foreground">
-                {headline}
-                {place ? ` · ${place}` : ''}
-              </p>
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                {reviewCount > 0 ? (
-                  <>
-                    <RatingValue rating={tutor.ratingAverage} />
-                    <span>({format(t.reviewsCount, { count: reviewCount })})</span>
-                  </>
-                ) : (
-                  <span>{c.noReviews}</span>
-                )}
-                <span aria-hidden="true">·</span>
-                <span>{years > 0 ? format(c.experience, { years }) : c.newTutor}</span>
-              </p>
-              <p className="text-xl font-semibold text-foreground lg:hidden">
-                <Money value={tutor.hourlyRate} />
-                <span className="ml-1 text-sm font-normal text-muted-foreground">{c.perHour}</span>
-              </p>
+          <header className="flex flex-col gap-6">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-8">
+              <Avatar id={tutor.id} className="size-28 sm:size-40" />
+              <div className="flex min-w-0 flex-col gap-3 sm:pt-2">
+                <p className="inline-flex w-fit items-center gap-1.5 rounded-control bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary">
+                  <ShieldCheckIcon size={16} weight="fill" aria-hidden="true" />
+                  {t.verified}
+                </p>
+                <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">
+                  {tutor.fullName}
+                </h1>
+                <p className="text-lg text-muted-foreground">
+                  {headline}
+                  {place ? ` · ${place}` : ''}
+                </p>
+                <p className="flex items-baseline gap-1 lg:hidden">
+                  <Money
+                    value={tutor.hourlyRate}
+                    className="font-serif text-2xl font-semibold text-foreground"
+                  />
+                  <span className="text-sm text-muted-foreground">{c.perHour}</span>
+                </p>
+              </div>
             </div>
+            <dl className="grid grid-cols-3 divide-x divide-border rounded-card border border-border bg-surface">
+              <div className="flex flex-col gap-1 px-4 py-3 sm:px-5">
+                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  {t.stats.rating}
+                </dt>
+                <dd className="text-base font-semibold text-foreground">
+                  {reviewCount > 0 ? (
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <RatingValue rating={tutor.ratingAverage} className="text-lg" />
+                      <span className="text-sm font-normal text-muted-foreground">
+                        {format(t.reviewsCount, { count: reviewCount })}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="text-sm font-normal text-muted-foreground">{c.noReviews}</span>
+                  )}
+                </dd>
+              </div>
+              <div className="flex flex-col gap-1 px-4 py-3 sm:px-5">
+                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  {t.stats.experience}
+                </dt>
+                <dd className="text-lg font-semibold text-foreground tabular-nums">
+                  {years > 0 ? format(t.stats.years, { years }) : c.newTutor}
+                </dd>
+              </div>
+              <div className="flex flex-col gap-1 px-4 py-3 sm:px-5">
+                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  {t.stats.mode}
+                </dt>
+                <dd className="text-lg font-semibold text-foreground">
+                  {modes[tutor.teachingMode]}
+                </dd>
+              </div>
+            </dl>
           </header>
 
           <section aria-labelledby="about-title" className="flex flex-col gap-4">
@@ -170,16 +204,26 @@ export function TutorProfilePage() {
         </div>
 
         <aside aria-label={t.book} className="hidden lg:col-span-4 lg:block">
-          <div className="sticky top-6 flex flex-col gap-4 rounded-card border border-border bg-surface p-6">
-            <p className="text-2xl font-semibold text-foreground">
-              <Money value={tutor.hourlyRate} />
-              <span className="ml-1 text-sm font-normal text-muted-foreground">{c.perHour}</span>
-            </p>
-            <p className="text-sm text-muted-foreground">{modes[tutor.teachingMode]}</p>
-            <BookActions tutor={tutor} />
-            <div className="flex gap-3 border-t border-border pt-4 text-sm text-muted-foreground">
-              <ShieldCheckIcon size={20} aria-hidden="true" className="shrink-0 text-primary" />
-              <p>{t.escrowNote}</p>
+          <div className="sticky top-6 flex flex-col gap-4 overflow-hidden rounded-card border border-border bg-surface">
+            <div aria-hidden="true" className="h-1 bg-primary" />
+            <div className="flex flex-col gap-4 px-6 pb-6">
+              <div>
+                <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  {t.price}
+                </p>
+                <p className="mt-1 flex items-baseline gap-1.5">
+                  <Money
+                    value={tutor.hourlyRate}
+                    className="font-serif text-3xl font-semibold text-foreground"
+                  />
+                  <span className="text-sm text-muted-foreground">{c.perHour}</span>
+                </p>
+              </div>
+              <BookActions tutor={tutor} />
+              <div className="flex gap-3 border-t border-dashed border-border pt-4 text-sm text-muted-foreground">
+                <ShieldCheckIcon size={20} aria-hidden="true" className="shrink-0 text-primary" />
+                <p>{t.escrowNote}</p>
+              </div>
             </div>
           </div>
         </aside>
@@ -188,9 +232,12 @@ export function TutorProfilePage() {
       {/* < 1024px: thanh đặt lịch dính đáy (sticky trong vùng trang nên không che footer) */}
       <div className="sticky bottom-0 z-30 -mx-4 mt-12 border-t border-border bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6 lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <p className="min-w-0 font-semibold text-foreground">
-            <Money value={tutor.hourlyRate} />
-            <span className="ml-1 text-sm font-normal text-muted-foreground">{c.perHour}</span>
+          <p className="flex min-w-0 items-baseline gap-1">
+            <Money
+              value={tutor.hourlyRate}
+              className="font-serif text-xl font-semibold text-foreground"
+            />
+            <span className="text-sm text-muted-foreground">{c.perHour}</span>
           </p>
           <Button asChild>
             <Link to={`/dat-lich/${tutor.id}`}>{t.bookShort}</Link>

@@ -114,6 +114,14 @@ export const publicPages = {
   },
   profile: {
     tutorOf: 'Gia sư {subjects}',
+    verified: 'Hồ sơ đã được duyệt',
+    price: 'Học phí',
+    stats: {
+      rating: 'Đánh giá',
+      experience: 'Kinh nghiệm',
+      mode: 'Hình thức',
+      years: '{years} năm',
+    },
     reviewsCount: '{count} đánh giá',
     about: 'Giới thiệu',
     noBio: 'Gia sư chưa viết phần giới thiệu.',
