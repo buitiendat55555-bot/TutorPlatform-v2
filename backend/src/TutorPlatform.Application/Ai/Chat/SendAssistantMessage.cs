@@ -143,7 +143,18 @@ public sealed partial class SendAssistantMessageCommandHandler(
             return exceeded;
         }
 
-        var lease = await gate.AcquireAsync(userId, cancellationToken);
+        Result<IAiLease> lease;
+        try
+        {
+            lease = await gate.AcquireAsync(userId, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            // Huỷ khi đang chờ cổng sinh: chưa có câu hỏi/trả lời nào được lưu ⇒ hoàn lại hạn mức rồi ném lại.
+            await quota.RefundChatAsync(userId, CancellationToken.None);
+            throw;
+        }
+
         if (lease.IsFailure)
         {
             await quota.RefundChatAsync(userId, cancellationToken);

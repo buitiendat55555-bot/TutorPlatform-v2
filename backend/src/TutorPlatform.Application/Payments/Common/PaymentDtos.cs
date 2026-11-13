@@ -1,3 +1,4 @@
+using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Payments;
 
 namespace TutorPlatform.Application.Payments.Common;
@@ -5,7 +6,21 @@ namespace TutorPlatform.Application.Payments.Common;
 /// <summary>URL chuyển sang cổng thanh toán (<c>POST /api/bookings/{id}/payments</c>).</summary>
 public sealed record PaymentUrlDto(string PaymentUrl, string TxnRef, DateTimeOffset ExpiresAt);
 
-/// <summary>Trạng thái một giao dịch thanh toán (chủ giao dịch xem sau khi cổng redirect về).</summary>
+/// <summary>Kết quả nghiệp vụ của một giao dịch cổng đã thành công (tách khỏi <see cref="PaymentStatus"/> kỹ thuật).</summary>
+public enum PaymentOutcome
+{
+    /// <summary>Tiền đã vào escrow của lịch; lịch chuyển sang chờ gia sư xác nhận.</summary>
+    BookingPaid,
+
+    /// <summary>Lịch không còn nhận thanh toán (hết hạn/đã huỷ/đã trả...): tiền được nạp vào ví học viên.</summary>
+    CreditedToWallet,
+}
+
+/// <summary>
+/// Trạng thái một giao dịch thanh toán (chủ giao dịch xem sau khi cổng redirect về). <paramref name="Outcome"/> chỉ có
+/// khi <paramref name="Status"/> = <c>Succeeded</c> (null với Pending/Failed/Expired); <paramref name="BookingStatus"/>
+/// là trạng thái hiện tại của lịch.
+/// </summary>
 public sealed record PaymentDto(
     string TxnRef,
     Guid BookingId,
@@ -15,5 +30,7 @@ public sealed record PaymentDto(
     string? ResponseCode,
     DateTimeOffset CreatedAt,
     DateTimeOffset ExpiresAt,
-    DateTimeOffset? ProcessedAt
+    DateTimeOffset? ProcessedAt,
+    PaymentOutcome? Outcome = null,
+    BookingStatus? BookingStatus = null
 );

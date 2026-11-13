@@ -3,6 +3,9 @@ using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Payments.Common;
+using TutorPlatform.Domain.Bookings;
+using TutorPlatform.Domain.Ledger;
+using TutorPlatform.Domain.Payments;
 
 namespace TutorPlatform.Application.Payments.Queries;
 
@@ -38,7 +41,16 @@ public sealed class GetPaymentQueryHandler(
                     p.ResponseCode,
                     p.CreatedAt,
                     p.ExpiresAt,
-                    p.ProcessedAt
+                    p.ProcessedAt,
+                    p.Status != PaymentStatus.Succeeded ? null
+                        : db.Journals.Any(j =>
+                            j.PaymentId == p.Id && j.Type == JournalType.DepositToWallet
+                        )
+                            ? PaymentOutcome.CreditedToWallet
+                        : PaymentOutcome.BookingPaid,
+                    db.Bookings.Where(b => b.Id == p.BookingId)
+                        .Select(b => (BookingStatus?)b.Status)
+                        .FirstOrDefault()
                 )),
             cancellationToken
         );

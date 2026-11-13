@@ -47,3 +47,8 @@ sequenceDiagram
 ```
 
 Return URL (`GET /api/payments/vnpay/return`) chỉ kiểm chữ ký rồi chuyển về trang kết quả của web; không ghi CSDL. Web và mobile poll `GET /api/payments/{txnRef}` để biết trạng thái thật. Cổng giả lập (`Payments:Provider=Simulated`) tự ký tham số rồi gọi cùng handler này.
+
+Hợp đồng `GET /api/payments/{txnRef}` (`PaymentDto`): ngoài các trường cũ (`txnRef`, `bookingId`, `amount`, `provider`, `status`, `responseCode`, `createdAt`, `expiresAt`, `processedAt`) có thêm hai trường, thêm mới, tương thích ngược:
+- `outcome`: `"BookingPaid"` (tiền vào escrow của lịch) hoặc `"CreditedToWallet"` (lịch đã hết hạn/huỷ/đã trả, tiền nạp vào ví `Available`); `null` khi `status` khác `Succeeded`. Suy ra từ journal `DepositToWallet` theo `payment_id`.
+- `bookingStatus`: trạng thái hiện tại của lịch (`AwaitingPayment`, `Pending`, `Expired`, ...).
+Client hiển thị theo `outcome`, không theo `status` kỹ thuật: `Succeeded` + `CreditedToWallet` nghĩa là "lịch đã hết hạn trước khi thanh toán xong, tiền đã được nạp vào ví".
