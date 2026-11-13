@@ -22,15 +22,29 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Cuộn được khi bị đặt trong ô cao cố định (vd. khối gia sư nổi bật
+    // 320px) với chữ phóng to, thay vì tràn.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 48, color: theme.colorScheme.primary),
+              // Minh hoạ nét đơn sắc: icon Phosphor regular trên đĩa
+              // `primarySoft` (một chỗ duy nhất trên màn, không lặp cho
+              // từng mục).
+              Container(
+                width: 80,
+                height: 80,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: context.appColors.primarySoft,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 40, color: theme.colorScheme.primary),
+              ),
               const SizedBox(height: AppSpacing.lg),
               Text(
                 title,

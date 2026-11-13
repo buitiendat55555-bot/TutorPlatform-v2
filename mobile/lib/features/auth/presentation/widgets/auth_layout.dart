@@ -37,7 +37,7 @@ class AuthLayout extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
                     children: [
@@ -47,9 +47,10 @@ class AuthLayout extends StatelessWidget {
                         color: theme.colorScheme.primary,
                       ),
                       const SizedBox(width: AppSpacing.sm),
+                      // Wordmark serif như header web.
                       Text(
                         context.l10n.appName,
-                        style: theme.textTheme.titleMedium,
+                        style: theme.textTheme.titleLarge,
                       ),
                     ],
                   ),
