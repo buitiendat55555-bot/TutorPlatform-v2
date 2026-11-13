@@ -137,10 +137,10 @@ class WalletScreen extends ConsumerWidget {
               ),
             ),
             _TitleEntry() => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Text(
                 l10n.walletTransactionsTitle,
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             _SkeletonEntry() => const Column(
