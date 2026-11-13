@@ -114,7 +114,10 @@ TestBackend _explore() {
     ..on('GET /api/notifications/unread-count', (_) => jsonBody({'count': 2}));
 }
 
-TestBackend _booking({String paymentStatus = 'Succeeded'}) => _auth()
+TestBackend _booking({
+  String paymentStatus = 'Succeeded',
+  String? outcome,
+}) => _auth()
   ..on(
     'GET /api/tutors/t-1',
     (_) => jsonBody(
@@ -162,7 +165,7 @@ TestBackend _booking({String paymentStatus = 'Succeeded'}) => _auth()
   )
   ..on(
     'GET /api/payments/TXN1',
-    (_) => jsonBody(paymentJson(status: paymentStatus)),
+    (_) => jsonBody(paymentJson(status: paymentStatus, outcome: outcome)),
   );
 
 TestBackend _schedule() => _auth()
@@ -519,6 +522,17 @@ void main() {
         settle: false,
       );
       await shot('ket-qua-thanh-toan');
+    });
+
+    testApp('ket-qua-nap-vi $suffix', (tester) async {
+      await open(
+        tester,
+        _booking(outcome: 'CreditedToWallet'),
+        '/payments/result?txnRef=TXN1',
+        extra: bookingExtra,
+        settle: false,
+      );
+      await shot('ket-qua-nap-vi');
     });
 
     final scheduleExtra = [nowProvider.overrideWithValue(() => _scheduleNow)];

@@ -1504,6 +1504,30 @@ abstract class AppStrings {
   /// **'Đã nhận {amount}. Lịch học của bạn đang chờ gia sư xác nhận.'**
   String resultSuccessBody(String amount);
 
+  /// No description provided for @resultCreditedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nạp vào ví'**
+  String get resultCreditedTitle;
+
+  /// No description provided for @resultCreditedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} đã được nạp vào ví của bạn vì lịch này không còn nhận thanh toán (hết thời gian giữ chỗ hoặc đã huỷ). Bạn có thể dùng số dư ví để đặt lịch mới.'**
+  String resultCreditedBody(String amount);
+
+  /// No description provided for @resultRebook.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lịch lại'**
+  String get resultRebook;
+
+  /// No description provided for @resultViewWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem ví'**
+  String get resultViewWallet;
+
   /// No description provided for @resultFailedTitle.
   ///
   /// In vi, this message translates to:

@@ -22,6 +22,12 @@ _Payment _$PaymentFromJson(Map<String, dynamic> json) => _Payment(
   processedAt: json['processedAt'] == null
       ? null
       : DateTime.parse(json['processedAt'] as String),
+  outcome: $enumDecodeNullable(
+    _$PaymentOutcomeEnumMap,
+    json['outcome'],
+    unknownValue: PaymentOutcome.unknown,
+  ),
+  bookingStatus: json['bookingStatus'] as String?,
 );
 
 Map<String, dynamic> _$PaymentToJson(_Payment instance) => <String, dynamic>{
@@ -34,6 +40,8 @@ Map<String, dynamic> _$PaymentToJson(_Payment instance) => <String, dynamic>{
   'provider': instance.provider,
   'responseCode': instance.responseCode,
   'processedAt': instance.processedAt?.toIso8601String(),
+  'outcome': _$PaymentOutcomeEnumMap[instance.outcome],
+  'bookingStatus': instance.bookingStatus,
 };
 
 const _$PaymentStatusEnumMap = {
@@ -41,6 +49,12 @@ const _$PaymentStatusEnumMap = {
   PaymentStatus.succeeded: 'Succeeded',
   PaymentStatus.failed: 'Failed',
   PaymentStatus.unknown: 'Unknown',
+};
+
+const _$PaymentOutcomeEnumMap = {
+  PaymentOutcome.bookingPaid: 'BookingPaid',
+  PaymentOutcome.creditedToWallet: 'CreditedToWallet',
+  PaymentOutcome.unknown: 'Unknown',
 };
 
 _PaymentUrl _$PaymentUrlFromJson(Map<String, dynamic> json) => _PaymentUrl(

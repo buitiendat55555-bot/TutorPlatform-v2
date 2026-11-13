@@ -799,6 +799,20 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
+  String get resultCreditedTitle => 'Đã nạp vào ví';
+
+  @override
+  String resultCreditedBody(String amount) {
+    return '$amount đã được nạp vào ví của bạn vì lịch này không còn nhận thanh toán (hết thời gian giữ chỗ hoặc đã huỷ). Bạn có thể dùng số dư ví để đặt lịch mới.';
+  }
+
+  @override
+  String get resultRebook => 'Đặt lịch lại';
+
+  @override
+  String get resultViewWallet => 'Xem ví';
+
+  @override
   String get resultFailedTitle => 'Thanh toán chưa thành công';
 
   @override

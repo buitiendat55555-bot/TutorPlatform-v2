@@ -440,6 +440,17 @@
       }
     }
   },
+  "resultCreditedTitle": "Đã nạp vào ví",
+  "resultCreditedBody": "{amount} đã được nạp vào ví của bạn vì lịch này không còn nhận thanh toán (hết thời gian giữ chỗ hoặc đã huỷ). Bạn có thể dùng số dư ví để đặt lịch mới.",
+  "@resultCreditedBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "resultRebook": "Đặt lịch lại",
+  "resultViewWallet": "Xem ví",
   "resultFailedTitle": "Thanh toán chưa thành công",
   "resultFailedBody": "Bạn chưa bị trừ tiền. Thử lại hoặc chọn cách thanh toán khác.",
   "resultExpiredTitle": "Giao dịch đã hết hạn",
