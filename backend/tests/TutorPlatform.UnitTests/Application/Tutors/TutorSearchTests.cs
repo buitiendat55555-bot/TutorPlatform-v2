@@ -1,4 +1,5 @@
 using NSubstitute;
+using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Querying;
 using TutorPlatform.Application.Tutors.Common;
@@ -128,10 +129,13 @@ public class TutorSearchTests
         Approved("Bị khoá", disabled: true);
         _ctx.AddProfile(Guid.CreateVersion7(), TutorStatus.Pending);
 
-        var result = await new SearchTutorsQueryHandler(_ctx.Db, _users, _ctx.Executor).Handle(
-            new SearchTutorsQuery(),
-            Ct
-        );
+        var result = await new SearchTutorsQueryHandler(
+            _ctx.Db,
+            _users,
+            _ctx.Executor,
+            TimeProvider.System,
+            BookingSettings.CreateDefault()
+        ).Handle(new SearchTutorsQuery(), Ct);
 
         var item = result.Value.Items.ShouldHaveSingleItem();
         item.Id.ShouldBe(visible.Id);
@@ -146,7 +150,13 @@ public class TutorSearchTests
         var byName = Approved("Trần HOA");
         var byBio = Approved("Lê Nam", bio: "Đỗ 100% học sinh");
         Approved("Phạm Minh", bio: "Đỗ 1000 học sinh");
-        var handler = new SearchTutorsQueryHandler(_ctx.Db, _users, _ctx.Executor);
+        var handler = new SearchTutorsQueryHandler(
+            _ctx.Db,
+            _users,
+            _ctx.Executor,
+            TimeProvider.System,
+            BookingSettings.CreateDefault()
+        );
 
         (await handler.Handle(new SearchTutorsQuery(Q: " hoa "), Ct))
             .Value.Items.Select(i => i.Id)
@@ -163,10 +173,13 @@ public class TutorSearchTests
         var b = Approved("B", rate: 100_000m);
         var c = Approved("C", rate: 100_000m);
 
-        var result = await new SearchTutorsQueryHandler(_ctx.Db, _users, _ctx.Executor).Handle(
-            new SearchTutorsQuery(Sort: "price_asc"),
-            Ct
-        );
+        var result = await new SearchTutorsQueryHandler(
+            _ctx.Db,
+            _users,
+            _ctx.Executor,
+            TimeProvider.System,
+            BookingSettings.CreateDefault()
+        ).Handle(new SearchTutorsQuery(Sort: "price_asc"), Ct);
 
         var tied = new[] { b.Id, c.Id }.Order().ToArray();
         result.Value.Items.Select(i => i.Id).ShouldBe([tied[0], tied[1], a.Id]);

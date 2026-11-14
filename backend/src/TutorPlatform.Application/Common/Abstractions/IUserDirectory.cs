@@ -7,6 +7,9 @@ public sealed class DirectoryUser
 
     public string FullName { get; init; } = string.Empty;
 
+    /// <summary>Khoá file ảnh đại diện; <c>null</c> khi chưa có (dùng <c>AvatarUrls.For</c> để ra URL).</summary>
+    public string? AvatarKey { get; init; }
+
     /// <summary>Email — chỉ dùng nội bộ (gửi mail, admin), không đưa ra API công khai.</summary>
     public string Email { get; init; } = string.Empty;
 

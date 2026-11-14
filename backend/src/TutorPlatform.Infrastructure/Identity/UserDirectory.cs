@@ -31,6 +31,7 @@ public sealed class UserDirectory(AppDbContext db) : IUserDirectory
             {
                 Id = u.Id,
                 FullName = u.FullName,
+                AvatarKey = u.AvatarKey,
                 Email = u.Email ?? string.Empty,
                 IsDisabled =
                     u.LockoutEnabled && u.LockoutEnd != null && u.LockoutEnd >= AdminLockThreshold,

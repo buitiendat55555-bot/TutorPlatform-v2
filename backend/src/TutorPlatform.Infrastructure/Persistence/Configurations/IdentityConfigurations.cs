@@ -9,6 +9,7 @@ internal sealed class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
     public void Configure(EntityTypeBuilder<AppUser> builder)
     {
         builder.Property(u => u.FullName).HasMaxLength(AppUser.FullNameMaxLength).IsRequired();
+        builder.Property(u => u.AvatarKey).HasMaxLength(AppUser.AvatarKeyMaxLength);
 
         // Đổi tên index mặc định của Identity (UserNameIndex, EmailIndex) theo quy ước ix_<bảng>_<cột>.
         builder

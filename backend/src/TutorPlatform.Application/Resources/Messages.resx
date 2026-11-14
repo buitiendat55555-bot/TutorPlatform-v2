@@ -1019,4 +1019,20 @@
     <value>days phải từ 1 đến {0}.</value>
     <comment>{0}: số ngày tối đa</comment>
   </data>
+  <data name="AvatarFileRequired" xml:space="preserve">
+    <value>Cần chọn một tệp ảnh.</value>
+    <comment>avatar.file_required</comment>
+  </data>
+  <data name="AvatarFileTooLarge" xml:space="preserve">
+    <value>Ảnh đại diện tối đa {0} MB.</value>
+    <comment>avatar.file_too_large; {0}: dung lượng tối đa (MB)</comment>
+  </data>
+  <data name="AvatarInvalidType" xml:space="preserve">
+    <value>Chỉ nhận ảnh PNG, JPEG hoặc WebP.</value>
+    <comment>avatar.invalid_type</comment>
+  </data>
+  <data name="AvatarNotFound" xml:space="preserve">
+    <value>Không có ảnh đại diện.</value>
+    <comment>avatar.not_found</comment>
+  </data>
 </root>

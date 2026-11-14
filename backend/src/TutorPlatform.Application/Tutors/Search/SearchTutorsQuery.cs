@@ -1,11 +1,13 @@
 using FluentValidation;
 using Mediator;
+using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Application.Common.Querying;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Application.Tutors.Common;
+using TutorPlatform.Application.Users.Avatar;
 using TutorPlatform.Domain.Tutors;
 
 namespace TutorPlatform.Application.Tutors.Search;
@@ -30,7 +32,11 @@ public sealed record SearchTutorsQuery(
     int PageSize = PageRequest.DefaultPageSize
 ) : IQuery<Result<PagedResult<TutorSummaryDto>>>;
 
-/// <summary>Một gia sư trong kết quả tìm kiếm — không có email/userId.</summary>
+/// <summary>
+/// Một gia sư trong kết quả tìm kiếm — không có email/userId. <paramref name="NextAvailableAt"/>: khung giờ trống gần nhất
+/// thật (lịch rảnh trừ buổi đang giữ chỗ, trong 14 ngày), <c>null</c> khi không có; <paramref name="AvatarUrl"/>: <c>null</c>
+/// khi chưa có ảnh.
+/// </summary>
 public sealed record TutorSummaryDto(
     Guid Id,
     string FullName,
@@ -41,7 +47,9 @@ public sealed record TutorSummaryDto(
     int YearsOfExperience,
     decimal RatingAverage,
     int ReviewCount,
-    IReadOnlyList<TutorSubjectDto> Subjects
+    IReadOnlyList<TutorSubjectDto> Subjects,
+    DateTimeOffset? NextAvailableAt = null,
+    string? AvatarUrl = null
 );
 
 /// <summary>Các kiểu sắp xếp của tìm kiếm gia sư (giá trị tham số <c>sort</c>).</summary>
@@ -117,7 +125,9 @@ public sealed class SearchTutorsQueryValidator : AbstractValidator<SearchTutorsQ
 public sealed class SearchTutorsQueryHandler(
     IAppDbContext db,
     IUserDirectory users,
-    IQueryExecutor executor
+    IQueryExecutor executor,
+    TimeProvider time,
+    BookingSettings settings
 ) : IQueryHandler<SearchTutorsQuery, Result<PagedResult<TutorSummaryDto>>>
 {
     public async ValueTask<Result<PagedResult<TutorSummaryDto>>> Handle(
@@ -133,7 +143,12 @@ public sealed class SearchTutorsQueryHandler(
             from p in profiles
             join u in users.Users on p.UserId equals u.Id
             where !u.IsDisabled
-            select new { Profile = p, u.FullName };
+            select new
+            {
+                Profile = p,
+                u.FullName,
+                u.AvatarKey,
+            };
 
         if (!string.IsNullOrWhiteSpace(query.Q))
         {
@@ -168,7 +183,8 @@ public sealed class SearchTutorsQueryHandler(
                 r.Profile.Area,
                 r.Profile.YearsOfExperience,
                 r.Profile.RatingAverage,
-                r.Profile.ReviewCount
+                r.Profile.ReviewCount,
+                r.AvatarKey
             ));
 
         var page = await projected.ToPagedResultAsync(
@@ -185,6 +201,16 @@ public sealed class SearchTutorsQueryHandler(
             cancellationToken
         );
 
+        // Một truy vấn lịch rảnh + một truy vấn buổi đang giữ chỗ cho cả trang (không N+1).
+        var nextByTutor = await TutorNextAvailabilityLoader.LoadAsync(
+            db,
+            executor,
+            page.Items.Select(i => i.Id).ToList(),
+            time.GetUtcNow(),
+            settings,
+            cancellationToken
+        );
+
         var items = page
             .Items.Select(i => new TutorSummaryDto(
                 i.Id,
@@ -196,7 +222,9 @@ public sealed class SearchTutorsQueryHandler(
                 i.YearsOfExperience,
                 i.RatingAverage,
                 i.ReviewCount,
-                subjectsByTutor.GetValueOrDefault(i.Id) ?? []
+                subjectsByTutor.GetValueOrDefault(i.Id) ?? [],
+                nextByTutor.TryGetValue(i.Id, out var next) ? next : null,
+                AvatarUrls.ForTutor(i.Id, i.AvatarKey)
             ))
             .ToList();
 
@@ -224,6 +252,7 @@ public sealed class SearchTutorsQueryHandler(
         string? Area,
         int YearsOfExperience,
         decimal RatingAverage,
-        int ReviewCount
+        int ReviewCount,
+        string? AvatarKey
     );
 }

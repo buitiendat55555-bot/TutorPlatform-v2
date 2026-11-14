@@ -19,7 +19,7 @@ public enum PaymentOutcome
 /// <summary>
 /// Trạng thái một giao dịch thanh toán (chủ giao dịch xem sau khi cổng redirect về). <paramref name="Outcome"/> chỉ có
 /// khi <paramref name="Status"/> = <c>Succeeded</c> (null với Pending/Failed/Expired); <paramref name="BookingStatus"/>
-/// là trạng thái hiện tại của lịch.
+/// là trạng thái hiện tại của lịch; <paramref name="TutorId"/> là id hồ sơ gia sư của lịch (để "Đặt lại" đúng gia sư).
 /// </summary>
 public sealed record PaymentDto(
     string TxnRef,
@@ -32,5 +32,6 @@ public sealed record PaymentDto(
     DateTimeOffset ExpiresAt,
     DateTimeOffset? ProcessedAt,
     PaymentOutcome? Outcome = null,
-    BookingStatus? BookingStatus = null
+    BookingStatus? BookingStatus = null,
+    Guid? TutorId = null
 );

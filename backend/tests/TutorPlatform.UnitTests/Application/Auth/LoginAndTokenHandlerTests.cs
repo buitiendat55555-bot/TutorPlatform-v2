@@ -297,10 +297,11 @@ public class GetMeQueryHandlerTests
         _currentUser.UserId.Returns(user.Id);
         _identity.FindByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
 
-        var result = await new GetMeQueryHandler(_identity, _currentUser).Handle(
-            new GetMeQuery(),
-            Ct
-        );
+        var result = await new GetMeQueryHandler(
+            _identity,
+            _currentUser,
+            Substitute.For<TutorPlatform.Application.Users.Avatar.IUserAvatars>()
+        ).Handle(new GetMeQuery(), Ct);
 
         result.Value.ShouldBe(
             new CurrentUserDto(user.Id, user.Email, user.FullName, user.Roles, true, user.CreatedAt)
@@ -317,10 +318,11 @@ public class GetMeQueryHandlerTests
             .FindByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns((UserAccount?)null);
 
-        var result = await new GetMeQueryHandler(_identity, _currentUser).Handle(
-            new GetMeQuery(),
-            Ct
-        );
+        var result = await new GetMeQueryHandler(
+            _identity,
+            _currentUser,
+            Substitute.For<TutorPlatform.Application.Users.Avatar.IUserAvatars>()
+        ).Handle(new GetMeQuery(), Ct);
 
         result.Error.ShouldBe(AuthErrors.Unauthenticated);
     }

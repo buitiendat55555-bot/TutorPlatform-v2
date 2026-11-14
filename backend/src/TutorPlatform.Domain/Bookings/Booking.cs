@@ -451,15 +451,36 @@ public sealed class Booking : AuditableEntity
     /// <see cref="AuditableEntity.CreatedAt"/> hoặc buổi đầu đã tới giờ; <see cref="BookingStatus.Pending"/> mà gia sư
     /// không phản hồi sau <see cref="BookingPolicy.PendingTtl"/> kể từ <see cref="PaidAt"/> hoặc buổi đầu đã tới giờ.
     /// </summary>
-    public bool IsExpiredAt(DateTimeOffset now, BookingPolicy? policy = null)
+    public bool IsExpiredAt(DateTimeOffset now, BookingPolicy? policy = null) =>
+        IsHoldExpired(
+            Status,
+            CreatedAt,
+            PaidAt,
+            FirstStartsAt,
+            now,
+            policy ?? BookingPolicy.Default
+        );
+
+    /// <summary>
+    /// Quy tắc hết hạn giữ chỗ tách khỏi aggregate để truy vấn đọc (vd. "khung trống gần nhất") dùng đúng một công thức
+    /// với <see cref="IsExpiredAt(DateTimeOffset, BookingPolicy?)"/>.
+    /// </summary>
+    public static bool IsHoldExpired(
+        BookingStatus status,
+        DateTimeOffset createdAt,
+        DateTimeOffset? paidAt,
+        DateTimeOffset firstStartsAt,
+        DateTimeOffset now,
+        BookingPolicy policy
+    )
     {
-        var p = policy ?? BookingPolicy.Default;
-        return Status switch
+        ArgumentNullException.ThrowIfNull(policy);
+        return status switch
         {
-            BookingStatus.AwaitingPayment => FirstStartsAt <= now
-                || CreatedAt + p.PaymentTimeout <= now,
-            BookingStatus.Pending => FirstStartsAt <= now
-                || (PaidAt ?? CreatedAt) + p.PendingTtl <= now,
+            BookingStatus.AwaitingPayment => firstStartsAt <= now
+                || createdAt + policy.PaymentTimeout <= now,
+            BookingStatus.Pending => firstStartsAt <= now
+                || (paidAt ?? createdAt) + policy.PendingTtl <= now,
             _ => false,
         };
     }
