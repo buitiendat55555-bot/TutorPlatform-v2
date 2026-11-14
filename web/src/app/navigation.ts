@@ -32,6 +32,8 @@ export function isRole(value: unknown): value is Role {
 export interface NavItem {
   to: string
   label: string
+  /** Nhãn ngắn cho thanh dưới (mobile) khi nhãn đầy đủ bị cắt ở 360–390px. */
+  shortLabel?: string
   icon: Icon
   /** Hiện trên thanh dưới (mobile). Tối đa 4 mục; phần còn lại vào "Thêm". */
   bottom?: boolean
@@ -63,7 +65,13 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/gia-su-cua-toi/lich-ranh', label: n.availability, icon: ClockIcon },
     { to: '/tin-nhan', label: n.messages, icon: ChatCircleIcon, bottom: true },
     { to: '/tro-giang', label: n.assistant, icon: BookOpenTextIcon },
-    { to: '/vi', label: n.walletWithdraw, icon: WalletIcon, bottom: true },
+    {
+      to: '/vi',
+      label: n.walletWithdraw,
+      shortLabel: n.wallet,
+      icon: WalletIcon,
+      bottom: true,
+    },
     { to: '/thong-bao', label: n.notifications, icon: BellIcon },
   ],
   Admin: [
