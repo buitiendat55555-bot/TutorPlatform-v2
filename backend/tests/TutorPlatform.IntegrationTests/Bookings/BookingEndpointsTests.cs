@@ -72,6 +72,46 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Dtos_ExposeAbsoluteDeadlines_PaymentExpiresThenCancellableUntil()
+    {
+        var tutor = await TutorAsync();
+        var student = await StudentAsync();
+        var start = StartInHours(48);
+        var id = await CreateOkAsync(student, Body(tutor.Profile.Id, start), paid: false);
+
+        var awaiting = await GetJsonAsync(student, $"{Url}/{id}");
+        var createdAt = awaiting.GetProperty("createdAt").GetDateTimeOffset();
+        awaiting
+            .GetProperty("paymentExpiresAt")
+            .GetDateTimeOffset()
+            .ShouldBe(createdAt.AddMinutes(15));
+        awaiting.GetProperty("cancellableUntil").ValueKind.ShouldBe(JsonValueKind.Null);
+        var summary = (await GetJsonAsync(student, Url)).GetProperty("items")[0];
+        summary
+            .GetProperty("paymentExpiresAt")
+            .GetDateTimeOffset()
+            .ShouldBe(createdAt.AddMinutes(15));
+
+        await Factory.MarkBookingPaidAsync(id);
+        using var confirm = await PostAsync(tutor.Token, $"{Url}/{id}/confirm");
+        confirm.StatusCode.ShouldBe(HttpStatusCode.OK, await Text(confirm));
+
+        var confirmed = await GetJsonAsync(student, $"{Url}/{id}");
+        confirmed.GetProperty("paymentExpiresAt").ValueKind.ShouldBe(JsonValueKind.Null);
+        confirmed.GetProperty("cancellableUntil").GetDateTimeOffset().ShouldBe(start.AddHours(-24));
+        var item = (await GetJsonAsync(student, Url)).GetProperty("items")[0];
+        item.GetProperty("cancellableUntil").GetDateTimeOffset().ShouldBe(start.AddHours(-24));
+        item.GetProperty("nextSessionId")
+            .GetGuid()
+            .ShouldBe(confirmed.GetProperty("sessions")[0].GetProperty("id").GetGuid());
+        item.GetProperty("nextSessionEndsAt")
+            .GetDateTimeOffset()
+            .ShouldBe(
+                confirmed.GetProperty("sessions")[0].GetProperty("endsAt").GetDateTimeOffset()
+            );
+    }
+
+    [Fact]
     public async Task Create_Recurring4Weeks_Creates4Sessions7DaysApart()
     {
         var tutor = await TutorAsync();
@@ -1213,6 +1253,31 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         // Cùng IP (TestServer) nhưng người dùng khác: ngân sách riêng.
         using var otherUser = await api.SendAsync(HttpMethod.Post, Url, other, invalid);
         otherUser.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task WriteActions_RateLimitedPerUser_Returns429_OtherUserUnaffected()
+    {
+        await using var host = Factory.WithWebHostBuilder(b =>
+            b.UseSetting("RateLimiting:Write:PermitLimit", "2")
+        );
+        var api = new TutorApi(host.CreateClient());
+        var spammer = await StudentAsync();
+        var other = await StudentAsync();
+        var url = $"{Url}/{Guid.CreateVersion7()}/cancel";
+
+        for (var i = 0; i < 2; i++)
+        {
+            using var allowed = await api.SendAsync(HttpMethod.Post, url, spammer);
+            allowed.StatusCode.ShouldNotBe(HttpStatusCode.TooManyRequests);
+        }
+
+        using var limited = await api.SendAsync(HttpMethod.Post, url, spammer);
+        limited.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+        (await AuthApi.ReadProblemCodeAsync(limited)).ShouldBe("rate_limited");
+
+        using var otherUser = await api.SendAsync(HttpMethod.Post, url, other);
+        otherUser.StatusCode.ShouldNotBe(HttpStatusCode.TooManyRequests);
     }
 
     [Fact]

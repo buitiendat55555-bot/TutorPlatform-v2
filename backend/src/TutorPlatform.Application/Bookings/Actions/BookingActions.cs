@@ -152,6 +152,8 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
             Context.Users,
             Context.Executor,
             booking.Id,
+            Context.TimeProvider.GetUtcNow(),
+            Context.Settings.Policy,
             cancellationToken
         );
         return loaded!.Value.Dto;

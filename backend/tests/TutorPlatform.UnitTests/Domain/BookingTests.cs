@@ -421,7 +421,7 @@ public class BookingTests
 
         ShouldFail(
             () => booking.Cancel(BookingParty.Student, null, at, BookingPolicy.Default),
-            "booking.cancellation_window_passed"
+            "booking.no_upcoming_sessions"
         );
         ShouldFail(
             () => booking.Cancel(BookingParty.Tutor, "Ốm", at, BookingPolicy.Default),

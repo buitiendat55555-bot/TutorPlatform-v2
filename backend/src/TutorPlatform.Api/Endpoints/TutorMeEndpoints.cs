@@ -50,6 +50,7 @@ public sealed class TutorMeEndpoints : IEndpointGroup
                     )
             )
             .WithName("UpsertMyTutorProfile")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary(
                 "Tạo (201, chờ duyệt) hoặc cập nhật (200) hồ sơ gia sư. Hồ sơ bị từ chối được sửa sẽ nộp lại chờ duyệt; "
                     + "video giới thiệu chỉ nhận URL https YouTube/Vimeo."
@@ -68,6 +69,7 @@ public sealed class TutorMeEndpoints : IEndpointGroup
                     (await sender.Send(command, ct)).ToHttpResult()
             )
             .WithName("SetMyTutorSubjects")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary(
                 "Thay toàn bộ tập môn – cấp học (1–20 cặp, môn đang hoạt động, cấp học tồn tại)."
             )
@@ -100,6 +102,7 @@ public sealed class TutorMeEndpoints : IEndpointGroup
                 ) => (await sender.Send(command, ct)).ToHttpResult()
             )
             .WithName("ReplaceMyAvailability")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary(
                 "Thay toàn bộ lịch rảnh hằng tuần (tối đa 50 khung, bước 30 phút, không chồng lấn trong ngày; rỗng = tạm ngưng)."
             )
@@ -139,6 +142,7 @@ public sealed class TutorMeEndpoints : IEndpointGroup
             .DisableAntiforgery()
             .WithMaxRequestBodySize(RequestBodyLimit.CertificateUploadMaxBodyBytes)
             .WithName("UploadMyCertificate")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary(
                 "Tải lên bằng cấp (multipart: title, file). Chỉ PDF/JPEG/PNG (kiểm nội dung), ≤ 5 MB, tối đa 10 file."
             )
@@ -156,6 +160,7 @@ public sealed class TutorMeEndpoints : IEndpointGroup
                     (await sender.Send(new DeleteTutorCertificateCommand(id), ct)).ToHttpResult()
             )
             .WithName("DeleteMyCertificate")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary("Gỡ bằng cấp của tôi và xoá file.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized)

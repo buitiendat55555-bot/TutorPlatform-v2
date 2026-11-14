@@ -4,7 +4,9 @@ using TutorPlatform.Application.Ai;
 using TutorPlatform.Application.Ai.Chat;
 using TutorPlatform.Application.Ai.Safety;
 using TutorPlatform.Application.Ai.Usage;
+using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Domain.Ai;
+using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Infrastructure.Ai;
 
 namespace TutorPlatform.UnitTests.Application.Ai;
@@ -212,15 +214,35 @@ public class AiSafetyTests
         var evening = new DateTimeOffset(2030, 5, 10, 16, 59, 0, TimeSpan.Zero); // 23:59 giờ VN
         var morning = evening.AddMinutes(2); // 00:01 giờ VN ngày sau
 
-        AiQuotaService.DayOf(evening).ShouldBe(new DateOnly(2030, 5, 10));
-        AiQuotaService.DayOf(morning).ShouldBe(new DateOnly(2030, 5, 11));
-        AiQuotaService
+        Quota().DayOf(evening).ShouldBe(new DateOnly(2030, 5, 10));
+        Quota().DayOf(morning).ShouldBe(new DateOnly(2030, 5, 11));
+        Quota()
             .NextReset(evening)
             .ShouldBe(new DateTimeOffset(2030, 5, 10, 17, 0, 0, TimeSpan.Zero));
-        AiQuotaService
+        Quota()
             .NextReset(morning)
             .ShouldBe(new DateTimeOffset(2030, 5, 11, 17, 0, 0, TimeSpan.Zero));
     }
+
+    [Fact]
+    public void Quota_Day_FollowsSharedTimeZone_IncludingDaylightSaving()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+        var quota = Quota(new BookingSettings(zone, BookingPolicy.Default));
+        // 2030-07-01 03:30 UTC = 2030-06-30 23:30 EDT (UTC-4).
+        var instant = new DateTimeOffset(2030, 7, 1, 3, 30, 0, TimeSpan.Zero);
+
+        quota.DayOf(instant).ShouldBe(new DateOnly(2030, 6, 30));
+        quota.NextReset(instant).ShouldBe(new DateTimeOffset(2030, 7, 1, 4, 0, 0, TimeSpan.Zero));
+    }
+
+    private static AiQuotaService Quota(BookingSettings? booking = null) =>
+        new(
+            new MemoryUsageStore(),
+            new AiSettings(),
+            new FakeTimeProvider(),
+            booking ?? BookingSettings.CreateDefault()
+        );
 
     [Fact]
     public async Task Quota_ReservesUntilLimit_ThenResetsAtVietnamMidnight()
@@ -233,7 +255,8 @@ public class AiSafetyTests
             {
                 Quota = new AiQuotaSettings { ChatPerDay = 2, OutputTokensPerDay = 100 },
             },
-            time
+            time,
+            BookingSettings.CreateDefault()
         );
         var user = Guid.NewGuid();
         var ct = TestContext.Current.CancellationToken;
@@ -261,7 +284,8 @@ public class AiSafetyTests
             {
                 Quota = new AiQuotaSettings { ChatPerDay = 10, OutputTokensPerDay = 100 },
             },
-            time
+            time,
+            BookingSettings.CreateDefault()
         );
         var user = Guid.NewGuid();
         var ct = TestContext.Current.CancellationToken;

@@ -7,6 +7,7 @@ using NSubstitute;
 using TutorPlatform.Application.Ai;
 using TutorPlatform.Application.Ai.Speech;
 using TutorPlatform.Application.Ai.Usage;
+using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Infrastructure.Ai;
@@ -218,7 +219,12 @@ public class SpeechTests
             Handler = new TranscribeAudioCommandHandler(
                 User,
                 Speech,
-                new AiQuotaService(Store, Settings, new FakeTimeProvider()),
+                new AiQuotaService(
+                    Store,
+                    Settings,
+                    new FakeTimeProvider(),
+                    BookingSettings.CreateDefault()
+                ),
                 Settings
             );
         }

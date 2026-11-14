@@ -17,7 +17,7 @@ namespace TutorPlatform.Infrastructure.Realtime;
 /// </list>
 /// Exception trong giao dịch (giao dịch bị dispose mà không rollback tường minh) do <c>EfUnitOfWork</c> bỏ hàng đợi.
 /// </summary>
-public sealed class PostCommitInterceptor(ILogger<PostCommitInterceptor> logger)
+public sealed partial class PostCommitInterceptor(ILogger<PostCommitInterceptor> logger)
     : DbTransactionInterceptor,
         ISaveChangesInterceptor
 {
@@ -138,5 +138,22 @@ public sealed class PostCommitInterceptor(ILogger<PostCommitInterceptor> logger)
     private Task FlushAsync(DbContext? context) =>
         context is AppDbContext db ? db.PostCommit.FlushAsync(logger) : Task.CompletedTask;
 
-    private void Flush(DbContext? context) => FlushAsync(context).GetAwaiter().GetResult();
+    // Nhánh đồng bộ (SaveChanges/Commit không async): hiện mã sản phẩm không dùng (L4). Nếu có việc chờ thì ghi cảnh báo và
+    // chạy trên thread pool để không treo vì SynchronizationContext của người gọi.
+    private void Flush(DbContext? context)
+    {
+        if (context is not AppDbContext { PostCommit.Count: > 0 } db)
+        {
+            return;
+        }
+
+        LogSyncFlush(logger, db.PostCommit.Count);
+        Task.Run(() => db.PostCommit.FlushAsync(logger)).GetAwaiter().GetResult();
+    }
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Commit/SaveChanges đồng bộ với {Count} việc sau commit: nên dùng bản async (chặn thread)"
+    )]
+    private static partial void LogSyncFlush(ILogger logger, int count);
 }

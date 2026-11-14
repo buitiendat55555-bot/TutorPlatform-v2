@@ -387,7 +387,9 @@ public class AiStudyTests(ApiFactory factory) : AiTestBase(factory)
         await using (var scope = Factory.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var day = AiQuotaService.DayOf(Factory.Time.GetUtcNow());
+            var day = scope
+                .ServiceProvider.GetRequiredService<AiQuotaService>()
+                .DayOf(Factory.Time.GetUtcNow());
             var limit = scope
                 .ServiceProvider.GetRequiredService<TutorPlatform.Application.Ai.AiSettings>()
                 .Quota.GeneratePerDay;

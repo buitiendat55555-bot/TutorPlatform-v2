@@ -186,8 +186,24 @@ public sealed class AiDocumentUploadRateLimitOptions
     public int WindowSeconds { get; set; } = 3600;
 }
 
+/// <summary>
+/// Giới hạn chung cho thao tác ghi của người dùng (hồ sơ, lịch rảnh, bằng cấp, xác nhận/huỷ/chốt lịch, xoá nội dung AI;
+/// mục <c>RateLimiting:Write</c>, bảo mật L5): rộng (60/phút) vì dùng thật không chạm tới, đủ chặn script spam.
+/// </summary>
+public sealed class WriteRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:Write";
+
+    public int PermitLimit { get; set; } = 60;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
 public static class RateLimiting
 {
+    /// <summary>Policy thao tác ghi chung: fixed window theo id người dùng.</summary>
+    public const string WritePolicy = "write";
+
     /// <summary>Policy mở hội thoại chat: fixed window theo id người dùng.</summary>
     public const string ChatConversationCreatePolicy = "chat-conversation-create";
 
@@ -368,6 +384,12 @@ public static class RateLimiting
             )
             .ValidateOnStart();
 
+        services
+            .AddOptions<WriteRateLimitOptions>()
+            .BindConfiguration(WriteRateLimitOptions.SectionName)
+            .Validate(o => o.PermitLimit > 0 && o.WindowSeconds > 0, "RateLimiting:Write phải > 0.")
+            .ValidateOnStart();
+
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -537,6 +559,16 @@ public static class RateLimiting
                         .RequestServices.GetRequiredService<
                             IOptions<AiDocumentUploadRateLimitOptions>
                         >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                WritePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<IOptions<WriteRateLimitOptions>>()
                         .Value;
                     return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
                 }

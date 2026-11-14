@@ -248,6 +248,31 @@ Không có.
 
 Chưa sửa trong đợt này (không có Nghiêm trọng; Cao duy nhất C1 đã sửa). Nội dung lấy nguyên từ hai báo cáo ở trên; chi tiết tệp:dòng và cách sửa xem mục tương ứng.
 
+## Trạng thái xử lý phía backend (2026-11-15, PR "xử lý backlog backend, phần A")
+
+Các mục dưới đây đã xử lý ở backend; web/mobile **chưa** đổi để dùng trường mới (vẫn là việc của phía web/mobile).
+
+| Mục | Trạng thái | Ghi chú |
+|---|---|---|
+| M2, L7 (mã) | Đã làm (backend) | `BookingDto` thêm `paymentExpiresAt`, `cancellableUntil`; `BookingSummaryDto` thêm `nextSessionId`, `nextSessionEndsAt`, `paymentExpiresAt`, `cancellableUntil`; thêm `GET /api/config` công khai (`paymentTimeoutMinutes`, `freeCancellationHours`, `disputeWindowHours`, `classroomJoinBeforeMinutes`, `classroomJoinAfterMinutes`, `timeZone`). Còn việc: web/mobile bỏ hằng cứng, dùng các mốc này. |
+| M3 | Đã làm | `NotificationDelivery.UnreadCountChanged` gom theo người nhận: một scope, một truy vấn `GROUP BY`, mỗi người một lần đẩy. |
+| M4 | Đã làm | Nhắc lịch: mỗi buổi một giao dịch (`IUnitOfWork` + `JobFailureTracker`); xung đột `xmin` chỉ bỏ buổi đó. |
+| M5 | Đã làm | `AiQuotaService` dùng `BookingSettings.TimeZone` (một nguồn múi giờ), bỏ `VietnamOffset` cố định; đúng cả khi múi giờ có giờ mùa hè. |
+| L1 (mã) | Không làm | Sửa đúng cần lưu tin user sau khi stream bắt đầu hoặc hoàn tiền trong `finally` của `SseResults`; chạm đường SSE đang ổn định, hiếm gặp, mức Thấp; để sau khi có số liệu thực. |
+| L2 (mã) | Đã làm | Lịch `Confirmed` không còn buổi sắp tới: học viên huỷ nhận `booking.no_upcoming_sessions`. Web/mobile vẫn ẩn nút (chưa hiện lý do). |
+| L3 (mã) | Đã làm | `ClassroomSessionInfo.IsAvailable` và bộ nhớ đệm khả dụng từ chối lịch `Offline`. |
+| L4 (mã) | Đã làm (giảm nhẹ) | Nhánh đồng bộ của `PostCommitInterceptor` ghi cảnh báo và chạy trên thread pool (không treo vì `SynchronizationContext`); chưa cấm hẳn. |
+| L6 (mã, mobile) | Không làm | Việc của mobile. |
+| L8 (mã) | Một phần | Danh sách operation OpenAPI đã có test khoá (`OpenApiSecurityTests.Document_ListsExactlyTheKnownOperations`); chưa đưa JSON OpenAPI vào repo để diff trong CI. |
+| L9 (mã) | Đã làm | `SET LOCAL hnsw.*` dùng `ExecuteSqlAsync`. |
+| Bảo mật L1 | Không làm | Token truy cập 15 phút còn dùng được sau khi khoá/đặt lại mật khẩu. Sửa đúng cần kiểm tra security stamp mỗi request (thêm truy vấn hoặc bộ nhớ đệm theo instance) — đổi đánh đổi hiệu năng/đa instance, cần quyết định sản phẩm. |
+| Bảo mật L2 | Đã làm | Token trong query bị bỏ qua ở `/hubs/*/negotiate` (client SignalR gửi header `Authorization`); chỉ còn dùng cho WebSocket/SSE. Chưa thử tay với app Flutter thật. |
+| Bảo mật L5 | Đã làm | Policy `write` (mục `RateLimiting:Write`, 60/phút theo người dùng) cho hồ sơ/lịch rảnh/bằng cấp gia sư, xác nhận/từ chối/huỷ/chốt buổi/đánh giá, xoá hội thoại và tài liệu AI. |
+| Bảo mật L6 | Đã làm | `TextFolding.Fold` dùng NFKD (chữ toàn rộng) và bỏ mọi ký tự định dạng Unicode (Cf), kèm test. |
+| Bảo mật M1 | Không làm | Cookie `HttpOnly` cho refresh token web là thay đổi kiến trúc auth (CORS/CSRF/mobile song song), cần quyết định sản phẩm; giữ rủi ro đã chấp nhận (ADR 0002/0010). |
+| Bảo mật L4 | Không làm | Đa instance cần Redis hoặc backplane — ngoài phạm vi miễn phí; giữ một instance theo ADR 0015/`render.yaml`. |
+| Bảo mật L3, L7, L8 | Không làm | L3 chỉ cần giữ allowlist; L7 là chấp nhận hoặc yêu cầu đăng nhập (quyết định sản phẩm); L8 chỉ bật ở Dev/Testing. |
+
 ## Mã và kiến trúc
 
 Trung bình:

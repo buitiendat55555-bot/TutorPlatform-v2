@@ -22,7 +22,9 @@ public sealed class GetBookingQueryHandler(
     IAppDbContext db,
     IUserDirectory users,
     IQueryExecutor executor,
-    ICurrentUser currentUser
+    ICurrentUser currentUser,
+    TimeProvider timeProvider,
+    BookingSettings settings
 ) : IQueryHandler<GetBookingQuery, Result<BookingDto>>
 {
     public async ValueTask<Result<BookingDto>> Handle(
@@ -41,6 +43,8 @@ public sealed class GetBookingQueryHandler(
             users,
             executor,
             query.BookingId,
+            timeProvider.GetUtcNow(),
+            settings.Policy,
             cancellationToken
         );
         if (loaded is not { } found)
@@ -91,7 +95,9 @@ public sealed class ListMyBookingsQueryHandler(
     IAppDbContext db,
     IUserDirectory users,
     IQueryExecutor executor,
-    ICurrentUser currentUser
+    ICurrentUser currentUser,
+    TimeProvider timeProvider,
+    BookingSettings settings
 ) : IQueryHandler<ListMyBookingsQuery, Result<PagedResult<BookingSummaryDto>>>
 {
     public async ValueTask<Result<PagedResult<BookingSummaryDto>>> Handle(
@@ -113,7 +119,8 @@ public sealed class ListMyBookingsQueryHandler(
                 StringComparison.OrdinalIgnoreCase
             );
 
-        var rows = BookingReader.Rows(db, users);
+        var now = timeProvider.GetUtcNow();
+        var rows = BookingReader.Rows(db, users, now);
         if (asTutor)
         {
             if (!currentUser.IsInRole(Roles.Tutor))
@@ -163,7 +170,11 @@ public sealed class ListMyBookingsQueryHandler(
                 r.SessionCount,
                 r.TotalAmount,
                 r.CreatedAt,
-                r.HasReview
+                r.HasReview,
+                r.NextSessionId,
+                r.NextSessionEndsAt,
+                BookingReader.PaymentExpiresAt(r.Status, r.CreatedAt, settings.Policy),
+                BookingReader.CancellableUntil(r.Status, r.NextUpcomingStartsAt, settings.Policy)
             ))
             .ToList();
         return new PagedResult<BookingSummaryDto>(items, page.Page, page.PageSize, page.TotalCount);

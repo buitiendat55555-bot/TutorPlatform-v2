@@ -209,3 +209,8 @@ Nhánh `chat-luong-ra-soat-toan-he-thong`, sau giai đoạn 8 (giai đoạn 8 v�
 - Ảnh mobile trong `docs/screenshots/nang-cap-ui/` là golden từ widget test, không phải ảnh emulator; chưa có ảnh emulator/máy thật (emulator Pixel_8 không boot được, WebView VNPay và video WebRTC chỉ là khung giữ chỗ).
 - Cần backend cho UI: `nextAvailableAt` (thẻ gia sư), `avatarUrl`; `tutorId` trong `PaymentDto` nếu muốn bỏ cách vòng ở web.
 - Chờ người dùng: duyệt đoạn dán `bg-ruled`/TP Dong vào skill `ui-design-system`; xác nhận áp migration `Phase8DocumentUniqueSha` lên CSDL dev.
+
+## Xử lý backlog backend, phần A (2026-11-15)
+
+Nhánh `chat-luong-backlog-backend-a`. Đã làm M2/L7 (mốc tuyệt đối trong DTO lịch đặt, `GET /api/config`), M3, M4, M5, L2, L3, L4 (giảm nhẹ), L9, bảo mật L2, L5, L6; không làm M1/L1/L4 bảo mật, L1 mã (lý do ở `docs/reviews/full-review.md`, mục "Trạng thái xử lý phía backend"). Không có migration mới.
+Kiểm thử (Docker, `Category!=AI`): UnitTests 1316, IntegrationTests 807, AiEvalTests 26 — tổng 2149 đạt, 0 lỗi; `dotnet csharpier format backend` sạch.

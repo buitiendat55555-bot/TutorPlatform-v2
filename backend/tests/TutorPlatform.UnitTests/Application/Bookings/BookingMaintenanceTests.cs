@@ -100,6 +100,8 @@ public class BookingMaintenanceTests
     private SendSessionRemindersCommandHandler RemindersHandler() =>
         new(
             _ctx.BookingRepository,
+            _ctx.UnitOfWork,
+            new JobFailureTracker(_ctx.Time),
             _ctx.Db,
             _ctx.Users,
             _ctx.Executor,
@@ -262,6 +264,25 @@ public class BookingMaintenanceTests
 
         result.ShouldBe(new SessionRemindersResult(0, 0, true));
         _emails.Sent.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task ClaimConflictOnOneBooking_OtherBookingsStillReminded()
+    {
+        ConfirmedBooking();
+        ConfirmedBooking();
+        MoveTo(hoursBefore: 20);
+        // Lần lưu giữ chỗ đầu xung đột (xmin lệch), lần sau thành công: chỉ một buổi bị bỏ, buổi kia vẫn được nhắc.
+        _ctx.Db.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(
+                _ => Task.FromException<int>(new ConcurrencyConflictException("xmin")),
+                _ => Task.FromResult(1)
+            );
+
+        var result = await RemindAsync();
+
+        result.ShouldBe(new SessionRemindersResult(1, 0, true));
+        _emails.Sent.Count.ShouldBe(2);
     }
 
     [Fact]

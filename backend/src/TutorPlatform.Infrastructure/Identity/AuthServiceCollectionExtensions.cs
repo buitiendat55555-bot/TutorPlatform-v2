@@ -169,6 +169,8 @@ public static class AuthServiceCollectionExtensions
         var request = context.HttpContext.Request;
         if (
             request.Path.StartsWithSegments(HubPathPrefix, StringComparison.OrdinalIgnoreCase)
+            // negotiate là POST thường: client SignalR gửi header Authorization; query chỉ cần cho WebSocket/SSE (L2).
+            && !request.Path.Value!.EndsWith("/negotiate", StringComparison.OrdinalIgnoreCase)
             && !request.Headers.ContainsKey(HeaderNames.Authorization)
         )
         {

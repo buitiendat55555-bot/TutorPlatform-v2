@@ -401,7 +401,8 @@ public sealed class CreateStudyPlanCommandHandler(
     IQueryExecutor executor,
     AiInputGuard inputGuard,
     StudyContentService service,
-    TimeProvider time
+    TimeProvider time,
+    AiQuotaService quota
 ) : ICommandHandler<CreateStudyPlanCommand, Result<StudyItemDto>>
 {
     private const int UpcomingSessions = 6;
@@ -476,7 +477,8 @@ public sealed class CreateStudyPlanCommandHandler(
             {
                 sb.Append("  + ")
                     .Append(
-                        s.StartsAt.ToOffset(AiQuotaService.VietnamOffset)
+                        quota
+                            .ToLocal(s.StartsAt)
                             .ToString("dd/MM HH:mm", CultureInfo.InvariantCulture)
                     )
                     .Append(" - ")

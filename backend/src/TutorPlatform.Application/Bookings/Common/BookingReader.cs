@@ -6,7 +6,11 @@ namespace TutorPlatform.Application.Bookings.Common;
 /// <summary>Truy vấn đọc lịch đặt (chiếu sẵn tên hai bên, môn, cấp) dùng chung cho query và kết quả của command.</summary>
 internal static class BookingReader
 {
-    public static IQueryable<BookingRow> Rows(IAppDbContext db, IUserDirectory users) =>
+    public static IQueryable<BookingRow> Rows(
+        IAppDbContext db,
+        IUserDirectory users,
+        DateTimeOffset now
+    ) =>
         from b in db.Bookings
         join t in db.TutorProfiles on b.TutorProfileId equals t.Id
         join tu in users.Users on t.UserId equals tu.Id
@@ -42,6 +46,25 @@ internal static class BookingReader
                 .Min(x => (DateTimeOffset?)x.StartsAt),
             SessionCount = db.BookingSessions.Count(x => x.BookingId == b.Id),
             HasReview = db.Reviews.Any(r => r.BookingId == b.Id),
+            NextSessionId = db
+                .BookingSessions.Where(x =>
+                    x.BookingId == b.Id && x.Status == SessionStatus.Scheduled
+                )
+                .OrderBy(x => x.StartsAt)
+                .Select(x => (Guid?)x.Id)
+                .FirstOrDefault(),
+            NextSessionEndsAt = db
+                .BookingSessions.Where(x =>
+                    x.BookingId == b.Id && x.Status == SessionStatus.Scheduled
+                )
+                .OrderBy(x => x.StartsAt)
+                .Select(x => (DateTimeOffset?)x.EndsAt)
+                .FirstOrDefault(),
+            NextUpcomingStartsAt = db
+                .BookingSessions.Where(x =>
+                    x.BookingId == b.Id && x.Status == SessionStatus.Scheduled && x.StartsAt > now
+                )
+                .Min(x => (DateTimeOffset?)x.StartsAt),
         };
 
     /// <summary>Chi tiết một booking kèm buổi học; <c>null</c> nếu không có.</summary>
@@ -50,11 +73,13 @@ internal static class BookingReader
         IUserDirectory users,
         IQueryExecutor executor,
         Guid bookingId,
+        DateTimeOffset now,
+        BookingPolicy policy,
         CancellationToken cancellationToken
     )
     {
         var row = await executor.FirstOrDefaultAsync(
-            Rows(db, users).Where(r => r.Id == bookingId),
+            Rows(db, users, now).Where(r => r.Id == bookingId),
             cancellationToken
         );
         if (row is null)
@@ -84,10 +109,34 @@ internal static class BookingReader
         var withDuration = sessions
             .Select(s => s with { DurationMinutes = (int)(s.EndsAt - s.StartsAt).TotalMinutes })
             .ToList();
-        return (row, ToDto(row, withDuration));
+        return (row, ToDto(row, withDuration, policy));
     }
 
-    private static BookingDto ToDto(BookingRow r, IReadOnlyList<BookingSessionDto> sessions) =>
+    /// <summary>Mốc hết hạn giữ chỗ chờ thanh toán; <c>null</c> khi lịch không còn ở trạng thái chờ thanh toán.</summary>
+    public static DateTimeOffset? PaymentExpiresAt(
+        BookingStatus status,
+        DateTimeOffset createdAt,
+        BookingPolicy policy
+    ) => status == BookingStatus.AwaitingPayment ? createdAt + policy.PaymentTimeout : null;
+
+    /// <summary>
+    /// Mốc muộn nhất học viên huỷ miễn phí (buổi sắp tới sớm nhất trừ cửa sổ huỷ); <c>null</c> khi lịch chưa xác nhận hoặc
+    /// không còn buổi sắp tới.
+    /// </summary>
+    public static DateTimeOffset? CancellableUntil(
+        BookingStatus status,
+        DateTimeOffset? nextUpcomingStartsAt,
+        BookingPolicy policy
+    ) =>
+        status == BookingStatus.Confirmed && nextUpcomingStartsAt is { } next
+            ? next - policy.FreeCancellationWindow
+            : null;
+
+    private static BookingDto ToDto(
+        BookingRow r,
+        IReadOnlyList<BookingSessionDto> sessions,
+        BookingPolicy policy
+    ) =>
         new(
             r.Id,
             r.Type,
@@ -109,7 +158,9 @@ internal static class BookingReader
             r.CancelledAt,
             r.CreatedAt,
             sessions,
-            r.HasReview
+            r.HasReview,
+            PaymentExpiresAt(r.Status, r.CreatedAt, policy),
+            CancellableUntil(r.Status, r.NextUpcomingStartsAt, policy)
         );
 }
 
@@ -161,4 +212,11 @@ internal sealed class BookingRow
     public int SessionCount { get; init; }
 
     public bool HasReview { get; init; }
+
+    public Guid? NextSessionId { get; init; }
+
+    public DateTimeOffset? NextSessionEndsAt { get; init; }
+
+    /// <summary>Buổi chờ học sớm nhất còn ở tương lai (mốc tính hạn huỷ).</summary>
+    public DateTimeOffset? NextUpcomingStartsAt { get; init; }
 }

@@ -326,9 +326,19 @@ public sealed class Booking : AuditableEntity
                 break;
             case BookingParty.Student:
                 validReason = ValidReason(reason);
+                if (Status == BookingStatus.Confirmed && upcoming is null)
+                {
+                    // Không còn buổi để huỷ: báo đúng lý do thay vì nhắc cửa sổ huỷ miễn phí (L2).
+                    throw new DomainException(
+                        "booking.no_upcoming_sessions",
+                        DomainMessages.BookingNoUpcomingSessions
+                    );
+                }
+
                 if (
                     Status == BookingStatus.Confirmed
-                    && (upcoming is not { } next || next - now < policy.FreeCancellationWindow)
+                    && upcoming is { } next
+                    && next - now < policy.FreeCancellationWindow
                 )
                 {
                     throw new DomainException(

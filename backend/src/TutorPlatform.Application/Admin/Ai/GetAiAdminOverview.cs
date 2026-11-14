@@ -80,6 +80,7 @@ public sealed class GetAiAdminOverviewQueryHandler(
     IAppDbContext db,
     IQueryExecutor executor,
     IAiAvailability availability,
+    AiQuotaService quota,
     TimeProvider time
 ) : IQueryHandler<GetAiAdminOverviewQuery, Result<AiAdminOverviewDto>>
 {
@@ -98,12 +99,9 @@ public sealed class GetAiAdminOverviewQueryHandler(
         ArgumentNullException.ThrowIfNull(query);
 
         var now = time.GetUtcNow();
-        var today = AiQuotaService.DayOf(now);
+        var today = quota.DayOf(now);
         var firstDay = today.AddDays(-(query.Days - 1));
-        var from = new DateTimeOffset(
-            firstDay.ToDateTime(TimeOnly.MinValue),
-            AiQuotaService.VietnamOffset
-        );
+        var from = quota.StartOfDay(firstDay);
 
         var fromUtc = from.ToUniversalTime();
         // Một lượt trả lời = một tin trợ giảng; chỉ lấy cột số liệu, không đụng tới nội dung.
@@ -117,7 +115,7 @@ public sealed class GetAiAdminOverviewQueryHandler(
         for (var i = 0; i < query.Days; i++)
         {
             var day = firstDay.AddDays(i);
-            var dayRows = rows.Where(r => AiQuotaService.DayOf(r.CreatedAt) == day).ToList();
+            var dayRows = rows.Where(r => quota.DayOf(r.CreatedAt) == day).ToList();
             perDay.Add(
                 new AiAdminDayDto(
                     day,

@@ -78,6 +78,8 @@ public sealed class PayWithWalletCommandHandler(
             users,
             executor,
             command.BookingId,
+            timeProvider.GetUtcNow(),
+            settings.Policy,
             cancellationToken
         );
         return loaded!.Value.Dto;

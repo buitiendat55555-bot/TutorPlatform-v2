@@ -21,25 +21,48 @@ public sealed partial class NotificationDelivery(
     ILogger<NotificationDelivery> logger
 ) : INotificationDelivery
 {
-    public void UnreadCountChanged(Guid userId) =>
+    private readonly HashSet<Guid> _pendingUnread = [];
+
+    /// <summary>
+    /// Gom theo người nhận (M3): mỗi lần gọi xếp một việc sau commit, nhưng việc đầu tiên chạy sẽ "rút" toàn bộ người nhận
+    /// đang chờ — một scope, một truy vấn <c>GROUP BY</c>, mỗi người đúng một lần đẩy; các việc còn lại thấy hàng đợi rỗng và
+    /// bỏ qua. Rollback chỉ để lại vài người nhận dư (lần sau đếm lại vẫn đúng số thật).
+    /// </summary>
+    public void UnreadCountChanged(Guid userId)
+    {
+        _pendingUnread.Add(userId);
         dbContext.PostCommit.Enqueue(async ct =>
         {
-            int count;
-            await using (var scope = scopeFactory.CreateAsyncScope())
+            if (_pendingUnread.Count == 0)
             {
-                count = await scope
-                    .ServiceProvider.GetRequiredService<AppDbContext>()
-                    .Notifications.CountAsync(n => n.UserId == userId && n.ReadAt == null, ct);
+                return;
             }
 
-            await transport.SendToUsersAsync(
-                RealtimeEvents.UnreadCountChanged.Hub,
-                [userId.ToString("D", CultureInfo.InvariantCulture)],
-                RealtimeEvents.UnreadCountChanged.Name,
-                count,
-                ct
-            );
+            var userIds = _pendingUnread.ToList();
+            _pendingUnread.Clear();
+            Dictionary<Guid, int> counts;
+            await using (var scope = scopeFactory.CreateAsyncScope())
+            {
+                counts = await scope
+                    .ServiceProvider.GetRequiredService<AppDbContext>()
+                    .Notifications.Where(n => userIds.Contains(n.UserId) && n.ReadAt == null)
+                    .GroupBy(n => n.UserId)
+                    .Select(g => new { UserId = g.Key, Count = g.Count() })
+                    .ToDictionaryAsync(x => x.UserId, x => x.Count, ct);
+            }
+
+            foreach (var id in userIds)
+            {
+                await transport.SendToUsersAsync(
+                    RealtimeEvents.UnreadCountChanged.Hub,
+                    [id.ToString("D", CultureInfo.InvariantCulture)],
+                    RealtimeEvents.UnreadCountChanged.Name,
+                    counts.GetValueOrDefault(id),
+                    ct
+                );
+            }
         });
+    }
 
     public void Push(Guid userId, NotificationDto notification)
     {
