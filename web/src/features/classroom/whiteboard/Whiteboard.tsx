@@ -355,7 +355,7 @@ export function Whiteboard({
             onClick={() => setTool(id)}
           />
         ))}
-        <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
+        <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border max-sm:hidden" />
         <div role="radiogroup" aria-label={t.colors} className="flex shrink-0 items-center gap-0.5">
           {PALETTE.map((c) => (
             <button
@@ -380,7 +380,7 @@ export function Whiteboard({
             </button>
           ))}
         </div>
-        <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
+        <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border max-sm:hidden" />
         <IconTool
           label={t.undo}
           icon={ArrowCounterClockwiseIcon}
