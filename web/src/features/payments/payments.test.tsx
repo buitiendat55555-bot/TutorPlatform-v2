@@ -198,6 +198,35 @@ describe('PaymentResultPage', () => {
     expect(calls()).toBe(3)
   })
 
+  it('Succeeded nhưng outcome=CreditedToWallet ⇒ "Đã nạp vào ví", không báo thành công', async () => {
+    mockPayment([
+      payment({
+        status: 'Succeeded',
+        responseCode: '00',
+        outcome: 'CreditedToWallet',
+        bookingStatus: 'Expired',
+      }),
+    ])
+    renderRoute('/payments/result?txnRef=TP2611070001&status=success')
+    expect(await screen.findByRole('heading', { name: 'Đã nạp vào ví' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Thanh toán thành công' })).toBeNull()
+    expect(screen.getByText(/375\.000 ₫ đã được nạp vào ví/)).toBeInTheDocument()
+    expect(screen.getByText('Trạng thái lịch: Hết hạn')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Xem ví' })).toHaveAttribute('href', '/vi')
+    expect(screen.getByRole('link', { name: 'Đặt lại' })).toHaveAttribute('href', '/tim-gia-su')
+    expect(screen.queryByRole('link', { name: 'Xem lịch vừa đặt' })).toBeNull()
+  })
+
+  it('Succeeded với outcome=BookingPaid ⇒ vẫn là thanh toán thành công', async () => {
+    mockPayment([
+      payment({ status: 'Succeeded', outcome: 'BookingPaid', bookingStatus: 'Pending' }),
+    ])
+    renderRoute('/payments/result?txnRef=TP2611070001')
+    expect(
+      await screen.findByRole('heading', { name: 'Thanh toán thành công' }),
+    ).toBeInTheDocument()
+  })
+
   it('URL nói success nhưng API Failed (huỷ giao dịch) ⇒ thất bại + thử lại', async () => {
     mockPayment([payment({ status: 'Failed', responseCode: '24' })])
     renderRoute('/payments/result?txnRef=TP2611070001&status=success')

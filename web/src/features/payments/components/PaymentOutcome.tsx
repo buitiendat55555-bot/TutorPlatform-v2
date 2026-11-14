@@ -16,6 +16,8 @@ const icons = {
   waiting: <ClockCountdownIcon size={40} aria-hidden="true" className="text-warning" />,
 } as const
 
+const bars = { success: 'bg-success', failed: 'bg-danger', waiting: 'bg-warning' } as const
+
 /**
  * Khối kết quả (thiết kế §4.6): căn trái, cột hẹp, không confetti. Biểu tượng + tiêu đề serif +
  * mô tả + mã giao dịch (có nút sao chép) + hành động.
@@ -38,8 +40,13 @@ export function PaymentOutcome({
   return (
     <section
       aria-labelledby="outcome-title"
-      className={cn('flex max-w-xl flex-col gap-5', className)}
+      className={cn(
+        'flex max-w-xl flex-col gap-5 overflow-hidden rounded-card border border-border bg-surface p-5 pt-0 sm:p-8 sm:pt-0',
+        className,
+      )}
     >
+      {/* Biên lai: vạch màu theo kết quả, cùng họ với thẻ số dư ví và tóm tắt đặt lịch */}
+      <div aria-hidden="true" className={cn('-mx-5 mb-2 h-1 sm:-mx-8 sm:mb-3', bars[tone])} />
       {icons[tone]}
       <div>
         <h1 id="outcome-title" className="text-2xl font-semibold text-foreground md:text-3xl">
@@ -48,7 +55,7 @@ export function PaymentOutcome({
         <p className="mt-3 text-foreground">{body}</p>
       </div>
       {txnRef && (
-        <div className="flex flex-wrap items-center gap-3 text-sm">
+        <div className="flex flex-wrap items-center gap-3 border-t border-dashed border-border pt-4 text-sm">
           <span className="text-muted-foreground">{t.txnRef}</span>
           <code className="rounded-control bg-muted px-2 py-1 font-mono break-all text-foreground">
             {txnRef}

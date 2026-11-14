@@ -66,7 +66,37 @@ export function PaymentResultPage() {
         <Link to={`/bookings/${p.bookingId}/thanh-toan`}>{t.retry}</Link>
       </Button>
     )
-    if (p.status === 'Succeeded') {
+    if (p.status === 'Succeeded' && p.outcome === 'CreditedToWallet') {
+      // Tiền về sau khi chỗ giữ đã mất (C1): đã cộng vào ví, lịch KHÔNG được thanh toán.
+      const status = p.bookingStatus ? strings.student.status[p.bookingStatus] : null
+      content = (
+        <PaymentOutcome
+          tone="waiting"
+          title={t.creditedTitle}
+          body={
+            <>
+              {format(t.creditedBody, { amount: formatVnd(p.amount) })}
+              {status && (
+                <span className="mt-2 block text-sm text-muted-foreground">
+                  {format(t.creditedStatus, { status })}
+                </span>
+              )}
+            </>
+          }
+          txnRef={p.txnRef}
+          actions={
+            <>
+              <Button asChild>
+                <Link to="/tim-gia-su">{t.rebook}</Link>
+              </Button>
+              <Button asChild variant="secondary">
+                <Link to="/vi">{t.viewWallet}</Link>
+              </Button>
+            </>
+          }
+        />
+      )
+    } else if (p.status === 'Succeeded') {
       content = (
         <PaymentOutcome
           tone="success"
