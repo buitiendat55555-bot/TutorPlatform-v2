@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -553,7 +554,14 @@ void main() {
     });
 
     testApp('thong-bao $suffix', (tester) async {
-      await open(tester, _realtime(), '/thong-bao');
+      await open(
+        tester,
+        _realtime(),
+        '/thong-bao',
+        extra: [
+          nowProvider.overrideWithValue(() => DateTime.utc(2030, 1, 7, 10)),
+        ],
+      );
       await shot('thong-bao');
     });
 
@@ -615,5 +623,37 @@ void main() {
       await open(tester, _ai(), '/tro-giang/on-tap/q-1');
       await shot('tro-giang-on-tap');
     });
+
+    // Ba trạng thái còn lại (đang tải, rỗng, lỗi) của các màn chính.
+    for (final (screen, path, api) in [
+      ('tim-gia-su', '/tim-gia-su', 'GET /api/tutors'),
+      ('lich-hoc', '/hoc-vien/lich-hoc', 'GET /api/bookings'),
+      ('vi', '/vi', 'GET /api/wallet/transactions'),
+    ]) {
+      TestBackend base() => _schedule()
+        ..on('GET /api/catalog/subjects', (_) => jsonBody(const <Object>[]))
+        ..on(
+          'GET /api/catalog/grade-levels',
+          (_) => jsonBody(const <Object>[]),
+        );
+
+      testApp('$screen dang-tai $suffix', (tester) async {
+        final b = base()..on(api, (_) => Completer<ResponseBody>().future);
+        await open(tester, b, path, extra: scheduleExtra, settle: false);
+        await shot('$screen-dang-tai');
+      });
+
+      testApp('$screen rong $suffix', (tester) async {
+        final b = base()..on(api, (_) => jsonBody(paged(const [])));
+        await open(tester, b, path, extra: scheduleExtra);
+        await shot('$screen-rong');
+      });
+
+      testApp('$screen loi $suffix', (tester) async {
+        final b = base()..on(api, (_) => problemBody(500));
+        await open(tester, b, path, extra: scheduleExtra);
+        await shot('$screen-loi');
+      });
+    }
   }
 }

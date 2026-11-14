@@ -4912,6 +4912,24 @@ abstract class AppStrings {
   /// **'Hỏi trợ giảng về buổi này'**
   String get aiAskAboutBooking;
 
+  /// No description provided for @agoJustNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa xong'**
+  String get agoJustNow;
+
+  /// No description provided for @agoMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} phút trước'**
+  String agoMinutes(String count);
+
+  /// No description provided for @agoHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giờ trước'**
+  String agoHours(String count);
+
   /// No description provided for @relativeToday.
   ///
   /// In vi, this message translates to:

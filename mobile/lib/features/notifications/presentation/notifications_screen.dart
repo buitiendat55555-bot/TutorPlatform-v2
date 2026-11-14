@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
+import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
@@ -26,6 +28,7 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final list = ref.watch(notificationsProvider);
+    final now = ref.watch(nowProvider)();
     final auth = ref.watch(authControllerProvider);
     final role = auth is AuthAuthenticated ? auth.activeRole : null;
     final hasUnread = list.value?.items.any((n) => !n.read) ?? false;
@@ -106,9 +109,49 @@ class NotificationsScreen extends ConsumerWidget {
                         );
                       }
                       final n = d.items[i];
-                      return NotificationTile(
+                      final heading = formatDayHeading(
+                        n.createdAt,
+                        l10n,
+                        now: now,
+                      );
+                      final first =
+                          i == 0 ||
+                          formatDayHeading(
+                                d.items[i - 1].createdAt,
+                                l10n,
+                                now: now,
+                              ) !=
+                              heading;
+                      final tile = NotificationTile(
                         notification: n,
+                        now: now,
                         onTap: () => open(n),
+                      );
+                      if (!first) return tile;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.lg,
+                              AppSpacing.lg,
+                              AppSpacing.sm,
+                            ),
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                heading.toUpperCase(),
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(
+                                      color: context.appColors.muted,
+                                      letterSpacing: 0.6,
+                                    ),
+                              ),
+                            ),
+                          ),
+                          tile,
+                        ],
                       );
                     },
                   ),

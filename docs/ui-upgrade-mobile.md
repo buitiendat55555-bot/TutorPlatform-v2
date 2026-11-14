@@ -76,3 +76,28 @@ Tương phản (tính theo token, WCAG): chữ phụ `muted` trên nền sáng `
 - Thẻ gia sư chưa có "khung giờ trống gần nhất" ("Trống tối nay 19:00") như chữ ký trong skill: `TutorSummaryDto` của API tìm kiếm không trả lịch rảnh, không bịa dữ liệu. Cần backend thêm trường `nextAvailableAt` rồi mới hiện.
 - Ảnh đại diện vẫn là biểu tượng người trên nền `primarySoft` vì backend chưa có `avatarUrl`.
 - Chưa có ảnh emulator/máy thật cho đợt này (lý do ở trên).
+
+## Lượt 2
+
+Tự chấm lại các màn chưa động tới ở lượt 1 theo mục 2 (CẤM) và mục 8 (chữ ký) của skill, dựa trên ảnh golden.
+
+| Màn | Kết luận | Đã làm |
+|---|---|---|
+| Thông báo (`thong-bao`) | Thiếu: ngày tuyệt đối cho mọi mục, không nhóm, chưa đọc chỉ khác độ đậm | Giờ tương đối ("Vừa xong", "18 phút trước", "2 giờ trước", "Hôm qua, 18:00", còn lại là ngày); nhóm theo ngày VN với tiêu đề "HÔM NAY/HÔM QUA/ngày"; mục chưa đọc có nền `surface` nổi trên nền trang + chấm `accent` + chữ đậm. Hàm `formatAgo`, `formatDayHeading` có unit test |
+| Trạng thái lỗi (dùng chung) | Lỗi trông giống trạng thái rỗng (cùng tông `primary`) | `ErrorState` dùng tông `danger` cho biểu tượng và đĩa nền |
+| Đặt lịch (chọn giờ) | Đạt: dải ngày cuộn ngang, ô trống viền đứt nét, khối chọn nền `primary`, ô bận gạch ngang, thanh tổng dính đáy | Không sửa |
+| Thanh toán + kết quả | Đạt: radio-card viền `primary` 2px + nền `primarySoft`, đếm ngược giữ chỗ, ghi chú escrow | Không sửa (kết quả đã sửa C1 ở lượt 1). WebView VNPay không chụp được bằng golden |
+| Lịch học | Đạt: ô ngày kiểu trang lịch (số serif), nhãn trạng thái chấm màu + chữ, "Vào lớp" theo cửa sổ giờ | Không sửa |
+| Chat | Đạt: tin của mình nền `primarySoft`, của đối phương `surface` viền, góc phía người gửi vuông, dải ngày, "Đang gửi…"; không phải bong bóng `primary` chữ trắng | Không sửa |
+| Phòng học | Đạt về token và vùng chạm; video là khung giữ chỗ trong golden nên không đánh giá được hình thật | Không sửa |
+| Trợ giảng (thread, tài liệu, ôn tập) | Đạt: câu hỏi có vạch trái, trả lời dạng thẻ sổ ghi chép, trích dẫn `[1]`, nhãn "Chạy trên máy · không gửi dữ liệu ra ngoài" | Không sửa |
+
+Ảnh trạng thái mới (chỉ có bản `sau`, sáng + tối): `mobile-<tim-gia-su|lich-hoc|vi>-<dang-tai|rong|loi>-<sang|toi>-sau.png`. Bộ golden hiện 50 ảnh `sau` (25 cảnh × sáng/tối).
+
+Kiểm thử lượt 2 (container Flutter 3.47.9): `dart format` 0 thay đổi; `flutter analyze` No issues found; `flutter test` 544 pass, 14 skip, 0 fail (thêm 4 unit test giờ tương đối); golden 50/50.
+
+Còn lại sau lượt 2 (ngoài các mục ở trên vẫn đúng, trừ mục thông báo và ảnh trạng thái đã làm):
+- Backlog cần backend: `nextAvailableAt` cho thẻ gia sư, `avatarUrl`.
+- Màn "không sửa" được chấm qua ảnh golden tĩnh; chưa có ảnh emulator, chưa chụp 1440/tablet, chưa chụp WebView VNPay.
+- Trợ giảng: nút sao chép đứng một mình dưới câu trả lời hơi trống; đề trắc nghiệm hiển thị `x^2` nguyên văn (dữ liệu mẫu, chưa dựng công thức).
+- Thông báo: giờ tương đối tính lúc dựng màn, không tự nhảy theo phút khi để yên.

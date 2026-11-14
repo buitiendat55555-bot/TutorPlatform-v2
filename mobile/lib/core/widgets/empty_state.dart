@@ -10,6 +10,7 @@ class EmptyState extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
+    this.isError = false,
     super.key,
   });
 
@@ -19,9 +20,14 @@ class EmptyState extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// Trạng thái lỗi: biểu tượng và đĩa nền theo tông `danger` thay vì
+  /// `primary`, để lỗi không trông như trạng thái rỗng.
+  final bool isError;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tone = isError ? theme.colorScheme.error : theme.colorScheme.primary;
     // Cuộn được khi bị đặt trong ô cao cố định (vd. khối gia sư nổi bật
     // 320px) với chữ phóng to, thay vì tràn.
     return Center(
@@ -40,10 +46,12 @@ class EmptyState extends StatelessWidget {
                 height: 80,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: context.appColors.primarySoft,
+                  color: isError
+                      ? tone.withValues(alpha: 0.12)
+                      : context.appColors.primarySoft,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 40, color: theme.colorScheme.primary),
+                child: Icon(icon, size: 40, color: tone),
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(

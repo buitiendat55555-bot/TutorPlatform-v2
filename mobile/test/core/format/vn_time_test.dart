@@ -74,4 +74,55 @@ void main() {
       );
     });
   });
+
+  group('formatAgo / formatDayHeading', () {
+    // 16:42 VN ngày 07/01/2030.
+    final at = DateTime.utc(2030, 1, 7, 9, 42);
+    final s = AppStringsVi();
+
+    test('dưới 1 phút và mốc tương lai => Vừa xong', () {
+      expect(
+        formatAgo(at, s, now: at.add(const Duration(seconds: 20))),
+        'Vừa xong',
+      );
+      expect(
+        formatAgo(at, s, now: at.subtract(const Duration(minutes: 3))),
+        'Vừa xong',
+      );
+    });
+
+    test('phút, giờ trong cùng ngày VN', () {
+      expect(
+        formatAgo(at, s, now: at.add(const Duration(minutes: 5))),
+        '5 phút trước',
+      );
+      expect(
+        formatAgo(at, s, now: at.add(const Duration(hours: 3))),
+        '3 giờ trước',
+      );
+    });
+
+    test('qua nửa đêm VN => Hôm qua kèm giờ; xa hơn => ngày', () {
+      expect(
+        formatAgo(at, s, now: at.add(const Duration(hours: 10))),
+        'Hôm qua, 16:42',
+      );
+      expect(
+        formatAgo(at, s, now: at.add(const Duration(days: 5))),
+        '07/01/2030',
+      );
+    });
+
+    test('tiêu đề nhóm theo ngày VN', () {
+      expect(formatDayHeading(at, s, now: at), 'Hôm nay');
+      expect(
+        formatDayHeading(at, s, now: at.add(const Duration(hours: 10))),
+        'Hôm qua',
+      );
+      expect(
+        formatDayHeading(at, s, now: at.add(const Duration(days: 5))),
+        '07/01/2030',
+      );
+    });
+  });
 }

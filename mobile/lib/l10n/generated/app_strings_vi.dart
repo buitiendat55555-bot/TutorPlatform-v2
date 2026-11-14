@@ -2714,6 +2714,19 @@ class AppStringsVi extends AppStrings {
   String get aiAskAboutBooking => 'Hỏi trợ giảng về buổi này';
 
   @override
+  String get agoJustNow => 'Vừa xong';
+
+  @override
+  String agoMinutes(String count) {
+    return '$count phút trước';
+  }
+
+  @override
+  String agoHours(String count) {
+    return '$count giờ trước';
+  }
+
+  @override
   String relativeToday(String time) {
     return 'Hôm nay, $time';
   }
