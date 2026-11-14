@@ -451,6 +451,12 @@ export function ClassroomPage() {
         fallbackUrl={info.fallbackMeetingUrl}
         backTo={homeFor(activeRole)}
         onRetryDevices={retryDevices}
+        session={{
+          subjectName: info.subjectName,
+          counterpartName: info.counterpart.fullName,
+          startsAt: info.startsAt,
+          endsAt: info.endsAt,
+        }}
         onJoin={() => {
           enteredRef.current = true
           setEntered(true)

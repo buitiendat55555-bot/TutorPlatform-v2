@@ -259,6 +259,32 @@ describe('Phòng học', () => {
     expect(retry).toHaveBeenCalled()
   })
 
+  it('sảnh chờ: phiếu buổi học hiện môn, đối phương và giờ (giờ Việt Nam)', () => {
+    render(
+      <MemoryRouter>
+        <Lobby
+          canJoinFrom="2026-11-15T02:45:00Z"
+          now={Date.parse('2026-11-15T02:50:00Z')}
+          canJoin
+          checking={false}
+          stream={null}
+          problem={null}
+          fallbackUrl={null}
+          backTo="/hoc-vien/lich-hoc"
+          onJoin={() => {}}
+          session={{
+            subjectName: 'Toán',
+            counterpartName: 'Nguyễn Thị Lan',
+            startsAt: '2026-11-15T03:00:00Z',
+            endsAt: '2026-11-15T04:30:00Z',
+          }}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Toán · Nguyễn Thị Lan')).toBeInTheDocument()
+    expect(screen.getByText(/10:00–11:30/)).toBeInTheDocument()
+  })
+
   describe('chia sẻ màn hình', () => {
     const origMediaDevices = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices')
     const origMediaStream = globalThis.MediaStream
