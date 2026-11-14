@@ -78,45 +78,48 @@ export function TransactionList({ items }: { items: WalletTransaction[] }) {
               key={tx.id}
               className={cn(
                 grid,
-                'flex flex-col gap-1.5 border-b border-border px-4 py-4 last:border-b-0 sm:px-5',
+                'flex flex-col gap-2 border-b border-border px-4 py-4 transition-colors duration-150 ease-standard last:border-b-0 hover:bg-background/60 sm:px-5 md:hover:bg-muted/40',
               )}
             >
-              <DateTime
-                value={tx.createdAt}
-                format="date"
-                className="text-sm text-muted-foreground tabular-nums"
-              />
-              <div className="min-w-0">
-                <p className="text-foreground">{tx.description}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {t.accounts[tx.account]}
-                  {tx.bookingId && (
-                    <>
-                      {' · '}
-                      <Link
-                        to={`/bookings/${tx.bookingId}`}
-                        className="text-primary underline-offset-4 hover:underline focus-visible:rounded-control focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
-                      >
-                        {t.transactions.viewBooking}
-                      </Link>
-                    </>
-                  )}
-                </p>
-              </div>
+              {/* < 768px: dòng 1 ngày + trạng thái; dòng 2 nội dung + số tiền; dòng 3 số dư sau */}
               <div className="flex items-center justify-between gap-3 md:contents">
-                <StatusBadge tone={JOURNAL_TONE[tx.journalType]}>
+                <DateTime
+                  value={tx.createdAt}
+                  format="date"
+                  className="text-sm text-muted-foreground tabular-nums md:col-start-1"
+                />
+                <StatusBadge tone={JOURNAL_TONE[tx.journalType]} className="md:col-start-3">
                   {journalLabel(tx.journalType)}
                 </StatusBadge>
+              </div>
+              <div className="flex items-start justify-between gap-3 md:contents">
+                <div className="min-w-0 md:col-start-2">
+                  <p className="text-foreground">{tx.description}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t.accounts[tx.account]}
+                    {tx.bookingId && (
+                      <>
+                        {' · '}
+                        <Link
+                          to={`/bookings/${tx.bookingId}`}
+                          className="text-primary underline-offset-4 hover:underline focus-visible:rounded-control focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+                        >
+                          {t.transactions.viewBooking}
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                </div>
                 <Money
                   value={amount}
                   signed
                   className={cn(
-                    'font-semibold md:text-right',
+                    'shrink-0 font-semibold md:col-start-4 md:text-right',
                     amount > 0 ? 'text-success' : 'text-foreground',
                   )}
                 />
               </div>
-              <span className="text-xs text-muted-foreground tabular-nums md:text-right md:text-sm">
+              <span className="text-xs text-muted-foreground tabular-nums md:col-start-5 md:text-right md:text-sm">
                 <span className="md:hidden">{t.transactions.balanceAfter} </span>
                 <Money value={tx.balanceAfter} />
               </span>

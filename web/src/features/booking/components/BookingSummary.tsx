@@ -43,10 +43,11 @@ export function BookingSummary({
     <section
       aria-label={t.title}
       className={cn(
-        'flex flex-col gap-4 rounded-card border border-border bg-surface p-5',
+        'flex flex-col gap-4 overflow-hidden rounded-card border border-border bg-surface p-5 pt-4',
         className,
       )}
     >
+      <div aria-hidden="true" className="-mx-5 -mt-4 h-1 bg-primary" />
       <div className="flex items-center gap-3">
         <Avatar id={tutorId} size="sm" className="size-12" />
         <div className="min-w-0">
@@ -73,9 +74,9 @@ export function BookingSummary({
             <span>{format(t.sessions, { count: weeks })}</span>
           </p>
         )}
-        <p className="mt-2 flex items-baseline justify-between gap-3 text-foreground">
+        <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-dashed border-border pt-3 text-foreground">
           <span className="font-medium">{t.total}</span>
-          <Money value={total} className="text-xl font-semibold" />
+          <Money value={total} className="font-serif text-2xl font-semibold" />
         </p>
       </div>
       <p className="text-xs text-muted-foreground">{t.escrow}</p>

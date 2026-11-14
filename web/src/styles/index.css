@@ -3,6 +3,20 @@
 @import './tokens.css';
 
 /*
+ * Ký hiệu ₫ trong chữ serif: glyph ₫ của Lora (đ gạch chân đậm) lấn át con số ở cỡ lớn, nên họ
+ * `TP Dong` chỉ phủ U+20AB bằng Be Vietnam Pro (tự host) và đứng đầu `--font-serif`.
+ */
+@font-face {
+  font-family: 'TP Dong';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-500-normal.woff2')
+    format('woff2');
+  unicode-range: U+20AB;
+}
+
+/*
  * Giấy kẻ dòng (motif "sổ ghi chép" của trợ giảng, mục 8 skill): các vạch ngang mảnh màu `border`
  * cách nhau 2rem, bắt đầu dưới mép trên một dòng. Chỉ là hoạ tiết nền, không phải gradient màu.
  */
