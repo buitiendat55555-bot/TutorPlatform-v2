@@ -72,6 +72,46 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Dtos_ExposeAbsoluteDeadlines_PaymentExpiresThenCancellableUntil()
+    {
+        var tutor = await TutorAsync();
+        var student = await StudentAsync();
+        var start = StartInHours(48);
+        var id = await CreateOkAsync(student, Body(tutor.Profile.Id, start), paid: false);
+
+        var awaiting = await GetJsonAsync(student, $"{Url}/{id}");
+        var createdAt = awaiting.GetProperty("createdAt").GetDateTimeOffset();
+        awaiting
+            .GetProperty("paymentExpiresAt")
+            .GetDateTimeOffset()
+            .ShouldBe(createdAt.AddMinutes(15));
+        awaiting.GetProperty("cancellableUntil").ValueKind.ShouldBe(JsonValueKind.Null);
+        var summary = (await GetJsonAsync(student, Url)).GetProperty("items")[0];
+        summary
+            .GetProperty("paymentExpiresAt")
+            .GetDateTimeOffset()
+            .ShouldBe(createdAt.AddMinutes(15));
+
+        await Factory.MarkBookingPaidAsync(id);
+        using var confirm = await PostAsync(tutor.Token, $"{Url}/{id}/confirm");
+        confirm.StatusCode.ShouldBe(HttpStatusCode.OK, await Text(confirm));
+
+        var confirmed = await GetJsonAsync(student, $"{Url}/{id}");
+        confirmed.GetProperty("paymentExpiresAt").ValueKind.ShouldBe(JsonValueKind.Null);
+        confirmed.GetProperty("cancellableUntil").GetDateTimeOffset().ShouldBe(start.AddHours(-24));
+        var item = (await GetJsonAsync(student, Url)).GetProperty("items")[0];
+        item.GetProperty("cancellableUntil").GetDateTimeOffset().ShouldBe(start.AddHours(-24));
+        item.GetProperty("nextSessionId")
+            .GetGuid()
+            .ShouldBe(confirmed.GetProperty("sessions")[0].GetProperty("id").GetGuid());
+        item.GetProperty("nextSessionEndsAt")
+            .GetDateTimeOffset()
+            .ShouldBe(
+                confirmed.GetProperty("sessions")[0].GetProperty("endsAt").GetDateTimeOffset()
+            );
+    }
+
+    [Fact]
     public async Task Create_Recurring4Weeks_Creates4Sessions7DaysApart()
     {
         var tutor = await TutorAsync();

@@ -117,6 +117,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
     /// <summary>Dữ liệu công khai (danh mục) — không rate limit riêng.</summary>
     private static readonly HashSet<string> AnonymousPublic =
     [
+        "GET /api/config",
         "GET /api/catalog/subjects",
         "GET /api/catalog/grade-levels",
     ];

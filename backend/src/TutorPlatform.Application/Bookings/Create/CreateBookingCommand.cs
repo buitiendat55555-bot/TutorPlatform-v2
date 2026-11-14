@@ -170,6 +170,8 @@ public sealed class CreateBookingCommandHandler(
             users,
             executor,
             booking.Id,
+            timeProvider.GetUtcNow(),
+            settings.Policy,
             cancellationToken
         );
         return loaded!.Value.Dto;
