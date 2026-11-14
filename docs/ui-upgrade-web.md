@@ -11,6 +11,7 @@ Ngày 13–14/11/2026, nhánh `chat-luong-ra-soat-toan-he-thong`. Chuẩn bắt 
 - [x] Lượt 1: trang chủ, thẻ gia sư + tìm gia sư, hồ sơ gia sư, tóm tắt đặt lịch, ví, kết quả thanh toán (kèm mục 6).
 - [x] Lượt 2: lịch học, trợ giảng, bỏ vạch lề trang chủ, "Đặt lại" về đúng gia sư, chạy `search.py`, axe cho thanh toán + kết quả.
 - [x] Đã soát, không sửa (lý do ở mục "Lượt 2"): tin nhắn, phòng học, dashboard gia sư, admin.
+- [x] Lượt 3 (15/11): làm tiếp tin nhắn, phòng học, dashboard gia sư, admin (mọi trang); soát lại toàn bộ ảnh "sau" web, sửa lỗi thấy được và chụp lại. Đo: API Docker dựng từ main e44449a (`tp-api-ui3`, cổng 5182, Postgres tạm 55436), Vite 5175, AI Fake, bí mật sinh bằng `openssl rand`. Ảnh mới: `tin-nhan-thread-*`, `gs-lich-day-*`, `gs-ho-so-*`, `gs-lich-ranh-*`, `gs-rut-tien-*`, `admin-gia-su-*`, `admin-gia-su-chi-tiet-*`, `admin-nguoi-dung-*`, `admin-thanh-toan-*`, `admin-khieu-nai-*`, `admin-rut-tien-*`, `admin-tai-chinh-*`, `admin-tro-giang-*` (mỗi màn 4 ảnh trước + 4 ảnh sau). Phòng học: thông tin buổi giả lập qua `page.route`, hub từ chối buổi giả nên ảnh trong phòng hiện trạng thái lỗi "Không tìm thấy buổi học" (vẫn đúng bố cục).
 
 ## Đã đổi gì và vì sao
 
@@ -59,6 +60,46 @@ Ngày 13–14/11/2026, nhánh `chat-luong-ra-soat-toan-he-thong`. Chuẩn bắt 
 | hover feedback transition | không dựa riêng vào hover cho hành động chính | Đạt: mũi tên ở thẻ ô chỉ trang trí, cả thẻ vẫn là link; cũng hiện khi focus |
 
 Không có gợi ý nào đòi sửa thêm. Không lấy màu, font hay style từ skill này.
+
+### Lượt 3 (15/11, nhánh `nang-cap-ui-web-luot-3`)
+Các màn lượt 2 để nguyên nay được làm tiếp; không đụng phần chờ backend (`nextAvailableAt`, `avatarUrl`).
+- **Tin nhắn** (`ChatPage.tsx`, `MessageThread.tsx`, `Composer.tsx`, `Illustrations.tsx`): khi chưa chọn hội thoại, thay icon 40px lệch trái bằng minh hoạ nét mới `NotesExchangeIllustration` (hai tờ ghi chú trên bàn, đơn sắc `primary`) căn giữa kiểu trạng thái rỗng. Ngày trong hội thoại thành vạch kẻ hai bên như dòng sổ, có `<time>`; "Đầu cuộc trò chuyện" là nhãn viền đứt. Đầu và chân hội thoại nền `surface` để tách khỏi vùng tin (ô nhập đổi sang nền `background` cho còn thấy viền). Bong bóng giữ nguyên (chat người–người).
+- **Phòng học** (`VideoPanel.tsx`, `Whiteboard.tsx`, `Lobby.tsx`, `ClassroomPage.tsx`): thanh video gọn (màn hẹp hoặc khi mở trợ giảng) trước là hai ô 3:4 khác cỡ + cột nút dọc, chữ "Chưa có video" xuống dòng; nay là một dải nằm ngang trên `surface`: hai ô 16:9, icon nhỏ, nút mic/cam/chia sẻ/kết thúc thành hàng. Thanh công cụ bảng trắng chuyển lên trên bảng (thứ tự DOM đổi theo, không dùng `order`) vì ở 1440×900 nó nằm dưới mép màn hình. Sảnh chờ có "phiếu buổi học" vạch `primary`: môn · người học cùng, giờ học · ngày.
+- **Dashboard gia sư** (`TutorHomePage.tsx`, `TutorBookingsPage.tsx`, `AppShell.tsx`, `navigation.ts`): "Buổi sắp tới" rỗng có hành động "Mở thêm giờ rảnh" (đúng quy tắc rỗng = 1 câu + 1 hành động). Hai nút Từ chối/Xác nhận gói thành một cụm để không tách đôi khi hàng chật (ảnh cũ: "Xác nhận" rơi một mình xuống dòng). Thanh dưới mobile dùng nhãn ngắn "Ví" thay "Ví & rút ti…" bị cắt (`NavItem.shortLabel`).
+- **Admin**: tổng quan — mỗi việc cần làm là một hàng bấm được cả hàng (trước chỉ chữ "Mở" nhỏ), số đếm serif cột trái, dòng phụ "Đang chờ bạn xử lý" / "Đã xử lý hết", số 0 chìm màu. Tài chính — "7 ngày / 30 ngày / Tháng này" trước là ba nút ghost trôi phải không biết đang chọn gì; nay là nhóm chọn giống trang Trợ giảng AI, `aria-pressed` theo khoảng API trả về. Rút tiền — cột tài khoản: tên ngân hàng / số tài khoản (mono, không ngắt) / chủ tài khoản thành 3 dòng, ngày gửi không xuống dòng.
+- Thanh toán (admin) — thẻ ở màn hẹp trước lấy mã giao dịch 32 ký tự hex làm tiêu đề (vỡ 2 dòng); nay tiêu đề là "Học viên → Gia sư", mã xuống dòng phụ dạng mono nhỏ.
+- Các trang admin còn lại (duyệt gia sư + chi tiết, người dùng, khiếu nại, trợ giảng AI) đã chụp và soát: đúng token, bảng → thẻ ở 390px chạy tốt, không thấy lỗi cần sửa.
+- **Chung**: `TabsList` khoảng cách 16px dưới `sm` (24px từ `sm`) — ở 390px tab cuối "Đã huỷ" của Lịch dạy trước bị cắt thành "Đã hu".
+- **Trợ năng (axe trong ảnh "sau")**: 10/80 ảnh lượt đầu báo vi phạm, đã sửa hết: `label-content-name-mismatch` ở hàng việc cần làm admin (bỏ `aria-label`, tên lấy từ nội dung), ô giờ đầu khung đã chọn (nhãn mở đầu bằng "08:00–09:30") và nút dải ngày mobile (chữ viết tắt `aria-hidden`, tên đầy đủ `sr-only`) — hai chỗ sau có từ trước lượt này; `scrollable-region-focusable` ở thanh công cụ bảng trắng khi chưa vào lớp (đổi cuộn ngang thành xuống dòng).
+
+## Soát lại ảnh (lượt 3)
+Mở từng ảnh "sau" của lượt 1–2 (76 ảnh web; ảnh chụp cả trang). Hai hiện tượng lặp lại ở mọi ảnh là **do cách chụp**, không phải lỗi: (1) thanh dưới/thanh dính đáy nằm giữa ảnh 390px; (2) sidebar dừng ở 900px và thanh trên/thanh dưới hụt ~15px bên phải (thanh cuộn của Chromium headless Windows) — trên trình duyệt thật sidebar dính `h-dvh`, thanh cố định phủ đủ rộng.
+
+| Ảnh | Phát hiện | Xử lý |
+|---|---|---|
+| `dat-lich-buoc2-1440-*` | Ô giờ đang chọn hiện "08:00–09:3" — chữ tràn và bị cắt (ô 7 cột chỉ ~75px) | Sửa `WeekSlotPicker`: hai dòng "08:00" / "–09:30". Chụp lại 4 ảnh |
+| `tim-gia-su-*` | Tiêu đề "12  gia  sư  phù  hợp" giãn chữ; giá "400.000  ₫" hở rộng | Nguyên nhân: `tabular-nums` bật tnum của Lora, đổi cả khoảng trắng sang bề rộng chữ số. Bỏ `tabular-nums` ở tiêu đề; thêm U+00A0 (khoảng trắng trước ₫) vào `unicode-range` của `TP Dong`. Chụp lại 4 ảnh |
+| `ket-qua-thanh-toan-390-*` | Nút chép mã giao dịch rơi xuống dòng riêng, mồ côi dưới mã | Gói mã + nút chung một dòng (`PaymentOutcome`). Chụp lại 4 ảnh |
+| `dashboard-gia-su-390-*` | Thanh dưới "Ví & rút ti…" bị cắt | Nhãn ngắn "Ví" (xem trên) |
+| `dashboard-gia-su-1440-*` | "Xác nhận" tách khỏi "Từ chối", rơi một mình | Gói cụm nút (xem trên) |
+| `phong-hoc-*` | Hai ô video khác cỡ, cột nút dọc, chữ xuống dòng; công cụ bảng trắng dưới mép màn hình | Xem mục Lượt 3 |
+| `phong-hoc-*-toi` | Bảng trắng vẫn trắng trong giao diện tối | Giữ: màu giấy cố định (`BOARD_PAPER`) để nét vẽ của hai người trông như nhau ở mọi giao diện |
+| `tin-nhan-*` | Màn chưa chọn hội thoại trống trải, icon lệch trái | Minh hoạ + căn giữa (xem trên) |
+| `admin-*` | Hàng việc cần làm chỉ bấm được chữ "Mở" | Cả hàng là link (xem trên) |
+| `trang-chu-*` (8) | Không thấy lỗi. Thẻ gia sư ở 390px cuộn ngang có chủ đích | — |
+| `ho-so-gia-su-*` (8) | Không lỗi bố cục. Ô video 390px xám khi iframe chưa tải (offline) | — |
+| `dat-lich-buoc1-*`, `dat-lich-buoc3-*` | Không lỗi. Nút chính buoc3-390 nhạt hơn do đang chuyển màu lúc chụp | — |
+| `thanh-toan-*` | Không lỗi | — |
+| `lich-hoc-*` | Tab "Đã huỷ" sát mép 390px; cùng component ở Lịch dạy gia sư bị cắt "Đã hu" | Thu khoảng cách tab dưới `sm`. Chụp lại (tài khoản Trần Gia Bảo) |
+| `admin-thanh-toan-390-*` (ảnh mới) | Tiêu đề thẻ là mã hex vỡ 2 dòng | Tiêu đề = tên hai bên |
+| `admin-khieu-nai-1440-*` (ảnh mới) | "T7, 14/11 · 14:00–" / "15:00" ngắt giữa khoảng giờ | Cột buổi học `whitespace-nowrap` |
+| `dat-lich-buoc2-390-*` | Dải ngày dính mép trái 0px thay vì lề 16px (cuộn bắt điểm không tính padding) | `scroll-px-4` |
+| `vi-*` | Không lỗi | — |
+| `tro-giang-*`, `tro-giang-thread-*` | Không lỗi. Câu hỏi ngắt dòng sớm ở 390px là `text-wrap: balance` của tiêu đề, có chủ đích. "tài liệu của bạn ." là chữ của AI giả lập | — |
+| `tro-giang-tai-lieu-*`, `tro-giang-on-tap-*` | Không lỗi; tên tài liệu dài bị `truncate` ở 390px (có đủ tên khi mở) | — |
+| `phong-hoc-sanh-*` | Sảnh trống ở 1440px | Thêm phiếu buổi học |
+
+Ghi chú: ảnh `trang-chu-*`, `ho-so-gia-su-*`, `vi-*` chưa chụp lại sau khi sửa U+00A0 (khoảng cách trước ₫ hẹp lại một chút); không có thay đổi bố cục.
 
 ## Điều chưa ưng / chưa làm
 - Thẻ gia sư chưa có "khung giờ trống gần nhất" (chữ ký mục 8): `TutorSummaryDto` không trả lịch rảnh, cần backend.
