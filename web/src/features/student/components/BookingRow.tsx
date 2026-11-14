@@ -35,14 +35,19 @@ export function DateTile({ value, muted = false }: { value: string | null; muted
     <time
       dateTime={new Date(value).toISOString()}
       className={
-        'flex w-14 shrink-0 flex-col items-center self-start rounded-control border border-border py-1.5 leading-none ' +
+        'flex w-14 shrink-0 flex-col items-center self-start overflow-hidden rounded-control border border-border pb-1.5 leading-none ' +
         (muted ? 'text-muted-foreground' : 'text-foreground')
       }
     >
-      <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      <span
+        className={
+          'w-full py-1 text-center text-xs font-semibold tracking-wide uppercase ' +
+          (muted ? 'bg-muted text-muted-foreground' : 'bg-primary-soft text-primary')
+        }
+      >
         {shortWeekday(p.weekday)}
       </span>
-      <span className="mt-1 font-serif text-2xl font-semibold tabular-nums">{p.day}</span>
+      <span className="mt-1.5 font-serif text-2xl font-semibold tabular-nums">{p.day}</span>
       <span className="mt-1 text-xs text-muted-foreground tabular-nums">
         {format(t.bookings.monthShort, { month: p.month })}
       </span>
@@ -115,18 +120,24 @@ export function BookingRow({
   })
 
   return (
-    <li className="flex gap-4 border-b border-border px-4 py-4 last:border-b-0 sm:px-5">
+    <li className="flex gap-4 border-b border-border px-4 py-4 transition-colors duration-150 ease-standard last:border-b-0 hover:bg-muted/40 sm:px-5">
       <DateTile value={b.nextSessionStartsAt ?? b.createdAt} muted={!b.nextSessionStartsAt} />
       <div className="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
           <Link
             to={`/bookings/${b.id}`}
-            className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:rounded-control focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+            className="font-semibold text-foreground underline-offset-4 hover:underline focus-visible:rounded-control focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
           >
             {title}
           </Link>
           <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-            {b.nextSessionStartsAt ? formatTime(b.nextSessionStartsAt) : t.bookings.noNextSession}
+            {b.nextSessionStartsAt ? (
+              <span className="font-semibold text-foreground">
+                {formatTime(b.nextSessionStartsAt)}
+              </span>
+            ) : (
+              t.bookings.noNextSession
+            )}
             {' · '}
             {t.detail.modes[b.mode]}
             {' · '}

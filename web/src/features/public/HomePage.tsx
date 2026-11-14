@@ -179,10 +179,6 @@ export function HomePage() {
         <div className="flex flex-col lg:col-span-5 lg:pt-4">
           {/* "Tờ giấy" kẻ dòng, lệch nhẹ so với cột chữ: minh hoạ góc học tập nét đơn sắc */}
           <div className="relative ml-auto w-full max-w-[34rem] overflow-hidden rounded-card border border-border bg-surface bg-ruled px-5 pt-8 pb-2 sm:px-8 sm:pt-10 lg:-mr-4">
-            <span
-              aria-hidden="true"
-              className="absolute inset-y-0 left-10 w-px bg-highlight/50 sm:left-14"
-            />
             <StudyCornerIllustration className="mx-auto max-w-[30rem]" />
           </div>
           {tutors[0] ? (

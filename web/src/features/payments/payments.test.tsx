@@ -207,13 +207,19 @@ describe('PaymentResultPage', () => {
         bookingStatus: 'Expired',
       }),
     ])
+    server.use(http.get(apiUrl(`/api/bookings/${BOOKING_ID}`), () => HttpResponse.json(booking())))
     renderRoute('/payments/result?txnRef=TP2611070001&status=success')
     expect(await screen.findByRole('heading', { name: 'Đã nạp vào ví' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Thanh toán thành công' })).toBeNull()
     expect(screen.getByText(/375\.000 ₫ đã được nạp vào ví/)).toBeInTheDocument()
     expect(screen.getByText('Trạng thái lịch: Hết hạn')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Xem ví' })).toHaveAttribute('href', '/vi')
-    expect(screen.getByRole('link', { name: 'Đặt lại' })).toHaveAttribute('href', '/tim-gia-su')
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Đặt lại' })).toHaveAttribute(
+        'href',
+        `/dat-lich/${TUTOR_ID}`,
+      ),
+    )
     expect(screen.queryByRole('link', { name: 'Xem lịch vừa đặt' })).toBeNull()
   })
 

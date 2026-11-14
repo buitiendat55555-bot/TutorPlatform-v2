@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 
 import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
+import { useBooking } from '@/features/booking/queries'
 import { formatVnd } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
 
@@ -11,6 +12,17 @@ import { isPaymentExpired, usePaymentStatus } from '../queries'
 
 const t = strings.booking.result
 const BOOKINGS = '/hoc-vien/lich-hoc'
+
+/** "Đặt lại" về đúng gia sư của lịch cũ (tra qua chi tiết lịch); chưa tra được ⇒ trang tìm gia sư. */
+function RebookLink({ bookingId }: { bookingId: string }) {
+  const booking = useBooking(bookingId)
+  const to = booking.data ? `/dat-lich/${booking.data.tutorId}` : '/tim-gia-su'
+  return (
+    <Button asChild>
+      <Link to={to}>{t.rebook}</Link>
+    </Button>
+  )
+}
 
 /**
  * Kết quả thanh toán `/payments/result?txnRef=&status=` (thiết kế §4.6, W11). Bỏ qua `status`
@@ -86,9 +98,7 @@ export function PaymentResultPage() {
           txnRef={p.txnRef}
           actions={
             <>
-              <Button asChild>
-                <Link to="/tim-gia-su">{t.rebook}</Link>
-              </Button>
+              <RebookLink bookingId={p.bookingId} />
               <Button asChild variant="secondary">
                 <Link to="/vi">{t.viewWallet}</Link>
               </Button>

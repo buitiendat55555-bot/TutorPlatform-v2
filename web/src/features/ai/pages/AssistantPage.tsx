@@ -347,6 +347,8 @@ export function AssistantPage() {
             </Button>
             <div className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-center md:gap-3">
               <h2 className="truncate font-serif text-lg font-semibold text-foreground">{title}</h2>
+              {/* < 768px cột trái bị ẩn khi mở hội thoại ⇒ nhãn "chạy trên máy" phải có ngay ở đây */}
+              <LocalBadge className="md:hidden" />
               {(open?.bookingId ?? bookingParam) && (
                 <BookingChip bookingId={(open?.bookingId ?? bookingParam)!} />
               )}
