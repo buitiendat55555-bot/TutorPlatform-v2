@@ -267,6 +267,7 @@ export const admin = {
     to: 'Đến ngày',
     apply: 'Xem',
     presets: { d7: '7 ngày', d30: '30 ngày', month: 'Tháng này' },
+    presetsLabel: 'Khoảng ngày nhanh',
     range: '{from} – {to}',
     rangeInvalid: 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc, tối đa 366 ngày.',
     nowNote: 'Đang giữ và chờ rút là số dư hiện tại, không phụ thuộc khoảng ngày.',
