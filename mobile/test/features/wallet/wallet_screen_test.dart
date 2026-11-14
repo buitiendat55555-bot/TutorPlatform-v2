@@ -102,8 +102,14 @@ void main() {
       expect(find.text('Thanh toán lịch học Toán'), findsOneWidget);
       expect(find.text('Đang giữ'), findsWidgets);
       expect(find.text('Đã giải ngân'), findsOneWidget);
-      expect(find.text('Hoàn tiền'), findsWidgets);
       expect(find.text('+300.000 ₫'), findsOneWidget);
+      // Giao dịch thứ ba nằm dưới màn đầu (dòng ví có vùng chạm 48dp).
+      await tester.scrollUntilVisible(
+        find.textContaining('-75.000'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Hoàn tiền'), findsWidgets);
       expect(find.text('-75.000 ₫'), findsOneWidget);
       // Chỉ bút toán có bookingId mới dẫn tới lịch học.
       expect(find.text('Xem lịch học'), findsOneWidget);

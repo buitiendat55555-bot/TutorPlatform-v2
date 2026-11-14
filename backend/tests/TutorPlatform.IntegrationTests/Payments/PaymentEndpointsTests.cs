@@ -242,6 +242,44 @@ public class PaymentEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         dto.GetProperty("status").GetString().ShouldBe("Succeeded");
         dto.GetProperty("bookingId").GetGuid().ShouldBe(bookingId);
         dto.GetProperty("amount").GetDecimal().ShouldBe(amount);
+        dto.GetProperty("outcome").GetString().ShouldBe("BookingPaid");
+        dto.GetProperty("bookingStatus").GetString().ShouldBe("Pending");
+    }
+
+    [Fact]
+    public async Task GetPayment_PendingOrFailed_HasNoOutcome_ButHasBookingStatus()
+    {
+        var (student, _, txnRef, amount) = await PendingPaymentAsync();
+        var pending = await GetPaymentJsonAsync(student, txnRef);
+        pending.GetProperty("outcome").ValueKind.ShouldBe(JsonValueKind.Null);
+        pending.GetProperty("bookingStatus").GetString().ShouldBe("AwaitingPayment");
+
+        (
+            await Factory.SendIpnAsync(
+                _client,
+                TestPayments.IpnParameters(
+                    txnRef,
+                    amount,
+                    responseCode: "24",
+                    transactionStatus: "02"
+                )
+            )
+        ).ShouldBe("00");
+        var failed = await GetPaymentJsonAsync(student, txnRef);
+        failed.GetProperty("status").GetString().ShouldBe("Failed");
+        failed.GetProperty("outcome").ValueKind.ShouldBe(JsonValueKind.Null);
+    }
+
+    private async Task<JsonElement> GetPaymentJsonAsync(StudentAccount student, string txnRef)
+    {
+        using var get = await SendAsync(
+            _client,
+            HttpMethod.Get,
+            $"/api/payments/{txnRef}",
+            Factory.TokenFor(student.Id, "Student") // token mới: các test tua đồng hồ làm token cũ hết hạn
+        );
+        get.StatusCode.ShouldBe(HttpStatusCode.OK);
+        return await TutorApi.ReadAsync(get);
     }
 
     [Fact]
@@ -305,6 +343,23 @@ public class PaymentEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         var payment = await PaymentAsync(txnRef);
         payment.Status.ShouldBe(PaymentStatus.Succeeded);
         (await JournalsAsync(payment.Id)).ShouldBe([JournalType.DepositToWallet]);
+        (await Factory.BalanceAsync(LedgerAccountKey.GatewayClearing)).ShouldBe(-amount);
+
+        var dto = await GetPaymentJsonAsync(student, txnRef);
+        dto.GetProperty("status").GetString().ShouldBe("Succeeded");
+        dto.GetProperty("outcome").GetString().ShouldBe("CreditedToWallet");
+        dto.GetProperty("bookingStatus").GetString().ShouldBe("Expired");
+
+        // IPN lặp: idempotent, không nạp thêm.
+        (await Factory.SendIpnAsync(_client, TestPayments.IpnParameters(txnRef, amount))).ShouldBe(
+            "02"
+        );
+        (await Factory.BalanceAsync(LedgerAccountKey.Available(student.Id))).ShouldBe(amount);
+        (await JournalsAsync(payment.Id)).Count.ShouldBe(1);
+        (await GetPaymentJsonAsync(student, txnRef))
+            .GetProperty("outcome")
+            .GetString()
+            .ShouldBe("CreditedToWallet");
     }
 
     [Fact]

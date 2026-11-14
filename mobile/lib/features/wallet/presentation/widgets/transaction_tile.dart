@@ -45,7 +45,9 @@ BadgeTone journalTone(JournalType t) => switch (t) {
 String formatSignedVnd(int amount) =>
     amount > 0 ? '+${formatVnd(amount)}' : formatVnd(amount);
 
-/// Một dòng lịch sử giao dịch: ngày | mô tả + tài khoản | nhãn | số tiền.
+/// Một dòng lịch sử giao dịch kiểu sổ ngân hàng, 3 dòng: mô tả + số tiền
+/// (căn phải, `tabular-nums`, dương màu `success`); ngày · tài khoản + số dư
+/// sau; nhãn trạng thái + liên kết tới lịch học.
 class TransactionTile extends StatelessWidget {
   const new({required this.transaction, super.key});
 
@@ -58,75 +60,80 @@ class TransactionTile extends StatelessWidget {
     final colors = context.appColors;
     final l10n = context.l10n;
     final positive = tx.amount > 0;
+    final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            formatDate(tx.createdAt),
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                // Mô tả do hệ thống sinh nhưng vẫn hiển thị như chữ thuần.
+                child: Text(tx.description, style: theme.textTheme.titleSmall),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Text(
+                formatSignedVnd(tx.amount),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: positive ? colors.success : null,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          // Mô tả do hệ thống sinh nhưng vẫn hiển thị như chữ thuần.
-          Text(tx.description, style: theme.textTheme.bodyLarge),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
+          Row(
             children: [
-              Text(
-                l10n.accountLabel(tx.account),
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+              Expanded(
+                child: Text(
+                  '${formatDate(tx.createdAt)} · '
+                  '${l10n.accountLabel(tx.account)}',
+                  style: small,
+                ),
               ),
-              if (tx.bookingId != null)
+              const SizedBox(width: AppSpacing.md),
+              Text(
+                l10n.walletBalanceAfter(formatVnd(tx.balanceAfter)),
+                style: small?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              StatusBadge(
+                label: l10n.journalLabel(tx.journalType),
+                tone: journalTone(tx.journalType),
+              ),
+              if (tx.bookingId != null) ...[
+                const SizedBox(width: AppSpacing.sm),
                 InkWell(
                   onTap: () => context.push('/bookings/${tx.bookingId}'),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 32),
-                    child: Align(
-                      widthFactor: 1,
-                      child: Text(
-                        l10n.walletViewBooking,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                          decoration: TextDecoration.underline,
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
+                      child: Align(
+                        widthFactor: 1,
+                        child: Text(
+                          l10n.walletViewBooking,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.primary,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              runSpacing: AppSpacing.xs,
-              children: [
-                StatusBadge(
-                  label: l10n.journalLabel(tx.journalType),
-                  tone: journalTone(tx.journalType),
-                ),
-                Text(
-                  formatSignedVnd(tx.amount),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: positive ? colors.success : null,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
               ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              l10n.walletBalanceAfter(formatVnd(tx.balanceAfter)),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
+            ],
           ),
         ],
       ),

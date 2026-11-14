@@ -10,6 +10,12 @@ part 'payment.g.dart';
 @JsonEnum(fieldRename: FieldRename.pascal)
 enum PaymentStatus { pending, succeeded, failed, unknown }
 
+/// Kết quả nghiệp vụ khi cổng báo `Succeeded` (`PaymentOutcome` phía API):
+/// tiền vào escrow của lịch, hoặc lịch không còn nhận thanh toán (hết hạn
+/// giữ chỗ, đã huỷ...) nên tiền được nạp vào ví học viên.
+@JsonEnum(fieldRename: FieldRename.pascal)
+enum PaymentOutcome { bookingPaid, creditedToWallet, unknown }
+
 /// `PaymentDto`: trạng thái giao dịch (nguồn sự thật sau IPN).
 @freezed
 abstract class Payment with _$Payment {
@@ -24,6 +30,12 @@ abstract class Payment with _$Payment {
     String? provider,
     String? responseCode,
     DateTime? processedAt,
+
+    /// Chỉ có khi [status] là `succeeded`; API cũ không trả ⇒ null.
+    @JsonKey(unknownEnumValue: PaymentOutcome.unknown) PaymentOutcome? outcome,
+
+    /// Trạng thái hiện tại của lịch (chuỗi `BookingStatus` phía API).
+    String? bookingStatus,
   }) = _Payment;
 
   const Payment._();

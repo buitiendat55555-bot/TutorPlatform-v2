@@ -8,6 +8,7 @@ import '@fontsource/be-vietnam-pro/vietnamese-500.css'
 import '@fontsource/be-vietnam-pro/vietnamese-600.css'
 import '@fontsource/be-vietnam-pro/vietnamese-700.css'
 import '@fontsource-variable/lora/wght.css'
+import '@fontsource-variable/lora/wght-italic.css'
 import '@/styles/index.css'
 
 import { StrictMode } from 'react'

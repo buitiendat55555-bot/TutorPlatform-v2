@@ -20,6 +20,7 @@ class ErrorState extends StatelessWidget {
       message: errorMessage(error),
       actionLabel: onRetry == null ? null : l10n.commonRetry,
       onAction: onRetry,
+      isError: true,
     );
   }
 }

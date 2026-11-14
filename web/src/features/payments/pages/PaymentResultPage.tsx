@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 
 import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
+import { useBooking } from '@/features/booking/queries'
 import { formatVnd } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
 
@@ -11,6 +12,17 @@ import { isPaymentExpired, usePaymentStatus } from '../queries'
 
 const t = strings.booking.result
 const BOOKINGS = '/hoc-vien/lich-hoc'
+
+/** "Đặt lại" về đúng gia sư của lịch cũ (tra qua chi tiết lịch); chưa tra được ⇒ trang tìm gia sư. */
+function RebookLink({ bookingId }: { bookingId: string }) {
+  const booking = useBooking(bookingId)
+  const to = booking.data ? `/dat-lich/${booking.data.tutorId}` : '/tim-gia-su'
+  return (
+    <Button asChild>
+      <Link to={to}>{t.rebook}</Link>
+    </Button>
+  )
+}
 
 /**
  * Kết quả thanh toán `/payments/result?txnRef=&status=` (thiết kế §4.6, W11). Bỏ qua `status`
@@ -66,7 +78,35 @@ export function PaymentResultPage() {
         <Link to={`/bookings/${p.bookingId}/thanh-toan`}>{t.retry}</Link>
       </Button>
     )
-    if (p.status === 'Succeeded') {
+    if (p.status === 'Succeeded' && p.outcome === 'CreditedToWallet') {
+      // Tiền về sau khi chỗ giữ đã mất (C1): đã cộng vào ví, lịch KHÔNG được thanh toán.
+      const status = p.bookingStatus ? strings.student.status[p.bookingStatus] : null
+      content = (
+        <PaymentOutcome
+          tone="waiting"
+          title={t.creditedTitle}
+          body={
+            <>
+              {format(t.creditedBody, { amount: formatVnd(p.amount) })}
+              {status && (
+                <span className="mt-2 block text-sm text-muted-foreground">
+                  {format(t.creditedStatus, { status })}
+                </span>
+              )}
+            </>
+          }
+          txnRef={p.txnRef}
+          actions={
+            <>
+              <RebookLink bookingId={p.bookingId} />
+              <Button asChild variant="secondary">
+                <Link to="/vi">{t.viewWallet}</Link>
+              </Button>
+            </>
+          }
+        />
+      )
+    } else if (p.status === 'Succeeded') {
       content = (
         <PaymentOutcome
           tone="success"

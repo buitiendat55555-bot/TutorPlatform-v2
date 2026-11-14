@@ -2456,7 +2456,11 @@ export interface components {
             expiresAt: string;
             /** Format: date-time */
             processedAt: null | string;
+            outcome?: null | components["schemas"]["PaymentOutcome"];
+            bookingStatus?: null | components["schemas"]["BookingStatus"];
         };
+        /** @enum {unknown} */
+        PaymentOutcome: "BookingPaid" | "CreditedToWallet" | null;
         /** @enum {unknown} */
         PaymentProvider: "VnPay" | "Simulated";
         /** @enum {unknown} */

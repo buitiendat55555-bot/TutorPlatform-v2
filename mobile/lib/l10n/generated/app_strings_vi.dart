@@ -438,6 +438,11 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
+  String profileTagline(String subject) {
+    return 'Gia sư $subject';
+  }
+
+  @override
   String get profileAbout => 'Giới thiệu';
 
   @override
@@ -792,6 +797,20 @@ class AppStringsVi extends AppStrings {
   String resultSuccessBody(String amount) {
     return 'Đã nhận $amount. Lịch học của bạn đang chờ gia sư xác nhận.';
   }
+
+  @override
+  String get resultCreditedTitle => 'Đã nạp vào ví';
+
+  @override
+  String resultCreditedBody(String amount) {
+    return '$amount đã được nạp vào ví của bạn vì lịch này không còn nhận thanh toán (hết thời gian giữ chỗ hoặc đã huỷ). Bạn có thể dùng số dư ví để đặt lịch mới.';
+  }
+
+  @override
+  String get resultRebook => 'Đặt lịch lại';
+
+  @override
+  String get resultViewWallet => 'Xem ví';
 
   @override
   String get resultFailedTitle => 'Thanh toán chưa thành công';
@@ -2693,6 +2712,19 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get aiAskAboutBooking => 'Hỏi trợ giảng về buổi này';
+
+  @override
+  String get agoJustNow => 'Vừa xong';
+
+  @override
+  String agoMinutes(String count) {
+    return '$count phút trước';
+  }
+
+  @override
+  String agoHours(String count) {
+    return '$count giờ trước';
+  }
 
   @override
   String relativeToday(String time) {

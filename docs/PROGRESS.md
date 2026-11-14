@@ -189,3 +189,23 @@ Chưa chạy lại trong lần này: eval Ollama thật (`Category=AI`, kết qu
 - Mobile: chưa rà UI trên emulator (không boot được), `flutter_tester` bị Smart App Control chặn trên máy nên test chạy trong Docker.
 
 **Việc cần người dùng** (chi tiết từng bước và biến trong `docs/DEPLOY-CHECKLIST.md`): tạo Neon (pooled + direct, pgvector >= 0.8, `btree_gist`); Render từ `render.yaml` + deploy hook; Cloudflare Pages; Cloudflare Tunnel (`infra/tunnel/`); VNPay sandbox (TmnCode/HashSecret/IPN); tuỳ chọn Brevo/Google ClientId/Cloudinary/FCM/Sentry; keystore Android + GitHub Secrets; biểu mẫu báo cáo của trường; thu mẫu giọng nói thật; xác nhận áp migration của Task 2 (GĐ8) lên CSDL dev; sửa skill `deploy-mien-phi` (tên biến `ConnectionStrings__Default`, đường Dockerfile); kiểm M2 và SSE sau deploy đầu rồi ghi vào ADR 0015; chạy `reset-demo` sáng ngày bảo vệ.
+
+## Đợt nâng cấp chất lượng (2026-11-13..15)
+
+Nhánh `chat-luong-ra-soat-toan-he-thong`, sau giai đoạn 8 (giai đoạn 8 vẫn ◐ vì chưa deploy thật).
+
+**Rà soát toàn hệ thống** (`docs/reviews/full-review.md`: code-reviewer + security-auditor lần hai): 0 Nghiêm trọng, 1 Cao. Cao duy nhất (C1: cổng thanh toán thành công nhưng lịch đã hết hạn, UI báo "thành công") đã sửa: `PaymentDto` có `outcome`/`bookingStatus` (backend `17f535f`), web báo "Đã nạp vào ví" (`a5c6405`), mobile (`2fd1f81`). M1 của phần mã (rò hạn mức chat khi huỷ lúc chờ cổng sinh) sửa cùng `17f535f`, có integration test. Mọi mục Trung bình/Thấp còn lại là backlog, đã liệt kê ở mục "Backlog sau rà soát" của báo cáo.
+
+**Nâng cấp UI** (theo skill `ui-design-system`): web (trang chủ, thẻ gia sư, hồ sơ gia sư, đặt lịch, ví, lịch học, trợ giảng) xem `docs/ui-upgrade-web.md`; mobile (thẻ gia sư, thông báo nhóm theo ngày, vùng chạm 48dp, trạng thái tải/rỗng/lỗi) xem `docs/ui-upgrade-mobile.md`.
+
+**Kiểm thử (số thật, 2026-11-15):**
+- Backend `backend/scripts/test-in-docker.sh` (lọc `Category!=AI`): UnitTests 1311/1311, IntegrationTests 801/801, AiEvalTests 26/26 — tổng 2138 đạt, 0 lỗi, 0 bỏ qua. `dotnet csharpier check backend` (Docker): 589 tệp sạch.
+- Web: `npm run lint`, `format:check`, `tsc -b` sạch; Vitest 409/409 (38 tệp); `VITE_API_BASE_URL=https://api.example.invalid npm run build` thành công; Playwright `e2e` 49/49 và `e2e:pages` 5/5 (API trong Docker, `AI__Provider=Fake`, CSDL tạm, bí mật sinh ngẫu nhiên, không nạp `web/.env.e2e`).
+- Mobile (container Flutter 3.47.9): `dart format --set-exit-if-changed lib test` 0 thay đổi, `flutter analyze` sạch, `flutter test` 544 đạt, 14 bỏ qua (nhãn `screenshots`/`contract`, không do đợt này).
+- `actionlint` và `docker compose config -q` sạch.
+
+**Chưa làm / hạn chế:**
+- 6 màn web không đổi: tin nhắn, phòng học, dashboard gia sư, admin và các màn khác đã soát nhưng chủ ý không sửa (lý do ở `docs/ui-upgrade-web.md`).
+- Ảnh mobile trong `docs/screenshots/nang-cap-ui/` là golden từ widget test, không phải ảnh emulator; chưa có ảnh emulator/máy thật (emulator Pixel_8 không boot được, WebView VNPay và video WebRTC chỉ là khung giữ chỗ).
+- Cần backend cho UI: `nextAvailableAt` (thẻ gia sư), `avatarUrl`; `tutorId` trong `PaymentDto` nếu muốn bỏ cách vòng ở web.
+- Chờ người dùng: duyệt đoạn dán `bg-ruled`/TP Dong vào skill `ui-design-system`; xác nhận áp migration `Phase8DocumentUniqueSha` lên CSDL dev.

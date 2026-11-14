@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/theme/app_colors.dart';
+import 'package:tutorplatform/core/theme/app_transitions.dart';
 import 'package:tutorplatform/core/theme/app_typography.dart';
 
 /// Bo góc và khoảng cách (skill `ui-design-system` mục 5, lưới 4px).
@@ -143,6 +144,8 @@ ThemeData _buildTheme(AppColors c, Brightness brightness) {
     dividerColor: c.border,
     fontFamily: AppTypography.bodyFamily,
     textTheme: textTheme,
+    pageTransitionsTheme: appPageTransitions,
+    splashFactory: InkSparkle.splashFactory,
     extensions: [
       AppColorsExtension(
         muted: c.muted,

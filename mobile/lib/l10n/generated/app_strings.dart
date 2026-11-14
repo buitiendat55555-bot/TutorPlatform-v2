@@ -874,6 +874,12 @@ abstract class AppStrings {
   /// **'Đánh giá {rating} trên 5, {count} lượt'**
   String tutorRatingLabel(String rating, String count);
 
+  /// No description provided for @profileTagline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư {subject}'**
+  String profileTagline(String subject);
+
   /// No description provided for @profileAbout.
   ///
   /// In vi, this message translates to:
@@ -1497,6 +1503,30 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Đã nhận {amount}. Lịch học của bạn đang chờ gia sư xác nhận.'**
   String resultSuccessBody(String amount);
+
+  /// No description provided for @resultCreditedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nạp vào ví'**
+  String get resultCreditedTitle;
+
+  /// No description provided for @resultCreditedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} đã được nạp vào ví của bạn vì lịch này không còn nhận thanh toán (hết thời gian giữ chỗ hoặc đã huỷ). Bạn có thể dùng số dư ví để đặt lịch mới.'**
+  String resultCreditedBody(String amount);
+
+  /// No description provided for @resultRebook.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lịch lại'**
+  String get resultRebook;
+
+  /// No description provided for @resultViewWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem ví'**
+  String get resultViewWallet;
 
   /// No description provided for @resultFailedTitle.
   ///
@@ -4881,6 +4911,24 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Hỏi trợ giảng về buổi này'**
   String get aiAskAboutBooking;
+
+  /// No description provided for @agoJustNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa xong'**
+  String get agoJustNow;
+
+  /// No description provided for @agoMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} phút trước'**
+  String agoMinutes(String count);
+
+  /// No description provided for @agoHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giờ trước'**
+  String agoHours(String count);
 
   /// No description provided for @relativeToday.
   ///

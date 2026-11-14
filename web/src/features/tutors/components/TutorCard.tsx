@@ -1,4 +1,4 @@
-import { MapPinIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon, MapPinIcon } from '@phosphor-icons/react'
 import { useId } from 'react'
 import { Link } from 'react-router'
 
@@ -43,7 +43,7 @@ function SubjectChips({ tutor, max = 3 }: { tutor: TutorSummary; max?: number })
       {shown.map((g) => (
         <li
           key={g.subjectId}
-          className="rounded-control border border-border px-2 py-0.5 text-xs text-foreground"
+          className="rounded-control border border-border bg-background px-2 py-0.5 text-xs text-foreground"
         >
           <span className="font-medium">{g.subjectName}</span>
           <span className="text-muted-foreground"> · {g.grades.join(', ')}</span>
@@ -68,10 +68,26 @@ function ModeArea({ tutor }: { tutor: TutorSummary }) {
   )
 }
 
+/** Giá/giờ: số serif lớn `tabular-nums` (cùng giọng với thẻ số dư ví), đơn vị nhỏ bên cạnh. */
+function Price({ tutor, size = 'md' }: { tutor: TutorSummary; size?: 'md' | 'lg' }) {
+  return (
+    <p className="flex items-baseline gap-1 whitespace-nowrap">
+      <Money
+        value={tutor.hourlyRate}
+        className={cn(
+          'font-serif font-semibold text-foreground',
+          size === 'lg' ? 'text-2xl' : 'text-xl',
+        )}
+      />
+      <span className="text-sm text-muted-foreground">{t.perHour}</span>
+    </p>
+  )
+}
+
 /**
- * Thẻ gia sư — component chữ ký (thiết kế §4.2). Dạng `row` (danh sách tìm kiếm): ảnh trái, giá căn
- * phải `tabular-nums`. Dạng `tile` (trang chủ): xếp dọc. Cả thẻ bấm được nhờ link kéo giãn trên
- * tên gia sư (tên là nhãn truy cập của link, không đọc lại toàn bộ thẻ).
+ * Thẻ gia sư — component chữ ký (thiết kế §4.2). Dạng `row` (danh sách tìm kiếm): ảnh trái,
+ * giá serif căn phải, "Xem hồ sơ" sáng lên khi rê cả thẻ. Dạng `tile` (trang chủ): xếp dọc.
+ * Cả thẻ bấm được nhờ link kéo giãn trên tên gia sư (tên là nhãn truy cập của link).
  */
 export function TutorCard({
   tutor,
@@ -92,29 +108,30 @@ export function TutorCard({
       {tutor.fullName}
     </Link>
   )
-  const price = (
-    <p className="text-right whitespace-nowrap">
-      <Money value={tutor.hourlyRate} className="font-sans text-lg font-semibold sm:text-xl" />
-      <span className="ml-1 text-sm text-muted-foreground">{t.perHour}</span>
-    </p>
-  )
 
   if (variant === 'tile') {
     return (
       <article
         aria-labelledby={nameId}
         className={cn(
-          'relative flex h-full flex-col gap-3 rounded-card border border-border bg-surface p-5 transition-colors duration-200 ease-standard hover:border-primary',
+          'group relative flex h-full flex-col gap-3 rounded-card border border-border bg-surface p-5 transition-colors duration-200 ease-standard hover:border-primary',
           className,
         )}
       >
-        <Avatar id={tutor.id} size="md" />
+        <div className="flex items-start justify-between gap-3">
+          <Avatar id={tutor.id} size="md" />
+          <ArrowRightIcon
+            size={20}
+            aria-hidden="true"
+            className="mt-1 text-muted-foreground opacity-0 transition-[opacity,transform] duration-200 ease-standard group-focus-within:opacity-100 group-hover:translate-x-0.5 group-hover:opacity-100"
+          />
+        </div>
         <h3 className="text-lg font-semibold text-foreground">{link}</h3>
         <Meta tutor={tutor} />
         <SubjectChips tutor={tutor} max={2} />
         <div className="mt-auto flex flex-col gap-2 border-t border-border pt-3">
           <ModeArea tutor={tutor} />
-          <div className="[&>p]:text-left">{price}</div>
+          <Price tutor={tutor} />
         </div>
       </article>
     )
@@ -124,23 +141,26 @@ export function TutorCard({
     <article
       aria-labelledby={nameId}
       className={cn(
-        'relative grid grid-cols-[72px_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-card border border-border bg-surface p-4 transition-colors duration-200 ease-standard hover:border-primary sm:grid-cols-[96px_minmax(0,1fr)_auto] sm:gap-x-5 sm:p-5',
+        'group relative grid grid-cols-[72px_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-card border border-border bg-surface p-4 transition-colors duration-200 ease-standard hover:border-primary sm:grid-cols-[112px_minmax(0,1fr)_auto] sm:gap-x-6 sm:p-5',
         className,
       )}
     >
-      <Avatar id={tutor.id} className="size-[72px] sm:row-span-2 sm:size-24" />
+      <Avatar id={tutor.id} className="size-[72px] sm:row-span-2 sm:size-28" />
       <div className="flex min-w-0 flex-col gap-1.5">
-        <h3 className="text-lg font-semibold text-foreground sm:text-xl">{link}</h3>
+        <h3 className="text-xl font-semibold text-foreground">{link}</h3>
         <Meta tutor={tutor} />
-        <div className="sm:hidden">{price}</div>
+        <div className="sm:hidden">
+          <Price tutor={tutor} />
+        </div>
       </div>
       <div className="hidden flex-col items-end justify-between gap-3 sm:row-span-2 sm:flex">
-        {price}
+        <Price tutor={tutor} size="lg" />
         <span
           aria-hidden="true"
-          className="inline-flex h-10 items-center rounded-control border border-border px-4 text-sm font-semibold text-foreground"
+          className="inline-flex h-10 items-center gap-1.5 rounded-control border border-border px-4 text-sm font-semibold text-foreground transition-colors duration-200 ease-standard group-hover:border-primary group-hover:bg-primary-soft group-hover:text-primary"
         >
           {t.viewProfile}
+          <ArrowRightIcon size={16} aria-hidden="true" />
         </span>
       </div>
       <div className="col-span-2 flex min-w-0 flex-col gap-2 sm:col-span-1 sm:col-start-2">
@@ -167,23 +187,23 @@ export function TutorCardSkeleton({ variant = 'row' }: { variant?: 'row' | 'tile
         <Skeleton className="h-6 w-3/4" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-5 w-2/3" />
-        <Skeleton className="mt-4 h-6 w-1/2 self-end" />
+        <Skeleton className="mt-4 h-7 w-1/2" />
       </div>
     )
   }
   return (
     <div
       aria-hidden="true"
-      className="grid grid-cols-[72px_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-card border border-border bg-surface p-4 sm:grid-cols-[96px_minmax(0,1fr)_auto] sm:gap-x-5 sm:p-5"
+      className="grid grid-cols-[72px_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-card border border-border bg-surface p-4 sm:grid-cols-[112px_minmax(0,1fr)_auto] sm:gap-x-6 sm:p-5"
     >
-      <Skeleton className="size-[72px] rounded-avatar sm:size-24" />
+      <Skeleton className="size-[72px] rounded-avatar sm:size-28" />
       <div className="flex flex-col gap-2">
         <Skeleton className="h-6 w-48 max-w-full" />
         <Skeleton className="h-4 w-64 max-w-full" />
         <Skeleton className="h-5 w-40 max-w-full" />
         <Skeleton className="h-4 w-full" />
       </div>
-      <Skeleton className="hidden h-7 w-28 sm:block" />
+      <Skeleton className="hidden h-8 w-32 sm:block" />
     </div>
   )
 }

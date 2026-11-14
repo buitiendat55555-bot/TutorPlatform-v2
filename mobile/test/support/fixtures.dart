@@ -168,6 +168,8 @@ Map<String, Object?> paymentJson({
   String bookingId = 'b-1',
   DateTime? expiresAt,
   String? responseCode,
+  String? outcome,
+  String? bookingStatus,
 }) => {
   'txnRef': txnRef,
   'bookingId': bookingId,
@@ -175,6 +177,8 @@ Map<String, Object?> paymentJson({
   'provider': 'Simulated',
   'status': status,
   'responseCode': responseCode,
+  'outcome': outcome,
+  'bookingStatus': bookingStatus,
   'createdAt': DateTime.now().toUtc().toIso8601String(),
   'expiresAt':
       (expiresAt ?? DateTime.now().toUtc().add(const Duration(hours: 1)))

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/features/payments/data/payments_api.dart';
@@ -298,12 +299,12 @@ void main() {
   });
 
   group('Màn kết quả thanh toán (poll)', () {
-    Future<void> openResult(
+    Future<ProviderContainer> openResult(
       WidgetTester tester,
       TestBackend b, {
       String path = '/payments/result?txnRef=TXN1&status=success',
-    }) async {
-      await pumpApp(
+    }) {
+      return pumpApp(
         tester,
         backend: b,
         location: path,
@@ -395,6 +396,59 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testApp('Succeeded + outcome BookingPaid ⇒ thành công, trỏ tới lịch', (
+      tester,
+    ) async {
+      final b = _backend(
+        payment: (_) => jsonBody(
+          paymentJson(
+            status: 'Succeeded',
+            outcome: 'BookingPaid',
+            bookingStatus: 'Pending',
+          ),
+        ),
+      );
+      await openResult(tester, b);
+      expect(find.text('Thanh toán thành công'), findsOneWidget);
+      expect(find.text('Xem chi tiết lịch'), findsOneWidget);
+      expect(find.text('Đã nạp vào ví'), findsNothing);
+    });
+
+    testApp('Succeeded + outcome CreditedToWallet ⇒ báo đã nạp ví, Xem ví', (
+      tester,
+    ) async {
+      final b = _backend(
+        payment: (_) => jsonBody(
+          paymentJson(
+            status: 'Succeeded',
+            outcome: 'CreditedToWallet',
+            bookingStatus: 'Expired',
+          ),
+        ),
+      );
+      final c = await openResult(tester, b);
+      expect(find.text('Đã nạp vào ví'), findsOneWidget);
+      expect(find.textContaining('đã được nạp vào ví của bạn'), findsOneWidget);
+      expect(find.text('Thanh toán thành công'), findsNothing);
+      expect(find.text('Xem chi tiết lịch'), findsNothing);
+      expect(find.text('Đặt lịch lại'), findsOneWidget);
+
+      await tester.tap(find.text('Xem ví'));
+      await tester.pumpAndSettle();
+      expect(currentLocation(c), '/vi');
+    });
+
+    testApp('outcome lạ từ API mới hơn ⇒ vẫn là thành công thường', (
+      tester,
+    ) async {
+      final b = _backend(
+        payment: (_) =>
+            jsonBody(paymentJson(status: 'Succeeded', outcome: 'SomethingNew')),
+      );
+      await openResult(tester, b);
+      expect(find.text('Thanh toán thành công'), findsOneWidget);
+    });
 
     testApp('Failed kèm mã 51 ⇒ lý do + nút Thanh toán lại', (tester) async {
       final b = _backend(

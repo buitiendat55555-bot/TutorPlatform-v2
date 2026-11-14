@@ -95,6 +95,12 @@ export const booking = {
     pendingBody: 'Thường mất vài giây. Đừng đóng trang này.',
     successTitle: 'Thanh toán thành công',
     successBody: '{amount} đã được giữ an toàn. Gia sư sẽ xác nhận trong 48 giờ.',
+    creditedTitle: 'Đã nạp vào ví',
+    creditedBody:
+      '{amount} đã được nạp vào ví của bạn. Lịch này không còn giữ chỗ khi tiền về nên chưa được thanh toán; bạn dùng số dư ví để đặt lại.',
+    creditedStatus: 'Trạng thái lịch: {status}',
+    viewWallet: 'Xem ví',
+    rebook: 'Đặt lại',
     failedTitle: 'Thanh toán chưa thành công',
     failedBody: 'Bạn chưa bị trừ tiền. Có thể thử thanh toán lại nếu chỗ còn được giữ.',
     expiredTitle: 'Giao dịch đã hết hạn',

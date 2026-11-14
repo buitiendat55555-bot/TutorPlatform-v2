@@ -101,23 +101,23 @@ Các ảnh mobile trong `docs/screenshots/phase-7/` là ảnh *golden* sinh từ
 
 ### 4.4.1. Số liệu theo giai đoạn
 
-Số liệu của lần chạy toàn bộ gần nhất được ghi nhận (2026-11-12, cuối giai đoạn 8): `backend/scripts/test-in-docker.sh`, lọc `Category!=AI`, build 0 cảnh báo.
+Số liệu của lần chạy toàn bộ gần nhất được ghi nhận (2026-11-15, cuối đợt nâng cấp chất lượng sau giai đoạn 8): `backend/scripts/test-in-docker.sh`, lọc `Category!=AI`, build 0 cảnh báo.
 
 | Bộ test | Số test | Kết quả |
 |---|---|---|
 | Backend `UnitTests` | 1311 | 1311 đạt |
-| Backend `IntegrationTests` (Testcontainers PostgreSQL) | 799 | 799 đạt |
+| Backend `IntegrationTests` (Testcontainers PostgreSQL) | 801 | 801 đạt |
 | Backend `AiEvalTests` (chạy không cần Ollama) | 26 | 26 đạt |
-| **Tổng backend** | **2136** | **0 lỗi, 0 bỏ qua** |
+| **Tổng backend** | **2138** | **0 lỗi, 0 bỏ qua** |
 | Bộ eval AI trên Ollama thật (`Category=AI`) | 15 | 15 đạt (mục 4.5) |
 
-Các bộ phía client, chạy lại ngày 2026-11-12 (cuối giai đoạn 8; web trên máy, E2E với API trong Docker và AI giả lập, mobile trong container Flutter 3.47.9):
+Các bộ phía client, chạy lại ngày 2026-11-15 (cuối đợt nâng cấp chất lượng; web trên máy, E2E với API trong Docker và AI giả lập, mobile trong container Flutter 3.47.9):
 
 | Bộ test | Số liệu | Ghi nhận ở |
 |---|---|---|
-| Web Vitest | 407/407 đạt (38 tệp); `npm run lint` sạch | Giai đoạn 8 |
+| Web Vitest | 409/409 đạt (38 tệp); `npm run lint` sạch | Giai đoạn 8 |
 | Web Playwright E2E | 49/49 đạt (tìm, đặt, thanh toán; gia sư xác nhận kèm toast realtime; chat hai tab; trợ giảng AI và ngăn trợ giảng phòng học; axe WCAG AA 14 trang × sáng/tối) cộng 5/5 kiểm CSP trên bản build (`playwright.pages.config.ts`) | Giai đoạn 8 |
-| Mobile `flutter test` | 535 đạt, 13 bỏ qua (nhãn `screenshots`/`contract`); `flutter analyze` và `dart format` sạch | Giai đoạn 8 |
+| Mobile `flutter test` | 544 đạt, 14 bỏ qua (nhãn `screenshots`/`contract`); `flutter analyze` và `dart format` sạch | Giai đoạn 8 |
 | Mobile contract test với backend thật | 12/12 (giai đoạn 6); `ai_contract_test.dart` 5/5 (giai đoạn 7, trong container Flutter 3.47.9) | Giai đoạn 6, 7 |
 
 > **Còn trống:** độ phủ mã (code coverage) **chưa đo**; contract test mobile với backend thật không chạy lại trong lần này (số liệu giai đoạn 6, 7 ở bảng trên).

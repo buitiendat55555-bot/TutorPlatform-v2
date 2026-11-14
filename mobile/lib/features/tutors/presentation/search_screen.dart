@@ -73,7 +73,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 AppSpacing.lg,
                 AppSpacing.sm,
                 AppSpacing.lg,
-                AppSpacing.sm,
+                AppSpacing.md,
               ),
               child: Row(
                 children: [
@@ -118,7 +118,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       onAction: _clearAll,
                     );
                   }
-                  return _Results(state: state, provider: provider);
+                  final filtering = active > 0 || _filters.q != null;
+                  return _Results(
+                    state: state,
+                    provider: provider,
+                    onClear: filtering ? _clearAll : null,
+                  );
                 },
               ),
             ),
@@ -130,9 +135,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 }
 
 class _Results extends ConsumerWidget {
-  const new({required this.state, required this.provider});
+  const new({required this.state, required this.provider, this.onClear});
 
   final PagedState<TutorSummary> state;
+
+  /// Có bộ lọc/từ khoá đang bật: hiện "Xoá bộ lọc" cạnh số kết quả.
+  final VoidCallback? onClear;
   final AsyncNotifierProvider<TutorSearchController, PagedState<TutorSummary>>
   provider;
 
@@ -144,15 +152,32 @@ class _Results extends ConsumerWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              l10n.searchResultCount('${state.totalCount}'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: context.appColors.muted,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.xs,
+            AppSpacing.lg,
+            AppSpacing.xs,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.searchResultCount('${state.totalCount}'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: context.appColors.muted,
+                  ),
+                ),
               ),
-            ),
+              if (onClear != null)
+                TextButton(
+                  onPressed: onClear,
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    textStyle: theme.textTheme.labelMedium,
+                  ),
+                  child: Text(l10n.searchClearFilters),
+                ),
+            ],
           ),
         ),
         Expanded(
@@ -180,12 +205,18 @@ class _SkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      itemCount: 4,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (_, _) => const TutorCardSkeleton(),
+    // Trình đọc màn hình nghe "Đang tải…" thay vì im lặng (khung xương đã
+    // ExcludeSemantics).
+    return Semantics(
+      liveRegion: true,
+      label: context.l10n.commonLoading,
+      child: ListView.separated(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        itemCount: 4,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+        itemBuilder: (_, _) => const TutorCardSkeleton(),
+      ),
     );
   }
 }

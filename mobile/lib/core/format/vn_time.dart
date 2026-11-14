@@ -44,3 +44,37 @@ String formatRelative(DateTime time, AppStrings strings, {DateTime? now}) {
   if (dayDiff == -1) return strings.relativeTomorrow(hm);
   return formatDate(time);
 }
+
+/// Số ngày (theo lịch VN) từ [time] tới [now]: 0 = hôm nay, 1 = hôm qua.
+int vnDaysAgo(DateTime time, DateTime now) {
+  final a = toVn(now);
+  final b = toVn(time);
+  return DateTime.utc(
+    a.year,
+    a.month,
+    a.day,
+  ).difference(DateTime.utc(b.year, b.month, b.day)).inDays;
+}
+
+/// Thời gian tương đối cho thông báo: "Vừa xong", "5 phút trước",
+/// "3 giờ trước" (trong hôm nay), "Hôm qua, 18:00", còn lại là ngày.
+/// Mốc ở tương lai (lệch đồng hồ) coi như vừa xong.
+String formatAgo(DateTime time, AppStrings strings, {DateTime? now}) {
+  final current = now ?? DateTime.now();
+  final diff = current.difference(time);
+  final days = vnDaysAgo(time, current);
+  if (days <= 0) {
+    if (diff.inMinutes < 1) return strings.agoJustNow;
+    if (diff.inMinutes < 60) return strings.agoMinutes('${diff.inMinutes}');
+    return strings.agoHours('${diff.inHours}');
+  }
+  return formatRelative(time, strings, now: current);
+}
+
+/// Tiêu đề nhóm theo ngày: "Hôm nay", "Hôm qua" hoặc ngày đầy đủ.
+String formatDayHeading(DateTime time, AppStrings strings, {DateTime? now}) {
+  final days = vnDaysAgo(time, now ?? DateTime.now());
+  if (days <= 0) return strings.chatToday;
+  if (days == 1) return strings.chatYesterday;
+  return formatDate(time);
+}

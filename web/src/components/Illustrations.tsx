@@ -39,6 +39,84 @@ export function DeskIllustration({ className }: { className?: string }) {
   )
 }
 
+/**
+ * Minh hoạ hero trang chủ: góc học tập cạnh cửa sổ — khung cửa, rèm, chậu cây, bàn với đèn,
+ * laptop mở, chồng sách, cốc và ghế. Nét đơn sắc `primary`, mảng tô mờ 10–14 %, không gradient.
+ */
+export function StudyCornerIllustration({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 520 400"
+      className={cn('h-auto w-full text-primary', className)}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* cửa sổ */}
+      <rect x="150" y="28" width="236" height="188" rx="6" fill="currentColor" fillOpacity=".08" />
+      <rect x="150" y="28" width="236" height="188" rx="6" />
+      <path d="M268 28v188M150 122h236" />
+      {/* nắng xiên qua cửa */}
+      <path d="M176 48l62 62M214 48l40 40M176 86l24 24" opacity=".35" />
+      {/* rèm bên phải */}
+      <path d="M386 28c-18 36-18 120 0 188" />
+      <path d="M404 28c14 40 14 136 0 188" />
+      <path d="M386 28h18M386 216h18" />
+      <path d="M392 90c6 20 6 40 0 60" opacity=".4" />
+      {/* bệ cửa + cây */}
+      <path d="M140 216h276" />
+      <path d="M316 216v-26h30v26" />
+      <path
+        d="M331 190c-14-10-26-30-20-52 12 6 20 22 20 52z"
+        fill="currentColor"
+        fillOpacity=".14"
+      />
+      <path d="M331 190c12-8 26-24 20-46-12 6-18 20-20 46z" fill="currentColor" fillOpacity=".14" />
+      <path d="M331 190v-40" opacity=".6" />
+      {/* bàn */}
+      <path d="M40 300h440" />
+      <path d="M64 300v72M456 300v72M64 340h392" opacity=".7" />
+      {/* đèn bàn */}
+      <path d="M96 300v-98l30-36" />
+      <path d="M112 156l54 24-22 42-54-24z" fill="currentColor" fillOpacity=".12" />
+      <path d="M112 156l54 24-22 42-54-24z" />
+      <path d="M150 220c14 20 10 46-6 64" opacity=".3" strokeDasharray="4 8" />
+      <path d="M80 300h32" />
+      {/* laptop mở */}
+      <path d="M204 300l16-78h128l-10 78" fill="currentColor" fillOpacity=".06" />
+      <path d="M204 300l16-78h128l-10 78z" />
+      <path d="M190 300h164l-6 10H196z" />
+      <path d="M236 240h74M232 256h48" opacity=".45" />
+      <circle cx="270" cy="232" r="2" fill="currentColor" />
+      {/* vở mở + bút */}
+      <path d="M352 298c20-8 40-10 58-4 18-6 36-4 54 4" />
+      <path d="M352 298l6-38c18-6 36-6 52 2 16-8 34-8 52-2l6 38" />
+      <path d="M410 262v34" />
+      <path
+        d="M368 274c10-3 20-3 30 0M370 286c8-2 16-2 24 0M424 274c10-3 20-3 30 0M426 286c8-2 16-2 24 0"
+        opacity=".5"
+      />
+      <path d="M452 236l30-30 8 8-30 30-12 4z" />
+      <path d="M476 212l8 8" />
+      {/* chồng sách bên trái laptop */}
+      <rect x="130" y="276" width="56" height="24" rx="3" />
+      <rect x="136" y="254" width="52" height="22" rx="3" fill="currentColor" fillOpacity=".12" />
+      <path d="M142 288h30M146 265h28" opacity=".45" />
+      {/* cốc */}
+      <path d="M118 236h22v24c0 6-5 11-11 11s-11-5-11-11z" />
+      <path d="M140 242c7 0 10 3 10 7s-3 7-10 7" />
+      <path d="M124 224c0-4 4-6 4-10M132 224c0-4 4-6 4-10" opacity=".4" />
+      {/* ghế */}
+      <path d="M248 372v-40h40v40" />
+      <path d="M248 332c0-14 8-22 20-22s20 8 20 22" />
+      <path d="M254 316h28" opacity=".5" />
+    </svg>
+  )
+}
+
 /** Minh hoạ nét đơn sắc: sổ ghi chép mở có trích dẫn đánh số — gợi trợ giảng AI dạng "sổ tay". */
 export function NotebookIllustration({ className }: { className?: string }) {
   return (

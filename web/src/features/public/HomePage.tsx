@@ -1,9 +1,9 @@
-import { ArrowRightIcon, CpuIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon, CheckIcon, CpuIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { Avatar } from '@/components/Avatar'
-import { DeskIllustration, NotebookIllustration } from '@/components/Illustrations'
+import { NotebookIllustration, StudyCornerIllustration } from '@/components/Illustrations'
 import { Money } from '@/components/Money'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -111,7 +111,7 @@ function HeroTutor({ tutor }: { tutor: TutorSummary }) {
   return (
     <Link
       to={`/gia-su/${tutor.id}`}
-      className="relative -mt-14 ml-auto flex w-[min(19rem,90%)] items-center gap-4 rounded-card border border-border bg-surface p-4 shadow-soft transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none lg:-mt-16 lg:mr-6"
+      className="relative -mt-12 ml-6 flex w-[min(19rem,88%)] items-center gap-4 rounded-card border border-border bg-surface p-4 shadow-soft transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none sm:-mt-14 lg:-ml-8"
     >
       <Avatar id={tutor.id} size="sm" className="size-14" />
       <span className="flex min-w-0 flex-col gap-0.5">
@@ -152,23 +152,39 @@ export function HomePage() {
             </p>
             <h1
               id="home-title"
-              className="lg:text-5xl mt-5 max-w-[20ch] text-3xl font-semibold text-foreground sm:text-4xl"
+              className="mt-5 max-w-[20ch] text-3xl font-semibold text-foreground sm:text-4xl lg:text-[3.5rem]"
             >
-              {t.title}
+              {t.titleParts.lead}
+              <em className="font-normal text-primary">{t.titleParts.accent}</em>
+              {t.titleParts.rest}
             </h1>
-            <p className="mt-5 max-w-[60ch] text-lg text-muted-foreground">{t.description}</p>
+            <p className="mt-6 max-w-[58ch] text-lg text-muted-foreground">{t.description}</p>
           </div>
           <QuickSearch />
+          <ul className="flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-6">
+            {t.facts.map((fact) => (
+              <li key={fact} className="flex items-start gap-2">
+                <CheckIcon
+                  size={16}
+                  weight="bold"
+                  aria-hidden="true"
+                  className="mt-1 shrink-0 text-primary"
+                />
+                <span>{fact}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="flex flex-col lg:col-span-5 lg:pt-6">
-          <div className="flex h-56 items-center justify-center overflow-hidden rounded-card bg-primary-soft p-6 sm:h-72 lg:h-80">
-            <DeskIllustration className="max-h-full" />
+        <div className="flex flex-col lg:col-span-5 lg:pt-4">
+          {/* "Tờ giấy" kẻ dòng, lệch nhẹ so với cột chữ: minh hoạ góc học tập nét đơn sắc */}
+          <div className="relative ml-auto w-full max-w-[34rem] overflow-hidden rounded-card border border-border bg-surface bg-ruled px-5 pt-8 pb-2 sm:px-8 sm:pt-10 lg:-mr-4">
+            <StudyCornerIllustration className="mx-auto max-w-[30rem]" />
           </div>
           {tutors[0] ? (
             <HeroTutor tutor={tutors[0]} />
           ) : featured.isPending ? (
-            <Skeleton className="relative -mt-14 ml-auto h-24 w-[min(19rem,90%)] rounded-card lg:-mt-16 lg:mr-6" />
+            <Skeleton className="relative -mt-12 ml-6 h-24 w-[min(19rem,88%)] rounded-card sm:-mt-14 lg:-ml-8" />
           ) : null}
         </div>
       </section>
@@ -243,7 +259,7 @@ export function HomePage() {
         aria-labelledby="ai-title"
         className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24"
       >
-        <div className="grid items-center gap-8 rounded-card bg-primary-soft p-6 sm:p-10 md:grid-cols-12">
+        <div className="grid items-center gap-8 rounded-card border border-border bg-primary-soft p-6 sm:p-10 md:grid-cols-12 lg:gap-12">
           <div className="md:col-span-7">
             <p className="inline-flex items-center gap-2 rounded-control border border-primary/30 bg-surface px-3 py-1.5 text-xs font-medium text-foreground">
               <CpuIcon size={16} aria-hidden="true" className="text-primary" />
@@ -253,10 +269,33 @@ export function HomePage() {
               {t.aiTitle}
             </h2>
             <p className="mt-4 max-w-[56ch] text-foreground">{t.aiBody}</p>
-            <p className="mt-3 text-sm text-foreground">{t.aiSoon}</p>
+            <ol className="mt-6 flex flex-col gap-3 border-t border-primary/20 pt-5">
+              {t.aiPoints.map((point, index) => (
+                <li key={point} className="grid grid-cols-[2rem_1fr] items-baseline gap-x-2">
+                  <span
+                    aria-hidden="true"
+                    className="font-serif text-xl leading-none text-primary tabular-nums"
+                  >
+                    {index + 1}
+                  </span>
+                  <span className="text-foreground">{point}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+              <Button asChild variant="secondary" className="w-fit">
+                <Link to="/tro-giang">
+                  {t.aiCta}
+                  <ArrowRightIcon aria-hidden="true" />
+                </Link>
+              </Button>
+              <p className="text-sm text-muted-foreground">{t.aiCtaNote}</p>
+            </div>
           </div>
           <div className="flex justify-center md:col-span-5">
-            <NotebookIllustration />
+            <div className="w-full max-w-sm rounded-card border border-border bg-surface bg-ruled p-6">
+              <NotebookIllustration />
+            </div>
           </div>
         </div>
       </section>

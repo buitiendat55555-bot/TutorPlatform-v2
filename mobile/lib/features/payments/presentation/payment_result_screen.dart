@@ -89,6 +89,26 @@ class PaymentResultScreen extends ConsumerWidget {
     );
     switch (p.status) {
       case PaymentStatus.succeeded:
+        if (p.outcome == PaymentOutcome.creditedToWallet) {
+          // Cổng thu tiền thành công nhưng lịch không còn nhận thanh toán:
+          // tiền đã vào ví, không trỏ tới lịch như trường hợp thành công.
+          return OutcomeView(
+            tone: OutcomeTone.success,
+            title: l10n.resultCreditedTitle,
+            body: l10n.resultCreditedBody(formatVnd(p.amount)),
+            reference: p.txnRef,
+            actions: [
+              FilledButton(
+                onPressed: () => context.go(AppRoutes.search),
+                child: Text(l10n.resultRebook),
+              ),
+              OutlinedButton(
+                onPressed: () => context.go(AppRoutes.wallet),
+                child: Text(l10n.resultViewWallet),
+              ),
+            ],
+          );
+        }
         return OutcomeView(
           tone: OutcomeTone.success,
           title: l10n.resultSuccessTitle,

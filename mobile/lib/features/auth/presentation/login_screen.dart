@@ -86,7 +86,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         Form(
           key: _formKey,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (expired && _error == null) ...[
                 FormAlert(child: Text(l10n.sessionExpired)),
