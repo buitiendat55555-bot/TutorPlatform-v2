@@ -339,54 +339,6 @@ export function Whiteboard({
   return (
     <div className="flex min-h-0 flex-col gap-3">
       <div
-        ref={containerRef}
-        className="relative aspect-[16/10] w-full overflow-hidden rounded-card border border-border"
-        style={{ backgroundColor: BOARD_PAPER }}
-      >
-        <canvas
-          ref={baseRef}
-          role="img"
-          aria-label={t.label}
-          className="absolute inset-0 size-full"
-        />
-        <canvas
-          ref={overlayRef}
-          aria-hidden="true"
-          data-testid="board-input"
-          className={cn(
-            'absolute inset-0 size-full touch-none',
-            disabled ? 'cursor-not-allowed' : tool === 'text' ? 'cursor-text' : 'cursor-crosshair',
-          )}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-        />
-        {text && (
-          <input
-            autoFocus
-            aria-label={t.textLabel}
-            placeholder={t.textPrompt}
-            maxLength={MAX_TEXT_LENGTH}
-            value={text.value}
-            onChange={(e) => setText({ ...text, value: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') submitText()
-              if (e.key === 'Escape') setText(null)
-            }}
-            onBlur={submitText}
-            style={{
-              left: `${text.x * 100}%`,
-              top: `${text.y * 100}%`,
-              color,
-              backgroundColor: BOARD_PAPER,
-            }}
-            className="absolute min-w-40 rounded-control border border-primary px-2 py-1 text-base shadow-soft outline-none"
-          />
-        )}
-      </div>
-
-      <div
         role="toolbar"
         aria-label={t.toolbar}
         className="flex items-center gap-1 overflow-x-auto rounded-card border border-border bg-surface p-1.5"
@@ -449,6 +401,53 @@ export function Whiteboard({
           <FloppyDiskIcon aria-hidden="true" />
           {t.save}
         </Button>
+      </div>
+      <div
+        ref={containerRef}
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-card border border-border"
+        style={{ backgroundColor: BOARD_PAPER }}
+      >
+        <canvas
+          ref={baseRef}
+          role="img"
+          aria-label={t.label}
+          className="absolute inset-0 size-full"
+        />
+        <canvas
+          ref={overlayRef}
+          aria-hidden="true"
+          data-testid="board-input"
+          className={cn(
+            'absolute inset-0 size-full touch-none',
+            disabled ? 'cursor-not-allowed' : tool === 'text' ? 'cursor-text' : 'cursor-crosshair',
+          )}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        />
+        {text && (
+          <input
+            autoFocus
+            aria-label={t.textLabel}
+            placeholder={t.textPrompt}
+            maxLength={MAX_TEXT_LENGTH}
+            value={text.value}
+            onChange={(e) => setText({ ...text, value: e.target.value })}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') submitText()
+              if (e.key === 'Escape') setText(null)
+            }}
+            onBlur={submitText}
+            style={{
+              left: `${text.x * 100}%`,
+              top: `${text.y * 100}%`,
+              color,
+              backgroundColor: BOARD_PAPER,
+            }}
+            className="absolute min-w-40 rounded-control border border-primary px-2 py-1 text-base shadow-soft outline-none"
+          />
+        )}
       </div>
 
       <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>

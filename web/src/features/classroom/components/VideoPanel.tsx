@@ -22,6 +22,7 @@ function Video({
   label,
   mirrored,
   off,
+  small,
   className,
 }: {
   stream: MediaStream | null
@@ -29,6 +30,8 @@ function Video({
   label: string
   mirrored?: boolean
   off?: boolean
+  /** Ô nhỏ (thanh video gọn): icon nhỏ hơn, chữ không xuống dòng. */
+  small?: boolean
   className?: string
 }) {
   const ref = useRef<HTMLVideoElement>(null)
@@ -57,9 +60,14 @@ function Video({
         )}
       />
       {!hasVideo && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-          <UserIcon size={28} aria-hidden="true" />
-          <span className="text-xs">{off ? t.camOff : t.noVideo}</span>
+        <div
+          className={cn(
+            'absolute inset-0 flex flex-col items-center justify-center text-muted-foreground',
+            small ? 'gap-1 px-1' : 'gap-2',
+          )}
+        >
+          <UserIcon size={small ? 18 : 28} aria-hidden="true" />
+          <span className={cn('text-xs', small && 'truncate')}>{off ? t.camOff : t.noVideo}</span>
         </div>
       )}
     </div>
@@ -86,23 +94,32 @@ export interface VideoPanelProps {
 /** Video đối phương 16:9 + video mình nhỏ + nút mic/cam/chia sẻ/kết thúc (thiết kế §4.16). */
 export function VideoPanel(p: VideoPanelProps) {
   return (
-    <div className={cn('flex flex-col gap-3', p.compact && 'flex-row items-start')}>
-      <div className={cn('flex gap-3', p.compact ? 'flex-row' : 'flex-col')}>
+    <div
+      className={cn(
+        'flex gap-3',
+        p.compact
+          ? 'flex-wrap items-center rounded-card border border-border bg-surface p-2'
+          : 'flex-col',
+      )}
+    >
+      <div className={cn('flex gap-2', p.compact ? 'flex-row' : 'flex-col gap-3')}>
         <Video
           stream={p.remoteStream}
+          small={p.compact}
           label={format(t.remote, { name: p.peerName })}
-          className={p.compact ? 'aspect-[3/4] w-28' : 'aspect-video w-full'}
+          className={p.compact ? 'aspect-video w-40' : 'aspect-video w-full'}
         />
         <Video
           stream={p.localStream}
           muted
           mirrored={!p.sharing}
           off={!p.camOn && !p.sharing}
+          small={p.compact}
           label={t.local}
-          className={p.compact ? 'aspect-[3/4] w-20' : 'aspect-video w-36 self-end'}
+          className={p.compact ? 'aspect-video w-28' : 'aspect-video w-36 self-end'}
         />
       </div>
-      <div className={cn('flex flex-wrap gap-2', p.compact && 'flex-col')}>
+      <div className={cn('flex flex-wrap gap-2', p.compact && 'sm:ml-auto')}>
         <Button
           variant="secondary"
           size="icon"
