@@ -340,9 +340,7 @@ export function MessageThread({ conversation, myId, myRole, realtime }: MessageT
               const original = pending.find((p) => p.clientMessageId === b.key)
               return (
                 <Fragment key={b.key}>
-                  {newDay && (
-                    <DaySeparator iso={b.sentAt} />
-                  )}
+                  {newDay && <DaySeparator iso={b.sentAt} />}
                   <div className={cn(!groupEnds && '-mb-1')}>
                     <MessageBubble
                       message={b}

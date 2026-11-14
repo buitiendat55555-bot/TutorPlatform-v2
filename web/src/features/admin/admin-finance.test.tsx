@@ -160,6 +160,7 @@ describe('AdminHomePage', () => {
     const todo = screen.getByRole('region', { name: 'Việc cần làm' })
     const row = within(todo).getByText('Khiếu nại đang mở').closest('li')!
     await waitFor(() => expect(row).toHaveTextContent('1'))
+    expect(row).toHaveTextContent('Đang chờ bạn xử lý')
     expect(within(todo).getByRole('link', { name: 'Mở Hồ sơ gia sư chờ duyệt' })).toHaveAttribute(
       'href',
       '/quan-tri/gia-su',

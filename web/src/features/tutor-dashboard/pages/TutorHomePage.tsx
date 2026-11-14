@@ -1,4 +1,11 @@
-import { ArrowRightIcon, BankIcon, InfoIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import {
+  ArrowRightIcon,
+  BankIcon,
+  CalendarBlankIcon,
+  ClockIcon,
+  InfoIcon,
+  WarningCircleIcon,
+} from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
@@ -277,9 +284,22 @@ export function TutorHomePage() {
                 ))}
               </ul>
             ) : (
-              <p className="rounded-card border border-dashed border-border px-5 py-6 text-sm text-muted-foreground">
-                {t.upcomingEmpty}
-              </p>
+              <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-border px-5 py-5">
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <CalendarBlankIcon
+                    size={20}
+                    aria-hidden="true"
+                    className="shrink-0 text-primary"
+                  />
+                  {t.upcomingEmpty}
+                </p>
+                <Button asChild size="sm" variant="secondary">
+                  <Link to="/gia-su-cua-toi/lich-ranh">
+                    <ClockIcon aria-hidden="true" />
+                    {t.upcomingEmptyAction}
+                  </Link>
+                </Button>
+              </div>
             )}
           </Section>
         </aside>

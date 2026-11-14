@@ -132,6 +132,7 @@ export const tutor = {
     toCloseAction: 'Chốt buổi',
     upcomingTitle: 'Buổi sắp tới',
     upcomingEmpty: 'Chưa có buổi dạy sắp tới.',
+    upcomingEmptyAction: 'Mở thêm giờ rảnh',
     allTeaching: 'Xem lịch dạy',
     balanceTitle: 'Số dư dùng được',
     escrow: 'Đang giữ',

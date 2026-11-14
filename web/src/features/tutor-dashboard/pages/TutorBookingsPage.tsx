@@ -61,11 +61,14 @@ export function TeachingList({ items, now }: { items: BookingSummary[]; now: num
           as="tutor"
           action={
             b.status === 'Pending' ? (
-              <DecisionButtons
-                bookingId={b.id}
-                studentName={b.counterpartName}
-                amount={b.totalAmount}
-              />
+              // Giữ hai nút cạnh nhau: khi hàng chật, cả cụm xuống dòng thay vì tách đôi.
+              <span className="flex flex-wrap gap-2">
+                <DecisionButtons
+                  bookingId={b.id}
+                  studentName={b.counterpartName}
+                  amount={b.totalAmount}
+                />
+              </span>
             ) : null
           }
         />

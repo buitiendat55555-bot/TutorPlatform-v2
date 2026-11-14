@@ -124,6 +124,8 @@ export const admin = {
     allFinance: 'Xem tài chính',
     errorTitle: 'Chưa tải được số liệu tài chính',
     todoError: 'Chưa tải được',
+    todoPending: 'Đang chờ bạn xử lý',
+    todoClear: 'Đã xử lý hết',
   },
   stats: {
     label: 'Số liệu chính',
