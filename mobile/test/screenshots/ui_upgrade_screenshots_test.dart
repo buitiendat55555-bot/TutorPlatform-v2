@@ -424,6 +424,72 @@ TestBackend _ai() =>
       )
       ..on('GET /api/ai/study-items/q-1', (_) => jsonBody(quizJson()));
 
+Map<String, Object?> _withdrawal(String id, String status, num amount) => {
+  'id': id,
+  'amount': amount,
+  'bankName': 'Vietcombank',
+  'maskedBankAccount': '******6789',
+  'accountHolder': 'NGUYEN THI LAN',
+  'status': status,
+  'rejectionReason': status == 'Rejected' ? 'Sai số tài khoản' : null,
+  'payoutReference': null,
+  'createdAt': '2029-12-20T10:00:00Z',
+  'processedAt': null,
+};
+
+TestBackend _tutor() => TestBackend(refreshToken: 'rt', role: 'Tutor')
+  ..refreshHandler = ((o) => jsonBody(authJson(roles: ['Tutor'])))
+  ..on('GET /api/bookings', (o) {
+    final status = o.queryParameters['status'];
+    return jsonBody(
+      paged(switch (status) {
+        'Pending' => [
+          bookingSummaryJson(
+            id: 'b-5',
+            status: 'Pending',
+            counterpart: 'Phạm Minh Khôi',
+            next: DateTime.utc(2030, 1, 9, 12),
+          ),
+        ],
+        'Confirmed' => [
+          bookingSummaryJson(next: DateTime.utc(2030, 1, 7, 12)),
+          bookingSummaryJson(
+            id: 'b-2',
+            counterpart: 'Trần Văn Nam',
+            subject: 'Vật lý',
+            next: DateTime.utc(2030, 1, 10, 13),
+          ),
+        ],
+        _ => <Map<String, Object?>>[],
+      }),
+    );
+  })
+  ..on(
+    'GET /api/tutors/me/profile',
+    (_) =>
+        jsonBody({'id': 't-1', 'status': 'Approved', 'rejectionReason': null}),
+  )
+  ..on(
+    'GET /api/wallet',
+    (_) => jsonBody({
+      'available': 1250000.0,
+      'escrow': 375000.0,
+      'withdrawalHold': 200000.0,
+    }),
+  )
+  ..on('GET /api/wallet/transactions', (_) => jsonBody(paged(const [])))
+  ..on(
+    'GET /api/withdrawals',
+    (_) => jsonBody(
+      paged([
+        _withdrawal('w-1', 'Requested', 200000),
+        _withdrawal('w-2', 'Paid', 500000),
+        _withdrawal('w-3', 'Rejected', 300000),
+      ]),
+    ),
+  )
+  ..on('GET /api/notifications/unread-count', (_) => jsonBody({'count': 0}));
+
 Widget _video(
   BuildContext context,
   MediaStreamHandle? stream, {
@@ -622,6 +688,33 @@ void main() {
     testApp('tro-giang-on-tap $suffix', (tester) async {
       await open(tester, _ai(), '/tro-giang/on-tap/q-1');
       await shot('tro-giang-on-tap');
+    });
+
+    testApp('tin-nhan $suffix', (tester) async {
+      await open(
+        tester,
+        _realtime(),
+        '/tin-nhan',
+        extra: [
+          nowProvider.overrideWithValue(() => DateTime.utc(2030, 1, 7, 10)),
+        ],
+      );
+      await shot('tin-nhan');
+    });
+
+    testApp('tai-khoan $suffix', (tester) async {
+      await open(tester, _explore(), '/tai-khoan');
+      await shot('tai-khoan');
+    });
+
+    testApp('gia-su-cua-toi $suffix', (tester) async {
+      await open(tester, _tutor(), '/gia-su-cua-toi', extra: scheduleExtra);
+      await shot('gia-su-cua-toi');
+    });
+
+    testApp('rut-tien $suffix', (tester) async {
+      await open(tester, _tutor(), '/vi/rut-tien', extra: scheduleExtra);
+      await shot('rut-tien');
     });
 
     // Ba trạng thái còn lại (đang tải, rỗng, lỗi) của các màn chính.
