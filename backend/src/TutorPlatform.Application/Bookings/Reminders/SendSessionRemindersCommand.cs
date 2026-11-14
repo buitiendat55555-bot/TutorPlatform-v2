@@ -3,6 +3,8 @@ using Microsoft.Extensions.Logging;
 using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Jobs;
+using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Notifications;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Notifications;
@@ -20,7 +22,7 @@ public sealed record SendSessionRemindersCommand(TimeSpan LeadTime, int BatchSiz
 /// <summary>Kết quả một lần chạy.</summary>
 /// <param name="Reminded">Số buổi đã gửi đủ email cho cả hai bên.</param>
 /// <param name="Failed">Số buổi gửi lỗi (bỏ đánh dấu để lần sau thử lại).</param>
-/// <param name="Skipped">Lô bị bỏ qua vì instance khác/thao tác khác vừa sửa cùng booking.</param>
+/// <param name="Skipped">Có buổi bị bỏ qua vì instance khác/thao tác khác vừa sửa cùng booking.</param>
 /// <param name="Abandoned">
 /// Số buổi bỏ nhắc hẳn vì thiếu thông tin học viên/gia sư (tài khoản/hồ sơ đã mất): giữ cờ đã nhắc để không thử lại vô hạn.
 /// </param>
@@ -32,14 +34,16 @@ public sealed record SessionRemindersResult(
 );
 
 /// <summary>
-/// Chống gửi đôi khi chạy nhiều instance: đánh dấu <see cref="BookingSession.ReminderSent"/> cho cả lô và LƯU TRƯỚC
+/// Chống gửi đôi khi chạy nhiều instance: MỖI BUỔI một giao dịch (M4) đánh dấu <see cref="BookingSession.ReminderSent"/> và LƯU TRƯỚC
 /// khi gửi. Lưu đi kèm kiểm tra <c>xmin</c> của booking cha (xem <c>AppDbContext.TouchModifiedBookings</c>) nên nếu
-/// instance khác đã "giữ chỗ" cùng booking trước, lần lưu này ném <see cref="ConcurrencyConflictException"/> và cả lô
-/// (một giao dịch) bị bỏ qua — không gửi gì. Gửi lỗi thì bỏ đánh dấu để lần chạy sau thử lại. Đánh đổi: tiến trình
+/// instance khác đã "giữ chỗ" cùng booking trước, lần lưu này ném <see cref="ConcurrencyConflictException"/> và chỉ buổi đó
+/// bị bỏ qua — các buổi khác vẫn được nhắc. Gửi lỗi thì bỏ đánh dấu để lần chạy sau thử lại. Đánh đổi: tiến trình
 /// chết giữa "giữ chỗ" và gửi thì buổi đó không được nhắc (at-most-once) — chấp nhận được cho email nhắc.
 /// </summary>
 public sealed partial class SendSessionRemindersCommandHandler(
     IBookingRepository bookings,
+    IUnitOfWork unitOfWork,
+    JobFailureTracker failures,
     IAppDbContext db,
     IUserDirectory users,
     IQueryExecutor executor,
@@ -51,6 +55,8 @@ public sealed partial class SendSessionRemindersCommandHandler(
     ILogger<SendSessionRemindersCommandHandler> logger
 ) : ICommandHandler<SendSessionRemindersCommand, SessionRemindersResult>
 {
+    public const string JobName = "SendSessionReminders";
+
     public async ValueTask<SessionRemindersResult> Handle(
         SendSessionRemindersCommand command,
         CancellationToken cancellationToken
@@ -79,57 +85,126 @@ public sealed partial class SendSessionRemindersCommandHandler(
             due.Select(x => x.Booking).Distinct().ToList(),
             cancellationToken
         );
+        var items = due.Select(x => (BookingId: x.Booking.Id, SessionId: x.Session.Id)).ToList();
 
-        // Giữ chỗ trước khi gửi; thông báo trong ứng dụng lưu CÙNG lần lưu giữ chỗ (lô xung đột ⇒ không có thông báo).
-        foreach (var (booking, session) in due)
+        // Mỗi buổi một giao dịch (M4): xmin lệch ở một booking chỉ bỏ buổi đó, không bỏ cả lô.
+        var reminded = 0;
+        var failed = 0;
+        var abandoned = 0;
+        var skipped = false;
+        await failures.ProcessAsync(
+            JobName,
+            items,
+            item => item.SessionId,
+            async (item, ct) =>
+            {
+                var claim = await unitOfWork.ExecuteInTransactionAsync(
+                    inner => ClaimAsync(item.BookingId, item.SessionId, now, until, details, inner),
+                    ct
+                );
+                if (claim.IsFailure)
+                {
+                    skipped = true;
+                    LogBatchSkipped(logger, 1);
+                    return claim.Error!;
+                }
+
+                if (claim.Value is not { } claimed)
+                {
+                    return false;
+                }
+
+                switch (await SendBothAsync(claimed.Booking, claimed.Session, details, ct))
+                {
+                    case SendOutcome.Failed:
+                        failed++;
+                        await unitOfWork.ExecuteInTransactionAsync(
+                            inner => ReleaseAsync(item.BookingId, item.SessionId, inner),
+                            ct
+                        );
+                        break;
+                    case SendOutcome.MissingParty:
+                        // Lần sau cũng không có dữ liệu: giữ cờ đã nhắc, không chọn lại buổi này mãi.
+                        abandoned++;
+                        break;
+                    default:
+                        reminded++;
+                        break;
+                }
+
+                return true;
+            },
+            logger,
+            cancellationToken
+        );
+
+        return new SessionRemindersResult(reminded, failed, skipped, abandoned);
+    }
+
+    /// <summary>
+    /// Giữ chỗ một buổi (đánh dấu đã nhắc + thông báo trong ứng dụng, một lần lưu có kiểm <c>xmin</c>). <c>null</c> = không
+    /// còn cần nhắc (booking/buổi đã đổi). Xung đột ⇒ lỗi để <see cref="IUnitOfWork"/> rollback và dọn DbContext.
+    /// </summary>
+    private async Task<Result<(Booking Booking, BookingSession Session)?>> ClaimAsync(
+        Guid bookingId,
+        Guid sessionId,
+        DateTimeOffset now,
+        DateTimeOffset until,
+        ReminderDetails details,
+        CancellationToken cancellationToken
+    )
+    {
+        var booking = await bookings.GetByIdAsync(bookingId, cancellationToken);
+        var session = booking?.Sessions.FirstOrDefault(s => s.Id == sessionId);
+        if (booking is null || session is null || !IsDue(booking, session, now, until))
         {
-            session.MarkReminderSent();
-            AddInAppReminders(booking, session, details);
+            return Result<(Booking, BookingSession)?>.Success(null);
         }
 
+        session.MarkReminderSent();
+        AddInAppReminders(booking, session, details);
         try
         {
             await db.SaveChangesAsync(cancellationToken);
         }
         catch (ConcurrencyConflictException)
         {
-            LogBatchSkipped(logger, due.Count);
-            return new SessionRemindersResult(0, 0, true);
+            return BookingErrors.ConcurrencyConflict;
         }
-
-        var failed = 0;
-        var abandoned = 0;
-        foreach (var (booking, session) in due)
+        catch (TransientDatabaseConflictException)
         {
-            switch (await SendBothAsync(booking, session, details, cancellationToken))
-            {
-                case SendOutcome.Failed:
-                    session.ClearReminderSent();
-                    failed++;
-                    break;
-                case SendOutcome.MissingParty:
-                    // Lần sau cũng không có dữ liệu: giữ cờ đã nhắc, không chọn lại buổi này mãi.
-                    abandoned++;
-                    break;
-                default:
-                    break;
-            }
+            return BookingErrors.ConcurrencyConflict;
         }
 
-        if (failed > 0)
+        return Result<(Booking, BookingSession)?>.Success((booking, session));
+    }
+
+    /// <summary>Email gửi lỗi: bỏ cờ để lần chạy sau thử lại. Booking vừa bị sửa ⇒ giữ cờ (không nhắc lại).</summary>
+    private async Task<Result<bool>> ReleaseAsync(
+        Guid bookingId,
+        Guid sessionId,
+        CancellationToken cancellationToken
+    )
+    {
+        var booking = await bookings.GetByIdAsync(bookingId, cancellationToken);
+        var session = booking?.Sessions.FirstOrDefault(s => s.Id == sessionId);
+        if (session is null)
         {
-            try
-            {
-                await db.SaveChangesAsync(cancellationToken);
-            }
-            catch (ConcurrencyConflictException)
-            {
-                // Booking vừa bị sửa (vd. huỷ) giữa hai lần lưu: buổi lỗi giữ cờ, không nhắc lại.
-                LogRetryResetLost(logger, failed);
-            }
+            return false;
         }
 
-        return new SessionRemindersResult(due.Count - failed - abandoned, failed, false, abandoned);
+        session.ClearReminderSent();
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            LogRetryResetLost(logger, 1);
+            return BookingErrors.ConcurrencyConflict;
+        }
+
+        return true;
     }
 
     /// <summary>

@@ -1,8 +1,12 @@
 using System.Net;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.DependencyInjection;
 using TutorPlatform.Api.Hubs;
 using TutorPlatform.Application.Common.Realtime;
+using TutorPlatform.Application.Notifications;
+using TutorPlatform.Domain.Notifications;
+using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.IntegrationTests.Infrastructure;
 
 namespace TutorPlatform.IntegrationTests.Notifications;
@@ -94,6 +98,34 @@ public class NotificationEdgeCaseTests(ApiFactory factory) : DatabaseTest(factor
             hub.Connection.InvokeAsync("SendMessage", Guid.CreateVersion7(), new { }, Ct)
         );
         hub.Connection.State.ShouldBe(HubConnectionState.Connected);
+    }
+
+    [Fact]
+    public async Task ManyNotificationsInOneCommit_PushUnreadCountOncePerUser_WithFinalCount()
+    {
+        var student = await _s.StudentAsync("Học viên Lan");
+        var other = await _s.StudentAsync("Người khác");
+        await using var hub = await ConnectAsync(_s.StudentToken(student));
+        await using var otherHub = await ConnectAsync(_s.StudentToken(other));
+
+        await using (var scope = Factory.CreateScope())
+        {
+            var notifications = scope.ServiceProvider.GetRequiredService<INotificationService>();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var args = new NotificationArgs { ActorName = "Gia sư", SubjectName = "Toán" };
+            for (var i = 0; i < 3; i++)
+            {
+                notifications.Notify(student, NotificationType.SessionReminder, args);
+            }
+
+            notifications.Notify(other, NotificationType.SessionReminder, args);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        (await hub.WaitForAsync(RealtimeEventNames.UnreadCountChanged)).GetInt32().ShouldBe(3);
+        (await otherHub.WaitForAsync(RealtimeEventNames.UnreadCountChanged)).GetInt32().ShouldBe(1);
+        await hub.ShouldNotReceiveAsync(RealtimeEventNames.UnreadCountChanged);
+        await otherHub.ShouldNotReceiveAsync(RealtimeEventNames.UnreadCountChanged);
     }
 
     private Task<HubClient> ConnectAsync(string token) =>

@@ -1,3 +1,4 @@
+using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Results;
 
 namespace TutorPlatform.Application.Ai.Usage;
@@ -69,21 +70,34 @@ public sealed record AiQuotaDto(
     DateTimeOffset ResetsAt
 );
 
-/// <summary>Hạn mức ngày theo giờ Việt Nam (UTC+7, không có giờ mùa hè).</summary>
-public sealed class AiQuotaService(IAiUsageStore store, AiSettings settings, TimeProvider time)
+/// <summary>
+/// Hạn mức ngày theo múi giờ chung của hệ thống (<see cref="BookingSettings.TimeZone"/>, M5 — một nguồn múi giờ duy
+/// nhất, đúng cả khi múi giờ có giờ mùa hè).
+/// </summary>
+public sealed class AiQuotaService(
+    IAiUsageStore store,
+    AiSettings settings,
+    TimeProvider time,
+    BookingSettings booking
+)
 {
-    public static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
+    /// <summary>Ngày (theo múi giờ hệ thống) chứa thời điểm <paramref name="utc"/>.</summary>
+    public DateOnly DayOf(DateTimeOffset utc) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(utc, booking.TimeZone).DateTime);
 
-    /// <summary>Ngày Việt Nam chứa thời điểm <paramref name="utc"/>.</summary>
-    public static DateOnly DayOf(DateTimeOffset utc) =>
-        DateOnly.FromDateTime(utc.ToOffset(VietnamOffset).DateTime);
+    /// <summary>00:00 (theo múi giờ hệ thống) của ngày kế tiếp.</summary>
+    public DateTimeOffset NextReset(DateTimeOffset utc) => StartOfDay(DayOf(utc).AddDays(1));
 
-    /// <summary>00:00 giờ Việt Nam của ngày kế tiếp.</summary>
-    public static DateTimeOffset NextReset(DateTimeOffset utc)
+    /// <summary>00:00 của <paramref name="day"/> theo múi giờ hệ thống.</summary>
+    public DateTimeOffset StartOfDay(DateOnly day)
     {
-        var next = DayOf(utc).AddDays(1);
-        return new DateTimeOffset(next.ToDateTime(TimeOnly.MinValue), VietnamOffset);
+        var local = day.ToDateTime(TimeOnly.MinValue);
+        return new DateTimeOffset(local, booking.TimeZone.GetUtcOffset(local));
     }
+
+    /// <summary>Đổi <paramref name="utc"/> sang giờ địa phương của hệ thống.</summary>
+    public DateTimeOffset ToLocal(DateTimeOffset utc) =>
+        TimeZoneInfo.ConvertTime(utc, booking.TimeZone);
 
     /// <summary>Giữ chỗ một lượt chat; lỗi 429 <c>ai.quota_exceeded</c> (kèm Retry-After tới 00:00) nếu hết.</summary>
     public async Task<Error?> TryReserveChatAsync(Guid userId, CancellationToken cancellationToken)
