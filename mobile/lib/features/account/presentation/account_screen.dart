@@ -61,39 +61,59 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.xl),
           children: [
-            Row(
-              children: [
-                const AppAvatar(size: 64),
-                const SizedBox(width: AppSpacing.lg),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(color: theme.dividerColor),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        auth.user.fullName,
-                        style: theme.textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        auth.user.email,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: context.appColors.muted,
+                      const AppAvatar(size: 64),
+                      const SizedBox(width: AppSpacing.lg),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              auth.user.fullName,
+                              style: theme.textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              auth.user.email,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: context.appColors.muted,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.lg),
+                  const Divider(height: 1),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    l10n.accountCurrentRole(auth.activeRole.label(l10n)),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: context.appColors.muted,
+                    ),
+                  ),
+                  const RoleSwitcher(),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Text(
-              l10n.accountCurrentRole(auth.activeRole.label(l10n)),
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            const RoleSwitcher(),
-            const SizedBox(height: AppSpacing.xxl),
             OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: theme.colorScheme.error,
+                minimumSize: const Size.fromHeight(48),
+              ),
               onPressed: _signingOut ? null : _signOut,
               icon: const Icon(AppIcons.signOut, size: 20),
               label: Text(

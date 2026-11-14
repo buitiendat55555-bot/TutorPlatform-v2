@@ -100,7 +100,7 @@ class _AiComposerState extends State<AiComposer> {
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.sm,
-            AppSpacing.sm,
+            AppSpacing.lg,
             AppSpacing.sm,
           ),
           child: Column(

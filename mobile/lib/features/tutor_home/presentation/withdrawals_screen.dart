@@ -182,6 +182,9 @@ class WithdrawalsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
                   onPressed: canRequest
                       ? () => showWithdrawSheet(context, available: available)
                       : null,

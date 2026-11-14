@@ -101,3 +101,48 @@ Còn lại sau lượt 2 (ngoài các mục ở trên vẫn đúng, trừ mục 
 - Màn "không sửa" được chấm qua ảnh golden tĩnh; chưa có ảnh emulator, chưa chụp 1440/tablet, chưa chụp WebView VNPay.
 - Trợ giảng: nút sao chép đứng một mình dưới câu trả lời hơi trống; đề trắc nghiệm hiển thị `x^2` nguyên văn (dữ liệu mẫu, chưa dựng công thức).
 - Thông báo: giờ tương đối tính lúc dựng màn, không tự nhảy theo phút khi để yên.
+
+## Lượt 3: màn còn lại và soát lại ảnh
+
+Nói thật về ảnh: toàn bộ ảnh `mobile-*` là **ảnh golden từ widget test** (Flutter 3.47.9 trong Docker, font thật, 390x844 @3x), không phải ảnh emulator hay máy thật; không có thanh trạng thái, bàn phím, WebView VNPay, video thật, chuyển động.
+
+Màn mới được chụp và nâng (chưa có ở lượt 1-2): Tin nhắn (danh sách hội thoại), Tài khoản, Tổng quan gia sư, Rút tiền. Ảnh mới: `mobile-<tin-nhan|tai-khoan|gia-su-cua-toi|rut-tien>-<sang|toi>-<truoc|sau>.png`. Màn chưa chụp riêng (chỉ có widget test, chưa nâng): chi tiết lịch học, lịch dạy của gia sư, quản trị, trợ giảng (danh sách hội thoại, gợi ý gia sư, thẻ ôn tập), quên mật khẩu/đăng ký/kiểm tra email.
+
+| Màn | Lỗi thấy ở ảnh trước | Đã sửa |
+|---|---|---|
+| Tin nhắn | Ngày tuyệt đối `07/01/2030` cho mọi hội thoại; hội thoại chưa đọc chỉ khác độ đậm | Giờ tương đối (`formatAgo`, cùng quy tắc với Thông báo); hội thoại chưa đọc có nền `surface` nổi trên nền trang |
+| Tài khoản | Thông tin trôi trên nền trang, vai trò là một dòng chữ lẻ, nút đăng xuất cùng tông với hành động thường | Thẻ `surface` viền 1px gom ảnh, tên, email, vai trò; đăng xuất full-width tông `danger`; công tắc vai trò có khoảng cách riêng |
+| Tổng quan gia sư | Đạt (đã kiểm sáng/tối). Fixture ban đầu để yêu cầu chờ duyệt mang nhãn "Đã xác nhận": lỗi dữ liệu mẫu, đã sửa fixture | Không sửa mã |
+| Rút tiền | Nút "Yêu cầu rút tiền" chỉ rộng nửa màn, lệch so với các khối full-width | Full-width, cao 48dp |
+| Khám phá | Thẻ Trợ giảng AI: tiêu đề và "Mở trợ giảng" chung một dòng, chen sát nhau | Tiêu đề, mô tả, rồi "Mở trợ giảng" ở dòng riêng |
+| Tìm gia sư | Gợi ý ô tìm bị cắt `Tìm gia sư, môn ...` vì nút Bộ lọc chiếm chỗ | Gợi ý ngắn riêng cho màn này: "Tên hoặc môn học" |
+| Đặt lịch (công tắc lặp lại) | Công tắc tắt gần như không thấy (nền `primarySoft`, không viền) | `SwitchTheme`: tắt có viền + thumb `muted`, bật là `primary` |
+| Trợ giảng (thread) | Khung nhập lệch phải (lề phải 8, lề trái 16) so với thẻ trả lời | Lề phải 16 |
+
+### Soát lại ảnh (từng ảnh, đã mở xem)
+
+Ký hiệu: OK = đạt; đã sửa = lỗi tìm thấy và chụp lại ảnh `sau`.
+
+| Ảnh (sáng/tối) | Kết quả |
+|---|---|
+| dang-nhap | OK. Khoảng trống dưới là do không có bàn phím trong golden |
+| kham-pha | đã sửa thẻ Trợ giảng AI. Chip môn bị cắt mép phải là cuộn ngang, chủ ý |
+| tim-gia-su | đã sửa gợi ý bị cắt. Còn: dòng khu vực của thẻ đầu bị cắt `Quận 1, ...` khi chuỗi dài (chưa sửa) |
+| tim-gia-su đang tải / rỗng / lỗi | OK. Trạng thái rỗng có 1 hành động, lỗi dùng tông `danger` |
+| ho-so-gia-su | OK. Nút "Nhắn tin" vẫn hơi nặng (đã ghi từ lượt 1) |
+| dat-lich | đã sửa công tắc tắt. Ô T7 cắt mép phải là dải ngày cuộn ngang |
+| thanh-toan | OK |
+| ket-qua-thanh-toan, ket-qua-nap-vi | OK. Nội dung canh giữa theo chiều dọc nên trống nhiều ở trên, chấp nhận được |
+| lich-hoc (+ đang tải / rỗng / lỗi) | OK. Skeleton là khối chữ nhật phẳng, chưa mô phỏng ô ngày và nhãn (chưa làm) |
+| vi (+ trạng thái) | OK. Khoảng cách giữa dòng ngày và dòng nhãn hơi lớn do vùng chạm 48dp (đã ghi) |
+| thong-bao | OK. Nút "Đánh dấu đã đọc hết" sát mép phải (lề ~12dp), vẫn vừa |
+| chat | OK. Dải ngày cuối hiện "Hôm nay" còn ngày đầu `07/01/2030` do fixture dùng năm 2030 và tin vừa gửi dùng giờ thật: lỗi dữ liệu mẫu, không phải lỗi giao diện |
+| phong-hoc | OK về token và vùng chạm (nút 64dp); video là khung giữ chỗ nên không đánh giá được hình thật |
+| tro-giang-thread | đã sửa lề khung nhập. Nút sao chép đứng riêng dưới câu trả lời hơi trống (đã ghi) |
+| tro-giang-tai-lieu | OK |
+| tro-giang-on-tap | OK về bố cục. `x^2` hiện nguyên văn (dữ liệu mẫu, chưa dựng công thức) |
+| tin-nhan, tai-khoan, rut-tien, gia-su-cua-toi | xem bảng trên |
+
+Chưa làm: ảnh 1440/tablet, ảnh emulator, WebView VNPay, trạng thái tải/rỗng/lỗi của màn mới, các màn "chưa chụp riêng" ở trên. Không đụng `nextAvailableAt`/`avatarUrl` (backend đang làm).
+
+Kiểm thử lượt 3 (container Flutter 3.47.9): xem mô tả PR.

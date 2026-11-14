@@ -83,7 +83,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       textInputAction: TextInputAction.search,
                       onSubmitted: _submit,
                       decoration: InputDecoration(
-                        hintText: l10n.discoverSearchHint,
+                        hintText: l10n.searchHintShort,
                         prefixIcon: const Icon(AppIcons.magnifyingGlass),
                       ),
                     ),

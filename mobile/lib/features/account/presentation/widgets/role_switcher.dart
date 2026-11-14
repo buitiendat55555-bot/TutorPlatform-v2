@@ -30,6 +30,7 @@ class RoleSwitcher extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SizedBox(height: AppSpacing.md),
         Text(
           l10n.accountSwitchRole,
           style: Theme.of(context).textTheme.labelLarge,
