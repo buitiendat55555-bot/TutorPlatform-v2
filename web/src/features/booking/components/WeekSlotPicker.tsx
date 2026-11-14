@@ -386,7 +386,7 @@ function MobileList({
       <div
         role="group"
         aria-label={t.daysLabel}
-        className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1"
+        className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1"
       >
         {days.map((d, i) => (
           <button
