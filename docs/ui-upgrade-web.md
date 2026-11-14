@@ -8,20 +8,14 @@ Ngày bắt đầu 13/11/2026, nhánh `chat-luong-ra-soat-toan-he-thong`. Chuẩ
 - Ảnh: script Playwright riêng (scratchpad) chụp 1440×900 và 390×844, sáng và tối, cả trang; lưu `docs/screenshots/nang-cap-ui/<màn>-<1440|390>-<sang|toi>-<truoc|sau>.png`. Màn: trang chủ, tìm gia sư, hồ sơ gia sư, đặt lịch (bước 1/2/3), thanh toán, kết quả thanh toán, lịch học, ví, tin nhắn, phòng học (sảnh + ngăn trợ giảng; thông tin phòng giả lập vì seed không có buổi đang mở), trợ giảng (chat, tài liệu, ôn tập), dashboard gia sư, admin.
 
 ## Tiến độ
-- [x] Dựng môi trường, chụp ảnh TRƯỚC.
-- [ ] Trang chủ
-- [ ] Thẻ gia sư + tìm gia sư
-- [ ] Hồ sơ gia sư
-- [ ] Đặt lịch
-- [ ] Ví
-- [ ] Lịch học, tin nhắn, phòng học, trợ giảng, dashboard gia sư, admin
-- [ ] Kết quả thanh toán: `outcome=CreditedToWallet` (mục 6, backend 17f535f)
-- [ ] Chụp ảnh SAU, lint/tsc/vitest/build/e2e/axe
+- [x] Ảnh TRƯỚC (72 ảnh web) và SAU (72 ảnh) cho 18 màn × 1440/390 × sáng/tối.
+- [x] Đã sửa: trang chủ, thẻ gia sư + tìm gia sư, hồ sơ gia sư, tóm tắt đặt lịch, ví (dòng giao dịch), kết quả thanh toán (kèm mục 6).
+- [ ] Chưa sửa (chỉ chụp trước/sau để đối chiếu, khác biệt duy nhất là avatar và ký hiệu ₫): lịch học, tin nhắn, phòng học, trợ giảng, dashboard gia sư, admin.
 
 ## Đã đổi gì và vì sao
 
 ### Nền chung
-- `Money`: ký hiệu `₫` tách thành `<span>` chữ sans, cỡ 0,72em. Lý do: ở ví và thẻ gia sư số tiền dùng Lora cỡ lớn, glyph `₫` của Lora (chữ đ gạch chân đậm) lấn át con số (ảnh `vi-1440-sang-truoc`). `textContent` không đổi nên test/E2E giữ nguyên.
+- Ký hiệu `₫` trong chữ serif: thêm họ font `TP Dong` (`@font-face` phủ riêng U+20AB bằng Be Vietnam Pro tự host) đứng đầu `--font-serif`. Lý do: glyph `₫` của Lora (đ gạch chân đậm) lấn át con số ở cỡ lớn (ảnh `vi-1440-sang-truoc`). Bản đầu tách `₫` thành `<span>` làm hỏng 6 test `getByText` nên đã bỏ; cách unicode-range giữ nguyên một nút văn bản. Đây là thay đổi token (`tokens.css`), không thêm font mới.
 - `index.css`: thêm utility `bg-ruled` — giấy kẻ dòng bằng vạch ngang màu `border` (70 %) cách 2rem. Đây là hoạ tiết cho motif "sổ ghi chép" (skill mục 8), không phải gradient màu; dùng cho hero, khối trợ giảng và vùng hội thoại trợ giảng.
 - `main.tsx`: nạp thêm Lora italic (tự host) cho phần nhấn tiêu đề.
 
@@ -35,5 +29,36 @@ Ngày bắt đầu 13/11/2026, nhánh `chat-luong-ra-soat-toan-he-thong`. Chuẩ
 - Sau: `Avatar` chọn theo hash id thêm nền (`primary-soft`/`muted`), cổ áo (3), kính — mỗi người một dáng, có `ring-1 ring-border` để khung ảnh rõ trên `surface`; vẫn không dùng chữ viết tắt (API chưa có `avatarUrl`). Thẻ dạng hàng: ảnh 112px, giá/giờ serif 28px `tabular-nums` căn phải (cùng giọng với thẻ số dư ví), "Xem hồ sơ" có mũi tên và sáng `primary-soft` khi rê cả thẻ (`group-hover`, 200ms); chip môn nền `background` để tách khỏi thẻ. Thẻ dạng ô (trang chủ): mũi tên góc phải hiện khi rê/focus. Số kết quả "12 gia sư phù hợp" lên serif 22px cho phân cấp rõ.
 - Ảnh: `tim-gia-su-*`, `trang-chu-*`.
 
+### Hồ sơ gia sư ()
+- Trước: tên + một dòng chữ phụ, thẻ giá phẳng.
+- Sau: nhãn "Hồ sơ đã được duyệt" (đúng sự thật: chỉ hồ sơ admin duyệt mới công khai), tên serif 36/48px, dải 3 ô đánh giá / kinh nghiệm / hình thức; thẻ đặt lịch có vạch , học phí serif 36px, ghi chú escrow ngăn bằng viền đứt (kiểu vé). Ảnh .
+
+### Đặt lịch và ví (, )
+- Tóm tắt đặt lịch: vạch  trên, tổng tiền serif 28px sau đường đứt nét — cùng họ "biên lai" với thẻ số dư ví. Lưới tuần giữ nguyên (đã đúng chữ ký: ô trống viền đứt, ô chọn nền ).
+- Ví < 768px: mỗi giao dịch từ 5 dòng rời còn 3 dòng (ngày + trạng thái; nội dung + số tiền; số dư sau), số tiền luôn thẳng cột phải; rê chuột có nền nhẹ 150ms. Ảnh , .
+
+### Kết quả thanh toán (, ) — mục 6
+- Client sinh lại từ API dựng ở commit backend 17f535f:  có  và .
+-  + : tiêu đề "Đã nạp vào ví", nêu số tiền, "Trạng thái lịch: …", nút "Đặt lại" (tới tìm gia sư, vì DTO không có tutorId) và "Xem ví"; không còn "Thanh toán thành công" hay link tới lịch. Thêm 2 test vitest.
+- Khối kết quả thành biên lai trên  với vạch màu theo kết quả. Ảnh .
+
+## Tự chấm theo danh sách CẤM (sau khi sửa)
+- Gradient/blob/glass: không có.  là vạch kẻ 1px màu , không phải nền gradient màu.
+- Bo góc/bóng đồng loạt: thẻ 12px, nút 8px, ảnh 16px; bóng chỉ ở thẻ gia sư nổi trên hero.
+- Lưới 3 thẻ icon tròn: không có; 3 cam kết ở hero là danh sách chữ có dấu kiểm.
+- Icon: Phosphor; không emoji; không icon trong ô màu lặp lại.
+- Font: Lora (thêm italic) + Be Vietnam Pro; tiêu đề căn trái.
+- Số liệu bịa / ảnh stock: không có. Không thêm ảnh ngoài nên  không đổi.
+-  ≤ 2 chỗ/màn: trang chủ dùng gạch eyebrow + vạch lề tờ giấy, cộng sao đánh giá trong thẻ gia sư (sao là ngoại lệ đã có từ trước) — sát ngưỡng, xem mục dưới.
+
 ## Điều chưa ưng / chưa làm
-(điền cuối)
+- Chưa nâng cấp: lịch học, tin nhắn, phòng học, trợ giảng (vùng hội thoại chưa dùng ), dashboard gia sư, admin. Các màn này vốn đã đúng token, nhưng dashboard gia sư và admin còn thưa.
+- Thẻ gia sư chưa có "khung giờ trống gần nhất" (chữ ký mục 8):  không trả lịch rảnh, cần backend.
+- Avatar vẫn là hình vẽ vì API chưa có ; hero dùng minh hoạ nét thay ảnh thật.
+- Trang chủ: điểm nhấn cam xuất hiện 3 loại (eyebrow, vạch lề, sao) — nếu chặt theo quy tắc 1–2 chỗ thì nên bỏ vạch lề.
+- Nút "Đặt lại" ở màn "Đã nạp vào ví" dẫn tới tìm gia sư chứ chưa về đúng gia sư cũ.
+- Commit ee13718 (trang chủ) chứa bản  tách span làm 6 test vitest đỏ; đã sửa ở b7f6753.
+- Chưa chạy lại  ; chỉ đo axe + cuộn ngang.
+
+## Kiểm thử
+(điền bên dưới)
