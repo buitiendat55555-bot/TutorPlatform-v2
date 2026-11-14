@@ -8,8 +8,9 @@ Ngày 13–14/11/2026, nhánh `chat-luong-ra-soat-toan-he-thong`. Chuẩn bắt 
 - Ảnh: script Playwright (scratchpad) chụp 1440×900 và 390×844, sáng và tối; lưu `docs/screenshots/nang-cap-ui/<màn>-<1440|390>-<sang|toi>-<truoc|sau>.png`. 18 màn: trang chủ, tìm gia sư, hồ sơ gia sư, đặt lịch (bước 1/2/3), thanh toán, kết quả thanh toán, lịch học, ví, tin nhắn, phòng học (sảnh + ngăn trợ giảng; thông tin phòng giả lập vì seed không có buổi đang mở), trợ giảng (chat, tài liệu, ôn tập), dashboard gia sư, admin. 72 ảnh trước + 72 ảnh sau.
 
 ## Tiến độ
-- [x] Đã sửa: trang chủ, thẻ gia sư + tìm gia sư, hồ sơ gia sư, tóm tắt đặt lịch, ví (dòng giao dịch), kết quả thanh toán (kèm mục 6).
-- [ ] Chưa sửa (có ảnh trước/sau để đối chiếu; khác biệt chỉ là avatar và ký hiệu ₫): lịch học, tin nhắn, phòng học, trợ giảng, dashboard gia sư, admin.
+- [x] Lượt 1: trang chủ, thẻ gia sư + tìm gia sư, hồ sơ gia sư, tóm tắt đặt lịch, ví, kết quả thanh toán (kèm mục 6).
+- [x] Lượt 2: lịch học, trợ giảng, bỏ vạch lề trang chủ, "Đặt lại" về đúng gia sư, chạy `search.py`, axe cho thanh toán + kết quả.
+- [x] Đã soát, không sửa (lý do ở mục "Lượt 2"): tin nhắn, phòng học, dashboard gia sư, admin.
 
 ## Đã đổi gì và vì sao
 
@@ -38,29 +39,38 @@ Ngày 13–14/11/2026, nhánh `chat-luong-ra-soat-toan-he-thong`. Chuẩn bắt 
 - `status=Succeeded` + `outcome=CreditedToWallet`: tiêu đề "Đã nạp vào ví", nêu số tiền, "Trạng thái lịch: …", nút "Đặt lại" và "Xem ví"; không còn "Thanh toán thành công" hay link tới lịch. Thêm 2 test vitest.
 - Khối kết quả thành biên lai trên `surface` với vạch màu theo kết quả.
 
-## Tự chấm theo danh sách CẤM (sau khi sửa)
-- Gradient / blob / glass: không có.
-- Bo góc và bóng đồng loạt: thẻ 12px, nút 8px, ảnh 16px; bóng chỉ ở thẻ gia sư nổi trên hero.
-- Lưới 3 thẻ icon tròn: không có; 3 cam kết ở hero là danh sách chữ có dấu kiểm.
-- Icon Phosphor, không emoji, không icon trong ô màu lặp lại.
-- Font Lora + Be Vietnam Pro, tiêu đề căn trái.
-- Không số liệu bịa, không ảnh stock. Không thêm ảnh ngoài nên `docs/credits.md` không đổi.
+### Lượt 2 (14/11)
+- **Lịch học** (`BookingRow.tsx`): ô ngày thành "trang lịch" có dải thứ nền `primary-soft` (buổi đã qua: `muted`); giờ học in đậm màu chữ chính vì trước đó giờ chìm trong dòng chữ phụ; dòng có nền nhẹ khi rê. Không nhóm theo ngày: ô ngày đã mang thông tin này, nhóm thêm sẽ lặp và đổi cấu trúc danh sách mà test đang dựa vào.
+- **Trợ giảng** (`AssistantThread.tsx`, `AssistantPage.tsx`): câu hỏi thành đề mục serif 18px (kiểu sổ ghi chép); ở màn hẹp cột trái bị ẩn khi mở hội thoại nên nhãn "Chạy trên máy · không gửi dữ liệu ra ngoài" trước đây biến mất — nay hiện ngay dưới tiêu đề hội thoại. Trích dẫn `[n]` và khối trả lời trên "giấy" đã đúng chữ ký, giữ nguyên. Không phủ `bg-ruled` lên vùng hội thoại vì vạch kẻ chạy sau chữ đề mục làm khó đọc. Ảnh mới `tro-giang-thread-*-sau.png` (hội thoại có câu trả lời từ AI Fake; không có ảnh "trước" tương ứng).
+- **Trang chủ**: bỏ vạch lề `highlight` trên tờ giấy; điểm nhấn cam còn gạch eyebrow và sao đánh giá.
+- **Đã nạp vào ví**: "Đặt lại" tra `tutorId` qua `GET /api/bookings/{id}` (API sẵn có, học viên là chủ lịch) và dẫn tới `/dat-lich/{tutorId}`; chưa tra được thì về tìm gia sư. Test vitest đã cập nhật.
+- **Tin nhắn — không sửa**: bong bóng theo đúng thiết kế §4.14 (của mình `primary-soft`, đối phương `surface` viền, góc phía người gửi 4px, giờ theo nhóm 5 phút); đây là chat người–người nên bong bóng là hợp lý, chỉ trợ giảng mới cấm.
+- **Phòng học — không sửa**: thanh điều khiển, bảng trắng và ngăn trợ giảng đúng token, không vi phạm mục CẤM.
+- **Dashboard gia sư, admin — không sửa**: số liệu đã serif `tabular-nums`, lưới chặt. Còn thưa ở 1440px vì dữ liệu seed ít; không thêm ô số liệu khi API chưa có số thật.
+
+### Rà bằng `ui-ux-pro-max` (`search.py --domain ux`, chạy qua Docker `python:3-slim`)
+| Truy vấn | Gợi ý chính | Đối chiếu |
+|---|---|---|
+| focus visible keyboard | vòng focus cho mọi điều khiển, không bỏ outline | Đạt: link kéo giãn của thẻ gia sư, nút mới đều có `focus-visible:ring-2 ring-primary/40` |
+| touch target size | web theo WCAG 24×24, native 44/48 | Đạt: nút mới dùng `Button` (44px ở màn hẹp) |
+| empty state action | thông điệp + hành động | Không đổi trạng thái rỗng trong đợt này |
+| reduced motion animation | tôn trọng `prefers-reduced-motion`, 1–2 phần tử chuyển động | Đạt: chỉ thêm transition màu/opacity 150–200ms, quy tắc chung trong `index.css` vẫn áp |
+| loading skeleton feedback | skeleton giữ bố cục | Đã chỉnh skeleton thẻ gia sư theo kích thước ảnh mới 112px |
+| hover feedback transition | không dựa riêng vào hover cho hành động chính | Đạt: mũi tên ở thẻ ô chỉ trang trí, cả thẻ vẫn là link; cũng hiện khi focus |
+
+Không có gợi ý nào đòi sửa thêm. Không lấy màu, font hay style từ skill này.
 
 ## Điều chưa ưng / chưa làm
-- Chưa nâng cấp: lịch học, tin nhắn, phòng học, trợ giảng (vùng hội thoại chưa dùng `bg-ruled`), dashboard gia sư, admin. Dashboard gia sư và admin còn thưa.
 - Thẻ gia sư chưa có "khung giờ trống gần nhất" (chữ ký mục 8): `TutorSummaryDto` không trả lịch rảnh, cần backend.
 - Avatar vẫn là hình vẽ vì API chưa có `avatarUrl`; hero dùng minh hoạ nét thay ảnh thật.
-- Trang chủ có 3 loại điểm nhấn cam (gạch eyebrow, vạch lề tờ giấy, sao đánh giá) — nếu áp chặt quy tắc 1–2 chỗ thì nên bỏ vạch lề.
-- Nút "Đặt lại" ở màn "Đã nạp vào ví" dẫn tới tìm gia sư, chưa về đúng gia sư cũ (DTO không có `tutorId`).
 - Commit ee13718 (trang chủ) chứa bản `Money` tách span làm 6 test vitest đỏ; đã sửa ở b7f6753.
-- Skill `ui-design-system` chưa được cập nhật để ghi `bg-ruled` và `TP Dong`.
-- Chưa chạy `search.py` của `ui-ux-pro-max`; phần soát chỉ gồm axe, cuộn ngang và soi ảnh.
+- Skill `ui-design-system` CHƯA được cập nhật: tệp trong `.claude/skills/` là chỉ dẫn cho agent, cần người dùng trực tiếp đồng ý mới sửa. Đề xuất thêm vào mục 9 (Web): "utility `bg-ruled` (giấy kẻ dòng, vạch 1px màu `border`, chỉ cho motif sổ ghi chép); họ font `TP Dong` đứng đầu `--font-serif`, chỉ phủ U+20AB để ký hiệu ₫ dùng glyph Be Vietnam Pro".
 - Ảnh chụp cả trang ở 390px có thanh dính đáy nằm giữa ảnh (do cách chụp, không phải lỗi bố cục).
 
-## Kiểm thử (14/11/2026, sau commit cuối về mã)
+## Kiểm thử (14/11/2026, sau commit mã cuối e33a0ec)
 - `npm run lint`: sạch. `prettier --check src`: sạch. `tsc -b`: sạch.
 - vitest: 38 tệp, 409/409.
 - `npm run build`: thành công.
-- Playwright E2E: 49/49 (API Docker ở 17f535f, AI Fake, bí mật tạm).
-- `e2e:pages` (CSP): 5/5.
-- axe (wcag2a/2aa/21a/21aa/22aa, mọi mức độ): 0 vi phạm / 52 lượt (13 trang × 1440/390 × sáng/tối); không trang nào cuộn ngang. Trang kết quả thanh toán chỉ được đo ở trạng thái "thiếu mã giao dịch"; trang thanh toán chưa đo axe riêng.
+- Playwright E2E: 49/49 (API Docker ở 17f535f, AI Fake, bí mật tạm). `e2e:pages` (CSP): 5/5.
+- axe (wcag2a/2aa/21a/21aa/22aa, mọi mức độ): 0 vi phạm / 52 lượt (13 trang × 1440/390 × sáng/tối), không trang nào cuộn ngang.
+- axe trong luồng thật: trang thanh toán (lịch đang giữ chỗ), trang kết quả có mã giao dịch (thành công), hội thoại trợ giảng có câu trả lời — mỗi trang 4 biến thể, không vi phạm nào được báo. Trạng thái "Đã nạp vào ví" chỉ có test vitest, chưa đo axe trên trình duyệt.
