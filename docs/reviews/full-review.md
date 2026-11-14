@@ -9,7 +9,15 @@ Tổng hợp hai phần do agent fable thực hiện trên nhánh `chat-luong-ra
 | Trung bình | 5 | 1 |
 | Thấp | 9 | 9 |
 
-**Trạng thái xử lý** (cập nhật khi sửa): C1 và M1 (rò hạn mức chat) được sửa trong đợt này, backend trước, web/mobile sau. Các mục Trung bình/Thấp còn lại là backlog, không chặn.
+**Trạng thái xử lý** (cập nhật 2026-11-15):
+
+| Mục | Trạng thái | Commit |
+|---|---|---|
+| C1 (thanh toán sau khi lịch hết hạn, UI báo thành công) | Đã sửa: `PaymentDto.Outcome` ở backend; web và mobile báo "Đã nạp vào ví" | backend `17f535f`, web `a5c6405`, mobile `2fd1f81` |
+| M1 của phần mã/kiến trúc (rò hạn mức chat khi huỷ lúc chờ cổng sinh) | Đã sửa | `17f535f` |
+| Mọi mục còn lại (Trung bình, Thấp của cả hai phần, kể cả M1 bảo mật về refresh token trong `localStorage`) | Backlog, không chặn; liệt kê ở mục "Backlog sau rà soát" cuối tệp | — |
+
+Số hiệu M1 xuất hiện hai lần: M1 của phần mã/kiến trúc (hạn mức chat, đã sửa) khác M1 của phần bảo mật lần hai (refresh token web, chưa sửa, chấp nhận rủi ro theo ADR 0002/0010).
 
 ---
 
@@ -233,3 +241,52 @@ Không có.
 - Không dựng môi trường Docker để khai thác thật; không chạy DAST. Mọi kết luận "đạt" là từ đọc mã và test hiện có trong repo.
 - Không đọc `.env` thật, không in bí mật.
 - Các handler trong `Bookings/Actions` (confirm/reject/complete/no-show) chưa đọc từng dòng lần này; dựa trên mẫu chung của nhóm và test tích hợp GĐ2.
+
+---
+
+# Backlog sau rà soát
+
+Chưa sửa trong đợt này (không có Nghiêm trọng; Cao duy nhất C1 đã sửa). Nội dung lấy nguyên từ hai báo cáo ở trên; chi tiết tệp:dòng và cách sửa xem mục tương ứng.
+
+## Mã và kiến trúc
+
+Trung bình:
+- **M2** Hằng số chính sách (giữ chỗ 15 phút, huỷ miễn phí 24 giờ, vào lớp ±15/30 phút) bị nhân bản cứng ở web và mobile trong khi backend đọc từ cấu hình. Hướng sửa: DTO trả mốc tuyệt đối (`paymentExpiresAt`, `cancellableUntil`) hoặc `GET /api/config`.
+- **M3** Thông báo sau commit mở một scope, một COUNT và một push cho mỗi thông báo, tuần tự (`NotificationDelivery.cs`, `PostCommitActions.cs`). Hướng sửa: gom theo `userId` trong một lần flush.
+- **M4** Nhắc lịch xử lý cả lô trong một `SaveChanges`; xmin lệch ở một booking thì bỏ cả lô (`SendSessionRemindersCommand.cs`). Hướng sửa: mỗi buổi một giao dịch qua `JobFailureTracker`.
+- **M5** Hai cơ chế múi giờ song song (offset +7 cố định ở AI quota, `TimeZoneInfo` ở booking). Hướng sửa: một `TimeZoneSettings` dùng chung.
+
+Thấp:
+- **L1** Client ngắt giữa lúc handler trả về và `response.StartAsync`: tin user mồ côi, hạn mức chat bị trừ.
+- **L2** Thông điệp huỷ sai ngữ cảnh khi lịch `Confirmed` không còn buổi sắp tới.
+- **L3** Backend không kiểm `Booking.Mode == Online` khi vào phòng học (client có ẩn nút).
+- **L4** `PostCommitInterceptor.Flush` đồng bộ dùng sync-over-async.
+- **L6** Mobile `joinOpensSoon` dùng lại hằng `freeCancelWindow`.
+- **L7** `BookingSummaryDto` thiếu `nextSessionId`/`nextSessionEndsAt`, `BookingDto` thiếu `paymentExpiresAt`.
+- **L8** Không có OpenAPI JSON trong repo để diff trong CI; `schema.ts` từng sửa tay.
+- **L9** `ExecuteSqlRawAsync` cho `SET LOCAL hnsw.*` nên đổi sang `ExecuteSqlAsync`.
+- L5 là ghi nhận "không cần sửa".
+
+## Bảo mật (lần hai)
+
+Trung bình:
+- **M1 (bảo mật)** Web lưu refresh token 7 ngày trong `localStorage["tp.rt"]`: XSS thành chiếm phiên bền. Hướng sửa: cookie `HttpOnly; Secure; SameSite=Strict` cho web, hoặc rút `RefreshTokenDays` web xuống 1 ngày; nếu không đổi thì ghi rõ trong báo cáo là rủi ro đã chấp nhận (ADR 0002/0010).
+
+Thấp:
+- **L1** Access token còn dùng được tới 15 phút sau khi khoá tài khoản hoặc đặt lại mật khẩu.
+- **L2** `ReadHubAccessTokenFromQuery` nhận token qua query cho mọi đường dẫn `/hubs`, kể cả `negotiate`.
+- **L3** Xem bằng cấp qua `window.open` + blob mất `CSP: sandbox`; cần giữ allowlist và thêm test SVG bị từ chối.
+- **L4** Rate limiter, presence, bảng trắng, cổng AI nằm trong bộ nhớ tiến trình; chỉ đúng khi một instance (ghi rõ trong ADR 0015/`render.yaml`).
+- **L5** Các POST/PUT/DELETE ghi (bằng cấp, hồ sơ, lịch rảnh, huỷ/xác nhận lịch, `DELETE /api/ai/*`) chưa có rate limit riêng.
+- **L6** Bộ lọc jailbreak chỉ dựa trên mẫu không dấu; chưa NFKC và bỏ ký tự zero-width.
+- **L7** `GET /api/tutors/{id}/busy` công khai trả khoảng bận 31 ngày (chấp nhận hoặc yêu cầu đăng nhập).
+- **L8** `POST /api/payments/simulator` không cần đăng nhập; chỉ bật ở Dev/Testing, cần hạn chế khi bật ở demo.
+- **L9** Ghi nhận bổ sung, giữ mức Thấp (không có host-header injection).
+
+## Cần backend để UI hiển thị đúng
+
+Hai trường backend còn thiếu, UI web và mobile đang bỏ qua thay vì bịa dữ liệu (xem `docs/ui-upgrade-web.md`, `docs/ui-upgrade-mobile.md`):
+1. `nextAvailableAt` trong `TutorSummaryDto` (kết quả tìm kiếm) để thẻ gia sư hiện "Trống tối nay 19:00".
+2. `avatarUrl` cho người dùng/gia sư để thay ảnh đại diện vẽ tay bằng ảnh thật.
+
+Ngoài ra, nếu cần bỏ cách vòng ở web: `tutorId` trong `PaymentDto` (hiện `PaymentDto` chưa có; nút "Đặt lại" ở trang "Đã nạp vào ví" phải tra thêm `GET /api/bookings/{id}` để lấy `tutorId`).
