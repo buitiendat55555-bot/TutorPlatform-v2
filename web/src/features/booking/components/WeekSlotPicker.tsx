@@ -332,8 +332,11 @@ function DesktopGrid({ grid, durationMinutes, value, onChange, invalid, describe
                   )}
                 >
                   {isStart && selectedEnd ? (
-                    <span className="px-0.5 text-xs leading-none tracking-tight whitespace-nowrap tabular-nums">
-                      {formatTime(cell.startsAt)}–{formatTime(selectedEnd)}
+                    // Hai dòng (giờ bắt đầu / –giờ kết thúc): ô 7 cột ở 1440px chỉ rộng ~75px nên
+                    // "08:00–09:30" một dòng bị cắt.
+                    <span className="flex flex-col items-center gap-0.5 text-xs leading-none whitespace-nowrap tabular-nums">
+                      <span>{formatTime(cell.startsAt)}</span>
+                      <span className="font-normal">–{formatTime(selectedEnd)}</span>
                     </span>
                   ) : cell.state === 'busy' && !selected ? (
                     <span aria-hidden="true">{t.busy}</span>
