@@ -49,6 +49,19 @@ const dayKey = (iso: string) => {
   return `${p.year}-${p.month}-${p.day}`
 }
 
+/** Vạch ngày như dòng kẻ trong sổ: hai đường mảnh, ngày ở giữa. */
+function DaySeparator({ iso }: { iso: string }) {
+  return (
+    <div className="flex items-center gap-3 py-3">
+      <span aria-hidden="true" className="h-px flex-1 bg-border" />
+      <p className="text-xs font-medium text-muted-foreground">
+        <time dateTime={iso}>{formatLongDate(iso)}</time>
+      </p>
+      <span aria-hidden="true" className="h-px flex-1 bg-border" />
+    </div>
+  )
+}
+
 function ThreadSkeleton() {
   return (
     <div role="status" className="flex flex-1 flex-col justify-end gap-4 p-4">
@@ -241,7 +254,7 @@ export function MessageThread({ conversation, myId, myRole, realtime }: MessageT
       aria-label={counterpart.fullName}
       className="flex h-full min-h-0 flex-col bg-background"
     >
-      <header className="flex min-h-16 items-center gap-3 border-b border-border px-2 py-2 sm:px-4">
+      <header className="flex min-h-16 items-center gap-3 border-b border-border bg-surface px-2 py-2 sm:px-4">
         <Button asChild variant="ghost" size="icon" className="md:hidden">
           <Link to="/tin-nhan" aria-label={t.back}>
             <ArrowLeftIcon aria-hidden="true" />
@@ -306,7 +319,9 @@ export function MessageThread({ conversation, myId, myRole, realtime }: MessageT
                 </Button>
               ) : (
                 bubbles.length > 0 && (
-                  <span className="text-xs text-muted-foreground">{t.beginning}</span>
+                  <span className="rounded-full border border-dashed border-border px-3 py-1 text-xs text-muted-foreground">
+                    {t.beginning}
+                  </span>
                 )
               )}
             </div>
@@ -326,9 +341,7 @@ export function MessageThread({ conversation, myId, myRole, realtime }: MessageT
               return (
                 <Fragment key={b.key}>
                   {newDay && (
-                    <p className="py-3 text-center text-xs text-muted-foreground">
-                      {formatLongDate(b.sentAt)}
-                    </p>
+                    <DaySeparator iso={b.sentAt} />
                   )}
                   <div className={cn(!groupEnds && '-mb-1')}>
                     <MessageBubble
