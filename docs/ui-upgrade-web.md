@@ -105,8 +105,19 @@ Ghi chú: ảnh `trang-chu-*`, `ho-so-gia-su-*`, `vi-*` chưa chụp lại sau k
 - Thẻ gia sư chưa có "khung giờ trống gần nhất" (chữ ký mục 8): `TutorSummaryDto` không trả lịch rảnh, cần backend.
 - Avatar vẫn là hình vẽ vì API chưa có `avatarUrl`; hero dùng minh hoạ nét thay ảnh thật.
 - Commit ee13718 (trang chủ) chứa bản `Money` tách span làm 6 test vitest đỏ; đã sửa ở b7f6753.
-- Skill `ui-design-system` CHƯA được cập nhật: tệp trong `.claude/skills/` là chỉ dẫn cho agent, cần người dùng trực tiếp đồng ý mới sửa. Đề xuất thêm vào mục 9 (Web): "utility `bg-ruled` (giấy kẻ dòng, vạch 1px màu `border`, chỉ cho motif sổ ghi chép); họ font `TP Dong` đứng đầu `--font-serif`, chỉ phủ U+20AB để ký hiệu ₫ dùng glyph Be Vietnam Pro".
+- Skill `ui-design-system` mục 9 đã ghi `bg-ruled` và `TP Dong` (commit e44449a). Lượt 3 mở rộng `TP Dong` thêm U+00A0; skill vẫn ghi "chỉ phủ U+20AB" — đề xuất sửa thành "U+00A0 và U+20AB" (cần người dùng đồng ý mới sửa tệp skill).
 - Ảnh chụp cả trang ở 390px có thanh dính đáy nằm giữa ảnh (do cách chụp, không phải lỗi bố cục).
+- (Lượt 3) Tab 4 mục dài ở 390px (Rút tiền admin: "Đã chuyển khoản"…) vẫn cuộn ngang, mục cuối lộ một phần — là gợi ý cuộn, chưa thêm hiệu ứng mờ mép.
+- (Lượt 3) Ô ngày trong Tài chính/Thanh toán admin là `<input type="date">` gốc: định dạng hiển thị theo ngôn ngữ trình duyệt (ảnh headless hiện `mm/dd/yyyy`), giá trị gửi API vẫn `yyyy-MM-dd`.
+- (Lượt 3) Đặt lịch bước 2 mở ở tuần hiện tại kể cả khi các ngày còn lại đã hết giờ trống (ảnh 390px: "Ngày này không còn giờ trống"); nên tự nhảy tới ngày/tuần có giờ trống đầu tiên — là thay đổi hành vi, để lượt sau.
+- (Lượt 3) Lịch học rỗng có hai nút "Tìm gia sư" (đầu trang + trạng thái rỗng). Phòng học: chưa có ảnh khi đã kết nối được (cần buổi học đang mở thật trong seed).
+- (Lượt 3) Dashboard gia sư: CSDL seed lúc chụp không có yêu cầu chờ xác nhận nên ảnh "sau" không thể hiện cụm nút Từ chối/Xác nhận mới (có test vitest hiện hành phủ hành vi nút).
+
+## Kiểm thử lượt 3 (15/11/2026)
+- vitest: 38 tệp, 412/412 (thêm test: nhãn ngắn "Ví" thanh dưới gia sư, khoảng nhanh tài chính `aria-pressed`, phiếu buổi học ở sảnh, dòng phụ việc cần làm; cập nhật tên ô giờ đã chọn và link việc cần làm).
+- `npm run lint`, `prettier --check src e2e`, `tsc -b`: sạch. `vite build` (VITE_API_BASE_URL giả): thành công.
+- Playwright E2E (API Docker từ e44449a, AI Fake, Vite dev 5175): 60/61 lần đầu — `smoke-a11y › giao diện tối › /tro-giang` trang trắng (Vite dev chưa trả module kịp, không liên quan thay đổi); chạy lại riêng các test trợ giảng 3 lần: 30/30. Smoke axe thêm 12 lượt mới (5 trang admin + rút tiền gia sư × sáng/tối): đạt. `e2e:pages` (CSP) không chạy cục bộ lượt này (cần cổng web riêng có trong CORS của API).
+- axe (wcag2a/2aa/21a/21aa/22aa, mọi mức) trên ảnh "sau": lượt chụp đầu 70/80 sạch; sau khi sửa, chụp lại 52 ảnh liên quan: 52/52 sạch. 0 lỗi console, không trang nào cuộn ngang.
 
 ## Kiểm thử (14/11/2026, sau commit mã cuối e33a0ec)
 - `npm run lint`: sạch. `prettier --check src`: sạch. `tsc -b`: sạch.
