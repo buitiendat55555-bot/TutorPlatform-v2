@@ -128,6 +128,29 @@ public class NotificationEdgeCaseTests(ApiFactory factory) : DatabaseTest(factor
         await otherHub.ShouldNotReceiveAsync(RealtimeEventNames.UnreadCountChanged);
     }
 
+    [Fact]
+    public async Task SynchronousSaveChanges_StillDeliversPostCommitPush()
+    {
+        var student = await _s.StudentAsync("Học viên Lan");
+        await using var hub = await ConnectAsync(_s.StudentToken(student));
+
+        await using (var scope = Factory.CreateScope())
+        {
+            scope
+                .ServiceProvider.GetRequiredService<INotificationService>()
+                .Notify(
+                    student,
+                    NotificationType.SessionReminder,
+                    new NotificationArgs { ActorName = "Gia sư", SubjectName = "Toán" }
+                );
+#pragma warning disable CA1849 // Cố ý dùng bản đồng bộ để kiểm nhánh sync của interceptor (L4).
+            scope.ServiceProvider.GetRequiredService<AppDbContext>().SaveChanges();
+#pragma warning restore CA1849
+        }
+
+        (await hub.WaitForAsync(RealtimeEventNames.UnreadCountChanged)).GetInt32().ShouldBe(1);
+    }
+
     private Task<HubClient> ConnectAsync(string token) =>
         HubClient.ConnectAsync(Factory, RealtimeHubPaths.Notifications, token);
 }

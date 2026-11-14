@@ -164,6 +164,29 @@ public class ClassroomTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Rest_OfflineBooking_HasNoRoom_400()
+    {
+        var lesson = await LessonAsync();
+        await using (var scope = Factory.CreateScope())
+        {
+            await scope
+                .ServiceProvider.GetRequiredService<AppDbContext>()
+                .Bookings.Where(b => b.Id == lesson.BookingId)
+                .ExecuteUpdateAsync(s => s.SetProperty(b => b.Mode, BookingMode.Offline), Ct);
+        }
+
+        await PaymentScenario.ShouldBeProblemAsync(
+            await _s.SendAsync(
+                HttpMethod.Get,
+                $"{Rest}/{lesson.Session.Id}",
+                _s.StudentToken(lesson.Student)
+            ),
+            HttpStatusCode.BadRequest,
+            "classroom.session_unavailable"
+        );
+    }
+
+    [Fact]
     public async Task Rest_NonMember_Or_Unknown_404_NotConfirmed_400()
     {
         var lesson = await LessonAsync();

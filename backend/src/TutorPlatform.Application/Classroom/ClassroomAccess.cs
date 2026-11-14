@@ -20,12 +20,15 @@ public sealed record ClassroomSessionInfo(
     DateTimeOffset StartsAt,
     DateTimeOffset EndsAt,
     string? MeetingUrl,
-    string SubjectName
+    string SubjectName,
+    BookingMode Mode = BookingMode.Online
 )
 {
-    /// <summary>Booking <c>Confirmed</c> và buổi <c>Scheduled</c> (R9).</summary>
+    /// <summary>Booking <c>Online</c>, <c>Confirmed</c> và buổi <c>Scheduled</c> (R9, L3 — lịch Offline không có phòng).</summary>
     public bool IsAvailable =>
-        BookingStatus == BookingStatus.Confirmed && SessionStatus == SessionStatus.Scheduled;
+        Mode == BookingMode.Online
+        && BookingStatus == BookingStatus.Confirmed
+        && SessionStatus == SessionStatus.Scheduled;
 
     public Guid CounterpartOf(Guid userId) => userId == StudentId ? TutorUserId : StudentId;
 }
@@ -63,7 +66,8 @@ public sealed class ClassroomAccess(
                 s.StartsAt,
                 s.EndsAt,
                 s.MeetingUrl,
-                sub.Name
+                sub.Name,
+                b.Mode
             ),
             cancellationToken
         );
@@ -336,7 +340,7 @@ public sealed class CachedClassroomAvailability(
             from s in db.BookingSessions
             where s.Id == sessionId && s.Status == SessionStatus.Scheduled
             join b in db.Bookings on s.BookingId equals b.Id
-            where b.Status == BookingStatus.Confirmed
+            where b.Status == BookingStatus.Confirmed && b.Mode == BookingMode.Online
             select s.Id,
             cancellationToken
         );
