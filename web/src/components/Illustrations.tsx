@@ -117,6 +117,38 @@ export function StudyCornerIllustration({ className }: { className?: string }) {
   )
 }
 
+/**
+ * Minh hoạ nét đơn sắc: hai mảnh giấy ghi chú trao qua lại trên bàn (một tờ của học viên, một tờ
+ * của gia sư) — dùng cho trạng thái "chưa chọn hội thoại" của tin nhắn. Không phải bong bóng chat.
+ */
+export function NotesExchangeIllustration({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 280 180"
+      className={cn('h-auto w-full max-w-[15rem] text-primary', className)}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* mặt bàn */}
+      <path d="M12 164h256" opacity=".5" />
+      {/* tờ trái, hơi nghiêng */}
+      <path d="M34 54l104-14 14 98-104 14z" />
+      <path d="M54 72l62-8M57 92l62-8M60 112l40-5" opacity=".5" />
+      {/* tờ phải chồng lên, góc gập */}
+      <path d="M132 30h96l20 20v96H132z" fill="var(--surface)" />
+      <path d="M228 30v20h20" />
+      <path d="M150 62h68M150 82h76M150 102h52" opacity=".5" />
+      <rect x="150" y="118" width="22" height="14" rx="3" fill="currentColor" fillOpacity=".14" />
+      {/* bút */}
+      <path d="M210 160l46-46 8 8-46 46-12 4z" />
+    </svg>
+  )
+}
+
 /** Minh hoạ nét đơn sắc: sổ ghi chép mở có trích dẫn đánh số — gợi trợ giảng AI dạng "sổ tay". */
 export function NotebookIllustration({ className }: { className?: string }) {
   return (

@@ -48,6 +48,12 @@ const signedInPages: { email: string; path: string }[] = [
   { email: accounts.admin, path: '/quan-tri' },
   { email: accounts.admin, path: '/quan-tri/gia-su' },
   { email: accounts.admin, path: '/quan-tri/tro-giang' },
+  { email: accounts.admin, path: '/quan-tri/nguoi-dung' },
+  { email: accounts.admin, path: '/quan-tri/thanh-toan' },
+  { email: accounts.admin, path: '/quan-tri/khieu-nai' },
+  { email: accounts.admin, path: '/quan-tri/rut-tien' },
+  { email: accounts.admin, path: '/quan-tri/tai-chinh' },
+  { email: accounts.tutorMath, path: '/vi/rut-tien' },
 ]
 
 for (const scheme of ['light', 'dark'] as const) {

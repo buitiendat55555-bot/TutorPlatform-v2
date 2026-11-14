@@ -188,7 +188,7 @@ export function DisputesPage() {
       key: 'session',
       header: t.columns.session,
       mobile: 'title',
-      cell: (x) => <span className="tabular-nums">{sessionText(x)}</span>,
+      cell: (x) => <span className="whitespace-nowrap tabular-nums">{sessionText(x)}</span>,
     },
     {
       key: 'parties',

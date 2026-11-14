@@ -258,8 +258,10 @@ export function WithdrawalsAdminPage() {
       header: t.columns.bank,
       cell: (w) => (
         <div className="min-w-0">
-          <p>
-            {w.bankName} · <span className="tabular-nums">{w.maskedBankAccount}</span>
+          {/* Ngân hàng một dòng, số tài khoản riêng một dòng (không tách giữa chừng). */}
+          <p className="text-foreground">{w.bankName}</p>
+          <p className="font-mono text-sm whitespace-nowrap text-foreground tabular-nums">
+            {w.maskedBankAccount}
           </p>
           <p className="text-sm text-muted-foreground">{w.accountHolder}</p>
           {w.rejectionReason && (
@@ -268,7 +270,11 @@ export function WithdrawalsAdminPage() {
         </div>
       ),
     },
-    { key: 'created', header: t.columns.createdAt, cell: (w) => <DateTime value={w.createdAt} /> },
+    {
+      key: 'created',
+      header: t.columns.createdAt,
+      cell: (w) => <DateTime value={w.createdAt} className="whitespace-nowrap" />,
+    },
     {
       key: 'amount',
       header: t.columns.amount,

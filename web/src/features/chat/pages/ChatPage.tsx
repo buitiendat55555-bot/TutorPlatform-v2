@@ -1,7 +1,7 @@
-import { ChatsCircleIcon } from '@phosphor-icons/react'
 import { Link, useParams } from 'react-router'
 
 import { EmptyState } from '@/components/EmptyState'
+import { NotesExchangeIllustration } from '@/components/Illustrations'
 import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -120,10 +120,12 @@ export function ChatPage() {
             />
           </div>
         ) : (
-          <div className="hidden h-full flex-col items-start justify-center gap-3 px-12 md:flex">
-            <ChatsCircleIcon size={40} aria-hidden="true" className="text-primary" />
-            <h2 className="text-xl font-semibold">{t.pickTitle}</h2>
-            <p className="max-w-[48ch] text-muted-foreground">{t.pickBody}</p>
+          <div className="hidden h-full flex-col items-center justify-center gap-5 px-12 text-center md:flex">
+            <NotesExchangeIllustration />
+            <div className="flex flex-col gap-2">
+              <h2 className="text-2xl font-semibold">{t.pickTitle}</h2>
+              <p className="max-w-[44ch] text-muted-foreground">{t.pickBody}</p>
+            </div>
           </div>
         )}
       </div>

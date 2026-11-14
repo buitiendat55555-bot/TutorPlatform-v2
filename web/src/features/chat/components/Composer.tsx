@@ -61,7 +61,7 @@ export function Composer({ counterpartName, onSend, onTyping, onStopTyping }: Co
   return (
     <form
       onSubmit={submit}
-      className="border-t border-border bg-background px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4"
+      className="border-t border-border bg-surface px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4"
     >
       {(file || fileError) && (
         <div className="mb-2 flex items-center gap-2">
@@ -137,7 +137,7 @@ export function Composer({ counterpartName, onSend, onTyping, onStopTyping }: Co
             }}
             onBlur={onStopTyping}
             onKeyDown={onKeyDown}
-            className="block max-h-40 min-h-11 w-full resize-none rounded-control border border-border bg-surface px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:min-h-10 md:py-2"
+            className="block max-h-40 min-h-11 w-full resize-none rounded-control border border-border bg-background px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:min-h-10 md:py-2"
           />
         </div>
         <Button type="submit" disabled={!canSend}>

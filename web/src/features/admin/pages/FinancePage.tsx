@@ -188,18 +188,31 @@ export function FinancePage() {
             {t.apply}
           </Button>
         </div>
-        <div className="flex flex-wrap gap-2 lg:ml-auto">
-          {PRESETS.map((p) => (
-            <Button
-              key={p}
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => apply(presetRange(p))}
-            >
-              {t.presets[p]}
-            </Button>
-          ))}
+        <div
+          role="group"
+          aria-label={t.presetsLabel}
+          className="inline-flex w-fit gap-1 rounded-control border border-border bg-surface p-1 lg:ml-auto"
+        >
+          {PRESETS.map((p) => {
+            const r = presetRange(p)
+            const selected = !!shown && shown.from === r.from && shown.to === r.to
+            return (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => apply(r)}
+                className={cn(
+                  'min-h-11 rounded-[6px] px-3 text-sm whitespace-nowrap transition-colors duration-150 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:min-h-9',
+                  selected
+                    ? 'bg-primary-soft font-semibold text-primary'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {t.presets[p]}
+              </button>
+            )
+          })}
         </div>
       </form>
       {rangeError && <InlineAlert>{t.rangeInvalid}</InlineAlert>}

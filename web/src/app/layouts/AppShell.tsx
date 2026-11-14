@@ -85,7 +85,7 @@ function BottomNav({ items, onMore }: { items: NavItem[]; onMore: () => void }) 
               }
             >
               <item.icon size={22} aria-hidden="true" />
-              <span className="max-w-full truncate px-1">{item.label}</span>
+              <span className="max-w-full truncate px-1">{item.shortLabel ?? item.label}</span>
             </NavLink>
           </li>
         ))}

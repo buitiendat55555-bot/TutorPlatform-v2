@@ -73,12 +73,13 @@ export function PaymentsPage() {
     {
       key: 'ref',
       header: t.columns.txnRef,
-      mobile: 'title',
-      cell: (p) => <span className="text-sm break-all tabular-nums">{p.txnRef}</span>,
+      cell: (p) => <span className="font-mono text-xs break-all">{p.txnRef}</span>,
     },
     {
       key: 'parties',
       header: t.columns.parties,
+      // Thẻ mobile lấy tên hai bên làm tiêu đề; mã 32 ký tự hex làm tiêu đề thì vỡ 2 dòng, khó đọc.
+      mobile: 'title',
       cell: (p) => (
         <span>
           {p.studentName} → {p.tutorName}

@@ -23,6 +23,8 @@ interface LobbyProps {
   onJoin: () => void
   /** Xin lại camera/micro (sau khi bị từ chối, không thấy thiết bị hoặc hộp xin quyền quá lâu). */
   onRetryDevices?: () => void
+  /** Buổi học sắp vào: môn, đối phương, giờ (hiện như một phiếu nhỏ trên tiêu đề). */
+  session?: { subjectName: string; counterpartName: string; startsAt: string; endsAt: string }
 }
 
 /**
@@ -40,6 +42,7 @@ export function Lobby({
   backTo,
   onJoin,
   onRetryDevices,
+  session,
 }: LobbyProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   useEffect(() => {
@@ -57,6 +60,24 @@ export function Lobby({
         {strings.classroom.ended.back}
       </Link>
       <div className="flex flex-col gap-4 md:col-span-5">
+        {session && (
+          <p className="flex flex-col border-l-2 border-primary pl-3 text-sm">
+            <span className="font-semibold text-foreground">
+              {format(strings.classroom.header, {
+                subject: session.subjectName,
+                name: session.counterpartName,
+              })}
+            </span>
+            <span className="text-muted-foreground tabular-nums">
+              {format(strings.classroom.timeRange, {
+                start: formatTime(session.startsAt),
+                end: formatTime(session.endsAt),
+              })}
+              {' · '}
+              {formatShortDay(session.startsAt)}
+            </span>
+          </p>
+        )}
         {canJoin ? (
           <>
             <h1 className="text-3xl font-semibold">{t.ready}</h1>

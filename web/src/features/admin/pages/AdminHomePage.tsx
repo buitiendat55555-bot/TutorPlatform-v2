@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import { Link } from 'react-router'
 
@@ -6,7 +6,7 @@ import { ErrorState } from '@/components/ErrorState'
 import { PageHeader } from '@/components/PageHeader'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/cn'
-import { format, strings } from '@/lib/i18n/vi'
+import { strings } from '@/lib/i18n/vi'
 
 import { StatTiles } from '../components/StatTiles'
 import {
@@ -24,35 +24,46 @@ interface Todo {
   query: UseQueryResult<{ totalCount: number | string }>
 }
 
+/** Một việc: cả hàng là link (vùng bấm lớn); số đếm serif cột trái, 0 thì chìm xuống. */
 function TodoRow({ label, to, query }: Todo) {
   const count = query.data ? Number(query.data.totalCount) : null
   return (
-    <li className="flex min-h-14 items-center justify-between gap-4 border-b border-border px-4 py-3 last:border-b-0 sm:px-5">
-      <span className="text-sm text-foreground">{label}</span>
-      <span className="flex items-center gap-4">
-        {query.isPending ? (
-          <Skeleton className="h-6 w-8" />
-        ) : query.isError ? (
-          <span className="text-sm text-danger">{t.todoError}</span>
-        ) : (
-          <span
-            className={cn(
-              'font-serif text-xl font-semibold tabular-nums',
-              count ? 'text-foreground' : 'text-muted-foreground',
-            )}
-          >
-            {count}
+    <li className="border-b border-border last:border-b-0">
+      <Link
+        to={to}
+        className="group flex min-h-16 items-center gap-4 px-4 py-3 transition-colors duration-150 ease-standard hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus-visible:ring-inset sm:px-5"
+      >
+        <span className="flex w-10 shrink-0 justify-end">
+          {query.isPending ? (
+            <Skeleton className="h-7 w-8" />
+          ) : query.isError ? (
+            <WarningCircleIcon size={20} aria-hidden="true" className="text-danger" />
+          ) : (
+            <span
+              className={cn(
+                'font-serif text-2xl leading-none font-semibold tabular-nums',
+                count ? 'text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {count}
+            </span>
+          )}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-sm font-medium text-foreground">{label}</span>
+          <span className={cn('text-xs', query.isError ? 'text-danger' : 'text-muted-foreground')}>
+            {query.isError ? t.todoError : count ? t.todoPending : t.todoClear}
           </span>
-        )}
-        <Link
-          to={to}
-          aria-label={format(t.openLabel, { label })}
-          className="inline-flex min-h-11 min-w-11 items-center gap-1 rounded-control text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:min-h-0"
-        >
+        </span>
+        <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
           {t.open}
-          <ArrowRightIcon size={14} aria-hidden="true" />
-        </Link>
-      </span>
+          <ArrowRightIcon
+            size={14}
+            aria-hidden="true"
+            className="transition-transform duration-150 ease-standard group-hover:translate-x-0.5"
+          />
+        </span>
+      </Link>
     </li>
   )
 }

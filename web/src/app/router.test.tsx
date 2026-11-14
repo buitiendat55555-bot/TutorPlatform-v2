@@ -84,6 +84,13 @@ describe('AppShell', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('Gia sư: thanh dưới dùng nhãn ngắn "Ví" để không bị cắt ở màn hẹp', async () => {
+    renderShell('Tutor')
+    const bottom = await screen.findByRole('navigation', { name: 'Điều hướng nhanh' })
+    expect(within(bottom).getByRole('link', { name: 'Ví' })).toHaveAttribute('href', '/vi')
+    expect(within(bottom).queryByRole('link', { name: 'Ví & rút tiền' })).not.toBeInTheDocument()
+  })
+
   it('Admin có menu quản trị và không có thanh dưới', async () => {
     renderShell('Admin')
     const sidebar = (await screen.findAllByRole('navigation', { name: 'Menu ứng dụng' }))[0]!

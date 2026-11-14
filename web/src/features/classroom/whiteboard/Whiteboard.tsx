@@ -339,6 +339,72 @@ export function Whiteboard({
   return (
     <div className="flex min-h-0 flex-col gap-3">
       <div
+        role="toolbar"
+        aria-label={t.toolbar}
+        // Xuống dòng thay vì cuộn ngang: vùng cuộn chứa toàn nút bị khoá (chưa vào lớp) không nhận
+        // focus được bằng bàn phím (axe scrollable-region-focusable).
+        className="flex flex-wrap items-center gap-1 rounded-card border border-border bg-surface p-1.5"
+      >
+        {TOOLS.map((id) => (
+          <IconTool
+            key={id}
+            label={t.tools[id]}
+            icon={TOOL_ICONS[id]}
+            pressed={tool === id}
+            disabled={disabled}
+            onClick={() => setTool(id)}
+          />
+        ))}
+        <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border max-sm:hidden" />
+        <div role="radiogroup" aria-label={t.colors} className="flex shrink-0 items-center gap-0.5">
+          {PALETTE.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={color === c.hex}
+              aria-label={t.colorNames[c.id]}
+              disabled={disabled}
+              onClick={() => setColor(c.hex)}
+              className={cn(
+                'inline-flex size-11 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:size-9',
+              )}
+            >
+              <span
+                className={cn(
+                  'size-5 rounded-full border border-foreground/25',
+                  color === c.hex && 'ring-2 ring-primary ring-offset-2 ring-offset-surface',
+                )}
+                style={{ backgroundColor: c.hex }}
+              />
+            </button>
+          ))}
+        </div>
+        <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border max-sm:hidden" />
+        <IconTool
+          label={t.undo}
+          icon={ArrowCounterClockwiseIcon}
+          onClick={undo}
+          disabled={disabled}
+        />
+        <IconTool
+          label={t.clear}
+          icon={TrashIcon}
+          onClick={() => setConfirmClear(true)}
+          disabled={disabled}
+        />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="ml-auto shrink-0"
+          disabled={disabled || saving}
+          onClick={onSave}
+        >
+          <FloppyDiskIcon aria-hidden="true" />
+          {t.save}
+        </Button>
+      </div>
+      <div
         ref={containerRef}
         className="relative aspect-[16/10] w-full overflow-hidden rounded-card border border-border"
         style={{ backgroundColor: BOARD_PAPER }}
@@ -384,71 +450,6 @@ export function Whiteboard({
             className="absolute min-w-40 rounded-control border border-primary px-2 py-1 text-base shadow-soft outline-none"
           />
         )}
-      </div>
-
-      <div
-        role="toolbar"
-        aria-label={t.toolbar}
-        className="flex items-center gap-1 overflow-x-auto rounded-card border border-border bg-surface p-1.5"
-      >
-        {TOOLS.map((id) => (
-          <IconTool
-            key={id}
-            label={t.tools[id]}
-            icon={TOOL_ICONS[id]}
-            pressed={tool === id}
-            disabled={disabled}
-            onClick={() => setTool(id)}
-          />
-        ))}
-        <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
-        <div role="radiogroup" aria-label={t.colors} className="flex shrink-0 items-center gap-0.5">
-          {PALETTE.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={color === c.hex}
-              aria-label={t.colorNames[c.id]}
-              disabled={disabled}
-              onClick={() => setColor(c.hex)}
-              className={cn(
-                'inline-flex size-11 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:size-9',
-              )}
-            >
-              <span
-                className={cn(
-                  'size-5 rounded-full border border-foreground/25',
-                  color === c.hex && 'ring-2 ring-primary ring-offset-2 ring-offset-surface',
-                )}
-                style={{ backgroundColor: c.hex }}
-              />
-            </button>
-          ))}
-        </div>
-        <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
-        <IconTool
-          label={t.undo}
-          icon={ArrowCounterClockwiseIcon}
-          onClick={undo}
-          disabled={disabled}
-        />
-        <IconTool
-          label={t.clear}
-          icon={TrashIcon}
-          onClick={() => setConfirmClear(true)}
-          disabled={disabled}
-        />
-        <Button
-          variant="ghost"
-          size="sm"
-          className="ml-auto shrink-0"
-          disabled={disabled || saving}
-          onClick={onSave}
-        >
-          <FloppyDiskIcon aria-hidden="true" />
-          {t.save}
-        </Button>
       </div>
 
       <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>

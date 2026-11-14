@@ -57,20 +57,23 @@ export function PaymentOutcome({
       {txnRef && (
         <div className="flex flex-wrap items-center gap-3 border-t border-dashed border-border pt-4 text-sm">
           <span className="text-muted-foreground">{t.txnRef}</span>
-          <code className="rounded-control bg-muted px-2 py-1 font-mono break-all text-foreground">
-            {txnRef}
-          </code>
-          <button
-            type="button"
-            aria-label={t.copy}
-            title={t.copy}
-            onClick={async () => {
-              if (await copyText(txnRef)) toast.success(t.copied)
-            }}
-            className="inline-flex size-11 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:size-9"
-          >
-            <CopyIcon size={18} aria-hidden="true" />
-          </button>
+          {/* Mã + nút chép đi cùng một dòng: ở 390px nút không bị rơi xuống dòng riêng. */}
+          <span className="flex min-w-0 items-center gap-1">
+            <code className="min-w-0 rounded-control bg-muted px-2 py-1 font-mono break-all text-foreground">
+              {txnRef}
+            </code>
+            <button
+              type="button"
+              aria-label={t.copy}
+              title={t.copy}
+              onClick={async () => {
+                if (await copyText(txnRef)) toast.success(t.copied)
+              }}
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none md:size-9"
+            >
+              <CopyIcon size={18} aria-hidden="true" />
+            </button>
+          </span>
         </div>
       )}
       <div className="flex flex-col gap-3 sm:flex-row">{actions}</div>

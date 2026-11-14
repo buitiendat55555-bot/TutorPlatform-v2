@@ -317,7 +317,14 @@ function DesktopGrid({ grid, durationMinutes, value, onChange, invalid, describe
                   tabIndex={focusable ? 0 : -1}
                   aria-selected={selected}
                   aria-disabled={cell.state !== 'free' || undefined}
-                  aria-label={cellLabel(day, cell, selected)}
+                  aria-label={
+                    isStart && selectedEnd
+                      ? format(t.cellSelectedStart, {
+                          range: `${formatTime(cell.startsAt)}–${formatTime(selectedEnd)}`,
+                          day: dayLabel(day),
+                        })
+                      : cellLabel(day, cell, selected)
+                  }
                   onFocus={() => setFocus({ d, r })}
                   onClick={() => cell.state === 'free' && onChange(cell.startsAt)}
                   className={cn(
@@ -332,8 +339,11 @@ function DesktopGrid({ grid, durationMinutes, value, onChange, invalid, describe
                   )}
                 >
                   {isStart && selectedEnd ? (
-                    <span className="px-0.5 text-xs leading-none tracking-tight whitespace-nowrap tabular-nums">
-                      {formatTime(cell.startsAt)}–{formatTime(selectedEnd)}
+                    // Hai dòng (giờ bắt đầu / –giờ kết thúc): ô 7 cột ở 1440px chỉ rộng ~75px nên
+                    // "08:00–09:30" một dòng bị cắt.
+                    <span className="flex flex-col items-center gap-0.5 text-xs leading-none whitespace-nowrap tabular-nums">
+                      <span>{formatTime(cell.startsAt)}</span>
+                      <span className="font-normal">–{formatTime(selectedEnd)}</span>
                     </span>
                   ) : cell.state === 'busy' && !selected ? (
                     <span aria-hidden="true">{t.busy}</span>
@@ -376,14 +386,13 @@ function MobileList({
       <div
         role="group"
         aria-label={t.daysLabel}
-        className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1"
+        className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1"
       >
         {days.map((d, i) => (
           <button
             key={d.date.toISOString()}
             type="button"
             aria-pressed={i === dayIndex}
-            aria-label={dayLabel(d)}
             onClick={() => setDayIndex(i)}
             className={cn(
               'relative flex min-h-14 w-14 shrink-0 snap-start flex-col items-center justify-center rounded-control border text-sm transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none',
@@ -393,8 +402,14 @@ function MobileList({
               !d.hasFree && i !== dayIndex && 'text-muted-foreground',
             )}
           >
-            <span className="text-xs">{shortWeekday(d.weekday)}</span>
-            <span className="tabular-nums">{toVnDate(d.date).day}</span>
+            {/* Tên đọc lên = chữ đầy đủ (sr-only); chữ viết tắt chỉ để nhìn (tránh lệch nhãn/nội dung). */}
+            <span className="sr-only">{dayLabel(d)}</span>
+            <span aria-hidden="true" className="text-xs">
+              {shortWeekday(d.weekday)}
+            </span>
+            <span aria-hidden="true" className="tabular-nums">
+              {toVnDate(d.date).day}
+            </span>
             {d.hasFree && (
               <span
                 aria-hidden="true"

@@ -160,7 +160,8 @@ describe('AdminHomePage', () => {
     const todo = screen.getByRole('region', { name: 'Việc cần làm' })
     const row = within(todo).getByText('Khiếu nại đang mở').closest('li')!
     await waitFor(() => expect(row).toHaveTextContent('1'))
-    expect(within(todo).getByRole('link', { name: 'Mở Hồ sơ gia sư chờ duyệt' })).toHaveAttribute(
+    expect(row).toHaveTextContent('Đang chờ bạn xử lý')
+    expect(within(todo).getByRole('link', { name: /Hồ sơ gia sư chờ duyệt/ })).toHaveAttribute(
       'href',
       '/quan-tri/gia-su',
     )
@@ -370,5 +371,32 @@ describe('FinancePage', () => {
     await user.click(screen.getByRole('button', { name: '7 ngày' }))
     await waitFor(() => expect(router.state.location.search).toBe('?tu=2026-11-02&den=2026-11-08'))
     await waitFor(() => expect(calls.at(-1)!.get('from')).toBe('2026-11-02'))
+  })
+
+  it('đánh dấu khoảng nhanh đang áp dụng theo khoảng API trả về', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(NOW)
+    server.use(
+      http.get(apiUrl('/api/admin/finance/summary'), ({ request }) => {
+        const q = new URL(request.url).searchParams
+        const from = q.get('from')
+        const to = q.get('to')
+        return HttpResponse.json(from && to ? summary({ from, to }) : summary())
+      }),
+    )
+    const user = userEvent.setup()
+    renderRoute('/quan-tri/tai-chinh')
+    await screen.findByText('12.500.000 ₫')
+    // Mặc định API dùng 30 ngày tới hôm nay (10/10 – 08/11) ⇒ "30 ngày" đang chọn.
+    expect(screen.getByRole('button', { name: '30 ngày' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '7 ngày' })).toHaveAttribute('aria-pressed', 'false')
+    await user.click(screen.getByRole('button', { name: '7 ngày' }))
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: '7 ngày' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
+    )
+    expect(screen.getByRole('button', { name: '30 ngày' })).toHaveAttribute('aria-pressed', 'false')
   })
 })
