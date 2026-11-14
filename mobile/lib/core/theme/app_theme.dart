@@ -163,6 +163,18 @@ ThemeData _buildTheme(AppColors c, Brightness brightness) {
       centerTitle: false,
       titleTextStyle: textTheme.titleLarge,
     ),
+    // Công tắc: tắt phải nhìn rõ (viền + thumb `muted`), bật là `primary`.
+    switchTheme: SwitchThemeData(
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? c.primary : c.surface,
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? c.primary : c.muted,
+      ),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? c.primaryForeground : c.muted,
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: c.primary,

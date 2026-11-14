@@ -622,6 +622,12 @@ abstract class AppStrings {
   /// **'Tìm gia sư, môn học…'**
   String get discoverSearchHint;
 
+  /// No description provided for @searchHintShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên hoặc môn học'**
+  String get searchHintShort;
+
   /// No description provided for @discoverSubjects.
   ///
   /// In vi, this message translates to:

@@ -293,6 +293,9 @@ class AppStringsVi extends AppStrings {
   String get discoverSearchHint => 'Tìm gia sư, môn học…';
 
   @override
+  String get searchHintShort => 'Tên hoặc môn học';
+
+  @override
   String get discoverSubjects => 'Môn học';
 
   @override
