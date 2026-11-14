@@ -83,7 +83,10 @@ describe('BookingWizardPage', () => {
     await next()
 
     await userEvent.click(await cell('Thứ Tư 11/11, 19:00, trống'))
-    expect(await cell('Thứ Tư 11/11, 19:00, đã chọn')).toHaveAttribute('aria-selected', 'true')
+    expect(await cell('19:00–20:30, Thứ Tư 11/11, đã chọn')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(
       screen.getByRole('gridcell', { name: 'Thứ Tư 11/11, 20:00, đã chọn' }),
     ).toBeInTheDocument()
@@ -146,7 +149,7 @@ describe('BookingWizardPage', () => {
     await userEvent.keyboard('{ArrowDown}{ArrowDown}')
     expect(screen.getByRole('gridcell', { name: 'Thứ Tư 11/11, 19:00, trống' })).toHaveFocus()
     await userEvent.keyboard('{Enter}')
-    expect(await cell('Thứ Tư 11/11, 19:00, đã chọn')).toBeInTheDocument()
+    expect(await cell('19:00–20:30, Thứ Tư 11/11, đã chọn')).toBeInTheDocument()
   })
 
   it('lặp hằng tuần ⇒ gửi weeks và tóm tắt nhân số buổi', async () => {

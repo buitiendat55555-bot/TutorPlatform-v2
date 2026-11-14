@@ -120,7 +120,6 @@ export const admin = {
       withdrawals: 'Yêu cầu rút tiền chờ duyệt',
     },
     open: 'Mở',
-    openLabel: 'Mở {label}',
     allFinance: 'Xem tài chính',
     errorTitle: 'Chưa tải được số liệu tài chính',
     todoError: 'Chưa tải được',

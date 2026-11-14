@@ -40,6 +40,8 @@ export const booking = {
     gridLabel: 'Lịch trống trong tuần, mỗi ô 30 phút',
     cellFree: '{day}, {time}, trống',
     cellSelected: '{day}, {time}, đã chọn',
+    /** Ô đầu của khung đã chọn: mở đầu bằng đúng chữ hiện trên ô (WCAG 2.5.3). */
+    cellSelectedStart: '{range}, {day}, đã chọn',
     cellBusy: '{day}, {time}, đã có lịch',
     cellLocked: '{day}, {time}, không chọn được',
     busy: 'Đã có lịch',

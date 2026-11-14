@@ -317,7 +317,14 @@ function DesktopGrid({ grid, durationMinutes, value, onChange, invalid, describe
                   tabIndex={focusable ? 0 : -1}
                   aria-selected={selected}
                   aria-disabled={cell.state !== 'free' || undefined}
-                  aria-label={cellLabel(day, cell, selected)}
+                  aria-label={
+                    isStart && selectedEnd
+                      ? format(t.cellSelectedStart, {
+                          range: `${formatTime(cell.startsAt)}–${formatTime(selectedEnd)}`,
+                          day: dayLabel(day),
+                        })
+                      : cellLabel(day, cell, selected)
+                  }
                   onFocus={() => setFocus({ d, r })}
                   onClick={() => cell.state === 'free' && onChange(cell.startsAt)}
                   className={cn(
@@ -386,7 +393,6 @@ function MobileList({
             key={d.date.toISOString()}
             type="button"
             aria-pressed={i === dayIndex}
-            aria-label={dayLabel(d)}
             onClick={() => setDayIndex(i)}
             className={cn(
               'relative flex min-h-14 w-14 shrink-0 snap-start flex-col items-center justify-center rounded-control border text-sm transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none',
@@ -396,8 +402,14 @@ function MobileList({
               !d.hasFree && i !== dayIndex && 'text-muted-foreground',
             )}
           >
-            <span className="text-xs">{shortWeekday(d.weekday)}</span>
-            <span className="tabular-nums">{toVnDate(d.date).day}</span>
+            {/* Tên đọc lên = chữ đầy đủ (sr-only); chữ viết tắt chỉ để nhìn (tránh lệch nhãn/nội dung). */}
+            <span className="sr-only">{dayLabel(d)}</span>
+            <span aria-hidden="true" className="text-xs">
+              {shortWeekday(d.weekday)}
+            </span>
+            <span aria-hidden="true" className="tabular-nums">
+              {toVnDate(d.date).day}
+            </span>
             {d.hasFree && (
               <span
                 aria-hidden="true"

@@ -6,7 +6,7 @@ import { ErrorState } from '@/components/ErrorState'
 import { PageHeader } from '@/components/PageHeader'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/cn'
-import { format, strings } from '@/lib/i18n/vi'
+import { strings } from '@/lib/i18n/vi'
 
 import { StatTiles } from '../components/StatTiles'
 import {
@@ -31,7 +31,6 @@ function TodoRow({ label, to, query }: Todo) {
     <li className="border-b border-border last:border-b-0">
       <Link
         to={to}
-        aria-label={format(t.openLabel, { label })}
         className="group flex min-h-16 items-center gap-4 px-4 py-3 transition-colors duration-150 ease-standard hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus-visible:ring-inset sm:px-5"
       >
         <span className="flex w-10 shrink-0 justify-end">

@@ -341,7 +341,9 @@ export function Whiteboard({
       <div
         role="toolbar"
         aria-label={t.toolbar}
-        className="flex items-center gap-1 overflow-x-auto rounded-card border border-border bg-surface p-1.5"
+        // Xuống dòng thay vì cuộn ngang: vùng cuộn chứa toàn nút bị khoá (chưa vào lớp) không nhận
+        // focus được bằng bàn phím (axe scrollable-region-focusable).
+        className="flex flex-wrap items-center gap-1 rounded-card border border-border bg-surface p-1.5"
       >
         {TOOLS.map((id) => (
           <IconTool
