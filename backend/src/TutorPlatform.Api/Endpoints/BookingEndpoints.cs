@@ -103,6 +103,7 @@ public sealed class BookingEndpoints : IEndpointGroup
             )
             .RequireAuthorization(Policies.Tutor)
             .WithName("ConfirmBooking")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary("Gia sư xác nhận lịch đang chờ (trạng thái khác/buổi đầu đã qua → 409).")
             .Produces<BookingDto>()
             .ProducesActionErrors();
@@ -122,6 +123,7 @@ public sealed class BookingEndpoints : IEndpointGroup
             )
             .RequireAuthorization(Policies.Tutor)
             .WithName("RejectBooking")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary("Gia sư từ chối lịch đang chờ (lý do tuỳ chọn).")
             .Produces<BookingDto>()
             .ProducesActionErrors();
@@ -140,6 +142,7 @@ public sealed class BookingEndpoints : IEndpointGroup
                     ).ToHttpResult()
             )
             .WithName("CancelBooking")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary(
                 "Học viên hoặc gia sư huỷ lịch. Học viên huỷ lịch đã xác nhận cần còn ≥ Booking:FreeCancellationHours giờ "
                     + "(400 booking.cancellation_window_passed); gia sư bắt buộc lý do (400 booking.cancel_reason_required). Chỉ "
@@ -159,6 +162,7 @@ public sealed class BookingEndpoints : IEndpointGroup
             )
             .RequireAuthorization(Policies.Tutor)
             .WithName("CompleteBookingSession")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary(
                 "Gia sư đánh dấu buổi đã học (sau giờ kết thúc, lịch đã xác nhận; trước giờ → 400 booking.session_not_ended)."
             )
@@ -175,6 +179,7 @@ public sealed class BookingEndpoints : IEndpointGroup
             )
             .RequireAuthorization(Policies.Tutor)
             .WithName("MarkBookingSessionNoShow")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary("Gia sư đánh dấu học viên vắng mặt (sau giờ kết thúc, lịch đã xác nhận).")
             .Produces<BookingDto>()
             .ProducesActionErrors();
@@ -197,6 +202,7 @@ public sealed class BookingEndpoints : IEndpointGroup
             )
             .RequireAuthorization(Policies.Student)
             .WithName("CreateBookingReview")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary(
                 "Học viên đánh giá gia sư (1–5 sao, nhận xét ≤ 2000 ký tự) khi lịch có ≥ 1 buổi đã hoàn thành (400 "
                     + "review.not_allowed); mỗi lịch một đánh giá (409 review.already_exists)."

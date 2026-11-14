@@ -240,9 +240,11 @@ internal sealed class BookingTestContext
             Settings
         );
 
-    public GetBookingQueryHandler GetHandler() => new(Db, Users, Executor, CurrentUser, Time, Settings);
+    public GetBookingQueryHandler GetHandler() =>
+        new(Db, Users, Executor, CurrentUser, Time, Settings);
 
-    public ListMyBookingsQueryHandler ListHandler() => new(Db, Users, Executor, CurrentUser, Time, Settings);
+    public ListMyBookingsQueryHandler ListHandler() =>
+        new(Db, Users, Executor, CurrentUser, Time, Settings);
 
     public BookingActionContext ActionContext() =>
         new(

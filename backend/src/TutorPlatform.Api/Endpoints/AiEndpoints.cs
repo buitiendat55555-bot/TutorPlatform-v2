@@ -152,6 +152,7 @@ public sealed class AiEndpoints : IEndpointGroup
                     (await sender.Send(new DeleteAiConversationCommand(id), ct)).ToHttpResult()
             )
             .WithName("DeleteAiConversation")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary("Xoá cứng cuộc trò chuyện và mọi tin của nó.")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -427,6 +428,7 @@ public sealed class AiEndpoints : IEndpointGroup
                     (await sender.Send(new DeleteDocumentCommand(id), ct)).ToHttpResult()
             )
             .WithName("DeleteAiDocument")
+            .RequireRateLimiting(RateLimiting.WritePolicy)
             .WithSummary(
                 "Xoá tài liệu và mọi đoạn/embedding của nó. Chỉ người tải hoặc gia sư của buổi học gắn kèm; người khác 404."
             )

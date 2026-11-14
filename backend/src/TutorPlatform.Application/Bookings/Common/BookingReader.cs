@@ -62,9 +62,7 @@ internal static class BookingReader
                 .FirstOrDefault(),
             NextUpcomingStartsAt = db
                 .BookingSessions.Where(x =>
-                    x.BookingId == b.Id
-                    && x.Status == SessionStatus.Scheduled
-                    && x.StartsAt > now
+                    x.BookingId == b.Id && x.Status == SessionStatus.Scheduled && x.StartsAt > now
                 )
                 .Min(x => (DateTimeOffset?)x.StartsAt),
         };

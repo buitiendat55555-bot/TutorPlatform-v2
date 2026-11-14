@@ -5,8 +5,8 @@ using TutorPlatform.Application.Ai.Chat;
 using TutorPlatform.Application.Ai.Safety;
 using TutorPlatform.Application.Ai.Usage;
 using TutorPlatform.Application.Bookings.Common;
-using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Ai;
+using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Infrastructure.Ai;
 
 namespace TutorPlatform.UnitTests.Application.Ai;

@@ -26,14 +26,14 @@ public static partial class TextFolding
     }
 
     /// <summary>
-    /// Dạng so khớp: không dấu (đ thành d), chữ thường, mọi ký tự không phải chữ/số thành khoảng trắng. Kết quả có khoảng
+    /// Dạng so khớp: NFKD (chữ toàn rộng/ký tự tương thích về dạng thường), không dấu (đ thành d), chữ thường, mọi ký tự không phải chữ/số thành khoảng trắng. Kết quả có khoảng
     /// trắng hai đầu để khớp theo từ.
     /// </summary>
     public static string Fold(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         var sb = new StringBuilder(text.Length);
-        foreach (var ch in text.Normalize(NormalizationForm.FormD))
+        foreach (var ch in text.Normalize(NormalizationForm.FormKD))
         {
             if (
                 IsInvisible(ch)
@@ -66,6 +66,13 @@ public static partial class TextFolding
     [GeneratedRegex(@"(?<=\p{L})[.\-_*·](?=\p{L})", RegexOptions.CultureInvariant)]
     private static partial Regex InnerPunctuation();
 
+    // Mọi ký tự định dạng (Cf: zero-width, bidi, joiner...) coi là ẩn, cộng khoảng cũ đã liệt kê (L6).
     private static bool IsInvisible(char ch) =>
-        ch is >= (char)0x200B and <= (char)0x200F or (char)0x2060 or (char)0xFEFF or (char)0x00AD;
+        CharUnicodeInfo.GetUnicodeCategory(ch) == UnicodeCategory.Format
+        || ch
+            is >= (char)0x200B
+                and <= (char)0x200F
+                or (char)0x2060
+                or (char)0xFEFF
+                or (char)0x00AD;
 }

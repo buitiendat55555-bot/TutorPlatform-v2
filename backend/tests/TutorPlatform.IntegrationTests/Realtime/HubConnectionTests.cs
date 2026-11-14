@@ -1,8 +1,12 @@
 using System.Net;
 using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using TutorPlatform.Api.Hubs;
 using TutorPlatform.Application.Common.Realtime;
+using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.IntegrationTests.Infrastructure;
 
 namespace TutorPlatform.IntegrationTests.Realtime;
@@ -131,13 +135,32 @@ public class HubConnectionTests(ApiFactory factory)
         var token = HubClient.TokenFor(factory, Guid.CreateVersion7());
         using var client = factory.CreateClient();
 
-        // Trình duyệt gửi token qua query cho WebSocket/SSE: negotiate của hub chấp nhận.
-        using var negotiate = await client.PostAsync(
+        // Negotiate dùng header Authorization (client SignalR luôn gửi): query bị bỏ qua ở đường dẫn này (L2).
+        using var negotiateByQuery = await client.PostAsync(
             $"/hubs/chat/negotiate?negotiateVersion=1&access_token={token}",
             content: null,
             Ct
         );
+        negotiateByQuery.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        using var negotiateRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/hubs/chat/negotiate?negotiateVersion=1"
+        );
+        negotiateRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var negotiate = await client.SendAsync(negotiateRequest, Ct);
         negotiate.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        // Kết nối WebSocket/SSE (đường dẫn hub, không phải negotiate) vẫn đọc token từ query.
+        var query = new DefaultHttpContext();
+        query.Request.Path = "/hubs/chat";
+        query.Request.QueryString = new QueryString($"?access_token={token}");
+        var context = new MessageReceivedContext(
+            query,
+            new AuthenticationScheme("Bearer", null, typeof(JwtBearerHandler)),
+            new JwtBearerOptions()
+        );
+        await AuthServiceCollectionExtensions.ReadHubAccessTokenFromQuery(context);
+        context.Token.ShouldBe(token);
 
         using var withoutToken = await client.PostAsync(
             "/hubs/chat/negotiate?negotiateVersion=1",

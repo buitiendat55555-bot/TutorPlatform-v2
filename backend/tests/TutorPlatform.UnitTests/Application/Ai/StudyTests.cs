@@ -218,7 +218,12 @@ public class StudyTests
         prompts.Get(Arg.Any<string>()).Returns(new AiPrompt("quiz", 1, "hệ thống"));
         var service = new StudyContentService(
             new AiPreconditions(availability),
-            new AiQuotaService(store, settings, _time),
+            new AiQuotaService(
+                store,
+                settings,
+                _time,
+                TutorPlatform.Application.Bookings.Common.BookingSettings.CreateDefault()
+            ),
             new AiConcurrencyGate(settings),
             generator,
             prompts,

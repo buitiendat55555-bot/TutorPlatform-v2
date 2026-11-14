@@ -137,10 +137,7 @@ public sealed class PgVectorTutorSearch(AppDbContext db) : ITutorVectorSearch
         return await strategy.ExecuteAsync(async () =>
         {
             await using var tx = await db.Database.BeginTransactionAsync(cancellationToken);
-            await db.Database.ExecuteSqlAsync(
-                $"SET LOCAL hnsw.ef_search = 64",
-                cancellationToken
-            );
+            await db.Database.ExecuteSqlAsync($"SET LOCAL hnsw.ef_search = 64", cancellationToken);
             await db.Database.ExecuteSqlAsync(
                 $"SET LOCAL hnsw.iterative_scan = relaxed_order",
                 cancellationToken

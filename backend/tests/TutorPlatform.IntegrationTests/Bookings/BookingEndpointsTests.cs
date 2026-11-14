@@ -1256,6 +1256,31 @@ public class BookingEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task WriteActions_RateLimitedPerUser_Returns429_OtherUserUnaffected()
+    {
+        await using var host = Factory.WithWebHostBuilder(b =>
+            b.UseSetting("RateLimiting:Write:PermitLimit", "2")
+        );
+        var api = new TutorApi(host.CreateClient());
+        var spammer = await StudentAsync();
+        var other = await StudentAsync();
+        var url = $"{Url}/{Guid.CreateVersion7()}/cancel";
+
+        for (var i = 0; i < 2; i++)
+        {
+            using var allowed = await api.SendAsync(HttpMethod.Post, url, spammer);
+            allowed.StatusCode.ShouldNotBe(HttpStatusCode.TooManyRequests);
+        }
+
+        using var limited = await api.SendAsync(HttpMethod.Post, url, spammer);
+        limited.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+        (await AuthApi.ReadProblemCodeAsync(limited)).ShouldBe("rate_limited");
+
+        using var otherUser = await api.SendAsync(HttpMethod.Post, url, other);
+        otherUser.StatusCode.ShouldNotBe(HttpStatusCode.TooManyRequests);
+    }
+
+    [Fact]
     public async Task PendingTutorSilentPastTtl_ConfirmReturns409_JobExpiresIt()
     {
         var tutor = await TutorAsync();
