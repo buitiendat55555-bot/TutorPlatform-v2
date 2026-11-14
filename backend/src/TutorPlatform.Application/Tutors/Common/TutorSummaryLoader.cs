@@ -1,5 +1,7 @@
+using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Tutors.Search;
+using TutorPlatform.Application.Users.Avatar;
 
 namespace TutorPlatform.Application.Tutors.Common;
 
@@ -11,6 +13,8 @@ internal static class TutorSummaryLoader
         IUserDirectory users,
         IQueryExecutor executor,
         IReadOnlyCollection<Guid> profileIds,
+        DateTimeOffset now,
+        BookingSettings settings,
         CancellationToken cancellationToken
     )
     {
@@ -35,10 +39,19 @@ internal static class TutorSummaryLoader
                 p.YearsOfExperience,
                 p.RatingAverage,
                 p.ReviewCount,
+                u.AvatarKey,
             },
             cancellationToken
         );
         var subjects = await TutorSubjectLookup.LoadAsync(db, executor, ids, cancellationToken);
+        var next = await TutorNextAvailabilityLoader.LoadAsync(
+            db,
+            executor,
+            ids,
+            now,
+            settings,
+            cancellationToken
+        );
         return rows.ToDictionary(
             r => r.Id,
             r => new TutorSummaryDto(
@@ -51,7 +64,9 @@ internal static class TutorSummaryLoader
                 r.YearsOfExperience,
                 r.RatingAverage,
                 r.ReviewCount,
-                subjects.GetValueOrDefault(r.Id) ?? []
+                subjects.GetValueOrDefault(r.Id) ?? [],
+                next.TryGetValue(r.Id, out var nextAt) ? nextAt : null,
+                AvatarUrls.ForTutor(r.Id, r.AvatarKey)
             )
         );
     }

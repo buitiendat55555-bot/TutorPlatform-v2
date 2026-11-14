@@ -79,6 +79,10 @@ function summary(overrides: Partial<Summary> = {}): Summary {
     totalAmount: 375000,
     createdAt: '2026-11-11T10:00:00Z',
     hasReview: false,
+    nextSessionId: null,
+    nextSessionEndsAt: null,
+    paymentExpiresAt: null,
+    cancellableUntil: null,
     ...overrides,
   }
 }

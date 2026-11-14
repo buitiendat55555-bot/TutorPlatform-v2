@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
@@ -435,6 +436,69 @@ public class TutorPublicTests(ApiFactory factory) : DatabaseTest(factory)
 
         json.GetProperty("totalCount").GetInt32().ShouldBe(0);
         json.GetProperty("items").GetArrayLength().ShouldBe(0);
+    }
+
+    // ---------- Khung giờ trống gần nhất + ảnh đại diện ----------
+
+    [Fact]
+    public async Task Search_NextAvailableAt_IsEarliestOpenSlot_SkipsLiveHolds_IgnoresExpiredHolds()
+    {
+        // Đưa đồng hồ tới một thứ Tư 10:00 giờ VN để khung rảnh gần nhất chắc chắn là thứ Hai tuần sau, 17:00.
+        var now = Factory.Time.GetUtcNow();
+        var local = TimeZoneInfo.ConvertTime(now, Vn).Date.AddDays(1);
+        while (local.DayOfWeek != DayOfWeek.Wednesday)
+        {
+            local = local.AddDays(1);
+        }
+
+        Factory.Time.Advance(new DateTimeOffset(local.AddHours(10), TimeSpan.FromHours(7)) - now);
+        var monday17 = new DateTimeOffset(local.AddDays(5).AddHours(17), TimeSpan.FromHours(7));
+
+        var free = await TutorAsync("Gia sư trống");
+        var held = await TutorAsync("Gia sư có người giữ chỗ");
+        var noAvailability = await TutorAsync("Gia sư tạm ngưng");
+        await ClearAvailabilityAsync(noAvailability);
+        var student = await UserAsync("Học viên");
+        // Buổi 17:00–18:30 đang giữ chỗ chờ thanh toán (còn hạn).
+        await SaveAsync(NewBooking(held, student.Id, monday17));
+
+        var items = (await GetJsonAsync(Url)).GetProperty("items").EnumerateArray().ToList();
+        DateTimeOffset? NextOf(TutorProfile t) =>
+            items.Single(i => i.GetProperty("id").GetGuid() == t.Id).GetProperty("nextAvailableAt")
+                is { ValueKind: JsonValueKind.String } v
+                ? v.GetDateTimeOffset()
+                : null;
+
+        NextOf(free).ShouldBe(monday17);
+        NextOf(held).ShouldBe(monday17.AddMinutes(90));
+        NextOf(noAvailability).ShouldBeNull();
+
+        // Quá hạn giữ chỗ (15 phút) mà job nền chưa kịp nhả: khung lại được coi là trống.
+        Factory.Time.Advance(TimeSpan.FromMinutes(16));
+        items = (await GetJsonAsync(Url)).GetProperty("items").EnumerateArray().ToList();
+        NextOf(held).ShouldBe(monday17);
+    }
+
+    [Fact]
+    public async Task Search_AvatarUrl_IsNull_WhenTutorHasNoPhoto()
+    {
+        var tutor = await TutorAsync("Gia sư chưa có ảnh");
+
+        var item = (await GetJsonAsync(Url)).GetProperty("items")[0];
+        item.GetProperty("id").GetGuid().ShouldBe(tutor.Id);
+        item.GetProperty("avatarUrl").ValueKind.ShouldBe(JsonValueKind.Null);
+        (await GetJsonAsync($"{Url}/{tutor.Id}"))
+            .GetProperty("avatarUrl")
+            .ValueKind.ShouldBe(JsonValueKind.Null);
+    }
+
+    private async Task ClearAvailabilityAsync(TutorProfile tutor)
+    {
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db
+            .TutorAvailabilities.Where(a => a.TutorProfileId == tutor.Id)
+            .ExecuteDeleteAsync(Ct);
     }
 
     // ---------- Lịch bận ----------

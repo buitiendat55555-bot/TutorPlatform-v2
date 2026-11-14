@@ -56,13 +56,35 @@ public static class FileResultExtensions
             );
         });
 
+    /// <summary>
+    /// Ảnh đại diện: hiển thị <c>inline</c> (thẻ img), Content-Type là loại đã nhận diện bằng magic bytes lúc tải lên, kèm
+    /// sandbox + nosniff. URL có tham số <c>v</c> (đổi ảnh ⇒ URL đổi) nên cho cache riêng 1 giờ ở trình duyệt.
+    /// </summary>
+    public static IResult ToFileResult(
+        this Result<TutorPlatform.Application.Users.Avatar.AvatarFile> result
+    ) =>
+        result.ToHttpResult(file => new SandboxedResult(
+            TypedResults.File(file.Content, file.ContentType, enableRangeProcessing: false),
+            contentDisposition: "inline",
+            cacheControl: "private, max-age=3600"
+        ));
+
     /// <summary>Gắn <c>Content-Security-Policy: sandbox</c> (và Content-Disposition nếu có) rồi ghi kết quả bên trong.</summary>
-    private sealed class SandboxedResult(IResult inner, string? contentDisposition = null) : IResult
+    private sealed class SandboxedResult(
+        IResult inner,
+        string? contentDisposition = null,
+        string? cacheControl = null
+    ) : IResult
     {
         public Task ExecuteAsync(HttpContext httpContext)
         {
             ArgumentNullException.ThrowIfNull(httpContext);
             httpContext.Response.Headers.ContentSecurityPolicy = "sandbox";
+            if (cacheControl is not null)
+            {
+                httpContext.Response.Headers.CacheControl = cacheControl;
+            }
+
             if (contentDisposition is not null)
             {
                 httpContext.Response.Headers.ContentDisposition = contentDisposition;

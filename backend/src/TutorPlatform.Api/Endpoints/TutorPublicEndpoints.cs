@@ -3,6 +3,7 @@ using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Application.Tutors.Public;
 using TutorPlatform.Application.Tutors.Search;
+using TutorPlatform.Application.Users.Avatar;
 using TutorPlatform.Domain.Tutors;
 
 namespace TutorPlatform.Api.Endpoints;
@@ -100,6 +101,24 @@ public sealed class TutorPublicEndpoints : IEndpointGroup
                 "Đánh giá của gia sư, mới nhất trước; tên học viên che bớt (vd. \"Nguyễn V. A.\")."
             )
             .Produces<PagedResult<TutorReviewDto>>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        group
+            .MapGet(
+                "/{id:guid}/avatar",
+                async (Guid id, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(new GetTutorAvatarQuery(id), ct)).ToFileResult()
+            )
+            .WithName("GetTutorAvatar")
+            .WithSummary(
+                "Ảnh đại diện của gia sư đã duyệt (công khai). 404 khi chưa có ảnh/chưa duyệt."
+            )
+            .Produces(
+                StatusCodes.Status200OK,
+                contentType: "image/png",
+                additionalContentTypes: ["image/jpeg", "image/webp"]
+            )
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 

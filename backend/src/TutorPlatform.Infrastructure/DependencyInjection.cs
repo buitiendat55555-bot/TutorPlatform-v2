@@ -11,6 +11,7 @@ using TutorPlatform.Application.Ledger;
 using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payments.Abstractions;
 using TutorPlatform.Application.Tutors.Abstractions;
+using TutorPlatform.Application.Users.Avatar;
 using TutorPlatform.Application.Withdrawals.Abstractions;
 using TutorPlatform.Infrastructure.Ai;
 using TutorPlatform.Infrastructure.BackgroundJobs;
@@ -74,6 +75,7 @@ public static class DependencyInjection
             DocumentUserLock
         >();
         services.AddScoped<IUserDirectory, UserDirectory>();
+        services.AddScoped<IUserAvatars, UserAvatars>();
         services.AddScoped<ITutorProfileRepository, TutorProfileRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();

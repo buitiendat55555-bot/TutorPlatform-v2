@@ -57,6 +57,8 @@ export function booking(overrides: Partial<Booking> = {}): Booking {
       },
     ],
     hasReview: false,
+    paymentExpiresAt: null,
+    cancellableUntil: null,
     ...overrides,
   }
 }

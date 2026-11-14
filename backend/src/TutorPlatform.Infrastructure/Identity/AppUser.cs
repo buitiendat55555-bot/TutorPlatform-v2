@@ -16,6 +16,11 @@ public class AppUser : IdentityUser<Guid>, IAuditable
 
     public string FullName { get; set; } = string.Empty;
 
+    public const int AvatarKeyMaxLength = 200;
+
+    /// <summary>Khoá file ảnh đại diện trong <c>IFileStorage</c> (<c>null</c> = chưa có ảnh).</summary>
+    public string? AvatarKey { get; set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset? UpdatedAt { get; private set; }

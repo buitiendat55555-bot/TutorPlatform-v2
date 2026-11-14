@@ -16,6 +16,9 @@ public class OpenApiSecurityTests(ApiFactory factory)
     private static readonly HashSet<string> Protected =
     [
         "GET /api/users/me",
+        "PUT /api/users/me/avatar",
+        "DELETE /api/users/me/avatar",
+        "GET /api/users/{id}/avatar",
         "POST /api/auth/logout",
         "GET /api/admin/users",
         "POST /api/admin/users/{id}/lock",
@@ -129,6 +132,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/tutors/{id}",
         "GET /api/tutors/{id}/reviews",
         "GET /api/tutors/{id}/busy",
+        "GET /api/tutors/{id}/avatar",
     ];
 
     /// <summary>Callback của cổng thanh toán (VNPay gọi/redirect) — xác thực bằng chữ ký HMAC, không rate limit chặt.</summary>

@@ -214,3 +214,8 @@ Nhánh `chat-luong-ra-soat-toan-he-thong`, sau giai đoạn 8 (giai đoạn 8 v�
 
 Nhánh `chat-luong-backlog-backend-a`. Đã làm M2/L7 (mốc tuyệt đối trong DTO lịch đặt, `GET /api/config`), M3, M4, M5, L2, L3, L4 (giảm nhẹ), L9, bảo mật L2, L5, L6; không làm M1/L1/L4 bảo mật, L1 mã (lý do ở `docs/reviews/full-review.md`, mục "Trạng thái xử lý phía backend"). Không có migration mới.
 Kiểm thử (Docker, `Category!=AI`): UnitTests 1316, IntegrationTests 807, AiEvalTests 26 — tổng 2149 đạt, 0 lỗi; `dotnet csharpier format backend` sạch.
+
+## Xử lý backlog backend, phần B (2026-11-15)
+
+Nhánh `chat-luong-backlog-backend-b`. Thêm `nextAvailableAt` và `avatarUrl` vào `TutorSummaryDto` (cùng `avatarUrl` ở hồ sơ công khai và `GET /api/users/me`), API ảnh đại diện (`PUT/DELETE /api/users/me/avatar`, `GET /api/users/{id}/avatar`, `GET /api/tutors/{id}/avatar`), `tutorId` trong `PaymentDto`. Sinh lại `web/src/api/generated/schema.ts` từ OpenAPI thật (gồm cả trường PR phần A) và bổ sung trường mới vào 3 fixture test web để `tsc` sạch. **Migration mới `AddUserAvatarKey`** — chưa áp lên CSDL dev, người dùng tự xác nhận. Web/mobile chưa dùng các trường mới.
+Kiểm thử (Docker, `Category!=AI`): UnitTests 1333, IntegrationTests 826, AiEvalTests 26 — tổng 2185 đạt, 0 lỗi.

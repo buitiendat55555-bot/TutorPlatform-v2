@@ -5,6 +5,7 @@ using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Application.Tutors.Common;
+using TutorPlatform.Application.Users.Avatar;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Tutors;
 
@@ -33,6 +34,7 @@ internal static class PublicTutors
             IntroVideoUrl = p.IntroVideoUrl,
             RatingAverage = p.RatingAverage,
             ReviewCount = p.ReviewCount,
+            AvatarKey = u.AvatarKey,
         };
 
     public static Task<bool> ExistsAsync(
@@ -66,6 +68,8 @@ internal sealed class PublicTutorRow
     public decimal RatingAverage { get; init; }
 
     public int ReviewCount { get; init; }
+
+    public string? AvatarKey { get; init; }
 }
 
 /// <summary>Hồ sơ gia sư công khai: không có email, userId, bằng cấp hay trạng thái duyệt.</summary>
@@ -81,7 +85,8 @@ public sealed record PublicTutorProfileDto(
     decimal RatingAverage,
     int ReviewCount,
     IReadOnlyList<TutorSubjectDto> Subjects,
-    IReadOnlyList<AvailabilitySlotDto> Availability
+    IReadOnlyList<AvailabilitySlotDto> Availability,
+    string? AvatarUrl = null
 );
 
 /// <summary>Chi tiết công khai của một gia sư đã duyệt.</summary>
@@ -131,7 +136,8 @@ public sealed class GetPublicTutorProfileQueryHandler(
             row.RatingAverage,
             row.ReviewCount,
             subjects.GetValueOrDefault(id) ?? [],
-            availability
+            availability,
+            AvatarUrls.ForTutor(row.Id, row.AvatarKey)
         );
     }
 }

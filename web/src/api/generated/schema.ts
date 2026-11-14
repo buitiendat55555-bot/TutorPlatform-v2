@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hằng chính sách công khai (không có bí mật); client chỉ dùng để hiển thị. */
+        get: operations["GetPublicConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/ai/overview": {
         parameters: {
             query?: never;
@@ -1325,6 +1342,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tutors/{id}/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ảnh đại diện của gia sư đã duyệt (công khai). 404 khi chưa có ảnh/chưa duyệt. */
+        get: operations["GetTutorAvatar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tutors/{id}/busy": {
         parameters: {
             query?: never;
@@ -1351,6 +1385,41 @@ export interface paths {
         };
         /** Thông tin tài khoản đang đăng nhập. */
         get: operations["GetMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Tải/đổi ảnh đại diện của tôi (multipart: file). Chỉ PNG/JPEG/WebP (kiểm magic bytes), ≤ 2 MB. */
+        put: operations["UploadMyAvatar"];
+        post?: never;
+        /** Gỡ ảnh đại diện của tôi (idempotent). */
+        delete: operations["DeleteMyAvatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{id}/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ảnh đại diện của một tài khoản (cần đăng nhập). Ảnh gia sư công khai ở GET /api/tutors/{id}/avatar. */
+        get: operations["GetUserAvatar"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1781,6 +1850,9 @@ export interface components {
             /** Format: time */
             endTime: string;
         };
+        AvatarDto: {
+            avatarUrl: string;
+        };
         BookingDto: {
             /** Format: uuid */
             id: string;
@@ -1812,6 +1884,10 @@ export interface components {
             createdAt: string;
             sessions: components["schemas"]["BookingSessionDto"][];
             hasReview: boolean;
+            /** Format: date-time */
+            paymentExpiresAt: null | string;
+            /** Format: date-time */
+            cancellableUntil: null | string;
         };
         /** @enum {unknown} */
         BookingMode: "Online" | "Offline";
@@ -1859,6 +1935,14 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             hasReview: boolean;
+            /** Format: uuid */
+            nextSessionId: null | string;
+            /** Format: date-time */
+            nextSessionEndsAt: null | string;
+            /** Format: date-time */
+            paymentExpiresAt: null | string;
+            /** Format: date-time */
+            cancellableUntil: null | string;
         };
         /** @enum {unknown} */
         BookingType: "Single" | "Recurring";
@@ -1994,6 +2078,7 @@ export interface components {
             emailConfirmed: boolean;
             /** Format: date-time */
             createdAt: string;
+            avatarUrl?: null | string;
         };
         /** @enum {unknown} */
         DayOfWeek: "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
@@ -2458,6 +2543,8 @@ export interface components {
             processedAt: null | string;
             outcome?: null | components["schemas"]["PaymentOutcome"];
             bookingStatus?: null | components["schemas"]["BookingStatus"];
+            /** Format: uuid */
+            tutorId?: null | string;
         };
         /** @enum {unknown} */
         PaymentOutcome: "BookingPaid" | "CreditedToWallet" | null;
@@ -2481,6 +2568,19 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
+        PublicConfigDto: {
+            /** Format: int32 */
+            paymentTimeoutMinutes: number | string;
+            /** Format: int32 */
+            freeCancellationHours: number | string;
+            /** Format: int32 */
+            disputeWindowHours: number | string;
+            /** Format: int32 */
+            classroomJoinBeforeMinutes: number | string;
+            /** Format: int32 */
+            classroomJoinAfterMinutes: number | string;
+            timeZone: string;
+        };
         PublicTutorProfileDto: {
             /** Format: uuid */
             id: string;
@@ -2499,6 +2599,7 @@ export interface components {
             reviewCount: number | string;
             subjects: components["schemas"]["TutorSubjectDto"][];
             availability: components["schemas"]["AvailabilitySlotDto"][];
+            avatarUrl?: null | string;
         };
         QuizAnswerResultDto: {
             /** Format: int32 */
@@ -2779,6 +2880,9 @@ export interface components {
             /** Format: int32 */
             reviewCount: number | string;
             subjects: components["schemas"]["TutorSubjectDto"][];
+            /** Format: date-time */
+            nextAvailableAt?: null | string;
+            avatarUrl?: null | string;
         };
         UnreadCountDto: {
             /** Format: int32 */
@@ -2859,6 +2963,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    GetPublicConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicConfigDto"];
+                };
+            };
+        };
+    };
     AdminAiOverview: {
         parameters: {
             query?: {
@@ -7920,6 +8044,44 @@ export interface operations {
             };
         };
     };
+    GetTutorAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetTutorBusySlots: {
         parameters: {
             query?: {
@@ -7992,6 +8154,124 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UploadMyAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    file?: components["schemas"]["IFormFile"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvatarDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteMyAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetUserAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

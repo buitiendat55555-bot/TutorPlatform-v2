@@ -19,6 +19,10 @@ public static class RequestBodyLimit
     public const long CertificateUploadMaxBodyBytes =
         TutorPlatform.Domain.Tutors.TutorCertificate.MaxFileSizeBytes + (64 * 1024);
 
+    /// <summary>Upload ảnh đại diện: ảnh tối đa 2 MB + phần đầu multipart.</summary>
+    public const long AvatarUploadMaxBodyBytes =
+        TutorPlatform.Application.Users.Avatar.AvatarSignature.MaxBytes + (64 * 1024);
+
     /// <summary>Upload đính kèm chat: tệp tối đa 10 MB + phần đầu multipart.</summary>
     public const long ChatAttachmentUploadMaxBodyBytes =
         TutorPlatform.Domain.Chat.ChatAttachment.MaxFileSizeBytes + (64 * 1024);

@@ -310,8 +310,7 @@ Thấp:
 
 ## Cần backend để UI hiển thị đúng
 
-Hai trường backend còn thiếu, UI web và mobile đang bỏ qua thay vì bịa dữ liệu (xem `docs/ui-upgrade-web.md`, `docs/ui-upgrade-mobile.md`):
-1. `nextAvailableAt` trong `TutorSummaryDto` (kết quả tìm kiếm) để thẻ gia sư hiện "Trống tối nay 19:00".
-2. `avatarUrl` cho người dùng/gia sư để thay ảnh đại diện vẽ tay bằng ảnh thật.
-
-Ngoài ra, nếu cần bỏ cách vòng ở web: `tutorId` trong `PaymentDto` (hiện `PaymentDto` chưa có; nút "Đặt lại" ở trang "Đã nạp vào ví" phải tra thêm `GET /api/bookings/{id}` để lấy `tutorId`).
+**Đã làm ở backend (2026-11-15, PR phần B)**; web/mobile chưa dùng các trường này (đang bỏ qua thay vì bịa dữ liệu, xem `docs/ui-upgrade-web.md`, `docs/ui-upgrade-mobile.md`):
+1. `nextAvailableAt` (`DateTimeOffset?`) trong `TutorSummaryDto` (tìm kiếm và gợi ý gia sư AI): khung giờ trống gần nhất thật = lịch rảnh hằng tuần trừ buổi đang giữ chỗ (lịch chờ thanh toán còn hạn, chờ gia sư, đã xác nhận; giữ chỗ quá hạn mà job chưa nhả thì không tính), từ "bây giờ + 2 giờ" tới 14 ngày, đủ 60 phút, bắt đầu ở bội số 30 phút theo giờ VN; `null` khi không có. Hai truy vấn gộp cho cả trang (không N+1); tận dụng chỉ mục GiST của ràng buộc loại trừ `ex_booking_sessions_tutor_no_overlap` nên không thêm chỉ mục.
+2. `avatarUrl` (`string?`) trong `TutorSummaryDto`, `PublicTutorProfileDto`, `CurrentUserDto`: `null` khi chưa có ảnh (không bịa). Ảnh gia sư công khai ở `GET /api/tutors/{id}/avatar` (theo id hồ sơ, không lộ id người dùng, chỉ gia sư đã duyệt); ảnh tài khoản ở `GET /api/users/{id}/avatar` (cần đăng nhập). Tải/đổi/gỡ chỉ của chính mình: `PUT` và `DELETE /api/users/me/avatar` (không nhận id từ client ⇒ không có IDOR), PNG/JPEG/WebP nhận diện bằng magic bytes, tối đa 2 MB, lưu qua `IFileStorage`; ảnh cũ bị xoá khi đổi. Migration mới `AddUserAvatarKey` (cột `users.avatar_key`, nullable).
+3. `tutorId` trong `PaymentDto` (id hồ sơ gia sư của lịch): web có thể bỏ cách vòng tra `GET /api/bookings/{id}` ở nút "Đặt lại".

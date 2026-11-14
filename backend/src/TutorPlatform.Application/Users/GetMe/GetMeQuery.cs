@@ -3,6 +3,7 @@ using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Auth.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Users.Avatar;
 
 namespace TutorPlatform.Application.Users.GetMe;
 
@@ -15,11 +16,15 @@ public sealed record CurrentUserDto(
     string FullName,
     IReadOnlyList<string> Roles,
     bool EmailConfirmed,
-    DateTimeOffset CreatedAt
+    DateTimeOffset CreatedAt,
+    string? AvatarUrl = null
 );
 
-public sealed class GetMeQueryHandler(IIdentityService identityService, ICurrentUser currentUser)
-    : IQueryHandler<GetMeQuery, Result<CurrentUserDto>>
+public sealed class GetMeQueryHandler(
+    IIdentityService identityService,
+    ICurrentUser currentUser,
+    IUserAvatars avatars
+) : IQueryHandler<GetMeQuery, Result<CurrentUserDto>>
 {
     public async ValueTask<Result<CurrentUserDto>> Handle(
         GetMeQuery query,
@@ -44,7 +49,8 @@ public sealed class GetMeQueryHandler(IIdentityService identityService, ICurrent
             user.FullName,
             user.Roles,
             user.EmailConfirmed,
-            user.CreatedAt
+            user.CreatedAt,
+            AvatarUrls.ForUser(user.Id, await avatars.GetKeyAsync(user.Id, cancellationToken))
         );
     }
 }

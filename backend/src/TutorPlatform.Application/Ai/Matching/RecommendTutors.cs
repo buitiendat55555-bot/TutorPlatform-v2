@@ -82,7 +82,9 @@ public sealed class RecommendTutorsQueryHandler(
     IAppDbContext db,
     IUserDirectory users,
     IQueryExecutor executor,
-    AiSettings settings
+    AiSettings settings,
+    TimeProvider time,
+    Bookings.Common.BookingSettings booking
 ) : IQueryHandler<RecommendTutorsQuery, Result<TutorRecommendationsDto>>
 {
     public async ValueTask<Result<TutorRecommendationsDto>> Handle(
@@ -239,6 +241,8 @@ public sealed class RecommendTutorsQueryHandler(
             users,
             executor,
             ids,
+            time.GetUtcNow(),
+            booking,
             cancellationToken
         );
         var distances = hits.ToDictionary(h => h.TutorProfileId, h => h.Distance);

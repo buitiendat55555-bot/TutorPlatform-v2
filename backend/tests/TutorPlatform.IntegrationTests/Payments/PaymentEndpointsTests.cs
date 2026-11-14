@@ -244,6 +244,7 @@ public class PaymentEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         dto.GetProperty("amount").GetDecimal().ShouldBe(amount);
         dto.GetProperty("outcome").GetString().ShouldBe("BookingPaid");
         dto.GetProperty("bookingStatus").GetString().ShouldBe("Pending");
+        dto.GetProperty("tutorId").GetGuid().ShouldBe(_tutor.Id);
     }
 
     [Fact]
@@ -253,6 +254,7 @@ public class PaymentEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         var pending = await GetPaymentJsonAsync(student, txnRef);
         pending.GetProperty("outcome").ValueKind.ShouldBe(JsonValueKind.Null);
         pending.GetProperty("bookingStatus").GetString().ShouldBe("AwaitingPayment");
+        pending.GetProperty("tutorId").GetGuid().ShouldBe(_tutor.Id);
 
         (
             await Factory.SendIpnAsync(
