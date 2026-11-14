@@ -36,11 +36,42 @@ Màn đã chụp (15 màn × sáng/tối): đăng nhập, khám phá, tìm gia s
 
 Không thấy vi phạm: gradient, chữ gradient, glassmorphism, emoji icon, Inter/Roboto, số liệu bịa, lưới 3 thẻ icon.
 
-## Nhật ký thay đổi
+## Nhật ký thay đổi (trước → sau)
 
-(cập nhật theo từng commit)
+Ảnh trước/sau cùng tên, khác hậu tố: `docs/screenshots/nang-cap-ui/mobile-<man>-<sang|toi>-truoc.png` và `...-sau.png`.
+
+| Commit | Màn / component | Đổi gì | Vì sao |
+|---|---|---|---|
+| `c016485` | Thẻ gia sư, Tìm gia sư, Khám phá (`tim-gia-su`, `kham-pha`) | Ảnh 72 bo 16, tên serif 20, sao `accent` + kinh nghiệm một dòng, chip môn cạnh tên, giới thiệu 2 dòng, đường kẻ, học phí/giờ đậm `tabular-nums` căn phải; skeleton khớp hình; dòng số kết quả có "Xoá bộ lọc" khi đang lọc | Thẻ gia sư là component chữ ký (skill mục 8), trước đó giá chìm và không có "giọng" của gia sư |
+| `91a33bb` | Hồ sơ gia sư (`ho-so-gia-su`) | Khối đầu: ảnh 96, tên serif 28, dòng phụ "Gia sư <môn> · <khu vực>"; "Nhắn tin" thành nút phụ cạnh dòng hình thức; mục cách 32; lịch rảnh là ô `primarySoft` chữ `primary` tabular; tiêu đề Đánh giá kèm điểm trung bình | Phân cấp chữ serif rõ, một nút chính mỗi vùng (Đặt lịch ở thanh đáy), khớp lưới lịch rảnh trên web |
+| `9593b74` + commit chốt | Ví (`vi`) | Mỗi giao dịch 3 dòng: mô tả + số tiền căn phải; ngày · tài khoản + số dư sau; nhãn trạng thái + "Xem lịch học" (vùng chạm 48dp); tiêu đề serif | Trước 5 dòng/giao dịch, tiền không thẳng cột; giờ đọc như sổ ngân hàng |
+| `3e526c2` | Đăng nhập/đăng ký/quên mật khẩu (`dang-nhap`), chuyển trang, trạng thái rỗng/lỗi, thanh điều hướng | Nút chính full-width, wordmark serif; `SoftPageTransitionsBuilder` (fade + trượt 2%, ~210ms, `cubic-bezier(0.2,0.8,0.2,1)`, tắt khi bật giảm chuyển động); `EmptyState`/`ErrorState` có đĩa `primarySoft` 80px và cuộn được khi bị ép chiều cao; test 360dp × chữ 1,3× cho 5 nhãn tab (font thật) | Khớp web; chuyển động 150–250ms tôn trọng reduce-motion; nhãn tab không cắt |
+| `2fd1f81` | Kết quả thanh toán (`ket-qua-nap-vi`) | `outcome=CreditedToWallet` ⇒ "Đã nạp vào ví", nút Đặt lịch lại / Xem ví; DTO thêm `outcome`, `bookingStatus` | Sửa C1 theo commit backend `17f535f`: không báo "Thanh toán thành công" trỏ tới lịch đã hết hạn |
+| commit chốt | Tìm gia sư (skeleton) | Vùng skeleton có nhãn trợ năng "Đang tải…" (live region) | Rà `ui-ux-pro-max` (loading phải có trạng thái busy cho trình đọc màn hình) |
+
+Không đổi (đã đạt, chỉ chụp lại để đối chiếu): đặt lịch, thanh toán, lịch học, thông báo, chat, phòng học, trợ giảng (thread, tài liệu, ôn tập). Haptic nhẹ khi đặt lịch/thanh toán đã có từ trước (`booking_wizard_screen.dart`, `checkout_screen.dart`), không thêm.
+
+### Rà soát bằng `ui-ux-pro-max` (chỉ UX, không đổi bản sắc)
+
+Chạy `search.py` qua Docker `python:3-slim`, `--domain ux` (touch target, reduced motion, loading, empty state) và `--stack flutter` (accessibility). Áp dụng: vùng chạm Android 48dp (liên kết "Xem lịch học" ở ví từ 32 lên 48), tôn trọng giảm chuyển động (chuyển trang, skeleton vốn đã có), trạng thái tải có nhãn trợ năng, trạng thái rỗng có thông điệp + một hành động, `Semantics` cho ảnh đại diện (tên gia sư) và tiêu đề hồ sơ. Không nhận gợi ý nào về màu/font/style.
+
+Tương phản (tính theo token, WCAG): chữ phụ `muted` trên nền sáng `#6B6560/#FBF8F3` ≈ 5,5:1, trên nền tối `#A8A29A/#14171A` ≈ 7,0:1; `primary` trên `primarySoft` sáng ≈ 6,7:1, tối ≈ 4,9:1; `success` trên `surface` sáng ≈ 5,0:1. Đều ≥ 4,5:1. Đây là số tính tay từ mã màu, chưa đo bằng công cụ trên thiết bị.
+
+## Kiểm thử (chạy thật trong container Flutter 3.47.9)
+
+- `dart format lib test`: 378 file, 0 thay đổi.
+- `flutter analyze`: No issues found.
+- `flutter test`: 540 pass, 14 skip (tag `screenshots`/`contract` như trước), 0 fail. Trước đợt này 535; thêm 2 test thanh điều hướng và 3 test kết quả thanh toán. Hai test cũ được sửa (không xoá/skip) vì bố cục cao hơn: hồ sơ gia sư và ví phải cuộn tới phần tử trước khi kiểm.
+- Golden `ui_upgrade_screenshots_test.dart`: 32/32 pass (16 màn × sáng/tối).
 
 ## Điều chưa ưng / chưa làm
+
+- Chưa chụp 1440/tablet và chưa chụp trạng thái skeleton/rỗng/lỗi trong bộ ảnh này (chỉ có widget test).
+- Thông báo vẫn hiện "Hôm nay, 16:42"/ngày tuyệt đối, chưa có "5 phút trước" như web (mục 9 bảng trên chưa làm).
+- Ví: dòng nhãn + liên kết cao 48dp nên mỗi giao dịch vẫn hơi cao; màn đầu chỉ thấy trọn 3 giao dịch.
+- Hồ sơ gia sư: nút "Nhắn tin" vẫn cao 48dp có viền, hơi nặng so với dòng hình thức bên trái.
+- Chuyển động (chuyển trang, skeleton) chưa được nhìn bằng mắt trên thiết bị; chỉ kiểm bằng test và đọc mã.
+- Fixture của ảnh dùng cùng một câu giới thiệu cho cả ba gia sư nên thẻ trông lặp; dữ liệu thật sẽ khác.
 
 - Thẻ gia sư chưa có "khung giờ trống gần nhất" ("Trống tối nay 19:00") như chữ ký trong skill: `TutorSummaryDto` của API tìm kiếm không trả lịch rảnh, không bịa dữ liệu. Cần backend thêm trường `nextAvailableAt` rồi mới hiện.
 - Ảnh đại diện vẫn là biểu tượng người trên nền `primarySoft` vì backend chưa có `avatarUrl`.

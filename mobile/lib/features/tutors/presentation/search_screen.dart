@@ -205,12 +205,18 @@ class _SkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      itemCount: 4,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (_, _) => const TutorCardSkeleton(),
+    // Trình đọc màn hình nghe "Đang tải…" thay vì im lặng (khung xương đã
+    // ExcludeSemantics).
+    return Semantics(
+      liveRegion: true,
+      label: context.l10n.commonLoading,
+      child: ListView.separated(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        itemCount: 4,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+        itemBuilder: (_, _) => const TutorCardSkeleton(),
+      ),
     );
   }
 }

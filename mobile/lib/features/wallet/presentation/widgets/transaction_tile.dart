@@ -115,7 +115,7 @@ class TransactionTile extends StatelessWidget {
                   onTap: () => context.push('/bookings/${tx.bookingId}'),
                   borderRadius: BorderRadius.circular(AppRadius.control),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 32),
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.sm,

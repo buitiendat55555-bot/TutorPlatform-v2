@@ -303,7 +303,7 @@ void main() {
       WidgetTester tester,
       TestBackend b, {
       String path = '/payments/result?txnRef=TXN1&status=success',
-    }) async {
+    }) {
       return pumpApp(
         tester,
         backend: b,
