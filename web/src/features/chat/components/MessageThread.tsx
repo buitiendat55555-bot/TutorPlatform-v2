@@ -260,7 +260,7 @@ export function MessageThread({ conversation, myId, myRole, realtime }: MessageT
             <ArrowLeftIcon aria-hidden="true" />
           </Link>
         </Button>
-        <Avatar id={counterpart.id} size="sm" />
+        <Avatar id={counterpart.id} src={counterpart.avatarUrl} size="sm" />
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-sans text-base font-semibold tracking-normal text-foreground">
             {counterpart.fullName}

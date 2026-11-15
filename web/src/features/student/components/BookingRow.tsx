@@ -2,6 +2,7 @@ import { VideoCameraIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
+import { Avatar } from '@/components/Avatar'
 import { Money } from '@/components/Money'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
@@ -106,12 +107,22 @@ export function BookingRow({
       <DateTile value={b.nextSessionStartsAt ?? b.createdAt} muted={!b.nextSessionStartsAt} />
       <div className="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
-          <Link
-            to={`/bookings/${b.id}`}
-            className="font-semibold text-foreground underline-offset-4 hover:underline focus-visible:rounded-control focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
-          >
-            {title}
-          </Link>
+          <div className="flex items-start gap-2.5">
+            {/* Tên người kia đã nằm trong tiêu đề ⇒ ảnh là trang trí. DTO tóm tắt không có id
+                người kia nên hình vẽ dự phòng chọn theo tên. */}
+            <Avatar
+              id={b.counterpartName}
+              src={b.counterpartAvatarUrl}
+              size="sm"
+              className="size-7 rounded-control"
+            />
+            <Link
+              to={`/bookings/${b.id}`}
+              className="pt-0.5 font-semibold text-foreground underline-offset-4 hover:underline focus-visible:rounded-control focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+            >
+              {title}
+            </Link>
+          </div>
           <p className="mt-1 text-sm text-muted-foreground tabular-nums">
             {b.nextSessionStartsAt ? (
               <span className="font-semibold text-foreground">

@@ -120,6 +120,64 @@ describe('Trang tin nhắn', () => {
     expect(hub.calls('MarkRead')[0]!.args).toEqual([CONVERSATION_ID, 'm2'])
   })
 
+  it('avatarUrl người dùng ⇒ ảnh thật (tải kèm token) ở danh sách và đầu hội thoại', async () => {
+    signInStudent()
+    const avatar = `/api/users/${tutorUser.id}/avatar?v=1`
+    const auth: (string | null)[] = []
+    mockChat({
+      conversations: [
+        conversation({
+          counterpart: { ...conversation().counterpart, avatarUrl: avatar },
+        }),
+      ],
+    })
+    server.use(
+      http.get(apiUrl(`/api/users/${tutorUser.id}/avatar`), ({ request }) => {
+        auth.push(request.headers.get('authorization'))
+        return HttpResponse.arrayBuffer(new Uint8Array([137, 80, 78, 71]).buffer, {
+          headers: { 'Content-Type': 'image/png' },
+        })
+      }),
+    )
+    renderRoute(THREAD)
+    const nav = await screen.findByRole('navigation', { name: 'Danh sách hội thoại' })
+    await waitFor(() => expect(nav.querySelector('img')?.getAttribute('src')).toMatch(/^blob:/))
+    const header = (
+      await screen.findByRole('heading', { level: 2, name: tutorUser.fullName })
+    ).closest('header')!
+    await waitFor(() => expect(header.querySelector('img')?.getAttribute('src')).toMatch(/^blob:/))
+    // Hai nơi dùng chung một lần tải (cache theo đường dẫn), luôn có Bearer, không token trên URL.
+    expect(auth).toHaveLength(1)
+    expect(auth[0]).toMatch(/^Bearer /)
+  })
+
+  it('ảnh đại diện 404 ⇒ rơi về chân dung vẽ tay', async () => {
+    signInStudent()
+    mockChat({
+      conversations: [
+        conversation({
+          counterpart: {
+            ...conversation().counterpart,
+            avatarUrl: `/api/users/${tutorUser.id}/avatar?v=gone`,
+          },
+        }),
+      ],
+    })
+    let calls = 0
+    server.use(
+      http.get(apiUrl(`/api/users/${tutorUser.id}/avatar`), () => {
+        calls++
+        return problem(404)
+      }),
+    )
+    renderRoute(THREAD)
+    const nav = await screen.findByRole('navigation', { name: 'Danh sách hội thoại' })
+    await waitFor(() => expect(calls).toBe(1))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(nav.querySelector('img')).toBeNull()
+    expect(nav.querySelector('svg')).not.toBeNull()
+  })
+
   it('gửi tin: hiện "Đang gửi…" rồi thay bằng bản server, không trùng khi nhận lại MessageReceived', async () => {
     signInStudent()
     mockChat()

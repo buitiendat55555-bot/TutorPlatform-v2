@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 
 import { isApiError } from '@/api/problem'
 import { NotFoundPage } from '@/app/NotFoundPage'
+import { Avatar } from '@/components/Avatar'
 import { DateTime } from '@/components/DateTime'
 import { ErrorState } from '@/components/ErrorState'
 import { Money } from '@/components/Money'
@@ -185,7 +186,14 @@ export function BookingDetailPage() {
         title={format(d.title, { subject: b.subjectName, grade: b.gradeLevelName })}
         description={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span>
+            <span className="inline-flex items-center gap-2">
+              {/* Tên đã hiện ngay cạnh ⇒ ảnh là trang trí (không `name`). */}
+              <Avatar
+                id={isStudent ? b.tutorId : b.studentId}
+                src={isStudent ? b.tutorAvatarUrl : b.studentAvatarUrl}
+                size="sm"
+                className="size-8 rounded-control"
+              />
               {isStudent
                 ? format(d.withTutor, { name: b.tutorName })
                 : format(d.withStudent, { name: b.studentName })}

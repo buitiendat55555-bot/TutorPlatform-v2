@@ -41,6 +41,7 @@ function Summary({ booking }: { booking: Booking }) {
     <BookingSummary
       tutorId={booking.tutorId}
       tutorName={booking.tutorName}
+      tutorAvatarUrl={booking.tutorAvatarUrl}
       subjectName={booking.subjectName}
       gradeName={booking.gradeLevelName}
       mode={booking.mode}

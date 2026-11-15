@@ -563,6 +563,7 @@ export function BookingWizardPage() {
   const summaryProps = {
     tutorId: profile.id,
     tutorName: profile.fullName,
+    tutorAvatarUrl: profile.avatarUrl,
     ...names,
     mode: state.mode,
     startsAt,

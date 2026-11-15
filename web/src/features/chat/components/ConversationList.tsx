@@ -86,7 +86,7 @@ export function ConversationList({
                       )
                     }
                   >
-                    <Avatar id={c.counterpart.id} size="sm" />
+                    <Avatar id={c.counterpart.id} src={c.counterpart.avatarUrl} size="sm" />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="flex items-baseline justify-between gap-2">
                         <span
