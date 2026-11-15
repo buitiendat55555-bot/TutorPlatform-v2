@@ -219,3 +219,7 @@ Kiểm thử (Docker, `Category!=AI`): UnitTests 1316, IntegrationTests 807, AiE
 
 Nhánh `chat-luong-backlog-backend-b`. Thêm `nextAvailableAt` và `avatarUrl` vào `TutorSummaryDto` (cùng `avatarUrl` ở hồ sơ công khai và `GET /api/users/me`), API ảnh đại diện (`PUT/DELETE /api/users/me/avatar`, `GET /api/users/{id}/avatar`, `GET /api/tutors/{id}/avatar`), `tutorId` trong `PaymentDto`. Sinh lại `web/src/api/generated/schema.ts` từ OpenAPI thật (gồm cả trường PR phần A) và bổ sung trường mới vào 3 fixture test web để `tsc` sạch. **Migration mới `AddUserAvatarKey`** — chưa áp lên CSDL dev, người dùng tự xác nhận. Web/mobile chưa dùng các trường mới.
 Kiểm thử (Docker, `Category!=AI`): UnitTests 1333, IntegrationTests 826, AiEvalTests 26 — tổng 2185 đạt, 0 lỗi.
+
+## Xử lý backlog backend, phần C (2026-11-15)
+
+Thêm `nextAvailableAt` vào hồ sơ gia sư công khai; `avatarUrl` vào hội thoại chat và lịch đặt (danh sách + chi tiết); `minLeadTimeHours`/`maxAdvanceDays` vào `GET /api/config`. Không có migration. Chi tiết: `docs/reviews/full-review.md`, mục "Bổ sung phần C".
