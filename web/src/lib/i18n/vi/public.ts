@@ -65,6 +65,10 @@ export const publicPages = {
     viewProfile: 'Xem hồ sơ',
     ratingLabel: 'Điểm đánh giá {rating} trên 5',
     availability: 'Lịch rảnh: {days}',
+    nextFreeToday: 'Trống hôm nay {time}',
+    nextFreeTomorrow: 'Trống ngày mai {time}',
+    nextFreeOn: 'Trống {day} · {time}',
+    nextFreeLabel: 'Khung giờ trống gần nhất (giờ Việt Nam)',
   },
   modes: {
     Online: 'Online',

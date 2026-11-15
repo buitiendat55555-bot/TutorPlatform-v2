@@ -1,4 +1,4 @@
-import { ArrowRightIcon, MapPinIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon, CalendarCheckIcon, MapPinIcon } from '@phosphor-icons/react'
 import { useId } from 'react'
 import { Link } from 'react-router'
 
@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/cn'
 import { format, strings } from '@/lib/i18n/vi'
 
+import { nextAvailableLabel } from '../nextAvailable'
 import type { TutorSummary } from '../queries'
 import { groupSubjects } from '../subjects'
 import { RatingValue } from './Rating'
@@ -64,6 +65,26 @@ function ModeArea({ tutor }: { tutor: TutorSummary }) {
         {modes[tutor.teachingMode]}
         {tutor.area && tutor.teachingMode !== 'Online' ? ` · ${tutor.area}` : ''}
       </span>
+    </p>
+  )
+}
+
+/** Khung giờ trống gần nhất từ API (`nextAvailableAt`); `null` ⇒ không hiện gì. */
+export function NextFree({
+  value,
+  className,
+}: {
+  value: string | null | undefined
+  className?: string
+}) {
+  const label = nextAvailableLabel(value)
+  if (!label || !value) return null
+  return (
+    <p className={cn('flex items-center gap-1.5 text-sm font-medium text-primary', className)}>
+      <CalendarCheckIcon size={16} aria-hidden="true" className="shrink-0" />
+      <time dateTime={new Date(value).toISOString()} title={t.nextFreeLabel}>
+        {label}
+      </time>
     </p>
   )
 }
@@ -131,6 +152,7 @@ export function TutorCard({
         <SubjectChips tutor={tutor} max={2} />
         <div className="mt-auto flex flex-col gap-2 border-t border-border pt-3">
           <ModeArea tutor={tutor} />
+          <NextFree value={tutor.nextAvailableAt} />
           <Price tutor={tutor} />
         </div>
       </article>
@@ -165,7 +187,10 @@ export function TutorCard({
       </div>
       <div className="col-span-2 flex min-w-0 flex-col gap-2 sm:col-span-1 sm:col-start-2">
         <SubjectChips tutor={tutor} />
-        <ModeArea tutor={tutor} />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <ModeArea tutor={tutor} />
+          <NextFree value={tutor.nextAvailableAt} />
+        </div>
         {tutor.bio && (
           <p className="line-clamp-2 max-w-[70ch] text-sm whitespace-pre-line text-foreground">
             {tutor.bio}
