@@ -140,7 +140,7 @@ export function TutorCard({
         )}
       >
         <div className="flex items-start justify-between gap-3">
-          <Avatar id={tutor.id} size="md" />
+          <Avatar id={tutor.id} src={tutor.avatarUrl} size="md" />
           <ArrowRightIcon
             size={20}
             aria-hidden="true"
@@ -167,7 +167,7 @@ export function TutorCard({
         className,
       )}
     >
-      <Avatar id={tutor.id} className="size-[72px] sm:row-span-2 sm:size-28" />
+      <Avatar id={tutor.id} src={tutor.avatarUrl} className="size-[72px] sm:row-span-2 sm:size-28" />
       <div className="flex min-w-0 flex-col gap-1.5">
         <h3 className="text-xl font-semibold text-foreground">{link}</h3>
         <Meta tutor={tutor} />

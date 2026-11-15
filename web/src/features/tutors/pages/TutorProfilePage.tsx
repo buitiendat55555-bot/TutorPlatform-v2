@@ -122,7 +122,7 @@ export function TutorProfilePage() {
         <div className="flex min-w-0 flex-col gap-12 lg:col-span-8">
           <header className="flex flex-col gap-6">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-8">
-              <Avatar id={tutor.id} className="size-28 sm:size-40" />
+              <Avatar id={tutor.id} src={tutor.avatarUrl} className="size-28 sm:size-40" />
               <div className="flex min-w-0 flex-col gap-3 sm:pt-2">
                 <p className="inline-flex w-fit items-center gap-1.5 rounded-control bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary">
                   <ShieldCheckIcon size={16} weight="fill" aria-hidden="true" />
