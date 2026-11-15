@@ -539,4 +539,11 @@ abstract final class AppIcons {
     fontPackage: _package,
     matchTextDirection: true,
   );
+
+  static const IconData googleLogo = IconData(
+    0xe292,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
 }

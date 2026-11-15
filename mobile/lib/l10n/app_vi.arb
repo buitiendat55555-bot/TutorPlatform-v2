@@ -45,6 +45,8 @@
   "validationPasswordMax": "Mật khẩu tối đa 128 ký tự.",
   "validationPasswordDigit": "Mật khẩu cần có ít nhất một chữ số.",
   "validationFullNameLength": "Họ và tên cần từ 2 đến 100 ký tự.",
+  "googleDivider": "hoặc",
+  "googleContinue": "Tiếp tục với Google",
   "loginTitle": "Đăng nhập",
   "loginDescription": "Chào mừng bạn quay lại. Đăng nhập để xem lịch học và tin nhắn.",
   "loginForgot": "Quên mật khẩu?",

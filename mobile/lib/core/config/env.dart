@@ -39,3 +39,11 @@ String resolveApiUrl(String path) {
       : apiBaseUrl;
   return path.startsWith('/') ? '$base$path' : '$base/$path';
 }
+
+/// OAuth client ID loại **Web** của Google (id công khai, không phải bí mật):
+/// `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`. Để trống thì ẩn nút
+/// "Đăng nhập bằng Google". Android còn cần OAuth client loại Android khai
+/// đúng package + SHA-1 của khoá ký (xem docs/VIEC-CUA-TOI.md).
+const String googleServerClientId = String.fromEnvironment(
+  'GOOGLE_SERVER_CLIENT_ID',
+);

@@ -23,6 +23,7 @@ dependencies:
   # Chỉ dùng để bundle font icon: bản 2.1.0 không biên dịch được với
   # Flutter 3.44+ (IconData là final class), nên không import code của nó.
   # IconData tự tạo ở lib/core/theme/app_icons.dart.
+  google_sign_in: ^7.2.0
   intl: ^0.20.3
   json_annotation: ^4.12.0
   permission_handler: 12.0.1

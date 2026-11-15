@@ -364,6 +364,18 @@ abstract class AppStrings {
   /// **'Họ và tên cần từ 2 đến 100 ký tự.'**
   String get validationFullNameLength;
 
+  /// No description provided for @googleDivider.
+  ///
+  /// In vi, this message translates to:
+  /// **'hoặc'**
+  String get googleDivider;
+
+  /// No description provided for @googleContinue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục với Google'**
+  String get googleContinue;
+
   /// No description provided for @loginTitle.
   ///
   /// In vi, this message translates to:

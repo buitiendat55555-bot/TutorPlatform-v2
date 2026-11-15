@@ -151,6 +151,12 @@ class AppStringsVi extends AppStrings {
   String get validationFullNameLength => 'Họ và tên cần từ 2 đến 100 ký tự.';
 
   @override
+  String get googleDivider => 'hoặc';
+
+  @override
+  String get googleContinue => 'Tiếp tục với Google';
+
+  @override
   String get loginTitle => 'Đăng nhập';
 
   @override
