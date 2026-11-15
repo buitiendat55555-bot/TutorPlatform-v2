@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
+import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/app_avatar.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/tutor_card.dart';
 import 'package:tutorplatform/l10n/generated/app_strings_vi.dart';
@@ -37,6 +39,8 @@ TestBackend _backend({DateTime? next, String? avatar}) => TestBackend()
   );
 
 void main() {
+  setUpAll(() => initializeDateFormatting('vi'));
+
   group('formatNextAvailable (giờ VN)', () {
     final s = AppStringsVi();
     test('hôm nay / ngày mai / ngày khác', () {
@@ -93,11 +97,16 @@ void main() {
         tester,
         backend: _backend(next: DateTime.utc(2030, 11, 11, 1, 30)),
         extra: extra,
+        location: '/tim-gia-su',
       );
       await tester.tap(find.byType(TutorCard));
       await tester.pumpAndSettle();
       expect(find.text('Trống ngày mai 08:30'), findsOneWidget);
+    });
 
+    testWidgets('mở hồ sơ bằng liên kết (không qua thẻ) ⇒ ẩn giờ trống', (
+      tester,
+    ) async {
       await pumpApp(
         tester,
         backend: _backend(),
@@ -111,6 +120,7 @@ void main() {
   group('AppAvatar', () {
     Future<void> pump(WidgetTester tester, {String? url}) => tester.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
         home: Scaffold(body: AppAvatar(size: 72, imageUrl: url)),
       ),
     );

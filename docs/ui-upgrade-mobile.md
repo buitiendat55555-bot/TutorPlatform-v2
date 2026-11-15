@@ -146,3 +146,17 @@ Ký hiệu: OK = đạt; đã sửa = lỗi tìm thấy và chụp lại ảnh `
 Chưa làm: ảnh 1440/tablet, ảnh emulator, WebView VNPay, trạng thái tải/rỗng/lỗi của màn mới, các màn "chưa chụp riêng" ở trên. Không đụng `nextAvailableAt`/`avatarUrl` (backend đang làm).
 
 Kiểm thử lượt 3 (container Flutter 3.47.9): xem mô tả PR.
+
+## Lượt 4: dùng dữ liệu backend mới
+
+Backend đã trả `nextAvailableAt`, `avatarUrl`, `paymentExpiresAt`, `cancellableUntil`, `nextSessionId/EndsAt`, `GET /api/config`, `tutorId` trong `PaymentDto`. Mobile dùng thay cho việc đoán/tính lại:
+
+| Việc | Đã làm | Giới hạn nói thật |
+|---|---|---|
+| "Trống hôm nay/ngày mai HH:mm" | `formatNextAvailable` (giờ VN) ở thẻ gia sư và hồ sơ (`NextAvailable`), ẩn khi `null`; chữ màu `success` kèm biểu tượng đồng hồ | `PublicTutorProfileDto` KHÔNG có `nextAvailableAt`, nên hồ sơ chỉ hiện khi mở từ thẻ (giá trị truyền qua `extra` của go_router); mở bằng liên kết thì ẩn, không tự tính từ lịch rảnh |
+| Ảnh đại diện thật | `AppAvatar(imageUrl)` ghép `apiBaseUrl` + đường dẫn tương đối; chờ/lỗi/`null` rơi về hình mặc định; màn Tài khoản gửi `Authorization` vì `/api/users/{id}/avatar` cần đăng nhập | "Cached image" = `ImageCache` trong bộ nhớ của Flutter + `cacheWidth` (không có cache đĩa); không thêm `cached_network_image` để khỏi thêm thư viện. Danh sách hội thoại chưa có `avatarUrl` trong DTO nên vẫn hình mặc định |
+| Đổi/xoá ảnh ở Tài khoản | `PUT/DELETE /api/users/me/avatar` (multipart `file`), chọn ảnh qua `AttachmentPicker` sẵn có (`file_picker`, không thêm `image_picker`); kiểm PNG/JPEG/WebP và 2 MB ở máy (`avatar_rules.dart`), lỗi ProblemDetails `avatar.*` ra tiếng Việt | Server vẫn là nguồn sự thật (magic bytes) |
+| Bỏ hằng chính sách | Hạn giữ chỗ = `paymentExpiresAt`; mốc huỷ = `cancellableUntil` (`cancelQuote`); giờ kết thúc buổi kế tiếp = `nextSessionEndsAt` (bỏ giả định 180 phút); cửa sổ vào lớp, hạn khiếu nại, số phút/giờ trong chữ hướng dẫn lấy từ `GET /api/config` (`publicConfigProvider`); `paymentHold`, `freeCancelWindow`, `joinBefore/After` đã xoá; "sắp mở lớp" tách thành `joinSoonWindow` (ngưỡng giao diện) | Chưa tải được `/api/config` (offline/lỗi) thì dùng `PublicConfig.fallback` = mặc định backend, chỉ cho cửa sổ vào lớp và câu chữ. `minLead` (2 giờ) và `maxAdvance` (60 ngày) của lưới chọn giờ còn là hằng vì `/api/config` chưa có; API vẫn kiểm lại khi đặt |
+| "Đặt lịch lại" ở kết quả thanh toán | `/dat-lich/{tutorId}` từ `PaymentDto.tutorId`; thiếu thì về trang tìm gia sư | |
+
+Ảnh golden cập nhật: `mobile-{kham-pha,tim-gia-su,ho-so-gia-su}-{sang,toi}-sau.png` (fixture có `nextAvailableAt`; ảnh đại diện vẫn hình mặc định vì golden không tải mạng).

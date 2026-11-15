@@ -42,9 +42,13 @@ TestBackend _auth() =>
     TestBackend(refreshToken: 'rt')
       ..refreshHandler = ((o) => jsonBody(authJson()));
 
+// Giờ cố định cho golden: 08:00 VN ngày 10/11/2030.
+final tutorNow = DateTime.utc(2030, 11, 10, 1);
+
 TestBackend _explore() {
   final tutors = [
     tutorSummaryJson(
+      nextAvailableAt: DateTime.utc(2030, 11, 10, 12),
       subjects: [
         tutorSubjectJson(),
         tutorSubjectJson(
@@ -58,6 +62,7 @@ TestBackend _explore() {
     tutorSummaryJson(
       id: 't-2',
       name: 'Trần Quốc Bảo',
+      nextAvailableAt: DateTime.utc(2030, 11, 11, 1, 30),
       hourlyRate: 180000,
       rating: 4.5,
       reviews: 5,
@@ -526,23 +531,28 @@ void main() {
       settle: settle,
     ).then((_) {});
 
+    final tutorExtra = [nowProvider.overrideWithValue(() => tutorNow)];
+
     testApp('dang-nhap $suffix', (tester) async {
       await open(tester, TestBackend(), '/dang-nhap');
       await shot('dang-nhap');
     });
 
     testApp('kham-pha $suffix', (tester) async {
-      await open(tester, _explore(), '/');
+      await open(tester, _explore(), '/', extra: tutorExtra);
       await shot('kham-pha');
     });
 
     testApp('tim-gia-su $suffix', (tester) async {
-      await open(tester, _explore(), '/tim-gia-su');
+      await open(tester, _explore(), '/tim-gia-su', extra: tutorExtra);
       await shot('tim-gia-su');
     });
 
     testApp('ho-so-gia-su $suffix', (tester) async {
-      await open(tester, _explore(), '/gia-su/t-1');
+      // Đi qua thẻ để hồ sơ nhận giờ trống như người dùng thật.
+      await open(tester, _explore(), '/tim-gia-su', extra: tutorExtra);
+      await tester.tap(find.text('Nguyễn Thị Hoa'));
+      await tester.pumpAndSettle();
       await shot('ho-so-gia-su');
     });
 
