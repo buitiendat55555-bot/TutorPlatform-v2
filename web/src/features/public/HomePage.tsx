@@ -113,7 +113,7 @@ function HeroTutor({ tutor }: { tutor: TutorSummary }) {
       to={`/gia-su/${tutor.id}`}
       className="relative -mt-12 ml-6 flex w-[min(19rem,88%)] items-center gap-4 rounded-card border border-border bg-surface p-4 shadow-soft transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none sm:-mt-14 lg:-ml-8"
     >
-      <Avatar id={tutor.id} size="sm" className="size-14" />
+      <Avatar id={tutor.id} src={tutor.avatarUrl} size="sm" className="size-14" />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="truncate font-serif text-base font-semibold text-foreground">
           {tutor.fullName}

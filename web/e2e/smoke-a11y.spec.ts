@@ -36,6 +36,8 @@ const signedInPages: { email: string; path: string }[] = [
   { email: accounts.studentBook, path: '/hoc-vien/lich-hoc' },
   { email: accounts.studentBook, path: '/vi' },
   { email: accounts.studentBook, path: '/thong-bao' },
+  { email: accounts.studentBook, path: '/tai-khoan' },
+  { email: accounts.tutorMath, path: '/gia-su-cua-toi/ho-so' },
   { email: accounts.studentChat, path: '/tin-nhan' },
   { email: accounts.studentChat, path: '/tro-giang' },
   { email: accounts.studentChat, path: '/tro-giang/tai-lieu' },

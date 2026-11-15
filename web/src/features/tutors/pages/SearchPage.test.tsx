@@ -121,6 +121,23 @@ describe('SearchPage', () => {
     expect(await screen.findByText('Hiển thị 11–20 trên 25')).toBeInTheDocument()
   })
 
+  it('thẻ gia sư hiện "Trống …" từ nextAvailableAt, ẩn khi null', async () => {
+    const soon = new Date(Date.now() + 30 * 24 * 60 * 60_000).toISOString()
+    mockSearch(() =>
+      HttpResponse.json(
+        paged([
+          tutorSummary({ nextAvailableAt: soon }),
+          tutorSummary({ id: 'other', fullName: 'Trần Văn Minh', nextAvailableAt: null }),
+        ]),
+      ),
+    )
+    renderRoute('/tim-gia-su')
+    const lan = (await screen.findByRole('article', { name: 'Nguyễn Thị Lan' })) as HTMLElement
+    expect(within(lan).getByText(/^Trống /)).toHaveAttribute('dateTime', soon)
+    const minh = screen.getByRole('article', { name: 'Trần Văn Minh' })
+    expect(within(minh).queryByText(/^Trống /)).not.toBeInTheDocument()
+  })
+
   it('rỗng ⇒ "Chưa có gia sư khớp bộ lọc" + nút xoá lọc', async () => {
     mockSearch(() => HttpResponse.json(paged([])))
     const { router } = renderRoute('/tim-gia-su?mon=toan&sao=4.5&q=abc')

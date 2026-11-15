@@ -102,8 +102,8 @@ Mở từng ảnh "sau" của lượt 1–2 (76 ảnh web; ảnh chụp cả tra
 Ghi chú: ảnh `trang-chu-*`, `ho-so-gia-su-*`, `vi-*` chưa chụp lại sau khi sửa U+00A0 (khoảng cách trước ₫ hẹp lại một chút); không có thay đổi bố cục.
 
 ## Điều chưa ưng / chưa làm
-- Thẻ gia sư chưa có "khung giờ trống gần nhất" (chữ ký mục 8): `TutorSummaryDto` không trả lịch rảnh, cần backend.
-- Avatar vẫn là hình vẽ vì API chưa có `avatarUrl`; hero dùng minh hoạ nét thay ảnh thật.
+- ~~Thẻ gia sư chưa có "khung giờ trống gần nhất"~~ — đã làm ở lượt 4 (xem dưới).
+- ~~Avatar vẫn là hình vẽ vì API chưa có `avatarUrl`~~ — lượt 4 dùng ảnh thật khi có; hero vẫn là minh hoạ nét.
 - Commit ee13718 (trang chủ) chứa bản `Money` tách span làm 6 test vitest đỏ; đã sửa ở b7f6753.
 - Skill `ui-design-system` mục 9 đã ghi `bg-ruled` và `TP Dong` (commit e44449a). Lượt 3 mở rộng `TP Dong` thêm U+00A0; skill vẫn ghi "chỉ phủ U+20AB" — đề xuất sửa thành "U+00A0 và U+20AB" (cần người dùng đồng ý mới sửa tệp skill).
 - Ảnh chụp cả trang ở 390px có thanh dính đáy nằm giữa ảnh (do cách chụp, không phải lỗi bố cục).
@@ -112,6 +112,19 @@ Ghi chú: ảnh `trang-chu-*`, `ho-so-gia-su-*`, `vi-*` chưa chụp lại sau k
 - (Lượt 3) Đặt lịch bước 2 mở ở tuần hiện tại kể cả khi các ngày còn lại đã hết giờ trống (ảnh 390px: "Ngày này không còn giờ trống"); nên tự nhảy tới ngày/tuần có giờ trống đầu tiên — là thay đổi hành vi, để lượt sau.
 - (Lượt 3) Lịch học rỗng có hai nút "Tìm gia sư" (đầu trang + trạng thái rỗng). Phòng học: chưa có ảnh khi đã kết nối được (cần buổi học đang mở thật trong seed).
 - (Lượt 3) Dashboard gia sư: CSDL seed lúc chụp không có yêu cầu chờ xác nhận nên ảnh "sau" không thể hiện cụm nút Từ chối/Xác nhận mới (có test vitest hiện hành phủ hành vi nút).
+
+## Lượt 4 (15/11, nhánh `feat/web-truong-moi-backend`) — dùng trường mới của backend (#28)
+1. **Khung giờ trống gần nhất**: thẻ gia sư (`TutorCard.tsx`, dạng hàng và dạng ô) hiện "Trống hôm nay 19:00", "Trống ngày mai 08:30" hoặc "Trống T5, 20/11 · 19:00" từ `nextAvailableAt` (giờ Việt Nam, `nextAvailable.ts`); `null` thì ẩn hẳn, không bịa. Hồ sơ công khai (`PublicTutorProfileDto`) **chưa có** `nextAvailableAt`, nên trang hồ sơ tự tính bằng đúng lưới đặt lịch (`buildWeekGrid`: lịch rảnh trừ khung bận thật từ `GET /api/tutors/{id}/busy`, đặt trước ≥ 2 giờ, 60 phút, 14 ngày); đang tải/lỗi ⇒ không hiện. Đề xuất backend thêm `nextAvailableAt` vào hồ sơ để hai nơi dùng một nguồn.
+2. **Ảnh đại diện thật**: `Avatar` nhận `src` (`avatarUrl`). Ảnh gia sư công khai (`/api/tutors/{id}/avatar?v=`) dùng thẳng làm `src`; ảnh tài khoản (`/api/users/{id}/avatar`, cần đăng nhập) tải qua client có token thành blob (không đặt token lên URL), object URL nằm trong cache TanStack và được thu hồi khi query bị dọn. Lỗi tải ⇒ rơi về chân dung vẽ tay. Nơi dùng: thẻ/hồ sơ gia sư, hero trang chủ, menu tài khoản. Trang mới **`/tai-khoan`** (mọi vai trò, mục "Tài khoản của tôi" trong menu) và tab Thông tin của hồ sơ gia sư có khối đổi/gỡ ảnh: kiểm PNG/JPEG/WebP và ≤ 2 MB ở client, gỡ có hộp xác nhận, lỗi ProblemDetails (`avatar.invalid_type`, `avatar.file_too_large`, 413…) hiện tiếng Việt. Chat và tóm tắt đặt lịch vẫn dùng hình vẽ vì DTO ở đó chưa có `avatarUrl`.
+3. **Bỏ hằng chính sách cứng**: xoá `PAYMENT_HOLD_MS`, `JOIN_BEFORE_MS`, `JOIN_AFTER_MS`, `FREE_CANCEL_MS`, `MAX_SESSION_MS`. Đồng hồ giữ chỗ dùng `paymentExpiresAt`; huỷ miễn phí dùng `cancellableUntil` (hộp thoại hiện đúng mốc "huỷ trước 10/11/2026 19:00"); "Vào lớp" ở danh sách dùng `nextSessionId/EndsAt` (link thẳng `/phong-hoc/{id}`, bỏ lần tải chi tiết) và cửa sổ vào lớp từ `GET /api/config` (`features/config/policy.ts`); màn "buổi học đã kết thúc" dùng `canJoinFrom/Until`; khiếu nại hiện hạn `releaseAfter`. Câu chữ cần số giờ/phút (giữ chỗ, huỷ trước N giờ, giải ngân sau N giờ) đọc từ config, chưa tải được thì dùng câu không có số. Còn số cứng ở chữ marketing trang chủ (`public.ts` mục cách hoạt động), `design.ts`, thông điệp lỗi `dispute.window_closed` và hướng dẫn admin — để lượt sau.
+4. **"Đặt lại" ở "Đã nạp vào ví"** dùng `tutorId` của `PaymentDto`, bỏ lần gọi `GET /api/bookings/{id}`; thiếu `tutorId` ⇒ về trang tìm gia sư.
+
+Ảnh lượt 4 (`docs/screenshots/nang-cap-ui/`): `the-gia-su-trong-{1440,390}-{sang,toi}.png`, `ho-so-gia-su-trong-{1440,390}-{sang,toi}.png`. **Chụp với API giả** (Playwright `route`), vì máy dev không chạy được API mới build (Smart App Control chặn `TutorPlatform.Infrastructure.dll` chưa ký): dữ liệu là mẫu, ảnh đại diện của "Nguyễn Thị Lan" là biểu tượng app dùng làm ảnh thử, không phải ảnh người thật. 0 lỗi console, 390px không cuộn ngang.
+
+## Kiểm thử lượt 4 (15/11/2026)
+- vitest: 40 tệp, 438/438 (mới: `nextAvailable.test.ts` nhãn hôm nay/ngày mai/ngày khác theo giờ VN + `firstFreeSlot`; thẻ hiện/ẩn "Trống …"; hồ sơ hiện/ẩn khi tải khung bận lỗi; `account.test.tsx` phân loại URL ảnh, kiểm tệp, Avatar rơi về hình vẽ khi lỗi, tải/gỡ ảnh, lỗi ProblemDetails + 413; `canJoin` theo config và khi chưa có config; `cancelQuote` theo `cancellableUntil` kể cả đúng mốc; danh sách lịch "Vào lớp" theo `nextSessionId` và theo config; đồng hồ giữ chỗ theo `paymentExpiresAt`; chính sách huỷ đọc từ `/api/config`; "Đặt lại" theo `tutorId` và khi thiếu).
+- `npm run lint`, `prettier --check src e2e`, `tsc -b`: sạch. `vite build`: thành công.
+- Playwright E2E: thêm `e2e/account-avatar.spec.ts` (tải PNG thật, ảnh hiện qua blob, gỡ ảnh, chặn GIF) và `/tai-khoan`, `/gia-su-cua-toi/ho-so` vào smoke axe; chạy trên CI (máy dev không chạy được API mới build, xem trên).
 
 ## Kiểm thử lượt 3 (15/11/2026)
 - vitest: 38 tệp, 412/412 (thêm test: nhãn ngắn "Ví" thanh dưới gia sư, khoảng nhanh tài chính `aria-pressed`, phiếu buổi học ở sảnh, dòng phụ việc cần làm; cập nhật tên ô giờ đã chọn và link việc cần làm).

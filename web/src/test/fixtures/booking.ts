@@ -21,7 +21,26 @@ export function signInStudent() {
   )
 }
 
+/** Giữ chỗ trong fixture (như mặc định backend); chỉ để dựng `paymentExpiresAt` giả. */
+const FIXTURE_HOLD_MS = 15 * 60_000
+
+/**
+ * Lịch mẫu. `paymentExpiresAt` tự tính như backend (`createdAt` + 15 phút khi đang chờ thanh
+ * toán, ngược lại `null`) trừ khi test truyền rõ.
+ */
 export function booking(overrides: Partial<Booking> = {}): Booking {
+  const b = baseBooking(overrides)
+  if ('paymentExpiresAt' in overrides) return b
+  return {
+    ...b,
+    paymentExpiresAt:
+      b.status === 'AwaitingPayment'
+        ? new Date(new Date(b.createdAt).getTime() + FIXTURE_HOLD_MS).toISOString()
+        : null,
+  }
+}
+
+function baseBooking(overrides: Partial<Booking>): Booking {
   return {
     id: BOOKING_ID,
     type: 'Single',

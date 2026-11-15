@@ -1,18 +1,20 @@
 import type { StatusTone } from '@/components/StatusBadge'
 import type { Booking, BookingSession, BookingStatus } from '@/features/booking/queries'
+import type { Policy } from '@/features/config/policy'
 import { toMoney } from '@/lib/format'
 
 /**
- * Quy tắc hiển thị hành động trên lịch học — khớp chính sách backend nhưng **chỉ để ẩn/hiện
- * nút**; quyền và điều kiện thật do API kiểm (lỗi trả về vẫn được hiển thị).
- * - Vào lớp: [bắt đầu − 15 phút, kết thúc + 30 phút] (`Classroom:JoinBefore/AfterMinutes`).
- * - Huỷ (học viên): lịch đã xác nhận cần buổi kế tiếp còn ≥ 24 giờ (`Booking:FreeCancellationHours`).
- * - Khiếu nại: buổi Hoàn thành/Vắng mặt đang chờ giải ngân, trước `releaseAfter`
- *   (24 giờ sau khi chốt — `Payments:DisputeWindowHours`).
+ * Quy tắc hiển thị hành động trên lịch học — **chỉ để ẩn/hiện nút**; quyền và điều kiện thật do
+ * API kiểm (lỗi trả về vẫn được hiển thị). Không có hằng chính sách cứng ở client:
+ * - Vào lớp: [bắt đầu − `joinBefore`, kết thúc + `joinAfter`] từ `GET /api/config`
+ *   (chưa tải được config ⇒ ẩn nút; phòng học vẫn kiểm `canJoinFrom/Until` của server).
+ * - Huỷ (học viên): lịch đã xác nhận huỷ được tới mốc `cancellableUntil` của DTO.
+ * - Khiếu nại: buổi Hoàn thành/Vắng mặt đang chờ giải ngân, trước `releaseAfter` của DTO.
  */
-export const JOIN_BEFORE_MS = 15 * 60_000
-export const JOIN_AFTER_MS = 30 * 60_000
-export const FREE_CANCEL_MS = 24 * 60 * 60_000
+export type JoinPolicy = Pick<Policy, 'joinBeforeMs' | 'joinAfterMs'>
+
+/** Gợi ý giao diện (không phải chính sách): hiện "Mở phòng lúc …" khi còn dưới 24 giờ. */
+export const OPENS_SOON_HINT_MS = 24 * 60 * 60_000
 
 export const BOOKING_TONE: Record<BookingStatus, StatusTone> = {
   AwaitingPayment: 'warning',
@@ -58,22 +60,30 @@ export function tabStatus(tab: BookingTab, ended: EndedStatus = 'Cancelled'): Bo
 
 const t = (v: string) => new Date(v).getTime()
 
-export function joinWindow(session: Pick<BookingSession, 'startsAt' | 'endsAt'>) {
-  return { from: t(session.startsAt) - JOIN_BEFORE_MS, until: t(session.endsAt) + JOIN_AFTER_MS }
+export function joinWindow(
+  session: Pick<BookingSession, 'startsAt' | 'endsAt'>,
+  policy: JoinPolicy,
+) {
+  return {
+    from: t(session.startsAt) - policy.joinBeforeMs,
+    until: t(session.endsAt) + policy.joinAfterMs,
+  }
 }
 
 /**
  * Nút "Vào lớp": lịch online đã xác nhận, buổi còn lên lịch, đang trong cửa sổ vào lớp
- * (lịch học tại nhà không cần phòng học trực tuyến).
+ * (lịch học tại nhà không cần phòng học trực tuyến). Chưa có config ⇒ `false`.
  */
 export function canJoin(
   booking: Pick<Booking, 'status' | 'mode'>,
-  session: BookingSession,
+  session: Pick<BookingSession, 'status' | 'startsAt' | 'endsAt'>,
   now: number,
+  policy: JoinPolicy | undefined,
 ) {
+  if (!policy) return false
   if (booking.mode !== 'Online') return false
   if (booking.status !== 'Confirmed' || session.status !== 'Scheduled') return false
-  const w = joinWindow(session)
+  const w = joinWindow(session, policy)
   return now >= w.from && now <= w.until
 }
 
@@ -115,9 +125,10 @@ export function cancelQuote(booking: Booking, now: number): CancelQuote {
   const refund = affected
     .filter((s) => s.payoutStatus === 'Held')
     .reduce((sum, s) => sum + toMoney(s.amount), 0)
+  // Lịch đã xác nhận: hạn huỷ là mốc tuyệt đối `cancellableUntil` do backend tính từ cấu hình.
   if (booking.status === 'Confirmed') {
-    const next = Math.min(...affected.map((s) => t(s.startsAt)))
-    if (next - now < FREE_CANCEL_MS) {
+    const until = booking.cancellableUntil ? t(booking.cancellableUntil) : Number.NaN
+    if (!(now <= until)) {
       return { allowed: false, refund, sessions: affected.length, windowPassed: true }
     }
   }

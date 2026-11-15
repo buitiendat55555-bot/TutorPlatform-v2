@@ -13,6 +13,8 @@ import { StatusBadge, type StatusTone } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { AvatarEditor } from '@/features/account'
+import { useMe } from '@/features/auth'
 import { cn } from '@/lib/cn'
 import { strings } from '@/lib/i18n/vi'
 
@@ -145,6 +147,7 @@ function ProfileSkeleton() {
 /** Hồ sơ gia sư `/gia-su-cua-toi/ho-so`: thông tin, môn dạy, bằng cấp (tab ghi vào `?muc=`). */
 export function TutorProfileEditPage() {
   const query = useMyTutorProfile()
+  const me = useMe()
   const [params, setParams] = useSearchParams()
   const slug = params.get('muc')
   const requested = (Object.keys(SECTIONS) as Section[]).find((k) => SECTIONS[k] === slug) ?? 'info'
@@ -195,7 +198,15 @@ export function TutorProfileEditPage() {
           </TabsTrigger>
         </TabsList>
         {!profile && <p className="text-sm text-muted-foreground">{t.needProfileFirst}</p>}
-        <TabsContent value="info">
+        <TabsContent value="info" className="flex flex-col gap-6">
+          {me.data && (
+            <AvatarEditor
+              userId={me.data.id}
+              avatarUrl={me.data.avatarUrl}
+              name={me.data.fullName}
+              hint={strings.auth.avatar.tutorHint}
+            />
+          )}
           <ProfileForm key={profile?.updatedAt ?? 'new'} profile={profile} />
         </TabsContent>
         {profile && (

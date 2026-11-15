@@ -1,7 +1,12 @@
+import { useState } from 'react'
+
 import { cn } from '@/lib/cn'
 
+import { useAvatarImage } from './avatarSource'
+
 /**
- * Ảnh đại diện tạm (W16): API chưa có `avatarUrl`, nên vẽ chân dung nét đơn sắc `primary`.
+ * Ảnh đại diện: có `src` (`avatarUrl` thật từ API) ⇒ ảnh; chưa có ảnh hoặc tải lỗi ⇒ vẽ chân
+ * dung nét đơn sắc `primary`.
  * Kiểu tóc (4), nền (`primary-soft` / `muted`), kính và cổ áo chọn theo hash của id — mỗi người
  * một dáng khác nhau để danh sách không lặp một hình; không dùng chữ viết tắt.
  */
@@ -41,13 +46,41 @@ const sizes = {
 interface AvatarProps {
   /** Id ổn định (người dùng/gia sư) để kiểu minh hoạ không đổi giữa các lần render. */
   id: string
+  /** `avatarUrl` từ API; `null`/lỗi tải ⇒ rơi về chân dung vẽ tay. */
+  src?: string | null
   /** Tên để đọc màn hình; bỏ trống nếu tên đã hiển thị ngay cạnh (ảnh khi đó là trang trí). */
   name?: string
   size?: keyof typeof sizes
   className?: string
 }
 
-export function Avatar({ id, name, size = 'md', className }: AvatarProps) {
+export function Avatar({ id, src, name, size = 'md', className }: AvatarProps) {
+  const image = useAvatarImage(src)
+  const [failed, setFailed] = useState<string | null>(null)
+  if (image && failed !== image) {
+    return (
+      <span
+        className={cn(
+          'inline-flex shrink-0 overflow-hidden rounded-avatar bg-muted ring-1 ring-border ring-inset',
+          sizes[size],
+          className,
+        )}
+      >
+        <img
+          src={image}
+          alt={name ?? ''}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(image)}
+          className="size-full object-cover"
+        />
+      </span>
+    )
+  }
+  return <DrawnAvatar id={id} name={name} size={size} className={className} />
+}
+
+function DrawnAvatar({ id, name, size = 'md', className }: Omit<AvatarProps, 'src'>) {
   const h = hash(id)
   const hair = HAIR[h % HAIR.length]
   const collar = COLLAR[Math.floor(h / 4) % COLLAR.length]

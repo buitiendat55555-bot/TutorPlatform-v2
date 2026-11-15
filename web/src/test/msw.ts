@@ -8,11 +8,25 @@ export function apiUrl(path: string): string {
   return `${API_BASE_URL}${path}`
 }
 
+export function publicConfig(overrides: Record<string, number | string> = {}) {
+  return {
+    paymentTimeoutMinutes: 15,
+    freeCancellationHours: 24,
+    disputeWindowHours: 24,
+    classroomJoinBeforeMinutes: 15,
+    classroomJoinAfterMinutes: 30,
+    timeZone: 'Asia/Ho_Chi_Minh',
+    ...overrides,
+  }
+}
+
 /**
  * Handler mặc định (giữ qua `resetHandlers`): chuông thông báo có trên mọi trang sau đăng nhập,
  * nên mặc định trả "không có thông báo". Test thông báo tự ghi đè bằng `server.use(...)`.
  */
 const defaultHandlers = [
+  // Hằng chính sách công khai (giống mặc định backend); test riêng ghi đè để kiểm số khác.
+  http.get(apiUrl('/api/config'), () => HttpResponse.json(publicConfig())),
   http.get(apiUrl('/api/notifications/unread-count'), () => HttpResponse.json({ count: 0 })),
   http.get(apiUrl('/api/notifications'), () =>
     HttpResponse.json({ items: [], page: 1, pageSize: 20, totalCount: 0, totalPages: 0 }),

@@ -202,9 +202,13 @@ export const tutor = {
     confirmCompletedTitle: 'Chốt buổi đã hoàn thành?',
     confirmNoShowTitle: 'Chốt học viên vắng mặt?',
     confirmBody:
-      'Buổi {when}. Học viên có 24 giờ để khiếu nại; sau đó {amount} (trừ phí nền tảng) được giải ngân vào ví của bạn.',
+      'Buổi {when}. Học viên có {hours} giờ để khiếu nại; sau đó {amount} (trừ phí nền tảng) được giải ngân vào ví của bạn.',
+    confirmBodyGeneric:
+      'Buổi {when}. Sau thời hạn khiếu nại của học viên, {amount} (trừ phí nền tảng) được giải ngân vào ví của bạn.',
     confirmNoShowBody:
-      'Chỉ chọn khi học viên không vào lớp. Buổi {when} vẫn được tính phí; học viên có 24 giờ để khiếu nại.',
+      'Chỉ chọn khi học viên không vào lớp. Buổi {when} vẫn được tính phí; học viên có {hours} giờ để khiếu nại.',
+    confirmNoShowBodyGeneric:
+      'Chỉ chọn khi học viên không vào lớp. Buổi {when} vẫn được tính phí; học viên vẫn có thể khiếu nại.',
     submit: 'Chốt buổi',
     submitting: 'Đang chốt…',
     doneCompleted: 'Đã chốt buổi hoàn thành.',

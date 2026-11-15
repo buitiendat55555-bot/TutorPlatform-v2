@@ -13,6 +13,9 @@ import { RequireAuth } from '@/features/auth'
  */
 const page = (load: () => Promise<{ Component: RouteObject['Component'] }>) => load
 
+const AccountRoute = page(async () => ({
+  Component: (await import('@/features/account/AccountPage')).AccountPage,
+}))
 const HomeRoute = page(async () => ({
   Component: (await import('@/features/public/HomePage')).HomePage,
 }))
@@ -178,6 +181,7 @@ export const routes: RouteObject[] = [
             children: [
               // Mọi vai trò đã đăng nhập.
               { path: '/thong-bao', lazy: NotificationsRoute },
+              { path: '/tai-khoan', lazy: AccountRoute },
               {
                 element: <RequireAuth roles={['Student', 'Tutor']} />,
                 children: [

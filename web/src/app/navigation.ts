@@ -86,6 +86,9 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   ],
 }
 
+/** Trang tài khoản (ảnh đại diện) — mọi vai trò đã đăng nhập. */
+export const ACCOUNT_PATH = '/tai-khoan'
+
 /** Trang chủ của từng vai trò (sau đăng nhập / khi đổi vai trò). */
 export const HOME_BY_ROLE: Record<Role, string> = {
   Student: '/hoc-vien/lich-hoc',

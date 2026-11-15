@@ -26,6 +26,7 @@ function mockProfile(profile = tutorProfile(), totalReviews = 2) {
       )
       return HttpResponse.json(paged(items, page, 5, totalReviews))
     }),
+    http.get(apiUrl(`/api/tutors/${TUTOR_ID}/busy`), () => HttpResponse.json([])),
   )
 }
 
@@ -39,6 +40,21 @@ describe('TutorProfilePage', () => {
     expect(screen.getAllByText(/250\.000/).length).toBeGreaterThan(0)
     expect(screen.getAllByText('18:00–21:00').length).toBeGreaterThan(0)
     expect(await screen.findByText('Nhận xét 1')).toBeInTheDocument()
+  })
+
+  it('hiện khung trống gần nhất tính từ lịch rảnh + khung bận thật', async () => {
+    mockProfile()
+    renderRoute(`/gia-su/${TUTOR_ID}`)
+    expect(await screen.findByText(/^Trống /)).toBeInTheDocument()
+  })
+
+  it('tải khung bận lỗi ⇒ không hiện "Trống …"', async () => {
+    mockProfile()
+    server.use(http.get(apiUrl(`/api/tutors/${TUTOR_ID}/busy`), () => problem(500)))
+    renderRoute(`/gia-su/${TUTOR_ID}`)
+    await screen.findByRole('heading', { level: 1, name: 'Nguyễn Thị Lan' })
+    await new Promise((r) => setTimeout(r, 50))
+    expect(screen.queryByText(/^Trống /)).not.toBeInTheDocument()
   })
 
   it('bio chứa <script> hiển thị dạng chữ, không chạy', async () => {

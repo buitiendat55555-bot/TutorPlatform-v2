@@ -3,10 +3,11 @@ import {
   CaretDownIcon,
   SignOutIcon,
   SquaresFourIcon,
+  UserCircleIcon,
 } from '@phosphor-icons/react'
 import { useNavigate } from 'react-router'
 
-import { HOME_BY_ROLE, isRole, type Role } from '@/app/navigation'
+import { ACCOUNT_PATH, HOME_BY_ROLE, isRole, type Role } from '@/app/navigation'
 import { Avatar } from '@/components/Avatar'
 import {
   DropdownMenu,
@@ -22,6 +23,7 @@ import { cn } from '@/lib/cn'
 import { format, strings } from '@/lib/i18n/vi'
 
 import { useAccountActions } from '../useAccountActions'
+import { useMe } from '../useMeSync'
 
 const t = strings.auth.account
 const roleLabels = strings.shell.app.roles
@@ -33,6 +35,7 @@ const roleLabels = strings.shell.app.roles
 export function AccountMenu({ compact = false }: { compact?: boolean }) {
   const { user, activeRole, roles, changeRole, logout } = useAccountActions()
   const navigate = useNavigate()
+  const avatarUrl = useMe().data?.avatarUrl
   if (!user) return null
 
   return (
@@ -45,7 +48,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           !compact && 'md:pr-2',
         )}
       >
-        <Avatar id={user.id} size="sm" className="size-8 rounded-control" />
+        <Avatar id={user.id} src={avatarUrl} size="sm" className="size-8 rounded-control" />
         {!compact && (
           <>
             <span className="hidden max-w-[12rem] truncate md:inline">{user.fullName}</span>
@@ -69,6 +72,10 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
             {t.dashboard}
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem onSelect={() => navigate(ACCOUNT_PATH)}>
+          <UserCircleIcon aria-hidden="true" />
+          {t.settings}
+        </DropdownMenuItem>
         {roles.length > 1 && (
           <>
             <DropdownMenuSeparator />
@@ -101,11 +108,12 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
 /** Chân sidebar: tên + vai trò đang dùng; người nhiều vai trò có nút đổi nhanh. */
 export function SidebarAccount() {
   const { user, activeRole, roles, changeRole } = useAccountActions()
+  const avatarUrl = useMe().data?.avatarUrl
   if (!user || !activeRole) return null
   const others = roles.filter((r) => r !== activeRole)
   return (
     <div className="flex items-center gap-3">
-      <Avatar id={user.id} size="sm" />
+      <Avatar id={user.id} src={avatarUrl} size="sm" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-foreground">{user.fullName}</p>
         <p className="truncate text-xs text-muted-foreground">

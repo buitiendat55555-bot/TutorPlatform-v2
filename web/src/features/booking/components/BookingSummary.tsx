@@ -1,5 +1,6 @@
 import { Avatar } from '@/components/Avatar'
 import { Money } from '@/components/Money'
+import { usePolicy } from '@/features/config/policy'
 import { cn } from '@/lib/cn'
 import { formatDecimal, formatVnd } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
@@ -35,6 +36,7 @@ export function BookingSummary({
   hourlyRate,
   className,
 }: BookingSummaryProps) {
+  const policy = usePolicy()
   const total = bookingTotal(hourlyRate, durationMinutes, weeks)
   const hours = formatDecimal(durationMinutes / 60)
   const details = [subjectName, gradeName, mode && strings.public.modes[mode]].filter(Boolean)
@@ -79,7 +81,9 @@ export function BookingSummary({
           <Money value={total} className="font-serif text-2xl font-semibold" />
         </p>
       </div>
-      <p className="text-xs text-muted-foreground">{t.escrow}</p>
+      <p className="text-xs text-muted-foreground">
+        {policy ? format(t.escrow, { hours: policy.disputeWindowHours }) : t.escrowGeneric}
+      </p>
     </section>
   )
 }

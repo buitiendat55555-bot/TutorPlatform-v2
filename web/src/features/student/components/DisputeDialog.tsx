@@ -18,13 +18,14 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { useOpenDispute, type BookingSession } from '@/features/booking/queries'
 import { formatSlot } from '@/features/booking/format'
+import { formatDateTime } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
 
 import { disputeSchema, type DisputeValues } from '../schemas'
 
 const t = strings.student.dispute
 
-/** Khiếu nại một buổi (trong 24 giờ sau khi chốt): dừng giải ngân tới khi admin xử lý. */
+/** Khiếu nại một buổi (trước `releaseAfter`): dừng giải ngân tới khi admin xử lý. */
 export function DisputeDialog({
   bookingId,
   session,
@@ -77,7 +78,11 @@ export function DisputeDialog({
         <form noValidate onSubmit={submit} className="grid gap-5">
           <DialogHeader>
             <DialogTitle>{t.title}</DialogTitle>
-            <DialogDescription>{format(t.description, { when })}</DialogDescription>
+            <DialogDescription>
+              {format(t.description, { when })}
+              {session?.releaseAfter &&
+                ` ${format(t.deadline, { deadline: formatDateTime(session.releaseAfter) })}`}
+            </DialogDescription>
           </DialogHeader>
           {dispute.isError && <InlineAlert>{getErrorMessage(dispute.error)}</InlineAlert>}
           <FormField label={t.reason} error={errors.reason?.message}>

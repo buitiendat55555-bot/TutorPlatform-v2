@@ -20,6 +20,7 @@ import {
   type SessionOutcome,
 } from '@/features/booking/queries'
 import { formatSlot } from '@/features/booking/format'
+import { usePolicy } from '@/features/config/policy'
 import { formatTime, formatVnd } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
 
@@ -41,6 +42,7 @@ export function SessionActions({
   now: number
 }) {
   const close = useCloseSession(booking.id)
+  const policy = usePolicy()
   const [outcome, setOutcome] = useState<SessionOutcome | null>(null)
   const when = formatSlot(new Date(session.startsAt), Number(session.durationMinutes))
 
@@ -100,8 +102,15 @@ export function SessionActions({
             </AlertDialogTitle>
             <AlertDialogDescription>
               {outcome === 'noShow'
-                ? format(t.confirmNoShowBody, { when })
-                : format(t.confirmBody, { when, amount: formatVnd(session.amount) })}
+                ? format(policy ? t.confirmNoShowBody : t.confirmNoShowBodyGeneric, {
+                    when,
+                    hours: policy?.disputeWindowHours ?? '',
+                  })
+                : format(policy ? t.confirmBody : t.confirmBodyGeneric, {
+                    when,
+                    amount: formatVnd(session.amount),
+                    hours: policy?.disputeWindowHours ?? '',
+                  })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {close.isError && <InlineAlert>{getErrorMessage(close.error)}</InlineAlert>}
