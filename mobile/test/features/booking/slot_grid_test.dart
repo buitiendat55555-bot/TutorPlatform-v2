@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/features/booking/domain/slot_grid.dart';
+import 'package:tutorplatform/features/config/data/public_config.dart';
 import 'package:tutorplatform/features/tutors/data/dto/availability_slot.dart';
 import 'package:tutorplatform/features/tutors/data/dto/busy_slot.dart';
 
@@ -8,6 +9,7 @@ AvailabilitySlot _slot(ApiDayOfWeek d, String from, String to) =>
     AvailabilitySlot(dayOfWeek: d, startTime: from, endTime: to);
 
 void main() {
+  final minLead = PublicConfig.fallback.minLead;
   // Thứ hai 2030-01-07, 00:00 giờ VN = 2030-01-06T17:00Z.
   final weekStart = DateTime.utc(2030, 1, 6, 17);
   final now = DateTime.utc(2029, 12);
@@ -30,6 +32,8 @@ void main() {
       busy: const [],
       durationMinutes: 60,
       now: now,
+      minLead: PublicConfig.fallback.minLead,
+      maxAdvance: PublicConfig.fallback.maxAdvance,
     );
     final monday = grid.days.first;
     expect(monday.weekday, 1);
@@ -52,6 +56,8 @@ void main() {
       ],
       durationMinutes: 90,
       now: now,
+      minLead: PublicConfig.fallback.minLead,
+      maxAdvance: PublicConfig.fallback.maxAdvance,
     );
     final cells = grid.days.first.cells;
     expect(cells[19 * 60]!.state, CellState.busy);
@@ -71,6 +77,8 @@ void main() {
       busy: const [],
       durationMinutes: 60,
       now: nowClose,
+      minLead: minLead,
+      maxAdvance: PublicConfig.fallback.maxAdvance,
     );
     final cells = grid.days.first.cells;
     expect(cells[17 * 60]!.state, CellState.locked);
@@ -108,5 +116,52 @@ void main() {
     expect(isInSelection(cell(60), start, 60), isFalse);
     expect(isInSelection(cell(-30), start, 60), isFalse);
     expect(isInSelection(cell(0), null, 60), isFalse);
+  });
+
+  test('mốc đặt trước lấy từ cấu hình, không phải hằng', () {
+    final now = DateTime.utc(2030, 1, 7, 10, 30); // 17:30 VN
+    final grid = buildWeekGrid(
+      weekStart: weekStart,
+      availability: [_slot(ApiDayOfWeek.monday, '17:00:00', '23:30:00')],
+      busy: const [],
+      durationMinutes: 60,
+      now: now,
+      minLead: const Duration(hours: 4),
+      maxAdvance: PublicConfig.fallback.maxAdvance,
+    );
+    final cells = grid.days.first.cells;
+    expect(cells[21 * 60]!.state, CellState.locked); // +3,5h < 4h
+    expect(cells[21 * 60 + 30]!.state, CellState.free); // +4h
+  });
+
+  test('tuần đặt được đầu/cuối theo cấu hình', () {
+    final now = DateTime.utc(2030, 1, 7, 10);
+    expect(
+      firstBookableWeek(now, const Duration(days: 8)),
+      vnWeekStart(now.add(const Duration(days: 8))),
+    );
+    expect(
+      lastBookableWeek(now, const Duration(days: 30)),
+      vnWeekStart(now.add(const Duration(days: 30))),
+    );
+  });
+
+  test('PublicConfig đọc mốc đặt lịch, thiếu thì dùng mặc định', () {
+    final json = <String, Object?>{
+      'paymentTimeoutMinutes': 15,
+      'freeCancellationHours': 24,
+      'disputeWindowHours': 24,
+      'classroomJoinBeforeMinutes': 15,
+      'classroomJoinAfterMinutes': 30,
+      'timeZone': 'Asia/Ho_Chi_Minh',
+    };
+    expect(PublicConfig.fromJson(json).minLead, const Duration(hours: 2));
+    final c = PublicConfig.fromJson({
+      ...json,
+      'minLeadTimeHours': 3,
+      'maxAdvanceDays': 45,
+    });
+    expect(c.minLead, const Duration(hours: 3));
+    expect(c.maxAdvance, const Duration(days: 45));
   });
 }

@@ -42,8 +42,7 @@ class TutorCard extends ConsumerWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () =>
-            context.push('/gia-su/${tutor.id}', extra: tutor.nextAvailableAt),
+        onTap: () => context.push('/gia-su/${tutor.id}'),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(

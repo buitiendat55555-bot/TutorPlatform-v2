@@ -8,6 +8,7 @@ import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/booking/domain/slot_grid.dart';
 import 'package:tutorplatform/features/booking/presentation/widgets/dashed_border.dart';
+import 'package:tutorplatform/features/config/data/config_providers.dart';
 import 'package:tutorplatform/features/tutors/data/dto/availability_slot.dart';
 import 'package:tutorplatform/features/tutors/data/tutors_api.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
@@ -43,7 +44,7 @@ class _WeekSlotPickerState extends ConsumerState<WeekSlotPicker> {
   int? _day;
 
   DateTime _initialWeek() {
-    final min = firstBookableWeek(_now);
+    final min = firstBookableWeek(_now, ref.read(policyProvider).minLead);
     final sel = widget.selected;
     if (sel != null && !vnWeekStart(sel).isBefore(min)) {
       return vnWeekStart(sel);
@@ -60,8 +61,9 @@ class _WeekSlotPickerState extends ConsumerState<WeekSlotPicker> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final min = firstBookableWeek(_now);
-    final max = lastBookableWeek(_now);
+    final policy = ref.watch(policyProvider);
+    final min = firstBookableWeek(_now, policy.minLead);
+    final max = lastBookableWeek(_now, policy.maxAdvance);
     final canPrev = _weekStart.isAfter(min);
     final canNext = _weekStart.isBefore(max);
     final busy = ref.watch(tutorBusyProvider(widget.tutorId, _weekStart));
@@ -119,6 +121,8 @@ class _WeekSlotPickerState extends ConsumerState<WeekSlotPicker> {
               busy: slots,
               durationMinutes: widget.durationMinutes,
               now: _now,
+              minLead: policy.minLead,
+              maxAdvance: policy.maxAdvance,
             );
             final firstFree = grid.days.indexWhere((d) => d.hasFree);
             final index = _day ?? (firstFree < 0 ? 0 : firstFree);

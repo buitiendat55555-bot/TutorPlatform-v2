@@ -8,7 +8,7 @@ import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
-import 'package:tutorplatform/core/widgets/app_avatar.dart';
+import 'package:tutorplatform/core/widgets/auth_avatar.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/paged_list_view.dart';
@@ -129,7 +129,11 @@ class _ConversationTile extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              const AppAvatar(size: 44),
+              AuthAvatar(
+                size: 44,
+                imageUrl: c.counterpart.avatarUrl,
+                semanticLabel: c.counterpart.fullName,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

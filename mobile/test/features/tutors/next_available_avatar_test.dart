@@ -32,7 +32,10 @@ TestBackend _backend({DateTime? next, String? avatar}) => TestBackend()
       paged([tutorSummaryJson(nextAvailableAt: next, avatarUrl: avatar)]),
     ),
   )
-  ..on('GET /api/tutors/t-1', (_) => jsonBody(tutorDetailJson()))
+  ..on(
+    'GET /api/tutors/t-1',
+    (_) => jsonBody(tutorDetailJson(nextAvailableAt: next)),
+  )
   ..on(
     'GET /api/tutors/t-1/reviews',
     (_) => jsonBody(paged(<Map<String, Object?>>[])),
@@ -90,21 +93,22 @@ void main() {
       expect(find.textContaining('Trống'), findsNothing);
     });
 
-    testWidgets('chạm thẻ ⇒ hồ sơ cũng hiện giờ trống; mở bằng link thì ẩn', (
-      tester,
-    ) async {
-      await pumpApp(
-        tester,
-        backend: _backend(next: DateTime.utc(2030, 11, 11, 1, 30)),
-        extra: extra,
-        location: '/tim-gia-su',
-      );
-      await tester.tap(find.byType(TutorCard));
-      await tester.pumpAndSettle();
-      expect(find.text('Trống ngày mai 08:30'), findsOneWidget);
-    });
+    testWidgets(
+      'chạm thẻ ⇒ hồ sơ hiện giờ trống (lấy từ hồ sơ, không qua extra)',
+      (tester) async {
+        await pumpApp(
+          tester,
+          backend: _backend(next: DateTime.utc(2030, 11, 11, 1, 30)),
+          extra: extra,
+          location: '/tim-gia-su',
+        );
+        await tester.tap(find.byType(TutorCard));
+        await tester.pumpAndSettle();
+        expect(find.text('Trống ngày mai 08:30'), findsOneWidget);
+      },
+    );
 
-    testWidgets('mở hồ sơ bằng liên kết (không qua thẻ) ⇒ ẩn giờ trống', (
+    testWidgets('hồ sơ không có nextAvailableAt ⇒ ẩn giờ trống', (
       tester,
     ) async {
       await pumpApp(

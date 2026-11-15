@@ -44,6 +44,7 @@ _BookingSummary _$BookingSummaryFromJson(Map<String, dynamic> json) =>
       cancellableUntil: json['cancellableUntil'] == null
           ? null
           : DateTime.parse(json['cancellableUntil'] as String),
+      counterpartAvatarUrl: json['counterpartAvatarUrl'] as String?,
     );
 
 Map<String, dynamic> _$BookingSummaryToJson(_BookingSummary instance) =>
@@ -64,6 +65,7 @@ Map<String, dynamic> _$BookingSummaryToJson(_BookingSummary instance) =>
       'nextSessionEndsAt': instance.nextSessionEndsAt?.toIso8601String(),
       'paymentExpiresAt': instance.paymentExpiresAt?.toIso8601String(),
       'cancellableUntil': instance.cancellableUntil?.toIso8601String(),
+      'counterpartAvatarUrl': instance.counterpartAvatarUrl,
     };
 
 const _$BookingTypeEnumMap = {

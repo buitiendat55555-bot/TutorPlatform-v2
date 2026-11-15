@@ -17,6 +17,8 @@ abstract class PublicConfig with _$PublicConfig {
     required int classroomJoinBeforeMinutes,
     required int classroomJoinAfterMinutes,
     required String timeZone,
+    @Default(2) int minLeadTimeHours,
+    @Default(60) int maxAdvanceDays,
   }) = _PublicConfig;
 
   const PublicConfig._();
@@ -36,5 +38,7 @@ abstract class PublicConfig with _$PublicConfig {
   );
 
   Duration get joinBefore => Duration(minutes: classroomJoinBeforeMinutes);
+  Duration get minLead => Duration(hours: minLeadTimeHours);
+  Duration get maxAdvance => Duration(days: maxAdvanceDays);
   Duration get joinAfter => Duration(minutes: classroomJoinAfterMinutes);
 }

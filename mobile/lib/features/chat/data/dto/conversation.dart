@@ -14,6 +14,9 @@ abstract class ConversationCounterpart with _$ConversationCounterpart {
     required String fullName,
     String? role,
     String? tutorProfileId,
+
+    /// Đường dẫn tương đối tới ảnh đại diện (cần token); null khi chưa có.
+    String? avatarUrl,
   }) = _ConversationCounterpart;
 
   factory ConversationCounterpart.fromJson(Map<String, Object?> json) =>

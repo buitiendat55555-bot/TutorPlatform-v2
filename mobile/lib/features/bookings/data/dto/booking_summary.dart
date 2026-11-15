@@ -29,6 +29,9 @@ abstract class BookingSummary with _$BookingSummary {
     DateTime? nextSessionEndsAt,
     DateTime? paymentExpiresAt,
     DateTime? cancellableUntil,
+
+    /// Ảnh đại diện của người còn lại (cần token); null khi chưa có.
+    String? counterpartAvatarUrl,
   }) = _BookingSummary;
 
   factory BookingSummary.fromJson(Map<String, Object?> json) =>

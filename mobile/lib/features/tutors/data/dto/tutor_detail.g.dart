@@ -28,6 +28,9 @@ _TutorDetail _$TutorDetailFromJson(Map<String, dynamic> json) => _TutorDetail(
   area: json['area'] as String?,
   introVideoUrl: json['introVideoUrl'] as String?,
   avatarUrl: json['avatarUrl'] as String?,
+  nextAvailableAt: json['nextAvailableAt'] == null
+      ? null
+      : DateTime.parse(json['nextAvailableAt'] as String),
 );
 
 Map<String, dynamic> _$TutorDetailToJson(_TutorDetail instance) =>
@@ -45,6 +48,7 @@ Map<String, dynamic> _$TutorDetailToJson(_TutorDetail instance) =>
       'area': instance.area,
       'introVideoUrl': instance.introVideoUrl,
       'avatarUrl': instance.avatarUrl,
+      'nextAvailableAt': instance.nextAvailableAt?.toIso8601String(),
     };
 
 const _$TeachingModeEnumMap = {

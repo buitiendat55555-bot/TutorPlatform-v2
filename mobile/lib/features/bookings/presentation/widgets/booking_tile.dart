@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/auth_avatar.dart';
 import 'package:tutorplatform/core/widgets/money.dart';
 import 'package:tutorplatform/core/widgets/status_badge.dart';
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
@@ -93,13 +94,27 @@ class BookingTile extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium,
                     ),
-                    Text(
-                      forTutor
-                          ? l10n.bookingsWithStudent(b.counterpartName)
-                          : l10n.bookingsWithTutor(b.counterpartName),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                    Row(
+                      children: [
+                        AuthAvatar(
+                          size: 24,
+                          imageUrl: b.counterpartAvatarUrl,
+                          semanticLabel: b.counterpartName,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            forTutor
+                                ? l10n.bookingsWithStudent(b.counterpartName)
+                                : l10n.bookingsWithTutor(b.counterpartName),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: muted,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(

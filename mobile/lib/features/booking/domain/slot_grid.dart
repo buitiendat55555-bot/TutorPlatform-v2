@@ -10,12 +10,11 @@ import 'package:tutorplatform/features/tutors/data/dto/busy_slot.dart';
 /// khớp backend (`BookingPolicy`): bước 30 phút, đặt trước ≥ 2 giờ và ≤ 60
 /// ngày, thời lượng 60-180 phút, cả buổi nằm trọn trong một khung rảnh.
 ///
-/// Hạn giữ chỗ KHÔNG nằm ở đây: lấy từ `paymentExpiresAt` của DTO. `minLead` và
-/// `maxAdvance` chưa có trong `GET /api/config` nên chỉ là gợi ý để tô ô khoá;
-/// API vẫn kiểm lại khi đặt.
+/// Hạn giữ chỗ KHÔNG nằm ở đây: lấy từ `paymentExpiresAt` của DTO. Đặt trước
+/// tối thiểu/tối đa lấy từ `GET /api/config` (`minLeadTimeHours`,
+/// `maxAdvanceDays`, có giá trị dự phòng khi offline); API vẫn kiểm lại khi
+/// đặt.
 const int stepMinutes = 30;
-const Duration minLead = Duration(hours: 2);
-const Duration maxAdvance = Duration(days: 60);
 const List<int> durations = [60, 90, 120, 150, 180];
 const int maxWeeks = 12;
 
@@ -93,6 +92,8 @@ WeekGrid buildWeekGrid({
   required List<BusySlot> busy,
   required int durationMinutes,
   required DateTime now,
+  required Duration minLead,
+  required Duration maxAdvance,
 }) {
   final ranges = <int, List<(int, int)>>{};
   for (final s in availability) {
@@ -164,9 +165,11 @@ bool isInSelection(SlotCell cell, DateTime? selected, int durationMinutes) {
   return !cell.startsAt.isBefore(selected) && cell.startsAt.isBefore(end);
 }
 
-DateTime firstBookableWeek(DateTime now) => vnWeekStart(now.add(minLead));
+DateTime firstBookableWeek(DateTime now, Duration minLead) =>
+    vnWeekStart(now.add(minLead));
 
-DateTime lastBookableWeek(DateTime now) => vnWeekStart(now.add(maxAdvance));
+DateTime lastBookableWeek(DateTime now, Duration maxAdvance) =>
+    vnWeekStart(now.add(maxAdvance));
 
 /// `"18:30"` từ số phút trong ngày.
 String formatMinutes(int total) {

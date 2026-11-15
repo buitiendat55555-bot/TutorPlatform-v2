@@ -13,6 +13,7 @@ import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/booking/data/dto/create_booking.dart';
 import 'package:tutorplatform/features/booking/domain/slot_grid.dart';
 import 'package:tutorplatform/features/catalog/data/catalog_api.dart';
+import 'package:tutorplatform/features/config/data/public_config.dart';
 import 'package:tutorplatform/features/payments/data/dto/payment.dart';
 import 'package:tutorplatform/features/payments/data/payments_api.dart';
 import 'package:tutorplatform/features/payments/domain/payment_url_guard.dart';
@@ -99,7 +100,7 @@ void main() {
       expect(reviews.pageSize, 5);
 
       final now = DateTime.now().toUtc();
-      final week = firstBookableWeek(now);
+      final week = firstBookableWeek(now, PublicConfig.fallback.minLead);
       final busy = await tutors.busy(
         first.id,
         week,
@@ -135,7 +136,7 @@ void main() {
       for (final t in page.items) {
         final d = await tutors.detail(t.id);
         if (d.availability.isEmpty || d.subjects.isEmpty) continue;
-        var week = firstBookableWeek(now);
+        var week = firstBookableWeek(now, PublicConfig.fallback.minLead);
         for (var i = 0; i < 8 && start == null; i++) {
           final busy = await tutors.busy(
             d.id,
@@ -148,6 +149,8 @@ void main() {
             busy: busy,
             durationMinutes: 60,
             now: now,
+            minLead: PublicConfig.fallback.minLead,
+            maxAdvance: PublicConfig.fallback.maxAdvance,
           );
           for (final day in grid.days) {
             for (final cell in day.cells.values) {

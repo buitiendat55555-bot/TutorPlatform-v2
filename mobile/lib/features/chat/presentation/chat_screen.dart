@@ -11,6 +11,7 @@ import 'package:tutorplatform/core/realtime/hub_providers.dart';
 import 'package:tutorplatform/core/realtime/realtime_errors.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/auth_avatar.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
@@ -110,7 +111,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final profileId = conversation?.counterpart.tutorProfileId;
     return Scaffold(
       appBar: AppBar(
-        title: Text(name, overflow: TextOverflow.ellipsis),
+        title: Row(
+          children: [
+            AuthAvatar(
+              size: 36,
+              imageUrl: conversation?.counterpart.avatarUrl,
+              semanticLabel: name,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text(name, overflow: TextOverflow.ellipsis)),
+          ],
+        ),
         leading: IconButton(
           tooltip: l10n.commonBack,
           icon: const Icon(AppIcons.arrowLeft),
