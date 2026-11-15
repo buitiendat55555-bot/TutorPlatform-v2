@@ -10,6 +10,7 @@ import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/auth_avatar.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/money.dart';
@@ -149,11 +150,24 @@ class _DetailBody extends ConsumerWidget {
           runSpacing: AppSpacing.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              isStudent
-                  ? l10n.bookingsWithTutor(b.tutorName)
-                  : l10n.bookingsWithStudent(b.studentName),
-              style: theme.textTheme.bodyLarge?.copyWith(color: muted),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AuthAvatar(
+                  size: 32,
+                  imageUrl: isStudent ? b.tutorAvatarUrl : b.studentAvatarUrl,
+                  semanticLabel: isStudent ? b.tutorName : b.studentName,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(
+                  child: Text(
+                    isStudent
+                        ? l10n.bookingsWithTutor(b.tutorName)
+                        : l10n.bookingsWithStudent(b.studentName),
+                    style: theme.textTheme.bodyLarge?.copyWith(color: muted),
+                  ),
+                ),
+              ],
             ),
             StatusBadge(
               label: l10n.bookingStatusLabel(b.status),

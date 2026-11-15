@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ConversationCounterpart {
 
- String get id; String get fullName; String? get role; String? get tutorProfileId;
+ String get id; String get fullName; String? get role; String? get tutorProfileId;/// Đường dẫn tương đối tới ảnh đại diện (cần token); null khi chưa có.
+ String? get avatarUrl;
 /// Create a copy of ConversationCounterpart
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $ConversationCounterpartCopyWith<ConversationCounterpart> get copyWith => _$Conv
 @override
 bool operator ==(Object other) {
   final _this = this as ConversationCounterpart;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationCounterpart&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.tutorProfileId, _this.tutorProfileId) || other.tutorProfileId == _this.tutorProfileId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationCounterpart&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.tutorProfileId, _this.tutorProfileId) || other.tutorProfileId == _this.tutorProfileId)&&(identical(other.avatarUrl, _this.avatarUrl) || other.avatarUrl == _this.avatarUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ConversationCounterpart;
-  return Object.hash(runtimeType,_this.id,_this.fullName,_this.role,_this.tutorProfileId);
+  return Object.hash(runtimeType,_this.id,_this.fullName,_this.role,_this.tutorProfileId,_this.avatarUrl);
 }
 
 @override
 String toString() {
   final _this = this as ConversationCounterpart;
-  return 'ConversationCounterpart(id: ${_this.id}, fullName: ${_this.fullName}, role: ${_this.role}, tutorProfileId: ${_this.tutorProfileId})';
+  return 'ConversationCounterpart(id: ${_this.id}, fullName: ${_this.fullName}, role: ${_this.role}, tutorProfileId: ${_this.tutorProfileId}, avatarUrl: ${_this.avatarUrl})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $ConversationCounterpartCopyWith<$Res>  {
   factory $ConversationCounterpartCopyWith(ConversationCounterpart value, $Res Function(ConversationCounterpart) _then) = _$ConversationCounterpartCopyWithImpl;
 @useResult
 $Res call({
- String id, String fullName, String? role, String? tutorProfileId
+ String id, String fullName, String? role, String? tutorProfileId, String? avatarUrl
 });
 
 
@@ -71,12 +72,13 @@ class _$ConversationCounterpartCopyWithImpl<$Res>
 
 /// Create a copy of ConversationCounterpart
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fullName = null,Object? role = freezed,Object? tutorProfileId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fullName = null,Object? role = freezed,Object? tutorProfileId = freezed,Object? avatarUrl = freezed,}) {
   return _then(ConversationCounterpart(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as String?,tutorProfileId: freezed == tutorProfileId ? _self.tutorProfileId : tutorProfileId // ignore: cast_nullable_to_non_nullable
+as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -162,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String fullName,  String? role,  String? tutorProfileId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String fullName,  String? role,  String? tutorProfileId,  String? avatarUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationCounterpart() when $default != null:
-return $default(_that.id,_that.fullName,_that.role,_that.tutorProfileId);case _:
+return $default(_that.id,_that.fullName,_that.role,_that.tutorProfileId,_that.avatarUrl);case _:
   return orElse();
 
 }
@@ -183,10 +185,10 @@ return $default(_that.id,_that.fullName,_that.role,_that.tutorProfileId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String fullName,  String? role,  String? tutorProfileId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String fullName,  String? role,  String? tutorProfileId,  String? avatarUrl)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationCounterpart():
-return $default(_that.id,_that.fullName,_that.role,_that.tutorProfileId);case _:
+return $default(_that.id,_that.fullName,_that.role,_that.tutorProfileId,_that.avatarUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +205,10 @@ return $default(_that.id,_that.fullName,_that.role,_that.tutorProfileId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String fullName,  String? role,  String? tutorProfileId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String fullName,  String? role,  String? tutorProfileId,  String? avatarUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationCounterpart() when $default != null:
-return $default(_that.id,_that.fullName,_that.role,_that.tutorProfileId);case _:
+return $default(_that.id,_that.fullName,_that.role,_that.tutorProfileId,_that.avatarUrl);case _:
   return null;
 
 }
@@ -218,13 +220,15 @@ return $default(_that.id,_that.fullName,_that.role,_that.tutorProfileId);case _:
 @JsonSerializable()
 
 class _ConversationCounterpart implements ConversationCounterpart {
-  const _ConversationCounterpart({required this.id, required this.fullName, this.role, this.tutorProfileId});
+  const _ConversationCounterpart({required this.id, required this.fullName, this.role, this.tutorProfileId, this.avatarUrl});
   factory _ConversationCounterpart.fromJson(Map<String, dynamic> json) => _$ConversationCounterpartFromJson(json);
 
 @override final  String id;
 @override final  String fullName;
 @override final  String? role;
 @override final  String? tutorProfileId;
+/// Đường dẫn tương đối tới ảnh đại diện (cần token); null khi chưa có.
+@override final  String? avatarUrl;
 
 /// Create a copy of ConversationCounterpart
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +243,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationCounterpart&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.role, role) || other.role == role)&&(identical(other.tutorProfileId, tutorProfileId) || other.tutorProfileId == tutorProfileId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationCounterpart&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.role, role) || other.role == role)&&(identical(other.tutorProfileId, tutorProfileId) || other.tutorProfileId == tutorProfileId)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,fullName,role,tutorProfileId);
+    return Object.hash(runtimeType,id,fullName,role,tutorProfileId,avatarUrl);
 }
 
 @override
 String toString() {
-    return 'ConversationCounterpart(id: $id, fullName: $fullName, role: $role, tutorProfileId: $tutorProfileId)';
+    return 'ConversationCounterpart(id: $id, fullName: $fullName, role: $role, tutorProfileId: $tutorProfileId, avatarUrl: $avatarUrl)';
 }
 
 
@@ -261,7 +265,7 @@ abstract mixin class _$ConversationCounterpartCopyWith<$Res> implements $Convers
   factory _$ConversationCounterpartCopyWith(_ConversationCounterpart value, $Res Function(_ConversationCounterpart) _then) = __$ConversationCounterpartCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String fullName, String? role, String? tutorProfileId
+ String id, String fullName, String? role, String? tutorProfileId, String? avatarUrl
 });
 
 
@@ -278,12 +282,13 @@ class __$ConversationCounterpartCopyWithImpl<$Res>
 
 /// Create a copy of ConversationCounterpart
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fullName = null,Object? role = freezed,Object? tutorProfileId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fullName = null,Object? role = freezed,Object? tutorProfileId = freezed,Object? avatarUrl = freezed,}) {
   return _then(_ConversationCounterpart(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as String?,tutorProfileId: freezed == tutorProfileId ? _self.tutorProfileId : tutorProfileId // ignore: cast_nullable_to_non_nullable
+as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

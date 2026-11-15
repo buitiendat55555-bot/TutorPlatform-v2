@@ -94,6 +94,10 @@ abstract class Booking with _$Booking {
 
     /// Mốc muộn nhất học viên huỷ miễn phí (lịch đã xác nhận); null nếu không.
     DateTime? cancellableUntil,
+
+    /// Ảnh đại diện (cần token); null khi chưa có.
+    String? studentAvatarUrl,
+    String? tutorAvatarUrl,
   }) = _Booking;
 
   factory Booking.fromJson(Map<String, Object?> json) =>

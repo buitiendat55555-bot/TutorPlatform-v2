@@ -13,6 +13,7 @@ _ConversationCounterpart _$ConversationCounterpartFromJson(
   fullName: json['fullName'] as String,
   role: json['role'] as String?,
   tutorProfileId: json['tutorProfileId'] as String?,
+  avatarUrl: json['avatarUrl'] as String?,
 );
 
 Map<String, dynamic> _$ConversationCounterpartToJson(
@@ -22,6 +23,7 @@ Map<String, dynamic> _$ConversationCounterpartToJson(
   'fullName': instance.fullName,
   'role': instance.role,
   'tutorProfileId': instance.tutorProfileId,
+  'avatarUrl': instance.avatarUrl,
 };
 
 _LastMessage _$LastMessageFromJson(Map<String, dynamic> json) => _LastMessage(

@@ -16,6 +16,8 @@ _PublicConfig _$PublicConfigFromJson(Map<String, dynamic> json) =>
       classroomJoinAfterMinutes: (json['classroomJoinAfterMinutes'] as num)
           .toInt(),
       timeZone: json['timeZone'] as String,
+      minLeadTimeHours: (json['minLeadTimeHours'] as num?)?.toInt() ?? 2,
+      maxAdvanceDays: (json['maxAdvanceDays'] as num?)?.toInt() ?? 60,
     );
 
 Map<String, dynamic> _$PublicConfigToJson(_PublicConfig instance) =>
@@ -26,4 +28,6 @@ Map<String, dynamic> _$PublicConfigToJson(_PublicConfig instance) =>
       'classroomJoinBeforeMinutes': instance.classroomJoinBeforeMinutes,
       'classroomJoinAfterMinutes': instance.classroomJoinAfterMinutes,
       'timeZone': instance.timeZone,
+      'minLeadTimeHours': instance.minLeadTimeHours,
+      'maxAdvanceDays': instance.maxAdvanceDays,
     };

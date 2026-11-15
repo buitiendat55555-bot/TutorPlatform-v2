@@ -29,6 +29,9 @@ abstract class TutorDetail with _$TutorDetail {
 
     /// Đường dẫn tương đối tới ảnh đại diện; null khi chưa có ảnh.
     String? avatarUrl,
+
+    /// Mốc UTC của khung rảnh gần nhất; null khi chưa có.
+    DateTime? nextAvailableAt,
   }) = _TutorDetail;
 
   factory TutorDetail.fromJson(Map<String, Object?> json) =>

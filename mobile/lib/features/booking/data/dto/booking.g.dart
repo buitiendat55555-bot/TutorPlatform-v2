@@ -110,6 +110,8 @@ _Booking _$BookingFromJson(Map<String, dynamic> json) => _Booking(
   cancellableUntil: json['cancellableUntil'] == null
       ? null
       : DateTime.parse(json['cancellableUntil'] as String),
+  studentAvatarUrl: json['studentAvatarUrl'] as String?,
+  tutorAvatarUrl: json['tutorAvatarUrl'] as String?,
 );
 
 Map<String, dynamic> _$BookingToJson(_Booking instance) => <String, dynamic>{
@@ -136,6 +138,8 @@ Map<String, dynamic> _$BookingToJson(_Booking instance) => <String, dynamic>{
   'cancelledAt': instance.cancelledAt?.toIso8601String(),
   'paymentExpiresAt': instance.paymentExpiresAt?.toIso8601String(),
   'cancellableUntil': instance.cancellableUntil?.toIso8601String(),
+  'studentAvatarUrl': instance.studentAvatarUrl,
+  'tutorAvatarUrl': instance.tutorAvatarUrl,
 };
 
 const _$BookingTypeEnumMap = {

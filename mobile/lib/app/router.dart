@@ -90,12 +90,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/gia-su/:id',
-        builder: (context, state) => TutorProfileScreen(
-          tutorId: state.pathParameters['id']!,
-          nextAvailableAt: state.extra is DateTime
-              ? state.extra! as DateTime
-              : null,
-        ),
+        builder: (context, state) =>
+            TutorProfileScreen(tutorId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/dat-lich/:tutorId',

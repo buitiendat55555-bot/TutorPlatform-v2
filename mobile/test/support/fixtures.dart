@@ -58,6 +58,7 @@ Map<String, Object?> tutorDetailJson({
   List<Map<String, Object?>>? availability,
   List<Map<String, Object?>>? subjects,
   String mode = 'Both',
+  DateTime? nextAvailableAt,
 }) => {
   'id': id,
   'fullName': name,
@@ -80,6 +81,7 @@ Map<String, Object?> tutorDetailJson({
           grade: 'THCS',
         ),
       ],
+  'nextAvailableAt': nextAvailableAt?.toIso8601String(),
   'availability':
       availability ??
       [
@@ -125,6 +127,8 @@ Map<String, Object?> bookingJson({
   int sessions = 1,
   DateTime? paymentExpiresAt,
   DateTime? cancellableUntil,
+  String? studentAvatarUrl,
+  String? tutorAvatarUrl,
 }) {
   final start = DateTime.utc(2030, 1, 7, 12);
   return {
@@ -150,6 +154,8 @@ Map<String, Object?> bookingJson({
     'hasReview': false,
     'paymentExpiresAt': paymentExpiresAt?.toIso8601String(),
     'cancellableUntil': cancellableUntil?.toIso8601String(),
+    'studentAvatarUrl': studentAvatarUrl,
+    'tutorAvatarUrl': tutorAvatarUrl,
     'sessions': [
       for (var i = 0; i < sessions; i++)
         {
@@ -211,6 +217,7 @@ Map<String, Object?> bookingSummaryJson({
   int sessions = 1,
   num total = 375000.0,
   bool hasReview = false,
+  String? avatarUrl,
 }) => {
   'id': id,
   'type': type,
@@ -232,6 +239,7 @@ Map<String, Object?> bookingSummaryJson({
   'totalAmount': total,
   'createdAt': '2029-12-20T10:00:00Z',
   'hasReview': hasReview,
+  'counterpartAvatarUrl': avatarUrl,
 };
 
 Map<String, Object?> walletTxJson({
@@ -286,6 +294,7 @@ Map<String, Object?> conversationJson({
   int unread = 0,
   Map<String, Object?>? lastMessage,
   String? lastMessageAt,
+  String? avatarUrl,
 }) => {
   'id': id,
   'counterpart': {
@@ -293,6 +302,7 @@ Map<String, Object?> conversationJson({
     'fullName': name,
     'role': 'Tutor',
     'tutorProfileId': tutorProfileId,
+    'avatarUrl': avatarUrl,
   },
   'lastMessage': lastMessage,
   'unreadCount': unread,
