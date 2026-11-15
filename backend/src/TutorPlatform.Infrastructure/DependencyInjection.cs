@@ -89,6 +89,7 @@ public static class DependencyInjection
             NotificationRepository
         >();
         services.AddScoped<INotificationDelivery, NotificationDelivery>();
+        services.AddScoped<Application.Gamification.IGamificationStore, GamificationStore>();
         services.TryAddSingleton<IPushSender, NoOpPushSender>();
         services.TryAddSingleton(sp =>
             ChatSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())

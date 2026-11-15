@@ -124,10 +124,12 @@ public class MigrationTests(ApiFactory factory)
                 "user_claims",
                 "user_logins",
                 "user_roles",
+                "user_badges",
                 "user_tokens",
                 "users",
                 "whiteboard_snapshots",
                 "withdrawals",
+                "xp_events",
             ],
             ignoreOrder: true
         );

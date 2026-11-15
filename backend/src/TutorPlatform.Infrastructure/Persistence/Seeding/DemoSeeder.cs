@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Gamification;
 using TutorPlatform.Application.Ledger;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Application.Wallet;
@@ -38,6 +39,7 @@ public sealed partial class DemoSeeder(
     WalletSettings walletSettings,
     PayoutSettings payoutSettings,
     BookingSettings bookingSettings,
+    IGamificationService gamification,
     ILogger<DemoSeeder> logger
 )
 {
@@ -196,6 +198,7 @@ public sealed partial class DemoSeeder(
         await SeedWithdrawalAsync(userIds, cancellationToken);
         await RecalculateRatingsAsync(tutors.Values, cancellationToken);
         await SeedRealtimeDataAsync(userIds, cancellationToken);
+        await SeedGamificationAsync(userIds, cancellationToken);
         await SeedAiAsync(userIds, cancellationToken);
     }
 

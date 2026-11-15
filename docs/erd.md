@@ -18,6 +18,7 @@ Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đ
 | 2 – Nghiệp vụ gia sư | `tutor_certificates`, `tutor_availabilities`, `bookings`, `booking_sessions`, `reviews` |
 | 3 – Thanh toán | `ledger_accounts`, `ledger_journals`, `ledger_entries`, `payments`, `withdrawals`, `session_disputes` |
 | 4 – Realtime | `conversations`, `conversation_participants`, `messages`, `chat_attachments`, `notifications`, `whiteboard_snapshots` |
+| Gamification | `xp_events`, `user_badges` (migration `AddGamification`) |
 | 7 – Trợ giảng AI | `documents`, `document_chunks` (`vector(768)`), `ai_conversations`, `ai_messages`, `ai_usage_logs` |
 
 ## Sơ đồ
@@ -284,6 +285,21 @@ erDiagram
         timestamptz read_at
         timestamptz created_at
     }
+    xp_events {
+        uuid id PK
+        uuid user_id FK
+        string kind "SessionCompleted | ReviewGiven | AssignmentSubmitted | AssignmentGraded"
+        int points "> 0"
+        uuid ref_id "buoi hoc / danh gia / bai tap; UK (user_id, kind, ref_id) khi khac null"
+        decimal score "numeric(4,2), chi AssignmentGraded cua hoc vien"
+        timestamptz created_at
+    }
+    user_badges {
+        uuid id PK
+        uuid user_id FK
+        string code "UK (user_id, code)"
+        timestamptz awarded_at
+    }
     whiteboard_snapshots {
         uuid id PK
         uuid booking_session_id FK
@@ -380,6 +396,8 @@ erDiagram
     conversations ||--o{ chat_attachments : ""
     chat_attachments |o--o| messages : "dinh kem"
     users ||--o{ notifications : ""
+    users ||--o{ xp_events : ""
+    users ||--o{ user_badges : ""
     booking_sessions ||--o{ whiteboard_snapshots : ""
 
     users ||--o{ documents : ""
@@ -407,3 +425,4 @@ erDiagram
 - **Chat (GD4, R1–R4)**: mỗi cặp (học viên, gia sư) một hội thoại — unique `conversations(student_id, tutor_id)` (id tài khoản, không phải id hồ sơ), CHECK `ck_conversations_distinct_participants`. `conversation_participants` (khoá ghép) giữ `last_read_at` chỉ tiến lên. Lịch sử phân trang con trỏ theo index `messages(conversation_id, sent_at DESC, id DESC)`; CHECK `ck_messages_type_payload` (Text có nội dung, không đính kèm; Image/File có đính kèm). Đính kèm tải trước (`chat_attachments`, ≤ 10 MB, `storage_key` unique), gắn vào tối đa một tin (`messages.attachment_id` unique, `attached_at`); index một phần `chat_attachments(uploaded_at) WHERE attached_at IS NULL` cho job dọn tệp mồ côi. Tin nhắn/đính kèm không xoá dây chuyền.
 - **Thông báo (GD4, R5)**: `notifications` lưu trong cùng giao dịch nghiệp vụ rồi mới đẩy SignalR sau commit; `data jsonb` là đối tượng JSON nhỏ; index `notifications(user_id, read_at, created_at DESC)` cho danh sách/đếm chưa đọc. Xoá theo người dùng (cascade).
 - **Bảng trắng (GD4, R10)**: trạng thái nét vẽ giữ trong bộ nhớ theo phòng; `whiteboard_snapshots` lưu ảnh chụp JSON (`jsonb`, ≤ 5000 nét) khi xoá bảng/lưu/hết phòng, index `(booking_session_id, created_at)`.
+- **Gamification**: `xp_events` bất biến, idempotent nhờ unique một phần `(user_id, kind, ref_id) WHERE ref_id IS NOT NULL`; `user_badges` unique `(user_id, code)`; FK tới `users` `RESTRICT`. Ghi bằng `INSERT ... ON CONFLICT DO NOTHING` trong giao dịch của use case (không bắt vi phạm unique vì PostgreSQL huỷ cả giao dịch). Tổng XP/cấp độ/huy hiệu đều tính từ bảng này (cấp = floor(sqrt(tổng XP / 100)) + 1); `score` lưu điểm bài tập để xét huy hiệu `high_scorer`.

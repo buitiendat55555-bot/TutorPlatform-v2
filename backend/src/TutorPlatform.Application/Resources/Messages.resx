@@ -1035,4 +1035,53 @@
     <value>Không có ảnh đại diện.</value>
     <comment>avatar.not_found</comment>
   </data>
+  <data name="NotificationBadgeEarnedTitle" xml:space="preserve">
+    <value>Bạn nhận được huy hiệu mới</value>
+  </data>
+  <data name="NotificationBadgeEarnedBody" xml:space="preserve">
+    <value>Chúc mừng! Bạn vừa đạt huy hiệu "{0}".</value>
+    <comment>{0}: tên huy hiệu</comment>
+  </data>
+  <data name="BadgeFirstSessionName" xml:space="preserve">
+    <value>Buổi học đầu tiên</value>
+  </data>
+  <data name="BadgeFirstSessionDescription" xml:space="preserve">
+    <value>Hoàn thành buổi học đầu tiên của bạn.</value>
+  </data>
+  <data name="BadgeFiveSessionsName" xml:space="preserve">
+    <value>Chăm học</value>
+  </data>
+  <data name="BadgeFiveSessionsDescription" xml:space="preserve">
+    <value>Hoàn thành 5 buổi học.</value>
+  </data>
+  <data name="BadgeFirstReviewName" xml:space="preserve">
+    <value>Người đánh giá</value>
+  </data>
+  <data name="BadgeFirstReviewDescription" xml:space="preserve">
+    <value>Gửi đánh giá đầu tiên cho một gia sư.</value>
+  </data>
+  <data name="BadgeFirstSubmissionName" xml:space="preserve">
+    <value>Nộp bài đầu tiên</value>
+  </data>
+  <data name="BadgeFirstSubmissionDescription" xml:space="preserve">
+    <value>Nộp bài tập đầu tiên.</value>
+  </data>
+  <data name="BadgeHighScorerName" xml:space="preserve">
+    <value>Điểm cao</value>
+  </data>
+  <data name="BadgeHighScorerDescription" xml:space="preserve">
+    <value>Đạt từ 9 điểm trở lên ở một bài tập.</value>
+  </data>
+  <data name="BadgeTutorFirstSessionName" xml:space="preserve">
+    <value>Buổi dạy đầu tiên</value>
+  </data>
+  <data name="BadgeTutorFirstSessionDescription" xml:space="preserve">
+    <value>Hoàn thành buổi dạy đầu tiên.</value>
+  </data>
+  <data name="BadgeTutorTenSessionsName" xml:space="preserve">
+    <value>Gia sư tận tâm</value>
+  </data>
+  <data name="BadgeTutorTenSessionsDescription" xml:space="preserve">
+    <value>Hoàn thành 10 buổi dạy.</value>
+  </data>
 </root>

@@ -346,4 +346,16 @@
     <value>Dữ liệu cuộc trò chuyện với trợ giảng không hợp lệ.</value>
     <comment>ai.invalid_argument</comment>
   </data>
+  <data name="XpInvalidUser" xml:space="preserve">
+    <value>Sự kiện điểm kinh nghiệm phải có người nhận.</value>
+  </data>
+  <data name="XpInvalidEvent" xml:space="preserve">
+    <value>Sự kiện điểm kinh nghiệm không hợp lệ.</value>
+  </data>
+  <data name="BadgeInvalidUser" xml:space="preserve">
+    <value>Huy hiệu phải có người nhận.</value>
+  </data>
+  <data name="BadgeUnknownCode" xml:space="preserve">
+    <value>Mã huy hiệu không tồn tại.</value>
+  </data>
 </root>

@@ -46,7 +46,8 @@ public class CreateReviewHandlerTests
             _ctx.Db,
             _ctx.Executor,
             _uow,
-            _ctx.CurrentUser
+            _ctx.CurrentUser,
+            _ctx.Gamification
         );
 
     private Task<Result<ReviewDto>> ReviewAsync(

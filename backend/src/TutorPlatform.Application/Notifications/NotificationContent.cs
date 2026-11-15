@@ -113,6 +113,10 @@ public static class NotificationContent
                 Messages.NotificationDocumentFailedTitle,
                 F(Messages.NotificationDocumentFailedBody, Text(args.DocumentTitle, string.Empty))
             ),
+            NotificationType.BadgeEarned => (
+                Messages.NotificationBadgeEarnedTitle,
+                F(Messages.NotificationBadgeEarnedBody, Text(args.BadgeName, string.Empty))
+            ),
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         };
 

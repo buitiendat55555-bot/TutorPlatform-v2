@@ -280,6 +280,7 @@ Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua S
 | GET | `/api/conversations/{id}/attachments/{attachmentId}` | tải tệp (chỉ thành viên hội thoại; `nosniff`, ảnh `inline` + CSP sandbox) |
 | GET | `/api/notifications?page=&pageSize=`, `/api/notifications/unread-count` | thông báo của mình |
 | POST | `/api/notifications/{id}/read`, `/api/notifications/read-all` | đánh dấu đã đọc ⇒ `UnreadCountChanged` |
+| GET | `/api/gamification/me` | XP, cấp độ, huy hiệu (cả chưa đạt) và 10 lần cộng điểm gần nhất của chính mình; XP cộng khi buổi học hoàn thành (+50 học viên và gia sư) và khi đánh giá (+10), thông báo `BadgeEarned` khi nhận huy hiệu |
 | GET | `/api/classroom/sessions/{sessionId}` | học viên/gia sư của buổi đã xác nhận: đối phương, `iceServers`, `fallbackMeetingUrl`, `canJoinFrom/canJoinUntil/canJoinNow` |
 
 **Cấu hình**

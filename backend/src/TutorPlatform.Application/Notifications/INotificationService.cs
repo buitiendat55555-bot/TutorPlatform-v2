@@ -86,6 +86,9 @@ public sealed record NotificationArgs
     public Guid? DisputeId { get; init; }
 
     public Guid? TutorProfileId { get; init; }
+
+    /// <summary>Tên huy hiệu vừa nhận.</summary>
+    public string? BadgeName { get; init; }
 }
 
 /// <summary>

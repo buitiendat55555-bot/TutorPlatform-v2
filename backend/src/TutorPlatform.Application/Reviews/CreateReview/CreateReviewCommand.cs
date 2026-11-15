@@ -5,11 +5,13 @@ using TutorPlatform.Application.Bookings;
 using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Gamification;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Application.Tutors;
 using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Application.Tutors.Common;
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.Reviews;
 
 namespace TutorPlatform.Application.Reviews.CreateReview;
@@ -72,7 +74,8 @@ public sealed class CreateReviewCommandHandler(
     IAppDbContext db,
     IQueryExecutor executor,
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser
+    ICurrentUser currentUser,
+    IGamificationService gamification
 ) : ICommandHandler<CreateReviewCommand, Result<ReviewDto>>
 {
     public async ValueTask<Result<ReviewDto>> Handle(
@@ -146,6 +149,9 @@ public sealed class CreateReviewCommandHandler(
                     ct
                 );
                 tutor.ApplyRating(stats?.Average ?? 0m, stats?.Count ?? 0);
+
+                // Cùng giao dịch: XP + huy hiệu rollback cùng đánh giá; lần lưu dưới đây ghi cả thông báo huy hiệu.
+                await gamification.AwardAsync(userId, XpKind.ReviewGiven, review.Id, ct);
                 await db.SaveChangesAsync(ct);
 
                 return Result<ReviewDto>.Success(

@@ -4,6 +4,7 @@ using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
@@ -88,6 +89,12 @@ public interface IAppDbContext
     IQueryable<StudyItem> StudyItems { get; }
 
     IQueryable<QuizAttempt> QuizAttempts { get; }
+
+    /// <summary>Chỉ để truy vấn; ghi qua <c>IGamificationStore</c> (INSERT ... ON CONFLICT DO NOTHING).</summary>
+    IQueryable<XpEvent> XpEvents { get; }
+
+    /// <summary>Chỉ để truy vấn; ghi qua <c>IGamificationStore</c>.</summary>
+    IQueryable<UserBadge> UserBadges { get; }
 
     void Add<TEntity>(TEntity entity)
         where TEntity : class;

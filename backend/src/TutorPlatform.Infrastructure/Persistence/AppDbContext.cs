@@ -10,6 +10,7 @@ using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
@@ -88,6 +89,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
 
+    public DbSet<XpEvent> XpEvents => Set<XpEvent>();
+
+    public DbSet<UserBadge> UserBadges => Set<UserBadge>();
+
     public DbSet<TutorProfileEmbedding> TutorProfileEmbeddings => Set<TutorProfileEmbedding>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -154,6 +159,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<StudyItem> IAppDbContext.StudyItems => StudyItems;
 
     IQueryable<QuizAttempt> IAppDbContext.QuizAttempts => QuizAttempts;
+
+    IQueryable<XpEvent> IAppDbContext.XpEvents => XpEvents;
+
+    IQueryable<UserBadge> IAppDbContext.UserBadges => UserBadges;
 
     void IAppDbContext.Add<TEntity>(TEntity entity) => Add(entity);
 

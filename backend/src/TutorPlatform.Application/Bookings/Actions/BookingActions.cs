@@ -5,6 +5,7 @@ using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Gamification;
 using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Application.Resources;
@@ -27,7 +28,8 @@ public sealed class BookingActionContext(
     BookingSettings settings,
     IUnitOfWork unitOfWork,
     EscrowLedger escrow,
-    BookingNotifier notifier
+    BookingNotifier notifier,
+    IGamificationService gamification
 )
 {
     public IBookingRepository Bookings { get; } = bookings;
@@ -49,6 +51,8 @@ public sealed class BookingActionContext(
     public EscrowLedger Escrow { get; } = escrow;
 
     public BookingNotifier Notifier { get; } = notifier;
+
+    public IGamificationService Gamification { get; } = gamification;
 }
 
 /// <summary>Command nhắm vào một booking.</summary>
@@ -337,6 +341,22 @@ public sealed class CompleteBookingSessionCommandHandler(BookingActionContext co
         booking.CompleteSession(command.SessionId, now, Context.Settings.Policy);
         return 0m;
     }
+
+    /// <summary>Cộng XP cho học viên và gia sư (idempotent theo id buổi), cùng giao dịch với lần lưu buổi hoàn thành.</summary>
+    protected override Task NotifyAsync(
+        Booking booking,
+        BookingParty party,
+        CompleteBookingSessionCommand command,
+        decimal refund,
+        CancellationToken cancellationToken
+    ) =>
+        Context.Gamification.AwardSessionCompletedAsync(
+            Context.Db,
+            Context.Executor,
+            booking,
+            command.SessionId,
+            cancellationToken
+        );
 }
 
 /// <summary>Gia sư đánh dấu học viên vắng mặt (sau giờ kết thúc, lịch đã xác nhận — D7).</summary>

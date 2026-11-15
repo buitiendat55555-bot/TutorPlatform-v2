@@ -39,6 +39,7 @@ public static class DependencyInjection
         services.AddSingleton<Chat.ChatTypingThrottle>();
         services.AddScoped<Notifications.INotificationService, Notifications.NotificationService>();
         services.AddScoped<Notifications.BookingNotifier>();
+        services.AddScoped<Gamification.IGamificationService, Gamification.GamificationService>();
         services.AddScoped<Classroom.ClassroomAccess>();
         services.AddScoped<Classroom.WhiteboardSnapshots>();
         services.AddScoped<Classroom.ClassroomRoomGuard>();

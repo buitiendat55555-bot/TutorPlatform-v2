@@ -1257,6 +1257,86 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("session_disputes", (string)null);
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Gamification.UserBadge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AwardedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("awarded_at");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_badges");
+
+                    b.HasIndex("UserId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_badges_user_id_code");
+
+                    b.ToTable("user_badges", (string)null);
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Gamification.XpEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("integer")
+                        .HasColumnName("points");
+
+                    b.Property<Guid?>("RefId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ref_id");
+
+                    b.Property<decimal?>("Score")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)")
+                        .HasColumnName("score");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_xp_events");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_xp_events_user_id_created_at");
+
+                    b.HasIndex("UserId", "Kind", "RefId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_xp_events_user_id_kind_ref_id")
+                        .HasFilter("ref_id IS NOT NULL");
+
+                    b.ToTable("xp_events", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_xp_events_points", "points > 0");
+                        });
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Ledger.Journal", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2475,6 +2555,26 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_session_disputes_users_student_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Gamification.UserBadge", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_badges_users_user_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Gamification.XpEvent", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_xp_events_users_user_id");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Ledger.Journal", b =>

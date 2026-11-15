@@ -101,6 +101,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/notifications/unread-count",
         "POST /api/notifications/{id}/read",
         "POST /api/notifications/read-all",
+        "GET /api/gamification/me",
         "GET /api/classroom/sessions/{sessionId}",
     ];
 
@@ -152,6 +153,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/conversations",
         "POST /api/conversations/{id}/messages",
         "POST /api/conversations/{id}/attachments",
+        "GET /api/gamification/me",
     ];
 
     private static readonly HashSet<string> Anonymous =
