@@ -480,6 +480,36 @@ public class TutorPublicTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task PublicProfile_NextAvailableAt_MatchesSearchCard_AndNullWithoutAvailability()
+    {
+        var now = Factory.Time.GetUtcNow();
+        var local = TimeZoneInfo.ConvertTime(now, Vn).Date.AddDays(1);
+        while (local.DayOfWeek != DayOfWeek.Wednesday)
+        {
+            local = local.AddDays(1);
+        }
+
+        Factory.Time.Advance(new DateTimeOffset(local.AddHours(10), TimeSpan.FromHours(7)) - now);
+        var monday17 = new DateTimeOffset(local.AddDays(5).AddHours(17), TimeSpan.FromHours(7));
+        var free = await TutorAsync("Gia sư trống");
+        var none = await TutorAsync("Gia sư tạm ngưng");
+        await ClearAvailabilityAsync(none);
+
+        (await GetJsonAsync($"{Url}/{free.Id}"))
+            .GetProperty("nextAvailableAt")
+            .GetDateTimeOffset()
+            .ShouldBe(monday17);
+        var card = (await GetJsonAsync(Url))
+            .GetProperty("items")
+            .EnumerateArray()
+            .Single(i => i.GetProperty("id").GetGuid() == free.Id);
+        card.GetProperty("nextAvailableAt").GetDateTimeOffset().ShouldBe(monday17);
+        (await GetJsonAsync($"{Url}/{none.Id}"))
+            .GetProperty("nextAvailableAt")
+            .ValueKind.ShouldBe(JsonValueKind.Null);
+    }
+
+    [Fact]
     public async Task Search_AvatarUrl_IsNull_WhenTutorHasNoPhoto()
     {
         var tutor = await TutorAsync("Gia sư chưa có ảnh");

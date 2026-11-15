@@ -1,4 +1,5 @@
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Users.Avatar;
 using TutorPlatform.Domain.Bookings;
 
 namespace TutorPlatform.Application.Bookings.Common;
@@ -25,9 +26,11 @@ internal static class BookingReader
             Status = b.Status,
             StudentId = b.StudentId,
             StudentName = su.FullName,
+            StudentAvatarKey = su.AvatarKey,
             TutorId = b.TutorProfileId,
             TutorUserId = t.UserId,
             TutorName = tu.FullName,
+            TutorAvatarKey = tu.AvatarKey,
             SubjectId = b.SubjectId,
             SubjectName = s.Name,
             GradeLevelId = b.GradeLevelId,
@@ -160,7 +163,9 @@ internal static class BookingReader
             sessions,
             r.HasReview,
             PaymentExpiresAt(r.Status, r.CreatedAt, policy),
-            CancellableUntil(r.Status, r.NextUpcomingStartsAt, policy)
+            CancellableUntil(r.Status, r.NextUpcomingStartsAt, policy),
+            AvatarUrls.ForUser(r.StudentId, r.StudentAvatarKey),
+            AvatarUrls.ForTutor(r.TutorId, r.TutorAvatarKey)
         );
 }
 
@@ -179,11 +184,15 @@ internal sealed class BookingRow
 
     public string StudentName { get; init; } = string.Empty;
 
+    public string? StudentAvatarKey { get; init; }
+
     public Guid TutorId { get; init; }
 
     public Guid TutorUserId { get; init; }
 
     public string TutorName { get; init; } = string.Empty;
+
+    public string? TutorAvatarKey { get; init; }
 
     public Guid SubjectId { get; init; }
 

@@ -37,12 +37,13 @@ public sealed record MessagePageDto(
     Guid? NextBefore
 );
 
-/// <summary>Người còn lại của hội thoại. <paramref name="Id"/> là id tài khoản; <paramref name="TutorProfileId"/> khi là gia sư.</summary>
+/// <summary>Người còn lại của hội thoại. <paramref name="Id"/> là id tài khoản; <paramref name="TutorProfileId"/> khi là gia sư. <paramref name="AvatarUrl"/>: <c>null</c> khi chưa có ảnh (gia sư theo id hồ sơ, học viên theo id tài khoản — id này đã nằm trong DTO).</summary>
 public sealed record ConversationCounterpartDto(
     Guid Id,
     string FullName,
     string Role,
-    Guid? TutorProfileId
+    Guid? TutorProfileId,
+    string? AvatarUrl = null
 );
 
 /// <summary>Tin cuối của hội thoại (nội dung rút gọn ≤ <see cref="ConversationDto.PreviewLength"/> ký tự).</summary>

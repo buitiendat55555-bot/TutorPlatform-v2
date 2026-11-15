@@ -47,7 +47,9 @@ public sealed record BookingDto(
     IReadOnlyList<BookingSessionDto> Sessions,
     bool HasReview,
     DateTimeOffset? PaymentExpiresAt,
-    DateTimeOffset? CancellableUntil
+    DateTimeOffset? CancellableUntil,
+    string? StudentAvatarUrl = null,
+    string? TutorAvatarUrl = null
 );
 
 /// <summary>Một dòng trong danh sách lịch đặt của tôi.</summary>
@@ -73,5 +75,6 @@ public sealed record BookingSummaryDto(
     Guid? NextSessionId,
     DateTimeOffset? NextSessionEndsAt,
     DateTimeOffset? PaymentExpiresAt,
-    DateTimeOffset? CancellableUntil
+    DateTimeOffset? CancellableUntil,
+    string? CounterpartAvatarUrl = null
 );

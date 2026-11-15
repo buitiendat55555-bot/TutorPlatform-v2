@@ -7,6 +7,7 @@ using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Application.Tutors;
+using TutorPlatform.Application.Users.Avatar;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Users;
 
@@ -174,7 +175,10 @@ public sealed class ListMyBookingsQueryHandler(
                 r.NextSessionId,
                 r.NextSessionEndsAt,
                 BookingReader.PaymentExpiresAt(r.Status, r.CreatedAt, settings.Policy),
-                BookingReader.CancellableUntil(r.Status, r.NextUpcomingStartsAt, settings.Policy)
+                BookingReader.CancellableUntil(r.Status, r.NextUpcomingStartsAt, settings.Policy),
+                asTutor
+                    ? AvatarUrls.ForUser(r.StudentId, r.StudentAvatarKey)
+                    : AvatarUrls.ForTutor(r.TutorId, r.TutorAvatarKey)
             ))
             .ToList();
         return new PagedResult<BookingSummaryDto>(items, page.Page, page.PageSize, page.TotalCount);

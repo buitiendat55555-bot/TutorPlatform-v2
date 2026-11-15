@@ -1,5 +1,6 @@
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Paging;
+using TutorPlatform.Application.Users.Avatar;
 using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Users;
 
@@ -114,11 +115,18 @@ public sealed class ConversationReader(
             {
                 var isStudent = r.StudentId == userId;
                 var otherId = isStudent ? r.TutorId : r.StudentId;
+                var avatarKey = names.TryGetValue(otherId, out var other) ? other.AvatarKey : null;
                 var counterpart = new ConversationCounterpartDto(
                     otherId,
                     names.TryGetValue(otherId, out var user) ? user.FullName : string.Empty,
                     isStudent ? Roles.Tutor : Roles.Student,
-                    isStudent && profiles.TryGetValue(otherId, out var profileId) ? profileId : null
+                    isStudent && profiles.TryGetValue(otherId, out var profileId)
+                        ? profileId
+                        : null,
+                    avatarKey is null ? null
+                        : isStudent && profiles.TryGetValue(otherId, out var pid)
+                            ? AvatarUrls.ForTutor(pid, avatarKey)
+                        : AvatarUrls.ForUser(otherId, avatarKey)
                 );
                 var last = r.Last is null
                     ? null
