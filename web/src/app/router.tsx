@@ -43,6 +43,13 @@ const BookingDetailRoute = page(async () => ({
 const AchievementsRoute = page(async () => ({
   Component: (await import('@/features/gamification/pages/AchievementsPage')).AchievementsPage,
 }))
+const AssignmentsRoute = page(async () => ({
+  Component: (await import('@/features/assignments/pages/AssignmentsPage')).AssignmentsPage,
+}))
+const AssignmentDetailRoute = page(async () => ({
+  Component: (await import('@/features/assignments/pages/AssignmentDetailPage'))
+    .AssignmentDetailPage,
+}))
 const WalletRoute = page(async () => ({
   Component: (await import('@/features/wallet/pages/WalletPage')).WalletPage,
 }))
@@ -224,6 +231,8 @@ export const routes: RouteObject[] = [
                 element: <RequireAuth roles={['Student']} />,
                 children: [
                   { path: '/hoc-vien/lich-hoc', lazy: MyBookingsRoute },
+                  { path: '/bai-tap', lazy: AssignmentsRoute },
+                  { path: '/bai-tap/:id', lazy: AssignmentDetailRoute },
                   { path: '/tim-gia-su/goi-y', lazy: TutorMatchRoute },
                   { path: '/dat-lich/:tutorId', lazy: BookingWizardRoute },
                   { path: '/bookings/:id/thanh-toan', lazy: CheckoutRoute },
@@ -244,6 +253,8 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: '/gia-su-cua-toi', lazy: TutorHomeRoute },
                   { path: '/gia-su-cua-toi/lich-day', lazy: TutorBookingsRoute },
+                  { path: '/gia-su-cua-toi/bai-tap', lazy: AssignmentsRoute },
+                  { path: '/gia-su-cua-toi/bai-tap/:id', lazy: AssignmentDetailRoute },
                   { path: '/gia-su-cua-toi/ho-so', lazy: TutorProfileEditRoute },
                   { path: '/gia-su-cua-toi/lich-ranh', lazy: AvailabilityRoute },
                   { path: '/vi/rut-tien', lazy: WithdrawalsRoute },

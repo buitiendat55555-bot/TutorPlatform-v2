@@ -44,6 +44,7 @@ export const shell = {
       adminAi: 'Trợ giảng AI',
       assistant: 'Trợ giảng AI',
       achievements: 'Thành tích',
+      assignments: 'Bài tập',
     },
   },
 } as const

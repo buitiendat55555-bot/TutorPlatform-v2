@@ -13,6 +13,7 @@ import {
   IdentificationCardIcon,
   MagnifyingGlassIcon,
   MedalIcon,
+  NotePencilIcon,
   ScalesIcon,
   SealCheckIcon,
   UsersIcon,
@@ -48,6 +49,7 @@ const n = strings.shell.app.nav
 export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   Student: [
     { to: '/hoc-vien/lich-hoc', label: n.bookings, icon: CalendarCheckIcon, bottom: true },
+    { to: '/bai-tap', label: n.assignments, icon: NotePencilIcon },
     { to: '/tim-gia-su', label: n.findTutor, icon: MagnifyingGlassIcon, bottom: true },
     { to: '/tin-nhan', label: n.messages, icon: ChatCircleIcon, bottom: true },
     { to: '/tro-giang', label: n.assistant, icon: BookOpenTextIcon },
@@ -63,6 +65,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
       icon: ChalkboardTeacherIcon,
       bottom: true,
     },
+    { to: '/gia-su-cua-toi/bai-tap', label: n.assignments, icon: NotePencilIcon },
     { to: '/gia-su-cua-toi/ho-so', label: n.profile, icon: IdentificationCardIcon },
     { to: '/gia-su-cua-toi/lich-ranh', label: n.availability, icon: ClockIcon },
     { to: '/tin-nhan', label: n.messages, icon: ChatCircleIcon, bottom: true },

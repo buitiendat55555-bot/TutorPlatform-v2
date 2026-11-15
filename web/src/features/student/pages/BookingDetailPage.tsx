@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { BookingAiPanel } from '@/features/ai'
+import { AssignmentBookingCard } from '@/features/assignments'
 import { useAuthState } from '@/features/auth'
 import { useBooking, type Booking, type BookingSession } from '@/features/booking/queries'
 import { ConfirmRejectBar, SessionActions } from '@/features/tutor-dashboard'
@@ -312,6 +313,8 @@ export function BookingDetailPage() {
                   </div>
                 </dl>
               </Card>
+
+              <AssignmentBookingCard booking={b} isTutor={!isStudent} />
 
               {isStudent && (
                 <Card title={d.reviewTitle}>
