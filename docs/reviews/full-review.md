@@ -250,7 +250,7 @@ Chưa sửa trong đợt này (không có Nghiêm trọng; Cao duy nhất C1 đ�
 
 ## Trạng thái xử lý phía backend (2026-11-15, PR "xử lý backlog backend, phần A")
 
-Các mục dưới đây đã xử lý ở backend; web/mobile **chưa** đổi để dùng trường mới (vẫn là việc của phía web/mobile).
+Các mục dưới đây đã xử lý ở backend. Web đã dùng các trường mới ở lượt 4 (`docs/ui-upgrade-web.md`); mobile chưa.
 
 | Mục | Trạng thái | Ghi chú |
 |---|---|---|
