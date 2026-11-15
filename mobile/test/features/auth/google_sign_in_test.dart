@@ -7,7 +7,7 @@ import '../../support/pump_app.dart';
 import '../../support/test_backend.dart';
 
 class _FakeGoogle implements GoogleIdTokenSource {
-  _FakeGoogle({this.enabled = true, this.token = 'google-id-token'});
+  new({this.enabled = true, this.token = 'google-id-token'});
 
   @override
   final bool enabled;
