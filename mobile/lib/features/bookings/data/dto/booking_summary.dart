@@ -25,6 +25,10 @@ abstract class BookingSummary with _$BookingSummary {
     DateTime? nextSessionStartsAt,
     @Default(0) int sessionCount,
     @Default(false) bool hasReview,
+    String? nextSessionId,
+    DateTime? nextSessionEndsAt,
+    DateTime? paymentExpiresAt,
+    DateTime? cancellableUntil,
   }) = _BookingSummary;
 
   factory BookingSummary.fromJson(Map<String, Object?> json) =>

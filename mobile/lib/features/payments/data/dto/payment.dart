@@ -27,6 +27,9 @@ abstract class Payment with _$Payment {
     required PaymentStatus status,
     required DateTime createdAt,
     required DateTime expiresAt,
+
+    /// Id hồ sơ gia sư của lịch (nút "Đặt lịch lại"); API cũ không trả ⇒ null.
+    String? tutorId,
     String? provider,
     String? responseCode,
     DateTime? processedAt,

@@ -167,6 +167,10 @@ const Map<String, String> errorCodeMessages = {
   'tutor.invalid_rating': 'Điểm đánh giá không hợp lệ.',
   'tutor.invalid_user': 'Người dùng không hợp lệ.',
   'chat.rate_limited': 'Bạn gửi quá nhanh. Chờ một chút rồi gửi tiếp.',
+  'avatar.file_required': 'Bạn chưa chọn ảnh.',
+  'avatar.file_too_large': 'Ảnh vượt quá 2 MB. Hãy chọn ảnh nhỏ hơn.',
+  'avatar.invalid_type': 'Chỉ nhận ảnh PNG, JPEG hoặc WebP.',
+  'avatar.not_found': 'Bạn chưa có ảnh đại diện.',
   'chat.attachment_too_large': 'Tệp đính kèm vượt quá 10 MB.',
   'chat.file_too_large': 'Tệp đính kèm vượt quá 10 MB.',
   'chat.attachment_quota_exceeded':

@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CurrentUser {
 
- String get id; String get email; String get fullName; List<String> get roles; bool get emailConfirmed; DateTime get createdAt;
+ String get id; String get email; String get fullName; List<String> get roles; bool get emailConfirmed; DateTime get createdAt;/// Đường dẫn tương đối tới ảnh đại diện; null khi chưa có ảnh.
+ String? get avatarUrl;
 /// Create a copy of CurrentUser
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $CurrentUserCopyWith<CurrentUser> get copyWith => _$CurrentUserCopyWithImpl<Curr
 @override
 bool operator ==(Object other) {
   final _this = this as CurrentUser;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CurrentUser&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&const DeepCollectionEquality().equals(other.roles, _this.roles)&&(identical(other.emailConfirmed, _this.emailConfirmed) || other.emailConfirmed == _this.emailConfirmed)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CurrentUser&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&const DeepCollectionEquality().equals(other.roles, _this.roles)&&(identical(other.emailConfirmed, _this.emailConfirmed) || other.emailConfirmed == _this.emailConfirmed)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.avatarUrl, _this.avatarUrl) || other.avatarUrl == _this.avatarUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CurrentUser;
-  return Object.hash(runtimeType,_this.id,_this.email,_this.fullName,const DeepCollectionEquality().hash(_this.roles),_this.emailConfirmed,_this.createdAt);
+  return Object.hash(runtimeType,_this.id,_this.email,_this.fullName,const DeepCollectionEquality().hash(_this.roles),_this.emailConfirmed,_this.createdAt,_this.avatarUrl);
 }
 
 @override
 String toString() {
   final _this = this as CurrentUser;
-  return 'CurrentUser(id: ${_this.id}, email: ${_this.email}, fullName: ${_this.fullName}, roles: ${_this.roles}, emailConfirmed: ${_this.emailConfirmed}, createdAt: ${_this.createdAt})';
+  return 'CurrentUser(id: ${_this.id}, email: ${_this.email}, fullName: ${_this.fullName}, roles: ${_this.roles}, emailConfirmed: ${_this.emailConfirmed}, createdAt: ${_this.createdAt}, avatarUrl: ${_this.avatarUrl})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $CurrentUserCopyWith<$Res>  {
   factory $CurrentUserCopyWith(CurrentUser value, $Res Function(CurrentUser) _then) = _$CurrentUserCopyWithImpl;
 @useResult
 $Res call({
- String id, String email, String fullName, List<String> roles, bool emailConfirmed, DateTime createdAt
+ String id, String email, String fullName, List<String> roles, bool emailConfirmed, DateTime createdAt, String? avatarUrl
 });
 
 
@@ -71,7 +72,7 @@ class _$CurrentUserCopyWithImpl<$Res>
 
 /// Create a copy of CurrentUser
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? fullName = null,Object? roles = null,Object? emailConfirmed = null,Object? createdAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? fullName = null,Object? roles = null,Object? emailConfirmed = null,Object? createdAt = null,Object? avatarUrl = freezed,}) {
   return _then(CurrentUser(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -79,7 +80,8 @@ as String,fullName: null == fullName ? _self.fullName : fullName // ignore: cast
 as String,roles: null == roles ? _self.roles : roles // ignore: cast_nullable_to_non_nullable
 as List<String>,emailConfirmed: null == emailConfirmed ? _self.emailConfirmed : emailConfirmed // ignore: cast_nullable_to_non_nullable
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -164,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String email,  String fullName,  List<String> roles,  bool emailConfirmed,  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String email,  String fullName,  List<String> roles,  bool emailConfirmed,  DateTime createdAt,  String? avatarUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CurrentUser() when $default != null:
-return $default(_that.id,_that.email,_that.fullName,_that.roles,_that.emailConfirmed,_that.createdAt);case _:
+return $default(_that.id,_that.email,_that.fullName,_that.roles,_that.emailConfirmed,_that.createdAt,_that.avatarUrl);case _:
   return orElse();
 
 }
@@ -185,10 +187,10 @@ return $default(_that.id,_that.email,_that.fullName,_that.roles,_that.emailConfi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String email,  String fullName,  List<String> roles,  bool emailConfirmed,  DateTime createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String email,  String fullName,  List<String> roles,  bool emailConfirmed,  DateTime createdAt,  String? avatarUrl)  $default,) {final _that = this;
 switch (_that) {
 case _CurrentUser():
-return $default(_that.id,_that.email,_that.fullName,_that.roles,_that.emailConfirmed,_that.createdAt);case _:
+return $default(_that.id,_that.email,_that.fullName,_that.roles,_that.emailConfirmed,_that.createdAt,_that.avatarUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +207,10 @@ return $default(_that.id,_that.email,_that.fullName,_that.roles,_that.emailConfi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String email,  String fullName,  List<String> roles,  bool emailConfirmed,  DateTime createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String email,  String fullName,  List<String> roles,  bool emailConfirmed,  DateTime createdAt,  String? avatarUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _CurrentUser() when $default != null:
-return $default(_that.id,_that.email,_that.fullName,_that.roles,_that.emailConfirmed,_that.createdAt);case _:
+return $default(_that.id,_that.email,_that.fullName,_that.roles,_that.emailConfirmed,_that.createdAt,_that.avatarUrl);case _:
   return null;
 
 }
@@ -220,7 +222,7 @@ return $default(_that.id,_that.email,_that.fullName,_that.roles,_that.emailConfi
 @JsonSerializable()
 
 class _CurrentUser implements CurrentUser {
-  const _CurrentUser({required this.id, required this.email, required this.fullName, required  List<String> roles, required this.emailConfirmed, required this.createdAt}): _roles = roles;
+  const _CurrentUser({required this.id, required this.email, required this.fullName, required  List<String> roles, required this.emailConfirmed, required this.createdAt, this.avatarUrl}): _roles = roles;
   factory _CurrentUser.fromJson(Map<String, dynamic> json) => _$CurrentUserFromJson(json);
 
 @override final  String id;
@@ -235,6 +237,8 @@ class _CurrentUser implements CurrentUser {
 
 @override final  bool emailConfirmed;
 @override final  DateTime createdAt;
+/// Đường dẫn tương đối tới ảnh đại diện; null khi chưa có ảnh.
+@override final  String? avatarUrl;
 
 /// Create a copy of CurrentUser
 /// with the given fields replaced by the non-null parameter values.
@@ -249,18 +253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CurrentUser&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&const DeepCollectionEquality().equals(other.roles, _roles)&&(identical(other.emailConfirmed, emailConfirmed) || other.emailConfirmed == emailConfirmed)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CurrentUser&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&const DeepCollectionEquality().equals(other.roles, _roles)&&(identical(other.emailConfirmed, emailConfirmed) || other.emailConfirmed == emailConfirmed)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,email,fullName,const DeepCollectionEquality().hash(_roles),emailConfirmed,createdAt);
+    return Object.hash(runtimeType,id,email,fullName,const DeepCollectionEquality().hash(_roles),emailConfirmed,createdAt,avatarUrl);
 }
 
 @override
 String toString() {
-    return 'CurrentUser(id: $id, email: $email, fullName: $fullName, roles: $roles, emailConfirmed: $emailConfirmed, createdAt: $createdAt)';
+    return 'CurrentUser(id: $id, email: $email, fullName: $fullName, roles: $roles, emailConfirmed: $emailConfirmed, createdAt: $createdAt, avatarUrl: $avatarUrl)';
 }
 
 
@@ -271,7 +275,7 @@ abstract mixin class _$CurrentUserCopyWith<$Res> implements $CurrentUserCopyWith
   factory _$CurrentUserCopyWith(_CurrentUser value, $Res Function(_CurrentUser) _then) = __$CurrentUserCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String email, String fullName, List<String> roles, bool emailConfirmed, DateTime createdAt
+ String id, String email, String fullName, List<String> roles, bool emailConfirmed, DateTime createdAt, String? avatarUrl
 });
 
 
@@ -288,7 +292,7 @@ class __$CurrentUserCopyWithImpl<$Res>
 
 /// Create a copy of CurrentUser
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? fullName = null,Object? roles = null,Object? emailConfirmed = null,Object? createdAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? fullName = null,Object? roles = null,Object? emailConfirmed = null,Object? createdAt = null,Object? avatarUrl = freezed,}) {
   return _then(_CurrentUser(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -296,7 +300,8 @@ as String,fullName: null == fullName ? _self.fullName : fullName // ignore: cast
 as String,roles: null == roles ? _self._roles : roles // ignore: cast_nullable_to_non_nullable
 as List<String>,emailConfirmed: null == emailConfirmed ? _self.emailConfirmed : emailConfirmed // ignore: cast_nullable_to_non_nullable
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

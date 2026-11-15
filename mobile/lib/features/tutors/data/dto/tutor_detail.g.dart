@@ -27,6 +27,7 @@ _TutorDetail _$TutorDetailFromJson(Map<String, dynamic> json) => _TutorDetail(
   bio: json['bio'] as String?,
   area: json['area'] as String?,
   introVideoUrl: json['introVideoUrl'] as String?,
+  avatarUrl: json['avatarUrl'] as String?,
 );
 
 Map<String, dynamic> _$TutorDetailToJson(_TutorDetail instance) =>
@@ -43,6 +44,7 @@ Map<String, dynamic> _$TutorDetailToJson(_TutorDetail instance) =>
       'bio': instance.bio,
       'area': instance.area,
       'introVideoUrl': instance.introVideoUrl,
+      'avatarUrl': instance.avatarUrl,
     };
 
 const _$TeachingModeEnumMap = {

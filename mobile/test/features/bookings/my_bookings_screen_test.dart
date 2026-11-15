@@ -137,6 +137,58 @@ void main() {
       expect(find.text('Vào lớp'), findsOneWidget);
     });
 
+    testApp('cửa sổ vào lớp lấy từ /api/config (trước 5 phút)', (tester) async {
+      final b =
+          _backend(
+            byStatus: {
+              'Confirmed': [bookingSummaryJson()],
+            },
+          )..on(
+            'GET /api/config',
+            (_) => jsonBody({
+              'paymentTimeoutMinutes': 15,
+              'freeCancellationHours': 24,
+              'disputeWindowHours': 24,
+              'classroomJoinBeforeMinutes': 5,
+              'classroomJoinAfterMinutes': 30,
+              'timeZone': 'Asia/Ho_Chi_Minh',
+            }),
+          );
+      await pumpApp(
+        tester,
+        backend: b,
+        location: '/hoc-vien/lich-hoc',
+        extra: [
+          // Còn 10 phút: mặc định 15 phút cho vào, cấu hình 5 thì chưa.
+          nowProvider.overrideWithValue(() => DateTime.utc(2030, 1, 7, 11, 50)),
+        ],
+      );
+      expect(find.text('Vào lớp'), findsNothing);
+      expect(find.text('Mở lúc 18:55'), findsOneWidget);
+    });
+
+    testApp('hết cửa sổ tính từ nextSessionEndsAt của API, không từ 180 phút', (
+      tester,
+    ) async {
+      final b = _backend(
+        byStatus: {
+          'Confirmed': [
+            bookingSummaryJson(nextEnds: DateTime.utc(2030, 1, 7, 13)),
+          ],
+        },
+      );
+      await pumpApp(
+        tester,
+        backend: b,
+        location: '/hoc-vien/lich-hoc',
+        // Buổi 60 phút kết thúc 13:00Z; +30 phút = 13:30Z; 13:45Z đã quá.
+        extra: [
+          nowProvider.overrideWithValue(() => DateTime.utc(2030, 1, 7, 13, 45)),
+        ],
+      );
+      expect(find.text('Vào lớp'), findsNothing);
+    });
+
     testApp('tab Đã xong: nút đánh giá chỉ khi chưa đánh giá', (tester) async {
       await _open(
         tester,

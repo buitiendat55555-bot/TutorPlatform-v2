@@ -28,3 +28,14 @@ final String apiBaseUrl = validateApiBaseUrl(
   _rawApiBaseUrl,
   release: kReleaseMode,
 );
+
+/// Ghép đường dẫn tương đối của API (vd. `/api/tutors/{id}/avatar?v=3`) với
+/// base URL; URL tuyệt đối được giữ nguyên.
+String resolveApiUrl(String path) {
+  final uri = Uri.tryParse(path);
+  if (uri != null && uri.hasScheme) return path;
+  final base = apiBaseUrl.endsWith('/')
+      ? apiBaseUrl.substring(0, apiBaseUrl.length - 1)
+      : apiBaseUrl;
+  return path.startsWith('/') ? '$base$path' : '$base/$path';
+}

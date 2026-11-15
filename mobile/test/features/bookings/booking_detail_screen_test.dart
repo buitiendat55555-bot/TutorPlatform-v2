@@ -42,11 +42,19 @@ Map<String, Object?> _booking({
   String studentId = testUserId,
   bool hasReview = false,
   List<Map<String, Object?>>? sessions,
-}) => bookingJson(status: status)
-  ..['mode'] = mode
-  ..['studentId'] = studentId
-  ..['hasReview'] = hasReview
-  ..['sessions'] = sessions ?? [_session()];
+  Duration cancelWindow = const Duration(hours: 24),
+}) =>
+    bookingJson(
+        status: status,
+        // Như API: buổi sắp tới - cửa sổ huỷ của server.
+        cancellableUntil: status == 'Confirmed'
+            ? _start.subtract(cancelWindow)
+            : null,
+      )
+      ..['mode'] = mode
+      ..['studentId'] = studentId
+      ..['hasReview'] = hasReview
+      ..['sessions'] = sessions ?? [_session()];
 
 TestBackend _backend({
   Map<String, Object?>? booking,
@@ -192,6 +200,22 @@ void main() {
       );
       expect(confirm.onPressed, isNull);
       expect(posts, isEmpty);
+    });
+
+    testApp('mốc huỷ theo cancellableUntil (server đặt 12 giờ)', (
+      tester,
+    ) async {
+      final b = _backend(
+        booking: _booking(cancelWindow: const Duration(hours: 12)),
+      );
+      await _open(tester, b, now: _start.subtract(const Duration(hours: 13)));
+      await tester.tap(find.text('Huỷ lịch'));
+      await tester.pumpAndSettle();
+      final confirm = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Huỷ lịch'),
+      );
+      expect(confirm.onPressed, isNotNull);
+      expect(find.textContaining('không còn huỷ được'), findsNothing);
     });
 
     testApp('lỗi từ server hiện trong hộp thoại, không đóng', (tester) async {

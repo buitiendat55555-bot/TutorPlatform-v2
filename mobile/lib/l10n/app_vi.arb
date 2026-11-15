@@ -101,6 +101,21 @@
       }
     }
   },
+  "accountAvatarChange": "Đổi ảnh",
+  "accountAvatarAdd": "Thêm ảnh",
+  "accountAvatarRemove": "Xoá ảnh",
+  "accountAvatarBusy": "Đang xử lý…",
+  "accountAvatarUpdated": "Đã cập nhật ảnh đại diện.",
+  "accountAvatarRemoved": "Đã xoá ảnh đại diện.",
+  "accountAvatarBadType": "Chỉ nhận ảnh PNG, JPEG hoặc WebP.",
+  "accountAvatarTooLarge": "Ảnh vượt quá 2 MB. Hãy chọn ảnh nhỏ hơn.",
+  "accountAvatarEmpty": "Tệp ảnh trống.",
+  "tutorAvailableToday": "Trống hôm nay {time}",
+  "@tutorAvailableToday": {"placeholders": {"time": {"type": "String"}}},
+  "tutorAvailableTomorrow": "Trống ngày mai {time}",
+  "@tutorAvailableTomorrow": {"placeholders": {"time": {"type": "String"}}},
+  "tutorAvailableOn": "Trống {date} {time}",
+  "@tutorAvailableOn": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
   "accountLogout": "Đăng xuất",
   "accountLoggingOut": "Đang đăng xuất…",
   "roleStudent": "Học viên",
@@ -338,7 +353,8 @@
   "bookSlotRequired": "Hãy chọn một khung giờ.",
   "bookSlotsErrorTitle": "Không tải được lịch bận của gia sư",
   "bookReviewTitle": "Xem lại lịch của bạn",
-  "bookReviewNote": "Bạn chưa bị trừ tiền. Sau khi tạo lịch, bạn có 15 phút để thanh toán và giữ chỗ.",
+  "bookReviewNote": "Bạn chưa bị trừ tiền. Sau khi tạo lịch, bạn có {minutes} phút để thanh toán và giữ chỗ.",
+  "@bookReviewNote": {"placeholders": {"minutes": {"type": "String"}}},
   "bookSessions": "Các buổi học",
   "bookEdit": "Sửa",
   "bookContinue": "Tiếp tục",
@@ -396,7 +412,8 @@
     }
   },
   "checkoutWalletUnavailable": "Không đọc được số dư ví.",
-  "checkoutPolicy": "Tiền được giữ an toàn trong ví escrow và chỉ chuyển cho gia sư sau khi buổi học hoàn thành. Huỷ sớm hơn 24 giờ được hoàn đủ.",
+  "checkoutPolicy": "Tiền được giữ an toàn trong ví escrow và chỉ chuyển cho gia sư sau khi buổi học hoàn thành. Huỷ sớm hơn {hours} giờ được hoàn đủ.",
+  "@checkoutPolicy": {"placeholders": {"hours": {"type": "String"}}},
   "checkoutPay": "Thanh toán {amount}",
   "@checkoutPay": {
     "placeholders": {
@@ -681,7 +698,8 @@
   "detailNotFound": "Không tìm thấy lịch học này.",
   "detailBackToList": "Về Lịch học",
   "cancelTitle": "Huỷ lịch học này?",
-  "cancelPolicy": "Lịch chờ xác nhận: huỷ lúc nào cũng được hoàn 100%. Lịch đã xác nhận: huỷ trước giờ học ít nhất 24 giờ được hoàn 100% các buổi chưa học.",
+  "cancelPolicy": "Lịch chờ xác nhận: huỷ lúc nào cũng được hoàn 100%. Lịch đã xác nhận: huỷ trước giờ học ít nhất {hours} giờ được hoàn 100% các buổi chưa học.",
+  "@cancelPolicy": {"placeholders": {"hours": {"type": "String"}}},
   "cancelRefund": "Số tiền hoàn về ví",
   "cancelRefundNone": "Lịch chưa thanh toán, không có khoản hoàn.",
   "cancelSessionsCount": "{count} buổi sẽ bị huỷ",
@@ -695,7 +713,8 @@
   "cancelReasonLabel": "Lý do (không bắt buộc)",
   "cancelReasonHint": "Ví dụ: trùng lịch thi ở trường",
   "cancelReasonTooLong": "Lý do tối đa 1000 ký tự.",
-  "cancelWindowPassed": "Buổi gần nhất bắt đầu trong vòng 24 giờ nên không còn huỷ được.",
+  "cancelWindowPassed": "Buổi gần nhất bắt đầu trong vòng {hours} giờ nên không còn huỷ được.",
+  "@cancelWindowPassed": {"placeholders": {"hours": {"type": "String"}}},
   "cancelKeep": "Giữ lịch",
   "cancelConfirm": "Huỷ lịch",
   "cancelSubmitting": "Đang huỷ…",
@@ -734,9 +753,10 @@
   "reviewSubmitting": "Đang gửi…",
   "reviewSuccess": "Đã gửi đánh giá. Cảm ơn bạn!",
   "disputeTitle": "Báo vấn đề về buổi học",
-  "disputeDescription": "Khiếu nại dừng việc chuyển tiền buổi {when} cho gia sư tới khi quản trị xem xét. Bạn khiếu nại được trong 24 giờ sau buổi học.",
+  "disputeDescription": "Khiếu nại dừng việc chuyển tiền buổi {when} cho gia sư tới khi quản trị xem xét. Bạn khiếu nại được trong {hours} giờ sau buổi học.",
   "@disputeDescription": {
     "placeholders": {
+      "hours": {"type": "String"},
       "when": {
         "type": "String"
       }
@@ -1100,9 +1120,10 @@
   },
   "closeConfirmCompletedTitle": "Chốt buổi đã hoàn thành?",
   "closeConfirmNoShowTitle": "Chốt học viên vắng mặt?",
-  "closeConfirmBody": "Buổi {when}. Học viên có 24 giờ để khiếu nại; sau đó {amount} (trừ phí nền tảng) được giải ngân vào ví của bạn.",
+  "closeConfirmBody": "Buổi {when}. Học viên có {hours} giờ để khiếu nại; sau đó {amount} (trừ phí nền tảng) được giải ngân vào ví của bạn.",
   "@closeConfirmBody": {
     "placeholders": {
+      "hours": {"type": "String"},
       "when": {
         "type": "String"
       },
@@ -1111,9 +1132,10 @@
       }
     }
   },
-  "closeConfirmNoShowBody": "Chỉ chọn khi học viên không vào lớp. Buổi {when} vẫn được tính phí; học viên có 24 giờ để khiếu nại.",
+  "closeConfirmNoShowBody": "Chỉ chọn khi học viên không vào lớp. Buổi {when} vẫn được tính phí; học viên có {hours} giờ để khiếu nại.",
   "@closeConfirmNoShowBody": {
     "placeholders": {
+      "hours": {"type": "String"},
       "when": {
         "type": "String"
       }

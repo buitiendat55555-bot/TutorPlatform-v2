@@ -6,6 +6,7 @@ import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/bookings/presentation/bookings_controllers.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/sheet_frame.dart';
+import 'package:tutorplatform/features/config/data/config_providers.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 const int disputeReasonMax = 2000;
@@ -86,7 +87,10 @@ class _DisputeSheetState extends ConsumerState<DisputeSheet> {
     final when = formatDateTime(widget.session.startsAt);
     return SheetFrame(
       title: l10n.disputeTitle,
-      description: l10n.disputeDescription(when),
+      description: l10n.disputeDescription(
+        when,
+        ref.watch(policyProvider).disputeWindowHours.toString(),
+      ),
       children: [
         if (_error != null) SheetError(errorMessage(_error!)),
         TextField(

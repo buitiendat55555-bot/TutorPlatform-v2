@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
@@ -7,6 +8,8 @@ import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/bookings/domain/booking_rules.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/booking_labels.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/join_class_button.dart';
+import 'package:tutorplatform/features/config/data/config_providers.dart';
+import 'package:tutorplatform/features/config/data/public_config.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Hành động theo buổi do màn hình cấp (gia sư: chốt buổi).
@@ -18,9 +21,9 @@ String formatSlot(BookingSession s) =>
     '${formatDate(s.startsAt)}';
 
 /// Timeline dọc các buổi: chấm đặc = đã chốt, vòng = chưa học, buổi kế tiếp
-/// viền `primary`. "Vào lớp" chỉ trong cửa sổ -15/+30 phút; buổi đã chốt còn
+/// viền `primary`. "Vào lớp" chỉ trong cửa sổ theo cấu hình; buổi đã chốt còn
 /// trong 24 giờ có "Báo vấn đề" (chỉ học viên).
-class SessionTimeline extends StatelessWidget {
+class SessionTimeline extends ConsumerWidget {
   const new({
     required this.booking,
     required this.now,
@@ -37,7 +40,8 @@ class SessionTimeline extends StatelessWidget {
   final SessionActionBuilder? sessionAction;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final policy = ref.watch(policyProvider);
     final sessions = [...booking.sessions]
       ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
     final nextId = nextSessionId(booking, now);
@@ -51,6 +55,7 @@ class SessionTimeline extends StatelessWidget {
               session: sessions[i],
               phase: sessionPhase(sessions[i], nextId, now),
               now: now,
+              policy: policy,
               isStudent: isStudent,
               last: i == sessions.length - 1,
               onDispute: onDispute,
@@ -66,6 +71,7 @@ class _SessionRow extends StatelessWidget {
   const new({
     required this.booking,
     required this.session,
+    required this.policy,
     required this.phase,
     required this.now,
     required this.isStudent,
@@ -78,6 +84,7 @@ class _SessionRow extends StatelessWidget {
   final BookingSession session;
   final SessionPhase phase;
   final DateTime now;
+  final PublicConfig policy;
   final bool isStudent;
   final bool last;
   final void Function(BookingSession session) onDispute;
@@ -110,8 +117,8 @@ class _SessionRow extends StatelessWidget {
         : highlight
         ? theme.colorScheme.primary
         : theme.colorScheme.outline;
-    final joinable = canJoin(booking, s, now);
-    final opensSoon = !joinable && joinOpensSoon(booking, s, now);
+    final joinable = canJoin(booking, s, now, policy);
+    final opensSoon = !joinable && joinOpensSoon(booking, s, now, policy);
     final canReport = isStudent && canDispute(s, now);
     final cancelled = s.status == SessionStatus.cancelled;
 
@@ -237,7 +244,7 @@ class _SessionRow extends StatelessWidget {
                       padding: const EdgeInsets.only(top: AppSpacing.xs),
                       child: Text(
                         l10n.bookingsJoinOpensAt(
-                          formatTime(joinWindow(s).from),
+                          formatTime(joinWindow(s, policy).from),
                         ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.muted,

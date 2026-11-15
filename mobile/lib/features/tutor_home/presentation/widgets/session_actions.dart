@@ -8,6 +8,7 @@ import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/bookings/presentation/bookings_controllers.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/session_timeline.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/sheet_frame.dart';
+import 'package:tutorplatform/features/config/data/config_providers.dart';
 import 'package:tutorplatform/features/tutor_home/domain/tutor_rules.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
@@ -146,6 +147,7 @@ class _CloseSheetState extends ConsumerState<CloseSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final s = widget.session;
+    final hours = ref.watch(policyProvider).disputeWindowHours.toString();
     final when =
         '${formatTime(s.startsAt)} - ${formatTime(s.endsAt)}, '
         '${formatDate(s.startsAt)}';
@@ -154,8 +156,8 @@ class _CloseSheetState extends ConsumerState<CloseSheet> {
           ? l10n.closeConfirmNoShowTitle
           : l10n.closeConfirmCompletedTitle,
       description: widget.noShow
-          ? l10n.closeConfirmNoShowBody(when)
-          : l10n.closeConfirmBody(when, formatVnd(s.amount)),
+          ? l10n.closeConfirmNoShowBody(when, hours)
+          : l10n.closeConfirmBody(when, hours, formatVnd(s.amount)),
       children: [
         if (_error != null) SheetError(errorMessage(_error!)),
         FilledButton(

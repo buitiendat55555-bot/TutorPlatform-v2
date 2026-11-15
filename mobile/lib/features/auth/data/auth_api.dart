@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/core/network/auth_interceptor.dart';
+import 'package:tutorplatform/features/account/domain/avatar_rules.dart';
 import 'package:tutorplatform/features/auth/data/dto/auth_response.dart';
 import 'package:tutorplatform/features/auth/data/dto/current_user.dart';
 import 'package:tutorplatform/features/auth/domain/auth_repository.dart';
@@ -95,5 +98,26 @@ class AuthApi implements AuthRepository {
   Future<CurrentUser> me() => _guard(() async {
     final response = await _dio.get<Object?>('/api/users/me');
     return CurrentUser.fromJson(_json(response));
+  });
+
+  @override
+  Future<String> uploadAvatar(Uint8List bytes, String fileName) =>
+      _guard(() async {
+        final response = await _dio.put<Object?>(
+          '/api/users/me/avatar',
+          data: FormData.fromMap({
+            'file': MultipartFile.fromBytes(
+              bytes,
+              filename: fileName,
+              contentType: DioMediaType.parse(avatarMimeType(fileName)),
+            ),
+          }),
+        );
+        return _json(response)['avatarUrl']! as String;
+      });
+
+  @override
+  Future<void> deleteAvatar() => _guard(() async {
+    await _dio.delete<Object?>('/api/users/me/avatar');
   });
 }

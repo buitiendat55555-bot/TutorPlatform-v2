@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BookingSummary {
 
- String get id;@JsonKey(unknownEnumValue: BookingType.unknown) BookingType get type;@JsonKey(unknownEnumValue: BookingMode.unknown) BookingMode get mode;@JsonKey(unknownEnumValue: BookingStatus.unknown) BookingStatus get status; String get counterpartName; String get subjectName; String get gradeLevelName;@MoneyConverter() int get totalAmount; DateTime get createdAt; DateTime? get nextSessionStartsAt; int get sessionCount; bool get hasReview;
+ String get id;@JsonKey(unknownEnumValue: BookingType.unknown) BookingType get type;@JsonKey(unknownEnumValue: BookingMode.unknown) BookingMode get mode;@JsonKey(unknownEnumValue: BookingStatus.unknown) BookingStatus get status; String get counterpartName; String get subjectName; String get gradeLevelName;@MoneyConverter() int get totalAmount; DateTime get createdAt; DateTime? get nextSessionStartsAt; int get sessionCount; bool get hasReview; String? get nextSessionId; DateTime? get nextSessionEndsAt; DateTime? get paymentExpiresAt; DateTime? get cancellableUntil;
 /// Create a copy of BookingSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $BookingSummaryCopyWith<BookingSummary> get copyWith => _$BookingSummaryCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as BookingSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.counterpartName, _this.counterpartName) || other.counterpartName == _this.counterpartName)&&(identical(other.subjectName, _this.subjectName) || other.subjectName == _this.subjectName)&&(identical(other.gradeLevelName, _this.gradeLevelName) || other.gradeLevelName == _this.gradeLevelName)&&(identical(other.totalAmount, _this.totalAmount) || other.totalAmount == _this.totalAmount)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.nextSessionStartsAt, _this.nextSessionStartsAt) || other.nextSessionStartsAt == _this.nextSessionStartsAt)&&(identical(other.sessionCount, _this.sessionCount) || other.sessionCount == _this.sessionCount)&&(identical(other.hasReview, _this.hasReview) || other.hasReview == _this.hasReview));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.counterpartName, _this.counterpartName) || other.counterpartName == _this.counterpartName)&&(identical(other.subjectName, _this.subjectName) || other.subjectName == _this.subjectName)&&(identical(other.gradeLevelName, _this.gradeLevelName) || other.gradeLevelName == _this.gradeLevelName)&&(identical(other.totalAmount, _this.totalAmount) || other.totalAmount == _this.totalAmount)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.nextSessionStartsAt, _this.nextSessionStartsAt) || other.nextSessionStartsAt == _this.nextSessionStartsAt)&&(identical(other.sessionCount, _this.sessionCount) || other.sessionCount == _this.sessionCount)&&(identical(other.hasReview, _this.hasReview) || other.hasReview == _this.hasReview)&&(identical(other.nextSessionId, _this.nextSessionId) || other.nextSessionId == _this.nextSessionId)&&(identical(other.nextSessionEndsAt, _this.nextSessionEndsAt) || other.nextSessionEndsAt == _this.nextSessionEndsAt)&&(identical(other.paymentExpiresAt, _this.paymentExpiresAt) || other.paymentExpiresAt == _this.paymentExpiresAt)&&(identical(other.cancellableUntil, _this.cancellableUntil) || other.cancellableUntil == _this.cancellableUntil));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as BookingSummary;
-  return Object.hash(runtimeType,_this.id,_this.type,_this.mode,_this.status,_this.counterpartName,_this.subjectName,_this.gradeLevelName,_this.totalAmount,_this.createdAt,_this.nextSessionStartsAt,_this.sessionCount,_this.hasReview);
+  return Object.hash(runtimeType,_this.id,_this.type,_this.mode,_this.status,_this.counterpartName,_this.subjectName,_this.gradeLevelName,_this.totalAmount,_this.createdAt,_this.nextSessionStartsAt,_this.sessionCount,_this.hasReview,_this.nextSessionId,_this.nextSessionEndsAt,_this.paymentExpiresAt,_this.cancellableUntil);
 }
 
 @override
 String toString() {
   final _this = this as BookingSummary;
-  return 'BookingSummary(id: ${_this.id}, type: ${_this.type}, mode: ${_this.mode}, status: ${_this.status}, counterpartName: ${_this.counterpartName}, subjectName: ${_this.subjectName}, gradeLevelName: ${_this.gradeLevelName}, totalAmount: ${_this.totalAmount}, createdAt: ${_this.createdAt}, nextSessionStartsAt: ${_this.nextSessionStartsAt}, sessionCount: ${_this.sessionCount}, hasReview: ${_this.hasReview})';
+  return 'BookingSummary(id: ${_this.id}, type: ${_this.type}, mode: ${_this.mode}, status: ${_this.status}, counterpartName: ${_this.counterpartName}, subjectName: ${_this.subjectName}, gradeLevelName: ${_this.gradeLevelName}, totalAmount: ${_this.totalAmount}, createdAt: ${_this.createdAt}, nextSessionStartsAt: ${_this.nextSessionStartsAt}, sessionCount: ${_this.sessionCount}, hasReview: ${_this.hasReview}, nextSessionId: ${_this.nextSessionId}, nextSessionEndsAt: ${_this.nextSessionEndsAt}, paymentExpiresAt: ${_this.paymentExpiresAt}, cancellableUntil: ${_this.cancellableUntil})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $BookingSummaryCopyWith<$Res>  {
   factory $BookingSummaryCopyWith(BookingSummary value, $Res Function(BookingSummary) _then) = _$BookingSummaryCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(unknownEnumValue: BookingType.unknown) BookingType type,@JsonKey(unknownEnumValue: BookingMode.unknown) BookingMode mode,@JsonKey(unknownEnumValue: BookingStatus.unknown) BookingStatus status, String counterpartName, String subjectName, String gradeLevelName,@MoneyConverter() int totalAmount, DateTime createdAt, DateTime? nextSessionStartsAt, int sessionCount, bool hasReview
+ String id,@JsonKey(unknownEnumValue: BookingType.unknown) BookingType type,@JsonKey(unknownEnumValue: BookingMode.unknown) BookingMode mode,@JsonKey(unknownEnumValue: BookingStatus.unknown) BookingStatus status, String counterpartName, String subjectName, String gradeLevelName,@MoneyConverter() int totalAmount, DateTime createdAt, DateTime? nextSessionStartsAt, int sessionCount, bool hasReview, String? nextSessionId, DateTime? nextSessionEndsAt, DateTime? paymentExpiresAt, DateTime? cancellableUntil
 });
 
 
@@ -71,7 +71,7 @@ class _$BookingSummaryCopyWithImpl<$Res>
 
 /// Create a copy of BookingSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? mode = null,Object? status = null,Object? counterpartName = null,Object? subjectName = null,Object? gradeLevelName = null,Object? totalAmount = null,Object? createdAt = null,Object? nextSessionStartsAt = freezed,Object? sessionCount = null,Object? hasReview = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? mode = null,Object? status = null,Object? counterpartName = null,Object? subjectName = null,Object? gradeLevelName = null,Object? totalAmount = null,Object? createdAt = null,Object? nextSessionStartsAt = freezed,Object? sessionCount = null,Object? hasReview = null,Object? nextSessionId = freezed,Object? nextSessionEndsAt = freezed,Object? paymentExpiresAt = freezed,Object? cancellableUntil = freezed,}) {
   return _then(BookingSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -85,7 +85,11 @@ as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cas
 as DateTime,nextSessionStartsAt: freezed == nextSessionStartsAt ? _self.nextSessionStartsAt : nextSessionStartsAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,sessionCount: null == sessionCount ? _self.sessionCount : sessionCount // ignore: cast_nullable_to_non_nullable
 as int,hasReview: null == hasReview ? _self.hasReview : hasReview // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,nextSessionId: freezed == nextSessionId ? _self.nextSessionId : nextSessionId // ignore: cast_nullable_to_non_nullable
+as String?,nextSessionEndsAt: freezed == nextSessionEndsAt ? _self.nextSessionEndsAt : nextSessionEndsAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,paymentExpiresAt: freezed == paymentExpiresAt ? _self.paymentExpiresAt : paymentExpiresAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,cancellableUntil: freezed == cancellableUntil ? _self.cancellableUntil : cancellableUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -170,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: BookingType.unknown)  BookingType type, @JsonKey(unknownEnumValue: BookingMode.unknown)  BookingMode mode, @JsonKey(unknownEnumValue: BookingStatus.unknown)  BookingStatus status,  String counterpartName,  String subjectName,  String gradeLevelName, @MoneyConverter()  int totalAmount,  DateTime createdAt,  DateTime? nextSessionStartsAt,  int sessionCount,  bool hasReview)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: BookingType.unknown)  BookingType type, @JsonKey(unknownEnumValue: BookingMode.unknown)  BookingMode mode, @JsonKey(unknownEnumValue: BookingStatus.unknown)  BookingStatus status,  String counterpartName,  String subjectName,  String gradeLevelName, @MoneyConverter()  int totalAmount,  DateTime createdAt,  DateTime? nextSessionStartsAt,  int sessionCount,  bool hasReview,  String? nextSessionId,  DateTime? nextSessionEndsAt,  DateTime? paymentExpiresAt,  DateTime? cancellableUntil)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BookingSummary() when $default != null:
-return $default(_that.id,_that.type,_that.mode,_that.status,_that.counterpartName,_that.subjectName,_that.gradeLevelName,_that.totalAmount,_that.createdAt,_that.nextSessionStartsAt,_that.sessionCount,_that.hasReview);case _:
+return $default(_that.id,_that.type,_that.mode,_that.status,_that.counterpartName,_that.subjectName,_that.gradeLevelName,_that.totalAmount,_that.createdAt,_that.nextSessionStartsAt,_that.sessionCount,_that.hasReview,_that.nextSessionId,_that.nextSessionEndsAt,_that.paymentExpiresAt,_that.cancellableUntil);case _:
   return orElse();
 
 }
@@ -191,10 +195,10 @@ return $default(_that.id,_that.type,_that.mode,_that.status,_that.counterpartNam
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: BookingType.unknown)  BookingType type, @JsonKey(unknownEnumValue: BookingMode.unknown)  BookingMode mode, @JsonKey(unknownEnumValue: BookingStatus.unknown)  BookingStatus status,  String counterpartName,  String subjectName,  String gradeLevelName, @MoneyConverter()  int totalAmount,  DateTime createdAt,  DateTime? nextSessionStartsAt,  int sessionCount,  bool hasReview)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: BookingType.unknown)  BookingType type, @JsonKey(unknownEnumValue: BookingMode.unknown)  BookingMode mode, @JsonKey(unknownEnumValue: BookingStatus.unknown)  BookingStatus status,  String counterpartName,  String subjectName,  String gradeLevelName, @MoneyConverter()  int totalAmount,  DateTime createdAt,  DateTime? nextSessionStartsAt,  int sessionCount,  bool hasReview,  String? nextSessionId,  DateTime? nextSessionEndsAt,  DateTime? paymentExpiresAt,  DateTime? cancellableUntil)  $default,) {final _that = this;
 switch (_that) {
 case _BookingSummary():
-return $default(_that.id,_that.type,_that.mode,_that.status,_that.counterpartName,_that.subjectName,_that.gradeLevelName,_that.totalAmount,_that.createdAt,_that.nextSessionStartsAt,_that.sessionCount,_that.hasReview);case _:
+return $default(_that.id,_that.type,_that.mode,_that.status,_that.counterpartName,_that.subjectName,_that.gradeLevelName,_that.totalAmount,_that.createdAt,_that.nextSessionStartsAt,_that.sessionCount,_that.hasReview,_that.nextSessionId,_that.nextSessionEndsAt,_that.paymentExpiresAt,_that.cancellableUntil);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +215,10 @@ return $default(_that.id,_that.type,_that.mode,_that.status,_that.counterpartNam
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(unknownEnumValue: BookingType.unknown)  BookingType type, @JsonKey(unknownEnumValue: BookingMode.unknown)  BookingMode mode, @JsonKey(unknownEnumValue: BookingStatus.unknown)  BookingStatus status,  String counterpartName,  String subjectName,  String gradeLevelName, @MoneyConverter()  int totalAmount,  DateTime createdAt,  DateTime? nextSessionStartsAt,  int sessionCount,  bool hasReview)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(unknownEnumValue: BookingType.unknown)  BookingType type, @JsonKey(unknownEnumValue: BookingMode.unknown)  BookingMode mode, @JsonKey(unknownEnumValue: BookingStatus.unknown)  BookingStatus status,  String counterpartName,  String subjectName,  String gradeLevelName, @MoneyConverter()  int totalAmount,  DateTime createdAt,  DateTime? nextSessionStartsAt,  int sessionCount,  bool hasReview,  String? nextSessionId,  DateTime? nextSessionEndsAt,  DateTime? paymentExpiresAt,  DateTime? cancellableUntil)?  $default,) {final _that = this;
 switch (_that) {
 case _BookingSummary() when $default != null:
-return $default(_that.id,_that.type,_that.mode,_that.status,_that.counterpartName,_that.subjectName,_that.gradeLevelName,_that.totalAmount,_that.createdAt,_that.nextSessionStartsAt,_that.sessionCount,_that.hasReview);case _:
+return $default(_that.id,_that.type,_that.mode,_that.status,_that.counterpartName,_that.subjectName,_that.gradeLevelName,_that.totalAmount,_that.createdAt,_that.nextSessionStartsAt,_that.sessionCount,_that.hasReview,_that.nextSessionId,_that.nextSessionEndsAt,_that.paymentExpiresAt,_that.cancellableUntil);case _:
   return null;
 
 }
@@ -226,7 +230,7 @@ return $default(_that.id,_that.type,_that.mode,_that.status,_that.counterpartNam
 @JsonSerializable()
 
 class _BookingSummary implements BookingSummary {
-  const _BookingSummary({required this.id, @JsonKey(unknownEnumValue: BookingType.unknown) required this.type, @JsonKey(unknownEnumValue: BookingMode.unknown) required this.mode, @JsonKey(unknownEnumValue: BookingStatus.unknown) required this.status, required this.counterpartName, required this.subjectName, required this.gradeLevelName, @MoneyConverter() required this.totalAmount, required this.createdAt, this.nextSessionStartsAt, this.sessionCount = 0, this.hasReview = false});
+  const _BookingSummary({required this.id, @JsonKey(unknownEnumValue: BookingType.unknown) required this.type, @JsonKey(unknownEnumValue: BookingMode.unknown) required this.mode, @JsonKey(unknownEnumValue: BookingStatus.unknown) required this.status, required this.counterpartName, required this.subjectName, required this.gradeLevelName, @MoneyConverter() required this.totalAmount, required this.createdAt, this.nextSessionStartsAt, this.sessionCount = 0, this.hasReview = false, this.nextSessionId, this.nextSessionEndsAt, this.paymentExpiresAt, this.cancellableUntil});
   factory _BookingSummary.fromJson(Map<String, dynamic> json) => _$BookingSummaryFromJson(json);
 
 @override final  String id;
@@ -241,6 +245,10 @@ class _BookingSummary implements BookingSummary {
 @override final  DateTime? nextSessionStartsAt;
 @override@JsonKey() final  int sessionCount;
 @override@JsonKey() final  bool hasReview;
+@override final  String? nextSessionId;
+@override final  DateTime? nextSessionEndsAt;
+@override final  DateTime? paymentExpiresAt;
+@override final  DateTime? cancellableUntil;
 
 /// Create a copy of BookingSummary
 /// with the given fields replaced by the non-null parameter values.
@@ -255,18 +263,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.status, status) || other.status == status)&&(identical(other.counterpartName, counterpartName) || other.counterpartName == counterpartName)&&(identical(other.subjectName, subjectName) || other.subjectName == subjectName)&&(identical(other.gradeLevelName, gradeLevelName) || other.gradeLevelName == gradeLevelName)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.nextSessionStartsAt, nextSessionStartsAt) || other.nextSessionStartsAt == nextSessionStartsAt)&&(identical(other.sessionCount, sessionCount) || other.sessionCount == sessionCount)&&(identical(other.hasReview, hasReview) || other.hasReview == hasReview));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.status, status) || other.status == status)&&(identical(other.counterpartName, counterpartName) || other.counterpartName == counterpartName)&&(identical(other.subjectName, subjectName) || other.subjectName == subjectName)&&(identical(other.gradeLevelName, gradeLevelName) || other.gradeLevelName == gradeLevelName)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.nextSessionStartsAt, nextSessionStartsAt) || other.nextSessionStartsAt == nextSessionStartsAt)&&(identical(other.sessionCount, sessionCount) || other.sessionCount == sessionCount)&&(identical(other.hasReview, hasReview) || other.hasReview == hasReview)&&(identical(other.nextSessionId, nextSessionId) || other.nextSessionId == nextSessionId)&&(identical(other.nextSessionEndsAt, nextSessionEndsAt) || other.nextSessionEndsAt == nextSessionEndsAt)&&(identical(other.paymentExpiresAt, paymentExpiresAt) || other.paymentExpiresAt == paymentExpiresAt)&&(identical(other.cancellableUntil, cancellableUntil) || other.cancellableUntil == cancellableUntil));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,type,mode,status,counterpartName,subjectName,gradeLevelName,totalAmount,createdAt,nextSessionStartsAt,sessionCount,hasReview);
+    return Object.hash(runtimeType,id,type,mode,status,counterpartName,subjectName,gradeLevelName,totalAmount,createdAt,nextSessionStartsAt,sessionCount,hasReview,nextSessionId,nextSessionEndsAt,paymentExpiresAt,cancellableUntil);
 }
 
 @override
 String toString() {
-    return 'BookingSummary(id: $id, type: $type, mode: $mode, status: $status, counterpartName: $counterpartName, subjectName: $subjectName, gradeLevelName: $gradeLevelName, totalAmount: $totalAmount, createdAt: $createdAt, nextSessionStartsAt: $nextSessionStartsAt, sessionCount: $sessionCount, hasReview: $hasReview)';
+    return 'BookingSummary(id: $id, type: $type, mode: $mode, status: $status, counterpartName: $counterpartName, subjectName: $subjectName, gradeLevelName: $gradeLevelName, totalAmount: $totalAmount, createdAt: $createdAt, nextSessionStartsAt: $nextSessionStartsAt, sessionCount: $sessionCount, hasReview: $hasReview, nextSessionId: $nextSessionId, nextSessionEndsAt: $nextSessionEndsAt, paymentExpiresAt: $paymentExpiresAt, cancellableUntil: $cancellableUntil)';
 }
 
 
@@ -277,7 +285,7 @@ abstract mixin class _$BookingSummaryCopyWith<$Res> implements $BookingSummaryCo
   factory _$BookingSummaryCopyWith(_BookingSummary value, $Res Function(_BookingSummary) _then) = __$BookingSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(unknownEnumValue: BookingType.unknown) BookingType type,@JsonKey(unknownEnumValue: BookingMode.unknown) BookingMode mode,@JsonKey(unknownEnumValue: BookingStatus.unknown) BookingStatus status, String counterpartName, String subjectName, String gradeLevelName,@MoneyConverter() int totalAmount, DateTime createdAt, DateTime? nextSessionStartsAt, int sessionCount, bool hasReview
+ String id,@JsonKey(unknownEnumValue: BookingType.unknown) BookingType type,@JsonKey(unknownEnumValue: BookingMode.unknown) BookingMode mode,@JsonKey(unknownEnumValue: BookingStatus.unknown) BookingStatus status, String counterpartName, String subjectName, String gradeLevelName,@MoneyConverter() int totalAmount, DateTime createdAt, DateTime? nextSessionStartsAt, int sessionCount, bool hasReview, String? nextSessionId, DateTime? nextSessionEndsAt, DateTime? paymentExpiresAt, DateTime? cancellableUntil
 });
 
 
@@ -294,7 +302,7 @@ class __$BookingSummaryCopyWithImpl<$Res>
 
 /// Create a copy of BookingSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? mode = null,Object? status = null,Object? counterpartName = null,Object? subjectName = null,Object? gradeLevelName = null,Object? totalAmount = null,Object? createdAt = null,Object? nextSessionStartsAt = freezed,Object? sessionCount = null,Object? hasReview = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? mode = null,Object? status = null,Object? counterpartName = null,Object? subjectName = null,Object? gradeLevelName = null,Object? totalAmount = null,Object? createdAt = null,Object? nextSessionStartsAt = freezed,Object? sessionCount = null,Object? hasReview = null,Object? nextSessionId = freezed,Object? nextSessionEndsAt = freezed,Object? paymentExpiresAt = freezed,Object? cancellableUntil = freezed,}) {
   return _then(_BookingSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -308,7 +316,11 @@ as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cas
 as DateTime,nextSessionStartsAt: freezed == nextSessionStartsAt ? _self.nextSessionStartsAt : nextSessionStartsAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,sessionCount: null == sessionCount ? _self.sessionCount : sessionCount // ignore: cast_nullable_to_non_nullable
 as int,hasReview: null == hasReview ? _self.hasReview : hasReview // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,nextSessionId: freezed == nextSessionId ? _self.nextSessionId : nextSessionId // ignore: cast_nullable_to_non_nullable
+as String?,nextSessionEndsAt: freezed == nextSessionEndsAt ? _self.nextSessionEndsAt : nextSessionEndsAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,paymentExpiresAt: freezed == paymentExpiresAt ? _self.paymentExpiresAt : paymentExpiresAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,cancellableUntil: freezed == cancellableUntil ? _self.cancellableUntil : cancellableUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

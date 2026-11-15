@@ -34,6 +34,16 @@ _BookingSummary _$BookingSummaryFromJson(Map<String, dynamic> json) =>
           : DateTime.parse(json['nextSessionStartsAt'] as String),
       sessionCount: (json['sessionCount'] as num?)?.toInt() ?? 0,
       hasReview: json['hasReview'] as bool? ?? false,
+      nextSessionId: json['nextSessionId'] as String?,
+      nextSessionEndsAt: json['nextSessionEndsAt'] == null
+          ? null
+          : DateTime.parse(json['nextSessionEndsAt'] as String),
+      paymentExpiresAt: json['paymentExpiresAt'] == null
+          ? null
+          : DateTime.parse(json['paymentExpiresAt'] as String),
+      cancellableUntil: json['cancellableUntil'] == null
+          ? null
+          : DateTime.parse(json['cancellableUntil'] as String),
     );
 
 Map<String, dynamic> _$BookingSummaryToJson(_BookingSummary instance) =>
@@ -50,6 +60,10 @@ Map<String, dynamic> _$BookingSummaryToJson(_BookingSummary instance) =>
       'nextSessionStartsAt': instance.nextSessionStartsAt?.toIso8601String(),
       'sessionCount': instance.sessionCount,
       'hasReview': instance.hasReview,
+      'nextSessionId': instance.nextSessionId,
+      'nextSessionEndsAt': instance.nextSessionEndsAt?.toIso8601String(),
+      'paymentExpiresAt': instance.paymentExpiresAt?.toIso8601String(),
+      'cancellableUntil': instance.cancellableUntil?.toIso8601String(),
     };
 
 const _$BookingTypeEnumMap = {

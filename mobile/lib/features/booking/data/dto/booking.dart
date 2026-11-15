@@ -88,6 +88,12 @@ abstract class Booking with _$Booking {
     String? cancelReason,
     String? cancelledBy,
     DateTime? cancelledAt,
+
+    /// Mốc hết hạn giữ chỗ khi `awaitingPayment`; null nếu không.
+    DateTime? paymentExpiresAt,
+
+    /// Mốc muộn nhất học viên huỷ miễn phí (lịch đã xác nhận); null nếu không.
+    DateTime? cancellableUntil,
   }) = _Booking;
 
   factory Booking.fromJson(Map<String, Object?> json) =>

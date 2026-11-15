@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Payment {
 
- String get txnRef; String get bookingId;@MoneyConverter() int get amount;@JsonKey(unknownEnumValue: PaymentStatus.unknown) PaymentStatus get status; DateTime get createdAt; DateTime get expiresAt; String? get provider; String? get responseCode; DateTime? get processedAt;/// Chỉ có khi [status] là `succeeded`; API cũ không trả ⇒ null.
+ String get txnRef; String get bookingId;@MoneyConverter() int get amount;@JsonKey(unknownEnumValue: PaymentStatus.unknown) PaymentStatus get status; DateTime get createdAt; DateTime get expiresAt;/// Id hồ sơ gia sư của lịch (nút "Đặt lịch lại"); API cũ không trả ⇒ null.
+ String? get tutorId; String? get provider; String? get responseCode; DateTime? get processedAt;/// Chỉ có khi [status] là `succeeded`; API cũ không trả ⇒ null.
 @JsonKey(unknownEnumValue: PaymentOutcome.unknown) PaymentOutcome? get outcome;/// Trạng thái hiện tại của lịch (chuỗi `BookingStatus` phía API).
  String? get bookingStatus;
 /// Create a copy of Payment
@@ -32,20 +33,20 @@ $PaymentCopyWith<Payment> get copyWith => _$PaymentCopyWithImpl<Payment>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Payment;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Payment&&(identical(other.txnRef, _this.txnRef) || other.txnRef == _this.txnRef)&&(identical(other.bookingId, _this.bookingId) || other.bookingId == _this.bookingId)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.responseCode, _this.responseCode) || other.responseCode == _this.responseCode)&&(identical(other.processedAt, _this.processedAt) || other.processedAt == _this.processedAt)&&(identical(other.outcome, _this.outcome) || other.outcome == _this.outcome)&&(identical(other.bookingStatus, _this.bookingStatus) || other.bookingStatus == _this.bookingStatus));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Payment&&(identical(other.txnRef, _this.txnRef) || other.txnRef == _this.txnRef)&&(identical(other.bookingId, _this.bookingId) || other.bookingId == _this.bookingId)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.tutorId, _this.tutorId) || other.tutorId == _this.tutorId)&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.responseCode, _this.responseCode) || other.responseCode == _this.responseCode)&&(identical(other.processedAt, _this.processedAt) || other.processedAt == _this.processedAt)&&(identical(other.outcome, _this.outcome) || other.outcome == _this.outcome)&&(identical(other.bookingStatus, _this.bookingStatus) || other.bookingStatus == _this.bookingStatus));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Payment;
-  return Object.hash(runtimeType,_this.txnRef,_this.bookingId,_this.amount,_this.status,_this.createdAt,_this.expiresAt,_this.provider,_this.responseCode,_this.processedAt,_this.outcome,_this.bookingStatus);
+  return Object.hash(runtimeType,_this.txnRef,_this.bookingId,_this.amount,_this.status,_this.createdAt,_this.expiresAt,_this.tutorId,_this.provider,_this.responseCode,_this.processedAt,_this.outcome,_this.bookingStatus);
 }
 
 @override
 String toString() {
   final _this = this as Payment;
-  return 'Payment(txnRef: ${_this.txnRef}, bookingId: ${_this.bookingId}, amount: ${_this.amount}, status: ${_this.status}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, provider: ${_this.provider}, responseCode: ${_this.responseCode}, processedAt: ${_this.processedAt}, outcome: ${_this.outcome}, bookingStatus: ${_this.bookingStatus})';
+  return 'Payment(txnRef: ${_this.txnRef}, bookingId: ${_this.bookingId}, amount: ${_this.amount}, status: ${_this.status}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, tutorId: ${_this.tutorId}, provider: ${_this.provider}, responseCode: ${_this.responseCode}, processedAt: ${_this.processedAt}, outcome: ${_this.outcome}, bookingStatus: ${_this.bookingStatus})';
 }
 
 
@@ -56,7 +57,7 @@ abstract mixin class $PaymentCopyWith<$Res>  {
   factory $PaymentCopyWith(Payment value, $Res Function(Payment) _then) = _$PaymentCopyWithImpl;
 @useResult
 $Res call({
- String txnRef, String bookingId,@MoneyConverter() int amount,@JsonKey(unknownEnumValue: PaymentStatus.unknown) PaymentStatus status, DateTime createdAt, DateTime expiresAt, String? provider, String? responseCode, DateTime? processedAt,@JsonKey(unknownEnumValue: PaymentOutcome.unknown) PaymentOutcome? outcome, String? bookingStatus
+ String txnRef, String bookingId,@MoneyConverter() int amount,@JsonKey(unknownEnumValue: PaymentStatus.unknown) PaymentStatus status, DateTime createdAt, DateTime expiresAt, String? tutorId, String? provider, String? responseCode, DateTime? processedAt,@JsonKey(unknownEnumValue: PaymentOutcome.unknown) PaymentOutcome? outcome, String? bookingStatus
 });
 
 
@@ -73,7 +74,7 @@ class _$PaymentCopyWithImpl<$Res>
 
 /// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? txnRef = null,Object? bookingId = null,Object? amount = null,Object? status = null,Object? createdAt = null,Object? expiresAt = null,Object? provider = freezed,Object? responseCode = freezed,Object? processedAt = freezed,Object? outcome = freezed,Object? bookingStatus = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? txnRef = null,Object? bookingId = null,Object? amount = null,Object? status = null,Object? createdAt = null,Object? expiresAt = null,Object? tutorId = freezed,Object? provider = freezed,Object? responseCode = freezed,Object? processedAt = freezed,Object? outcome = freezed,Object? bookingStatus = freezed,}) {
   return _then(Payment(
 txnRef: null == txnRef ? _self.txnRef : txnRef // ignore: cast_nullable_to_non_nullable
 as String,bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
@@ -81,7 +82,8 @@ as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullabl
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as PaymentStatus,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
-as DateTime,provider: freezed == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
+as DateTime,tutorId: freezed == tutorId ? _self.tutorId : tutorId // ignore: cast_nullable_to_non_nullable
+as String?,provider: freezed == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as String?,responseCode: freezed == responseCode ? _self.responseCode : responseCode // ignore: cast_nullable_to_non_nullable
 as String?,processedAt: freezed == processedAt ? _self.processedAt : processedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
@@ -171,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String txnRef,  String bookingId, @MoneyConverter()  int amount, @JsonKey(unknownEnumValue: PaymentStatus.unknown)  PaymentStatus status,  DateTime createdAt,  DateTime expiresAt,  String? provider,  String? responseCode,  DateTime? processedAt, @JsonKey(unknownEnumValue: PaymentOutcome.unknown)  PaymentOutcome? outcome,  String? bookingStatus)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String txnRef,  String bookingId, @MoneyConverter()  int amount, @JsonKey(unknownEnumValue: PaymentStatus.unknown)  PaymentStatus status,  DateTime createdAt,  DateTime expiresAt,  String? tutorId,  String? provider,  String? responseCode,  DateTime? processedAt, @JsonKey(unknownEnumValue: PaymentOutcome.unknown)  PaymentOutcome? outcome,  String? bookingStatus)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Payment() when $default != null:
-return $default(_that.txnRef,_that.bookingId,_that.amount,_that.status,_that.createdAt,_that.expiresAt,_that.provider,_that.responseCode,_that.processedAt,_that.outcome,_that.bookingStatus);case _:
+return $default(_that.txnRef,_that.bookingId,_that.amount,_that.status,_that.createdAt,_that.expiresAt,_that.tutorId,_that.provider,_that.responseCode,_that.processedAt,_that.outcome,_that.bookingStatus);case _:
   return orElse();
 
 }
@@ -192,10 +194,10 @@ return $default(_that.txnRef,_that.bookingId,_that.amount,_that.status,_that.cre
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String txnRef,  String bookingId, @MoneyConverter()  int amount, @JsonKey(unknownEnumValue: PaymentStatus.unknown)  PaymentStatus status,  DateTime createdAt,  DateTime expiresAt,  String? provider,  String? responseCode,  DateTime? processedAt, @JsonKey(unknownEnumValue: PaymentOutcome.unknown)  PaymentOutcome? outcome,  String? bookingStatus)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String txnRef,  String bookingId, @MoneyConverter()  int amount, @JsonKey(unknownEnumValue: PaymentStatus.unknown)  PaymentStatus status,  DateTime createdAt,  DateTime expiresAt,  String? tutorId,  String? provider,  String? responseCode,  DateTime? processedAt, @JsonKey(unknownEnumValue: PaymentOutcome.unknown)  PaymentOutcome? outcome,  String? bookingStatus)  $default,) {final _that = this;
 switch (_that) {
 case _Payment():
-return $default(_that.txnRef,_that.bookingId,_that.amount,_that.status,_that.createdAt,_that.expiresAt,_that.provider,_that.responseCode,_that.processedAt,_that.outcome,_that.bookingStatus);case _:
+return $default(_that.txnRef,_that.bookingId,_that.amount,_that.status,_that.createdAt,_that.expiresAt,_that.tutorId,_that.provider,_that.responseCode,_that.processedAt,_that.outcome,_that.bookingStatus);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +214,10 @@ return $default(_that.txnRef,_that.bookingId,_that.amount,_that.status,_that.cre
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String txnRef,  String bookingId, @MoneyConverter()  int amount, @JsonKey(unknownEnumValue: PaymentStatus.unknown)  PaymentStatus status,  DateTime createdAt,  DateTime expiresAt,  String? provider,  String? responseCode,  DateTime? processedAt, @JsonKey(unknownEnumValue: PaymentOutcome.unknown)  PaymentOutcome? outcome,  String? bookingStatus)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String txnRef,  String bookingId, @MoneyConverter()  int amount, @JsonKey(unknownEnumValue: PaymentStatus.unknown)  PaymentStatus status,  DateTime createdAt,  DateTime expiresAt,  String? tutorId,  String? provider,  String? responseCode,  DateTime? processedAt, @JsonKey(unknownEnumValue: PaymentOutcome.unknown)  PaymentOutcome? outcome,  String? bookingStatus)?  $default,) {final _that = this;
 switch (_that) {
 case _Payment() when $default != null:
-return $default(_that.txnRef,_that.bookingId,_that.amount,_that.status,_that.createdAt,_that.expiresAt,_that.provider,_that.responseCode,_that.processedAt,_that.outcome,_that.bookingStatus);case _:
+return $default(_that.txnRef,_that.bookingId,_that.amount,_that.status,_that.createdAt,_that.expiresAt,_that.tutorId,_that.provider,_that.responseCode,_that.processedAt,_that.outcome,_that.bookingStatus);case _:
   return null;
 
 }
@@ -227,7 +229,7 @@ return $default(_that.txnRef,_that.bookingId,_that.amount,_that.status,_that.cre
 @JsonSerializable()
 
 class _Payment extends Payment {
-  const _Payment({required this.txnRef, required this.bookingId, @MoneyConverter() required this.amount, @JsonKey(unknownEnumValue: PaymentStatus.unknown) required this.status, required this.createdAt, required this.expiresAt, this.provider, this.responseCode, this.processedAt, @JsonKey(unknownEnumValue: PaymentOutcome.unknown) this.outcome, this.bookingStatus}): super._();
+  const _Payment({required this.txnRef, required this.bookingId, @MoneyConverter() required this.amount, @JsonKey(unknownEnumValue: PaymentStatus.unknown) required this.status, required this.createdAt, required this.expiresAt, this.tutorId, this.provider, this.responseCode, this.processedAt, @JsonKey(unknownEnumValue: PaymentOutcome.unknown) this.outcome, this.bookingStatus}): super._();
   factory _Payment.fromJson(Map<String, dynamic> json) => _$PaymentFromJson(json);
 
 @override final  String txnRef;
@@ -236,6 +238,8 @@ class _Payment extends Payment {
 @override@JsonKey(unknownEnumValue: PaymentStatus.unknown) final  PaymentStatus status;
 @override final  DateTime createdAt;
 @override final  DateTime expiresAt;
+/// Id hồ sơ gia sư của lịch (nút "Đặt lịch lại"); API cũ không trả ⇒ null.
+@override final  String? tutorId;
 @override final  String? provider;
 @override final  String? responseCode;
 @override final  DateTime? processedAt;
@@ -257,18 +261,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Payment&&(identical(other.txnRef, txnRef) || other.txnRef == txnRef)&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.responseCode, responseCode) || other.responseCode == responseCode)&&(identical(other.processedAt, processedAt) || other.processedAt == processedAt)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&(identical(other.bookingStatus, bookingStatus) || other.bookingStatus == bookingStatus));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Payment&&(identical(other.txnRef, txnRef) || other.txnRef == txnRef)&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.tutorId, tutorId) || other.tutorId == tutorId)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.responseCode, responseCode) || other.responseCode == responseCode)&&(identical(other.processedAt, processedAt) || other.processedAt == processedAt)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&(identical(other.bookingStatus, bookingStatus) || other.bookingStatus == bookingStatus));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,txnRef,bookingId,amount,status,createdAt,expiresAt,provider,responseCode,processedAt,outcome,bookingStatus);
+    return Object.hash(runtimeType,txnRef,bookingId,amount,status,createdAt,expiresAt,tutorId,provider,responseCode,processedAt,outcome,bookingStatus);
 }
 
 @override
 String toString() {
-    return 'Payment(txnRef: $txnRef, bookingId: $bookingId, amount: $amount, status: $status, createdAt: $createdAt, expiresAt: $expiresAt, provider: $provider, responseCode: $responseCode, processedAt: $processedAt, outcome: $outcome, bookingStatus: $bookingStatus)';
+    return 'Payment(txnRef: $txnRef, bookingId: $bookingId, amount: $amount, status: $status, createdAt: $createdAt, expiresAt: $expiresAt, tutorId: $tutorId, provider: $provider, responseCode: $responseCode, processedAt: $processedAt, outcome: $outcome, bookingStatus: $bookingStatus)';
 }
 
 
@@ -279,7 +283,7 @@ abstract mixin class _$PaymentCopyWith<$Res> implements $PaymentCopyWith<$Res> {
   factory _$PaymentCopyWith(_Payment value, $Res Function(_Payment) _then) = __$PaymentCopyWithImpl;
 @override @useResult
 $Res call({
- String txnRef, String bookingId,@MoneyConverter() int amount,@JsonKey(unknownEnumValue: PaymentStatus.unknown) PaymentStatus status, DateTime createdAt, DateTime expiresAt, String? provider, String? responseCode, DateTime? processedAt,@JsonKey(unknownEnumValue: PaymentOutcome.unknown) PaymentOutcome? outcome, String? bookingStatus
+ String txnRef, String bookingId,@MoneyConverter() int amount,@JsonKey(unknownEnumValue: PaymentStatus.unknown) PaymentStatus status, DateTime createdAt, DateTime expiresAt, String? tutorId, String? provider, String? responseCode, DateTime? processedAt,@JsonKey(unknownEnumValue: PaymentOutcome.unknown) PaymentOutcome? outcome, String? bookingStatus
 });
 
 
@@ -296,7 +300,7 @@ class __$PaymentCopyWithImpl<$Res>
 
 /// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? txnRef = null,Object? bookingId = null,Object? amount = null,Object? status = null,Object? createdAt = null,Object? expiresAt = null,Object? provider = freezed,Object? responseCode = freezed,Object? processedAt = freezed,Object? outcome = freezed,Object? bookingStatus = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? txnRef = null,Object? bookingId = null,Object? amount = null,Object? status = null,Object? createdAt = null,Object? expiresAt = null,Object? tutorId = freezed,Object? provider = freezed,Object? responseCode = freezed,Object? processedAt = freezed,Object? outcome = freezed,Object? bookingStatus = freezed,}) {
   return _then(_Payment(
 txnRef: null == txnRef ? _self.txnRef : txnRef // ignore: cast_nullable_to_non_nullable
 as String,bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
@@ -304,7 +308,8 @@ as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullabl
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as PaymentStatus,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
-as DateTime,provider: freezed == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
+as DateTime,tutorId: freezed == tutorId ? _self.tutorId : tutorId // ignore: cast_nullable_to_non_nullable
+as String?,provider: freezed == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as String?,responseCode: freezed == responseCode ? _self.responseCode : responseCode // ignore: cast_nullable_to_non_nullable
 as String?,processedAt: freezed == processedAt ? _self.processedAt : processedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable

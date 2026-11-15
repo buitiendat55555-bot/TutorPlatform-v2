@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
@@ -7,6 +8,7 @@ import 'package:tutorplatform/core/widgets/money.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/tutors/data/dto/tutor_summary.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/filter_chips.dart';
+import 'package:tutorplatform/features/tutors/presentation/widgets/next_available.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/rating_stars.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/tutor_labels.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
@@ -15,7 +17,7 @@ import 'package:tutorplatform/l10n/l10n.dart';
 /// 72px bo 16, tên serif, sao `accent` + số lượt, môn dạng chip viền, một
 /// đoạn giới thiệu 2 dòng, hình thức/khu vực và học phí/giờ `tabular-nums`
 /// căn phải. Cả thẻ là một vùng chạm mở hồ sơ.
-class TutorCard extends StatelessWidget {
+class TutorCard extends ConsumerWidget {
   const new({required this.tutor, super.key});
 
   final TutorSummary tutor;
@@ -23,7 +25,7 @@ class TutorCard extends StatelessWidget {
   static const _maxTags = 3;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final muted = context.appColors.muted;
     final l10n = context.l10n;
@@ -40,7 +42,8 @@ class TutorCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/gia-su/${tutor.id}'),
+        onTap: () =>
+            context.push('/gia-su/${tutor.id}', extra: tutor.nextAvailableAt),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
@@ -49,7 +52,11 @@ class TutorCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppAvatar(size: 72, semanticLabel: tutor.fullName),
+                  AppAvatar(
+                    size: 72,
+                    semanticLabel: tutor.fullName,
+                    imageUrl: tutor.avatarUrl,
+                  ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
@@ -106,6 +113,10 @@ class TutorCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(color: muted),
                 ),
+              ],
+              if (tutor.nextAvailableAt != null) ...[
+                const SizedBox(height: AppSpacing.md),
+                NextAvailable(at: tutor.nextAvailableAt),
               ],
               const SizedBox(height: AppSpacing.md),
               Divider(height: 1, color: theme.colorScheme.outline),

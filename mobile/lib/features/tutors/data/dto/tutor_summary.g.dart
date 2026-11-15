@@ -22,6 +22,10 @@ _TutorSummary _$TutorSummaryFromJson(Map<String, dynamic> json) =>
           const <TutorSubject>[],
       bio: json['bio'] as String?,
       area: json['area'] as String?,
+      nextAvailableAt: json['nextAvailableAt'] == null
+          ? null
+          : DateTime.parse(json['nextAvailableAt'] as String),
+      avatarUrl: json['avatarUrl'] as String?,
     );
 
 Map<String, dynamic> _$TutorSummaryToJson(_TutorSummary instance) =>
@@ -36,6 +40,8 @@ Map<String, dynamic> _$TutorSummaryToJson(_TutorSummary instance) =>
       'subjects': instance.subjects,
       'bio': instance.bio,
       'area': instance.area,
+      'nextAvailableAt': instance.nextAvailableAt?.toIso8601String(),
+      'avatarUrl': instance.avatarUrl,
     };
 
 const _$TeachingModeEnumMap = {
