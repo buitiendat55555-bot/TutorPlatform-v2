@@ -42,18 +42,25 @@ describe('TutorProfilePage', () => {
     expect(await screen.findByText('Nhận xét 1')).toBeInTheDocument()
   })
 
-  it('hiện khung trống gần nhất tính từ lịch rảnh + khung bận thật', async () => {
-    mockProfile()
+  it('hiện khung trống gần nhất từ nextAvailableAt của API, không gọi /busy', async () => {
+    let busyCalls = 0
+    mockProfile(tutorProfile({ nextAvailableAt: '2026-11-20T12:00:00Z' }))
+    server.use(
+      http.get(apiUrl(`/api/tutors/${TUTOR_ID}/busy`), () => {
+        busyCalls++
+        return HttpResponse.json([])
+      }),
+    )
     renderRoute(`/gia-su/${TUTOR_ID}`)
-    expect(await screen.findByText(/^Trống /)).toBeInTheDocument()
+    const label = await screen.findByText(/^Trống .*19:00$/)
+    expect(label.closest('time')).toHaveAttribute('dateTime', '2026-11-20T12:00:00.000Z')
+    expect(busyCalls).toBe(0)
   })
 
-  it('tải khung bận lỗi ⇒ không hiện "Trống …"', async () => {
-    mockProfile()
-    server.use(http.get(apiUrl(`/api/tutors/${TUTOR_ID}/busy`), () => problem(500)))
+  it('nextAvailableAt null ⇒ không hiện "Trống …"', async () => {
+    mockProfile(tutorProfile({ nextAvailableAt: null }))
     renderRoute(`/gia-su/${TUTOR_ID}`)
     await screen.findByRole('heading', { level: 1, name: 'Nguyễn Thị Lan' })
-    await new Promise((r) => setTimeout(r, 50))
     expect(screen.queryByText(/^Trống /)).not.toBeInTheDocument()
   })
 
