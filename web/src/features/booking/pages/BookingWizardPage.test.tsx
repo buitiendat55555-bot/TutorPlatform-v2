@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { booking, BOOKING_ID, signInStudent } from '@/test/fixtures/booking'
 import { TUTOR_ID, tutorProfile } from '@/test/fixtures/tutors'
-import { apiUrl, problem, server } from '@/test/msw'
+import { API_BASE_URL } from '@/api/client'
+import { apiUrl, problem, publicConfig, server } from '@/test/msw'
 import { renderRoute } from '@/test/render'
 
 // Thứ Hai 09/11/2026 10:00 giờ VN. Gia sư rảnh thứ Tư 18:00–21:00 (giờ VN).
@@ -137,6 +138,66 @@ describe('BookingWizardPage', () => {
     await next()
     expect(await screen.findByText('Chọn giờ bắt đầu trên lịch.')).toBeInTheDocument()
     expect(new URLSearchParams(router.state.location.search).get('buoc')).toBe('2')
+  })
+
+  it('mốc đặt trước lấy từ /api/config (57 giờ, 3 ngày), không theo hằng 2 giờ/60 ngày', async () => {
+    setDesktop(true)
+    mockApi()
+    server.use(
+      http.get(apiUrl('/api/config'), () =>
+        HttpResponse.json(publicConfig({ minLeadTimeHours: 57, maxAdvanceDays: 3 })),
+      ),
+    )
+    renderRoute(STEP2.replace('thoi-luong=90', 'thoi-luong=60'))
+    // 10:00 thứ Hai + 57 giờ = 19:00 thứ Tư ⇒ 18:30 khoá, 19:00 chọn được.
+    expect(await cell('Thứ Tư 11/11, 18:30, không chọn được')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(screen.getByRole('gridcell', { name: 'Thứ Tư 11/11, 19:00, trống' })).toBeInTheDocument()
+    // Tối đa 3 ngày (tới 10:00 thứ Năm) ⇒ tuần này là tuần cuối.
+    expect(screen.getByRole('button', { name: 'Tuần sau' })).toBeDisabled()
+    expect(screen.getByText('Đặt trước ít nhất 57 giờ, tối đa 3 ngày.')).toBeInTheDocument()
+  })
+
+  it('tải /api/config lỗi ⇒ không dựng lưới, báo lỗi + thử lại', async () => {
+    setDesktop(true)
+    const api = mockApi()
+    let fail = true
+    server.use(
+      http.get(apiUrl('/api/config'), () =>
+        fail ? problem(500) : HttpResponse.json(publicConfig()),
+      ),
+    )
+    renderRoute(STEP2)
+    expect(await screen.findByText('Chưa tải được quy định đặt lịch')).toBeInTheDocument()
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument()
+    expect(api.busyCalls).toHaveLength(0)
+    fail = false
+    await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+    expect(await cell('Thứ Tư 11/11, 19:00, trống')).toBeInTheDocument()
+    expect(screen.getByText('Đặt trước ít nhất 2 giờ, tối đa 60 ngày.')).toBeInTheDocument()
+  })
+
+  it('tóm tắt dùng ảnh thật của gia sư (avatarUrl hồ sơ)', async () => {
+    setDesktop(true)
+    mockApi()
+    server.use(
+      http.get(apiUrl(`/api/tutors/${TUTOR_ID}`), () =>
+        HttpResponse.json(
+          tutorProfile({
+            avatarUrl: `/api/tutors/${TUTOR_ID}/avatar?v=3`,
+            availability: [{ dayOfWeek: 'Wednesday', startTime: '18:00:00', endTime: '21:00:00' }],
+          }),
+        ),
+      ),
+    )
+    renderRoute(STEP2)
+    const summary = (await screen.findAllByRole('region', { name: 'Tóm tắt' }))[0]!
+    expect(summary.querySelector('img')).toHaveAttribute(
+      'src',
+      `${API_BASE_URL}/api/tutors/${TUTOR_ID}/avatar?v=3`,
+    )
   })
 
   it('điều hướng bàn phím: mũi tên di chuyển, Enter chọn', async () => {

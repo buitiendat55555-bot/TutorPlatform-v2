@@ -1,5 +1,4 @@
 import { ArrowLeftIcon, ShieldCheckIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { isApiError } from '@/api/problem'
@@ -19,8 +18,7 @@ import { IntroVideo } from '../components/IntroVideo'
 import { RatingValue } from '../components/Rating'
 import { ReviewList } from '../components/ReviewList'
 import { NextFree } from '../components/TutorCard'
-import { firstFreeSlot, NEXT_FREE_DAYS } from '../nextAvailable'
-import { useTutor, useTutorBusy, type TutorProfile } from '../queries'
+import { useTutor, type TutorProfile } from '../queries'
 import { groupSubjects } from '../subjects'
 
 const t = strings.public.profile
@@ -66,31 +64,10 @@ function BookActions({ tutor }: { tutor: TutorProfile }) {
   )
 }
 
-/**
- * Khung trống gần nhất trên hồ sơ: hồ sơ công khai chưa có `nextAvailableAt`, nên tính bằng lưới
- * đặt lịch từ lịch rảnh + khung bận thật (14 ngày). Đang tải/lỗi/không có ⇒ không hiện.
- */
-function useNextFree(tutor: TutorProfile | undefined): string | null {
-  const [range] = useState(() => {
-    const now = new Date(Math.floor(Date.now() / 60_000) * 60_000)
-    return { now, to: new Date(now.getTime() + NEXT_FREE_DAYS * 24 * 60 * 60_000) }
-  })
-  const enabled = !!tutor && tutor.availability.length > 0
-  const busy = useTutorBusy(
-    tutor?.id ?? '',
-    range.now.toISOString(),
-    range.to.toISOString(),
-    enabled,
-  )
-  if (!tutor || !busy.data) return null
-  return firstFreeSlot(tutor.availability, busy.data, range.now)?.toISOString() ?? null
-}
-
 /** Hồ sơ gia sư công khai (thiết kế §4.3). */
 export function TutorProfilePage() {
   const { id = '' } = useParams()
   const query = useTutor(id)
-  const nextFree = useNextFree(query.data)
   const policy = usePolicy()
 
   if (query.isPending) return <ProfileSkeleton />
@@ -137,7 +114,8 @@ export function TutorProfilePage() {
                   {headline}
                   {place ? ` · ${place}` : ''}
                 </p>
-                <NextFree value={nextFree} className="text-base" />
+                {/* Khung trống gần nhất do backend tính (`nextAvailableAt`); null ⇒ không hiện. */}
+                <NextFree value={tutor.nextAvailableAt} className="text-base" />
                 <p className="flex items-baseline gap-1 lg:hidden">
                   <Money
                     value={tutor.hourlyRate}

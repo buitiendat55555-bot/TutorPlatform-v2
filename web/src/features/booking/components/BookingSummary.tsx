@@ -13,6 +13,8 @@ const t = strings.booking.summary
 export interface BookingSummaryProps {
   tutorId: string
   tutorName: string
+  /** `avatarUrl` từ hồ sơ gia sư; không có ⇒ chân dung vẽ tay. */
+  tutorAvatarUrl?: string | null
   subjectName?: string
   gradeName?: string
   mode?: 'Online' | 'Offline'
@@ -27,6 +29,7 @@ export interface BookingSummaryProps {
 export function BookingSummary({
   tutorId,
   tutorName,
+  tutorAvatarUrl,
   subjectName,
   gradeName,
   mode,
@@ -51,7 +54,7 @@ export function BookingSummary({
     >
       <div aria-hidden="true" className="-mx-5 -mt-4 h-1 bg-primary" />
       <div className="flex items-center gap-3">
-        <Avatar id={tutorId} size="sm" className="size-12" />
+        <Avatar id={tutorId} src={tutorAvatarUrl} size="sm" className="size-12" />
         <div className="min-w-0">
           <p className="truncate font-serif text-lg font-semibold text-foreground">{tutorName}</p>
           {details.length > 0 && (

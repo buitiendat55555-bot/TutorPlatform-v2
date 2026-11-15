@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { API_BASE_URL } from '@/api/client'
 import type { components } from '@/api/generated/schema'
 import { booking, BOOKING_ID, signInStudent } from '@/test/fixtures/booking'
 import { apiUrl, problem, publicConfig, server } from '@/test/msw'
@@ -243,6 +244,28 @@ describe('MyBookingsPage', () => {
     expect(screen.queryByRole('link', { name: 'Vào lớp' })).not.toBeInTheDocument()
   })
 
+  it('dòng lịch dùng counterpartAvatarUrl; null ⇒ chân dung vẽ tay', async () => {
+    server.use(
+      http.get(apiUrl('/api/bookings'), () =>
+        HttpResponse.json(
+          paged([
+            summary({ counterpartAvatarUrl: '/api/tutors/t-lan/avatar?v=1' }),
+            summary({ id: 'b2', counterpartName: 'Trần Văn Minh', counterpartAvatarUrl: null }),
+          ]),
+        ),
+      ),
+    )
+    renderRoute('/hoc-vien/lich-hoc')
+    const withPhoto = (await screen.findByRole('link', { name: /Nguyễn Thị Lan/ })).closest('li')!
+    expect(withPhoto.querySelector('img')).toHaveAttribute(
+      'src',
+      `${API_BASE_URL}/api/tutors/t-lan/avatar?v=1`,
+    )
+    const drawn = screen.getByRole('link', { name: /Trần Văn Minh/ }).closest('li')!
+    expect(drawn.querySelector('img')).toBeNull()
+    expect(drawn.querySelector('svg')).not.toBeNull()
+  })
+
   it('rỗng ⇒ minh hoạ + nút tìm gia sư; lỗi ⇒ thử lại', async () => {
     let fail = true
     server.use(
@@ -291,6 +314,28 @@ describe('BookingDetailPage', () => {
     renderRoute(DETAIL)
     expect(await screen.findByText('Mở lúc 18:45')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Vào lớp' })).not.toBeInTheDocument()
+  })
+
+  it('đầu trang chi tiết: học viên thấy ảnh gia sư (tutorAvatarUrl), không thấy ảnh mình', async () => {
+    mockDetail({
+      tutorAvatarUrl: '/api/tutors/t-lan/avatar?v=2',
+      studentAvatarUrl: `/api/users/${BOOKING_ID}/avatar?v=1`,
+    })
+    renderRoute(DETAIL)
+    const line = (await screen.findByText('với Nguyễn Thị Lan')).closest('span')!
+    expect(line.querySelector('img')).toHaveAttribute(
+      'src',
+      `${API_BASE_URL}/api/tutors/t-lan/avatar?v=2`,
+    )
+  })
+
+  it('đầu trang chi tiết: ảnh tải lỗi ⇒ rơi về chân dung vẽ tay', async () => {
+    mockDetail({ tutorAvatarUrl: '/api/tutors/t-lan/avatar?v=gone' })
+    renderRoute(DETAIL)
+    const line = (await screen.findByText('với Nguyễn Thị Lan')).closest('span')!
+    fireEvent.error(line.querySelector('img')!)
+    expect(line.querySelector('img')).toBeNull()
+    expect(line.querySelector('svg')).not.toBeNull()
   })
 
   it('lịch không thuộc mình (404) ⇒ NotFound', async () => {

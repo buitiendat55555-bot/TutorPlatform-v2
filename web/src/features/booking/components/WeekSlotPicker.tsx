@@ -1,9 +1,11 @@
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react'
+import { useQuery } from '@tanstack/react-query'
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 
 import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { policyQueryOptions, type Policy } from '@/features/config/policy'
 import { formatMinutes } from '@/features/tutors/time'
 import { useTutorBusy, type AvailabilitySlot } from '@/features/tutors/queries'
 import { cn } from '@/lib/cn'
@@ -44,7 +46,33 @@ interface WeekSlotPickerProps {
  * khung bận lấy từ API cho đúng tuần đang xem. ≥ 768px: `role="grid"` điều hướng bằng phím mũi
  * tên, Enter/Space để chọn; nhỏ hơn: dải ngày cuộn ngang + danh sách giờ dạng chip.
  */
-export function WeekSlotPicker({
+export function WeekSlotPicker(props: WeekSlotPickerProps) {
+  // Mốc đặt trước tối thiểu/tối đa lấy từ `/api/config`; chưa có thì chưa dựng lưới (không đoán số).
+  const config = useQuery(policyQueryOptions)
+  if (config.isError)
+    return (
+      <ErrorState
+        error={config.error}
+        title={t.configErrorTitle}
+        onRetry={() => config.refetch()}
+      />
+    )
+  if (!config.data) return <GridSkeleton />
+  return <WeekSlotGrid {...props} policy={config.data} />
+}
+
+function GridSkeleton() {
+  return (
+    <div role="status" aria-live="polite" className="flex flex-col gap-2">
+      <span className="sr-only">{t.loading}</span>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Skeleton key={i} className="h-10 w-full" />
+      ))}
+    </div>
+  )
+}
+
+function WeekSlotGrid({
   tutorId,
   availability,
   durationMinutes,
@@ -53,10 +81,11 @@ export function WeekSlotPicker({
   now: nowProp,
   invalid,
   describedBy,
-}: WeekSlotPickerProps) {
+  policy,
+}: WeekSlotPickerProps & { policy: Policy }) {
   const [now] = useState(() => nowProp ?? new Date())
-  const minWeek = firstBookableWeek(now)
-  const maxWeek = lastBookableWeek(now)
+  const minWeek = firstBookableWeek(now, policy)
+  const maxWeek = lastBookableWeek(now, policy)
   const [weekStart, setWeekStart] = useState(() =>
     value && value.getTime() > minWeek.getTime() ? vnWeekStart(value) : minWeek,
   )
@@ -67,9 +96,16 @@ export function WeekSlotPicker({
   const grid = useMemo(
     () =>
       busy.data
-        ? buildWeekGrid({ weekStart, availability, busy: busy.data, durationMinutes, now })
+        ? buildWeekGrid({
+            weekStart,
+            window: policy,
+            availability,
+            busy: busy.data,
+            durationMinutes,
+            now,
+          })
         : null,
-    [busy.data, weekStart, availability, durationMinutes, now],
+    [busy.data, weekStart, policy, availability, durationMinutes, now],
   )
 
   const canPrev = weekStart.getTime() > minWeek.getTime()
@@ -112,12 +148,7 @@ export function WeekSlotPicker({
       {busy.isError ? (
         <ErrorState error={busy.error} title={t.errorTitle} onRetry={() => busy.refetch()} />
       ) : !grid ? (
-        <div role="status" aria-live="polite" className="flex flex-col gap-2">
-          <span className="sr-only">{t.loading}</span>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-10 w-full" />
-          ))}
-        </div>
+        <GridSkeleton />
       ) : !grid.days.some((d) => d.hasFree) ? (
         <div className="flex flex-col items-start gap-3 rounded-card border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-muted-foreground">{t.noSlotsWeek}</p>
@@ -167,7 +198,9 @@ export function WeekSlotPicker({
           <span aria-hidden="true" className="size-3.5 rounded-sm bg-muted" />
           {t.legendBusy}
         </span>
-        <span>{t.rules}</span>
+        <span>
+          {format(t.rules, { hours: policy.minLeadTimeHours, days: policy.maxAdvanceDays })}
+        </span>
       </div>
     </div>
   )
