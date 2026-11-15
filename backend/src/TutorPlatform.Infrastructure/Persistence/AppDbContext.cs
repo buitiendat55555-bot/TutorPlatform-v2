@@ -10,6 +10,7 @@ using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Coupons;
 using TutorPlatform.Domain.Disputes;
 using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.Ledger;
@@ -60,6 +61,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
 
     public DbSet<Payment> Payments => Set<Payment>();
+
+    public DbSet<Coupon> Coupons => Set<Coupon>();
+
+    public DbSet<CouponRedemption> CouponRedemptions => Set<CouponRedemption>();
 
     public DbSet<Withdrawal> Withdrawals => Set<Withdrawal>();
 
@@ -135,6 +140,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<LedgerEntry> IAppDbContext.LedgerEntries => LedgerEntries;
 
     IQueryable<Payment> IAppDbContext.Payments => Payments;
+
+    IQueryable<Coupon> IAppDbContext.Coupons => Coupons;
+
+    IQueryable<CouponRedemption> IAppDbContext.CouponRedemptions => CouponRedemptions;
 
     IQueryable<Withdrawal> IAppDbContext.Withdrawals => Withdrawals;
 

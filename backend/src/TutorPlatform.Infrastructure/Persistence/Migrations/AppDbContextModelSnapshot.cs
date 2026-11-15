@@ -816,9 +816,23 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("cancelled_by");
 
+                    b.Property<string>("CouponCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("coupon_code");
+
+                    b.Property<Guid?>("CouponId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("coupon_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_amount");
 
                     b.Property<Guid>("GradeLevelId")
                         .HasColumnType("uuid")
@@ -891,6 +905,9 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_bookings");
 
+                    b.HasIndex("CouponId")
+                        .HasDatabaseName("ix_bookings_coupon_id");
+
                     b.HasIndex("GradeLevelId")
                         .HasDatabaseName("ix_bookings_grade_level_id");
 
@@ -906,7 +923,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.HasIndex("TutorProfileId", "Status")
                         .HasDatabaseName("ix_bookings_tutor_profile_id_status");
 
-                    b.ToTable("bookings", (string)null);
+                    b.ToTable("bookings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bookings_discount_range", "discount_amount >= 0 AND discount_amount <= total_amount");
+                        });
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Bookings.BookingSession", b =>
@@ -931,6 +951,11 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.Property<bool>("CompletedAutomatically")
                         .HasColumnType("boolean")
                         .HasColumnName("completed_automatically");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_amount");
 
                     b.Property<DateTimeOffset>("EndsAt")
                         .HasColumnType("timestamp with time zone")
@@ -991,6 +1016,8 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
 
                     b.ToTable("booking_sessions", null, t =>
                         {
+                            t.HasCheckConstraint("ck_booking_sessions_discount_range", "discount_amount >= 0 AND discount_amount <= amount");
+
                             t.HasCheckConstraint("ck_booking_sessions_time_range", "starts_at < ends_at");
                         });
                 });
@@ -1293,6 +1320,151 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("whiteboard_snapshots", null, t =>
                         {
                             t.HasCheckConstraint("ck_whiteboard_snapshots_stroke_count", "stroke_count BETWEEN 0 AND 5000");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Coupons.Coupon", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<decimal?>("MaxDiscount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("max_discount");
+
+                    b.Property<int?>("MaxRedemptions")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_redemptions");
+
+                    b.Property<decimal?>("MinOrderAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("min_order_amount");
+
+                    b.Property<int>("PerUserLimit")
+                        .HasColumnType("integer")
+                        .HasColumnName("per_user_limit");
+
+                    b.Property<int>("RedeemedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("redeemed_count");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<DateTimeOffset>("ValidFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_from");
+
+                    b.Property<DateTimeOffset>("ValidUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_until");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("value");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_coupons");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_coupons_code");
+
+                    b.ToTable("coupons", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_coupons_max_redemptions", "max_redemptions IS NULL OR max_redemptions >= 1");
+
+                            t.HasCheckConstraint("ck_coupons_per_user_limit", "per_user_limit >= 1");
+
+                            t.HasCheckConstraint("ck_coupons_redeemed_count", "redeemed_count >= 0");
+
+                            t.HasCheckConstraint("ck_coupons_valid_period", "valid_until > valid_from");
+
+                            t.HasCheckConstraint("ck_coupons_value_range", "(kind = 'Percent' AND value >= 1 AND value <= 100) OR (kind = 'Fixed' AND value > 0)");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Coupons.CouponRedemption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<Guid>("CouponId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("coupon_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_amount");
+
+                    b.Property<DateTimeOffset?>("ReleasedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("released_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_coupon_redemptions");
+
+                    b.HasIndex("BookingId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_coupon_redemptions_booking_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_coupon_redemptions_user_id");
+
+                    b.HasIndex("CouponId", "CreatedAt")
+                        .HasDatabaseName("ix_coupon_redemptions_coupon_id_created_at");
+
+                    b.HasIndex("CouponId", "UserId")
+                        .HasDatabaseName("ix_coupon_redemptions_coupon_id_user_id");
+
+                    b.ToTable("coupon_redemptions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_coupon_redemptions_discount_positive", "discount_amount > 0");
                         });
                 });
 
@@ -2539,6 +2711,12 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("TutorPlatform.Domain.Bookings.Booking", b =>
                 {
+                    b.HasOne("TutorPlatform.Domain.Coupons.Coupon", null)
+                        .WithMany()
+                        .HasForeignKey("CouponId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_bookings_coupons_coupon_id");
+
                     b.HasOne("TutorPlatform.Domain.Catalog.GradeLevel", null)
                         .WithMany()
                         .HasForeignKey("GradeLevelId")
@@ -2674,6 +2852,30 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_whiteboard_snapshots_users_created_by");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Coupons.CouponRedemption", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_coupon_redemptions_bookings_booking_id");
+
+                    b.HasOne("TutorPlatform.Domain.Coupons.Coupon", null)
+                        .WithMany()
+                        .HasForeignKey("CouponId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_coupon_redemptions_coupons_coupon_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_coupon_redemptions_users_user_id");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Disputes.SessionDispute", b =>

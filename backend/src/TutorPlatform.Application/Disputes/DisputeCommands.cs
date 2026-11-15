@@ -311,7 +311,7 @@ public sealed class ResolveDisputeCommandHandler(
         await db.SaveChangesAsync(cancellationToken);
         return resolution == DisputeResolution.Release
             ? await escrow.ReleaseAsync(booking, session, cancellationToken)
-            : await escrow.RefundAsync(booking, session.Amount, cancellationToken);
+            : await escrow.RefundAsync(booking, session.PayableAmount, cancellationToken);
     }
 }
 

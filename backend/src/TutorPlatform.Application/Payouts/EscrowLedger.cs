@@ -49,7 +49,8 @@ public sealed class EscrowLedger(
 
     /// <summary>
     /// Giải ngân tiền buổi <paramref name="session"/> (P3/P4) theo % phí chốt trên booking: journal <see cref="JournalType.Release"/> Escrow học viên
-    /// −amount, Available gia sư +(amount − phí), PlatformRevenue +phí (dòng 0 đồng bị bỏ).
+    /// −(amount − giảm giá), Available gia sư +(amount − phí), PlatformRevenue +phí, PromotionExpense −giảm giá (dòng 0
+    /// đồng bị bỏ; không có mã giảm giá thì giống hệt trước).
     /// </summary>
     public async Task<Result> ReleaseAsync(
         Booking booking,
@@ -70,11 +71,14 @@ public sealed class EscrowLedger(
 
         // % phí chốt lúc thanh toán; dữ liệu trả trước khi có cột dùng cấu hình hiện tại.
         var (fee, tutorNet) = settings.Split(session.Amount, booking.PlatformFeePercent);
+        // Mã giảm giá (ADR 0016): Escrow chỉ giữ phần học viên đã trả (Amount − giảm); gia sư và phí vẫn tính theo
+        // Amount nên phần giảm do nền tảng chịu, ghi −giảm vào PromotionExpense để journal cân bằng.
         var lines = new List<LedgerLine>
         {
-            new(LedgerAccountKey.Escrow(booking.StudentId), -session.Amount),
+            new(LedgerAccountKey.Escrow(booking.StudentId), -session.PayableAmount),
             new(LedgerAccountKey.Available(tutorUserId), tutorNet),
             new(LedgerAccountKey.PlatformRevenue, fee),
+            new(LedgerAccountKey.PromotionExpense, -session.DiscountAmount),
         };
         lines.RemoveAll(l => l.Amount == 0);
 

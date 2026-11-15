@@ -47,6 +47,8 @@ public sealed partial class DemoSeeder(
     {
         var settings = options.Value;
 
+        await SeedCouponsAsync(cancellationToken);
+
         if (string.IsNullOrWhiteSpace(settings.AdminPassword))
         {
             LogMissingPassword("Seed:AdminPassword", "admin demo");

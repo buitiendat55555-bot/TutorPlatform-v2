@@ -53,6 +53,12 @@ public sealed class GetPaymentQueryHandler(
                         .FirstOrDefault(),
                     db.Bookings.Where(b => b.Id == p.BookingId)
                         .Select(b => (Guid?)b.TutorProfileId)
+                        .FirstOrDefault(),
+                    db.Bookings.Where(b => b.Id == p.BookingId)
+                        .Select(b => b.DiscountAmount)
+                        .FirstOrDefault(),
+                    db.Bookings.Where(b => b.Id == p.BookingId)
+                        .Select(b => b.CouponCode)
                         .FirstOrDefault()
                 )),
             cancellationToken

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.Coupons;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Infrastructure.Identity;
 
@@ -14,7 +15,14 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
 
     public void Configure(EntityTypeBuilder<Booking> builder)
     {
-        builder.ToTable("bookings");
+        builder.ToTable(
+            "bookings",
+            t =>
+                t.HasCheckConstraint(
+                    "ck_bookings_discount_range",
+                    "discount_amount >= 0 AND discount_amount <= total_amount"
+                )
+        );
         builder.HasKey(b => b.Id);
         builder.Property(b => b.Type).HasConversion<string>().HasMaxLength(EnumColumn.MaxLength);
         builder.Property(b => b.Mode).HasConversion<string>().HasMaxLength(EnumColumn.MaxLength);
@@ -25,6 +33,9 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
             .HasMaxLength(EnumColumn.MaxLength);
         builder.Property(b => b.HourlyRate).HasPrecision(18, 2);
         builder.Property(b => b.TotalAmount).HasPrecision(18, 2);
+        builder.Property(b => b.DiscountAmount).HasPrecision(18, 2);
+        builder.Property(b => b.CouponCode).HasMaxLength(Coupon.CodeMaxLength);
+        builder.HasIndex(b => b.CouponId);
         builder.Property(b => b.PlatformFeePercent).HasPrecision(5, 2);
         builder.Property(b => b.RejectionReason).HasMaxLength(BookingPolicy.ReasonMaxLength);
         builder.Property(b => b.CancelReason).HasMaxLength(BookingPolicy.ReasonMaxLength);
@@ -48,6 +59,11 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
             .HasOne<TutorProfile>()
             .WithMany()
             .HasForeignKey(b => b.TutorProfileId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder
+            .HasOne<Coupon>()
+            .WithMany()
+            .HasForeignKey(b => b.CouponId)
             .OnDelete(DeleteBehavior.Restrict);
         builder
             .HasOne<Subject>()
@@ -78,11 +94,19 @@ internal sealed class BookingSessionConfiguration : IEntityTypeConfiguration<Boo
     {
         builder.ToTable(
             "booking_sessions",
-            t => t.HasCheckConstraint("ck_booking_sessions_time_range", "starts_at < ends_at")
+            t =>
+            {
+                t.HasCheckConstraint("ck_booking_sessions_time_range", "starts_at < ends_at");
+                t.HasCheckConstraint(
+                    "ck_booking_sessions_discount_range",
+                    "discount_amount >= 0 AND discount_amount <= amount"
+                );
+            }
         );
         builder.HasKey(s => s.Id);
         builder.Property(s => s.Status).HasConversion<string>().HasMaxLength(EnumColumn.MaxLength);
         builder.Property(s => s.Amount).HasPrecision(18, 2);
+        builder.Property(s => s.DiscountAmount).HasPrecision(18, 2);
         builder.Property(s => s.MeetingUrl).HasMaxLength(BookingSession.MeetingUrlMaxLength);
         builder.Ignore(s => s.DurationMinutes);
         builder

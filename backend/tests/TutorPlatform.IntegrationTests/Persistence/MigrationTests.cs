@@ -99,6 +99,8 @@ public class MigrationTests(ApiFactory factory)
                 "booking_sessions",
                 "bookings",
                 "chat_attachments",
+                "coupon_redemptions",
+                "coupons",
                 "conversation_participants",
                 "document_chunks",
                 "conversations",

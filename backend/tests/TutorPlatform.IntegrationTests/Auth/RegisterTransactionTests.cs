@@ -8,6 +8,7 @@ using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Classroom;
+using TutorPlatform.Domain.Coupons;
 using TutorPlatform.Domain.Disputes;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
@@ -100,6 +101,10 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
         public IQueryable<LedgerEntry> LedgerEntries => inner.LedgerEntries;
 
         public IQueryable<Payment> Payments => inner.Payments;
+
+        public IQueryable<Coupon> Coupons => inner.Coupons;
+
+        public IQueryable<CouponRedemption> CouponRedemptions => inner.CouponRedemptions;
 
         public IQueryable<Withdrawal> Withdrawals => inner.Withdrawals;
 

@@ -156,6 +156,7 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("RateLimiting:WithdrawalCreate:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:PaymentCallback:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:DisputeCreate:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:CouponValidate:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:ChatConversationCreate:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:ChatAttachmentUpload:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:AiChat:PermitLimit", "100000");

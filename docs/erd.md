@@ -20,6 +20,7 @@ Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đ
 | 4 – Realtime | `conversations`, `conversation_participants`, `messages`, `chat_attachments`, `notifications`, `whiteboard_snapshots` |
 | Gamification | `xp_events`, `user_badges` (migration `AddGamification`) |
 | Bài tập | `assignments` (migration `AddAssignments`) |
+| Mã giảm giá | `coupons`, `coupon_redemptions`, cột giảm giá của `bookings`/`booking_sessions` (migration `AddCoupons`) |
 | 7 – Trợ giảng AI | `documents`, `document_chunks` (`vector(768)`), `ai_conversations`, `ai_messages`, `ai_usage_logs` |
 
 ## Sơ đồ
@@ -134,7 +135,10 @@ erDiagram
         timestamptz paid_at "GD3, moc han cho gia su"
         numeric platform_fee_percent "GD3, % phi chot luc thanh toan"
         numeric hourly_rate "chot gia luc dat"
-        numeric total_amount
+        numeric total_amount "gross = tong tien cac buoi, gia su nhan theo so nay"
+        numeric discount_amount "coupon, CHECK 0..total_amount; hoc vien tra total - discount"
+        uuid coupon_id FK "coupons.id, null neu khong dung ma"
+        string coupon_code "chot luc dat, hien thi"
         string rejection_reason
         string cancel_reason
         string cancelled_by "Student | Tutor"
@@ -149,7 +153,8 @@ erDiagram
         uuid tutor_profile_id FK "phi chuan hoa cho exclusion constraint"
         timestamptz starts_at
         timestamptz ends_at
-        numeric amount "tien buoi, VND"
+        numeric amount "tien buoi (gross), VND"
+        numeric discount_amount "phan giam gia phan bo cho buoi, CHECK 0..amount"
         string status "Scheduled | Completed | Cancelled | NoShow"
         string meeting_url
         bool reminder_sent
@@ -195,7 +200,7 @@ erDiagram
     ledger_accounts {
         uuid id PK
         uuid owner_user_id FK "null = tai khoan he thong"
-        string type "Available | Escrow | WithdrawalHold | PlatformRevenue | GatewayClearing | PayoutClearing"
+        string type "Available | Escrow | WithdrawalHold | PlatformRevenue | GatewayClearing | PayoutClearing | PromotionExpense"
         numeric balance "CHECK >= 0 voi tai khoan user"
         xid xmin "concurrency token"
     }
@@ -231,6 +236,32 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         xid xmin "concurrency token"
+    }
+    coupons {
+        uuid id PK
+        string code UK "chu hoa, 3-32 ky tu A-Z0-9_-"
+        string kind "Percent | Fixed"
+        numeric value "Percent 1-100, Fixed VND > 0 (CHECK)"
+        numeric max_discount "tran giam cho Percent, null = khong tran"
+        numeric min_order_amount "tong tien toi thieu, null = khong yeu cau"
+        timestamptz valid_from
+        timestamptz valid_until "CHECK > valid_from"
+        int max_redemptions "tong luot, null = khong gioi han"
+        int per_user_limit "mac dinh 1"
+        bool is_active
+        int redeemed_count "luot dang giu, CHECK >= 0"
+        timestamptz created_at
+        timestamptz updated_at
+        xid xmin "concurrency token"
+    }
+    coupon_redemptions {
+        uuid id PK
+        uuid coupon_id FK
+        uuid user_id FK
+        uuid booking_id FK, UK "moi lich toi da mot luot"
+        numeric discount_amount "CHECK > 0"
+        timestamptz created_at
+        timestamptz released_at "tra lai luot khi lich huy/het han chua thanh toan"
     }
     withdrawals {
         uuid id PK
@@ -408,6 +439,10 @@ erDiagram
     payments |o--o{ ledger_journals : ""
     withdrawals |o--o{ ledger_journals : ""
     bookings ||--o{ payments : ""
+    coupons ||--o{ coupon_redemptions : ""
+    coupons |o--o{ bookings : "ap ma"
+    users ||--o{ coupon_redemptions : ""
+    bookings ||--o| coupon_redemptions : ""
     users ||--o{ payments : ""
     users ||--o{ withdrawals : "nguoi rut, admin duyet"
     booking_sessions ||--o| session_disputes : ""
@@ -452,3 +487,4 @@ erDiagram
 - **Bảng trắng (GD4, R10)**: trạng thái nét vẽ giữ trong bộ nhớ theo phòng; `whiteboard_snapshots` lưu ảnh chụp JSON (`jsonb`, ≤ 5000 nét) khi xoá bảng/lưu/hết phòng, index `(booking_session_id, created_at)`.
 - **Gamification**: `xp_events` bất biến, idempotent nhờ unique một phần `(user_id, kind, ref_id) WHERE ref_id IS NOT NULL`; `user_badges` unique `(user_id, code)`; FK tới `users` `RESTRICT`. Ghi bằng `INSERT ... ON CONFLICT DO NOTHING` trong giao dịch của use case (không bắt vi phạm unique vì PostgreSQL huỷ cả giao dịch). Tổng XP/cấp độ/huy hiệu đều tính từ bảng này (cấp = floor(sqrt(tổng XP / 100)) + 1); `score` lưu điểm bài tập để xét huy hiệu `high_scorer`.
 - **Bài tập**: `assignments` giữ cả đề và bài nộp hiện hành (một bản ghi/bài, một học viên — học viên của lịch đặt). Trạng thái `Open → Submitted → Graded` (lưu chuỗi); nộp lại được tới hạn `due_at` khi chưa `Graded`, nộp lại xoá `ai_*` vì chúng chấm cho bài cũ. `ai_score`/`final_score` `numeric(4,2)` kèm CHECK `ck_assignments_ai_score`/`ck_assignments_final_score` (0–10); điểm cuối bước 0,5 do domain kiểm. Concurrency token `xmin` (shadow property `Version`, như `bookings`): nộp/chấm/AI chấm song song cho cùng bài thì bên sau nhận 409. Index `(student_id, status, created_at)`, `(tutor_user_id, status, created_at)`, `(booking_id, status)` (đếm tối đa 20 bài chưa chấm xong/lịch), `(tutor_profile_id)`; mọi FK `RESTRICT`. XP `AssignmentSubmitted`/`AssignmentGraded` tham chiếu `assignments.id` qua `xp_events.ref_id`.
+- **Mã giảm giá (coupon, [ADR 0016](adr/0016-ngu-nghia-tien-cua-coupon.md))**: `coupons.code` unique (đã chuẩn hoá chữ hoa); `coupon_redemptions.booking_id` unique (mỗi lịch tối đa một lượt), index `(coupon_id, user_id)` đếm lượt theo người và `(coupon_id, created_at)` cho danh sách của admin; mọi FK `RESTRICT`. `coupons` dùng `xmin` làm concurrency token và bị khoá dòng `FOR NO KEY UPDATE` khi giữ/trả lượt nên không vượt `max_redemptions` khi song song. CHECK: `ck_coupons_value_range`, `ck_coupons_valid_period`, `ck_coupons_per_user_limit`, `ck_coupons_max_redemptions`, `ck_coupons_redeemed_count`, `ck_coupon_redemptions_discount_positive`, `ck_bookings_discount_range` (`0 ≤ discount_amount ≤ total_amount`), `ck_booking_sessions_discount_range`. Học viên chỉ trả `total_amount − discount_amount`: payment và journal `Deposit`/`WalletPayment` mang số này (Escrow học viên = tiền đã trả); giải ngân ghi thêm `−discount_amount` vào tài khoản hệ thống `PromotionExpense` (kiểu mới, không chủ, được âm) nên journal vẫn cân bằng; kiểm toàn vẹn so Escrow với `SUM(amount − discount_amount)` các buổi đang giữ.

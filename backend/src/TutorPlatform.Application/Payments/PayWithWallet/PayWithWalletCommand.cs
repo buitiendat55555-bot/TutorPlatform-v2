@@ -130,8 +130,8 @@ public sealed class PayWithWalletCommandHandler(
         var posted = await ledger.PostAsync(
             JournalType.WalletPayment,
             [
-                new LedgerLine(LedgerAccountKey.Available(userId), -booking.TotalAmount),
-                new LedgerLine(LedgerAccountKey.Escrow(userId), booking.TotalAmount),
+                new LedgerLine(LedgerAccountKey.Available(userId), -booking.PayableAmount),
+                new LedgerLine(LedgerAccountKey.Escrow(userId), booking.PayableAmount),
             ],
             new JournalReferences(BookingId: booking.Id),
             cancellationToken: cancellationToken

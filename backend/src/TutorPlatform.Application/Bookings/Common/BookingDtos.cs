@@ -17,7 +17,8 @@ public sealed record BookingSessionDto(
     PayoutStatus PayoutStatus,
     DateTimeOffset? ReleaseAfter,
     DateTimeOffset? CompletedAt,
-    bool CompletedAutomatically
+    bool CompletedAutomatically,
+    decimal DiscountAmount = 0m
 );
 
 /// <summary>
@@ -49,8 +50,14 @@ public sealed record BookingDto(
     DateTimeOffset? PaymentExpiresAt,
     DateTimeOffset? CancellableUntil,
     string? StudentAvatarUrl = null,
-    string? TutorAvatarUrl = null
-);
+    string? TutorAvatarUrl = null,
+    decimal DiscountAmount = 0m,
+    string? CouponCode = null
+)
+{
+    /// <summary>Số tiền học viên phải trả = <see cref="TotalAmount"/> − <see cref="DiscountAmount"/> (VND).</summary>
+    public decimal PayableAmount => TotalAmount - DiscountAmount;
+}
 
 /// <summary>Một dòng trong danh sách lịch đặt của tôi.</summary>
 /// <param name="CounterpartName">Họ tên bên kia: gia sư (khi xem với tư cách học viên) hoặc học viên.</param>
@@ -76,5 +83,11 @@ public sealed record BookingSummaryDto(
     DateTimeOffset? NextSessionEndsAt,
     DateTimeOffset? PaymentExpiresAt,
     DateTimeOffset? CancellableUntil,
-    string? CounterpartAvatarUrl = null
-);
+    string? CounterpartAvatarUrl = null,
+    decimal DiscountAmount = 0m,
+    string? CouponCode = null
+)
+{
+    /// <summary>Số tiền học viên phải trả = <see cref="TotalAmount"/> − <see cref="DiscountAmount"/> (VND).</summary>
+    public decimal PayableAmount => TotalAmount - DiscountAmount;
+}

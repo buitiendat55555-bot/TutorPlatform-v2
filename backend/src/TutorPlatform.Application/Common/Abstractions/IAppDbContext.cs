@@ -4,6 +4,7 @@ using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Classroom;
+using TutorPlatform.Domain.Coupons;
 using TutorPlatform.Domain.Disputes;
 using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.Ledger;
@@ -59,6 +60,11 @@ public interface IAppDbContext
     IQueryable<LedgerEntry> LedgerEntries { get; }
 
     IQueryable<Payment> Payments { get; }
+
+    /// <summary>Chỉ để truy vấn; đổi/khoá qua <c>ICouponRepository</c> và <c>CouponRedeemer</c>.</summary>
+    IQueryable<Coupon> Coupons { get; }
+
+    IQueryable<CouponRedemption> CouponRedemptions { get; }
 
     IQueryable<Withdrawal> Withdrawals { get; }
 

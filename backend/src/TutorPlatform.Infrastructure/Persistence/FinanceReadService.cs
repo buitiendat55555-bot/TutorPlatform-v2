@@ -132,7 +132,8 @@ public sealed class FinanceReadService(
             PendingWithdrawals: current
                 .Where(c => c.Type == LedgerAccountType.WithdrawalHold)
                 .Sum(c => c.Total),
-            PendingWithdrawalCount: pendingCount
+            PendingWithdrawalCount: pendingCount,
+            PromotionsFunded: -Sum(LedgerAccountType.PromotionExpense, JournalType.Release)
         );
     }
 
@@ -249,7 +250,7 @@ public sealed class FinanceReadService(
         var heldSessions = await db
             .BookingSessions.AsNoTracking()
             .Where(s => HeldStatuses.Contains(s.PayoutStatus))
-            .SumAsync(s => s.Amount, cancellationToken);
+            .SumAsync(s => s.Amount - s.DiscountAmount, cancellationToken);
 
         return new IntegrityFacts(
             totalBalance,

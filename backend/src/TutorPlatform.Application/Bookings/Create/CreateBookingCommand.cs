@@ -5,6 +5,7 @@ using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Coupons;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Application.Tutors.Abstractions;
 using TutorPlatform.Application.Tutors.Common;
@@ -21,6 +22,7 @@ namespace TutorPlatform.Application.Bookings.Create;
 /// </summary>
 /// <param name="TutorId">Id hồ sơ gia sư (như trong kết quả tìm kiếm).</param>
 /// <param name="StartsAt">Giờ bắt đầu buổi đầu (ISO 8601, có offset).</param>
+/// <param name="CouponCode">Mã giảm giá tuỳ chọn; kiểm hợp lệ và giữ lượt trong cùng giao dịch với việc tạo lịch.</param>
 public sealed record CreateBookingCommand(
     Guid TutorId,
     Guid SubjectId,
@@ -28,7 +30,8 @@ public sealed record CreateBookingCommand(
     BookingMode Mode,
     DateTimeOffset StartsAt,
     int DurationMinutes,
-    int? Weeks
+    int? Weeks,
+    string? CouponCode = null
 ) : ICommand<Result<BookingDto>>;
 
 public sealed class CreateBookingCommandValidator : AbstractValidator<CreateBookingCommand>
@@ -39,6 +42,14 @@ public sealed class CreateBookingCommandValidator : AbstractValidator<CreateBook
         RuleFor(x => x.SubjectId).NotEmpty().WithMessage(Messages.BookingSubjectRequired);
         RuleFor(x => x.GradeLevelId).NotEmpty().WithMessage(Messages.BookingGradeLevelRequired);
         RuleFor(x => x.Mode).IsInEnum().WithMessage(Messages.BookingModeInvalid);
+        RuleFor(x => x.CouponCode)
+            .MaximumLength(ValidateCouponQueryValidator.CodeInputMaxLength)
+            .WithMessage(
+                TutorValidation.Format(
+                    Messages.CouponCodeTooLong,
+                    ValidateCouponQueryValidator.CodeInputMaxLength
+                )
+            );
         RuleFor(x => x.StartsAt)
             .NotEqual(default(DateTimeOffset))
             .WithMessage(Messages.BookingStartRequired);
@@ -73,7 +84,8 @@ public sealed class CreateBookingCommandHandler(
     IQueryExecutor executor,
     ICurrentUser currentUser,
     TimeProvider timeProvider,
-    BookingSettings settings
+    BookingSettings settings,
+    CouponRedeemer? coupons = null
 ) : ICommandHandler<CreateBookingCommand, Result<BookingDto>>
 {
     public async ValueTask<Result<BookingDto>> Handle(
@@ -139,6 +151,20 @@ public sealed class CreateBookingCommandHandler(
                 if (await FindConflictAsync(booking, tutor.Id, studentId, ct) is { } conflict)
                 {
                     return Result.Failure(conflict);
+                }
+
+                if (!string.IsNullOrWhiteSpace(command.CouponCode))
+                {
+                    if (coupons is null)
+                    {
+                        throw new InvalidOperationException("Chưa đăng ký CouponRedeemer.");
+                    }
+
+                    var redeemed = await coupons.RedeemAsync(booking, command.CouponCode, ct);
+                    if (redeemed.IsFailure)
+                    {
+                        return Result.Failure(redeemed.Error!);
+                    }
                 }
 
                 db.Add(booking);

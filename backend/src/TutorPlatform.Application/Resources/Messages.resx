@@ -381,6 +381,43 @@
   <data name="WalletConcurrencyConflict" xml:space="preserve">
     <value>Số dư ví vừa thay đổi, vui lòng thử lại.</value>
   </data>
+  <data name="CouponNotFound" xml:space="preserve">
+    <value>Mã giảm giá không tồn tại hoặc chưa có hiệu lực.</value>
+  </data>
+  <data name="CouponExpired" xml:space="preserve">
+    <value>Mã giảm giá đã hết hạn.</value>
+  </data>
+  <data name="CouponMinOrderNotMet" xml:space="preserve">
+    <value>Đơn hàng chưa đạt giá trị tối thiểu để dùng mã này.</value>
+  </data>
+  <data name="CouponExhausted" xml:space="preserve">
+    <value>Mã giảm giá đã hết lượt sử dụng.</value>
+  </data>
+  <data name="CouponUserLimitReached" xml:space="preserve">
+    <value>Bạn đã dùng mã này hết số lần cho phép.</value>
+  </data>
+  <data name="CouponNoDiscount" xml:space="preserve">
+    <value>Mã giảm giá không áp dụng được cho đơn hàng này.</value>
+  </data>
+  <data name="CouponCodeTaken" xml:space="preserve">
+    <value>Mã giảm giá này đã tồn tại.</value>
+  </data>
+  <data name="CouponConcurrencyConflict" xml:space="preserve">
+    <value>Mã giảm giá vừa được cập nhật bởi thao tác khác, vui lòng tải lại rồi thử lại.</value>
+  </data>
+  <data name="CouponCodeRequired" xml:space="preserve">
+    <value>Vui lòng nhập mã giảm giá.</value>
+  </data>
+  <data name="CouponCodeTooLong" xml:space="preserve">
+    <value>Mã giảm giá không hợp lệ (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="CouponAmountInvalid" xml:space="preserve">
+    <value>Số tiền phải lớn hơn 0.</value>
+  </data>
+  <data name="CouponKindInvalid" xml:space="preserve">
+    <value>Loại mã giảm giá không hợp lệ.</value>
+  </data>
   <data name="PaymentNotFound" xml:space="preserve">
     <value>Không tìm thấy giao dịch thanh toán.</value>
   </data>

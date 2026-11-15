@@ -79,6 +79,7 @@ public static class DependencyInjection
         services.AddScoped<ITutorProfileRepository, TutorProfileRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
+        services.AddScoped<TutorPlatform.Application.Coupons.ICouponRepository, CouponRepository>();
         services.AddScoped<ILedgerService, LedgerService>();
         services.AddScoped<IWithdrawalRepository, WithdrawalRepository>();
         services.AddScoped<IFinanceReadService, FinanceReadService>();

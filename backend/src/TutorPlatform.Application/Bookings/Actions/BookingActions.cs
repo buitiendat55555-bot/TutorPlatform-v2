@@ -5,6 +5,7 @@ using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Coupons;
 using TutorPlatform.Application.Gamification;
 using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payouts;
@@ -29,7 +30,8 @@ public sealed class BookingActionContext(
     IUnitOfWork unitOfWork,
     EscrowLedger escrow,
     BookingNotifier notifier,
-    IGamificationService gamification
+    IGamificationService gamification,
+    CouponRedeemer? coupons = null
 )
 {
     public IBookingRepository Bookings { get; } = bookings;
@@ -53,6 +55,9 @@ public sealed class BookingActionContext(
     public BookingNotifier Notifier { get; } = notifier;
 
     public IGamificationService Gamification { get; } = gamification;
+
+    /// <summary>Trả lượt mã giảm giá khi lịch kết thúc mà chưa thanh toán (null: không có dịch vụ — vd. test).</summary>
+    public CouponRedeemer? Coupons { get; } = coupons;
 }
 
 /// <summary>Command nhắm vào một booking.</summary>
@@ -136,7 +141,14 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
                     // Thông báo thêm vào cùng giao dịch: rollback ⇒ không lưu, không đẩy.
                     await NotifyAsync(booking, party, command, refund, ct);
                     await Context.Db.SaveChangesAsync(ct);
-                    return await Context.Escrow.RefundAsync(booking, refund, ct);
+                    var refunded = await Context.Escrow.RefundAsync(booking, refund, ct);
+                    if (refunded.IsSuccess && Context.Coupons is { } coupons)
+                    {
+                        // Lịch chưa thanh toán bị huỷ ⇒ trả lượt mã giảm giá (lịch đã trả giữ lượt).
+                        await coupons.ReleaseAsync(booking, ct);
+                    }
+
+                    return refunded;
                 },
                 cancellationToken
             );

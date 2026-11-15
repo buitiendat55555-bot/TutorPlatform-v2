@@ -95,6 +95,8 @@ dotnet user-secrets list --project backend/src/TutorPlatform.Api   # xem lại m
 | Gia sư đã duyệt (12) | `lan.nguyen@` (Toán THPT, Hà Nội), `quan.tran@` (IELTS, online), `phuc.le@` (Lý/Hoá, TP. HCM), `ha.pham@` (Ngữ văn, Đà Nẵng), `huy.bui@` (Toán tiểu học/THCS, rảnh cả ngày), `huong.ngo@` (Hoá, Hà Nội), `khoa.do@` (Sinh, online), `duyen.phan@` (TOEIC, online), `giahuy.hoang@` (Lập trình/Tin học, online), `tram.ly@` (Tiếng Anh tiểu học/THCS, TP. HCM), `chau.trinh@` (Sử/Địa, Huế), `dang.vu@` (IELTS 8.5, online) `demo.tutorplatform.local`; học phí 160.000–500.000 đ/giờ; video giới thiệu của gia sư bổ sung để trống | mật khẩu `Seed:DemoPassword` |
 | Gia sư chờ duyệt | `ducanh.vo@` (Lập trình), `mai.dang@` (Tiếng Anh tiểu học) `demo.tutorplatform.local` | mật khẩu `Seed:DemoPassword` |
 
+**Mã giảm giá demo** (seed không cần mật khẩu, idempotent theo mã): `CHAOBAN10` giảm 10% tối đa 50.000 đ (mỗi người tối đa 3 lần), `GIAM50K` giảm cố định 50.000 đ cho đơn từ 300.000 đ (100 lượt, 1 lần/người), `HETHAN` đã hết hạn (để thử thông báo lỗi). Thử: đăng nhập học viên → `POST /api/coupons/validate` `{"code":"CHAOBAN10","amount":300000}` → `POST /api/bookings` kèm `couponCode`.
+
 **Đặt lại dữ liệu demo:** dữ liệu mẫu dùng thời gian tương đối theo lúc seed nên sẽ "cũ" dần. Chạy `infra/scripts/reset-demo.sh` (hoặc `infra/scripts/reset-demo.ps1` trên Windows) — hỏi xác nhận, xoá CSDL dev trong container postgres rồi tạo lại rỗng; lần chạy API kế tiếp (`--launch-profile http`) tự migrate và seed lại. Thêm `--start` / `-Start` để chạy API ngay, `--yes` / `-Yes` bỏ qua câu hỏi. Mật khẩu vẫn lấy từ user-secrets, script không chứa mật khẩu.
 
 Nếu một email demo đã thuộc tài khoản có vai trò khác (ví dụ ai đó tự đăng ký `admin@tutorplatform.local` làm học viên), seed bỏ qua email đó và không cấp thêm vai trò. Nếu CSDL chưa có bảng (chưa migrate), API ghi lỗi Critical rồi dừng.
@@ -157,7 +159,7 @@ Enum trong JSON là chuỗi (`"Online"`, `"Pending"`, `"Monday"`…); thời gia
 
 | Method | Route | Quyền |
 |---|---|---|
-| POST | `/api/bookings` | `Student` — `{tutorId, subjectId, gradeLevelId, mode, startsAt, durationMinutes, weeks?}`; `weeks` 1 = đơn lẻ, 2–12 = định kỳ hằng tuần; trùng giờ ⇒ 409 `booking.slot_taken` ([ADR 0004](docs/adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md)) |
+| POST | `/api/bookings` | `Student` — `{tutorId, subjectId, gradeLevelId, mode, startsAt, durationMinutes, weeks?, couponCode?}`; `weeks` 1 = đơn lẻ, 2–12 = định kỳ hằng tuần; `couponCode` áp mã giảm giá (xem "Mã giảm giá" bên dưới; mã sai ⇒ 404 `coupon.not_found` / 400 `coupon.*`); trùng giờ ⇒ 409 `booking.slot_taken` ([ADR 0004](docs/adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md)) |
 | GET | `/api/bookings?as=student\|tutor&status=&page=&pageSize=` | lịch của tôi |
 | GET | `/api/bookings/{id}` | học viên, gia sư của booking hoặc Admin |
 | POST | `/api/bookings/{id}/confirm`, `/reject` | `Tutor` chủ booking; xác nhận cần hồ sơ còn công khai (409 `booking.tutor_not_available`) và lịch chưa hết hạn chờ (409 `booking.expired`) |
@@ -252,6 +254,20 @@ VNPay gọi IPN từ Internet nên máy dev cần URL công khai: chạy `cloudf
 | `App:WebBaseUrl` | `http://localhost:5173` | trang kết quả thanh toán của web |
 
 Dữ liệu demo đã có sẵn tiền: đăng nhập admin → `GET /api/admin/finance/integrity` (đạt), `GET /api/admin/disputes?status=Open` (1 khiếu nại), `GET /api/admin/withdrawals?status=Requested` (yêu cầu rút của gia sư Lan).
+
+### Mã giảm giá (coupon)
+
+Học viên nhập mã khi đặt lịch; trả `gross − giảm`, gia sư vẫn nhận đủ, nền tảng chịu phần giảm (sổ cái ghi vào tài khoản hệ thống `PromotionExpense`, mức giảm luôn để lại tối thiểu 10.000 đ phải trả): xem [ADR 0016](docs/adr/0016-ngu-nghia-tien-cua-coupon.md). Hoàn tiền khi huỷ trả đúng số đã trả; lịch chưa thanh toán bị huỷ/hết hạn trả lại lượt dùng.
+
+| Method | Route | Quyền / ghi chú |
+|---|---|---|
+| POST | `/api/coupons/validate` (`{code, amount?}`) | `Student` — `200 {valid, code, kind, value, discountAmount, finalAmount, reason, message}`; mã không dùng được vẫn 200 `valid=false` kèm `reason` `coupon.*`; không lộ giới hạn nội bộ; giới hạn `RateLimiting:CouponValidate` theo người dùng (429) |
+| GET | `/api/admin/coupons?search=&isActive=&page=&pageSize=` | `Admin` |
+| POST | `/api/admin/coupons` | `Admin` — `201 CouponDto`; trùng mã ⇒ 409 `coupon.code_taken`, dữ liệu sai ⇒ 400 `coupon.invalid_*` |
+| PUT | `/api/admin/coupons/{id}` | `Admin` — thay toàn bộ trường; mã đã có lượt dùng không đổi code/kind/value/maxDiscount ⇒ 409 `coupon.immutable_after_use` |
+| GET | `/api/admin/coupons/{id}/redemptions?page=&pageSize=` | `Admin` — lượt dùng (kèm lượt đã trả lại `releasedAt`) |
+
+Mã lỗi: `coupon.not_found` (không có/đã tắt/chưa tới hạn), `coupon.expired`, `coupon.min_order_not_met`, `coupon.exhausted`, `coupon.user_limit_reached`, `coupon.no_discount`, `coupon.code_taken`, `coupon.immutable_after_use`, `coupon.invalid_code|value|max_discount|period|limits|max_redemptions`. Trường mới: `BookingDto`/`BookingSummaryDto` có `discountAmount`, `couponCode`, `payableAmount`; `PaymentDto` có `discountAmount`, `couponCode`; `finance/summary` có `promotionsFunded`. Cấu hình: `RateLimiting:CouponValidate:PermitLimit`, `:WindowSeconds` (`10`, `60`).
 
 ### Realtime — giai đoạn 4
 

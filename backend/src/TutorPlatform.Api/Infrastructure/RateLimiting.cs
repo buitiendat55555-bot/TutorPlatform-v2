@@ -98,6 +98,19 @@ public sealed class PaymentCallbackRateLimitOptions
 }
 
 /// <summary>
+/// Giới hạn tần suất kiểm mã giảm giá (<c>POST /api/coupons/validate</c>, mục <c>RateLimiting:CouponValidate</c>) theo
+/// người dùng: chặn dò mã hàng loạt.
+/// </summary>
+public sealed class CouponValidateRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:CouponValidate";
+
+    public int PermitLimit { get; set; } = 10;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
+/// <summary>
 /// Giới hạn tần suất mở khiếu nại (<c>POST /api/bookings/{id}/sessions/{sessionId}/dispute</c>, mục
 /// <c>RateLimiting:DisputeCreate</c>) theo người dùng.
 /// </summary>
@@ -216,6 +229,9 @@ public static class RateLimiting
     /// <summary>Policy cho mở khiếu nại: fixed window theo id người dùng.</summary>
     public const string DisputeCreatePolicy = "dispute-create";
 
+    /// <summary>Policy kiểm mã giảm giá: fixed window theo id người dùng, chặt để chống dò mã.</summary>
+    public const string CouponValidatePolicy = "coupon-validate";
+
     /// <summary>Policy cho tạo yêu cầu rút tiền: fixed window theo id người dùng.</summary>
     public const string WithdrawalCreatePolicy = "withdrawal-create";
 
@@ -327,6 +343,15 @@ public static class RateLimiting
             .Validate(
                 o => o.PermitLimit > 0 && o.WindowSeconds > 0,
                 "RateLimiting:ChatAttachmentUpload phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<CouponValidateRateLimitOptions>()
+            .BindConfiguration(CouponValidateRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:CouponValidate phải > 0."
             )
             .ValidateOnStart();
 
@@ -469,6 +494,18 @@ public static class RateLimiting
                         >()
                         .Value;
                     return PerIp(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                CouponValidatePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<CouponValidateRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
                 }
             );
             options.AddPolicy(

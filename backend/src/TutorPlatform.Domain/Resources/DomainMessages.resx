@@ -392,6 +392,45 @@
     <value>Điểm phải từ 0 đến {0} (bội số của {1}).</value>
     <comment>{0}: điểm tối đa; {1}: bước điểm</comment>
   </data>
+  <data name="CouponInvalidCode" xml:space="preserve">
+    <value>Mã giảm giá phải dài 3–32 ký tự, chỉ gồm chữ A-Z, số, gạch dưới hoặc gạch ngang.</value>
+  </data>
+  <data name="CouponInvalidValue" xml:space="preserve">
+    <value>Giá trị giảm không hợp lệ (phải là số nguyên).</value>
+  </data>
+  <data name="CouponInvalidPercent" xml:space="preserve">
+    <value>Giảm theo phần trăm phải từ 1 đến 100.</value>
+  </data>
+  <data name="CouponInvalidFixed" xml:space="preserve">
+    <value>Giảm cố định phải là số tiền nguyên lớn hơn 0 và không quá 100.000.000 đồng.</value>
+  </data>
+  <data name="CouponInvalidMaxDiscount" xml:space="preserve">
+    <value>Mức giảm tối đa phải là số tiền nguyên lớn hơn 0.</value>
+  </data>
+  <data name="CouponMaxDiscountPercentOnly" xml:space="preserve">
+    <value>Chỉ mã giảm theo phần trăm mới có mức giảm tối đa.</value>
+  </data>
+  <data name="CouponInvalidPeriod" xml:space="preserve">
+    <value>Thời điểm hết hạn phải sau thời điểm bắt đầu.</value>
+  </data>
+  <data name="CouponInvalidLimits" xml:space="preserve">
+    <value>Giới hạn không hợp lệ: tiền tối thiểu là số nguyên không âm, tổng lượt và lượt mỗi người phải từ 1 trở lên.</value>
+  </data>
+  <data name="CouponInvalidMaxRedemptions" xml:space="preserve">
+    <value>Tổng số lượt không được thấp hơn số lượt đang được giữ.</value>
+  </data>
+  <data name="CouponExhausted" xml:space="preserve">
+    <value>Mã giảm giá đã hết lượt sử dụng.</value>
+  </data>
+  <data name="CouponImmutableAfterUse" xml:space="preserve">
+    <value>Mã đã có lượt sử dụng nên không thể đổi mã, loại hoặc mức giảm.</value>
+  </data>
+  <data name="CouponInvalidRedemption" xml:space="preserve">
+    <value>Lượt sử dụng mã giảm giá không hợp lệ.</value>
+  </data>
+  <data name="BookingInvalidDiscount" xml:space="preserve">
+    <value>Mức giảm giá không hợp lệ cho lịch đặt này.</value>
+  </data>
   <data name="AssignmentInvalidFeedback" xml:space="preserve">
     <value>Nhận xét không hợp lệ (tối đa {0} ký tự).</value>
     <comment>{0}: số ký tự tối đa</comment>

@@ -38,6 +38,7 @@ public sealed record AdminPaymentDto(
 /// <param name="Withdrawn">Đã chuyển khoản cho người rút (admin duyệt).</param>
 /// <param name="PendingWithdrawals">Tiền đang giữ chờ duyệt rút hiện tại.</param>
 /// <param name="PendingWithdrawalCount">Số yêu cầu rút đang chờ duyệt.</param>
+/// <param name="PromotionsFunded">Chi phí khuyến mãi nền tảng chịu khi giải ngân buổi có mã giảm giá (journal Release, dương = chi).</param>
 public sealed record FinanceSummaryDto(
     DateOnly From,
     DateOnly To,
@@ -49,7 +50,8 @@ public sealed record FinanceSummaryDto(
     decimal Refunded,
     decimal Withdrawn,
     decimal PendingWithdrawals,
-    int PendingWithdrawalCount
+    int PendingWithdrawalCount,
+    decimal PromotionsFunded = 0m
 );
 
 /// <summary>Kết quả kiểm tra toàn vẹn sổ cái: <see cref="Ok"/> khi mọi kiểm tra đạt.</summary>
@@ -72,7 +74,8 @@ public sealed record FinanceTotals(
     decimal Refunded,
     decimal Withdrawn,
     decimal PendingWithdrawals,
-    int PendingWithdrawalCount
+    int PendingWithdrawalCount,
+    decimal PromotionsFunded = 0m
 );
 
 /// <summary>Tài khoản có số dư khác tổng bút toán.</summary>
