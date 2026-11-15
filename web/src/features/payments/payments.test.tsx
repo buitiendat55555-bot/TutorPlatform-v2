@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { redirectTo } from '@/lib/browser'
 import { booking, BOOKING_ID, payment, signInStudent } from '@/test/fixtures/booking'
 import { TUTOR_ID } from '@/test/fixtures/tutors'
-import { apiUrl, problem, server } from '@/test/msw'
+import { apiUrl, problem, publicConfig, server } from '@/test/msw'
 import { renderRoute } from '@/test/render'
 
 import { isSafePaymentUrl } from './safeUrl'
@@ -128,6 +128,32 @@ describe('CheckoutPage', () => {
     )
   })
 
+  it('hạn giữ chỗ lấy từ paymentExpiresAt của API, không tự cộng vào createdAt', async () => {
+    mockCheckout({
+      bookingOverrides: {
+        // Tạo đã lâu nhưng backend cấu hình giữ chỗ dài hơn ⇒ vẫn thanh toán được.
+        createdAt: new Date(Date.now() - 40 * 60_000).toISOString(),
+        paymentExpiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+      },
+    })
+    renderRoute(CHECKOUT)
+    expect(
+      await screen.findByRole('timer', { name: 'Thời gian giữ chỗ còn lại' }),
+    ).toHaveTextContent(/Giữ chỗ còn 0[45]:\d\d/)
+    expect(screen.queryByRole('heading', { name: 'Hết thời gian giữ chỗ' })).toBeNull()
+  })
+
+  it('chính sách huỷ trên trang thanh toán đọc số giờ từ /api/config', async () => {
+    server.use(
+      http.get(apiUrl('/api/config'), () =>
+        HttpResponse.json(publicConfig({ freeCancellationHours: 48 })),
+      ),
+    )
+    mockCheckout()
+    renderRoute(CHECKOUT)
+    expect(await screen.findByText('Huỷ trước 48 giờ: hoàn 100% về ví.')).toBeInTheDocument()
+  })
+
   it('server báo hết hạn khi bấm thanh toán ⇒ màn hết thời gian giữ chỗ', async () => {
     mockCheckout()
     server.use(
@@ -205,9 +231,10 @@ describe('PaymentResultPage', () => {
         responseCode: '00',
         outcome: 'CreditedToWallet',
         bookingStatus: 'Expired',
+        tutorId: TUTOR_ID,
       }),
     ])
-    server.use(http.get(apiUrl(`/api/bookings/${BOOKING_ID}`), () => HttpResponse.json(booking())))
+    // Không còn tra chi tiết lịch: request lạ tới /api/bookings/{id} sẽ làm test lỗi (MSW).
     renderRoute('/payments/result?txnRef=TP2611070001&status=success')
     expect(await screen.findByRole('heading', { name: 'Đã nạp vào ví' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Thanh toán thành công' })).toBeNull()
@@ -221,6 +248,22 @@ describe('PaymentResultPage', () => {
       ),
     )
     expect(screen.queryByRole('link', { name: 'Xem lịch vừa đặt' })).toBeNull()
+  })
+
+  it('"Đã nạp vào ví" thiếu tutorId ⇒ "Đặt lại" về trang tìm gia sư', async () => {
+    mockPayment([
+      payment({
+        status: 'Succeeded',
+        outcome: 'CreditedToWallet',
+        bookingStatus: 'Expired',
+        tutorId: null,
+      }),
+    ])
+    renderRoute('/payments/result?txnRef=TP2611070001')
+    expect(await screen.findByRole('link', { name: 'Đặt lại' })).toHaveAttribute(
+      'href',
+      '/tim-gia-su',
+    )
   })
 
   it('Succeeded với outcome=BookingPaid ⇒ vẫn là thanh toán thành công', async () => {
