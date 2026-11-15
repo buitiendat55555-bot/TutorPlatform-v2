@@ -74,7 +74,7 @@ Mục tiêu: giao diện trông như do một đội thiết kế sản phẩm l
 - Khai báo token ở `src/styles/tokens.css` bằng biến CSS + `@theme` của Tailwind v4; ghi đè biến của shadcn (`--primary`, `--radius`, ...) bằng token trên. Dark mode qua class `.dark`.
 - Cài component shadcn rồi **chỉnh lại** (padding, bo góc, trạng thái focus `ring-2 ring-[--primary]/40`), không để nguyên mặc định.
 - Tạo trang `/_design` (chỉ môi trường dev) hiển thị toàn bộ màu, chữ, nút, input, thẻ để review.
-- utility `bg-ruled` (giấy kẻ dòng, vạch 1px màu `border`, chỉ cho motif sổ ghi chép); họ font `TP Dong` đứng đầu `--font-serif`, chỉ phủ U+20AB để ký hiệu ₫ dùng glyph Be Vietnam Pro.
+- utility `bg-ruled` (giấy kẻ dòng, vạch 1px màu `border`, chỉ cho motif sổ ghi chép); họ font `TP Dong` đứng đầu `--font-serif`, chỉ phủ U+00A0 (khoảng trắng không ngắt trước ₫) và U+20AB để ký hiệu ₫ dùng glyph Be Vietnam Pro.
 
 **Flutter (Material 3)**
 - `lib/core/theme/app_tokens.dart` (màu, khoảng cách, bo góc) + `app_theme.dart` tạo `ThemeData` sáng/tối từ token, `ColorScheme` đặt tay (không chỉ `fromSeed`), `ThemeExtension` cho màu riêng (accent, success, warning).
