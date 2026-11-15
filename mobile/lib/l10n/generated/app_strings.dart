@@ -5037,6 +5037,180 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Ngày mai, {time}'**
   String relativeTomorrow(String time);
+
+  /// No description provided for @gamificationTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành tích'**
+  String get gamificationTitle;
+
+  /// No description provided for @gamificationDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm kinh nghiệm, cấp độ và huy hiệu bạn nhận được khi học và dạy.'**
+  String get gamificationDescription;
+
+  /// No description provided for @gamificationErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được thành tích'**
+  String get gamificationErrorTitle;
+
+  /// No description provided for @gamificationLoading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải thành tích…'**
+  String get gamificationLoading;
+
+  /// No description provided for @gamificationLevelLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấp độ hiện tại'**
+  String get gamificationLevelLabel;
+
+  /// No description provided for @gamificationLevelValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấp {level}'**
+  String gamificationLevelValue(String level);
+
+  /// No description provided for @gamificationTotalXp.
+  ///
+  /// In vi, this message translates to:
+  /// **'{xp} XP'**
+  String gamificationTotalXp(String xp);
+
+  /// No description provided for @gamificationTotalXpLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng điểm'**
+  String get gamificationTotalXpLabel;
+
+  /// No description provided for @gamificationProgressLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiến độ lên cấp {next}'**
+  String gamificationProgressLabel(String next);
+
+  /// No description provided for @gamificationProgressValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'{into} / {width} XP'**
+  String gamificationProgressValue(String into, String width);
+
+  /// No description provided for @gamificationRemaining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {remaining} XP nữa để lên cấp {next}.'**
+  String gamificationRemaining(String remaining, String next);
+
+  /// No description provided for @gamificationHowTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn thành buổi học, viết đánh giá và nộp bài tập để nhận thêm điểm.'**
+  String get gamificationHowTo;
+
+  /// No description provided for @gamificationChipText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấp {level} · {xp} XP'**
+  String gamificationChipText(String level, String xp);
+
+  /// No description provided for @gamificationChipLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành tích: cấp {level}, {xp} XP'**
+  String gamificationChipLabel(String level, String xp);
+
+  /// No description provided for @gamificationBadgesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huy hiệu'**
+  String get gamificationBadgesTitle;
+
+  /// No description provided for @gamificationBadgesSummary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đạt {earned}/{total}'**
+  String gamificationBadgesSummary(String earned, String total);
+
+  /// No description provided for @gamificationEarnedOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đạt ngày {date}'**
+  String gamificationEarnedOn(String date);
+
+  /// No description provided for @gamificationNotEarned.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đạt'**
+  String get gamificationNotEarned;
+
+  /// No description provided for @gamificationBadgesEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có huy hiệu nào'**
+  String get gamificationBadgesEmptyTitle;
+
+  /// No description provided for @gamificationBadgesEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huy hiệu dành cho vai trò của bạn sẽ hiện ở đây.'**
+  String get gamificationBadgesEmptyBody;
+
+  /// No description provided for @gamificationRecentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động gần đây'**
+  String get gamificationRecentTitle;
+
+  /// No description provided for @gamificationRecentPoints.
+  ///
+  /// In vi, this message translates to:
+  /// **'+{points} XP'**
+  String gamificationRecentPoints(String points);
+
+  /// No description provided for @gamificationRecentEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có điểm nào'**
+  String get gamificationRecentEmptyTitle;
+
+  /// No description provided for @gamificationRecentEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sau buổi học đầu tiên, điểm kinh nghiệm của bạn sẽ được ghi ở đây.'**
+  String get gamificationRecentEmptyBody;
+
+  /// No description provided for @gamificationKindSessionCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn thành buổi học'**
+  String get gamificationKindSessionCompleted;
+
+  /// No description provided for @gamificationKindReviewGiven.
+  ///
+  /// In vi, this message translates to:
+  /// **'Viết đánh giá'**
+  String get gamificationKindReviewGiven;
+
+  /// No description provided for @gamificationKindAssignmentSubmitted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nộp bài tập'**
+  String get gamificationKindAssignmentSubmitted;
+
+  /// No description provided for @gamificationKindAssignmentGraded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài tập được chấm'**
+  String get gamificationKindAssignmentGraded;
+
+  /// No description provided for @gamificationKindFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cộng điểm'**
+  String get gamificationKindFallback;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

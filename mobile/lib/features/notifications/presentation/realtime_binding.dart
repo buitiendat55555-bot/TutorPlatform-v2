@@ -12,6 +12,7 @@ import 'package:tutorplatform/features/booking/data/booking_api.dart';
 import 'package:tutorplatform/features/bookings/presentation/bookings_controllers.dart';
 import 'package:tutorplatform/features/chat/presentation/chat_thread_controller.dart';
 import 'package:tutorplatform/features/chat/presentation/conversations_controller.dart';
+import 'package:tutorplatform/features/gamification/data/gamification_api.dart';
 import 'package:tutorplatform/features/notifications/data/dto/notification.dart';
 import 'package:tutorplatform/features/notifications/domain/notification_target.dart';
 import 'package:tutorplatform/features/notifications/presentation/notifications_controller.dart';
@@ -42,6 +43,8 @@ void applyRefresh(Ref ref, NotificationDto n) {
           ..invalidate(bookingDetailProvider);
       case Refresh.wallet:
         ref.read(walletRefresherProvider)();
+      case Refresh.gamification:
+        ref.invalidate(gamificationMeProvider);
       case Refresh.conversations:
         ref.invalidate(conversationsProvider);
         final id = n.data.conversationId;

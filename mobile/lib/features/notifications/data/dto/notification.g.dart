@@ -80,5 +80,6 @@ const _$NotificationTypeEnumMap = {
   NotificationType.tutorProfileApproved: 'TutorProfileApproved',
   NotificationType.tutorProfileRejected: 'TutorProfileRejected',
   NotificationType.newMessage: 'NewMessage',
+  NotificationType.badgeEarned: 'BadgeEarned',
   NotificationType.unknown: 'Unknown',
 };

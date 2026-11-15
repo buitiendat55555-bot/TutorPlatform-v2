@@ -34,7 +34,7 @@ class GoogleSignInTokenSource implements GoogleIdTokenSource {
       final account = await GoogleSignIn.instance.authenticate();
       final idToken = account.authentication.idToken;
       if (idToken == null || idToken.isEmpty) {
-        throw StateError('Google không trả ID token.');
+        throw StateError('Google returned no ID token.');
       }
       return idToken;
     } on GoogleSignInException catch (e) {

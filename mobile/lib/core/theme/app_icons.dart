@@ -546,4 +546,18 @@ abstract final class AppIcons {
     fontPackage: _package,
     matchTextDirection: true,
   );
+
+  static const IconData trophy = IconData(
+    0xe67e,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData medal = IconData(
+    0xe320,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
 }

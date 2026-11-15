@@ -14,6 +14,7 @@ import 'package:tutorplatform/core/widgets/app_avatar.dart';
 import 'package:tutorplatform/features/account/domain/avatar_rules.dart';
 import 'package:tutorplatform/features/account/presentation/widgets/role_switcher.dart';
 import 'package:tutorplatform/features/chat/data/attachment_services.dart';
+import 'package:tutorplatform/features/gamification/presentation/widgets/level_chip.dart';
 import 'package:tutorplatform/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
@@ -215,6 +216,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            const LevelChip(),
             const SizedBox(height: AppSpacing.xl),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(

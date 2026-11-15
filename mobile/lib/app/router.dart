@@ -25,6 +25,7 @@ import 'package:tutorplatform/features/bookings/presentation/my_bookings_screen.
 import 'package:tutorplatform/features/chat/presentation/chat_screen.dart';
 import 'package:tutorplatform/features/chat/presentation/conversations_screen.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_screen.dart';
+import 'package:tutorplatform/features/gamification/presentation/achievements_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
 import 'package:tutorplatform/features/notifications/presentation/notifications_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_result_screen.dart';
@@ -152,6 +153,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/phong-hoc/:sessionId',
         builder: (context, state) =>
             ClassroomScreen(sessionId: state.pathParameters['sessionId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.achievements,
+        builder: (context, state) => const AchievementsScreen(),
       ),
       GoRoute(
         path: '/payments/gateway',

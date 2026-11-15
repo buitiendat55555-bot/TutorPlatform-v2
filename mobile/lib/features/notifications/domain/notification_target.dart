@@ -21,6 +21,7 @@ String? notificationTarget(NotificationDto n, AppRole? role) {
     NotificationType.withdrawalRejected => AppRoutes.wallet,
     NotificationType.tutorProfileApproved ||
     NotificationType.tutorProfileRejected => AppRoutes.account,
+    NotificationType.badgeEarned => AppRoutes.achievements,
     NotificationType.disputeOpened || NotificationType.disputeResolved =>
       role == AppRole.admin ? AppRoutes.admin : booking(),
     NotificationType.bookingPaid ||
@@ -35,7 +36,7 @@ String? notificationTarget(NotificationDto n, AppRole? role) {
 }
 
 /// Phần dữ liệu cần làm mới khi nhận một thông báo.
-enum Refresh { bookings, wallet, conversations }
+enum Refresh { bookings, wallet, conversations, gamification }
 
 /// `NewMessage` còn làm mới lịch sử đúng hội thoại (hub chat chỉ mở ở màn tin
 /// nhắn nên tin đến lúc ở trang khác không vào cache).
@@ -53,6 +54,7 @@ Set<Refresh> refreshFor(NotificationType type) => switch (type) {
   NotificationType.withdrawalPaid ||
   NotificationType.withdrawalRejected => {Refresh.wallet},
   NotificationType.newMessage => {Refresh.conversations},
+  NotificationType.badgeEarned => {Refresh.gamification},
   NotificationType.tutorProfileApproved ||
   NotificationType.tutorProfileRejected ||
   NotificationType.unknown => const {},

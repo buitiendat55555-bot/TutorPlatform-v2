@@ -24,6 +24,7 @@ enum NotificationType {
   tutorProfileApproved,
   tutorProfileRejected,
   newMessage,
+  badgeEarned,
   unknown,
 }
 

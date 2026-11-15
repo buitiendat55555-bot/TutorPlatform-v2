@@ -2796,4 +2796,115 @@ class AppStringsVi extends AppStrings {
   String relativeTomorrow(String time) {
     return 'Ngày mai, $time';
   }
+
+  @override
+  String get gamificationTitle => 'Thành tích';
+
+  @override
+  String get gamificationDescription =>
+      'Điểm kinh nghiệm, cấp độ và huy hiệu bạn nhận được khi học và dạy.';
+
+  @override
+  String get gamificationErrorTitle => 'Chưa tải được thành tích';
+
+  @override
+  String get gamificationLoading => 'Đang tải thành tích…';
+
+  @override
+  String get gamificationLevelLabel => 'Cấp độ hiện tại';
+
+  @override
+  String gamificationLevelValue(String level) {
+    return 'Cấp $level';
+  }
+
+  @override
+  String gamificationTotalXp(String xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String get gamificationTotalXpLabel => 'Tổng điểm';
+
+  @override
+  String gamificationProgressLabel(String next) {
+    return 'Tiến độ lên cấp $next';
+  }
+
+  @override
+  String gamificationProgressValue(String into, String width) {
+    return '$into / $width XP';
+  }
+
+  @override
+  String gamificationRemaining(String remaining, String next) {
+    return 'Còn $remaining XP nữa để lên cấp $next.';
+  }
+
+  @override
+  String get gamificationHowTo =>
+      'Hoàn thành buổi học, viết đánh giá và nộp bài tập để nhận thêm điểm.';
+
+  @override
+  String gamificationChipText(String level, String xp) {
+    return 'Cấp $level · $xp XP';
+  }
+
+  @override
+  String gamificationChipLabel(String level, String xp) {
+    return 'Thành tích: cấp $level, $xp XP';
+  }
+
+  @override
+  String get gamificationBadgesTitle => 'Huy hiệu';
+
+  @override
+  String gamificationBadgesSummary(String earned, String total) {
+    return 'Đã đạt $earned/$total';
+  }
+
+  @override
+  String gamificationEarnedOn(String date) {
+    return 'Đạt ngày $date';
+  }
+
+  @override
+  String get gamificationNotEarned => 'Chưa đạt';
+
+  @override
+  String get gamificationBadgesEmptyTitle => 'Chưa có huy hiệu nào';
+
+  @override
+  String get gamificationBadgesEmptyBody =>
+      'Huy hiệu dành cho vai trò của bạn sẽ hiện ở đây.';
+
+  @override
+  String get gamificationRecentTitle => 'Hoạt động gần đây';
+
+  @override
+  String gamificationRecentPoints(String points) {
+    return '+$points XP';
+  }
+
+  @override
+  String get gamificationRecentEmptyTitle => 'Chưa có điểm nào';
+
+  @override
+  String get gamificationRecentEmptyBody =>
+      'Sau buổi học đầu tiên, điểm kinh nghiệm của bạn sẽ được ghi ở đây.';
+
+  @override
+  String get gamificationKindSessionCompleted => 'Hoàn thành buổi học';
+
+  @override
+  String get gamificationKindReviewGiven => 'Viết đánh giá';
+
+  @override
+  String get gamificationKindAssignmentSubmitted => 'Nộp bài tập';
+
+  @override
+  String get gamificationKindAssignmentGraded => 'Bài tập được chấm';
+
+  @override
+  String get gamificationKindFallback => 'Cộng điểm';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
+import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/notifications/data/dto/notification.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
@@ -61,6 +62,15 @@ class NotificationTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (n.type == NotificationType.badgeEarned)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                          child: Icon(
+                            AppIcons.trophy,
+                            size: 20,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
                       Text(
                         n.title,
                         style: theme.textTheme.titleSmall?.copyWith(
