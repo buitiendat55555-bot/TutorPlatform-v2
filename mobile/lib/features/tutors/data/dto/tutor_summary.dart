@@ -23,6 +23,12 @@ abstract class TutorSummary with _$TutorSummary {
     @Default(<TutorSubject>[]) List<TutorSubject> subjects,
     String? bio,
     String? area,
+
+    /// Khung giờ trống gần nhất (backend tính); null khi không có.
+    DateTime? nextAvailableAt,
+
+    /// Đường dẫn tương đối tới ảnh đại diện; null khi chưa có ảnh.
+    String? avatarUrl,
   }) = _TutorSummary;
 
   factory TutorSummary.fromJson(Map<String, Object?> json) =>

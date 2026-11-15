@@ -267,6 +267,49 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
+  String get accountAvatarChange => 'Đổi ảnh';
+
+  @override
+  String get accountAvatarAdd => 'Thêm ảnh';
+
+  @override
+  String get accountAvatarRemove => 'Xoá ảnh';
+
+  @override
+  String get accountAvatarBusy => 'Đang xử lý…';
+
+  @override
+  String get accountAvatarUpdated => 'Đã cập nhật ảnh đại diện.';
+
+  @override
+  String get accountAvatarRemoved => 'Đã xoá ảnh đại diện.';
+
+  @override
+  String get accountAvatarBadType => 'Chỉ nhận ảnh PNG, JPEG hoặc WebP.';
+
+  @override
+  String get accountAvatarTooLarge =>
+      'Ảnh vượt quá 2 MB. Hãy chọn ảnh nhỏ hơn.';
+
+  @override
+  String get accountAvatarEmpty => 'Tệp ảnh trống.';
+
+  @override
+  String tutorAvailableToday(String time) {
+    return 'Trống hôm nay $time';
+  }
+
+  @override
+  String tutorAvailableTomorrow(String time) {
+    return 'Trống ngày mai $time';
+  }
+
+  @override
+  String tutorAvailableOn(String date, String time) {
+    return 'Trống $date $time';
+  }
+
+  @override
   String get accountLogout => 'Đăng xuất';
 
   @override
@@ -632,8 +675,9 @@ class AppStringsVi extends AppStrings {
   String get bookReviewTitle => 'Xem lại lịch của bạn';
 
   @override
-  String get bookReviewNote =>
-      'Bạn chưa bị trừ tiền. Sau khi tạo lịch, bạn có 15 phút để thanh toán và giữ chỗ.';
+  String bookReviewNote(String minutes) {
+    return 'Bạn chưa bị trừ tiền. Sau khi tạo lịch, bạn có $minutes phút để thanh toán và giữ chỗ.';
+  }
 
   @override
   String get bookSessions => 'Các buổi học';
@@ -716,8 +760,9 @@ class AppStringsVi extends AppStrings {
   String get checkoutWalletUnavailable => 'Không đọc được số dư ví.';
 
   @override
-  String get checkoutPolicy =>
-      'Tiền được giữ an toàn trong ví escrow và chỉ chuyển cho gia sư sau khi buổi học hoàn thành. Huỷ sớm hơn 24 giờ được hoàn đủ.';
+  String checkoutPolicy(String hours) {
+    return 'Tiền được giữ an toàn trong ví escrow và chỉ chuyển cho gia sư sau khi buổi học hoàn thành. Huỷ sớm hơn $hours giờ được hoàn đủ.';
+  }
 
   @override
   String checkoutPay(String amount) {
@@ -1229,8 +1274,9 @@ class AppStringsVi extends AppStrings {
   String get cancelTitle => 'Huỷ lịch học này?';
 
   @override
-  String get cancelPolicy =>
-      'Lịch chờ xác nhận: huỷ lúc nào cũng được hoàn 100%. Lịch đã xác nhận: huỷ trước giờ học ít nhất 24 giờ được hoàn 100% các buổi chưa học.';
+  String cancelPolicy(String hours) {
+    return 'Lịch chờ xác nhận: huỷ lúc nào cũng được hoàn 100%. Lịch đã xác nhận: huỷ trước giờ học ít nhất $hours giờ được hoàn 100% các buổi chưa học.';
+  }
 
   @override
   String get cancelRefund => 'Số tiền hoàn về ví';
@@ -1253,8 +1299,9 @@ class AppStringsVi extends AppStrings {
   String get cancelReasonTooLong => 'Lý do tối đa 1000 ký tự.';
 
   @override
-  String get cancelWindowPassed =>
-      'Buổi gần nhất bắt đầu trong vòng 24 giờ nên không còn huỷ được.';
+  String cancelWindowPassed(String hours) {
+    return 'Buổi gần nhất bắt đầu trong vòng $hours giờ nên không còn huỷ được.';
+  }
 
   @override
   String get cancelKeep => 'Giữ lịch';
@@ -1314,8 +1361,8 @@ class AppStringsVi extends AppStrings {
   String get disputeTitle => 'Báo vấn đề về buổi học';
 
   @override
-  String disputeDescription(String when) {
-    return 'Khiếu nại dừng việc chuyển tiền buổi $when cho gia sư tới khi quản trị xem xét. Bạn khiếu nại được trong 24 giờ sau buổi học.';
+  String disputeDescription(String hours, String when) {
+    return 'Khiếu nại dừng việc chuyển tiền buổi $when cho gia sư tới khi quản trị xem xét. Bạn khiếu nại được trong $hours giờ sau buổi học.';
   }
 
   @override
@@ -2083,13 +2130,13 @@ class AppStringsVi extends AppStrings {
   String get closeConfirmNoShowTitle => 'Chốt học viên vắng mặt?';
 
   @override
-  String closeConfirmBody(String when, String amount) {
-    return 'Buổi $when. Học viên có 24 giờ để khiếu nại; sau đó $amount (trừ phí nền tảng) được giải ngân vào ví của bạn.';
+  String closeConfirmBody(String hours, String when, String amount) {
+    return 'Buổi $when. Học viên có $hours giờ để khiếu nại; sau đó $amount (trừ phí nền tảng) được giải ngân vào ví của bạn.';
   }
 
   @override
-  String closeConfirmNoShowBody(String when) {
-    return 'Chỉ chọn khi học viên không vào lớp. Buổi $when vẫn được tính phí; học viên có 24 giờ để khiếu nại.';
+  String closeConfirmNoShowBody(String hours, String when) {
+    return 'Chỉ chọn khi học viên không vào lớp. Buổi $when vẫn được tính phí; học viên có $hours giờ để khiếu nại.';
   }
 
   @override

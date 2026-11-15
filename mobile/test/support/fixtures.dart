@@ -33,6 +33,8 @@ Map<String, Object?> tutorSummaryJson({
   String mode = 'Both',
   String? area = 'Quận 1, TP.HCM',
   List<Map<String, Object?>>? subjects,
+  DateTime? nextAvailableAt,
+  String? avatarUrl,
 }) => {
   'id': id,
   'fullName': name,
@@ -44,6 +46,8 @@ Map<String, Object?> tutorSummaryJson({
   'ratingAverage': rating,
   'reviewCount': reviews,
   'subjects': subjects ?? [tutorSubjectJson()],
+  'nextAvailableAt': nextAvailableAt?.toIso8601String(),
+  'avatarUrl': avatarUrl,
 };
 
 Map<String, Object?> tutorDetailJson({
@@ -119,6 +123,8 @@ Map<String, Object?> bookingJson({
   DateTime? createdAt,
   num total = 375000.0,
   int sessions = 1,
+  DateTime? paymentExpiresAt,
+  DateTime? cancellableUntil,
 }) {
   final start = DateTime.utc(2030, 1, 7, 12);
   return {
@@ -142,6 +148,8 @@ Map<String, Object?> bookingJson({
     'cancelledAt': null,
     'createdAt': (createdAt ?? DateTime.now().toUtc()).toIso8601String(),
     'hasReview': false,
+    'paymentExpiresAt': paymentExpiresAt?.toIso8601String(),
+    'cancellableUntil': cancellableUntil?.toIso8601String(),
     'sessions': [
       for (var i = 0; i < sessions; i++)
         {
@@ -170,9 +178,11 @@ Map<String, Object?> paymentJson({
   String? responseCode,
   String? outcome,
   String? bookingStatus,
+  String? tutorId,
 }) => {
   'txnRef': txnRef,
   'bookingId': bookingId,
+  'tutorId': tutorId,
   'amount': 375000.0,
   'provider': 'Simulated',
   'status': status,
@@ -197,6 +207,7 @@ Map<String, Object?> bookingSummaryJson({
   String counterpart = 'Nguyễn Thị Hoa',
   String subject = 'Toán',
   DateTime? next,
+  DateTime? nextEnds,
   int sessions = 1,
   num total = 375000.0,
   bool hasReview = false,
@@ -210,7 +221,14 @@ Map<String, Object?> bookingSummaryJson({
   'gradeLevelName': 'THPT',
   'nextSessionStartsAt': (next ?? DateTime.utc(2030, 1, 7, 12))
       .toIso8601String(),
-  'sessionCount': sessions,
+  'nextSessionEndsAt':
+      (nextEnds ??
+              (next ?? DateTime.utc(2030, 1, 7, 12)).add(
+                const Duration(minutes: 90),
+              ))
+          .toIso8601String(),
+  'nextSessionId': 'ss-0',
+
   'totalAmount': total,
   'createdAt': '2029-12-20T10:00:00Z',
   'hasReview': hasReview,

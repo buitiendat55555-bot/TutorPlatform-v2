@@ -574,6 +574,78 @@ abstract class AppStrings {
   /// **'Đang dùng vai trò {role}'**
   String accountCurrentRole(String role);
 
+  /// No description provided for @accountAvatarChange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi ảnh'**
+  String get accountAvatarChange;
+
+  /// No description provided for @accountAvatarAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh'**
+  String get accountAvatarAdd;
+
+  /// No description provided for @accountAvatarRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá ảnh'**
+  String get accountAvatarRemove;
+
+  /// No description provided for @accountAvatarBusy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý…'**
+  String get accountAvatarBusy;
+
+  /// No description provided for @accountAvatarUpdated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cập nhật ảnh đại diện.'**
+  String get accountAvatarUpdated;
+
+  /// No description provided for @accountAvatarRemoved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá ảnh đại diện.'**
+  String get accountAvatarRemoved;
+
+  /// No description provided for @accountAvatarBadType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ nhận ảnh PNG, JPEG hoặc WebP.'**
+  String get accountAvatarBadType;
+
+  /// No description provided for @accountAvatarTooLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh vượt quá 2 MB. Hãy chọn ảnh nhỏ hơn.'**
+  String get accountAvatarTooLarge;
+
+  /// No description provided for @accountAvatarEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp ảnh trống.'**
+  String get accountAvatarEmpty;
+
+  /// No description provided for @tutorAvailableToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trống hôm nay {time}'**
+  String tutorAvailableToday(String time);
+
+  /// No description provided for @tutorAvailableTomorrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trống ngày mai {time}'**
+  String tutorAvailableTomorrow(String time);
+
+  /// No description provided for @tutorAvailableOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trống {date} {time}'**
+  String tutorAvailableOn(String date, String time);
+
   /// No description provided for @accountLogout.
   ///
   /// In vi, this message translates to:
@@ -1231,8 +1303,8 @@ abstract class AppStrings {
   /// No description provided for @bookReviewNote.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn chưa bị trừ tiền. Sau khi tạo lịch, bạn có 15 phút để thanh toán và giữ chỗ.'**
-  String get bookReviewNote;
+  /// **'Bạn chưa bị trừ tiền. Sau khi tạo lịch, bạn có {minutes} phút để thanh toán và giữ chỗ.'**
+  String bookReviewNote(String minutes);
 
   /// No description provided for @bookSessions.
   ///
@@ -1369,8 +1441,8 @@ abstract class AppStrings {
   /// No description provided for @checkoutPolicy.
   ///
   /// In vi, this message translates to:
-  /// **'Tiền được giữ an toàn trong ví escrow và chỉ chuyển cho gia sư sau khi buổi học hoàn thành. Huỷ sớm hơn 24 giờ được hoàn đủ.'**
-  String get checkoutPolicy;
+  /// **'Tiền được giữ an toàn trong ví escrow và chỉ chuyển cho gia sư sau khi buổi học hoàn thành. Huỷ sớm hơn {hours} giờ được hoàn đủ.'**
+  String checkoutPolicy(String hours);
 
   /// No description provided for @checkoutPay.
   ///
@@ -2263,8 +2335,8 @@ abstract class AppStrings {
   /// No description provided for @cancelPolicy.
   ///
   /// In vi, this message translates to:
-  /// **'Lịch chờ xác nhận: huỷ lúc nào cũng được hoàn 100%. Lịch đã xác nhận: huỷ trước giờ học ít nhất 24 giờ được hoàn 100% các buổi chưa học.'**
-  String get cancelPolicy;
+  /// **'Lịch chờ xác nhận: huỷ lúc nào cũng được hoàn 100%. Lịch đã xác nhận: huỷ trước giờ học ít nhất {hours} giờ được hoàn 100% các buổi chưa học.'**
+  String cancelPolicy(String hours);
 
   /// No description provided for @cancelRefund.
   ///
@@ -2305,8 +2377,8 @@ abstract class AppStrings {
   /// No description provided for @cancelWindowPassed.
   ///
   /// In vi, this message translates to:
-  /// **'Buổi gần nhất bắt đầu trong vòng 24 giờ nên không còn huỷ được.'**
-  String get cancelWindowPassed;
+  /// **'Buổi gần nhất bắt đầu trong vòng {hours} giờ nên không còn huỷ được.'**
+  String cancelWindowPassed(String hours);
 
   /// No description provided for @cancelKeep.
   ///
@@ -2413,8 +2485,8 @@ abstract class AppStrings {
   /// No description provided for @disputeDescription.
   ///
   /// In vi, this message translates to:
-  /// **'Khiếu nại dừng việc chuyển tiền buổi {when} cho gia sư tới khi quản trị xem xét. Bạn khiếu nại được trong 24 giờ sau buổi học.'**
-  String disputeDescription(String when);
+  /// **'Khiếu nại dừng việc chuyển tiền buổi {when} cho gia sư tới khi quản trị xem xét. Bạn khiếu nại được trong {hours} giờ sau buổi học.'**
+  String disputeDescription(String hours, String when);
 
   /// No description provided for @disputeReasonLabel.
   ///
@@ -3811,14 +3883,14 @@ abstract class AppStrings {
   /// No description provided for @closeConfirmBody.
   ///
   /// In vi, this message translates to:
-  /// **'Buổi {when}. Học viên có 24 giờ để khiếu nại; sau đó {amount} (trừ phí nền tảng) được giải ngân vào ví của bạn.'**
-  String closeConfirmBody(String when, String amount);
+  /// **'Buổi {when}. Học viên có {hours} giờ để khiếu nại; sau đó {amount} (trừ phí nền tảng) được giải ngân vào ví của bạn.'**
+  String closeConfirmBody(String hours, String when, String amount);
 
   /// No description provided for @closeConfirmNoShowBody.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ chọn khi học viên không vào lớp. Buổi {when} vẫn được tính phí; học viên có 24 giờ để khiếu nại.'**
-  String closeConfirmNoShowBody(String when);
+  /// **'Chỉ chọn khi học viên không vào lớp. Buổi {when} vẫn được tính phí; học viên có {hours} giờ để khiếu nại.'**
+  String closeConfirmNoShowBody(String hours, String when);
 
   /// No description provided for @closeKeep.
   ///

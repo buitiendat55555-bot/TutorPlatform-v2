@@ -99,7 +99,13 @@ class PaymentResultScreen extends ConsumerWidget {
             reference: p.txnRef,
             actions: [
               FilledButton(
-                onPressed: () => context.go(AppRoutes.search),
+                // Có `tutorId` thì đặt lại thẳng với gia sư đó; API cũ không
+                // trả thì về trang tìm gia sư.
+                onPressed: () => context.go(
+                  p.tutorId == null
+                      ? AppRoutes.search
+                      : '/dat-lich/${p.tutorId}',
+                ),
                 child: Text(l10n.resultRebook),
               ),
               OutlinedButton(

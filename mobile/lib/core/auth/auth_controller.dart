@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tutorplatform/core/auth/app_role.dart';
@@ -74,7 +75,36 @@ class AuthController extends _$AuthController {
       ref.read(authRepositoryProvider).forgotPassword(email);
 
   /// Gọi bởi `TokenRefresher` sau mỗi lần refresh thành công.
-  Future<void> onSessionRefreshed(AuthResponse auth) => _apply(auth.user);
+  Future<void> onSessionRefreshed(AuthResponse auth) {
+    final current = state;
+    // Phản hồi refresh không kèm ảnh: giữ ảnh đã biết của cùng người dùng.
+    final keep = current is AuthAuthenticated && current.user.id == auth.user.id
+        ? current.user.avatarUrl
+        : null;
+    return _apply(auth.user.copyWith(avatarUrl: auth.user.avatarUrl ?? keep));
+  }
+
+  /// Đổi ảnh đại diện (PNG/JPEG/WebP <= 2 MB; server kiểm lại); lỗi ném ra.
+  Future<void> changeAvatar(Uint8List bytes, String fileName) async {
+    final url = await ref
+        .read(authRepositoryProvider)
+        .uploadAvatar(bytes, fileName);
+    _setAvatar(url);
+  }
+
+  Future<void> removeAvatar() async {
+    await ref.read(authRepositoryProvider).deleteAvatar();
+    _setAvatar(null);
+  }
+
+  void _setAvatar(String? url) {
+    final current = state;
+    if (current is! AuthAuthenticated) return;
+    state = AuthAuthenticated(
+      user: current.user.copyWith(avatarUrl: url),
+      activeRole: current.activeRole,
+    );
+  }
 
   /// Gọi bởi `TokenRefresher` khi refresh token bị từ chối.
   void onRefreshRejected() {
@@ -127,6 +157,7 @@ class AuthController extends _$AuthController {
           email: me.email,
           fullName: me.fullName,
           roles: me.roles,
+          avatarUrl: me.avatarUrl,
         ),
       );
     } on AppException {

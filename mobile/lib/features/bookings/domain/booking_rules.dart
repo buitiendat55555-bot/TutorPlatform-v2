@@ -1,15 +1,16 @@
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
+import 'package:tutorplatform/features/config/data/public_config.dart';
 
 /// Quy tắc hiển thị hành động trên lịch học: khớp chính sách backend nhưng
 /// **chỉ để ẩn/hiện nút**; quyền và điều kiện thật do API kiểm (lỗi trả về vẫn
 /// được hiển thị). Bản Dart của `web/src/features/student/rules.ts`.
 ///
-/// - Vào lớp: [bắt đầu − 15 phút, kết thúc + 30 phút].
-/// - Huỷ (học viên): lịch đã xác nhận cần buổi kế tiếp còn >= 24 giờ.
+/// - Vào lớp: cửa sổ trước/sau buổi lấy từ `GET /api/config`.
+/// - Huỷ (học viên): lịch đã xác nhận huỷ được tới `cancellableUntil` của DTO.
 /// - Khiếu nại: buổi đã chốt đang chờ giải ngân, trước `releaseAfter`.
-const Duration joinBefore = Duration(minutes: 15);
-const Duration joinAfter = Duration(minutes: 30);
-const Duration freeCancelWindow = Duration(hours: 24);
+
+/// Ngưỡng giao diện "sắp mở lớp" (hiện "Mở lúc HH:mm"); KHÔNG phải chính sách.
+const Duration joinSoonWindow = Duration(hours: 24);
 
 /// Bốn tab của màn Lịch học; mỗi tab ứng với đúng một `status` của API.
 enum BookingTab { upcoming, pending, completed, cancelled }
@@ -44,32 +45,45 @@ String statusWireName(BookingStatus status) => switch (status) {
 };
 
 /// Khoảng thời gian cho phép vào lớp của một buổi.
-({DateTime from, DateTime until}) joinWindow(BookingSession session) => (
-  from: session.startsAt.subtract(joinBefore),
-  until: session.endsAt.add(joinAfter),
+({DateTime from, DateTime until}) joinWindow(
+  BookingSession session,
+  PublicConfig policy,
+) => (
+  from: session.startsAt.subtract(policy.joinBefore),
+  until: session.endsAt.add(policy.joinAfter),
 );
 
 /// Nút "Vào lớp": lịch online đã xác nhận, buổi còn lên lịch và đang trong
 /// cửa sổ vào lớp (học tại nhà không cần phòng học trực tuyến).
-bool canJoin(Booking booking, BookingSession session, DateTime now) {
+bool canJoin(
+  Booking booking,
+  BookingSession session,
+  DateTime now,
+  PublicConfig policy,
+) {
   if (booking.mode != BookingMode.online) return false;
   if (booking.status != BookingStatus.confirmed ||
       session.status != SessionStatus.scheduled) {
     return false;
   }
-  final w = joinWindow(session);
+  final w = joinWindow(session, policy);
   return !now.isBefore(w.from) && !now.isAfter(w.until);
 }
 
 /// Mở phòng học chưa tới giờ nhưng trong vòng 24 giờ: hiện "Mở lúc HH:mm".
-bool joinOpensSoon(Booking booking, BookingSession session, DateTime now) {
+bool joinOpensSoon(
+  Booking booking,
+  BookingSession session,
+  DateTime now,
+  PublicConfig policy,
+) {
   if (booking.mode != BookingMode.online ||
       booking.status != BookingStatus.confirmed ||
       session.status != SessionStatus.scheduled) {
     return false;
   }
-  final opensAt = joinWindow(session).from;
-  return opensAt.isAfter(now) && opensAt.difference(now) < freeCancelWindow;
+  final opensAt = joinWindow(session, policy).from;
+  return opensAt.isAfter(now) && opensAt.difference(now) < joinSoonWindow;
 }
 
 enum SessionPhase { upcoming, scheduled, live, awaitingClose, done }
@@ -143,10 +157,8 @@ CancelQuote cancelQuote(Booking booking, DateTime now) {
       .where((s) => s.payoutStatus == PayoutStatus.held)
       .fold<int>(0, (sum, s) => sum + s.amount);
   if (booking.status == BookingStatus.confirmed) {
-    final next = affected
-        .map((s) => s.startsAt)
-        .reduce((a, b) => a.isBefore(b) ? a : b);
-    if (next.difference(now) < freeCancelWindow) {
+    final until = booking.cancellableUntil;
+    if (until != null && now.isAfter(until)) {
       return CancelQuote(
         allowed: false,
         refund: refund,

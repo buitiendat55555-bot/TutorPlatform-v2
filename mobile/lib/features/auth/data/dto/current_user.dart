@@ -16,6 +16,9 @@ abstract class CurrentUser with _$CurrentUser {
     required List<String> roles,
     required bool emailConfirmed,
     required DateTime createdAt,
+
+    /// Đường dẫn tương đối tới ảnh đại diện; null khi chưa có ảnh.
+    String? avatarUrl,
   }) = _CurrentUser;
 
   factory CurrentUser.fromJson(Map<String, Object?> json) =>

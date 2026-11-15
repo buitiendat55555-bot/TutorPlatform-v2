@@ -17,6 +17,7 @@ _Payment _$PaymentFromJson(Map<String, dynamic> json) => _Payment(
   ),
   createdAt: DateTime.parse(json['createdAt'] as String),
   expiresAt: DateTime.parse(json['expiresAt'] as String),
+  tutorId: json['tutorId'] as String?,
   provider: json['provider'] as String?,
   responseCode: json['responseCode'] as String?,
   processedAt: json['processedAt'] == null
@@ -37,6 +38,7 @@ Map<String, dynamic> _$PaymentToJson(_Payment instance) => <String, dynamic>{
   'status': _$PaymentStatusEnumMap[instance.status]!,
   'createdAt': instance.createdAt.toIso8601String(),
   'expiresAt': instance.expiresAt.toIso8601String(),
+  'tutorId': instance.tutorId,
   'provider': instance.provider,
   'responseCode': instance.responseCode,
   'processedAt': instance.processedAt?.toIso8601String(),

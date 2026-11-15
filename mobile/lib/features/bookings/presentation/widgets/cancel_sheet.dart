@@ -9,6 +9,7 @@ import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/bookings/domain/booking_rules.dart';
 import 'package:tutorplatform/features/bookings/presentation/bookings_controllers.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/sheet_frame.dart';
+import 'package:tutorplatform/features/config/data/config_providers.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 const int cancelReasonMax = 1000;
@@ -90,13 +91,14 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final muted = context.appColors.muted;
+    final hours = ref.watch(policyProvider).freeCancellationHours.toString();
     final awaiting = widget.booking.status == BookingStatus.awaitingPayment;
     return SheetFrame(
       title: l10n.cancelTitle,
-      description: l10n.cancelPolicy,
+      description: l10n.cancelPolicy(hours),
       children: [
         if (_error != null) SheetError(errorMessage(_error!)),
-        if (_quote.windowPassed) SheetError(l10n.cancelWindowPassed),
+        if (_quote.windowPassed) SheetError(l10n.cancelWindowPassed(hours)),
         DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.card),

@@ -7,6 +7,7 @@ import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/features/booking/data/booking_api.dart';
 import 'package:tutorplatform/features/bookings/domain/booking_rules.dart';
+import 'package:tutorplatform/features/config/data/config_providers.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Đường dẫn phòng học của một buổi.
@@ -48,8 +49,9 @@ class _ListJoinButtonState extends ConsumerState<ListJoinButton> {
           .read(bookingRepositoryProvider)
           .get(widget.bookingId);
       final now = ref.read(nowProvider)().toUtc();
+      final policy = ref.read(policyProvider);
       final session = booking.sessions
-          .where((s) => canJoin(booking, s, now))
+          .where((s) => canJoin(booking, s, now, policy))
           .firstOrNull;
       if (session != null) target = classroomPath(session.id);
     } on Object {

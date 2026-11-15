@@ -6,10 +6,14 @@ import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/core/error/error_messages.dart';
+import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/app_avatar.dart';
+import 'package:tutorplatform/features/account/domain/avatar_rules.dart';
 import 'package:tutorplatform/features/account/presentation/widgets/role_switcher.dart';
+import 'package:tutorplatform/features/chat/data/attachment_services.dart';
 import 'package:tutorplatform/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
@@ -24,6 +28,9 @@ class AccountScreen extends ConsumerStatefulWidget {
 
 class _AccountScreenState extends ConsumerState<AccountScreen> {
   bool _signingOut = false;
+  bool _avatarBusy = false;
+  String? _avatarError;
+  Map<String, String>? _avatarHeaders;
 
   @override
   void initState() {
@@ -34,6 +41,70 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         () => ref.read(authControllerProvider.notifier).refreshProfile(),
       ),
     );
+    unawaited(_loadAvatarHeaders());
+  }
+
+  /// Ảnh tài khoản (`/api/users/{id}/avatar`) cần đăng nhập.
+  Future<void> _loadAvatarHeaders() async {
+    try {
+      final token = await ref.read(tokenRefresherProvider).validAccessToken();
+      if (mounted && token != null) {
+        setState(() => _avatarHeaders = {'Authorization': 'Bearer $token'});
+      }
+    } on Object {
+      // Không có token: hiện hình mặc định.
+    }
+  }
+
+  Future<void> _changeAvatar() async {
+    final l10n = context.l10n;
+    final picker = ref.read(attachmentPickerProvider);
+    final controller = ref.read(authControllerProvider.notifier);
+    setState(() => _avatarError = null);
+    try {
+      final picked = await picker.pickImage();
+      if (picked == null) return;
+      final problem = validateAvatar(picked.name, picked.size);
+      if (problem != null) {
+        setState(() {
+          _avatarError = switch (problem) {
+            AvatarProblem.type => l10n.accountAvatarBadType,
+            AvatarProblem.tooLarge => l10n.accountAvatarTooLarge,
+            AvatarProblem.empty => l10n.accountAvatarEmpty,
+          };
+        });
+        return;
+      }
+      final bytes = await picked.read();
+      if (!mounted) return;
+      setState(() => _avatarBusy = true);
+      await controller.changeAvatar(bytes, picked.name);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.accountAvatarUpdated)));
+    } on Object catch (e) {
+      if (mounted) setState(() => _avatarError = errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _avatarBusy = false);
+    }
+  }
+
+  Future<void> _removeAvatar() async {
+    final l10n = context.l10n;
+    setState(() {
+      _avatarBusy = true;
+      _avatarError = null;
+    });
+    try {
+      await ref.read(authControllerProvider.notifier).removeAvatar();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.accountAvatarRemoved)));
+    } on Object catch (e) {
+      if (mounted) setState(() => _avatarError = errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _avatarBusy = false);
+    }
   }
 
   Future<void> _signOut() async {
@@ -73,7 +144,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 children: [
                   Row(
                     children: [
-                      const AppAvatar(size: 64),
+                      AppAvatar(
+                        size: 64,
+                        semanticLabel: auth.user.fullName,
+                        imageUrl: auth.user.avatarUrl,
+                        headers: _avatarHeaders,
+                      ),
                       const SizedBox(width: AppSpacing.lg),
                       Expanded(
                         child: Column(
@@ -95,6 +171,37 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      OutlinedButton(
+                        onPressed: _avatarBusy ? null : _changeAvatar,
+                        child: Text(
+                          _avatarBusy
+                              ? l10n.accountAvatarBusy
+                              : auth.user.avatarUrl == null
+                              ? l10n.accountAvatarAdd
+                              : l10n.accountAvatarChange,
+                        ),
+                      ),
+                      if (auth.user.avatarUrl != null)
+                        TextButton(
+                          onPressed: _avatarBusy ? null : _removeAvatar,
+                          child: Text(l10n.accountAvatarRemove),
+                        ),
+                    ],
+                  ),
+                  if (_avatarError != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      child: Text(
+                        _avatarError!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: AppSpacing.lg),
                   const Divider(height: 1),
                   const SizedBox(height: AppSpacing.md),

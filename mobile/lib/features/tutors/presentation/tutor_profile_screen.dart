@@ -25,6 +25,7 @@ import 'package:tutorplatform/features/tutors/data/tutors_api.dart';
 import 'package:tutorplatform/features/tutors/domain/video_link.dart';
 import 'package:tutorplatform/features/tutors/presentation/tutor_controllers.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/filter_chips.dart';
+import 'package:tutorplatform/features/tutors/presentation/widgets/next_available.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/rating_stars.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/tutor_labels.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
@@ -32,9 +33,13 @@ import 'package:tutorplatform/l10n/l10n.dart';
 /// `/gia-su/:id`: hồ sơ công khai. Thanh dưới có giá/giờ và nút Đặt lịch
 /// (khách được đưa tới đăng nhập kèm `next`).
 class TutorProfileScreen extends ConsumerWidget {
-  const new({required this.tutorId, super.key});
+  const new({required this.tutorId, this.nextAvailableAt, super.key});
 
   final String tutorId;
+
+  /// Khung giờ trống gần nhất, chuyển từ thẻ gia sư (hồ sơ công khai chưa có
+  /// trường này); null khi mở bằng liên kết ⇒ không hiện.
+  final DateTime? nextAvailableAt;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -61,7 +66,8 @@ class TutorProfileScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(tutorDetailProvider(tutorId)),
             );
           },
-          data: (tutor) => _ProfileBody(tutor: tutor),
+          data: (tutor) =>
+              _ProfileBody(tutor: tutor, nextAvailableAt: nextAvailableAt),
         ),
       ),
       bottomNavigationBar: detail.hasValue
@@ -127,9 +133,10 @@ class _BookBar extends ConsumerWidget {
 }
 
 class _ProfileBody extends ConsumerWidget {
-  const new({required this.tutor});
+  const new({required this.tutor, this.nextAvailableAt});
 
   final TutorDetail tutor;
+  final DateTime? nextAvailableAt;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -176,7 +183,11 @@ class _ProfileBody extends ConsumerWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppAvatar(size: 96, semanticLabel: tutor.fullName),
+              AppAvatar(
+                size: 96,
+                semanticLabel: tutor.fullName,
+                imageUrl: tutor.avatarUrl,
+              ),
               const SizedBox(width: AppSpacing.lg),
               Expanded(
                 child: Column(
@@ -221,6 +232,10 @@ class _ProfileBody extends ConsumerWidget {
               ),
             ],
           ),
+          if (nextAvailableAt != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            NextAvailable(at: nextAvailableAt),
+          ],
           const SizedBox(height: AppSpacing.lg),
           Row(
             children: [

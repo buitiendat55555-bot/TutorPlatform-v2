@@ -1,21 +1,38 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/bookings/domain/booking_rules.dart';
+import 'package:tutorplatform/features/config/data/public_config.dart';
 
 import '../../support/fixtures.dart';
 
 final _start = DateTime.utc(2030, 1, 7, 12);
+
+/// Cấu hình như `GET /api/config` trả (mặc định backend).
+const PublicConfig _cfg = PublicConfig.fallback;
+
+bool _join(Booking b, BookingSession s, DateTime now) =>
+    canJoin(b, s, now, _cfg);
+
+bool _soon(Booking b, BookingSession s, DateTime now) =>
+    joinOpensSoon(b, s, now, _cfg);
 
 Booking _booking({
   String status = 'Confirmed',
   String mode = 'Online',
   List<Map<String, Object?>>? sessions,
   bool hasReview = false,
+  DateTime? cancellableUntil,
 }) {
   final json = bookingJson(status: status)
     ..['mode'] = mode
     ..['hasReview'] = hasReview;
   if (sessions != null) json['sessions'] = sessions;
+  // Như API: mốc huỷ miễn phí = buổi sắp tới - cửa sổ huỷ (mặc định 24 giờ).
+  json['cancellableUntil'] =
+      cancellableUntil?.toIso8601String() ??
+      (status == 'Confirmed'
+          ? _start.subtract(const Duration(hours: 24)).toIso8601String()
+          : null);
   return Booking.fromJson(json);
 }
 
@@ -68,42 +85,65 @@ void main() {
 
     test('trước 15 phút chưa vào được, đúng -15 phút thì vào được', () {
       expect(
-        canJoin(b, s, _start.subtract(const Duration(minutes: 16))),
+        _join(b, s, _start.subtract(const Duration(minutes: 16))),
         isFalse,
       );
-      expect(
-        canJoin(b, s, _start.subtract(const Duration(minutes: 15))),
-        isTrue,
-      );
+      expect(_join(b, s, _start.subtract(const Duration(minutes: 15))), isTrue);
     });
 
     test('hết giờ +30 phút thì đóng', () {
       final end = _start.add(const Duration(minutes: 90));
-      expect(canJoin(b, s, end.add(const Duration(minutes: 30))), isTrue);
-      expect(canJoin(b, s, end.add(const Duration(minutes: 31))), isFalse);
+      expect(_join(b, s, end.add(const Duration(minutes: 30))), isTrue);
+      expect(_join(b, s, end.add(const Duration(minutes: 31))), isFalse);
     });
 
     test('lịch học tại nhà, chưa xác nhận, buổi đã chốt: không vào lớp', () {
       final now = _start.add(const Duration(minutes: 10));
       final offline = _booking(mode: 'Offline', sessions: [_session()]);
-      expect(canJoin(offline, offline.sessions.single, now), isFalse);
+      expect(_join(offline, offline.sessions.single, now), isFalse);
       final pending = _booking(status: 'Pending', sessions: [_session()]);
-      expect(canJoin(pending, pending.sessions.single, now), isFalse);
+      expect(_join(pending, pending.sessions.single, now), isFalse);
       final done = _booking(sessions: [_session(status: 'Completed')]);
-      expect(canJoin(done, done.sessions.single, now), isFalse);
+      expect(_join(done, done.sessions.single, now), isFalse);
     });
 
     test('joinOpensSoon: còn dưới 24 giờ tới lúc mở phòng', () {
+      expect(_soon(b, s, _start.subtract(const Duration(hours: 5))), isTrue);
+      expect(_soon(b, s, _start.subtract(const Duration(hours: 30))), isFalse);
+      expect(_soon(b, s, _start.subtract(const Duration(minutes: 5))), isFalse);
+    });
+  });
+
+  group('cửa sổ vào lớp lấy từ cấu hình, không hằng cứng', () {
+    const custom = PublicConfig(
+      paymentTimeoutMinutes: 30,
+      freeCancellationHours: 12,
+      disputeWindowHours: 48,
+      classroomJoinBeforeMinutes: 5,
+      classroomJoinAfterMinutes: 60,
+      timeZone: 'Asia/Ho_Chi_Minh',
+    );
+    final b = _booking(sessions: [_session()]);
+    final s = b.sessions.single;
+
+    test('trước 5 phút mới vào được (cấu hình), -10 phút thì chưa', () {
+      final before10 = _start.subtract(const Duration(minutes: 10));
+      expect(canJoin(b, s, before10, custom), isFalse);
+      expect(canJoin(b, s, before10, _cfg), isTrue);
       expect(
-        joinOpensSoon(b, s, _start.subtract(const Duration(hours: 5))),
+        canJoin(b, s, _start.subtract(const Duration(minutes: 5)), custom),
+        isTrue,
+      );
+    });
+
+    test('sau giờ kết thúc 60 phút (cấu hình) vẫn vào được', () {
+      final end = _start.add(const Duration(minutes: 90));
+      expect(
+        canJoin(b, s, end.add(const Duration(minutes: 60)), custom),
         isTrue,
       );
       expect(
-        joinOpensSoon(b, s, _start.subtract(const Duration(hours: 30))),
-        isFalse,
-      );
-      expect(
-        joinOpensSoon(b, s, _start.subtract(const Duration(minutes: 5))),
+        canJoin(b, s, end.add(const Duration(minutes: 61)), custom),
         isFalse,
       );
     });
@@ -146,7 +186,7 @@ void main() {
     });
   });
 
-  group('cancelQuote (chính sách 24 giờ)', () {
+  group('cancelQuote (mốc cancellableUntil)', () {
     test('lịch xác nhận còn >= 24 giờ: huỷ được, hoàn các buổi đang giữ', () {
       final b = _booking(
         sessions: [
@@ -169,6 +209,19 @@ void main() {
       );
       expect(q.allowed, isFalse);
       expect(q.windowPassed, isTrue);
+    });
+
+    test('mốc huỷ lấy từ cancellableUntil của DTO, không từ hằng 24 giờ', () {
+      // Server đổi chính sách còn 12 giờ: cancellableUntil = bắt đầu - 12 giờ.
+      final b = _booking(
+        sessions: [_session()],
+        cancellableUntil: _start.subtract(const Duration(hours: 12)),
+      );
+      final ok = cancelQuote(b, _start.subtract(const Duration(hours: 13)));
+      expect(ok.allowed, isTrue);
+      final late = cancelQuote(b, _start.subtract(const Duration(hours: 11)));
+      expect(late.allowed, isFalse);
+      expect(late.windowPassed, isTrue);
     });
 
     test('lịch chờ xác nhận huỷ lúc nào cũng được hoàn 100%', () {

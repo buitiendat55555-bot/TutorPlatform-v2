@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:tutorplatform/features/auth/data/dto/auth_response.dart';
 import 'package:tutorplatform/features/auth/data/dto/current_user.dart';
 
@@ -22,4 +24,10 @@ abstract class AuthRepository {
   Future<void> logout(String refreshToken, {String? accessToken});
 
   Future<CurrentUser> me();
+
+  /// `PUT /api/users/me/avatar` (multipart `file`); trả `avatarUrl` mới.
+  Future<String> uploadAvatar(Uint8List bytes, String fileName);
+
+  /// `DELETE /api/users/me/avatar`.
+  Future<void> deleteAvatar();
 }

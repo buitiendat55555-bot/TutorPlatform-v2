@@ -17,17 +17,15 @@ import 'package:tutorplatform/core/widgets/outcome_view.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/booking/data/booking_api.dart';
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
-import 'package:tutorplatform/features/booking/domain/slot_grid.dart';
 import 'package:tutorplatform/features/booking/presentation/checkout_controller.dart';
 import 'package:tutorplatform/features/booking/presentation/widgets/booking_summary.dart';
 import 'package:tutorplatform/features/booking/presentation/widgets/hold_countdown.dart';
+import 'package:tutorplatform/features/config/data/config_providers.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_web_view_screen.dart';
 import 'package:tutorplatform/features/wallet/data/wallet_api.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
-DateTime _holdEnd(Booking b) => b.createdAt.add(paymentHold);
-
-/// `/bookings/:id/thanh-toan`: chọn ví hoặc VNPay, đếm ngược giữ chỗ 15 phút.
+/// `/bookings/:id/thanh-toan`: chọn ví hoặc VNPay, đếm ngược giữ chỗ (mốc `paymentExpiresAt`).
 class CheckoutScreen extends ConsumerWidget {
   const new({required this.bookingId, super.key});
 
@@ -133,7 +131,11 @@ class _CheckoutBodyState extends ConsumerState<_CheckoutBody> {
       );
     }
 
-    final holdEnd = _holdEnd(_b);
+    final holdEnd =
+        _b.paymentExpiresAt ??
+        _b.createdAt.add(
+          Duration(minutes: ref.watch(policyProvider).paymentTimeoutMinutes),
+        );
     final expired =
         _b.status == BookingStatus.expired ||
         (_b.status == BookingStatus.awaitingPayment &&
@@ -231,7 +233,9 @@ class _CheckoutBodyState extends ConsumerState<_CheckoutBody> {
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
-                l10n.checkoutPolicy,
+                l10n.checkoutPolicy(
+                  ref.watch(policyProvider).freeCancellationHours.toString(),
+                ),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: context.appColors.muted,
                 ),

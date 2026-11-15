@@ -71,6 +71,23 @@ String formatAgo(DateTime time, AppStrings strings, {DateTime? now}) {
   return formatRelative(time, strings, now: current);
 }
 
+/// "Trống hôm nay 19:00", "Trống ngày mai 08:30" hoặc "Trống 18/11 19:00"
+/// theo giờ VN, từ `nextAvailableAt` của API (mốc đã qua coi như hôm nay).
+String formatNextAvailable(
+  DateTime at,
+  AppStrings strings, {
+  required DateTime now,
+}) {
+  final time = formatTime(at);
+  final days = vnDaysAgo(at, now);
+  if (days >= 0) return strings.tutorAvailableToday(time);
+  if (days == -1) return strings.tutorAvailableTomorrow(time);
+  return strings.tutorAvailableOn(
+    DateFormat('dd/MM', 'vi').format(toVn(at)),
+    time,
+  );
+}
+
 /// Tiêu đề nhóm theo ngày: "Hôm nay", "Hôm qua" hoặc ngày đầy đủ.
 String formatDayHeading(DateTime time, AppStrings strings, {DateTime? now}) {
   final days = vnDaysAgo(time, now ?? DateTime.now());

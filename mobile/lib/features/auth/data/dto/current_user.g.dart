@@ -13,6 +13,7 @@ _CurrentUser _$CurrentUserFromJson(Map<String, dynamic> json) => _CurrentUser(
   roles: (json['roles'] as List<dynamic>).map((e) => e as String).toList(),
   emailConfirmed: json['emailConfirmed'] as bool,
   createdAt: DateTime.parse(json['createdAt'] as String),
+  avatarUrl: json['avatarUrl'] as String?,
 );
 
 Map<String, dynamic> _$CurrentUserToJson(_CurrentUser instance) =>
@@ -23,4 +24,5 @@ Map<String, dynamic> _$CurrentUserToJson(_CurrentUser instance) =>
       'roles': instance.roles,
       'emailConfirmed': instance.emailConfirmed,
       'createdAt': instance.createdAt.toIso8601String(),
+      'avatarUrl': instance.avatarUrl,
     };

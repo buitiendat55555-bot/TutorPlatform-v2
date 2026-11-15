@@ -9,15 +9,15 @@ import 'package:tutorplatform/features/tutors/data/dto/busy_slot.dart';
 /// [toVn]/[fromVn] (UTC+7 cố định) nên không phụ thuộc múi giờ máy. Quy tắc
 /// khớp backend (`BookingPolicy`): bước 30 phút, đặt trước ≥ 2 giờ và ≤ 60
 /// ngày, thời lượng 60-180 phút, cả buổi nằm trọn trong một khung rảnh.
+///
+/// Hạn giữ chỗ KHÔNG nằm ở đây: lấy từ `paymentExpiresAt` của DTO. `minLead` và
+/// `maxAdvance` chưa có trong `GET /api/config` nên chỉ là gợi ý để tô ô khoá;
+/// API vẫn kiểm lại khi đặt.
 const int stepMinutes = 30;
 const Duration minLead = Duration(hours: 2);
 const Duration maxAdvance = Duration(days: 60);
 const List<int> durations = [60, 90, 120, 150, 180];
 const int maxWeeks = 12;
-
-/// Giữ chỗ chờ thanh toán (`Payments:PaymentTimeoutMinutes`, mặc định 15);
-/// API chưa trả hạn nên tính từ `createdAt`.
-const Duration paymentHold = Duration(minutes: 15);
 
 enum CellState { free, busy, locked }
 

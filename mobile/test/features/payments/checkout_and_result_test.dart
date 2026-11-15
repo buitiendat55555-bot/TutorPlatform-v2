@@ -20,6 +20,7 @@ final _api = Uri.parse('http://api.test');
 TestBackend _backend({
   String bookingStatus = 'AwaitingPayment',
   DateTime? createdAt,
+  DateTime? paymentExpiresAt,
   num walletAvailable = 100000,
   String paymentUrl = 'http://api.test/api/payments/simulator?vnp_TxnRef=TXN1',
   FutureOr<ResponseBody> Function(RequestOptions)? payment,
@@ -28,7 +29,13 @@ TestBackend _backend({
     ..refreshHandler = ((o) => jsonBody(authJson()))
     ..on(
       'GET /api/bookings/b-1',
-      (_) => jsonBody(bookingJson(status: bookingStatus, createdAt: createdAt)),
+      (_) => jsonBody(
+        bookingJson(
+          status: bookingStatus,
+          createdAt: createdAt,
+          paymentExpiresAt: paymentExpiresAt,
+        ),
+      ),
     )
     ..on(
       'GET /api/wallet',
@@ -158,6 +165,31 @@ void main() {
       await _checkout(tester, b);
       expect(find.text('Hết thời gian giữ chỗ'), findsOneWidget);
       expect(find.text('Đặt lại'), findsOneWidget);
+    });
+
+    testApp('hạn giữ chỗ lấy từ paymentExpiresAt, không tính từ createdAt', (
+      tester,
+    ) async {
+      // createdAt mới tinh (cũ: còn 15 phút) nhưng server cho giữ chỗ 5 phút.
+      final now = DateTime.utc(2030, 1, 1, 8);
+      final b = _backend(
+        createdAt: now,
+        paymentExpiresAt: now.add(const Duration(minutes: 5)),
+      );
+      await _checkout(tester, b, now: () => now);
+      expect(find.textContaining('Giữ chỗ còn 05:00'), findsOneWidget);
+    });
+
+    testApp('paymentExpiresAt đã qua ⇒ hết giữ chỗ dù createdAt còn mới', (
+      tester,
+    ) async {
+      final now = DateTime.utc(2030, 1, 1, 8);
+      final b = _backend(
+        createdAt: now,
+        paymentExpiresAt: now.subtract(const Duration(seconds: 1)),
+      );
+      await _checkout(tester, b, now: () => now);
+      expect(find.text('Hết thời gian giữ chỗ'), findsOneWidget);
     });
 
     testApp('đồng hồ đếm ngược chạm 0 ⇒ chuyển sang hết giờ giữ chỗ', (
@@ -437,6 +469,36 @@ void main() {
       await tester.tap(find.text('Xem ví'));
       await tester.pumpAndSettle();
       expect(currentLocation(c), '/vi');
+    });
+
+    testApp('Đặt lịch lại dùng tutorId của giao dịch', (tester) async {
+      final b = _backend(
+        payment: (_) => jsonBody(
+          paymentJson(
+            status: 'Succeeded',
+            outcome: 'CreditedToWallet',
+            tutorId: 't-9',
+          ),
+        ),
+      );
+      final c = await openResult(tester, b);
+      await tester.tap(find.text('Đặt lịch lại'));
+      await tester.pump();
+      expect(currentLocation(c), '/dat-lich/t-9');
+    });
+
+    testApp('thiếu tutorId (API cũ) ⇒ Đặt lịch lại về trang tìm gia sư', (
+      tester,
+    ) async {
+      final b = _backend(
+        payment: (_) => jsonBody(
+          paymentJson(status: 'Succeeded', outcome: 'CreditedToWallet'),
+        ),
+      );
+      final c = await openResult(tester, b);
+      await tester.tap(find.text('Đặt lịch lại'));
+      await tester.pumpAndSettle();
+      expect(currentLocation(c), startsWith('/tim-gia-su'));
     });
 
     testApp('outcome lạ từ API mới hơn ⇒ vẫn là thành công thường', (

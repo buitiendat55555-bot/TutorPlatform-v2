@@ -14,6 +14,7 @@ abstract class AuthUser with _$AuthUser {
     required String email,
     required String fullName,
     required List<String> roles,
+    String? avatarUrl,
   }) = _AuthUser;
 
   factory AuthUser.fromJson(Map<String, Object?> json) =>

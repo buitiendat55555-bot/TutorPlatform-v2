@@ -26,6 +26,9 @@ abstract class TutorDetail with _$TutorDetail {
     String? bio,
     String? area,
     String? introVideoUrl,
+
+    /// Đường dẫn tương đối tới ảnh đại diện; null khi chưa có ảnh.
+    String? avatarUrl,
   }) = _TutorDetail;
 
   factory TutorDetail.fromJson(Map<String, Object?> json) =>

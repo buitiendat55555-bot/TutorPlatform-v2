@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
@@ -10,14 +11,12 @@ import 'package:tutorplatform/features/bookings/domain/booking_rules.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/booking_labels.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/date_tile.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/join_class_button.dart';
+import 'package:tutorplatform/features/config/data/config_providers.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
-
-/// Buổi dài nhất 180 phút: danh sách chỉ có giờ bắt đầu, không có giờ kết thúc.
-const Duration _maxSession = Duration(minutes: 180);
 
 /// Một dòng lịch học: ô ngày | môn, người dạy, giờ | trạng thái + hành động.
 /// Chạm cả thẻ để mở chi tiết.
-class BookingTile extends StatelessWidget {
+class BookingTile extends ConsumerWidget {
   const new({
     required this.booking,
     required this.now,
@@ -36,7 +35,8 @@ class BookingTile extends StatelessWidget {
   final bool forTutor;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final policy = ref.watch(policyProvider);
     final b = booking;
     final theme = Theme.of(context);
     final muted = context.appColors.muted;
@@ -44,18 +44,21 @@ class BookingTile extends StatelessWidget {
     final next = b.nextSessionStartsAt;
     final online =
         b.status == BookingStatus.confirmed && b.mode == BookingMode.online;
+    // Giờ kết thúc buổi kế tiếp do API trả (`nextSessionEndsAt`).
+    final end = b.nextSessionEndsAt;
     final inWindow =
         online &&
         next != null &&
-        !now.isBefore(next.subtract(joinBefore)) &&
-        !now.isAfter(next.add(_maxSession + joinAfter));
-    final opensAt = next?.subtract(joinBefore);
+        end != null &&
+        !now.isBefore(next.subtract(policy.joinBefore)) &&
+        !now.isAfter(end.add(policy.joinAfter));
+    final opensAt = next?.subtract(policy.joinBefore);
     final opensSoon =
         online &&
         opensAt != null &&
         !inWindow &&
         opensAt.isAfter(now) &&
-        opensAt.difference(now) < freeCancelWindow;
+        opensAt.difference(now) < joinSoonWindow;
 
     final meta = [
       if (next == null) l10n.bookingsNoNextSession else formatTime(next),

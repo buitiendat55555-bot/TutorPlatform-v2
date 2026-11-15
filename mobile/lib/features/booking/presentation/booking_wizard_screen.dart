@@ -17,6 +17,7 @@ import 'package:tutorplatform/features/booking/domain/slot_grid.dart';
 import 'package:tutorplatform/features/booking/presentation/booking_wizard_controller.dart';
 import 'package:tutorplatform/features/booking/presentation/widgets/booking_summary.dart';
 import 'package:tutorplatform/features/booking/presentation/widgets/week_slot_picker.dart';
+import 'package:tutorplatform/features/config/data/config_providers.dart';
 import 'package:tutorplatform/features/tutors/data/dto/tutor_detail.dart';
 import 'package:tutorplatform/features/tutors/data/tutors_api.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/filter_chips.dart';
@@ -509,7 +510,9 @@ class _ReviewStep extends ConsumerWidget {
         Text(l10n.bookReviewTitle, style: theme.textTheme.titleLarge),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          l10n.bookReviewNote,
+          l10n.bookReviewNote(
+            ref.watch(policyProvider).paymentTimeoutMinutes.toString(),
+          ),
           style: theme.textTheme.bodyMedium?.copyWith(
             color: context.appColors.muted,
           ),
