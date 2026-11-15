@@ -10,12 +10,11 @@ type BusySlot = components['schemas']['BusySlotDto']
  * Lưới tuần đặt lịch (thiết kế §4.4). Lịch rảnh của gia sư lưu theo **giờ Việt Nam** (thứ +
  * giờ trong ngày), còn khung bận và `startsAt` gửi API là **UTC**. Mọi phép tính ngày ở đây đi qua
  * `fromVnLocal`/`toVnDate` (UTC+7 cố định, không giờ mùa hè) nên không phụ thuộc múi giờ máy.
- * Quy tắc khớp backend (`BookingPolicy`): bước 30 phút, đặt trước ≥ 2 giờ và ≤ 60 ngày, thời
- * lượng 60–180 phút, cả buổi nằm trọn trong một khung rảnh của đúng ngày đó.
+ * Quy tắc khớp backend (`BookingPolicy`): bước 30 phút, thời lượng 60–180 phút, cả buổi nằm trọn
+ * trong một khung rảnh của đúng ngày đó. Mốc đặt trước tối thiểu/tối đa **không** là hằng ở client:
+ * lấy từ `GET /api/config` (`minLeadTimeHours`, `maxAdvanceDays`) qua {@link BookingWindow}.
  */
 export const STEP_MINUTES = 30
-export const MIN_LEAD_MS = 2 * 60 * 60_000
-export const MAX_ADVANCE_MS = 60 * 24 * 60 * 60_000
 export const DURATIONS = [60, 90, 120, 150, 180] as const
 export const MAX_WEEKS = 12
 
@@ -85,8 +84,15 @@ function rangesByWeekday(availability: readonly AvailabilitySlot[]): Map<number,
   return map
 }
 
+/** Cửa sổ đặt lịch tính từ "bây giờ" (ms), lấy từ `Policy` của `/api/config`. */
+export interface BookingWindow {
+  minLeadMs: number
+  maxAdvanceMs: number
+}
+
 export interface WeekGridInput {
   weekStart: Date
+  window: BookingWindow
   availability: readonly AvailabilitySlot[]
   busy: readonly BusySlot[]
   durationMinutes: number
@@ -95,6 +101,7 @@ export interface WeekGridInput {
 
 export function buildWeekGrid({
   weekStart,
+  window,
   availability,
   busy,
   durationMinutes,
@@ -107,8 +114,8 @@ export function buildWeekGrid({
   }))
   const overlapsBusy = (start: number, end: number) =>
     busyMs.some((b) => b.start < end && b.end > start)
-  const earliest = now.getTime() + MIN_LEAD_MS
-  const latest = now.getTime() + MAX_ADVANCE_MS
+  const earliest = now.getTime() + window.minLeadMs
+  const latest = now.getTime() + window.maxAdvanceMs
   const durationMs = durationMinutes * 60_000
 
   const rowSet = new Set<number>()
@@ -157,11 +164,12 @@ export function isInSelection(
   return t >= s && t < s + durationMinutes * 60_000
 }
 
-/** Tuần đầu tiên được phép xem: tuần chứa thời điểm sớm nhất đặt được (now + 2 giờ). */
-export function firstBookableWeek(now: Date): Date {
-  return vnWeekStart(new Date(now.getTime() + MIN_LEAD_MS))
+/** Tuần đầu tiên được phép xem: tuần chứa thời điểm sớm nhất đặt được (now + minLead). */
+export function firstBookableWeek(now: Date, window: BookingWindow): Date {
+  return vnWeekStart(new Date(now.getTime() + window.minLeadMs))
 }
 
-export function lastBookableWeek(now: Date): Date {
-  return vnWeekStart(new Date(now.getTime() + MAX_ADVANCE_MS))
+/** Tuần cuối được phép xem: tuần chứa thời điểm muộn nhất đặt được (now + maxAdvance). */
+export function lastBookableWeek(now: Date, window: BookingWindow): Date {
+  return vnWeekStart(new Date(now.getTime() + window.maxAdvanceMs))
 }

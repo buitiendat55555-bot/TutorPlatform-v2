@@ -56,7 +56,9 @@ export const booking = {
     legendFree: 'Còn trống',
     legendSelected: 'Đang chọn',
     legendBusy: 'Đã có lịch',
-    rules: 'Đặt trước ít nhất 2 giờ, tối đa 60 ngày.',
+    /** Số lấy từ `/api/config` (`minLeadTimeHours`, `maxAdvanceDays`). */
+    rules: 'Đặt trước ít nhất {hours} giờ, tối đa {days} ngày.',
+    configErrorTitle: 'Chưa tải được quy định đặt lịch',
   },
   summary: {
     title: 'Tóm tắt',

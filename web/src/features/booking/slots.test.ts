@@ -4,6 +4,7 @@ import {
   buildWeekGrid,
   firstBookableWeek,
   isInSelection,
+  lastBookableWeek,
   sessionAmount,
   sessionStarts,
   vnWeekStart,
@@ -12,6 +13,10 @@ import {
 // Thứ Bảy 07/11/2026 10:00 giờ VN (= 03:00Z) — "bây giờ" cố định cho mọi test.
 const NOW = new Date('2026-11-07T03:00:00Z')
 const MONDAY_9_11 = new Date('2026-11-08T17:00:00Z') // 00:00 thứ Hai 09/11 giờ VN
+const HOUR = 60 * 60_000
+const DAY = 24 * HOUR
+/** Cửa sổ mặc định của backend (`/api/config`: 2 giờ, 60 ngày). */
+const WINDOW = { minLeadMs: 2 * HOUR, maxAdvanceMs: 60 * DAY }
 
 const eveningWed = [{ dayOfWeek: 'Wednesday', startTime: '18:00:00', endTime: '21:00:00' }] as const
 
@@ -31,6 +36,7 @@ describe('vnWeekStart', () => {
 describe('buildWeekGrid — lệch giờ VN/UTC', () => {
   it('ô 19:00 thứ Tư 11/11 (giờ VN) có startsAt = 12:00Z', () => {
     const grid = buildWeekGrid({
+      window: WINDOW,
       weekStart: MONDAY_9_11,
       availability: eveningWed,
       busy: [],
@@ -49,6 +55,7 @@ describe('buildWeekGrid — lệch giờ VN/UTC', () => {
 
   it('lịch rảnh sáng sớm thứ Hai (06:00 VN) rơi vào Chủ Nhật theo UTC nhưng vẫn ở cột thứ Hai', () => {
     const grid = buildWeekGrid({
+      window: WINDOW,
       weekStart: MONDAY_9_11,
       availability: [{ dayOfWeek: 'Monday', startTime: '06:00:00', endTime: '08:00:00' }],
       busy: [],
@@ -63,6 +70,7 @@ describe('buildWeekGrid — lệch giờ VN/UTC', () => {
 
   it('khung bận (UTC) khoá đúng ô giờ VN và mọi giờ bắt đầu chồng lên nó', () => {
     const grid = buildWeekGrid({
+      window: WINDOW,
       weekStart: MONDAY_9_11,
       availability: eveningWed,
       // 19:00–20:00 thứ Tư giờ VN
@@ -84,6 +92,7 @@ describe('buildWeekGrid — lệch giờ VN/UTC', () => {
     // 17:30 thứ Tư 11/11 giờ VN
     const now = new Date('2026-11-11T10:30:00Z')
     const grid = buildWeekGrid({
+      window: WINDOW,
       weekStart: MONDAY_9_11,
       availability: eveningWed,
       busy: [],
@@ -99,6 +108,7 @@ describe('buildWeekGrid — lệch giờ VN/UTC', () => {
   it('không cho đặt quá 60 ngày', () => {
     const far = vnWeekStart(new Date(NOW.getTime() + 63 * 86_400_000))
     const grid = buildWeekGrid({
+      window: WINDOW,
       weekStart: far,
       availability: eveningWed,
       busy: [],
@@ -106,6 +116,46 @@ describe('buildWeekGrid — lệch giờ VN/UTC', () => {
       now: NOW,
     })
     expect(grid.days.every((d) => !d.hasFree)).toBe(true)
+  })
+
+  it('mốc theo cửa sổ truyền vào (config), không theo hằng: đặt trước 24 giờ, tối đa 7 ngày', () => {
+    // 17:30 thứ Ba 10/11 giờ VN ⇒ sớm nhất 17:30 thứ Tư 11/11, muộn nhất 17:30 thứ Ba 17/11.
+    const now = new Date('2026-11-10T10:30:00Z')
+    const window = { minLeadMs: 24 * HOUR, maxAdvanceMs: 7 * DAY }
+    const wed = buildWeekGrid({
+      weekStart: MONDAY_9_11,
+      window,
+      availability: eveningWed,
+      busy: [],
+      durationMinutes: 60,
+      now,
+    }).days[2]!
+    expect(wed.cells.get(18 * 60)!.state).toBe('free') // 18:00 thứ Tư ≥ now + 24 giờ (17:30)
+    const tight = buildWeekGrid({
+      weekStart: MONDAY_9_11,
+      window: { minLeadMs: 26 * HOUR, maxAdvanceMs: 7 * DAY },
+      availability: eveningWed,
+      busy: [],
+      durationMinutes: 60,
+      now,
+    }).days[2]!
+    expect(tight.cells.get(19 * 60)!.state).toBe('locked') // 19:00 < now + 26 giờ (19:30)
+    expect(tight.cells.get(19 * 60 + 30)!.state).toBe('free')
+    // Thứ Tư tuần sau (18/11) vượt 7 ngày ⇒ khoá cả ngày.
+    const nextWeek = buildWeekGrid({
+      weekStart: new Date(MONDAY_9_11.getTime() + 7 * DAY),
+      window,
+      availability: eveningWed,
+      busy: [],
+      durationMinutes: 60,
+      now,
+    })
+    expect(nextWeek.days.every((d) => !d.hasFree)).toBe(true)
+    expect(lastBookableWeek(now, window).toISOString()).toBe(
+      new Date(MONDAY_9_11.getTime() + 7 * DAY).toISOString(),
+    )
+    // Cửa sổ 60 ngày ⇒ 09/01/2027 ⇒ tuần bắt đầu 00:00 thứ Hai 04/01/2027 giờ VN.
+    expect(lastBookableWeek(now, WINDOW).toISOString()).toBe('2027-01-03T17:00:00.000Z')
   })
 })
 
@@ -133,7 +183,7 @@ describe('tiện ích', () => {
 
   it('tuần đầu tiên tính theo now + 2 giờ', () => {
     // 23:00 Chủ Nhật 08/11 giờ VN ⇒ +2 giờ là thứ Hai 09/11
-    expect(firstBookableWeek(new Date('2026-11-08T16:00:00Z')).toISOString()).toBe(
+    expect(firstBookableWeek(new Date('2026-11-08T16:00:00Z'), WINDOW).toISOString()).toBe(
       MONDAY_9_11.toISOString(),
     )
   })

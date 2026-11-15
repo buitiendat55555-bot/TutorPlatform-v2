@@ -19,12 +19,19 @@ export interface Policy {
   joinAfterMinutes: number
   joinBeforeMs: number
   joinAfterMs: number
+  /** Đặt trước tối thiểu / tối đa (lưới đặt lịch khoá ô ngoài cửa sổ; API vẫn kiểm lại). */
+  minLeadTimeHours: number
+  maxAdvanceDays: number
+  minLeadMs: number
+  maxAdvanceMs: number
   timeZone: string
 }
 
 export function toPolicy(dto: PublicConfig): Policy {
   const joinBefore = Number(dto.classroomJoinBeforeMinutes)
   const joinAfter = Number(dto.classroomJoinAfterMinutes)
+  const minLead = Number(dto.minLeadTimeHours)
+  const maxAdvance = Number(dto.maxAdvanceDays)
   return {
     paymentTimeoutMinutes: Number(dto.paymentTimeoutMinutes),
     freeCancellationHours: Number(dto.freeCancellationHours),
@@ -33,6 +40,10 @@ export function toPolicy(dto: PublicConfig): Policy {
     joinAfterMinutes: joinAfter,
     joinBeforeMs: joinBefore * 60_000,
     joinAfterMs: joinAfter * 60_000,
+    minLeadTimeHours: minLead,
+    maxAdvanceDays: maxAdvance,
+    minLeadMs: minLead * 60 * 60_000,
+    maxAdvanceMs: maxAdvance * 24 * 60 * 60_000,
     timeZone: dto.timeZone,
   }
 }

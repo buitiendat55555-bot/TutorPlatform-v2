@@ -16,6 +16,8 @@ export function publicConfig(overrides: Record<string, number | string> = {}) {
     classroomJoinBeforeMinutes: 15,
     classroomJoinAfterMinutes: 30,
     timeZone: 'Asia/Ho_Chi_Minh',
+    minLeadTimeHours: 2,
+    maxAdvanceDays: 60,
     ...overrides,
   }
 }
