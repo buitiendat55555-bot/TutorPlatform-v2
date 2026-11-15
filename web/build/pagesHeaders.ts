@@ -12,6 +12,10 @@ export const VNPAY_SANDBOX_ORIGIN = 'https://sandbox.vnpayment.vn'
 /** Nhúng video giới thiệu gia sư (xem `src/features/tutors/videoEmbed.ts`). */
 export const VIDEO_EMBED_ORIGINS = ['https://www.youtube-nocookie.com', 'https://player.vimeo.com']
 
+/** Google Identity Services (nút "Tiếp tục với Google"); chỉ vào CSP khi bật `googleSignIn`. */
+export const GOOGLE_GSI_SCRIPT = 'https://accounts.google.com/gsi/client'
+export const GOOGLE_GSI_PATH = 'https://accounts.google.com/gsi/'
+
 export const PAGES_LINE_LIMIT = 2000
 
 export interface PagesHeadersOptions {
@@ -19,6 +23,8 @@ export interface PagesHeadersOptions {
   apiBaseUrl: string
   /** Origin bổ sung cho `form-action` (mặc định VNPay sandbox). */
   formActionOrigins?: string[]
+  /** Bật khi có `VITE_GOOGLE_CLIENT_ID`: mở CSP tối thiểu cho Google Identity Services. */
+  googleSignIn?: boolean
 }
 
 export interface ApiOrigins {
@@ -53,19 +59,23 @@ export function apiOrigins(apiBaseUrl: string): ApiOrigins {
 export function buildCsp(options: PagesHeadersOptions): string {
   const api = apiOrigins(options.apiBaseUrl)
   const formAction = options.formActionOrigins ?? [VNPAY_SANDBOX_ORIGIN]
+  const google = options.googleSignIn === true
   const directives: [string, string[]][] = [
     ['default-src', ["'self'"]],
     // theme-init.js là tệp tĩnh (không inline) nên không cần 'unsafe-inline' cho script.
-    ['script-src', ["'self'"]],
+    ['script-src', ["'self'", ...(google ? [GOOGLE_GSI_SCRIPT] : [])]],
     // Radix (react-remove-scroll) và sonner chèn thẻ <style> lúc chạy ⇒ cần 'unsafe-inline' cho style.
-    ['style-src', ["'self'", "'unsafe-inline'"]],
+    ['style-src', ["'self'", "'unsafe-inline'", ...(google ? [GOOGLE_GSI_PATH + 'style'] : [])]],
     ['img-src', ["'self'", 'data:', 'blob:', api.http]],
     ['font-src', ["'self'", 'data:']],
     // fetch/SSE tới API + WebSocket của SignalR.
-    ['connect-src', ["'self'", api.http, api.ws]],
+    ['connect-src', ["'self'", api.http, api.ws, ...(google ? [GOOGLE_GSI_PATH] : [])]],
     ['media-src', ["'self'", 'blob:']],
     // PDF bằng chứng (blob:) ở trang duyệt gia sư + video giới thiệu.
-    ['frame-src', ["'self'", 'blob:', ...VIDEO_EMBED_ORIGINS]],
+    [
+      'frame-src',
+      ["'self'", 'blob:', ...VIDEO_EMBED_ORIGINS, ...(google ? [GOOGLE_GSI_PATH] : [])],
+    ],
     ['worker-src', ["'self'", 'blob:']],
     ['manifest-src', ["'self'"]],
     ['object-src', ["'none'"]],
@@ -91,7 +101,11 @@ export function buildPagesHeaders(options: PagesHeadersOptions): string {
       'camera=(self), microphone=(self), display-capture=(self), fullscreen=(self), geolocation=(), payment=(), usb=()',
     ],
     ['X-Frame-Options', 'DENY'],
-    ['Cross-Origin-Opener-Policy', 'same-origin'],
+    // Nút Google mở cửa sổ đăng nhập (popup) nên cần allow-popups; khi tắt Google giữ same-origin.
+    [
+      'Cross-Origin-Opener-Policy',
+      options.googleSignIn ? 'same-origin-allow-popups' : 'same-origin',
+    ],
   ]
   if (api.secure) global.push(['Strict-Transport-Security', 'max-age=31536000; includeSubDomains'])
 

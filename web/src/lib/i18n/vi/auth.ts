@@ -1,5 +1,11 @@
 /** Đăng nhập, đăng ký, xác nhận email, quên/đặt lại mật khẩu, menu tài khoản. */
 export const auth = {
+  google: {
+    divider: 'hoặc',
+    label: 'Đăng nhập bằng Google',
+    loadError: 'Không tải được nút Google. Bạn có thể dùng email và mật khẩu.',
+    failed: 'Không đăng nhập được bằng Google. Thử lại hoặc dùng email nhé.',
+  },
   fields: {
     email: 'Email',
     emailPlaceholder: 'ban@vidu.vn',

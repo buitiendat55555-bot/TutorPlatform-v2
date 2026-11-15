@@ -59,3 +59,29 @@ describe('_headers cho Cloudflare Pages', () => {
     expect(file.split('\n').every((l) => l.length <= PAGES_LINE_LIMIT)).toBe(true)
   })
 })
+
+describe('CSP cho đăng nhập Google (GIS)', () => {
+  it('mặc định không mở origin Google, COOP same-origin', () => {
+    const csp = buildCsp({ apiBaseUrl: 'https://api.example.com' })
+    expect(csp).not.toContain('accounts.google.com')
+    expect(buildPagesHeaders({ apiBaseUrl: 'https://api.example.com' })).toContain(
+      'Cross-Origin-Opener-Policy: same-origin\n',
+    )
+  })
+
+  it('googleSignIn mở đúng script/frame/connect/style của GIS và COOP allow-popups', () => {
+    const options = { apiBaseUrl: 'https://api.example.com', googleSignIn: true }
+    const csp = buildCsp(options)
+    expect(directive(csp, 'script-src')).toEqual([
+      "'self'",
+      'https://accounts.google.com/gsi/client',
+    ])
+    expect(directive(csp, 'frame-src')).toContain('https://accounts.google.com/gsi/')
+    expect(directive(csp, 'connect-src')).toContain('https://accounts.google.com/gsi/')
+    expect(directive(csp, 'style-src')).toContain('https://accounts.google.com/gsi/style')
+    expect(csp).not.toContain('unsafe-eval')
+    expect(buildPagesHeaders(options)).toContain(
+      'Cross-Origin-Opener-Policy: same-origin-allow-popups',
+    )
+  })
+})

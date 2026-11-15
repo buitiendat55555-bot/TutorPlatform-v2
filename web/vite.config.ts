@@ -30,12 +30,14 @@ function requireApiBaseUrl(): Plugin {
  */
 function cloudflarePagesHeaders(): Plugin {
   let apiBaseUrl = ''
+  let googleSignIn = false
   let publicDir = ''
   return {
     name: 'tp-cloudflare-pages-headers',
     apply: 'build',
     configResolved(config) {
       apiBaseUrl = config.env.VITE_API_BASE_URL?.trim() ?? ''
+      googleSignIn = Boolean(config.env.VITE_GOOGLE_CLIENT_ID?.trim())
       publicDir = config.publicDir
     },
     generateBundle(_options, bundle) {
@@ -45,7 +47,7 @@ function cloudflarePagesHeaders(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: '_headers',
-        source: buildPagesHeaders({ apiBaseUrl }),
+        source: buildPagesHeaders({ apiBaseUrl, googleSignIn }),
       })
     },
   }
