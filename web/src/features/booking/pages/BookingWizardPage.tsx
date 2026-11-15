@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Skeleton } from '@/components/ui/skeleton'
+import { usePolicy } from '@/features/config/policy'
 import { useTutor, type TutorProfile } from '@/features/tutors/queries'
 import { cn } from '@/lib/cn'
 import { formatDecimal, formatLongDate, formatTime } from '@/lib/format'
@@ -408,13 +409,18 @@ function ReviewStep({
   summary: ReactNode
   mobileSummary: ReactNode
 }) {
+  const policy = usePolicy()
   const starts = sessionStarts(new Date(state.startsAt!), state.weeks)
   const names = subjectNames(tutor, state.subjectKey)
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="text-xl font-semibold text-foreground">{t.reviewTitle}</h2>
-        <p className="mt-2 max-w-[60ch] text-muted-foreground">{t.reviewNote}</p>
+        <p className="mt-2 max-w-[60ch] text-muted-foreground">
+          {policy
+            ? format(t.reviewNote, { minutes: policy.paymentTimeoutMinutes })
+            : t.reviewNoteGeneric}
+        </p>
       </div>
       <dl className="divide-y divide-border rounded-card border border-border bg-surface">
         <div className="flex items-start justify-between gap-4 p-4">

@@ -120,15 +120,17 @@ export const student = {
   },
   cancel: {
     title: 'Huỷ lịch học này?',
-    policy:
-      'Lịch chờ xác nhận: huỷ lúc nào cũng được hoàn 100%. Lịch đã xác nhận: huỷ trước giờ học ít nhất 24 giờ được hoàn 100% các buổi chưa học.',
+    policy: 'Lịch chưa xác nhận: huỷ lúc nào cũng được hoàn 100% về ví.',
+    policyConfirmed:
+      'Lịch đã xác nhận: huỷ trước {deadline} được hoàn 100% các buổi chưa học về ví.',
     refund: 'Số tiền hoàn về ví',
     refundNone: 'Lịch chưa thanh toán, không có khoản hoàn.',
     sessionsCancelled: '{count} buổi sẽ bị huỷ',
     reason: 'Lý do (không bắt buộc)',
     reasonPlaceholder: 'Ví dụ: trùng lịch thi ở trường',
     reasonTooLong: 'Lý do tối đa 1000 ký tự.',
-    windowPassed: 'Buổi gần nhất bắt đầu trong vòng 24 giờ nên không còn huỷ được.',
+    windowPassed: 'Đã quá hạn huỷ miễn phí ({deadline}) nên không còn huỷ được.',
+    windowPassedGeneric: 'Đã quá hạn huỷ miễn phí nên không còn huỷ được.',
     keep: 'Giữ lịch',
     confirm: 'Huỷ lịch',
     submitting: 'Đang huỷ…',
@@ -150,8 +152,8 @@ export const student = {
   },
   dispute: {
     title: 'Báo vấn đề về buổi học',
-    description:
-      'Khiếu nại dừng việc chuyển tiền buổi {when} cho gia sư tới khi quản trị xem xét. Bạn khiếu nại được trong 24 giờ sau buổi học.',
+    description: 'Khiếu nại dừng việc chuyển tiền buổi {when} cho gia sư tới khi quản trị xem xét.',
+    deadline: 'Bạn khiếu nại được tới {deadline}.',
     reason: 'Chuyện gì đã xảy ra?',
     reasonPlaceholder: 'Ví dụ: gia sư không vào lớp, buổi học kết thúc sớm 30 phút…',
     reasonRequired: 'Vui lòng mô tả vấn đề.',

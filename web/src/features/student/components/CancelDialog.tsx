@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { useCancelBooking, type Booking } from '@/features/booking/queries'
-import { formatVnd } from '@/lib/format'
+import { formatDateTime, formatVnd } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
 
 import { cancelQuote } from '../rules'
@@ -27,7 +27,7 @@ import { cancelSchema, type CancelValues } from '../schemas'
 
 const t = strings.student.cancel
 
-/** Huỷ lịch (học viên): hiện chính sách 24 giờ + số tiền hoàn trước khi xác nhận. */
+/** Huỷ lịch (học viên): hiện hạn huỷ miễn phí (`cancellableUntil`) + số tiền hoàn trước khi xác nhận. */
 export function CancelDialog({
   booking,
   open,
@@ -39,6 +39,8 @@ export function CancelDialog({
 }) {
   const [now] = useState(() => Date.now())
   const quote = cancelQuote(booking, now)
+  // Mốc tuyệt đối từ backend (giờ Việt Nam), không tự cộng trừ số giờ ở client.
+  const deadline = booking.cancellableUntil ? formatDateTime(booking.cancellableUntil) : null
   const cancel = useCancelBooking(booking.id)
   const {
     register,
@@ -74,10 +76,18 @@ export function CancelDialog({
         <form noValidate onSubmit={submit} className="grid gap-5">
           <DialogHeader>
             <DialogTitle>{t.title}</DialogTitle>
-            <DialogDescription>{t.policy}</DialogDescription>
+            <DialogDescription>
+              {booking.status === 'Confirmed' && deadline
+                ? format(t.policyConfirmed, { deadline })
+                : t.policy}
+            </DialogDescription>
           </DialogHeader>
           {cancel.isError && <InlineAlert>{getErrorMessage(cancel.error)}</InlineAlert>}
-          {quote.windowPassed && <InlineAlert>{t.windowPassed}</InlineAlert>}
+          {quote.windowPassed && (
+            <InlineAlert>
+              {deadline ? format(t.windowPassed, { deadline }) : t.windowPassedGeneric}
+            </InlineAlert>
+          )}
           <div className="grid gap-1 rounded-card border border-border p-4 text-sm">
             <dl className="flex items-baseline justify-between gap-4">
               <dt className="text-muted-foreground">{t.refund}</dt>

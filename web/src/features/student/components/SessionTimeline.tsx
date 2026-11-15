@@ -11,7 +11,16 @@ import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
 
-import { canDispute, canJoin, joinWindow, nextSessionId, sessionPhase } from '../rules'
+import { usePolicy } from '@/features/config/policy'
+
+import {
+  canDispute,
+  canJoin,
+  joinWindow,
+  nextSessionId,
+  OPENS_SOON_HINT_MS,
+  sessionPhase,
+} from '../rules'
 
 const t = strings.student
 const d = t.detail
@@ -32,7 +41,8 @@ function statusText(session: BookingSession, phase: ReturnType<typeof sessionPha
 
 /**
  * Timeline dọc các buổi (thiết kế §4.7): chấm đặc = đã chốt, vòng = chưa học, buổi kế tiếp viền
- * `primary`. "Vào lớp" chỉ trong cửa sổ −15/+30 phút; buổi đã chốt ≤ 24 giờ có "Báo vấn đề".
+ * `primary`. "Vào lớp" chỉ trong cửa sổ vào lớp (theo `GET /api/config`); buổi đã chốt còn trước
+ * `releaseAfter` có "Báo vấn đề".
  */
 export function SessionTimeline({
   booking,
@@ -48,6 +58,7 @@ export function SessionTimeline({
   /** Hành động thêm cho từng buổi (gia sư: chốt hoàn thành/vắng mặt). */
   sessionAction?: (session: BookingSession) => ReactNode
 }) {
+  const policy = usePolicy()
   const nextId = nextSessionId(booking, now)
   const sessions = [...booking.sessions].sort(
     (a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime(),
@@ -57,10 +68,10 @@ export function SessionTimeline({
     <ol aria-label={d.sessionsLabel} className="relative flex flex-col">
       {sessions.map((s, i) => {
         const phase = sessionPhase(s, nextId, now)
-        const joinable = canJoin(booking, s, now)
+        const joinable = canJoin(booking, s, now, policy)
         const done = phase === 'done'
         const highlight = phase === 'upcoming' || phase === 'live'
-        const opensAt = joinWindow(s).from
+        const opensAt = policy ? joinWindow(s, policy).from : null
         const last = i === sessions.length - 1
         return (
           <li key={s.id} className="relative flex gap-4 pb-6 last:pb-0">
@@ -132,7 +143,8 @@ export function SessionTimeline({
                   booking.status === 'Confirmed' &&
                   booking.mode === 'Online' &&
                   phase === 'upcoming' &&
-                  opensAt - now < 24 * 60 * 60_000 && (
+                  opensAt !== null &&
+                  opensAt - now < OPENS_SOON_HINT_MS && (
                     <span className="text-sm text-muted-foreground tabular-nums">
                       {format(t.bookings.joinOpensAt, { time: formatTime(opensAt) })}
                     </span>

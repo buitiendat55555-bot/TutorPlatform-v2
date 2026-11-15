@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthState } from '@/features/auth'
 import { StartChatButton } from '@/features/chat'
+import { usePolicy } from '@/features/config/policy'
 import { format, strings } from '@/lib/i18n/vi'
 
 import { AvailabilityWeek } from '../components/AvailabilityWeek'
@@ -90,6 +91,7 @@ export function TutorProfilePage() {
   const { id = '' } = useParams()
   const query = useTutor(id)
   const nextFree = useNextFree(query.data)
+  const policy = usePolicy()
 
   if (query.isPending) return <ProfileSkeleton />
   if (query.isError) {
@@ -247,7 +249,11 @@ export function TutorProfilePage() {
               <BookActions tutor={tutor} />
               <div className="flex gap-3 border-t border-dashed border-border pt-4 text-sm text-muted-foreground">
                 <ShieldCheckIcon size={20} aria-hidden="true" className="shrink-0 text-primary" />
-                <p>{t.escrowNote}</p>
+                <p>
+                  {policy
+                    ? format(t.escrowNote, { hours: policy.freeCancellationHours })
+                    : t.escrowNoteGeneric}
+                </p>
               </div>
             </div>
           </div>

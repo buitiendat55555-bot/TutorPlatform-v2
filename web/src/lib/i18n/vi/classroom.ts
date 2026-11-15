@@ -9,7 +9,7 @@ export const classroom = {
   errorTitle: 'Chưa mở được phòng học',
   ended: {
     title: 'Buổi học đã kết thúc',
-    body: 'Phòng học chỉ mở từ 15 phút trước giờ học tới 30 phút sau khi kết thúc.',
+    body: 'Phòng học của buổi này chỉ mở từ {from} tới {until}.',
     unavailable: 'Buổi học đã kết thúc hoặc không còn mở (lịch bị huỷ, từ chối hoặc đã chốt).',
     back: 'Về lịch học',
   },

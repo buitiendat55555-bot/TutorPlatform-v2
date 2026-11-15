@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { components } from '@/api/generated/schema'
 import { booking, BOOKING_ID, signInStudent } from '@/test/fixtures/booking'
-import { apiUrl, problem, server } from '@/test/msw'
+import { apiUrl, problem, publicConfig, server } from '@/test/msw'
 import { renderRoute } from '@/test/render'
 
 import { cancelQuote, canDispute, canJoin, canReview } from './rules'
@@ -80,30 +80,50 @@ afterEach(() => {
 describe('rules', () => {
   const now = NOW.getTime()
 
-  it('cửa sổ vào lớp −15/+30 phút, chỉ lịch đã xác nhận', () => {
+  it('cửa sổ vào lớp theo config (−15/+30 phút), chỉ lịch đã xác nhận', () => {
     const s = session()
+    const policy = { joinBeforeMs: 15 * 60_000, joinAfterMs: 30 * 60_000 }
     const confirmed = { status: 'Confirmed' as const, mode: 'Online' as const }
-    expect(canJoin(confirmed, s, new Date('2026-11-11T11:44:59Z').getTime())).toBe(false)
-    expect(canJoin(confirmed, s, new Date('2026-11-11T11:45:00Z').getTime())).toBe(true)
-    expect(canJoin(confirmed, s, new Date('2026-11-11T14:00:00Z').getTime())).toBe(true)
-    expect(canJoin(confirmed, s, new Date('2026-11-11T14:00:01Z').getTime())).toBe(false)
-    expect(canJoin({ status: 'Pending', mode: 'Online' }, s, now)).toBe(false)
+    const at = (iso: string) => new Date(iso).getTime()
+    expect(canJoin(confirmed, s, at('2026-11-11T11:44:59Z'), policy)).toBe(false)
+    expect(canJoin(confirmed, s, at('2026-11-11T11:45:00Z'), policy)).toBe(true)
+    expect(canJoin(confirmed, s, at('2026-11-11T14:00:00Z'), policy)).toBe(true)
+    expect(canJoin(confirmed, s, at('2026-11-11T14:00:01Z'), policy)).toBe(false)
+    expect(canJoin({ status: 'Pending', mode: 'Online' }, s, now, policy)).toBe(false)
     expect(
-      canJoin(
-        { status: 'Confirmed', mode: 'Offline' },
-        s,
-        new Date('2026-11-11T11:50:00Z').getTime(),
-      ),
+      canJoin({ status: 'Confirmed', mode: 'Offline' }, s, at('2026-11-11T11:50:00Z'), policy),
     ).toBe(false)
   })
 
-  it('huỷ: lịch chờ hoàn hết; lịch đã xác nhận trong 24 giờ thì không huỷ được', () => {
+  it('cửa sổ vào lớp đổi theo config, chưa có config ⇒ ẩn nút', () => {
+    const s = session()
+    const confirmed = { status: 'Confirmed' as const, mode: 'Online' as const }
+    const wide = { joinBeforeMs: 60 * 60_000, joinAfterMs: 0 }
+    expect(canJoin(confirmed, s, new Date('2026-11-11T11:00:00Z').getTime(), wide)).toBe(true)
+    expect(canJoin(confirmed, s, new Date('2026-11-11T13:30:01Z').getTime(), wide)).toBe(false)
+    expect(canJoin(confirmed, s, new Date('2026-11-11T11:50:00Z').getTime(), undefined)).toBe(false)
+  })
+
+  it('huỷ: lịch chờ hoàn hết; lịch đã xác nhận theo mốc cancellableUntil của API', () => {
     const pending = booking({ status: 'Pending', sessions: [session()] })
     expect(cancelQuote(pending, now)).toMatchObject({ allowed: true, refund: 375000 })
-    const soon = booking({ status: 'Confirmed', sessions: [session()] })
+    const soon = booking({
+      status: 'Confirmed',
+      sessions: [session()],
+      cancellableUntil: '2026-11-10T12:00:00Z',
+    })
     expect(cancelQuote(soon, now)).toMatchObject({ allowed: false, windowPassed: true })
+    // Đúng mốc vẫn huỷ được (backend: next − now ≥ cửa sổ); qua 1 ms thì không.
+    const edge = booking({
+      status: 'Confirmed',
+      sessions: [session()],
+      cancellableUntil: NOW.toISOString(),
+    })
+    expect(cancelQuote(edge, now)).toMatchObject({ allowed: true })
+    expect(cancelQuote(edge, now + 1)).toMatchObject({ allowed: false, windowPassed: true })
     const later = booking({
       status: 'Confirmed',
+      cancellableUntil: '2026-11-17T12:00:00Z',
       sessions: [
         session({
           id: 'past',
@@ -178,6 +198,49 @@ describe('MyBookingsPage', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Bị từ chối' }))
     await waitFor(() => expect(statuses.at(-1)).toBe('Rejected'))
     expect(router.state.location.search).toBe('?tab=da-huy&loai=Rejected')
+  })
+
+  it('dòng lịch trong cửa sổ vào lớp ⇒ link thẳng tới phòng của nextSessionId', async () => {
+    server.use(
+      http.get(apiUrl('/api/bookings'), () =>
+        HttpResponse.json(
+          paged([
+            summary({
+              nextSessionId: 's9',
+              nextSessionStartsAt: '2026-11-11T12:00:00Z',
+              nextSessionEndsAt: '2026-11-11T13:30:00Z',
+            }),
+          ]),
+        ),
+      ),
+    )
+    renderRoute('/hoc-vien/lich-hoc')
+    expect(await screen.findByRole('link', { name: 'Vào lớp' })).toHaveAttribute(
+      'href',
+      '/phong-hoc/s9',
+    )
+  })
+
+  it('cửa sổ vào lớp theo /api/config: mở trước 5 phút ⇒ 18:50 chưa vào, hiện giờ mở', async () => {
+    server.use(
+      http.get(apiUrl('/api/config'), () =>
+        HttpResponse.json(publicConfig({ classroomJoinBeforeMinutes: 5 })),
+      ),
+      http.get(apiUrl('/api/bookings'), () =>
+        HttpResponse.json(
+          paged([
+            summary({
+              nextSessionId: 's9',
+              nextSessionStartsAt: '2026-11-11T12:00:00Z',
+              nextSessionEndsAt: '2026-11-11T13:30:00Z',
+            }),
+          ]),
+        ),
+      ),
+    )
+    renderRoute('/hoc-vien/lich-hoc')
+    expect(await screen.findByText('Mở lúc 18:55')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Vào lớp' })).not.toBeInTheDocument()
   })
 
   it('rỗng ⇒ minh hoạ + nút tìm gia sư; lỗi ⇒ thử lại', async () => {
@@ -266,7 +329,7 @@ describe('BookingDetailPage', () => {
     const { queryClient } = renderRoute(DETAIL)
     await userEvent.click(await screen.findByRole('button', { name: 'Huỷ lịch' }))
     const dialog = await screen.findByRole('dialog', { name: 'Huỷ lịch học này?' })
-    expect(within(dialog).getByText(/huỷ trước giờ học ít nhất 24 giờ/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/Lịch chưa xác nhận: huỷ lúc nào/)).toBeInTheDocument()
     expect(within(dialog).getByText('375.000 ₫')).toBeInTheDocument()
     await userEvent.type(within(dialog).getByLabelText('Lý do (không bắt buộc)'), 'Trùng lịch thi')
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
@@ -279,12 +342,17 @@ describe('BookingDetailPage', () => {
     expect(await screen.findByText('Bạn đã huỷ lịch này.')).toBeInTheDocument()
   })
 
-  it('lịch đã xác nhận còn < 24 giờ ⇒ nút huỷ bị khoá kèm lý do', async () => {
-    mockDetail()
+  it('lịch đã xác nhận quá cancellableUntil ⇒ nút huỷ bị khoá, hiện đúng mốc từ API', async () => {
+    mockDetail({ cancellableUntil: '2026-11-10T12:00:00Z' })
     renderRoute(DETAIL)
     await userEvent.click(await screen.findByRole('button', { name: 'Huỷ lịch' }))
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText(/không còn huỷ được/)).toBeInTheDocument()
+    expect(
+      within(dialog).getByText(
+        'Đã quá hạn huỷ miễn phí (10/11/2026 19:00) nên không còn huỷ được.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByText(/huỷ trước 10\/11\/2026 19:00/)).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Huỷ lịch' })).toBeDisabled()
   })
 

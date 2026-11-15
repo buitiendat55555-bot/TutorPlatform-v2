@@ -167,7 +167,11 @@ export function TutorCard({
         className,
       )}
     >
-      <Avatar id={tutor.id} src={tutor.avatarUrl} className="size-[72px] sm:row-span-2 sm:size-28" />
+      <Avatar
+        id={tutor.id}
+        src={tutor.avatarUrl}
+        className="size-[72px] sm:row-span-2 sm:size-28"
+      />
       <div className="flex min-w-0 flex-col gap-1.5">
         <h3 className="text-xl font-semibold text-foreground">{link}</h3>
         <Meta tutor={tutor} />

@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { BookingSummary } from '@/features/booking/components/BookingSummary'
 import { HoldCountdown } from '@/features/booking/components/HoldCountdown'
 import { useBooking, type Booking } from '@/features/booking/queries'
-import { PAYMENT_HOLD_MS } from '@/features/booking/slots'
+import { usePolicy } from '@/features/config/policy'
 import { useWallet } from '@/features/wallet/queries'
 import { redirectTo } from '@/lib/browser'
 import { formatVnd, toMoney } from '@/lib/format'
@@ -30,8 +30,9 @@ type Method = 'vnpay' | 'wallet'
 const cardClass =
   'flex cursor-pointer items-start gap-3 rounded-card border border-border bg-surface p-4 transition-colors has-[[data-state=checked]]:border-2 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary-soft has-[[data-state=checked]]:p-[15px] has-[:disabled]:cursor-not-allowed'
 
-function holdExpiresAt(booking: Booking) {
-  return new Date(new Date(booking.createdAt).getTime() + PAYMENT_HOLD_MS)
+/** Hạn giữ chỗ do backend tính (`paymentExpiresAt`); `null` khi lịch không còn chờ thanh toán. */
+function holdExpiresAt(booking: Booking): Date | null {
+  return booking.paymentExpiresAt ? new Date(booking.paymentExpiresAt) : null
 }
 
 function Summary({ booking }: { booking: Booking }) {
@@ -56,6 +57,7 @@ export function CheckoutPage() {
   const { id = '' } = useParams()
   const booking = useBooking(id)
   const wallet = useWallet()
+  const policy = usePolicy()
   const createPayment = useCreatePayment(id)
   const payWallet = usePayWithWallet(id)
   const [method, setMethod] = useState<Method>('vnpay')
@@ -117,9 +119,11 @@ export function CheckoutPage() {
     )
   }
 
+  const holdUntil = holdExpiresAt(b)
   const isExpired =
     b.status === 'Expired' ||
-    (b.status === 'AwaitingPayment' && (expired || holdExpiresAt(b).getTime() <= mountedAt))
+    (b.status === 'AwaitingPayment' &&
+      (expired || (holdUntil !== null && holdUntil.getTime() <= mountedAt)))
   if (isExpired) {
     return (
       <div className="py-4 md:py-8">
@@ -187,7 +191,9 @@ export function CheckoutPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t.title}
-        actions={<HoldCountdown expiresAt={holdExpiresAt(b)} onExpire={onExpire} />}
+        actions={
+          holdUntil ? <HoldCountdown expiresAt={holdUntil} onExpire={onExpire} /> : undefined
+        }
       />
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
@@ -255,7 +261,11 @@ export function CheckoutPage() {
               </Label>
             </RadioGroup>
           </fieldset>
-          <p className="text-sm text-muted-foreground">{t.policy}</p>
+          {policy && (
+            <p className="text-sm text-muted-foreground">
+              {format(t.policy, { hours: policy.freeCancellationHours })}
+            </p>
+          )}
           <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t border-border bg-surface px-4 py-3 sm:-mx-6 sm:px-6 md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
             <Button onClick={pay} disabled={busy} className="w-full md:ml-auto md:flex md:w-auto">
               {createPayment.isSuccess

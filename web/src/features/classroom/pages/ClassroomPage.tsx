@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ClassroomAssistant } from '@/features/ai'
 import { useAuthState } from '@/features/auth'
 import { cn } from '@/lib/cn'
-import { formatTime } from '@/lib/format'
+import { formatDateTime, formatTime } from '@/lib/format'
 import { useMediaQuery, useNow } from '@/lib/hooks'
 import { format, strings } from '@/lib/i18n/vi'
 import { getRealtimeErrorMessage, hubManager, type HubStatus } from '@/lib/realtime'
@@ -37,6 +37,14 @@ import { usePeerConnection } from '../webrtc/usePeerConnection'
 import { Whiteboard } from '../whiteboard/Whiteboard'
 
 const t = strings.classroom
+
+/** Cửa sổ vào lớp lấy thẳng mốc của server (`canJoinFrom/Until`), giờ Việt Nam. */
+function windowText(info: Pick<ClassroomSession, 'canJoinFrom' | 'canJoinUntil'>) {
+  return format(t.ended.body, {
+    from: formatDateTime(info.canJoinFrom),
+    until: formatDateTime(info.canJoinUntil),
+  })
+}
 
 function homeFor(role: string | null) {
   return role === 'Tutor' ? '/gia-su-cua-toi/lich-day' : '/hoc-vien/lich-hoc'
@@ -207,7 +215,7 @@ function Room({
     return (
       <EndedScreen
         role={info.myRole}
-        body={room.ended === 'classroom.outside_window' ? t.ended.body : t.ended.unavailable}
+        body={room.ended === 'classroom.outside_window' ? windowText(info) : t.ended.unavailable}
       />
     )
 
@@ -437,7 +445,7 @@ export function ClassroomPage() {
 
   const info = query.data
   if (now > Date.parse(info.canJoinUntil))
-    return <EndedScreen role={activeRole} body={t.ended.body} />
+    return <EndedScreen role={activeRole} body={windowText(info)} />
 
   if (!entered)
     return (

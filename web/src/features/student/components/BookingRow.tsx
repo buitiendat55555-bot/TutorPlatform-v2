@@ -1,22 +1,18 @@
 import { VideoCameraIcon } from '@phosphor-icons/react'
-import { useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 
-import { api } from '@/api/client'
 import { Money } from '@/components/Money'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
-import { bookingKeys, type BookingSummary } from '@/features/booking/queries'
+import type { BookingSummary } from '@/features/booking/queries'
+import { usePolicy } from '@/features/config/policy'
 import { formatTime, shortWeekday, toVnDate } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
 
-import { BOOKING_TONE, canJoin, JOIN_AFTER_MS, JOIN_BEFORE_MS } from '../rules'
+import { BOOKING_TONE, canJoin, joinWindow, OPENS_SOON_HINT_MS } from '../rules'
 
 const t = strings.student
-
-/** Buổi dài nhất 180 phút: danh sách chỉ có giờ bắt đầu, không có giờ kết thúc. */
-const MAX_SESSION_MS = 180 * 60_000
 
 /** Ô ngày kiểu "trang lịch" (serif, số to) — chữ ký thị giác của Lịch học. */
 export function DateTile({ value, muted = false }: { value: string | null; muted?: boolean }) {
@@ -55,33 +51,14 @@ export function DateTile({ value, muted = false }: { value: string | null; muted
   )
 }
 
-/** "Vào lớp" từ danh sách: tải chi tiết lấy đúng buổi trong cửa sổ rồi mở phòng học. */
-function JoinButton({ bookingId }: { bookingId: string }) {
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
-  const [busy, setBusy] = useState(false)
-  const join = async () => {
-    setBusy(true)
-    try {
-      const booking = await queryClient.fetchQuery({
-        queryKey: bookingKeys.detail(bookingId),
-        queryFn: async () =>
-          (await api.GET('/api/bookings/{id}', { params: { path: { id: bookingId } } })).data!,
-        staleTime: 0,
-      })
-      const now = Date.now()
-      const session = booking.sessions.find((s) => canJoin(booking, s, now))
-      void navigate(session ? `/phong-hoc/${session.id}` : `/bookings/${bookingId}`)
-    } catch {
-      void navigate(`/bookings/${bookingId}`)
-    } finally {
-      setBusy(false)
-    }
-  }
+/** "Vào lớp" từ danh sách: mở thẳng phòng học của buổi kế tiếp (`nextSessionId` trong DTO). */
+function JoinButton({ sessionId }: { sessionId: string }) {
   return (
-    <Button size="sm" onClick={join} disabled={busy}>
-      <VideoCameraIcon aria-hidden="true" />
-      {t.bookings.join}
+    <Button asChild size="sm">
+      <Link to={`/phong-hoc/${sessionId}`}>
+        <VideoCameraIcon aria-hidden="true" />
+        {t.bookings.join}
+      </Link>
     </Button>
   )
 }
@@ -103,15 +80,20 @@ export function BookingRow({
   action?: ReactNode
 }) {
   const b = booking
-  const next = b.nextSessionStartsAt ? new Date(b.nextSessionStartsAt).getTime() : null
-  const confirmed = b.status === 'Confirmed' && b.mode === 'Online'
-  const inWindow =
-    confirmed &&
-    next !== null &&
-    now >= next - JOIN_BEFORE_MS &&
-    now <= next + MAX_SESSION_MS + JOIN_AFTER_MS
+  const policy = usePolicy()
+  const next =
+    b.nextSessionId && b.nextSessionStartsAt && b.nextSessionEndsAt
+      ? { id: b.nextSessionId, startsAt: b.nextSessionStartsAt, endsAt: b.nextSessionEndsAt }
+      : null
+  const inWindow = next !== null && canJoin(b, { status: 'Scheduled', ...next }, now, policy)
+  const opensAt = next && policy ? joinWindow(next, policy).from : null
   const opensSoon =
-    confirmed && next !== null && !inWindow && next - JOIN_BEFORE_MS - now < 24 * 60 * 60_000
+    b.status === 'Confirmed' &&
+    b.mode === 'Online' &&
+    !inWindow &&
+    opensAt !== null &&
+    opensAt > now &&
+    opensAt - now < OPENS_SOON_HINT_MS
   const sessions = Number(b.sessionCount)
   const title = format(as === 'student' ? t.bookings.withTutor : t.bookings.withStudent, {
     subject: b.subjectName,
@@ -150,10 +132,10 @@ export function BookingRow({
         </div>
         <div className="flex flex-wrap items-center gap-3 md:justify-end">
           <StatusBadge tone={BOOKING_TONE[b.status]}>{t.status[b.status]}</StatusBadge>
-          {inWindow && <JoinButton bookingId={b.id} />}
-          {opensSoon && next !== null && (
+          {inWindow && next && <JoinButton sessionId={next.id} />}
+          {opensSoon && opensAt !== null && (
             <span className="text-sm text-muted-foreground tabular-nums">
-              {format(t.bookings.joinOpensAt, { time: formatTime(next - JOIN_BEFORE_MS) })}
+              {format(t.bookings.joinOpensAt, { time: formatTime(opensAt) })}
             </span>
           )}
           {action}

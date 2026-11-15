@@ -18,8 +18,6 @@ export const MIN_LEAD_MS = 2 * 60 * 60_000
 export const MAX_ADVANCE_MS = 60 * 24 * 60 * 60_000
 export const DURATIONS = [60, 90, 120, 150, 180] as const
 export const MAX_WEEKS = 12
-/** Giữ chỗ chờ thanh toán (`Payments:PaymentTimeoutMinutes`, mặc định 15) — API chưa trả hạn. */
-export const PAYMENT_HOLD_MS = 15 * 60_000
 
 const DAY_MS = 24 * 60 * 60_000
 const WEEK_MS = 7 * DAY_MS
