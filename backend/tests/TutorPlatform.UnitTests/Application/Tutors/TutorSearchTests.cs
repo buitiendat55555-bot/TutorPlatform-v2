@@ -193,7 +193,9 @@ public class TutorSearchTests
         var result = await new GetPublicTutorProfileQueryHandler(
             _ctx.Db,
             _users,
-            _ctx.Executor
+            _ctx.Executor,
+            TimeProvider.System,
+            BookingSettings.CreateDefault()
         ).Handle(new GetPublicTutorProfileQuery(pending.Id), Ct);
 
         result.Error!.Code.ShouldBe("tutor.not_found");

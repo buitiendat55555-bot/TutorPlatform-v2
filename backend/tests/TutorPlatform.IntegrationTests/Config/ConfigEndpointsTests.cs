@@ -25,5 +25,7 @@ public class ConfigEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         config.ClassroomJoinBeforeMinutes.ShouldBe(15);
         config.ClassroomJoinAfterMinutes.ShouldBe(30);
         config.TimeZone.ShouldBe("Asia/Ho_Chi_Minh");
+        config.MinLeadTimeHours.ShouldBe(2);
+        config.MaxAdvanceDays.ShouldBe(60);
     }
 }

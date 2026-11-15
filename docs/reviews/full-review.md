@@ -314,3 +314,9 @@ Thấp:
 1. `nextAvailableAt` (`DateTimeOffset?`) trong `TutorSummaryDto` (tìm kiếm và gợi ý gia sư AI): khung giờ trống gần nhất thật = lịch rảnh hằng tuần trừ buổi đang giữ chỗ (lịch chờ thanh toán còn hạn, chờ gia sư, đã xác nhận; giữ chỗ quá hạn mà job chưa nhả thì không tính), từ "bây giờ + 2 giờ" tới 14 ngày, đủ 60 phút, bắt đầu ở bội số 30 phút theo giờ VN; `null` khi không có. Hai truy vấn gộp cho cả trang (không N+1); tận dụng chỉ mục GiST của ràng buộc loại trừ `ex_booking_sessions_tutor_no_overlap` nên không thêm chỉ mục.
 2. `avatarUrl` (`string?`) trong `TutorSummaryDto`, `PublicTutorProfileDto`, `CurrentUserDto`: `null` khi chưa có ảnh (không bịa). Ảnh gia sư công khai ở `GET /api/tutors/{id}/avatar` (theo id hồ sơ, không lộ id người dùng, chỉ gia sư đã duyệt); ảnh tài khoản ở `GET /api/users/{id}/avatar` (cần đăng nhập). Tải/đổi/gỡ chỉ của chính mình: `PUT` và `DELETE /api/users/me/avatar` (không nhận id từ client ⇒ không có IDOR), PNG/JPEG/WebP nhận diện bằng magic bytes, tối đa 2 MB, lưu qua `IFileStorage`; ảnh cũ bị xoá khi đổi. Migration mới `AddUserAvatarKey` (cột `users.avatar_key`, nullable).
 3. `tutorId` trong `PaymentDto` (id hồ sơ gia sư của lịch): web có thể bỏ cách vòng tra `GET /api/bookings/{id}` ở nút "Đặt lại".
+
+### Bổ sung phần C (backend, 2026-11-15)
+
+4. `nextAvailableAt` thêm vào `PublicTutorProfileDto` (hồ sơ công khai), dùng lại `TutorNextAvailabilityLoader` của thẻ tìm kiếm (không nhân bản logic).
+5. `avatarUrl` thêm vào `counterpart` của hội thoại chat, `counterpartAvatarUrl` trong `BookingSummaryDto`, `studentAvatarUrl`/`tutorAvatarUrl` trong `BookingDto`. Gia sư dùng URL theo id hồ sơ (không lộ id người dùng); học viên dùng `/api/users/{id}/avatar` (cần đăng nhập, id đã có sẵn trong DTO). Chỉ người trong cuộc đọc được các DTO này (người ngoài 404) nên không lộ URL; `null` khi chưa có ảnh.
+6. `GET /api/config` thêm `minLeadTimeHours` và `maxAdvanceDays` lấy từ `BookingPolicy` thật. Không có migration.

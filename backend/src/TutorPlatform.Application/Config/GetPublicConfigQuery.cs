@@ -8,7 +8,7 @@ namespace TutorPlatform.Application.Config;
 
 /// <summary>
 /// Hằng chính sách công khai (không bí mật) để web/mobile hiển thị đúng thay vì nhân bản cứng (M2): giữ chỗ chờ thanh
-/// toán, cửa sổ huỷ miễn phí, cửa sổ khiếu nại, cửa sổ vào lớp và múi giờ. Mốc tuyệt đối theo từng lịch nằm ở
+/// toán, cửa sổ huỷ miễn phí, cửa sổ khiếu nại, cửa sổ vào lớp và múi giờ, thời gian báo trước tối thiểu và số ngày đặt trước tối đa. Mốc tuyệt đối theo từng lịch nằm ở
 /// <c>paymentExpiresAt</c>/<c>cancellableUntil</c> của DTO lịch đặt.
 /// </summary>
 public sealed record GetPublicConfigQuery : IQuery<Result<PublicConfigDto>>;
@@ -19,7 +19,9 @@ public sealed record PublicConfigDto(
     int DisputeWindowHours,
     int ClassroomJoinBeforeMinutes,
     int ClassroomJoinAfterMinutes,
-    string TimeZone
+    string TimeZone,
+    int MinLeadTimeHours,
+    int MaxAdvanceDays
 );
 
 public sealed class GetPublicConfigQueryHandler(
@@ -38,7 +40,9 @@ public sealed class GetPublicConfigQueryHandler(
                 booking.Policy.DisputeWindowHours,
                 (int)classroom.JoinBefore.TotalMinutes,
                 (int)classroom.JoinAfter.TotalMinutes,
-                BookingPolicy.TimeZoneId
+                BookingPolicy.TimeZoneId,
+                BookingPolicy.MinLeadTimeHours,
+                BookingPolicy.MaxAdvanceDays
             )
         );
 }

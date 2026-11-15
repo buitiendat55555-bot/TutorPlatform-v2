@@ -1888,6 +1888,8 @@ export interface components {
             paymentExpiresAt: null | string;
             /** Format: date-time */
             cancellableUntil: null | string;
+            studentAvatarUrl?: null | string;
+            tutorAvatarUrl?: null | string;
         };
         /** @enum {unknown} */
         BookingMode: "Online" | "Offline";
@@ -1943,6 +1945,7 @@ export interface components {
             paymentExpiresAt: null | string;
             /** Format: date-time */
             cancellableUntil: null | string;
+            counterpartAvatarUrl?: null | string;
         };
         /** @enum {unknown} */
         BookingType: "Single" | "Recurring";
@@ -1999,6 +2002,7 @@ export interface components {
             role: string;
             /** Format: uuid */
             tutorProfileId: null | string;
+            avatarUrl?: null | string;
         };
         ConversationDto: {
             /** Format: uuid */
@@ -2580,6 +2584,10 @@ export interface components {
             /** Format: int32 */
             classroomJoinAfterMinutes: number | string;
             timeZone: string;
+            /** Format: int32 */
+            minLeadTimeHours: number | string;
+            /** Format: int32 */
+            maxAdvanceDays: number | string;
         };
         PublicTutorProfileDto: {
             /** Format: uuid */
@@ -2600,6 +2608,8 @@ export interface components {
             subjects: components["schemas"]["TutorSubjectDto"][];
             availability: components["schemas"]["AvailabilitySlotDto"][];
             avatarUrl?: null | string;
+            /** Format: date-time */
+            nextAvailableAt?: null | string;
         };
         QuizAnswerResultDto: {
             /** Format: int32 */

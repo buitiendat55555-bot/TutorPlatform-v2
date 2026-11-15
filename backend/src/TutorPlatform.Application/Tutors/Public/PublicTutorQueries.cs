@@ -1,5 +1,6 @@
 using FluentValidation;
 using Mediator;
+using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Application.Common.Results;
@@ -86,7 +87,8 @@ public sealed record PublicTutorProfileDto(
     int ReviewCount,
     IReadOnlyList<TutorSubjectDto> Subjects,
     IReadOnlyList<AvailabilitySlotDto> Availability,
-    string? AvatarUrl = null
+    string? AvatarUrl = null,
+    DateTimeOffset? NextAvailableAt = null
 );
 
 /// <summary>Chi tiết công khai của một gia sư đã duyệt.</summary>
@@ -96,7 +98,9 @@ public sealed record GetPublicTutorProfileQuery(Guid TutorProfileId)
 public sealed class GetPublicTutorProfileQueryHandler(
     IAppDbContext db,
     IUserDirectory users,
-    IQueryExecutor executor
+    IQueryExecutor executor,
+    TimeProvider time,
+    BookingSettings settings
 ) : IQueryHandler<GetPublicTutorProfileQuery, Result<PublicTutorProfileDto>>
 {
     public async ValueTask<Result<PublicTutorProfileDto>> Handle(
@@ -124,6 +128,15 @@ public sealed class GetPublicTutorProfileQueryHandler(
             cancellationToken
         );
 
+        var next = await TutorNextAvailabilityLoader.LoadAsync(
+            db,
+            executor,
+            [id],
+            time.GetUtcNow(),
+            settings,
+            cancellationToken
+        );
+
         return new PublicTutorProfileDto(
             row.Id,
             row.FullName,
@@ -137,7 +150,8 @@ public sealed class GetPublicTutorProfileQueryHandler(
             row.ReviewCount,
             subjects.GetValueOrDefault(id) ?? [],
             availability,
-            AvatarUrls.ForTutor(row.Id, row.AvatarKey)
+            AvatarUrls.ForTutor(row.Id, row.AvatarKey),
+            next.TryGetValue(id, out var nextAt) ? nextAt : null
         );
     }
 }
