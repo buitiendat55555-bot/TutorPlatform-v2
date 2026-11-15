@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
+import 'package:tutorplatform/core/auth/app_role.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
@@ -13,6 +14,7 @@ import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/app_avatar.dart';
 import 'package:tutorplatform/features/account/domain/avatar_rules.dart';
 import 'package:tutorplatform/features/account/presentation/widgets/role_switcher.dart';
+import 'package:tutorplatform/features/assignments/presentation/widgets/assignments_entry.dart';
 import 'package:tutorplatform/features/chat/data/attachment_services.dart';
 import 'package:tutorplatform/features/gamification/presentation/widgets/level_chip.dart';
 import 'package:tutorplatform/features/notifications/presentation/widgets/notification_bell.dart';
@@ -218,6 +220,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             const LevelChip(),
+            const SizedBox(height: AppSpacing.md),
+            AssignmentsEntry(forTutor: auth.activeRole == AppRole.tutor),
             const SizedBox(height: AppSpacing.xl),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(

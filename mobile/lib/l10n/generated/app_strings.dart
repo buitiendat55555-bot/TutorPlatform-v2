@@ -5211,6 +5211,810 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Cộng điểm'**
   String get gamificationKindFallback;
+
+  /// No description provided for @assignmentsTitleStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài tập'**
+  String get assignmentsTitleStudent;
+
+  /// No description provided for @assignmentsDescriptionStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài gia sư giao cho bạn: hạn nộp, bài làm và điểm.'**
+  String get assignmentsDescriptionStudent;
+
+  /// No description provided for @assignmentsTitleTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài tập đã giao'**
+  String get assignmentsTitleTutor;
+
+  /// No description provided for @assignmentsDescriptionTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo dõi bài nộp của học viên và chấm điểm cuối.'**
+  String get assignmentsDescriptionTutor;
+
+  /// No description provided for @assignmentsLoading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải bài tập…'**
+  String get assignmentsLoading;
+
+  /// No description provided for @assignmentsErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được danh sách bài tập'**
+  String get assignmentsErrorTitle;
+
+  /// No description provided for @assignmentsFilterLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc theo trạng thái'**
+  String get assignmentsFilterLabel;
+
+  /// No description provided for @assignmentsFilterAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get assignmentsFilterAll;
+
+  /// No description provided for @assignmentsFilterOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nộp'**
+  String get assignmentsFilterOpen;
+
+  /// No description provided for @assignmentsFilterSubmitted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ chấm'**
+  String get assignmentsFilterSubmitted;
+
+  /// No description provided for @assignmentsFilterGraded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chấm'**
+  String get assignmentsFilterGraded;
+
+  /// No description provided for @assignmentsStatusOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nộp'**
+  String get assignmentsStatusOpen;
+
+  /// No description provided for @assignmentsStatusSubmitted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nộp · chờ chấm'**
+  String get assignmentsStatusSubmitted;
+
+  /// No description provided for @assignmentsStatusGraded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chấm'**
+  String get assignmentsStatusGraded;
+
+  /// No description provided for @assignmentsStatusOverdue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá hạn'**
+  String get assignmentsStatusOverdue;
+
+  /// No description provided for @assignmentsDue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn {date}'**
+  String assignmentsDue(String date);
+
+  /// No description provided for @assignmentsSubjectWith.
+  ///
+  /// In vi, this message translates to:
+  /// **'{subject} · {name}'**
+  String assignmentsSubjectWith(String subject, String name);
+
+  /// No description provided for @assignmentsScoreValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'{score}/{max}'**
+  String assignmentsScoreValue(String score, String max);
+
+  /// No description provided for @assignmentsScoreFinalLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm'**
+  String get assignmentsScoreFinalLabel;
+
+  /// No description provided for @assignmentsScoreAiLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI gợi ý'**
+  String get assignmentsScoreAiLabel;
+
+  /// No description provided for @assignmentsSubmittedOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nộp {date}'**
+  String assignmentsSubmittedOn(String date);
+
+  /// No description provided for @assignmentsEmptyStudentAllTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bài tập nào'**
+  String get assignmentsEmptyStudentAllTitle;
+
+  /// No description provided for @assignmentsEmptyStudentAllBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi gia sư giao bài sau buổi học, bài sẽ hiện ở đây kèm hạn nộp.'**
+  String get assignmentsEmptyStudentAllBody;
+
+  /// No description provided for @assignmentsEmptyStudentOpenTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn bài nào cần nộp'**
+  String get assignmentsEmptyStudentOpenTitle;
+
+  /// No description provided for @assignmentsEmptyStudentOpenBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã nộp hết các bài được giao.'**
+  String get assignmentsEmptyStudentOpenBody;
+
+  /// No description provided for @assignmentsEmptyStudentSubmittedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có bài nào đang chờ chấm'**
+  String get assignmentsEmptyStudentSubmittedTitle;
+
+  /// No description provided for @assignmentsEmptyStudentSubmittedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài bạn nộp sẽ nằm ở đây tới khi gia sư chấm xong.'**
+  String get assignmentsEmptyStudentSubmittedBody;
+
+  /// No description provided for @assignmentsEmptyStudentGradedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bài nào được chấm'**
+  String get assignmentsEmptyStudentGradedTitle;
+
+  /// No description provided for @assignmentsEmptyStudentGradedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm và nhận xét sẽ hiện ở đây.'**
+  String get assignmentsEmptyStudentGradedBody;
+
+  /// No description provided for @assignmentsEmptyTutorAllTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa giao bài tập nào'**
+  String get assignmentsEmptyTutorAllTitle;
+
+  /// No description provided for @assignmentsEmptyTutorAllBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở một lịch dạy rồi bấm \"Giao bài tập\" để gửi đề cho học viên.'**
+  String get assignmentsEmptyTutorAllBody;
+
+  /// No description provided for @assignmentsEmptyTutorOpenTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có bài nào đang chờ nộp'**
+  String get assignmentsEmptyTutorOpenTitle;
+
+  /// No description provided for @assignmentsEmptyTutorOpenBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên đã nộp hết các bài.'**
+  String get assignmentsEmptyTutorOpenBody;
+
+  /// No description provided for @assignmentsEmptyTutorSubmittedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có bài nào cần chấm'**
+  String get assignmentsEmptyTutorSubmittedTitle;
+
+  /// No description provided for @assignmentsEmptyTutorSubmittedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi học viên nộp bài, bài sẽ hiện ở đây.'**
+  String get assignmentsEmptyTutorSubmittedBody;
+
+  /// No description provided for @assignmentsEmptyTutorGradedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chấm bài nào'**
+  String get assignmentsEmptyTutorGradedTitle;
+
+  /// No description provided for @assignmentsEmptyTutorGradedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài đã chốt điểm cuối sẽ nằm ở đây.'**
+  String get assignmentsEmptyTutorGradedBody;
+
+  /// No description provided for @assignmentsToTeaching.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lịch dạy'**
+  String get assignmentsToTeaching;
+
+  /// No description provided for @assignmentsDetailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết bài tập'**
+  String get assignmentsDetailTitle;
+
+  /// No description provided for @assignmentsDetailLoading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải bài tập…'**
+  String get assignmentsDetailLoading;
+
+  /// No description provided for @assignmentsNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy bài tập'**
+  String get assignmentsNotFound;
+
+  /// No description provided for @assignmentsBackToList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về danh sách bài tập'**
+  String get assignmentsBackToList;
+
+  /// No description provided for @assignmentsWithTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'{subject} · gia sư {name}'**
+  String assignmentsWithTutor(String subject, String name);
+
+  /// No description provided for @assignmentsWithStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'{subject} · học viên {name}'**
+  String assignmentsWithStudent(String subject, String name);
+
+  /// No description provided for @assignmentsOpenBooking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lịch học'**
+  String get assignmentsOpenBooking;
+
+  /// No description provided for @assignmentsInstructionsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề bài'**
+  String get assignmentsInstructionsTitle;
+
+  /// No description provided for @assignmentsAssignedOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao lúc {date}'**
+  String assignmentsAssignedOn(String date);
+
+  /// No description provided for @assignmentsDueTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn nộp'**
+  String get assignmentsDueTitle;
+
+  /// No description provided for @assignmentsDueLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {time}'**
+  String assignmentsDueLeft(String time);
+
+  /// No description provided for @assignmentsTimeLeftDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'{d} ngày {h} giờ'**
+  String assignmentsTimeLeftDays(String d, String h);
+
+  /// No description provided for @assignmentsTimeLeftHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'{h} giờ {m} phút'**
+  String assignmentsTimeLeftHours(String h, String m);
+
+  /// No description provided for @assignmentsTimeLeftMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{m} phút'**
+  String assignmentsTimeLeftMinutes(String m);
+
+  /// No description provided for @assignmentsOverdueStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã quá hạn nộp. Bạn không nộp hay sửa bài được nữa.'**
+  String get assignmentsOverdueStudent;
+
+  /// No description provided for @assignmentsOverdueTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã quá hạn nộp.'**
+  String get assignmentsOverdueTutor;
+
+  /// No description provided for @assignmentsOverdueSubmittedTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã quá hạn. Bạn vẫn chấm được bài đã nộp.'**
+  String get assignmentsOverdueSubmittedTutor;
+
+  /// No description provided for @assignmentsSubmissionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài làm'**
+  String get assignmentsSubmissionTitle;
+
+  /// No description provided for @assignmentsSubmittedAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nộp lúc {date}'**
+  String assignmentsSubmittedAt(String date);
+
+  /// No description provided for @assignmentsNoSubmissionTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên chưa nộp bài.'**
+  String get assignmentsNoSubmissionTutor;
+
+  /// No description provided for @assignmentsNoSubmissionStudentLate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa nộp bài này.'**
+  String get assignmentsNoSubmissionStudentLate;
+
+  /// No description provided for @assignmentsScoreTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm cuối'**
+  String get assignmentsScoreTitle;
+
+  /// No description provided for @assignmentsScorePendingStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư chưa chấm điểm cuối.'**
+  String get assignmentsScorePendingStudent;
+
+  /// No description provided for @assignmentsScorePendingTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa chốt điểm cuối.'**
+  String get assignmentsScorePendingTutor;
+
+  /// No description provided for @assignmentsGradedAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm lúc {date}'**
+  String assignmentsGradedAt(String date);
+
+  /// No description provided for @assignmentsTutorFeedback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận xét của gia sư'**
+  String get assignmentsTutorFeedback;
+
+  /// No description provided for @assignmentsSubmitLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài làm của bạn'**
+  String get assignmentsSubmitLabel;
+
+  /// No description provided for @assignmentsSubmitPlaceholder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trình bày lời giải, các bước làm và đáp án…'**
+  String get assignmentsSubmitPlaceholder;
+
+  /// No description provided for @assignmentsSubmitCounter.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count}/{max} ký tự'**
+  String assignmentsSubmitCounter(String count, String max);
+
+  /// No description provided for @assignmentsSubmitButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nộp bài'**
+  String get assignmentsSubmitButton;
+
+  /// No description provided for @assignmentsResubmitButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nộp lại'**
+  String get assignmentsResubmitButton;
+
+  /// No description provided for @assignmentsSubmitting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang nộp…'**
+  String get assignmentsSubmitting;
+
+  /// No description provided for @assignmentsResubmitHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nộp lại sẽ thay bài cũ và xoá điểm AI sơ bộ trước đó.'**
+  String get assignmentsResubmitHint;
+
+  /// No description provided for @assignmentsSubmitRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa viết bài làm.'**
+  String get assignmentsSubmitRequired;
+
+  /// No description provided for @assignmentsSubmitTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài làm tối đa {max} ký tự.'**
+  String assignmentsSubmitTooLong(String max);
+
+  /// No description provided for @assignmentsSubmitSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nộp bài. Gia sư sẽ nhận được thông báo.'**
+  String get assignmentsSubmitSuccess;
+
+  /// No description provided for @assignmentsSubmitXpHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nộp bài giúp bạn nhận thêm điểm kinh nghiệm.'**
+  String get assignmentsSubmitXpHint;
+
+  /// No description provided for @assignmentsAiTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI chấm sơ bộ'**
+  String get assignmentsAiTitle;
+
+  /// No description provided for @assignmentsAiReferenceOnly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ tham khảo'**
+  String get assignmentsAiReferenceOnly;
+
+  /// No description provided for @assignmentsAiDisclaimer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm do AI chấm chỉ để tham khảo. Điểm chính thức là điểm cuối của gia sư.'**
+  String get assignmentsAiDisclaimer;
+
+  /// No description provided for @assignmentsAiIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI đọc đề và bài làm rồi gợi ý điểm cùng nhận xét ngắn.'**
+  String get assignmentsAiIntro;
+
+  /// No description provided for @assignmentsAiNotSubmitted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần có bài nộp trước khi AI chấm sơ bộ.'**
+  String get assignmentsAiNotSubmitted;
+
+  /// No description provided for @assignmentsAiRun.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI chấm sơ bộ'**
+  String get assignmentsAiRun;
+
+  /// No description provided for @assignmentsAiRerun.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm lại bằng AI'**
+  String get assignmentsAiRerun;
+
+  /// No description provided for @assignmentsAiRunning.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI đang chấm…'**
+  String get assignmentsAiRunning;
+
+  /// No description provided for @assignmentsAiRunningHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có thể mất khoảng một phút trên máy chạy mô hình.'**
+  String get assignmentsAiRunningHint;
+
+  /// No description provided for @assignmentsAiScoreLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI gợi ý'**
+  String get assignmentsAiScoreLabel;
+
+  /// No description provided for @assignmentsAiFeedback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận xét của AI'**
+  String get assignmentsAiFeedback;
+
+  /// No description provided for @assignmentsAiGradedAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI chấm lúc {date}'**
+  String assignmentsAiGradedAt(String date);
+
+  /// No description provided for @assignmentsAiOfflineTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng AI đang ngoại tuyến'**
+  String get assignmentsAiOfflineTitle;
+
+  /// No description provided for @assignmentsAiOfflineBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chạy mô hình chưa bật nên chưa chấm sơ bộ được. Nộp bài và chấm điểm cuối vẫn dùng bình thường.'**
+  String get assignmentsAiOfflineBody;
+
+  /// No description provided for @assignmentsAiDisabledBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI đang tắt trên máy chủ này. Nộp bài và chấm điểm cuối vẫn dùng bình thường.'**
+  String get assignmentsAiDisabledBody;
+
+  /// No description provided for @assignmentsAiQuotaBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã dùng hết lượt AI hôm nay, lượt mới lúc 00:00.'**
+  String get assignmentsAiQuotaBody;
+
+  /// No description provided for @assignmentsAiInvalidOutput.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI trả kết quả chưa đúng định dạng. Bạn thử chấm lại nhé.'**
+  String get assignmentsAiInvalidOutput;
+
+  /// No description provided for @assignmentsAiSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI đã chấm sơ bộ. Điểm này chỉ để tham khảo.'**
+  String get assignmentsAiSuccess;
+
+  /// No description provided for @assignmentsGradeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm điểm cuối'**
+  String get assignmentsGradeTitle;
+
+  /// No description provided for @assignmentsGradeDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm từ 0 đến {max}, bước 0,5. Sau khi chốt, học viên không nộp lại được nữa.'**
+  String assignmentsGradeDescription(String max);
+
+  /// No description provided for @assignmentsGradeScore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm'**
+  String get assignmentsGradeScore;
+
+  /// No description provided for @assignmentsGradeScoreHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ 8 hoặc 8,5'**
+  String get assignmentsGradeScoreHint;
+
+  /// No description provided for @assignmentsGradeUseAi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng điểm AI gợi ý ({score})'**
+  String assignmentsGradeUseAi(String score);
+
+  /// No description provided for @assignmentsGradeFeedback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận xét (không bắt buộc)'**
+  String get assignmentsGradeFeedback;
+
+  /// No description provided for @assignmentsGradeFeedbackHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm mạnh, chỗ cần sửa, gợi ý luyện thêm…'**
+  String get assignmentsGradeFeedbackHint;
+
+  /// No description provided for @assignmentsGradeSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chốt điểm'**
+  String get assignmentsGradeSubmit;
+
+  /// No description provided for @assignmentsGradeSubmitting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang lưu…'**
+  String get assignmentsGradeSubmitting;
+
+  /// No description provided for @assignmentsGradeScoreRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập điểm.'**
+  String get assignmentsGradeScoreRequired;
+
+  /// No description provided for @assignmentsGradeScoreInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm phải từ 0 đến {max}, bước 0,5.'**
+  String assignmentsGradeScoreInvalid(String max);
+
+  /// No description provided for @assignmentsGradeFeedbackTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận xét tối đa {max} ký tự.'**
+  String assignmentsGradeFeedbackTooLong(String max);
+
+  /// No description provided for @assignmentsGradeSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chốt điểm và gửi nhận xét cho học viên.'**
+  String get assignmentsGradeSuccess;
+
+  /// No description provided for @assignmentsGradeNeedSubmission.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm được khi học viên đã nộp bài.'**
+  String get assignmentsGradeNeedSubmission;
+
+  /// No description provided for @assignmentsCreateOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao bài tập'**
+  String get assignmentsCreateOpen;
+
+  /// No description provided for @assignmentsCreateTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao bài tập'**
+  String get assignmentsCreateTitle;
+
+  /// No description provided for @assignmentsCreateDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài giao cho {name}, môn {subject}. Thang điểm 10.'**
+  String assignmentsCreateDescription(String name, String subject);
+
+  /// No description provided for @assignmentsCreateFieldTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên bài'**
+  String get assignmentsCreateFieldTitle;
+
+  /// No description provided for @assignmentsCreateFieldTitleHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Luyện tập phương trình bậc hai'**
+  String get assignmentsCreateFieldTitleHint;
+
+  /// No description provided for @assignmentsCreateInstructions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề bài và yêu cầu'**
+  String get assignmentsCreateInstructions;
+
+  /// No description provided for @assignmentsCreateInstructionsHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nêu rõ câu hỏi, yêu cầu trình bày, tài liệu cần dùng…'**
+  String get assignmentsCreateInstructionsHint;
+
+  /// No description provided for @assignmentsCreateDueDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày hạn nộp'**
+  String get assignmentsCreateDueDate;
+
+  /// No description provided for @assignmentsCreateDueTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ'**
+  String get assignmentsCreateDueTime;
+
+  /// No description provided for @assignmentsCreateDueHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo giờ Việt Nam.'**
+  String get assignmentsCreateDueHint;
+
+  /// No description provided for @assignmentsCreatePickDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngày'**
+  String get assignmentsCreatePickDate;
+
+  /// No description provided for @assignmentsCreatePickTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn giờ'**
+  String get assignmentsCreatePickTime;
+
+  /// No description provided for @assignmentsCreateSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao bài'**
+  String get assignmentsCreateSubmit;
+
+  /// No description provided for @assignmentsCreateSubmitting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang giao…'**
+  String get assignmentsCreateSubmitting;
+
+  /// No description provided for @assignmentsCreateTitleRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên bài.'**
+  String get assignmentsCreateTitleRequired;
+
+  /// No description provided for @assignmentsCreateTitleTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên bài tối đa {max} ký tự.'**
+  String assignmentsCreateTitleTooLong(String max);
+
+  /// No description provided for @assignmentsCreateInstructionsRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập đề bài.'**
+  String get assignmentsCreateInstructionsRequired;
+
+  /// No description provided for @assignmentsCreateInstructionsTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề bài tối đa {max} ký tự.'**
+  String assignmentsCreateInstructionsTooLong(String max);
+
+  /// No description provided for @assignmentsCreateDueRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngày và giờ hạn nộp.'**
+  String get assignmentsCreateDueRequired;
+
+  /// No description provided for @assignmentsCreateDuePast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn nộp phải ở tương lai.'**
+  String get assignmentsCreateDuePast;
+
+  /// No description provided for @assignmentsCreateSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã giao bài tập. Học viên sẽ nhận được thông báo.'**
+  String get assignmentsCreateSuccess;
+
+  /// No description provided for @assignmentsCardTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài tập'**
+  String get assignmentsCardTitle;
+
+  /// No description provided for @assignmentsCardTutorHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao bài sau buổi học để học viên luyện thêm. AI có thể chấm sơ bộ giúp bạn.'**
+  String get assignmentsCardTutorHint;
+
+  /// No description provided for @assignmentsCardTutorInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ giao được bài cho lịch đang chờ xác nhận, đã xác nhận hoặc đã hoàn thành.'**
+  String get assignmentsCardTutorInactive;
+
+  /// No description provided for @assignmentsCardStudentHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài gia sư giao sẽ có trong mục Bài tập.'**
+  String get assignmentsCardStudentHint;
+
+  /// No description provided for @assignmentsCardViewAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem bài tập'**
+  String get assignmentsCardViewAll;
+
+  /// No description provided for @assignmentsCardViewAllTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem bài đã giao'**
+  String get assignmentsCardViewAllTutor;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

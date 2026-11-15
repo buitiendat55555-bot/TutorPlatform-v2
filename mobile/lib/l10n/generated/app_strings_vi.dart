@@ -2907,4 +2907,486 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get gamificationKindFallback => 'Cộng điểm';
+
+  @override
+  String get assignmentsTitleStudent => 'Bài tập';
+
+  @override
+  String get assignmentsDescriptionStudent =>
+      'Bài gia sư giao cho bạn: hạn nộp, bài làm và điểm.';
+
+  @override
+  String get assignmentsTitleTutor => 'Bài tập đã giao';
+
+  @override
+  String get assignmentsDescriptionTutor =>
+      'Theo dõi bài nộp của học viên và chấm điểm cuối.';
+
+  @override
+  String get assignmentsLoading => 'Đang tải bài tập…';
+
+  @override
+  String get assignmentsErrorTitle => 'Chưa tải được danh sách bài tập';
+
+  @override
+  String get assignmentsFilterLabel => 'Lọc theo trạng thái';
+
+  @override
+  String get assignmentsFilterAll => 'Tất cả';
+
+  @override
+  String get assignmentsFilterOpen => 'Chưa nộp';
+
+  @override
+  String get assignmentsFilterSubmitted => 'Chờ chấm';
+
+  @override
+  String get assignmentsFilterGraded => 'Đã chấm';
+
+  @override
+  String get assignmentsStatusOpen => 'Chưa nộp';
+
+  @override
+  String get assignmentsStatusSubmitted => 'Đã nộp · chờ chấm';
+
+  @override
+  String get assignmentsStatusGraded => 'Đã chấm';
+
+  @override
+  String get assignmentsStatusOverdue => 'Quá hạn';
+
+  @override
+  String assignmentsDue(String date) {
+    return 'Hạn $date';
+  }
+
+  @override
+  String assignmentsSubjectWith(String subject, String name) {
+    return '$subject · $name';
+  }
+
+  @override
+  String assignmentsScoreValue(String score, String max) {
+    return '$score/$max';
+  }
+
+  @override
+  String get assignmentsScoreFinalLabel => 'Điểm';
+
+  @override
+  String get assignmentsScoreAiLabel => 'AI gợi ý';
+
+  @override
+  String assignmentsSubmittedOn(String date) {
+    return 'Nộp $date';
+  }
+
+  @override
+  String get assignmentsEmptyStudentAllTitle => 'Chưa có bài tập nào';
+
+  @override
+  String get assignmentsEmptyStudentAllBody =>
+      'Khi gia sư giao bài sau buổi học, bài sẽ hiện ở đây kèm hạn nộp.';
+
+  @override
+  String get assignmentsEmptyStudentOpenTitle => 'Không còn bài nào cần nộp';
+
+  @override
+  String get assignmentsEmptyStudentOpenBody =>
+      'Bạn đã nộp hết các bài được giao.';
+
+  @override
+  String get assignmentsEmptyStudentSubmittedTitle =>
+      'Không có bài nào đang chờ chấm';
+
+  @override
+  String get assignmentsEmptyStudentSubmittedBody =>
+      'Bài bạn nộp sẽ nằm ở đây tới khi gia sư chấm xong.';
+
+  @override
+  String get assignmentsEmptyStudentGradedTitle => 'Chưa có bài nào được chấm';
+
+  @override
+  String get assignmentsEmptyStudentGradedBody =>
+      'Điểm và nhận xét sẽ hiện ở đây.';
+
+  @override
+  String get assignmentsEmptyTutorAllTitle => 'Bạn chưa giao bài tập nào';
+
+  @override
+  String get assignmentsEmptyTutorAllBody =>
+      'Mở một lịch dạy rồi bấm \"Giao bài tập\" để gửi đề cho học viên.';
+
+  @override
+  String get assignmentsEmptyTutorOpenTitle => 'Không có bài nào đang chờ nộp';
+
+  @override
+  String get assignmentsEmptyTutorOpenBody => 'Học viên đã nộp hết các bài.';
+
+  @override
+  String get assignmentsEmptyTutorSubmittedTitle => 'Không có bài nào cần chấm';
+
+  @override
+  String get assignmentsEmptyTutorSubmittedBody =>
+      'Khi học viên nộp bài, bài sẽ hiện ở đây.';
+
+  @override
+  String get assignmentsEmptyTutorGradedTitle => 'Chưa chấm bài nào';
+
+  @override
+  String get assignmentsEmptyTutorGradedBody =>
+      'Bài đã chốt điểm cuối sẽ nằm ở đây.';
+
+  @override
+  String get assignmentsToTeaching => 'Mở lịch dạy';
+
+  @override
+  String get assignmentsDetailTitle => 'Chi tiết bài tập';
+
+  @override
+  String get assignmentsDetailLoading => 'Đang tải bài tập…';
+
+  @override
+  String get assignmentsNotFound => 'Không tìm thấy bài tập';
+
+  @override
+  String get assignmentsBackToList => 'Về danh sách bài tập';
+
+  @override
+  String assignmentsWithTutor(String subject, String name) {
+    return '$subject · gia sư $name';
+  }
+
+  @override
+  String assignmentsWithStudent(String subject, String name) {
+    return '$subject · học viên $name';
+  }
+
+  @override
+  String get assignmentsOpenBooking => 'Xem lịch học';
+
+  @override
+  String get assignmentsInstructionsTitle => 'Đề bài';
+
+  @override
+  String assignmentsAssignedOn(String date) {
+    return 'Giao lúc $date';
+  }
+
+  @override
+  String get assignmentsDueTitle => 'Hạn nộp';
+
+  @override
+  String assignmentsDueLeft(String time) {
+    return 'Còn $time';
+  }
+
+  @override
+  String assignmentsTimeLeftDays(String d, String h) {
+    return '$d ngày $h giờ';
+  }
+
+  @override
+  String assignmentsTimeLeftHours(String h, String m) {
+    return '$h giờ $m phút';
+  }
+
+  @override
+  String assignmentsTimeLeftMinutes(String m) {
+    return '$m phút';
+  }
+
+  @override
+  String get assignmentsOverdueStudent =>
+      'Đã quá hạn nộp. Bạn không nộp hay sửa bài được nữa.';
+
+  @override
+  String get assignmentsOverdueTutor => 'Đã quá hạn nộp.';
+
+  @override
+  String get assignmentsOverdueSubmittedTutor =>
+      'Đã quá hạn. Bạn vẫn chấm được bài đã nộp.';
+
+  @override
+  String get assignmentsSubmissionTitle => 'Bài làm';
+
+  @override
+  String assignmentsSubmittedAt(String date) {
+    return 'Nộp lúc $date';
+  }
+
+  @override
+  String get assignmentsNoSubmissionTutor => 'Học viên chưa nộp bài.';
+
+  @override
+  String get assignmentsNoSubmissionStudentLate => 'Bạn chưa nộp bài này.';
+
+  @override
+  String get assignmentsScoreTitle => 'Điểm cuối';
+
+  @override
+  String get assignmentsScorePendingStudent => 'Gia sư chưa chấm điểm cuối.';
+
+  @override
+  String get assignmentsScorePendingTutor => 'Bạn chưa chốt điểm cuối.';
+
+  @override
+  String assignmentsGradedAt(String date) {
+    return 'Chấm lúc $date';
+  }
+
+  @override
+  String get assignmentsTutorFeedback => 'Nhận xét của gia sư';
+
+  @override
+  String get assignmentsSubmitLabel => 'Bài làm của bạn';
+
+  @override
+  String get assignmentsSubmitPlaceholder =>
+      'Trình bày lời giải, các bước làm và đáp án…';
+
+  @override
+  String assignmentsSubmitCounter(String count, String max) {
+    return '$count/$max ký tự';
+  }
+
+  @override
+  String get assignmentsSubmitButton => 'Nộp bài';
+
+  @override
+  String get assignmentsResubmitButton => 'Nộp lại';
+
+  @override
+  String get assignmentsSubmitting => 'Đang nộp…';
+
+  @override
+  String get assignmentsResubmitHint =>
+      'Nộp lại sẽ thay bài cũ và xoá điểm AI sơ bộ trước đó.';
+
+  @override
+  String get assignmentsSubmitRequired => 'Bạn chưa viết bài làm.';
+
+  @override
+  String assignmentsSubmitTooLong(String max) {
+    return 'Bài làm tối đa $max ký tự.';
+  }
+
+  @override
+  String get assignmentsSubmitSuccess =>
+      'Đã nộp bài. Gia sư sẽ nhận được thông báo.';
+
+  @override
+  String get assignmentsSubmitXpHint =>
+      'Nộp bài giúp bạn nhận thêm điểm kinh nghiệm.';
+
+  @override
+  String get assignmentsAiTitle => 'AI chấm sơ bộ';
+
+  @override
+  String get assignmentsAiReferenceOnly => 'Chỉ tham khảo';
+
+  @override
+  String get assignmentsAiDisclaimer =>
+      'Điểm do AI chấm chỉ để tham khảo. Điểm chính thức là điểm cuối của gia sư.';
+
+  @override
+  String get assignmentsAiIntro =>
+      'AI đọc đề và bài làm rồi gợi ý điểm cùng nhận xét ngắn.';
+
+  @override
+  String get assignmentsAiNotSubmitted =>
+      'Cần có bài nộp trước khi AI chấm sơ bộ.';
+
+  @override
+  String get assignmentsAiRun => 'AI chấm sơ bộ';
+
+  @override
+  String get assignmentsAiRerun => 'Chấm lại bằng AI';
+
+  @override
+  String get assignmentsAiRunning => 'AI đang chấm…';
+
+  @override
+  String get assignmentsAiRunningHint =>
+      'Có thể mất khoảng một phút trên máy chạy mô hình.';
+
+  @override
+  String get assignmentsAiScoreLabel => 'AI gợi ý';
+
+  @override
+  String get assignmentsAiFeedback => 'Nhận xét của AI';
+
+  @override
+  String assignmentsAiGradedAt(String date) {
+    return 'AI chấm lúc $date';
+  }
+
+  @override
+  String get assignmentsAiOfflineTitle => 'Trợ giảng AI đang ngoại tuyến';
+
+  @override
+  String get assignmentsAiOfflineBody =>
+      'Máy chạy mô hình chưa bật nên chưa chấm sơ bộ được. Nộp bài và chấm điểm cuối vẫn dùng bình thường.';
+
+  @override
+  String get assignmentsAiDisabledBody =>
+      'AI đang tắt trên máy chủ này. Nộp bài và chấm điểm cuối vẫn dùng bình thường.';
+
+  @override
+  String get assignmentsAiQuotaBody =>
+      'Bạn đã dùng hết lượt AI hôm nay, lượt mới lúc 00:00.';
+
+  @override
+  String get assignmentsAiInvalidOutput =>
+      'AI trả kết quả chưa đúng định dạng. Bạn thử chấm lại nhé.';
+
+  @override
+  String get assignmentsAiSuccess =>
+      'AI đã chấm sơ bộ. Điểm này chỉ để tham khảo.';
+
+  @override
+  String get assignmentsGradeTitle => 'Chấm điểm cuối';
+
+  @override
+  String assignmentsGradeDescription(String max) {
+    return 'Điểm từ 0 đến $max, bước 0,5. Sau khi chốt, học viên không nộp lại được nữa.';
+  }
+
+  @override
+  String get assignmentsGradeScore => 'Điểm';
+
+  @override
+  String get assignmentsGradeScoreHint => 'Ví dụ 8 hoặc 8,5';
+
+  @override
+  String assignmentsGradeUseAi(String score) {
+    return 'Dùng điểm AI gợi ý ($score)';
+  }
+
+  @override
+  String get assignmentsGradeFeedback => 'Nhận xét (không bắt buộc)';
+
+  @override
+  String get assignmentsGradeFeedbackHint =>
+      'Điểm mạnh, chỗ cần sửa, gợi ý luyện thêm…';
+
+  @override
+  String get assignmentsGradeSubmit => 'Chốt điểm';
+
+  @override
+  String get assignmentsGradeSubmitting => 'Đang lưu…';
+
+  @override
+  String get assignmentsGradeScoreRequired => 'Nhập điểm.';
+
+  @override
+  String assignmentsGradeScoreInvalid(String max) {
+    return 'Điểm phải từ 0 đến $max, bước 0,5.';
+  }
+
+  @override
+  String assignmentsGradeFeedbackTooLong(String max) {
+    return 'Nhận xét tối đa $max ký tự.';
+  }
+
+  @override
+  String get assignmentsGradeSuccess =>
+      'Đã chốt điểm và gửi nhận xét cho học viên.';
+
+  @override
+  String get assignmentsGradeNeedSubmission =>
+      'Chấm được khi học viên đã nộp bài.';
+
+  @override
+  String get assignmentsCreateOpen => 'Giao bài tập';
+
+  @override
+  String get assignmentsCreateTitle => 'Giao bài tập';
+
+  @override
+  String assignmentsCreateDescription(String name, String subject) {
+    return 'Bài giao cho $name, môn $subject. Thang điểm 10.';
+  }
+
+  @override
+  String get assignmentsCreateFieldTitle => 'Tên bài';
+
+  @override
+  String get assignmentsCreateFieldTitleHint =>
+      'Ví dụ: Luyện tập phương trình bậc hai';
+
+  @override
+  String get assignmentsCreateInstructions => 'Đề bài và yêu cầu';
+
+  @override
+  String get assignmentsCreateInstructionsHint =>
+      'Nêu rõ câu hỏi, yêu cầu trình bày, tài liệu cần dùng…';
+
+  @override
+  String get assignmentsCreateDueDate => 'Ngày hạn nộp';
+
+  @override
+  String get assignmentsCreateDueTime => 'Giờ';
+
+  @override
+  String get assignmentsCreateDueHint => 'Theo giờ Việt Nam.';
+
+  @override
+  String get assignmentsCreatePickDate => 'Chọn ngày';
+
+  @override
+  String get assignmentsCreatePickTime => 'Chọn giờ';
+
+  @override
+  String get assignmentsCreateSubmit => 'Giao bài';
+
+  @override
+  String get assignmentsCreateSubmitting => 'Đang giao…';
+
+  @override
+  String get assignmentsCreateTitleRequired => 'Nhập tên bài.';
+
+  @override
+  String assignmentsCreateTitleTooLong(String max) {
+    return 'Tên bài tối đa $max ký tự.';
+  }
+
+  @override
+  String get assignmentsCreateInstructionsRequired => 'Nhập đề bài.';
+
+  @override
+  String assignmentsCreateInstructionsTooLong(String max) {
+    return 'Đề bài tối đa $max ký tự.';
+  }
+
+  @override
+  String get assignmentsCreateDueRequired => 'Chọn ngày và giờ hạn nộp.';
+
+  @override
+  String get assignmentsCreateDuePast => 'Hạn nộp phải ở tương lai.';
+
+  @override
+  String get assignmentsCreateSuccess =>
+      'Đã giao bài tập. Học viên sẽ nhận được thông báo.';
+
+  @override
+  String get assignmentsCardTitle => 'Bài tập';
+
+  @override
+  String get assignmentsCardTutorHint =>
+      'Giao bài sau buổi học để học viên luyện thêm. AI có thể chấm sơ bộ giúp bạn.';
+
+  @override
+  String get assignmentsCardTutorInactive =>
+      'Chỉ giao được bài cho lịch đang chờ xác nhận, đã xác nhận hoặc đã hoàn thành.';
+
+  @override
+  String get assignmentsCardStudentHint =>
+      'Bài gia sư giao sẽ có trong mục Bài tập.';
+
+  @override
+  String get assignmentsCardViewAll => 'Xem bài tập';
+
+  @override
+  String get assignmentsCardViewAllTutor => 'Xem bài đã giao';
 }

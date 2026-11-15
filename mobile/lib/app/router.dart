@@ -14,6 +14,8 @@ import 'package:tutorplatform/features/ai/presentation/documents_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_item_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_items_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/tutor_match_screen.dart';
+import 'package:tutorplatform/features/assignments/presentation/assignment_detail_screen.dart';
+import 'package:tutorplatform/features/assignments/presentation/assignments_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/check_email_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/forgot_password_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/login_screen.dart';
@@ -157,6 +159,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.achievements,
         builder: (context, state) => const AchievementsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.assignments,
+        builder: (context, state) => const AssignmentsScreen(),
+      ),
+      GoRoute(
+        path: '/bai-tap/:id',
+        builder: (context, state) =>
+            AssignmentDetailScreen(assignmentId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/payments/gateway',

@@ -24,6 +24,7 @@ abstract final class AppRoutes {
   static const aiTutorMatch = '/tim-gia-su/goi-y';
   static const account = '/tai-khoan';
   static const achievements = '/thanh-tich';
+  static const assignments = '/bai-tap';
 
   /// Các trang chỉ dành cho khách (đã đăng nhập thì chuyển đi).
   static const Set<String> authPages = {

@@ -15,6 +15,7 @@ _NotificationData _$NotificationDataFromJson(Map<String, dynamic> json) =>
       withdrawalId: json['withdrawalId'] as String?,
       disputeId: json['disputeId'] as String?,
       tutorProfileId: json['tutorProfileId'] as String?,
+      assignmentId: json['assignmentId'] as String?,
       count: (json['count'] as num?)?.toInt(),
     );
 
@@ -27,6 +28,7 @@ Map<String, dynamic> _$NotificationDataToJson(_NotificationData instance) =>
       'withdrawalId': instance.withdrawalId,
       'disputeId': instance.disputeId,
       'tutorProfileId': instance.tutorProfileId,
+      'assignmentId': instance.assignmentId,
       'count': instance.count,
     };
 
@@ -81,5 +83,8 @@ const _$NotificationTypeEnumMap = {
   NotificationType.tutorProfileRejected: 'TutorProfileRejected',
   NotificationType.newMessage: 'NewMessage',
   NotificationType.badgeEarned: 'BadgeEarned',
+  NotificationType.assignmentAssigned: 'AssignmentAssigned',
+  NotificationType.assignmentSubmitted: 'AssignmentSubmitted',
+  NotificationType.assignmentGraded: 'AssignmentGraded',
   NotificationType.unknown: 'Unknown',
 };

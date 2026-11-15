@@ -195,6 +195,17 @@ const Map<String, String> errorCodeMessages = {
   'chat.conflict': 'Tin nhắn đã được gửi.',
   'notification.not_found': 'Không tìm thấy thông báo.',
   'notification.already_read': 'Thông báo đã được đọc.',
+  'assignment.not_found': 'Không tìm thấy bài tập.',
+  'assignment.past_due': 'Đã quá hạn nộp bài.',
+  'assignment.already_graded': 'Bài đã được gia sư chấm điểm cuối.',
+  'assignment.not_submitted': 'Học viên chưa nộp bài.',
+  'assignment.booking_not_active':
+      'Lịch học đã huỷ, bị từ chối hoặc chưa thanh toán nên không giao bài '
+      'được.',
+  'assignment.too_many_open':
+      'Lịch học này đã có nhiều bài chưa chấm xong. Chấm bớt rồi giao thêm.',
+  'assignment.concurrency_conflict':
+      'Bài tập vừa được cập nhật ở nơi khác. Tải lại rồi thử lần nữa.',
   'classroom.session_unavailable': 'Buổi học đã kết thúc hoặc không còn mở.',
   'classroom.session_not_found': 'Không tìm thấy buổi học.',
   'classroom.outside_window': 'Chưa tới giờ vào lớp hoặc buổi học đã qua.',

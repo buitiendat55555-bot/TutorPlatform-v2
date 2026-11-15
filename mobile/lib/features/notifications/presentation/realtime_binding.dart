@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/auth/current_user.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
 import 'package:tutorplatform/core/realtime/hub_providers.dart';
+import 'package:tutorplatform/features/assignments/presentation/assignments_controllers.dart';
 import 'package:tutorplatform/features/booking/data/booking_api.dart';
 import 'package:tutorplatform/features/bookings/presentation/bookings_controllers.dart';
 import 'package:tutorplatform/features/chat/presentation/chat_thread_controller.dart';
@@ -43,6 +44,10 @@ void applyRefresh(Ref ref, NotificationDto n) {
           ..invalidate(bookingDetailProvider);
       case Refresh.wallet:
         ref.read(walletRefresherProvider)();
+      case Refresh.assignments:
+        ref
+          ..invalidate(assignmentsProvider)
+          ..invalidate(assignmentDetailProvider);
       case Refresh.gamification:
         ref.invalidate(gamificationMeProvider);
       case Refresh.conversations:

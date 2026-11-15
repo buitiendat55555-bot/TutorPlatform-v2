@@ -18,6 +18,7 @@ import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/core/widgets/status_badge.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/ask_assistant_button.dart';
+import 'package:tutorplatform/features/assignments/presentation/widgets/booking_assignments_card.dart';
 import 'package:tutorplatform/features/booking/data/booking_api.dart';
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/bookings/domain/booking_rules.dart';
@@ -270,6 +271,13 @@ class _DetailBody extends ConsumerWidget {
             title: l10n.detailReviewTitle,
             child: _ReviewBlock(booking: b),
           ),
+        ],
+        if (b.status == BookingStatus.pending ||
+            b.status == BookingStatus.confirmed ||
+            b.status == BookingStatus.completed ||
+            !isStudent) ...[
+          const SizedBox(height: AppSpacing.lg),
+          BookingAssignmentsCard(booking: b, isStudent: isStudent),
         ],
       ],
     );

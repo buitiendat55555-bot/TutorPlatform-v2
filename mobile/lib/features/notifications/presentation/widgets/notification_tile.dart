@@ -5,6 +5,14 @@ import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/notifications/data/dto/notification.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
+IconData? _icon(NotificationType t) => switch (t) {
+  NotificationType.badgeEarned => AppIcons.trophy,
+  NotificationType.assignmentAssigned ||
+  NotificationType.assignmentSubmitted ||
+  NotificationType.assignmentGraded => AppIcons.clipboardText,
+  _ => null,
+};
+
 /// Một thông báo. Chưa đọc: chữ đậm + chấm nhấn (accent). Đã đọc: chữ thường.
 class NotificationTile extends StatelessWidget {
   const new({
@@ -62,11 +70,11 @@ class NotificationTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (n.type == NotificationType.badgeEarned)
+                      if (_icon(n.type) case final icon?)
                         Padding(
                           padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                           child: Icon(
-                            AppIcons.trophy,
+                            icon,
                             size: 20,
                             color: Theme.of(context).colorScheme.primary,
                           ),
