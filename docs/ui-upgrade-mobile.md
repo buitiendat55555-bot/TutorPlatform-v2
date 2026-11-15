@@ -160,3 +160,13 @@ Backend đã trả `nextAvailableAt`, `avatarUrl`, `paymentExpiresAt`, `cancella
 | "Đặt lịch lại" ở kết quả thanh toán | `/dat-lich/{tutorId}` từ `PaymentDto.tutorId`; thiếu thì về trang tìm gia sư | |
 
 Ảnh golden cập nhật: `mobile-{kham-pha,tim-gia-su,ho-so-gia-su}-{sang,toi}-sau.png` (fixture có `nextAvailableAt`; ảnh đại diện vẫn hình mặc định vì golden không tải mạng).
+
+## Lượt 5: dùng nextAvailableAt, avatarUrl, mốc đặt lịch từ backend (PR #32)
+
+| Việc | Cách làm |
+|---|---|
+| Hồ sơ gia sư hiện giờ trống | `TutorDetail.nextAvailableAt` đọc từ `PublicTutorProfileDto`; bỏ `state.extra` của go_router và tham số `nextAvailableAt` của `TutorProfileScreen`, nên mở bằng liên kết vẫn hiện. Null thì ẩn |
+| Ảnh đại diện trong chat và lịch học | `AuthAvatar` (`lib/core/widgets/auth_avatar.dart`): lấy `Authorization: Bearer` qua `avatarHeadersProvider`, chưa có token hoặc ảnh lỗi thì rơi về hình mặc định. Dùng ở danh sách hội thoại (`counterpart.avatarUrl`), header chat, thẻ lịch học (`counterpartAvatarUrl`), chi tiết lịch (`studentAvatarUrl`/`tutorAvatarUrl`) |
+| Mốc đặt trước | `PublicConfig.minLeadTimeHours`, `maxAdvanceDays` (mặc định 2 và 60 khi thiếu/offline); `slot_grid.dart` bỏ hằng `minLead`/`maxAdvance`, `buildWeekGrid`/`firstBookableWeek`/`lastBookableWeek` nhận mốc từ `policyProvider` |
+
+Golden cập nhật: `mobile-{chat,ho-so-gia-su,lich-hoc}-{sang,toi}-sau.png` (chat có ô ảnh ở header; ảnh vẫn hình mặc định vì golden không tải mạng). Backlog `nextAvailableAt`/`avatarUrl` ở các mục trên đã xong.
