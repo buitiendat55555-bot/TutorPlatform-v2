@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback } from 'react'
+import { createElement, useCallback } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
@@ -7,6 +7,7 @@ import { useAuthState } from '@/features/auth'
 import { strings } from '@/lib/i18n/vi'
 import { useHub, useHubEvent, useHubReconnected } from '@/lib/realtime'
 
+import { NotificationTypeIcon } from './components/NotificationTypeIcon'
 import { keysToInvalidate, notificationPath } from './navigate'
 import {
   isRead,
@@ -15,6 +16,7 @@ import {
   useMarkNotificationRead,
   type Notification,
 } from './queries'
+import { hasTypeIcon } from './typeIcons'
 
 /** Bấm một thông báo: đánh dấu đã đọc (nếu chưa) rồi điều hướng theo loại. */
 export function useOpenNotification() {
@@ -49,6 +51,9 @@ export function useNotificationsRealtime(enabled = true) {
       toast(n.title, {
         id: `notification-${n.id}`,
         description: n.body,
+        icon: hasTypeIcon(n.type)
+          ? createElement(NotificationTypeIcon, { type: n.type })
+          : undefined,
         action: { label: strings.notifications.toastView, onClick: () => open(n) },
       })
     }

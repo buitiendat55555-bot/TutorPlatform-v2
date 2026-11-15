@@ -11,6 +11,7 @@ import { classroom } from './classroom'
 import { common } from './common'
 import { design } from './design'
 import { errors } from './errors'
+import { gamification } from './gamification'
 import { notifications } from './notifications'
 import { publicPages } from './public'
 import { shell } from './shell'
@@ -35,6 +36,7 @@ export const strings = {
   chat,
   classroom,
   ai,
+  gamification,
 } as const
 
 /** Thay `{ten}` trong mẫu câu bằng giá trị tương ứng; biến thiếu giữ nguyên. */

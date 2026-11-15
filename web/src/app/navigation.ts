@@ -12,6 +12,7 @@ import {
   GaugeIcon,
   IdentificationCardIcon,
   MagnifyingGlassIcon,
+  MedalIcon,
   ScalesIcon,
   SealCheckIcon,
   UsersIcon,
@@ -51,6 +52,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/tin-nhan', label: n.messages, icon: ChatCircleIcon, bottom: true },
     { to: '/tro-giang', label: n.assistant, icon: BookOpenTextIcon },
     { to: '/vi', label: n.wallet, icon: WalletIcon, bottom: true },
+    { to: '/thanh-tich', label: n.achievements, icon: MedalIcon },
     { to: '/thong-bao', label: n.notifications, icon: BellIcon },
   ],
   Tutor: [
@@ -72,6 +74,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
       icon: WalletIcon,
       bottom: true,
     },
+    { to: '/thanh-tich', label: n.achievements, icon: MedalIcon },
     { to: '/thong-bao', label: n.notifications, icon: BellIcon },
   ],
   Admin: [

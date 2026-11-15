@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn'
 import { strings } from '@/lib/i18n/vi'
 
 import { isRead, type Notification } from '../queries'
+import { NotificationTypeIcon } from './NotificationTypeIcon'
 
 interface NotificationItemProps {
   notification: Notification
@@ -41,6 +42,7 @@ export function NotificationItem({ notification: n, onOpen, compact }: Notificat
             )}
           >
             {unread && <span className="sr-only">{strings.notifications.page.unread}: </span>}
+            <NotificationTypeIcon type={n.type} className="mr-1.5 inline-block align-[-3px]" />
             {n.title}
           </span>
           <DateTime

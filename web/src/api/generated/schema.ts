@@ -1034,6 +1034,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gamification/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Điểm kinh nghiệm, cấp độ (floor(sqrt(totalXp/100))+1; xpIntoLevel/xpForNextLevel là tiến độ trong cấp hiện tại), danh sách huy hiệu theo vai trò (cả chưa đạt, earned=false) và 10 lần cộng điểm gần nhất của tôi. */
+        get: operations["GetMyGamification"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications": {
         parameters: {
             query?: never;
@@ -1853,6 +1870,14 @@ export interface components {
         AvatarDto: {
             avatarUrl: string;
         };
+        BadgeDto: {
+            code: string;
+            name: string;
+            description: string;
+            earned: boolean;
+            /** Format: date-time */
+            awardedAt: null | string;
+        };
         BookingDto: {
             /** Format: uuid */
             id: string;
@@ -2169,6 +2194,18 @@ export interface components {
         ForgotPasswordCommand: {
             email: string;
         };
+        GamificationSummaryDto: {
+            /** Format: int64 */
+            totalXp: number | string;
+            /** Format: int32 */
+            level: number | string;
+            /** Format: int64 */
+            xpIntoLevel: number | string;
+            /** Format: int64 */
+            xpForNextLevel: number | string;
+            badges: components["schemas"]["BadgeDto"][];
+            recent: components["schemas"]["RecentXpDto"][];
+        };
         GenerateAiFlashcardsRequest: {
             documentIds: null | string[];
             /** Format: uuid */
@@ -2361,7 +2398,7 @@ export interface components {
             isRead?: boolean;
         };
         /** @enum {unknown} */
-        NotificationType: "BookingPaid" | "BookingConfirmed" | "BookingRejected" | "BookingCancelled" | "BookingExpired" | "SessionReminder" | "SessionAutoCompleted" | "PayoutReleased" | "DisputeOpened" | "DisputeResolved" | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage" | "DocumentProcessed" | "DocumentFailed";
+        NotificationType: "BookingPaid" | "BookingConfirmed" | "BookingRejected" | "BookingCancelled" | "BookingExpired" | "SessionReminder" | "SessionAutoCompleted" | "PayoutReleased" | "DisputeOpened" | "DisputeResolved" | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage" | "DocumentProcessed" | "DocumentFailed" | "BadgeEarned";
         OpenDisputeRequest: {
             reason: null | string;
         };
@@ -2644,6 +2681,13 @@ export interface components {
         };
         QuizViewDto: {
             questions: components["schemas"]["QuizQuestionViewDto"][];
+        };
+        RecentXpDto: {
+            kind: components["schemas"]["XpKind"];
+            /** Format: int32 */
+            points: number | string;
+            /** Format: date-time */
+            createdAt: string;
         };
         RecommendAiTutorsRequest: {
             need: null | string;
@@ -2964,6 +3008,8 @@ export interface components {
         };
         /** @enum {unknown} */
         WithdrawalStatus: "Requested" | "Paid" | "Rejected" | "Cancelled";
+        /** @enum {unknown} */
+        XpKind: "SessionCompleted" | "ReviewGiven" | "AssignmentSubmitted" | "AssignmentGraded";
     };
     responses: never;
     parameters: never;
@@ -7083,6 +7129,44 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyGamification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GamificationSummaryDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

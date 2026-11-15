@@ -40,6 +40,9 @@ const MyBookingsRoute = page(async () => ({
 const BookingDetailRoute = page(async () => ({
   Component: (await import('@/features/student/pages/BookingDetailPage')).BookingDetailPage,
 }))
+const AchievementsRoute = page(async () => ({
+  Component: (await import('@/features/gamification/pages/AchievementsPage')).AchievementsPage,
+}))
 const WalletRoute = page(async () => ({
   Component: (await import('@/features/wallet/pages/WalletPage')).WalletPage,
 }))
@@ -233,6 +236,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: '/bookings/:id', lazy: BookingDetailRoute },
                   { path: '/vi', lazy: WalletRoute },
+                  { path: '/thanh-tich', lazy: AchievementsRoute },
                 ],
               },
               {

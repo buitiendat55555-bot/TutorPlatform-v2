@@ -1,6 +1,7 @@
 import type { QueryKey } from '@tanstack/react-query'
 
 import type { Role } from '@/app/navigation'
+import { ACHIEVEMENTS_PATH } from '@/features/gamification/paths'
 
 import type { Notification } from './queries'
 
@@ -21,6 +22,8 @@ export function notificationPath(n: Notification, role: Role | null): string | n
     case 'DocumentProcessed':
     case 'DocumentFailed':
       return d.bookingId ? `/bookings/${d.bookingId}?tab=tro-giang` : '/tro-giang/tai-lieu'
+    case 'BadgeEarned':
+      return ACHIEVEMENTS_PATH
     case 'DisputeOpened':
     case 'DisputeResolved':
       if (role === 'Admin') return '/quan-tri/khieu-nai'
@@ -44,6 +47,7 @@ export function keysToInvalidate(
     return [['bookings'], ['wallet']]
   // Tài liệu trợ giảng xử lý xong/lỗi ⇒ cập nhật trạng thái trong danh sách tài liệu (GĐ7).
   if (type === 'DocumentProcessed' || type === 'DocumentFailed') return [['ai', 'documents']]
+  if (type === 'BadgeEarned') return [['gamification']]
   if (type === 'PayoutReleased') return [['bookings'], ['wallet']]
   if (type.startsWith('Withdrawal')) return [['wallet'], ['withdrawals']]
   if (type.startsWith('TutorProfile')) return [['tutor-me']]

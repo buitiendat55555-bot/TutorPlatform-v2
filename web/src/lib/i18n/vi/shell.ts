@@ -43,6 +43,7 @@ export const shell = {
       adminFinance: 'Tài chính',
       adminAi: 'Trợ giảng AI',
       assistant: 'Trợ giảng AI',
+      achievements: 'Thành tích',
     },
   },
 } as const

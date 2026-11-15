@@ -37,6 +37,7 @@ const signedInPages: { email: string; path: string }[] = [
   { email: accounts.studentBook, path: '/vi' },
   { email: accounts.studentBook, path: '/thong-bao' },
   { email: accounts.studentBook, path: '/tai-khoan' },
+  { email: accounts.studentBook, path: '/thanh-tich' },
   { email: accounts.tutorMath, path: '/gia-su-cua-toi/ho-so' },
   { email: accounts.studentChat, path: '/tin-nhan' },
   { email: accounts.studentChat, path: '/tro-giang' },
@@ -56,6 +57,7 @@ const signedInPages: { email: string; path: string }[] = [
   { email: accounts.admin, path: '/quan-tri/rut-tien' },
   { email: accounts.admin, path: '/quan-tri/tai-chinh' },
   { email: accounts.tutorMath, path: '/vi/rut-tien' },
+  { email: accounts.tutorMath, path: '/thanh-tich' },
 ]
 
 for (const scheme of ['light', 'dark'] as const) {

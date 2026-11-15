@@ -22,6 +22,19 @@ export function publicConfig(overrides: Record<string, number | string> = {}) {
   }
 }
 
+/** Tóm tắt thành tích của người dùng mới (cấp 1, 0 XP, chưa có huy hiệu nào), ghi đè từng phần. */
+export function gamificationSummary(overrides: Record<string, unknown> = {}) {
+  return {
+    totalXp: 0,
+    level: 1,
+    xpIntoLevel: 0,
+    xpForNextLevel: 100,
+    badges: [],
+    recent: [],
+    ...overrides,
+  }
+}
+
 /**
  * Handler mặc định (giữ qua `resetHandlers`): chuông thông báo có trên mọi trang sau đăng nhập,
  * nên mặc định trả "không có thông báo". Test thông báo tự ghi đè bằng `server.use(...)`.
@@ -29,6 +42,8 @@ export function publicConfig(overrides: Record<string, number | string> = {}) {
 const defaultHandlers = [
   // Hằng chính sách công khai (giống mặc định backend); test riêng ghi đè để kiểm số khác.
   http.get(apiUrl('/api/config'), () => HttpResponse.json(publicConfig())),
+  // Chip cấp độ ở chân sidebar (học viên/gia sư) có trên mọi trang sau đăng nhập: mặc định người mới.
+  http.get(apiUrl('/api/gamification/me'), () => HttpResponse.json(gamificationSummary())),
   http.get(apiUrl('/api/notifications/unread-count'), () => HttpResponse.json({ count: 0 })),
   http.get(apiUrl('/api/notifications'), () =>
     HttpResponse.json({ items: [], page: 1, pageSize: 20, totalCount: 0, totalPages: 0 }),
