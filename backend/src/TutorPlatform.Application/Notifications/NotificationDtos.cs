@@ -48,7 +48,8 @@ public sealed record NotificationDataDto(
     Guid? DisputeId = null,
     Guid? TutorProfileId = null,
     int? Count = null,
-    Guid? DocumentId = null
+    Guid? DocumentId = null,
+    Guid? AssignmentId = null
 )
 {
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
@@ -68,7 +69,8 @@ public sealed record NotificationDataDto(
             args.DisputeId,
             args.TutorProfileId,
             args.Count,
-            args.DocumentId
+            args.DocumentId,
+            args.AssignmentId
         );
     }
 

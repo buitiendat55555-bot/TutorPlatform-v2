@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Ai;
+using TutorPlatform.Domain.Assignments;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
@@ -49,6 +50,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<BookingSession> BookingSessions => Set<BookingSession>();
 
     public DbSet<Review> Reviews => Set<Review>();
+
+    public DbSet<Assignment> Assignments => Set<Assignment>();
 
     public DbSet<LedgerAccount> LedgerAccounts => Set<LedgerAccount>();
 
@@ -122,6 +125,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<BookingSession> IAppDbContext.BookingSessions => BookingSessions;
 
     IQueryable<Review> IAppDbContext.Reviews => Reviews;
+
+    IQueryable<Assignment> IAppDbContext.Assignments => Assignments;
 
     IQueryable<LedgerAccount> IAppDbContext.LedgerAccounts => LedgerAccounts;
 

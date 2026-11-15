@@ -198,6 +198,7 @@ public sealed partial class DemoSeeder(
         await SeedWithdrawalAsync(userIds, cancellationToken);
         await RecalculateRatingsAsync(tutors.Values, cancellationToken);
         await SeedRealtimeDataAsync(userIds, cancellationToken);
+        await SeedAssignmentsAsync(userIds, cancellationToken);
         await SeedGamificationAsync(userIds, cancellationToken);
         await SeedAiAsync(userIds, cancellationToken);
     }

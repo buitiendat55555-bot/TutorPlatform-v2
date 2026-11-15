@@ -90,6 +90,9 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
 
         public IQueryable<Review> Reviews => inner.Reviews;
 
+        public IQueryable<TutorPlatform.Domain.Assignments.Assignment> Assignments =>
+            inner.Assignments;
+
         public IQueryable<LedgerAccount> LedgerAccounts => inner.LedgerAccounts;
 
         public IQueryable<Journal> Journals => inner.Journals;

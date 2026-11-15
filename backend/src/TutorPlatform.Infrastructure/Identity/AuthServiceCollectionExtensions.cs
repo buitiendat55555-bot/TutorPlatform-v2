@@ -81,6 +81,10 @@ public static class AuthServiceCollectionExtensions
             .AddPolicy(Policies.WalletUser, p => p.RequireRole(Policies.Student, Policies.Tutor))
             .AddPolicy(Policies.ChatUser, p => p.RequireRole(Policies.Student, Policies.Tutor))
             .AddPolicy(Policies.AiUser, p => p.RequireRole(Policies.Student, Policies.Tutor))
+            .AddPolicy(
+                Policies.AssignmentUser,
+                p => p.RequireRole(Policies.Student, Policies.Tutor)
+            )
             // Mặc định mọi endpoint cần đăng nhập; endpoint công khai phải AllowAnonymous() rõ ràng.
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 

@@ -358,4 +358,42 @@
   <data name="BadgeUnknownCode" xml:space="preserve">
     <value>Mã huy hiệu không tồn tại.</value>
   </data>
+  <data name="AssignmentNotOwner" xml:space="preserve">
+    <value>Bạn không có quyền với bài tập này.</value>
+  </data>
+  <data name="AssignmentBookingNotActive" xml:space="preserve">
+    <value>Chỉ giao được bài tập cho lịch đã thanh toán, đã xác nhận hoặc đã hoàn thành.</value>
+  </data>
+  <data name="AssignmentInvalidTitle" xml:space="preserve">
+    <value>Vui lòng nhập tiêu đề bài tập (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="AssignmentInvalidInstructions" xml:space="preserve">
+    <value>Vui lòng nhập yêu cầu bài tập (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="AssignmentInvalidDueDate" xml:space="preserve">
+    <value>Hạn nộp phải ở tương lai.</value>
+  </data>
+  <data name="AssignmentInvalidSubmission" xml:space="preserve">
+    <value>Vui lòng nhập bài làm (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="AssignmentPastDue" xml:space="preserve">
+    <value>Bài tập đã quá hạn nộp.</value>
+  </data>
+  <data name="AssignmentAlreadyGraded" xml:space="preserve">
+    <value>Bài tập đã được chấm điểm cuối.</value>
+  </data>
+  <data name="AssignmentNotSubmitted" xml:space="preserve">
+    <value>Học viên chưa nộp bài.</value>
+  </data>
+  <data name="AssignmentInvalidScore" xml:space="preserve">
+    <value>Điểm phải từ 0 đến {0} (bội số của {1}).</value>
+    <comment>{0}: điểm tối đa; {1}: bước điểm</comment>
+  </data>
+  <data name="AssignmentInvalidFeedback" xml:space="preserve">
+    <value>Nhận xét không hợp lệ (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
 </root>

@@ -64,6 +64,7 @@ public static class DependencyInjection
         services.AddScoped<Ai.Study.StudyAccess>();
         services.AddScoped<Ai.Study.StudyContentService>();
         services.AddScoped<Ai.Matching.NeedFilterExtractor>();
+        services.AddScoped<Assignments.IAssignmentAiGrader, Assignments.AssignmentAiGrader>();
 
         return services;
     }

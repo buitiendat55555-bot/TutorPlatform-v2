@@ -1084,4 +1084,64 @@
   <data name="BadgeTutorTenSessionsDescription" xml:space="preserve">
     <value>Hoàn thành 10 buổi dạy.</value>
   </data>
+  <data name="AssignmentNotFound" xml:space="preserve">
+    <value>Không tìm thấy bài tập.</value>
+  </data>
+  <data name="AssignmentTooManyUnfinished" xml:space="preserve">
+    <value>Lịch đặt này đã có {0} bài tập chưa chấm xong, hãy chấm bớt trước khi giao thêm.</value>
+    <comment>{0}: số bài tối đa</comment>
+  </data>
+  <data name="AssignmentNotSubmitted" xml:space="preserve">
+    <value>Học viên chưa nộp bài.</value>
+  </data>
+  <data name="AssignmentAlreadyGraded" xml:space="preserve">
+    <value>Bài tập đã được chấm điểm cuối.</value>
+  </data>
+  <data name="AssignmentConcurrencyConflict" xml:space="preserve">
+    <value>Bài tập vừa được cập nhật bởi thao tác khác, vui lòng tải lại rồi thử lại.</value>
+  </data>
+  <data name="AssignmentTitleInvalid" xml:space="preserve">
+    <value>Vui lòng nhập tiêu đề bài tập (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="AssignmentInstructionsInvalid" xml:space="preserve">
+    <value>Vui lòng nhập yêu cầu bài tập (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="AssignmentDueAtInvalid" xml:space="preserve">
+    <value>Hạn nộp phải ở tương lai.</value>
+  </data>
+  <data name="AssignmentSubmissionInvalid" xml:space="preserve">
+    <value>Vui lòng nhập bài làm (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="AssignmentScoreInvalid" xml:space="preserve">
+    <value>Điểm phải từ 0 đến {0} (bội số của {1}).</value>
+    <comment>{0}: điểm tối đa; {1}: bước điểm</comment>
+  </data>
+  <data name="AssignmentFeedbackInvalid" xml:space="preserve">
+    <value>Nhận xét tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="NotificationAssignmentAssignedTitle" xml:space="preserve">
+    <value>Bài tập mới</value>
+  </data>
+  <data name="NotificationAssignmentAssignedBody" xml:space="preserve">
+    <value>{0} đã giao bài tập "{1}", hạn nộp {2}.</value>
+    <comment>{0}: tên gia sư; {1}: tiêu đề bài; {2}: hạn nộp</comment>
+  </data>
+  <data name="NotificationAssignmentSubmittedTitle" xml:space="preserve">
+    <value>Học viên đã nộp bài</value>
+  </data>
+  <data name="NotificationAssignmentSubmittedBody" xml:space="preserve">
+    <value>{0} đã nộp bài tập "{1}" (môn {2}).</value>
+    <comment>{0}: tên học viên; {1}: tiêu đề bài; {2}: môn</comment>
+  </data>
+  <data name="NotificationAssignmentGradedTitle" xml:space="preserve">
+    <value>Bài tập đã được chấm</value>
+  </data>
+  <data name="NotificationAssignmentGradedBody" xml:space="preserve">
+    <value>{0} đã chấm bài tập "{1}": {2}/10 điểm.</value>
+    <comment>{0}: tên gia sư; {1}: tiêu đề bài; {2}: điểm</comment>
+  </data>
 </root>

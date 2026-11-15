@@ -89,6 +89,16 @@ public sealed record NotificationArgs
 
     /// <summary>Tên huy hiệu vừa nhận.</summary>
     public string? BadgeName { get; init; }
+
+    public Guid? AssignmentId { get; init; }
+
+    public string? AssignmentTitle { get; init; }
+
+    /// <summary>Hạn nộp bài tập (UTC) — hiển thị theo Asia/Ho_Chi_Minh.</summary>
+    public DateTimeOffset? DueAt { get; init; }
+
+    /// <summary>Điểm cuối của bài tập (thang 10).</summary>
+    public decimal? Score { get; init; }
 }
 
 /// <summary>

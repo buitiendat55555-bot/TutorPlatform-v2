@@ -19,6 +19,7 @@ Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đ
 | 3 – Thanh toán | `ledger_accounts`, `ledger_journals`, `ledger_entries`, `payments`, `withdrawals`, `session_disputes` |
 | 4 – Realtime | `conversations`, `conversation_participants`, `messages`, `chat_attachments`, `notifications`, `whiteboard_snapshots` |
 | Gamification | `xp_events`, `user_badges` (migration `AddGamification`) |
+| Bài tập | `assignments` (migration `AddAssignments`) |
 | 7 – Trợ giảng AI | `documents`, `document_chunks` (`vector(768)`), `ai_conversations`, `ai_messages`, `ai_usage_logs` |
 
 ## Sơ đồ
@@ -164,6 +165,28 @@ erDiagram
         uuid tutor_profile_id FK
         int rating "1-5"
         string comment "<= 2000"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    assignments {
+        uuid id PK
+        uuid booking_id FK
+        uuid tutor_profile_id FK
+        uuid tutor_user_id FK "users.id, gia su giao bai"
+        uuid student_id FK "users.id, hoc vien cua lich"
+        string title "<= 200"
+        string instructions "<= 4000"
+        timestamptz due_at "han nop, UTC"
+        string status "Open | Submitted | Graded"
+        string submission_text "<= 8000, bai nop hien hanh"
+        timestamptz submitted_at
+        decimal ai_score "numeric(4,2), 0-10, chi tham khao"
+        string ai_feedback "<= 2000"
+        timestamptz ai_graded_at
+        decimal final_score "numeric(4,2), 0-10 buoc 0,5"
+        string tutor_feedback "<= 2000"
+        timestamptz graded_at
+        xid xmin "concurrency token"
         timestamptz created_at
         timestamptz updated_at
     }
@@ -375,6 +398,8 @@ erDiagram
     tutor_profiles ||--o{ booking_sessions : "chiem lich"
     bookings ||--o| reviews : ""
     tutor_profiles ||--o{ reviews : ""
+    bookings ||--o{ assignments : "gia su giao bai"
+    users ||--o{ assignments : "hoc vien / gia su"
 
     users |o--o{ ledger_accounts : "so huu (null = he thong)"
     ledger_journals ||--|{ ledger_entries : ""
@@ -426,3 +451,4 @@ erDiagram
 - **Thông báo (GD4, R5)**: `notifications` lưu trong cùng giao dịch nghiệp vụ rồi mới đẩy SignalR sau commit; `data jsonb` là đối tượng JSON nhỏ; index `notifications(user_id, read_at, created_at DESC)` cho danh sách/đếm chưa đọc. Xoá theo người dùng (cascade).
 - **Bảng trắng (GD4, R10)**: trạng thái nét vẽ giữ trong bộ nhớ theo phòng; `whiteboard_snapshots` lưu ảnh chụp JSON (`jsonb`, ≤ 5000 nét) khi xoá bảng/lưu/hết phòng, index `(booking_session_id, created_at)`.
 - **Gamification**: `xp_events` bất biến, idempotent nhờ unique một phần `(user_id, kind, ref_id) WHERE ref_id IS NOT NULL`; `user_badges` unique `(user_id, code)`; FK tới `users` `RESTRICT`. Ghi bằng `INSERT ... ON CONFLICT DO NOTHING` trong giao dịch của use case (không bắt vi phạm unique vì PostgreSQL huỷ cả giao dịch). Tổng XP/cấp độ/huy hiệu đều tính từ bảng này (cấp = floor(sqrt(tổng XP / 100)) + 1); `score` lưu điểm bài tập để xét huy hiệu `high_scorer`.
+- **Bài tập**: `assignments` giữ cả đề và bài nộp hiện hành (một bản ghi/bài, một học viên — học viên của lịch đặt). Trạng thái `Open → Submitted → Graded` (lưu chuỗi); nộp lại được tới hạn `due_at` khi chưa `Graded`, nộp lại xoá `ai_*` vì chúng chấm cho bài cũ. `ai_score`/`final_score` `numeric(4,2)` kèm CHECK `ck_assignments_ai_score`/`ck_assignments_final_score` (0–10); điểm cuối bước 0,5 do domain kiểm. Concurrency token `xmin` (shadow property `Version`, như `bookings`): nộp/chấm/AI chấm song song cho cùng bài thì bên sau nhận 409. Index `(student_id, status, created_at)`, `(tutor_user_id, status, created_at)`, `(booking_id, status)` (đếm tối đa 20 bài chưa chấm xong/lịch), `(tutor_profile_id)`; mọi FK `RESTRICT`. XP `AssignmentSubmitted`/`AssignmentGraded` tham chiếu `assignments.id` qua `xp_events.ref_id`.

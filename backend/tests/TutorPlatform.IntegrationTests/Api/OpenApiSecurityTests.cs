@@ -102,6 +102,12 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/notifications/{id}/read",
         "POST /api/notifications/read-all",
         "GET /api/gamification/me",
+        "POST /api/bookings/{bookingId}/assignments",
+        "GET /api/assignments",
+        "GET /api/assignments/{id}",
+        "PUT /api/assignments/{id}/submission",
+        "POST /api/assignments/{id}/ai-grade",
+        "POST /api/assignments/{id}/grade",
         "GET /api/classroom/sessions/{sessionId}",
     ];
 
@@ -154,6 +160,12 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/conversations/{id}/messages",
         "POST /api/conversations/{id}/attachments",
         "GET /api/gamification/me",
+        "POST /api/bookings/{bookingId}/assignments",
+        "GET /api/assignments",
+        "GET /api/assignments/{id}",
+        "PUT /api/assignments/{id}/submission",
+        "POST /api/assignments/{id}/ai-grade",
+        "POST /api/assignments/{id}/grade",
     ];
 
     private static readonly HashSet<string> Anonymous =

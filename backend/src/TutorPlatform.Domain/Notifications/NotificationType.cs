@@ -30,4 +30,13 @@ public enum NotificationType
 
     /// <summary>Nhận huy hiệu mới (gamification).</summary>
     BadgeEarned = 17,
+
+    /// <summary>Học viên: gia sư vừa giao bài tập mới.</summary>
+    AssignmentAssigned = 18,
+
+    /// <summary>Gia sư: học viên vừa nộp (hoặc nộp lại) bài tập.</summary>
+    AssignmentSubmitted = 19,
+
+    /// <summary>Học viên: gia sư đã chấm điểm cuối bài tập.</summary>
+    AssignmentGraded = 20,
 }

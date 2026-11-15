@@ -9,9 +9,9 @@ public enum XpKind
     /// <summary>Học viên gửi đánh giá (ref = id đánh giá).</summary>
     ReviewGiven = 1,
 
-    /// <summary>Học viên nộp bài tập (ref = id bài tập/bài nộp). Tính năng bài tập gọi sau.</summary>
+    /// <summary>Học viên nộp bài tập (ref = id bài tập/bài nộp).</summary>
     AssignmentSubmitted = 2,
 
-    /// <summary>Bài tập được chấm (học viên và gia sư, ref = id bài tập). Tính năng bài tập gọi sau.</summary>
+    /// <summary>Bài tập được chấm (học viên và gia sư, ref = id bài tập).</summary>
     AssignmentGraded = 3,
 }

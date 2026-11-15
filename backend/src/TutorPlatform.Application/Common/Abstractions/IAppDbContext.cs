@@ -1,4 +1,5 @@
 using TutorPlatform.Domain.Ai;
+using TutorPlatform.Domain.Assignments;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
@@ -44,6 +45,9 @@ public interface IAppDbContext
     IQueryable<BookingSession> BookingSessions { get; }
 
     IQueryable<Review> Reviews { get; }
+
+    /// <summary>Bài tập (kèm bài nộp); đổi trạng thái qua <see cref="Assignment"/>.</summary>
+    IQueryable<Assignment> Assignments { get; }
 
     /// <summary>Chỉ để truy vấn; số dư chỉ đổi qua <c>ILedgerService</c>.</summary>
     IQueryable<LedgerAccount> LedgerAccounts { get; }

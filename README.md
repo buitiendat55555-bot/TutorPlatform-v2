@@ -281,6 +281,12 @@ Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua S
 | GET | `/api/notifications?page=&pageSize=`, `/api/notifications/unread-count` | thông báo của mình |
 | POST | `/api/notifications/{id}/read`, `/api/notifications/read-all` | đánh dấu đã đọc ⇒ `UnreadCountChanged` |
 | GET | `/api/gamification/me` | XP, cấp độ, huy hiệu (cả chưa đạt) và 10 lần cộng điểm gần nhất của chính mình; XP cộng khi buổi học hoàn thành (+50 học viên và gia sư) và khi đánh giá (+10), thông báo `BadgeEarned` khi nhận huy hiệu |
+| POST | `/api/bookings/{bookingId}/assignments` (`{title, instructions, dueAt}`) | **Gia sư** của lịch giao bài (lịch đã trả/xác nhận/hoàn thành; tối đa 20 bài chưa chấm xong/lịch) → 201 `AssignmentDto`; thông báo `AssignmentAssigned` cho học viên |
+| GET | `/api/assignments?status=&page=&pageSize=` | bài tập của tôi (học viên: của mình; gia sư: bài mình giao), mới nhất trước, `status` = `Open`/`Submitted`/`Graded` → `PagedResult<AssignmentSummaryDto>` |
+| GET | `/api/assignments/{id}` | chi tiết bài (đề, bài nộp, điểm AI, điểm cuối, tên hai bên, môn); chỉ hai bên của bài, người khác 404 |
+| PUT | `/api/assignments/{id}/submission` (`{text}`) | **Học viên** nộp/nộp lại trước hạn (sau hạn 409 `assignment.past_due`); +20 XP lần đầu, thông báo `AssignmentSubmitted` cho gia sư |
+| POST | `/api/assignments/{id}/ai-grade` | AI chấm **sơ bộ** bài đã nộp (gia sư của bài hoặc học viên chủ bài): `aiScore` 0–10 + `aiFeedback` chỉ để tham khảo, không đổi trạng thái; AI tắt/ngoại tuyến 503 `ai.disabled`/`ai.unavailable` (không lưu gì); dùng hạn mức sinh nội dung của AI |
+| POST | `/api/assignments/{id}/grade` (`{score, feedback?}`) | **Gia sư** chốt điểm cuối 0–10 bước 0,5 → `Graded`; XP cho học viên (15, hoặc 30 khi ≥ 8 điểm) và gia sư (10), thông báo `AssignmentGraded` cho học viên |
 | GET | `/api/classroom/sessions/{sessionId}` | học viên/gia sư của buổi đã xác nhận: đối phương, `iceServers`, `fallbackMeetingUrl`, `canJoinFrom/canJoinUntil/canJoinNow` |
 
 **Cấu hình**

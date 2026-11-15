@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TutorPlatform.Application.Gamification;
+using TutorPlatform.Domain.Assignments;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Gamification;
 
@@ -42,6 +43,22 @@ public sealed partial class DemoSeeder
             .Select(r => new { r.Id, r.StudentId })
             .ToListAsync(cancellationToken);
 
+        var assignments = await db
+            .Assignments.Where(a =>
+                a.Status != AssignmentStatus.Open
+                && demoUsers.Contains(a.StudentId)
+                && demoUsers.Contains(a.TutorUserId)
+            )
+            .Select(a => new
+            {
+                a.Id,
+                a.StudentId,
+                a.TutorUserId,
+                a.Status,
+                a.FinalScore,
+            })
+            .ToListAsync(cancellationToken);
+
         var awarded = 0;
         foreach (var s in sessions)
         {
@@ -59,6 +76,26 @@ public sealed partial class DemoSeeder
             awarded += await AwardAsync(r.StudentId, XpKind.ReviewGiven, r.Id, silent);
         }
 
+        foreach (var a in assignments)
+        {
+            awarded += await AwardAsync(a.StudentId, XpKind.AssignmentSubmitted, a.Id, silent);
+            if (a.Status == AssignmentStatus.Graded)
+            {
+                awarded += await AwardAsync(
+                    a.StudentId,
+                    XpKind.AssignmentGraded,
+                    a.Id,
+                    new XpContext(Score: a.FinalScore, Notify: false)
+                );
+                awarded += await AwardAsync(
+                    a.TutorUserId,
+                    XpKind.AssignmentGraded,
+                    a.Id,
+                    silentTutor
+                );
+            }
+        }
+
         LogGamificationSeeded(awarded);
 
         async Task<int> AwardAsync(Guid userId, XpKind kind, Guid refId, XpContext context) =>
@@ -67,7 +104,7 @@ public sealed partial class DemoSeeder
 
     [LoggerMessage(
         Level = LogLevel.Information,
-        Message = "Seed demo: cộng {Awards} lần XP cho buổi học/đánh giá demo."
+        Message = "Seed demo: cộng {Awards} lần XP cho buổi học/đánh giá/bài tập demo."
     )]
     private partial void LogGamificationSeeded(int awards);
 }
