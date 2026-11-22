@@ -24,3 +24,23 @@ Việc của bạn (Google Cloud Console, project `tutorplatform-app`, APIs & Se
 - SHA-1 của khoá release (dán vào OAuth client loại Android ở mục 1): `F0:96:A3:10:D1:E9:BC:CB:F8:48:E7:2C:C5:82:CC:1C:0F:F1:FE:C6`.
 - Build APK ký bằng khoá này: `API_BASE_URL=https://tutorplatform-api.onrender.com bash mobile/scripts/build-release-apk.sh C:/DoAn/TutorPlatform.apk` (thêm `GOOGLE_SERVER_CLIENT_ID=...` nếu dùng Google). Script đọc khoá qua biến môi trường, không in mật khẩu.
 - Muốn CI (`release-apk.yml`) ký: `base64 -w0 C:\DoAn\keys\tutorplatform-release.jks` dán vào GitHub secret `ANDROID_KEYSTORE_BASE64`, kèm `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`tutorplatform`), `ANDROID_KEY_PASSWORD` (cùng giá trị với `TP_KEYSTORE_PASSWORD` trong `release-signing.env`), và variable `API_BASE_URL`. Tôi không đặt các secret này vì chưa được phép push/đụng GitHub.
+
+## 3. Đưa các tính năng mới lên bản cloud (tôi KHÔNG làm vì bạn cấm redeploy)
+
+Nhánh `hoan-thien-do-an` chưa được merge/push. Khi bạn đồng ý:
+1. Xem lại và merge nhánh vào `main` (hoặc mở PR; CI sẽ chạy).
+2. **Áp 3 migration mới lên Neon trước khi chạy bản API mới**: `AddGamification`, `AddAssignments`, `AddCoupons` (thêm cột vào `bookings`, `booking_sessions`). Dùng bundle: `docker build -f infra/Dockerfile.api --target migrate -t tutorplatform-migrate .` rồi chạy với chuỗi **direct** của Neon (đọc từ `C:\DoAn\deploy-secrets.txt`, không dán vào chat). Dữ liệu cũ nhận `discount_amount = 0`. Tương tự cho DB dev (`docker run ... --connection "Host=postgres;...Password=<mật khẩu dev>"`, xem docs/DEPLOY-CHECKLIST.md mục 12.1) — cần bạn đồng ý vì chạm DB dev.
+3. Redeploy Render (Manual Deploy) để có API mới; seed demo sẽ tự thêm XP/huy hiệu, 3 bài tập mẫu, mã `CHAOBAN10`, `GIAM50K`, `HETHAN` (idempotent, không đổi mật khẩu).
+4. Build + deploy lại web lên Cloudflare Pages (`wrangler pages deploy dist`) với `VITE_API_BASE_URL` như cũ (thêm `VITE_GOOGLE_CLIENT_ID` nếu dùng Google).
+5. Build lại APK: `API_BASE_URL=https://tutorplatform-api.onrender.com bash mobile/scripts/build-release-apk.sh C:/DoAn/TutorPlatform.apk`.
+
+## 4. Quyết định cần bạn
+
+- **Refresh token cookie (M1)**: đã làm sẵn nhưng TẮT. Bật cần cả `Auth__RefreshCookie__Enabled=true` + `Auth__RefreshCookie__SameSite` trên Render và `VITE_REFRESH_COOKIE=true` khi build web (xem DEPLOY-CHECKLIST mục 14, ADR 0017). Web (`pages.dev`) và API (`onrender.com`) khác site nên phải `SameSite=None`, Safari/Firefox chặn cookie bên thứ ba ⇒ chỉ nên bật sau khi có domain tuỳ chỉnh cùng site.
+- **Mã giảm giá**: học viên luôn trả tối thiểu 10.000 đ; mỗi lịch một mã; nền tảng chịu phần giảm (ADR 0016). Nếu muốn khác, nói để sửa.
+- **Điểm AI chấm bài** chỉ tham khảo; prompt chấm chưa đánh giá với Ollama thật.
+- **Trình xem tài liệu mobile** chỉ xem được toàn văn ghi chú/.md/.txt; PDF/DOCX chỉ xem các đoạn đã trích dẫn vì backend chưa có endpoint liệt kê đoạn (đề xuất `GET /api/ai/documents/{id}/chunks?page=&pageSize=`).
+
+## 5. Vẫn là việc của bạn từ trước
+
+VNPay: khai IPN `https://tutorplatform-api.onrender.com/api/payments/vnpay/ipn` ở trang merchant sandbox rồi thử một giao dịch. Cloudflare Tunnel cho AI (DEPLOY-CHECKLIST mục 5). Brevo SMTP (mục 6). GitHub secrets (mục 7, 9). Biểu mẫu báo cáo của trường (mục 12.2). Mẫu giọng nói thật (12.3). Tắt Wi-Fi thật khi demo AI (12.4). Kiểm sau deploy: M2, SSE, `AllowedHosts` (mục 13).
