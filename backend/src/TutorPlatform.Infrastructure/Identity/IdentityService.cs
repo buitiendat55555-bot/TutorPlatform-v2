@@ -496,7 +496,8 @@ public sealed partial class IdentityService(
             user.EmailConfirmed,
             lockedOut,
             user.CreatedAt,
-            IsLockedByAdmin: lockedOut && user.LockoutEnd is { } end && IsAdminLock(end)
+            IsLockedByAdmin: lockedOut && user.LockoutEnd is { } end && IsAdminLock(end),
+            SecurityStamp: user.SecurityStamp
         );
     }
 }

@@ -6,6 +6,10 @@ namespace TutorPlatform.Application.Auth.Abstractions;
 /// Bị admin khoá (vô thời hạn). Khoá tạm do nhập sai mật khẩu thì <c>false</c>: ai biết email cũng gây ra được, nên chỉ
 /// chặn đăng nhập bằng mật khẩu, không chặn Google hay phiên đang có.
 /// </param>
+/// <param name="SecurityStamp">
+/// Security stamp của Identity (bí mật, không bao giờ ra khỏi server). Chỉ để tạo claim "dấu vân tay" không đảo ngược
+/// cho access token; <c>null</c> → token không có claim (xem ADR 0017).
+/// </param>
 public sealed record UserAccount(
     Guid Id,
     string Email,
@@ -14,7 +18,8 @@ public sealed record UserAccount(
     bool EmailConfirmed,
     bool IsLockedOut,
     DateTimeOffset CreatedAt,
-    bool IsLockedByAdmin = false
+    bool IsLockedByAdmin = false,
+    string? SecurityStamp = null
 );
 
 /// <summary>Dữ liệu tạo tài khoản mới (mật khẩu thô chỉ đi qua đây để Identity băm).</summary>

@@ -21,7 +21,7 @@ Hệ thống có ba loại client dùng chung một API: web React (Cloudflare P
 
 ## Rủi ro chấp nhận
 - **Dò email đã đăng ký** qua `register` → 409 `auth.email_taken` và qua 403 `auth.locked_out` sau 5 lần sai. Chấp nhận để giữ trải nghiệm đăng ký rõ ràng; giảm nhẹ bằng rate limit. Phương án chặt hơn (luôn 202 + gửi mail "bạn đã có tài khoản") để dành nếu cần.
-- **Access token còn hiệu lực tối đa 15 phút** sau khi bị khoá/đặt lại mật khẩu/đổi vai trò (JWT không trạng thái). Khi có nghiệp vụ tiền (giai đoạn 3), các thao tác rút tiền/thanh toán phải kiểm trạng thái tài khoản từ DB, hoặc thêm claim security stamp kiểm trong `OnTokenValidated` có cache ngắn.
+- (Đã xử lý ở [ADR 0017](0017-refresh-token-cookie.md) cho khoá/đặt lại mật khẩu.) **Access token còn hiệu lực tối đa 15 phút** sau khi bị khoá/đặt lại mật khẩu/đổi vai trò (JWT không trạng thái). Khi có nghiệp vụ tiền (giai đoạn 3), các thao tác rút tiền/thanh toán phải kiểm trạng thái tài khoản từ DB, hoặc thêm claim security stamp kiểm trong `OnTokenValidated` có cache ngắn.
 - Tài khoản Admin không khoá được qua API (chặn Admin khoá Admin khác) — cần mật khẩu admin mạnh khi triển khai.
 
 ## Hệ quả

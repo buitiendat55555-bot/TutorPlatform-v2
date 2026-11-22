@@ -64,6 +64,12 @@ public static class AuthServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>();
+        services.AddMemoryCache();
+        services.AddSingleton<ISecurityStampLookup, EfSecurityStampLookup>();
+        services.AddSingleton<AccessTokenStatusChecker>();
+        services.AddSingleton<IAccessTokenInvalidator>(sp =>
+            sp.GetRequiredService<AccessTokenStatusChecker>()
+        );
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services
@@ -136,7 +142,12 @@ public static class AuthServiceCollectionExtensions
         // Giữ nguyên tên claim (sub, role...) thay vì đổi sang URI kiểu WS-Federation.
         bearer.MapInboundClaims = false;
         bearer.TimeProvider = timeProvider;
-        bearer.Events = new JwtBearerEvents { OnMessageReceived = ReadHubAccessTokenFromQuery };
+        bearer.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = ReadHubAccessTokenFromQuery,
+            // Cùng scheme cho REST và SignalR (token qua query access_token) nên một chỗ kiểm tra thu hồi là đủ.
+            OnTokenValidated = AccessTokenStatusChecker.OnTokenValidated,
+        };
         bearer.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,

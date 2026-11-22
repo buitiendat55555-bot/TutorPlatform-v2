@@ -40,6 +40,10 @@ public static class AuthErrors
     public static Error ExternalLoginConflict { get; } =
         Error.Conflict("auth.external_login_conflict", Messages.AuthExternalLoginConflict);
 
+    /// <summary>Yêu cầu dùng cookie refresh token từ nguồn không được phép (chống CSRF, ADR 0017).</summary>
+    public static Error CookieRequestRejected { get; } =
+        Error.Forbidden("auth.cookie_request_rejected", Messages.AuthCookieRequestRejected);
+
     public static Error Unauthenticated { get; } =
         Error.Unauthorized("auth.unauthenticated", Messages.AuthUnauthenticated);
 }

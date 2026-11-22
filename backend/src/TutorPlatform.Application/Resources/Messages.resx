@@ -56,6 +56,10 @@
     <value>Bạn cần đăng nhập.</value>
     <comment>auth.unauthenticated</comment>
   </data>
+  <data name="AuthCookieRequestRejected" xml:space="preserve">
+    <value>Yêu cầu dùng cookie phiên bị từ chối: thiếu hoặc sai nguồn gốc (Origin) hay header X-Client.</value>
+    <comment>auth.cookie_request_rejected</comment>
+  </data>
   <data name="AdminUserNotFound" xml:space="preserve">
     <value>Không tìm thấy người dùng.</value>
     <comment>admin.user_not_found</comment>

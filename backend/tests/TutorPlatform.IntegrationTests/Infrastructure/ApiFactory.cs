@@ -12,6 +12,7 @@ using Serilog.Core;
 using TutorPlatform.Api.Endpoints;
 using TutorPlatform.Application.Auth.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.Infrastructure.Persistence.Seeding;
 
@@ -195,6 +196,12 @@ public sealed class ApiFactory(PostgresFixture postgres)
             services.AddSingleton(Google);
             services.AddSingleton<ILogEventSink>(Logs);
             services.AddScoped<IGoogleTokenVerifier, FakeGoogleTokenVerifier>();
+            // Đếm số truy vấn kiểm tra thu hồi access token (test chứng minh đệm hoạt động).
+            services.RemoveAll<ISecurityStampLookup>();
+            services.AddSingleton<CountingSecurityStampLookup>();
+            services.AddSingleton<ISecurityStampLookup>(sp =>
+                sp.GetRequiredService<CountingSecurityStampLookup>()
+            );
         });
     }
 

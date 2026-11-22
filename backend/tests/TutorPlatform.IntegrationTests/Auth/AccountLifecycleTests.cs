@@ -51,7 +51,9 @@ public class AccountLifecycleTests(ApiFactory factory) : DatabaseTest(factory)
         using var me = await Api.GetMeAsync(login.AccessToken);
 
         me.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
-        (await AuthApi.ReadProblemCodeAsync(me)).ShouldBe("auth.unauthenticated");
+        // Token của người dùng đã xoá bị từ chối ngay ở tầng xác thực (claim security stamp, ADR 0017): vẫn 401
+        // ProblemDetails nhưng chưa tới handler nên không có code nghiệp vụ.
+        me.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
     }
 
     [Fact]

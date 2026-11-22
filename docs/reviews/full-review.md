@@ -265,11 +265,11 @@ Các mục dưới đây đã xử lý ở backend. Web đã dùng các trườn
 | L6 (mã, mobile) | Không làm | Việc của mobile. |
 | L8 (mã) | Một phần | Danh sách operation OpenAPI đã có test khoá (`OpenApiSecurityTests.Document_ListsExactlyTheKnownOperations`); chưa đưa JSON OpenAPI vào repo để diff trong CI. |
 | L9 (mã) | Đã làm | `SET LOCAL hnsw.*` dùng `ExecuteSqlAsync`. |
-| Bảo mật L1 | Không làm | Token truy cập 15 phút còn dùng được sau khi khoá/đặt lại mật khẩu. Sửa đúng cần kiểm tra security stamp mỗi request (thêm truy vấn hoặc bộ nhớ đệm theo instance) — đổi đánh đổi hiệu năng/đa instance, cần quyết định sản phẩm. |
+| Bảo mật L1 | Đã làm | Access token mang claim `sst` (HMAC-SHA256 của security stamp, khoá ký JWT, 16 byte) và `OnTokenValidated` kiểm bằng bộ nhớ đệm ≤ 60 giây (`Jwt:RevocationCacheSeconds`, mặc định 30): khoá / đặt lại mật khẩu xoá đệm ngay trên instance xử lý (sau commit) nên request kế tiếp 401, instance khác chậm tối đa bằng thời gian đệm; SignalR dùng chung scheme nên từ chối lúc kết nối (kết nối đang mở không bị cắt). Token cũ chưa có claim vẫn hợp lệ tới hết 15 phút. Không thêm truy vấn mỗi request (có test đếm). Chi tiết: ADR 0017. |
 | Bảo mật L2 | Đã làm | Token trong query bị bỏ qua ở `/hubs/*/negotiate` (client SignalR gửi header `Authorization`); chỉ còn dùng cho WebSocket/SSE. Chưa thử tay với app Flutter thật. |
 | Bảo mật L5 | Đã làm | Policy `write` (mục `RateLimiting:Write`, 60/phút theo người dùng) cho hồ sơ/lịch rảnh/bằng cấp gia sư, xác nhận/từ chối/huỷ/chốt buổi/đánh giá, xoá hội thoại và tài liệu AI. |
 | Bảo mật L6 | Đã làm | `TextFolding.Fold` dùng NFKD (chữ toàn rộng) và bỏ mọi ký tự định dạng Unicode (Cf), kèm test. |
-| Bảo mật M1 | Không làm | Cookie `HttpOnly` cho refresh token web là thay đổi kiến trúc auth (CORS/CSRF/mobile song song), cần quyết định sản phẩm; giữ rủi ro đã chấp nhận (ADR 0002/0010). |
+| Bảo mật M1 | Đã làm dạng opt-in (mặc định TẮT) | `Auth:RefreshCookie:Enabled=true` + client gửi `X-Client: web` thì refresh token đi qua cookie `HttpOnly` thay vì body; mobile/không header giữ body. Chưa bật ở bản demo vì web (Cloudflare Pages) và API (onrender.com) khác site (cần `SameSite=None`, bị chặn cookie bên thứ ba) — nên có domain tuỳ chỉnh cùng site trước. Web chưa sửa để dùng cookie. Chi tiết: ADR 0017. |
 | Bảo mật L4 | Không làm | Đa instance cần Redis hoặc backplane — ngoài phạm vi miễn phí; giữ một instance theo ADR 0015/`render.yaml`. |
 | Bảo mật L3, L7, L8 | Không làm | L3 chỉ cần giữ allowlist; L7 là chấp nhận hoặc yêu cầu đăng nhập (quyết định sản phẩm); L8 chỉ bật ở Dev/Testing. |
 

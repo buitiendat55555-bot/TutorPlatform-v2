@@ -133,6 +133,21 @@ Tài liệu đầy đủ và gọi thử trực tiếp tại http://localhost:50
 
 Nhóm `/api/auth` giới hạn 10 request/phút/IP (`RateLimiting:Auth`). Đăng nhập Google tắt cho tới khi đặt `Auth:Google:ClientIds:0` bằng user-secrets. Thiết kế xác thực và các rủi ro chấp nhận: [ADR 0002](docs/adr/0002-xac-thuc-jwt-refresh-token.md); cấu trúc use case: [ADR 0003](docs/adr/0003-cqrs-mediator-result.md); sơ đồ CSDL: [docs/erd.md](docs/erd.md).
 
+#### Cấu hình xác thực (`Auth`, `Jwt`)
+
+| Khoá | Mặc định | Ý nghĩa |
+|---|---|---|
+| `Jwt:RevocationCacheSeconds` | `30` (0–60) | Thời gian đệm trạng thái "security stamp + khoá" khi kiểm tra access token. Khoá tài khoản / đặt lại mật khẩu làm token cũ bị 401 ngay trên instance xử lý, instance khác chậm tối đa bằng số giây này. `0` = tra CSDL mọi request. |
+| `Auth:RefreshCookie:Enabled` | `false` | Bật giao refresh token cho **web** qua cookie `HttpOnly`. Tắt: mọi client nhận refresh token trong body như cũ. |
+| `Auth:RefreshCookie:Name` | `tp_rt` | Tên cookie. |
+| `Auth:RefreshCookie:SameSite` | `Lax` | `Lax`, `Strict` hoặc `None` (cross-site; bắt buộc `Secure`, nếu không API không khởi động). |
+| `Auth:RefreshCookie:Path` | `/api/auth` | Trình duyệt chỉ gửi cookie tới `/api/auth/*`. |
+| `Auth:RefreshCookie:Domain` | (trống) | Tuỳ chọn, vd. `.example.com` khi web và API cùng site. |
+| `Auth:RefreshCookie:Secure` | tự động | Trống = `Secure` ở mọi môi trường trừ Development/Testing. |
+
+Khi bật cookie, `Cors:AllowedOrigins` phải liệt kê rõ từng origin (không `*`), CORS tự thêm `Access-Control-Allow-Credentials`. Client web phải gửi header `X-Client: web` và `credentials: "include"`; `/api/auth/refresh` và `/logout` đọc cookie khi body trống và yêu cầu `Origin` thuộc danh sách cho phép. Mobile không gửi `X-Client` nên không đổi. Đánh đổi và lý do mặc định tắt: [ADR 0017](docs/adr/0017-refresh-token-cookie.md).
+
+
 Thử nhanh luồng đăng ký: gọi `register` trong Scalar → mở Mailpit (http://localhost:8025) lấy `userId` và `token` từ link → gọi `confirm-email` kèm mật khẩu → `login` → bấm *Authorize* trong Scalar, dán `accessToken` → gọi `GET /api/users/me`.
 
 ### API giai đoạn 2 — nghiệp vụ gia sư

@@ -12,6 +12,8 @@ public class SetUserLockCommandHandlerTests
 {
     private readonly IIdentityService _identity = Substitute.For<IIdentityService>();
     private readonly ITokenService _tokens = Substitute.For<ITokenService>();
+    private readonly IAccessTokenInvalidator _accessTokens =
+        Substitute.For<IAccessTokenInvalidator>();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
     private readonly PassThroughUnitOfWork _unitOfWork = new();
     private readonly Guid _adminId = Guid.CreateVersion7();
@@ -23,7 +25,8 @@ public class SetUserLockCommandHandlerTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private SetUserLockCommandHandler Handler => new(_identity, _tokens, _currentUser, _unitOfWork);
+    private SetUserLockCommandHandler Handler =>
+        new(_identity, _tokens, _accessTokens, _currentUser, _unitOfWork);
 
     [Fact]
     public void Validator_EmptyUserId_Fails() =>
@@ -51,6 +54,7 @@ public class SetUserLockCommandHandlerTests
             .Received(1)
             .RevokeAllRefreshTokensAsync(user.Id, Arg.Any<CancellationToken>());
         _unitOfWork.ShouldHaveRunInTransaction("Lock", "RevokeAll");
+        _accessTokens.Received(1).Invalidate(user.Id);
     }
 
     [Fact]
@@ -97,6 +101,7 @@ public class SetUserLockCommandHandlerTests
         result.IsSuccess.ShouldBeTrue();
         await _identity.Received(1).UnlockAsync(user.Id, Arg.Any<CancellationToken>());
         await _tokens.DidNotReceiveWithAnyArgs().RevokeAllRefreshTokensAsync(default, Ct);
+        _accessTokens.Received(1).Invalidate(user.Id);
     }
 
     [Fact]

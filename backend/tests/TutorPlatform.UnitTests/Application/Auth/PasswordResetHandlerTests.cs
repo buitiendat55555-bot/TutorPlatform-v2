@@ -93,11 +93,13 @@ public class ResetPasswordCommandHandlerTests
 {
     private readonly IIdentityService _identity = Substitute.For<IIdentityService>();
     private readonly ITokenService _tokens = Substitute.For<ITokenService>();
+    private readonly IAccessTokenInvalidator _accessTokens =
+        Substitute.For<IAccessTokenInvalidator>();
     private readonly PassThroughUnitOfWork _uow = new();
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private ResetPasswordCommandHandler Handler => new(_identity, _tokens, _uow);
+    private ResetPasswordCommandHandler Handler => new(_identity, _tokens, _accessTokens, _uow);
 
     [Fact]
     public async Task ValidToken_ResetsPassword_AndRevokesAllRefreshTokens_InTransaction()
@@ -124,6 +126,7 @@ public class ResetPasswordCommandHandlerTests
         await _tokens.Received(1).RevokeAllRefreshTokensAsync(userId, Arg.Any<CancellationToken>());
         _uow.Calls.ShouldBe(1);
         _uow.ShouldHaveRunInTransaction("ResetPassword", "RevokeAll");
+        _accessTokens.Received(1).Invalidate(userId);
     }
 
     [Fact]
@@ -146,6 +149,7 @@ public class ResetPasswordCommandHandlerTests
         result.Error.ShouldBe(AuthErrors.InvalidToken);
         result.Error!.Type.ShouldBe(ErrorType.Validation);
         await _tokens.DidNotReceiveWithAnyArgs().RevokeAllRefreshTokensAsync(default, Ct);
+        _accessTokens.DidNotReceiveWithAnyArgs().Invalidate(default);
     }
 }
 
