@@ -236,3 +236,5 @@ Neon: bật `vector` 0.8.7 + `btree_gist`, áp toàn bộ migration bằng bundl
 - Keystore release ngoài repo + script `mobile/scripts/build-release-apk.sh`.
 
 Số liệu test và việc còn dở: `docs/BAO-CAO-DEM.md`.
+
+Bổ sung đợt hoàn thiện (2026-11-22): mobile có **ngăn trợ giảng AI trong phòng học** và **trình xem tài liệu** (hai mục GĐ7/GĐ8 ghi "chưa làm" ở trên nay đã có; PDF/DOCX chỉ xem được các đoạn đã trích dẫn vì backend chưa có endpoint liệt kê đoạn); bảo mật **L1** (access token mang claim `sst`, bị thu hồi ngay khi khoá/đặt lại mật khẩu, cache ≤ 60 s) và **M1** (refresh token qua cookie HttpOnly, opt-in, mặc định tắt; ADR 0017). Test toàn nhánh: backend unit 1544 + integration 921 + AiEval 26 đạt; web lint/format/tsc sạch, vitest 515/515, build đạt; mobile format/analyze sạch, 689 đạt, 18 bỏ qua (golden gắn tag `screenshots`).
