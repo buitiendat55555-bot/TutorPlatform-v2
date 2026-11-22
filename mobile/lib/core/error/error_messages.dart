@@ -44,6 +44,12 @@ String errorMessage(Object error) {
 }
 
 const Map<String, String> errorCodeMessages = {
+  'coupon.not_found': 'Mã giảm giá không tồn tại hoặc chưa dùng được.',
+  'coupon.expired': 'Mã giảm giá đã hết hạn.',
+  'coupon.min_order_not_met': 'Đơn chưa đạt giá trị tối thiểu để dùng mã này.',
+  'coupon.exhausted': 'Mã giảm giá đã hết lượt sử dụng.',
+  'coupon.user_limit_reached': 'Bạn đã dùng hết số lần cho mã này.',
+  'coupon.no_discount': 'Mã này không giảm được cho đơn hiện tại.',
   'auth.invalid_credentials': 'Email hoặc mật khẩu không đúng.',
   'auth.email_not_confirmed': 'Email của bạn chưa được xác nhận.',
   'auth.email_taken': 'Email này đã được dùng để đăng ký.',

@@ -32,8 +32,19 @@ abstract class BookingSummary with _$BookingSummary {
 
     /// Ảnh đại diện của người còn lại (cần token); null khi chưa có.
     String? counterpartAvatarUrl,
+
+    /// Giảm giá của mã và số học viên phải trả (API cũ: suy từ totalAmount).
+    @MoneyConverter() @Default(0) int discountAmount,
+    String? couponCode,
+    @JsonKey(name: 'payableAmount')
+    @NullableMoneyConverter()
+    int? payableAmountRaw,
   }) = _BookingSummary;
+
+  const BookingSummary._();
 
   factory BookingSummary.fromJson(Map<String, Object?> json) =>
       _$BookingSummaryFromJson(json);
+
+  int get payableAmount => payableAmountRaw ?? totalAmount - discountAmount;
 }

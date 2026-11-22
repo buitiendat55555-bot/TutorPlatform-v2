@@ -11,3 +11,14 @@ class MoneyConverter implements JsonConverter<int, Object?> {
   @override
   Object? toJson(int object) => object;
 }
+
+/// Như [MoneyConverter] nhưng cho phép thiếu/null (trường mới của API).
+class NullableMoneyConverter implements JsonConverter<int?, Object?> {
+  const new();
+
+  @override
+  int? fromJson(Object? json) => json == null ? null : parseVnd(json);
+
+  @override
+  Object? toJson(int? object) => object;
+}

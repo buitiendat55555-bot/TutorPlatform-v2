@@ -18,6 +18,7 @@ abstract class CreateBooking with _$CreateBooking {
     required DateTime startsAt,
     required int durationMinutes,
     int? weeks,
+    String? couponCode,
   }) = _CreateBooking;
 
   factory CreateBooking.fromJson(Map<String, Object?> json) =>

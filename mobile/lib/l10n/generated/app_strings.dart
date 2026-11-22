@@ -1318,6 +1318,12 @@ abstract class AppStrings {
   /// **'Bạn chưa bị trừ tiền. Sau khi tạo lịch, bạn có {minutes} phút để thanh toán và giữ chỗ.'**
   String bookReviewNote(String minutes);
 
+  /// No description provided for @bookDiscount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm giá'**
+  String get bookDiscount;
+
   /// No description provided for @bookSessions.
   ///
   /// In vi, this message translates to:
@@ -1359,6 +1365,78 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Tổng cộng'**
   String get bookTotal;
+
+  /// No description provided for @bookTuition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học phí'**
+  String get bookTuition;
+
+  /// No description provided for @bookDiscountLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm giá ({code})'**
+  String bookDiscountLine(String code);
+
+  /// No description provided for @bookPayable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phải trả'**
+  String get bookPayable;
+
+  /// No description provided for @bookCouponLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã giảm giá'**
+  String get bookCouponLabel;
+
+  /// No description provided for @bookCouponHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã nếu bạn có'**
+  String get bookCouponHint;
+
+  /// No description provided for @bookCouponApply.
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng'**
+  String get bookCouponApply;
+
+  /// No description provided for @bookCouponChecking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kiểm tra…'**
+  String get bookCouponChecking;
+
+  /// No description provided for @bookCouponRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ mã'**
+  String get bookCouponRemove;
+
+  /// No description provided for @bookCouponApplied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã áp mã {code}: giảm {amount}'**
+  String bookCouponApplied(String code, String amount);
+
+  /// No description provided for @bookCouponTooMany.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn thử mã hơi nhiều lần. Chờ một phút rồi thử lại nhé.'**
+  String get bookCouponTooMany;
+
+  /// No description provided for @bookCouponFloorNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn luôn trả tối thiểu 10.000đ cho mỗi lịch.'**
+  String get bookCouponFloorNote;
+
+  /// No description provided for @resultCouponNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã áp mã {code}, giảm {amount}.'**
+  String resultCouponNote(String code, String amount);
 
   /// No description provided for @bookSessionCount.
   ///

@@ -15,6 +15,7 @@ _CreateBooking _$CreateBookingFromJson(Map<String, dynamic> json) =>
       startsAt: DateTime.parse(json['startsAt'] as String),
       durationMinutes: (json['durationMinutes'] as num).toInt(),
       weeks: (json['weeks'] as num?)?.toInt(),
+      couponCode: json['couponCode'] as String?,
     );
 
 Map<String, dynamic> _$CreateBookingToJson(_CreateBooking instance) =>
@@ -26,4 +27,5 @@ Map<String, dynamic> _$CreateBookingToJson(_CreateBooking instance) =>
       'startsAt': instance.startsAt.toIso8601String(),
       'durationMinutes': instance.durationMinutes,
       'weeks': instance.weeks,
+      'couponCode': instance.couponCode,
     };

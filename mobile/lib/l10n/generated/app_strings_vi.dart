@@ -686,6 +686,9 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
+  String get bookDiscount => 'Giảm giá';
+
+  @override
   String get bookSessions => 'Các buổi học';
 
   @override
@@ -705,6 +708,50 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get bookTotal => 'Tổng cộng';
+
+  @override
+  String get bookTuition => 'Học phí';
+
+  @override
+  String bookDiscountLine(String code) {
+    return 'Giảm giá ($code)';
+  }
+
+  @override
+  String get bookPayable => 'Phải trả';
+
+  @override
+  String get bookCouponLabel => 'Mã giảm giá';
+
+  @override
+  String get bookCouponHint => 'Nhập mã nếu bạn có';
+
+  @override
+  String get bookCouponApply => 'Áp dụng';
+
+  @override
+  String get bookCouponChecking => 'Đang kiểm tra…';
+
+  @override
+  String get bookCouponRemove => 'Gỡ mã';
+
+  @override
+  String bookCouponApplied(String code, String amount) {
+    return 'Đã áp mã $code: giảm $amount';
+  }
+
+  @override
+  String get bookCouponTooMany =>
+      'Bạn thử mã hơi nhiều lần. Chờ một phút rồi thử lại nhé.';
+
+  @override
+  String get bookCouponFloorNote =>
+      'Bạn luôn trả tối thiểu 10.000đ cho mỗi lịch.';
+
+  @override
+  String resultCouponNote(String code, String amount) {
+    return 'Đã áp mã $code, giảm $amount.';
+  }
 
   @override
   String bookSessionCount(String count) {

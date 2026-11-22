@@ -29,6 +29,10 @@ _Payment _$PaymentFromJson(Map<String, dynamic> json) => _Payment(
     unknownValue: PaymentOutcome.unknown,
   ),
   bookingStatus: json['bookingStatus'] as String?,
+  discountAmount: json['discountAmount'] == null
+      ? 0
+      : const MoneyConverter().fromJson(json['discountAmount']),
+  couponCode: json['couponCode'] as String?,
 );
 
 Map<String, dynamic> _$PaymentToJson(_Payment instance) => <String, dynamic>{
@@ -44,6 +48,8 @@ Map<String, dynamic> _$PaymentToJson(_Payment instance) => <String, dynamic>{
   'processedAt': instance.processedAt?.toIso8601String(),
   'outcome': _$PaymentOutcomeEnumMap[instance.outcome],
   'bookingStatus': instance.bookingStatus,
+  'discountAmount': const MoneyConverter().toJson(instance.discountAmount),
+  'couponCode': instance.couponCode,
 };
 
 const _$PaymentStatusEnumMap = {

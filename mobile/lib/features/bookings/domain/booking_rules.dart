@@ -155,7 +155,7 @@ CancelQuote cancelQuote(Booking booking, DateTime now) {
   if (affected.isEmpty) return none;
   final refund = affected
       .where((s) => s.payoutStatus == PayoutStatus.held)
-      .fold<int>(0, (sum, s) => sum + s.amount);
+      .fold<int>(0, (sum, s) => sum + s.amount - s.discountAmount);
   if (booking.status == BookingStatus.confirmed) {
     final until = booking.cancellableUntil;
     if (until != null && now.isAfter(until)) {
@@ -207,11 +207,16 @@ class PaymentBreakdown {
   final int refunded;
 }
 
-PaymentBreakdown paymentBreakdown(Booking booking) {
-  int sum(bool Function(BookingSession s) test) =>
-      booking.sessions.where(test).fold<int>(0, (acc, s) => acc + s.amount);
+/// Học viên thấy số đã trả (trừ giảm giá); gia sư thấy số tiền buổi như cũ.
+PaymentBreakdown paymentBreakdown(Booking booking, {required bool forStudent}) {
+  int sum(bool Function(BookingSession s) test) => booking.sessions
+      .where(test)
+      .fold<int>(
+        0,
+        (acc, s) => acc + s.amount - (forStudent ? s.discountAmount : 0),
+      );
   return PaymentBreakdown(
-    total: booking.totalAmount,
+    total: forStudent ? booking.payableAmount : booking.totalAmount,
     held: sum(
       (s) => const {
         PayoutStatus.held,

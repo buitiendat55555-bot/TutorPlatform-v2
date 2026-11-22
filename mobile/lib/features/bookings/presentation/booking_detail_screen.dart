@@ -134,7 +134,7 @@ class _DetailBody extends ConsumerWidget {
     final muted = context.appColors.muted;
     final b = booking;
     final quote = cancelQuote(b, now);
-    final money = paymentBreakdown(b);
+    final money = paymentBreakdown(b, forStudent: isStudent);
     final showCancel = isStudent && (quote.allowed || quote.windowPassed);
 
     return ListView(
@@ -233,10 +233,21 @@ class _DetailBody extends ConsumerWidget {
           title: l10n.detailPaymentTitle,
           child: Column(
             children: [
+              if (isStudent && b.discountAmount > 0) ...[
+                _Row(label: l10n.bookTuition, value: Money(b.totalAmount)),
+                _Row(
+                  label: b.couponCode == null
+                      ? l10n.bookDiscount
+                      : l10n.bookDiscountLine(b.couponCode!),
+                  value: Money(-b.discountAmount),
+                ),
+              ],
               _Row(
-                label: l10n.detailTotal,
+                label: isStudent && b.discountAmount > 0
+                    ? l10n.bookPayable
+                    : l10n.detailTotal,
                 value: Money(
-                  b.totalAmount,
+                  isStudent ? b.payableAmount : b.totalAmount,
                   style: moneyDisplayStyle(theme.textTheme.titleLarge),
                 ),
               ),

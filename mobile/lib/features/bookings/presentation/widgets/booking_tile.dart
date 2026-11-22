@@ -131,7 +131,10 @@ class BookingTile extends ConsumerWidget {
                           label: l10n.bookingStatusLabel(b.status),
                           tone: bookingTone(b.status),
                         ),
-                        Money(b.totalAmount, style: theme.textTheme.labelLarge),
+                        Money(
+                          forTutor ? b.totalAmount : b.payableAmount,
+                          style: theme.textTheme.labelLarge,
+                        ),
                       ],
                     ),
                     if (inWindow || opensSoon || action != null) ...[

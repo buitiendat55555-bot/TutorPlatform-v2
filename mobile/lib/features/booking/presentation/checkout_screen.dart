@@ -120,7 +120,7 @@ class _CheckoutBodyState extends ConsumerState<_CheckoutBody> {
       return OutcomeView(
         tone: OutcomeTone.success,
         title: l10n.checkoutPaidWithWalletTitle,
-        body: l10n.checkoutPaidWithWalletBody(formatVnd(_b.totalAmount)),
+        body: l10n.checkoutPaidWithWalletBody(formatVnd(_b.payableAmount)),
         actions: [
           FilledButton(
             onPressed: () => context.go('/bookings/${_b.id}'),
@@ -172,7 +172,7 @@ class _CheckoutBodyState extends ConsumerState<_CheckoutBody> {
 
     final wallet = ref.watch(walletBalanceProvider);
     final available = wallet.value?.available;
-    final walletEnough = available != null && available >= _b.totalAmount;
+    final walletEnough = available != null && available >= _b.payableAmount;
     final subject = '${_b.subjectName} · ${_b.gradeLevelName}';
 
     return Column(
@@ -195,6 +195,8 @@ class _CheckoutBodyState extends ConsumerState<_CheckoutBody> {
                     ? 60
                     : _b.sessions.first.durationMinutes,
                 hourlyRate: _b.hourlyRate,
+                discount: _b.discountAmount,
+                couponCode: _b.couponCode,
               ),
               const SizedBox(height: AppSpacing.xl),
               if (state.error != null || state.unsafeUrl) ...[
@@ -224,7 +226,7 @@ class _CheckoutBodyState extends ConsumerState<_CheckoutBody> {
                     ? l10n.checkoutWalletUnavailable
                     : available != null && !walletEnough
                     ? l10n.checkoutWalletInsufficient(
-                        formatVnd(_b.totalAmount - available),
+                        formatVnd(_b.payableAmount - available),
                       )
                     : l10n.checkoutWalletHint,
                 selected: state.method == CheckoutMethod.wallet,
@@ -256,7 +258,7 @@ class _CheckoutBodyState extends ConsumerState<_CheckoutBody> {
                 child: Text(
                   state.busy
                       ? l10n.checkoutPaying
-                      : l10n.checkoutPay(formatVnd(_b.totalAmount)),
+                      : l10n.checkoutPay(formatVnd(_b.payableAmount)),
                 ),
               ),
             ),

@@ -56,6 +56,9 @@ abstract class BookingSession with _$BookingSession {
     DateTime? releaseAfter,
     DateTime? completedAt,
     @Default(false) bool completedAutomatically,
+
+    /// Phần giảm giá của mã chia cho buổi này (học viên trả amount - giảm).
+    @MoneyConverter() @Default(0) int discountAmount,
   }) = _BookingSession;
 
   factory BookingSession.fromJson(Map<String, Object?> json) =>
@@ -98,8 +101,22 @@ abstract class Booking with _$Booking {
     /// Ảnh đại diện (cần token); null khi chưa có.
     String? studentAvatarUrl,
     String? tutorAvatarUrl,
+
+    /// Giảm giá của mã (đã trừ vào số học viên trả); 0 khi không có mã.
+    @MoneyConverter() @Default(0) int discountAmount,
+    String? couponCode,
+
+    /// Số học viên phải trả; API cũ không trả thì tính từ [totalAmount].
+    @JsonKey(name: 'payableAmount')
+    @NullableMoneyConverter()
+    int? payableAmountRaw,
   }) = _Booking;
+
+  const Booking._();
 
   factory Booking.fromJson(Map<String, Object?> json) =>
       _$BookingFromJson(json);
+
+  /// Số học viên trả = tổng - giảm giá (gia sư vẫn nhận theo [totalAmount]).
+  int get payableAmount => payableAmountRaw ?? totalAmount - discountAmount;
 }

@@ -44,6 +44,7 @@ Map<String, Object?> _session({
   String payout = 'Held',
   DateTime? releaseAfter,
   num amount = 375000,
+  int discount = 0,
 }) {
   final s = start ?? _start;
   return {
@@ -52,6 +53,7 @@ Map<String, Object?> _session({
     'endsAt': s.add(Duration(minutes: minutes)).toIso8601String(),
     'durationMinutes': minutes,
     'amount': amount,
+    'discountAmount': discount,
     'status': status,
     'payoutStatus': payout,
     'releaseAfter': releaseAfter?.toIso8601String(),
@@ -297,6 +299,29 @@ void main() {
     });
   });
 
+  test('paymentBreakdown trừ giảm giá cho học viên, gia sư giữ gross', () {
+    final b = _booking(
+      sessions: [
+        _session(discount: 25000),
+        _session(id: 's2', payout: 'Refunded', discount: 25000),
+      ],
+    );
+    final s = paymentBreakdown(b, forStudent: true);
+    expect(s.held, 350000);
+    expect(s.refunded, 350000);
+    final t = paymentBreakdown(b, forStudent: false);
+    expect(t.held, 375000);
+    expect(t.total, 375000);
+  });
+
+  test('cancelQuote hoàn đúng số học viên đã trả (trừ giảm giá)', () {
+    final b = _booking(sessions: [_session(discount: 25000)]);
+    expect(
+      cancelQuote(b, _start.subtract(const Duration(days: 3))).refund,
+      350000,
+    );
+  });
+
   test('paymentBreakdown gộp theo trạng thái chi trả', () {
     final b = _booking(
       sessions: [
@@ -306,7 +331,7 @@ void main() {
         _session(id: 's4', payout: 'Refunded'),
       ],
     );
-    final m = paymentBreakdown(b);
+    final m = paymentBreakdown(b, forStudent: true);
     expect(m.held, 750000);
     expect(m.released, 375000);
     expect(m.refunded, 375000);

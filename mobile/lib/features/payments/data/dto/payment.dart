@@ -39,6 +39,10 @@ abstract class Payment with _$Payment {
 
     /// Trạng thái hiện tại của lịch (chuỗi `BookingStatus` phía API).
     String? bookingStatus,
+
+    /// Giảm giá của mã; [amount] đã là số học viên thực trả.
+    @MoneyConverter() @Default(0) int discountAmount,
+    String? couponCode,
   }) = _Payment;
 
   const Payment._();

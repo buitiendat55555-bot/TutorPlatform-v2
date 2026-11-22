@@ -30,6 +30,9 @@ _BookingSession _$BookingSessionFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['completedAt'] as String),
       completedAutomatically: json['completedAutomatically'] as bool? ?? false,
+      discountAmount: json['discountAmount'] == null
+          ? 0
+          : const MoneyConverter().fromJson(json['discountAmount']),
     );
 
 Map<String, dynamic> _$BookingSessionToJson(_BookingSession instance) =>
@@ -44,6 +47,7 @@ Map<String, dynamic> _$BookingSessionToJson(_BookingSession instance) =>
       'releaseAfter': instance.releaseAfter?.toIso8601String(),
       'completedAt': instance.completedAt?.toIso8601String(),
       'completedAutomatically': instance.completedAutomatically,
+      'discountAmount': const MoneyConverter().toJson(instance.discountAmount),
     };
 
 const _$SessionStatusEnumMap = {
@@ -112,6 +116,13 @@ _Booking _$BookingFromJson(Map<String, dynamic> json) => _Booking(
       : DateTime.parse(json['cancellableUntil'] as String),
   studentAvatarUrl: json['studentAvatarUrl'] as String?,
   tutorAvatarUrl: json['tutorAvatarUrl'] as String?,
+  discountAmount: json['discountAmount'] == null
+      ? 0
+      : const MoneyConverter().fromJson(json['discountAmount']),
+  couponCode: json['couponCode'] as String?,
+  payableAmountRaw: const NullableMoneyConverter().fromJson(
+    json['payableAmount'],
+  ),
 );
 
 Map<String, dynamic> _$BookingToJson(_Booking instance) => <String, dynamic>{
@@ -140,6 +151,11 @@ Map<String, dynamic> _$BookingToJson(_Booking instance) => <String, dynamic>{
   'cancellableUntil': instance.cancellableUntil?.toIso8601String(),
   'studentAvatarUrl': instance.studentAvatarUrl,
   'tutorAvatarUrl': instance.tutorAvatarUrl,
+  'discountAmount': const MoneyConverter().toJson(instance.discountAmount),
+  'couponCode': instance.couponCode,
+  'payableAmount': const NullableMoneyConverter().toJson(
+    instance.payableAmountRaw,
+  ),
 };
 
 const _$BookingTypeEnumMap = {
