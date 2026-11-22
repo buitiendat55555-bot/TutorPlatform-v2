@@ -80,6 +80,17 @@ export const errors = {
     'coupon.code_taken': 'Mã này đã tồn tại. Bạn chọn mã khác nhé.',
     'coupon.concurrency_conflict': 'Mã vừa được cập nhật ở nơi khác. Tải lại rồi thử lần nữa.',
     'coupon.immutable_after_use': 'Mã đã có lượt dùng nên không thể đổi mã, loại hoặc mức giảm.',
+    // Blog
+    'blog.not_found': 'Không tìm thấy bài viết.',
+    'blog.slug_taken': 'Slug này đã được bài khác dùng. Bạn chọn slug khác nhé.',
+    'blog.invalid_slug': 'Slug dài 3–100 ký tự, chỉ gồm a-z, 0-9 và gạch ngang giữa các từ.',
+    'blog.invalid_title': 'Tiêu đề bắt buộc, tối đa 200 ký tự.',
+    'blog.invalid_summary': 'Tóm tắt bắt buộc, tối đa 500 ký tự.',
+    'blog.invalid_body': 'Nội dung bắt buộc, tối đa 50.000 ký tự.',
+    'blog.invalid_cover_image': 'Ảnh bìa phải là địa chỉ https hợp lệ (tối đa 500 ký tự).',
+    'blog.invalid_tags':
+      'Tối đa 5 chủ đề; mỗi chủ đề ≤ 30 ký tự, chỉ gồm chữ, số, khoảng trắng hoặc gạch.',
+    'blog.invalid_author': 'Tác giả không hợp lệ.',
     'coupon.invalid_code': 'Mã dài 3–32 ký tự, chỉ gồm chữ A-Z, số, gạch dưới hoặc gạch ngang.',
     'coupon.invalid_value':
       'Mức giảm không hợp lệ: phần trăm từ 1 đến 100, số tiền cố định là số nguyên dương (tối đa 100.000.000 đồng).',

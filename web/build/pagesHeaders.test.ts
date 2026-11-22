@@ -25,6 +25,22 @@ describe('_headers cho Cloudflare Pages', () => {
     expect(csp).not.toContain('unsafe-eval')
   })
 
+  it('img-src: self, data, blob, API và ảnh https (blog) — không mở http: hay *', () => {
+    const csp = buildCsp({ apiBaseUrl: 'https://api.example.com' })
+    expect(directive(csp, 'img-src')).toEqual([
+      "'self'",
+      'data:',
+      'blob:',
+      'https://api.example.com',
+      'https:',
+    ])
+    expect(directive(csp, 'img-src')).not.toContain('http:')
+    expect(directive(csp, 'img-src')).not.toContain('*')
+    // Nới img-src không được kéo theo nguồn script/frame.
+    expect(directive(csp, 'script-src')).toEqual(["'self'"])
+    expect(directive(csp, 'default-src')).toEqual(["'self'"])
+  })
+
   it('API cục bộ http ⇒ ws:// và không ép https', () => {
     expect(apiOrigins('http://localhost:5180')).toEqual({
       http: 'http://localhost:5180',

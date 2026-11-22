@@ -96,6 +96,15 @@ const AdminFinanceRoute = page(async () => ({
 const AdminCouponsRoute = page(async () => ({
   Component: (await import('@/features/coupons/pages/AdminCouponsPage')).AdminCouponsPage,
 }))
+const BlogListRoute = page(async () => ({
+  Component: (await import('@/features/blog/pages/BlogListPage')).BlogListPage,
+}))
+const BlogPostRoute = page(async () => ({
+  Component: (await import('@/features/blog/pages/BlogPostPage')).BlogPostPage,
+}))
+const AdminBlogRoute = page(async () => ({
+  Component: (await import('@/features/blog/pages/AdminBlogPage')).AdminBlogPage,
+}))
 const AdminAiRoute = page(async () => ({
   Component: (await import('@/features/admin/pages/AiOverviewPage')).AiOverviewPage,
 }))
@@ -174,6 +183,8 @@ export const routes: RouteObject[] = [
               { index: true, lazy: HomeRoute },
               { path: '/tim-gia-su', lazy: SearchRoute },
               { path: '/gia-su/:id', lazy: TutorProfileRoute },
+              { path: '/blog', lazy: BlogListRoute },
+              { path: '/blog/:slug', lazy: BlogPostRoute },
               { path: '/dang-nhap', lazy: LoginRoute },
               { path: '/dang-ky', lazy: RegisterRoute },
               { path: '/quen-mat-khau', lazy: ForgotPasswordRoute },
@@ -275,6 +286,7 @@ export const routes: RouteObject[] = [
                   { path: '/quan-tri/rut-tien', lazy: AdminWithdrawalsRoute },
                   { path: '/quan-tri/tai-chinh', lazy: AdminFinanceRoute },
                   { path: '/quan-tri/ma-giam-gia', lazy: AdminCouponsRoute },
+                  { path: '/quan-tri/blog', lazy: AdminBlogRoute },
                   { path: '/quan-tri/tro-giang', lazy: AdminAiRoute },
                 ],
               },

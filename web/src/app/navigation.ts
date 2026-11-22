@@ -14,6 +14,7 @@ import {
   IdentificationCardIcon,
   MagnifyingGlassIcon,
   MedalIcon,
+  NewspaperIcon,
   NotePencilIcon,
   ScalesIcon,
   SealCheckIcon,
@@ -90,6 +91,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/quan-tri/rut-tien', label: n.adminWithdrawals, icon: BankIcon },
     { to: '/quan-tri/tai-chinh', label: n.adminFinance, icon: ChartLineUpIcon },
     { to: '/quan-tri/ma-giam-gia', label: n.adminCoupons, icon: TicketIcon },
+    { to: '/quan-tri/blog', label: n.adminBlog, icon: NewspaperIcon },
     { to: '/quan-tri/tro-giang', label: n.adminAi, icon: CpuIcon },
   ],
 }

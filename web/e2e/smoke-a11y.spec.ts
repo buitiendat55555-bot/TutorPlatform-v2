@@ -30,6 +30,9 @@ const publicPages = [
   { path: '/tim-gia-su', heading: 'Tìm gia sư' },
   { path: '/dang-nhap', heading: /Đăng nhập/ },
   { path: '/dang-ky', heading: /./ },
+  { path: '/blog', heading: 'Blog' },
+  // Bài đã xuất bản trong seed demo.
+  { path: '/blog/meo-hoc-online-hieu-qua', heading: /Năm mẹo/ },
 ]
 
 const signedInPages: { email: string; path: string }[] = [
@@ -58,6 +61,7 @@ const signedInPages: { email: string; path: string }[] = [
   { email: accounts.admin, path: '/quan-tri/rut-tien' },
   { email: accounts.admin, path: '/quan-tri/tai-chinh' },
   { email: accounts.admin, path: '/quan-tri/ma-giam-gia' },
+  { email: accounts.admin, path: '/quan-tri/blog' },
   { email: accounts.tutorMath, path: '/vi/rut-tien' },
   { email: accounts.tutorMath, path: '/thanh-tich' },
   { email: accounts.tutorMath, path: '/gia-su-cua-toi/bai-tap' },

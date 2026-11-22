@@ -6,6 +6,7 @@ import { admin } from './admin'
 import { ai } from './ai'
 import { assignments } from './assignments'
 import { auth } from './auth'
+import { blog } from './blog'
 import { booking } from './booking'
 import { chat } from './chat'
 import { classroom } from './classroom'
@@ -41,6 +42,7 @@ export const strings = {
   gamification,
   assignments,
   coupons,
+  blog,
 } as const
 
 /** Thay `{ten}` trong mẫu câu bằng giá trị tương ứng; biến thiếu giữ nguyên. */

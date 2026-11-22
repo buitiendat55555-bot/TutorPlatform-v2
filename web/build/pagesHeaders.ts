@@ -66,7 +66,9 @@ export function buildCsp(options: PagesHeadersOptions): string {
     ['script-src', ["'self'", ...(google ? [GOOGLE_GSI_SCRIPT] : [])]],
     // Radix (react-remove-scroll) và sonner chèn thẻ <style> lúc chạy ⇒ cần 'unsafe-inline' cho style.
     ['style-src', ["'self'", "'unsafe-inline'", ...(google ? [GOOGLE_GSI_PATH + 'style'] : [])]],
-    ['img-src', ["'self'", 'data:', 'blob:', api.http]],
+    // Ảnh bìa/ảnh trong bài blog do admin nhập: URL https bất kỳ (web chỉ render src https, kèm
+    // referrerpolicy=no-referrer). Ảnh không chạy được script; http/khác vẫn bị chặn.
+    ['img-src', ["'self'", 'data:', 'blob:', api.http, 'https:']],
     ['font-src', ["'self'", 'data:']],
     // fetch/SSE tới API + WebSocket của SignalR.
     ['connect-src', ["'self'", api.http, api.ws, ...(google ? [GOOGLE_GSI_PATH] : [])]],
