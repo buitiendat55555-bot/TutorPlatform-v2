@@ -16,6 +16,7 @@ import 'package:tutorplatform/features/classroom/domain/lobby_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
 import 'package:tutorplatform/features/classroom/domain/video_call_controller.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/classroom_assistant_sheet.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/whiteboard_view.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
@@ -60,6 +61,8 @@ class _RoomViewState extends ConsumerState<RoomView> {
   StreamSubscription<RoomNotice>? _notices;
   late int _tab = widget.initialTab;
   bool _leaving = false;
+  ModalBottomSheetRoute<void>? _aiRoute;
+  NavigatorState? _aiNav;
 
   @override
   void initState() {
@@ -91,8 +94,39 @@ class _RoomViewState extends ConsumerState<RoomView> {
     _room.start();
   }
 
+  void _openAssistant() {
+    if (_aiRoute?.isActive ?? false) return;
+    final nav = Navigator.of(context);
+    final route = classroomAssistantRoute(
+      context,
+      bookingId: widget.info.bookingId,
+    );
+    _aiNav = nav;
+    _aiRoute = route;
+    nav.push(route).ignore();
+  }
+
+  /// Gỡ ngăn trợ giảng (đang mở) để huỷ luồng; phòng học vẫn giữ nguyên.
+  void _closeAssistant({bool deferred = false}) {
+    final route = _aiRoute;
+    final nav = _aiNav;
+    _aiRoute = null;
+    if (route == null || nav == null) return;
+    void remove() {
+      if (route.isActive && nav.mounted) nav.removeRoute(route);
+    }
+
+    // Trong dispose/build không được thao tác Navigator: dời sang cuối khung.
+    if (deferred) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => remove());
+    } else {
+      remove();
+    }
+  }
+
   @override
   void dispose() {
+    _closeAssistant(deferred: true);
     unawaited(_notices?.cancel());
     unawaited(_wakelock.disable());
     // Rời trang không qua nút "Rời lớp" (vd. đăng xuất): vẫn dọn sạch.
@@ -142,6 +176,7 @@ class _RoomViewState extends ConsumerState<RoomView> {
       if (!(ok ?? false)) return;
     }
     _leaving = true;
+    _closeAssistant();
     await _call.close();
     await _room.leave();
     if (mounted) widget.onLeft();
@@ -191,6 +226,7 @@ class _RoomViewState extends ConsumerState<RoomView> {
       listenable: Listenable.merge([_room, _call]),
       builder: (context, _) {
         if (_room.endedCode != null) {
+          _closeAssistant(deferred: true);
           return _EndedView(
             unavailable: _room.endedCode == 'classroom.session_unavailable',
             onBack: widget.onLeft,
@@ -245,9 +281,18 @@ class _RoomViewState extends ConsumerState<RoomView> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: l10n.classroomAiOpen,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: const Icon(AppIcons.robot),
+            onPressed: _openAssistant,
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.lg),
-            child: _StatusDot(room: _room),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 112),
+              child: _StatusDot(room: _room),
+            ),
           ),
         ],
       ),
@@ -316,7 +361,14 @@ class _StatusDot extends StatelessWidget {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
         ],
       ),
     );
@@ -360,12 +412,16 @@ class _TabSwitcher extends StatelessWidget {
                     color: selected ? scheme.primary : context.appColors.muted,
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: selected
-                          ? scheme.primary
-                          : context.appColors.muted,
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: selected
+                            ? scheme.primary
+                            : context.appColors.muted,
+                      ),
                     ),
                   ),
                 ],

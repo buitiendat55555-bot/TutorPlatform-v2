@@ -51,6 +51,10 @@ abstract class AiRepository {
 
   Future<DocumentChunk> chunk(String documentId, String chunkId);
 
+  /// Văn bản đầy đủ của tài liệu loại ghi chú/văn bản (`GET .../file`, UTF-8).
+  /// PDF/DOCX trả tệp nhị phân gốc nên không dùng được cho trình xem.
+  Future<String> documentText(String id);
+
   Future<PagedResult<StudyItemSummary>> studyItems({
     required int page,
     required int pageSize,

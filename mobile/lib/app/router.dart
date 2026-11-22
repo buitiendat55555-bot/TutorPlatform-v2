@@ -8,8 +8,10 @@ import 'package:tutorplatform/app/splash_screen.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/features/account/presentation/account_screen.dart';
 import 'package:tutorplatform/features/account/presentation/admin_screen.dart';
+import 'package:tutorplatform/features/ai/domain/document_view.dart';
 import 'package:tutorplatform/features/ai/presentation/ai_assistant_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/ai_thread_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/document_viewer_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/documents_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_item_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_items_screen.dart';
@@ -123,6 +125,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.aiDocuments,
         builder: (context, state) =>
             DocumentsScreen(bookingId: state.uri.queryParameters['bookingId']),
+      ),
+      GoRoute(
+        path: '${AppRoutes.aiDocuments}/:id',
+        builder: (context, state) => DocumentViewerScreen(
+          args: DocumentViewArgs(
+            documentId: state.pathParameters['id']!,
+            chunkIds: [
+              for (final s in (state.uri.queryParameters['chunks'] ?? '').split(
+                ',',
+              ))
+                if (s.isNotEmpty) s,
+            ],
+            focusChunkId: state.uri.queryParameters['focus'],
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.aiStudy,

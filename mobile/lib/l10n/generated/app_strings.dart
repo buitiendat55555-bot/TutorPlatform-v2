@@ -6093,6 +6093,168 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Xem bài đã giao'**
   String get assignmentsCardViewAllTutor;
+
+  /// No description provided for @classroomAiOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở trợ giảng của buổi này'**
+  String get classroomAiOpen;
+
+  /// No description provided for @classroomAiTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng · Buổi này'**
+  String get classroomAiTitle;
+
+  /// No description provided for @classroomAiClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng trợ giảng'**
+  String get classroomAiClose;
+
+  /// No description provided for @classroomAiPrivate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ bạn thấy. Câu hỏi không chia sẻ cho người cùng lớp.'**
+  String get classroomAiPrivate;
+
+  /// No description provided for @classroomAiEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi nhanh về bài đang học'**
+  String get classroomAiEmptyTitle;
+
+  /// No description provided for @classroomAiEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng dùng tài liệu của buổi này để trả lời và ghi nguồn.'**
+  String get classroomAiEmptyBody;
+
+  /// No description provided for @classroomAiDocsLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ dùng các tài liệu này (không chọn = tất cả)'**
+  String get classroomAiDocsLabel;
+
+  /// No description provided for @classroomAiDocsManage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài liệu của buổi'**
+  String get classroomAiDocsManage;
+
+  /// No description provided for @aiViewerFallbackTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài liệu'**
+  String get aiViewerFallbackTitle;
+
+  /// No description provided for @aiViewerOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tài liệu'**
+  String get aiViewerOpen;
+
+  /// No description provided for @aiViewerSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm trong tài liệu'**
+  String get aiViewerSearchHint;
+
+  /// No description provided for @aiViewerSearchClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá từ khoá'**
+  String get aiViewerSearchClear;
+
+  /// No description provided for @aiViewerSearchNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có kết quả'**
+  String get aiViewerSearchNone;
+
+  /// No description provided for @aiViewerSearchCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{current}/{total}'**
+  String aiViewerSearchCount(String current, String total);
+
+  /// No description provided for @aiViewerPrev.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả trước'**
+  String get aiViewerPrev;
+
+  /// No description provided for @aiViewerNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả sau'**
+  String get aiViewerNext;
+
+  /// No description provided for @aiViewerCited.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đoạn được trích dẫn'**
+  String get aiViewerCited;
+
+  /// No description provided for @aiViewerPartialNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ứng dụng chưa mở trọn tệp {kind}. Bạn đang xem các đoạn đã được trích dẫn trong câu trả lời.'**
+  String aiViewerPartialNote(String kind);
+
+  /// No description provided for @aiViewerProcessingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài liệu đang được xử lý'**
+  String get aiViewerProcessingTitle;
+
+  /// No description provided for @aiViewerProcessingBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang đọc và chia đoạn. Màn hình tự cập nhật khi xong.'**
+  String get aiViewerProcessingBody;
+
+  /// No description provided for @aiViewerFailedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được tài liệu'**
+  String get aiViewerFailedTitle;
+
+  /// No description provided for @aiViewerEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đoạn nào để hiển thị'**
+  String get aiViewerEmptyTitle;
+
+  /// No description provided for @aiViewerEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi trợ giảng về tài liệu này. Khi câu trả lời trích dẫn [n], đoạn đó sẽ hiện ở đây.'**
+  String get aiViewerEmptyBody;
+
+  /// No description provided for @aiViewerFocusMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được đoạn được trích dẫn. Có thể tài liệu đã đổi hoặc bị xoá.'**
+  String get aiViewerFocusMissing;
+
+  /// No description provided for @aiViewerKindPdf.
+  ///
+  /// In vi, this message translates to:
+  /// **'PDF'**
+  String get aiViewerKindPdf;
+
+  /// No description provided for @aiViewerKindDocx.
+  ///
+  /// In vi, this message translates to:
+  /// **'DOCX'**
+  String get aiViewerKindDocx;
+
+  /// No description provided for @aiViewerKindNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'ghi chú'**
+  String get aiViewerKindNote;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

@@ -137,6 +137,19 @@ class AiApi implements AiRepository {
   );
 
   @override
+  Future<String> documentText(String id) async {
+    try {
+      final res = await _dio.get<List<int>>(
+        '/api/ai/documents/$id/file',
+        options: Options(responseType: ResponseType.bytes),
+      );
+      return utf8.decode(res.data ?? const <int>[], allowMalformed: true);
+    } on DioException catch (e) {
+      throw AppException.from(e);
+    }
+  }
+
+  @override
   Future<PagedResult<StudyItemSummary>> studyItems({
     required int page,
     required int pageSize,

@@ -15,11 +15,11 @@ import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/application/ai_providers.dart';
 import 'package:tutorplatform/features/ai/application/ai_thread_controller.dart';
 import 'package:tutorplatform/features/ai/domain/ai_chat_repository.dart';
+import 'package:tutorplatform/features/ai/presentation/open_citation.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/ai_composer.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/ai_unavailable_banner.dart';
-import 'package:tutorplatform/features/ai/presentation/widgets/answer_block.dart';
-import 'package:tutorplatform/features/ai/presentation/widgets/citation_sheet.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/mode_selector.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/thread_entries.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// `/tro-giang/:id`: một cuộc trò chuyện. Câu hỏi là dòng đề mục, câu trả lời
@@ -125,10 +125,16 @@ class _AiThreadScreenState extends ConsumerState<AiThreadScreen>
                       error: e,
                       onRetry: () => ref.invalidate(aiThreadProvider(_id)),
                     ),
-              data: (d) => _Entries(
+              data: (d) => ThreadEntries(
                 state: d,
                 controller: _scroll,
                 onRetry: _thread.retry,
+                onCitation: (c) => unawaited(openCitation(context, d, c)),
+                empty: EmptyState(
+                  icon: AppIcons.robot,
+                  title: l10n.aiThreadEmptyTitle,
+                  message: l10n.aiThreadEmptyBody,
+                ),
               ),
             ),
           ),
@@ -168,65 +174,4 @@ class _ThreadSkeleton extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _Entries extends StatelessWidget {
-  const new({
-    required this.state,
-    required this.controller,
-    required this.onRetry,
-  });
-
-  final ThreadState state;
-  final ScrollController controller;
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final entries = state.entries;
-    if (entries.isEmpty) {
-      return EmptyState(
-        icon: AppIcons.robot,
-        title: l10n.aiThreadEmptyTitle,
-        message: l10n.aiThreadEmptyBody,
-      );
-    }
-    final reversed = entries.reversed.toList();
-    return ListView.builder(
-      controller: controller,
-      reverse: true,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      itemCount: reversed.length + (state.hasMore ? 1 : 0),
-      itemBuilder: (context, i) {
-        if (i >= reversed.length) {
-          return const Padding(
-            padding: EdgeInsets.all(AppSpacing.lg),
-            child: Center(
-              child: SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-          );
-        }
-        final e = reversed[i];
-        final isLast = i == 0;
-        return Padding(
-          padding: EdgeInsets.only(
-            top: e.kind == EntryKind.question ? AppSpacing.lg : AppSpacing.md,
-          ),
-          child: e.kind == EntryKind.question
-              ? QuestionLine(text: e.text)
-              : AnswerBlock(
-                  entry: e,
-                  isLast: isLast,
-                  onRetry: () => unawaited(onRetry()),
-                  onCitation: (c) => unawaited(showCitationSheet(context, c)),
-                ),
-        );
-      },
-    );
-  }
 }

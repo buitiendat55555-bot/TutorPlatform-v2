@@ -3436,4 +3436,95 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get assignmentsCardViewAllTutor => 'Xem bài đã giao';
+
+  @override
+  String get classroomAiOpen => 'Mở trợ giảng của buổi này';
+
+  @override
+  String get classroomAiTitle => 'Trợ giảng · Buổi này';
+
+  @override
+  String get classroomAiClose => 'Đóng trợ giảng';
+
+  @override
+  String get classroomAiPrivate =>
+      'Chỉ bạn thấy. Câu hỏi không chia sẻ cho người cùng lớp.';
+
+  @override
+  String get classroomAiEmptyTitle => 'Hỏi nhanh về bài đang học';
+
+  @override
+  String get classroomAiEmptyBody =>
+      'Trợ giảng dùng tài liệu của buổi này để trả lời và ghi nguồn.';
+
+  @override
+  String get classroomAiDocsLabel =>
+      'Chỉ dùng các tài liệu này (không chọn = tất cả)';
+
+  @override
+  String get classroomAiDocsManage => 'Tài liệu của buổi';
+
+  @override
+  String get aiViewerFallbackTitle => 'Tài liệu';
+
+  @override
+  String get aiViewerOpen => 'Xem tài liệu';
+
+  @override
+  String get aiViewerSearchHint => 'Tìm trong tài liệu';
+
+  @override
+  String get aiViewerSearchClear => 'Xoá từ khoá';
+
+  @override
+  String get aiViewerSearchNone => 'Không có kết quả';
+
+  @override
+  String aiViewerSearchCount(String current, String total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get aiViewerPrev => 'Kết quả trước';
+
+  @override
+  String get aiViewerNext => 'Kết quả sau';
+
+  @override
+  String get aiViewerCited => 'Đoạn được trích dẫn';
+
+  @override
+  String aiViewerPartialNote(String kind) {
+    return 'Ứng dụng chưa mở trọn tệp $kind. Bạn đang xem các đoạn đã được trích dẫn trong câu trả lời.';
+  }
+
+  @override
+  String get aiViewerProcessingTitle => 'Tài liệu đang được xử lý';
+
+  @override
+  String get aiViewerProcessingBody =>
+      'Trợ giảng đang đọc và chia đoạn. Màn hình tự cập nhật khi xong.';
+
+  @override
+  String get aiViewerFailedTitle => 'Không đọc được tài liệu';
+
+  @override
+  String get aiViewerEmptyTitle => 'Chưa có đoạn nào để hiển thị';
+
+  @override
+  String get aiViewerEmptyBody =>
+      'Hỏi trợ giảng về tài liệu này. Khi câu trả lời trích dẫn [n], đoạn đó sẽ hiện ở đây.';
+
+  @override
+  String get aiViewerFocusMissing =>
+      'Không mở được đoạn được trích dẫn. Có thể tài liệu đã đổi hoặc bị xoá.';
+
+  @override
+  String get aiViewerKindPdf => 'PDF';
+
+  @override
+  String get aiViewerKindDocx => 'DOCX';
+
+  @override
+  String get aiViewerKindNote => 'ghi chú';
 }

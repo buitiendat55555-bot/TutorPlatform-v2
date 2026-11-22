@@ -20,6 +20,20 @@ abstract final class AppRoutes {
   static const withdrawals = '/vi/rut-tien';
   static const aiAssistant = '/tro-giang';
   static const aiDocuments = '/tro-giang/tai-lieu';
+
+  /// Trình xem tài liệu: `chunks` = id đoạn đã biết, `focus` = đoạn cần tới.
+  static String aiDocumentViewer(
+    String documentId, {
+    List<String> chunkIds = const [],
+    String? focusChunkId,
+  }) => Uri(
+    path: '$aiDocuments/$documentId',
+    queryParameters: {
+      if (chunkIds.isNotEmpty) 'chunks': chunkIds.join(','),
+      'focus': ?focusChunkId,
+    },
+  ).toString();
+
   static const aiStudy = '/tro-giang/on-tap';
   static const aiTutorMatch = '/tim-gia-su/goi-y';
   static const account = '/tai-khoan';
