@@ -16,8 +16,9 @@ Không push, không merge vào `main`, không redeploy Render/Cloudflare, không
 | 6 | Keystore release `C:\DoAn\keys` + `mobile/scripts/build-release-apk.sh` ký qua biến môi trường | `4844170` | keystore kiểm bằng keytool |
 | 7 | README, ROADMAP, PROGRESS cho đúng thực tế đã deploy | `971e263`, `a49f1e1` | |
 | 8 | E2E: spec luồng giao bài → nộp → thành tích | `6cb11ad` | |
+| 9 | Blog công khai (nhóm Could): backend CRUD admin + công khai, web `/blog`, `/blog/:slug`, admin `/quan-tri/blog` (Markdown an toàn, `react-markdown` 10.1.0) | `a3c90a5`, `511feb3` | backend unit 1595 + integration 944 + AiEval 26; web vitest 535, lint/format/tsc/build sạch |
 
-Migration mới (chỉ tạo, **chưa áp** lên DB dev/Neon): `AddGamification`, `AddAssignments`, `AddCoupons`.
+Migration mới (chỉ tạo, **chưa áp** lên DB dev/Neon): `AddGamification`, `AddAssignments`, `AddCoupons`, `AddBlogPosts`. Lưu ý blog: CSP web mở `img-src https:` để hiện ảnh bìa từ host bất kỳ (chủ host ảnh thấy IP người xem); nếu không muốn, đổi lại `web/build/pagesHeaders.ts`.
 
 ## Kết quả test toàn nhánh (chạy thật, HEAD `4610bc8` + spec E2E)
 - **Backend** (`backend/scripts/test-in-docker.sh`, lọc `Category!=AI`): unit 1544/1544, integration 921/921, AiEval 26/26, 0 lỗi, 0 bỏ qua. `dotnet csharpier check` sạch (do agent chạy trước commit cuối; một dòng xuống dòng ở `AuthEndpoints.cs` được format sau lần chạy test).
@@ -26,7 +27,7 @@ Migration mới (chỉ tạo, **chưa áp** lên DB dev/Neon): `AddGamification`
 - **E2E Playwright** (API trong Docker, `AI__Provider=Fake`, seed demo, bí mật ngẫu nhiên): `npx playwright test` 77/77 (gồm axe WCAG AA sáng/tối cho `/thanh-tich`, `/bai-tap`, `/gia-su-cua-toi/bai-tap`, `/quan-tri/ma-giam-gia`, `/dang-nhap`), `playwright.pages.config.ts` 5/5.
 
 ## Chưa làm / hạn chế
-- **Nhóm Could**: Quiz Battle, blog công khai — chưa làm.
+- **Nhóm Could**: blog công khai đã làm (web + backend, chưa có trên mobile); **Quiz Battle chưa làm**. E2E axe cho `/blog`, `/blog/:slug`, `/quan-tri/blog` đã thêm vào spec nhưng chưa chạy với backend thật (77/77 ở trên là trước khi có blog). Test toàn nhánh chạy lại sau blog chỉ ở phạm vi từng phần (backend và web như trong bảng), chưa chạy lại mobile.
 - Chưa chạy trên emulator/thiết bị thật (emulator Pixel_8 không boot); mobile mới có widget test và golden. Chưa build lại APK ký bằng keystore mới sau các tính năng mới.
 - Chưa thử với backend thật: cookie refresh trên trình duyệt thật (cross-site cần `SameSite=None`), nút Google với Client ID thật, AI chấm bài với Ollama thật (prompt chấm chưa có eval chất lượng), VNPay sandbox thật với mã giảm giá.
 - Mã giảm giá: học viên luôn trả tối thiểu 10.000 đ; mỗi lịch một mã; IPN đến muộn sau khi lịch hết hạn không khôi phục lượt mã.
