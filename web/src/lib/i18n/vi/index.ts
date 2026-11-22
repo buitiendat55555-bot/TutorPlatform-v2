@@ -10,6 +10,7 @@ import { booking } from './booking'
 import { chat } from './chat'
 import { classroom } from './classroom'
 import { common } from './common'
+import { coupons } from './coupons'
 import { design } from './design'
 import { errors } from './errors'
 import { gamification } from './gamification'
@@ -39,6 +40,7 @@ export const strings = {
   ai,
   gamification,
   assignments,
+  coupons,
 } as const
 
 /** Thay `{ten}` trong mẫu câu bằng giá trị tương ứng; biến thiếu giữ nguyên. */

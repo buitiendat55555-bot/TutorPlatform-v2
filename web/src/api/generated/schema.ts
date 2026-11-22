@@ -769,7 +769,7 @@ export interface paths {
         /** Lịch đặt của tôi, mới nhất trước. as = student | tutor (mặc định theo vai trò; tutor cần vai trò Tutor và hồ sơ gia sư); lọc theo trạng thái. */
         get: operations["ListMyBookings"];
         put?: never;
-        /** Đặt lịch với gia sư đã duyệt (weeks bỏ trống/1 = đơn lẻ, 2–12 = định kỳ hằng tuần). Mọi buổi phải nằm trong lịch rảnh; trùng buổi của gia sư → 409 booking.slot_taken, của chính học viên → 409 booking.student_conflict. Học viên giữ tối đa Booking:MaxPendingPerStudent lịch chờ, 1 lịch chờ với mỗi gia sư (409 booking.too_many_pending); rate limit theo người dùng (429). */
+        /** Đặt lịch với gia sư đã duyệt (weeks bỏ trống/1 = đơn lẻ, 2–12 = định kỳ hằng tuần; couponCode tuỳ chọn: mã không dùng được → 404 coupon.not_found hoặc 400 coupon.*). Mọi buổi phải nằm trong lịch rảnh; trùng buổi của gia sư → 409 booking.slot_taken, của chính học viên → 409 booking.student_conflict. Học viên giữ tối đa Booking:MaxPendingPerStudent lịch chờ, 1 lịch chờ với mỗi gia sư (409 booking.too_many_pending); rate limit theo người dùng (429). */
         post: operations["CreateBooking"];
         delete?: never;
         options?: never;
@@ -1026,6 +1026,75 @@ export interface paths {
         };
         /** Tải đính kèm (thành viên hội thoại; tệp chưa gắn tin chỉ người tải lên). Ảnh inline, tệp khác attachment; luôn kèm CSP sandbox + nosniff. */
         get: operations["DownloadConversationAttachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/coupons/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Học viên kiểm mã giảm giá, tuỳ chọn kèm tổng tiền (amount, VND) để biết mức giảm. Mã không dùng được vẫn 200 với valid=false và reason (coupon.not_found | expired | min_order_not_met | exhausted | user_limit_reached | no_discount); không lộ giới hạn nội bộ của mã. Thiếu mã → 400; rate limit theo người dùng (429). Không giữ lượt — lượt chỉ được giữ khi đặt lịch. */
+        post: operations["ValidateCoupon"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách mã giảm giá, mới nhất trước; tìm theo mã, lọc theo bật/tắt. */
+        get: operations["AdminListCoupons"];
+        put?: never;
+        /** Tạo mã (mã chuẩn hoá chữ hoa, 3–32 ký tự A-Z0-9_-). Percent 1–100 (maxDiscount tuỳ chọn), Fixed > 0 VND nguyên. Dữ liệu sai → 400 coupon.invalid_*; mã đã có → 409 coupon.code_taken. */
+        post: operations["AdminCreateCoupon"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/coupons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Thay các trường của mã (bật/tắt, hạn, giới hạn). Mã đã có lượt dùng không đổi được code/kind/value/maxDiscount (409 coupon.immutable_after_use); tổng lượt không thấp hơn số lượt đang giữ (409 coupon.invalid_max_redemptions). */
+        put: operations["AdminUpdateCoupon"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/coupons/{id}/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Các lượt dùng mã (kể cả lượt đã trả lại), mới nhất trước. */
+        get: operations["AdminListCouponRedemptions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2075,6 +2144,14 @@ export interface components {
             cancellableUntil: null | string;
             studentAvatarUrl?: null | string;
             tutorAvatarUrl?: null | string;
+            /**
+             * Format: double
+             * @default 0
+             */
+            discountAmount: number | string;
+            couponCode?: null | string;
+            /** Format: double */
+            payableAmount?: number | string;
         };
         /** @enum {unknown} */
         BookingMode: "Online" | "Offline";
@@ -2101,6 +2178,11 @@ export interface components {
             /** Format: date-time */
             completedAt: null | string;
             completedAutomatically: boolean;
+            /**
+             * Format: double
+             * @default 0
+             */
+            discountAmount: number | string;
         };
         /** @enum {unknown} */
         BookingStatus: "Pending" | "Confirmed" | "Rejected" | "Cancelled" | "Completed" | "Expired" | "AwaitingPayment";
@@ -2131,6 +2213,14 @@ export interface components {
             /** Format: date-time */
             cancellableUntil: null | string;
             counterpartAvatarUrl?: null | string;
+            /**
+             * Format: double
+             * @default 0
+             */
+            discountAmount: number | string;
+            couponCode?: null | string;
+            /** Format: double */
+            payableAmount?: number | string;
         };
         /** @enum {unknown} */
         BookingType: "Single" | "Recurring";
@@ -2209,6 +2299,80 @@ export interface components {
             /** Format: date-time */
             lastReadAt: null | string;
         };
+        CouponDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            kind: components["schemas"]["CouponKind"];
+            /** Format: double */
+            value: number | string;
+            /** Format: double */
+            maxDiscount: null | number | string;
+            /** Format: double */
+            minOrderAmount: null | number | string;
+            /** Format: date-time */
+            validFrom: string;
+            /** Format: date-time */
+            validUntil: string;
+            /** Format: int32 */
+            maxRedemptions: null | number | string;
+            /** Format: int32 */
+            perUserLimit: number | string;
+            isActive: boolean;
+            /** Format: int32 */
+            redeemedCount: number | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {unknown} */
+        CouponKind: "Percent" | "Fixed" | null;
+        CouponRedemptionDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            userName: string;
+            /** Format: uuid */
+            bookingId: string;
+            /** Format: double */
+            discountAmount: number | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            releasedAt: null | string;
+        };
+        CouponRequest: {
+            code: null | string;
+            kind: components["schemas"]["CouponKind"];
+            /** Format: double */
+            value: number | string;
+            /** Format: double */
+            maxDiscount: null | number | string;
+            /** Format: double */
+            minOrderAmount: null | number | string;
+            /** Format: date-time */
+            validFrom: string;
+            /** Format: date-time */
+            validUntil: string;
+            /** Format: int32 */
+            maxRedemptions: null | number | string;
+            /** Format: int32 */
+            perUserLimit: null | number | string;
+            isActive: null | boolean;
+        };
+        CouponValidationDto: {
+            valid: boolean;
+            code: string;
+            kind: null | components["schemas"]["CouponKind"];
+            /** Format: double */
+            value: null | number | string;
+            /** Format: double */
+            discountAmount: null | number | string;
+            /** Format: double */
+            finalAmount: null | number | string;
+            reason: null | string;
+            message: null | string;
+        };
         CreateAiConversationRequest: {
             title: null | string;
             /** Format: uuid */
@@ -2251,6 +2415,7 @@ export interface components {
             durationMinutes: number | string;
             /** Format: int32 */
             weeks: null | number | string;
+            couponCode?: null | string;
         };
         CreateReviewRequest: {
             /** Format: int32 */
@@ -2347,6 +2512,11 @@ export interface components {
             pendingWithdrawals: number | string;
             /** Format: int32 */
             pendingWithdrawalCount: number | string;
+            /**
+             * Format: double
+             * @default 0
+             */
+            promotionsFunded: number | string;
         };
         FlashcardDeckDto: {
             cards: components["schemas"]["FlashcardDto"][];
@@ -2475,7 +2645,7 @@ export interface components {
             processedAt: null | string;
         };
         /** @enum {unknown} */
-        LedgerAccountType: "Available" | "Escrow" | "WithdrawalHold" | "PlatformRevenue" | "GatewayClearing" | "PayoutClearing";
+        LedgerAccountType: "Available" | "Escrow" | "WithdrawalHold" | "PlatformRevenue" | "GatewayClearing" | "PayoutClearing" | "PromotionExpense";
         LoginCommand: {
             email: string;
             password: string;
@@ -2652,6 +2822,28 @@ export interface components {
             /** Format: int32 */
             totalPages?: number | string;
         };
+        PagedResultOfCouponDto: {
+            items: components["schemas"]["CouponDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
+        PagedResultOfCouponRedemptionDto: {
+            items: components["schemas"]["CouponRedemptionDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
         PagedResultOfDisputeDto: {
             items: components["schemas"]["DisputeDto"][];
             /** Format: int32 */
@@ -2770,6 +2962,12 @@ export interface components {
             bookingStatus?: null | components["schemas"]["BookingStatus"];
             /** Format: uuid */
             tutorId?: null | string;
+            /**
+             * Format: double
+             * @default 0
+             */
+            discountAmount: number | string;
+            couponCode?: null | string;
         };
         /** @enum {unknown} */
         PaymentOutcome: "BookingPaid" | "CreditedToWallet" | null;
@@ -3149,6 +3347,11 @@ export interface components {
             isLocked: boolean;
             /** Format: date-time */
             createdAt: string;
+        };
+        ValidateCouponRequest: {
+            code: null | string;
+            /** Format: double */
+            amount: null | number | string;
         };
         WalletDto: {
             /** Format: double */
@@ -7421,6 +7624,292 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ValidateCoupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValidateCouponRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponValidationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminListCoupons: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                pageSize?: number | string;
+                search?: string;
+                isActive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfCouponDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminCreateCoupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouponRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminUpdateCoupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouponRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminListCouponRedemptions: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfCouponRedemptionDto"];
+                };
             };
             /** @description Unauthorized */
             401: {

@@ -1,6 +1,7 @@
 import type { StatusTone } from '@/components/StatusBadge'
 import type { Booking, BookingSession, BookingStatus } from '@/features/booking/queries'
 import type { Policy } from '@/features/config/policy'
+import { discountOf, payableOf, sessionPaid } from '@/features/booking/format'
 import { toMoney } from '@/lib/format'
 
 /**
@@ -107,7 +108,7 @@ export function nextSessionId(booking: Pick<Booking, 'sessions'>, now: number): 
 
 export interface CancelQuote {
   allowed: boolean
-  /** Tiền hoàn về ví (VND) — tổng các buổi chưa học đang được giữ. */
+  /** Tiền hoàn về ví (VND) — số học viên đã trả cho các buổi chưa học đang được giữ (sau giảm giá). */
   refund: number
   /** Số buổi sẽ bị huỷ. */
   sessions: number
@@ -124,7 +125,7 @@ export function cancelQuote(booking: Booking, now: number): CancelQuote {
   if (affected.length === 0) return none
   const refund = affected
     .filter((s) => s.payoutStatus === 'Held')
-    .reduce((sum, s) => sum + toMoney(s.amount), 0)
+    .reduce((sum, s) => sum + sessionPaid(s), 0)
   // Lịch đã xác nhận: hạn huỷ là mốc tuyệt đối `cancellableUntil` do backend tính từ cấu hình.
   if (booking.status === 'Confirmed') {
     const until = booking.cancellableUntil ? t(booking.cancellableUntil) : Number.NaN
@@ -156,16 +157,27 @@ export function canDispute(session: BookingSession, now: number) {
 
 export interface PaymentBreakdown {
   total: number
+  /** Giá gốc và phần giảm (chỉ phía học viên; gia sư luôn thấy giá gốc, `discount = 0`). */
+  gross: number
+  discount: number
   held: number
   released: number
   refunded: number
 }
 
-export function paymentBreakdown(booking: Booking): PaymentBreakdown {
+/**
+ * Tiền của lịch theo góc nhìn: học viên thấy số thực trả (sau mã giảm giá, ADR 0016); gia sư thấy
+ * giá gốc từng buổi như cũ (gia sư nhận đủ, nền tảng chịu phần giảm).
+ */
+export function paymentBreakdown(booking: Booking, asStudent = false): PaymentBreakdown {
+  const amountOf = (s: BookingSession) => (asStudent ? sessionPaid(s) : toMoney(s.amount))
   const sum = (pred: (s: BookingSession) => boolean) =>
-    booking.sessions.filter(pred).reduce((acc, s) => acc + toMoney(s.amount), 0)
+    booking.sessions.filter(pred).reduce((acc, s) => acc + amountOf(s), 0)
+  const gross = toMoney(booking.totalAmount)
   return {
-    total: toMoney(booking.totalAmount),
+    total: asStudent ? payableOf(booking) : gross,
+    gross,
+    discount: asStudent ? discountOf(booking) : 0,
     held: sum((s) => ['Held', 'ReleasePending', 'Disputed'].includes(s.payoutStatus)),
     released: sum((s) => s.payoutStatus === 'Released'),
     refunded: sum((s) => s.payoutStatus === 'Refunded'),

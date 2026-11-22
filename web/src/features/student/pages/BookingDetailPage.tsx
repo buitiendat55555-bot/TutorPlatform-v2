@@ -169,7 +169,7 @@ export function BookingDetailPage() {
   const b = query.data
   const isStudent = user?.id === b.studentId
   const quote = cancelQuote(b, now)
-  const money = paymentBreakdown(b)
+  const money = paymentBreakdown(b, isStudent)
   const showCancel = isStudent && (quote.allowed || quote.windowPassed)
 
   return (
@@ -278,12 +278,32 @@ export function BookingDetailPage() {
               <Card title={d.paymentTitle}>
                 <dl className="divide-y divide-border">
                   <div className="flex items-baseline justify-between gap-4 pb-3">
-                    <dt className="text-sm text-muted-foreground">{d.total}</dt>
+                    <dt className="text-sm text-muted-foreground">
+                      {money.discount > 0 ? strings.coupons.summary.payable : d.total}
+                    </dt>
                     <dd className="font-serif text-2xl font-semibold text-foreground">
                       <Money value={money.total} />
                     </dd>
                   </div>
                   <div className="py-2">
+                    {money.discount > 0 && (
+                      <>
+                        <Row label={d.grossAmount}>
+                          <Money value={money.gross} />
+                        </Row>
+                        <Row
+                          label={
+                            b.couponCode
+                              ? format(strings.coupons.summary.discount, { code: b.couponCode })
+                              : strings.coupons.summary.discountGeneric
+                          }
+                        >
+                          <span className="text-success tabular-nums">
+                            −{formatVnd(money.discount)}
+                          </span>
+                        </Row>
+                      </>
+                    )}
                     {money.held > 0 && (
                       <Row label={d.held}>
                         <Money value={money.held} />

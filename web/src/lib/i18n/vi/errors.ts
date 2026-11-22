@@ -70,6 +70,26 @@ export const errors = {
     'booking.tutor_not_found': 'Không tìm thấy gia sư.',
     'booking.tutor_role_required': 'Chỉ gia sư mới thực hiện được thao tác này.',
     'booking.auto_complete_not_due': 'Chưa tới thời điểm tự hoàn thành buổi học.',
+    // Mã giảm giá
+    'coupon.not_found': 'Mã giảm giá không tồn tại hoặc chưa có hiệu lực.',
+    'coupon.expired': 'Mã giảm giá đã hết hạn.',
+    'coupon.min_order_not_met': 'Đơn chưa đạt giá trị tối thiểu để dùng mã này.',
+    'coupon.exhausted': 'Mã giảm giá đã hết lượt sử dụng.',
+    'coupon.user_limit_reached': 'Bạn đã dùng mã này hết số lần cho phép.',
+    'coupon.no_discount': 'Mã giảm giá không áp dụng được cho lịch này.',
+    'coupon.code_taken': 'Mã này đã tồn tại. Bạn chọn mã khác nhé.',
+    'coupon.concurrency_conflict': 'Mã vừa được cập nhật ở nơi khác. Tải lại rồi thử lần nữa.',
+    'coupon.immutable_after_use': 'Mã đã có lượt dùng nên không thể đổi mã, loại hoặc mức giảm.',
+    'coupon.invalid_code': 'Mã dài 3–32 ký tự, chỉ gồm chữ A-Z, số, gạch dưới hoặc gạch ngang.',
+    'coupon.invalid_value':
+      'Mức giảm không hợp lệ: phần trăm từ 1 đến 100, số tiền cố định là số nguyên dương (tối đa 100.000.000 đồng).',
+    'coupon.invalid_max_discount':
+      'Mức giảm tối đa chỉ dành cho mã phần trăm và phải là số tiền nguyên lớn hơn 0.',
+    'coupon.invalid_period': 'Thời điểm hết hạn phải sau thời điểm bắt đầu.',
+    'coupon.invalid_limits':
+      'Giới hạn không hợp lệ: đơn tối thiểu không âm, tổng lượt và lượt mỗi người từ 1 trở lên.',
+    'coupon.invalid_max_redemptions': 'Tổng số lượt không được thấp hơn số lượt đang được giữ.',
+    'coupon.invalid_redemption': 'Lượt sử dụng mã giảm giá không hợp lệ.',
     // Thanh toán, ví, rút tiền
     'payment.booking_expired': 'Thời gian giữ chỗ đã hết, không thể thanh toán.',
     'payment.booking_not_payable': 'Lịch này không ở trạng thái chờ thanh toán.',

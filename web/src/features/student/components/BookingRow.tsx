@@ -6,6 +6,7 @@ import { Avatar } from '@/components/Avatar'
 import { Money } from '@/components/Money'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
+import { payableOf } from '@/features/booking/format'
 import type { BookingSummary } from '@/features/booking/queries'
 import { usePolicy } from '@/features/config/policy'
 import { formatTime, shortWeekday, toVnDate } from '@/lib/format'
@@ -138,7 +139,7 @@ export function BookingRow({
               ? format(t.bookings.recurring, { count: sessions })
               : format(t.bookings.sessions, { count: sessions })}
             {' · '}
-            <Money value={b.totalAmount} />
+            <Money value={payableOf(b)} />
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 md:justify-end">

@@ -46,6 +46,7 @@ export const wallet = {
     PlatformRevenue: 'Doanh thu',
     GatewayClearing: 'Cổng thanh toán',
     PayoutClearing: 'Chi trả',
+    PromotionExpense: 'Khuyến mãi',
   },
   withdrawals: {
     title: 'Rút tiền',

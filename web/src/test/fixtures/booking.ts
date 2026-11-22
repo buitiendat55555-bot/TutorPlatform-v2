@@ -56,6 +56,9 @@ function baseBooking(overrides: Partial<Booking>): Booking {
     gradeLevelName: 'THPT',
     hourlyRate: 250000,
     totalAmount: 375000,
+    discountAmount: 0,
+    couponCode: null,
+    payableAmount: 375000,
     rejectionReason: null,
     cancelReason: null,
     cancelledBy: null,
@@ -68,6 +71,7 @@ function baseBooking(overrides: Partial<Booking>): Booking {
         endsAt: '2026-11-11T13:30:00Z',
         durationMinutes: 90,
         amount: 375000,
+        discountAmount: 0,
         status: 'Scheduled',
         payoutStatus: 'Unpaid',
         releaseAfter: null,
@@ -93,6 +97,8 @@ export function payment(overrides: Partial<Payment> = {}): Payment {
     createdAt: new Date().toISOString(),
     expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
     processedAt: null,
+    discountAmount: 0,
+    couponCode: null,
     ...overrides,
   }
 }

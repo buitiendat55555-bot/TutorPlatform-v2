@@ -57,6 +57,7 @@ const signedInPages: { email: string; path: string }[] = [
   { email: accounts.admin, path: '/quan-tri/khieu-nai' },
   { email: accounts.admin, path: '/quan-tri/rut-tien' },
   { email: accounts.admin, path: '/quan-tri/tai-chinh' },
+  { email: accounts.admin, path: '/quan-tri/ma-giam-gia' },
   { email: accounts.tutorMath, path: '/vi/rut-tien' },
   { email: accounts.tutorMath, path: '/thanh-tich' },
   { email: accounts.tutorMath, path: '/gia-su-cua-toi/bai-tap' },

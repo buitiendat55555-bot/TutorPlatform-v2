@@ -6,7 +6,7 @@ import { DateTime } from '@/components/DateTime'
 import { Money } from '@/components/Money'
 import { Button } from '@/components/ui/button'
 import type { Booking, BookingSession } from '@/features/booking/queries'
-import { formatSlot } from '@/features/booking/format'
+import { formatSlot, sessionPaid } from '@/features/booking/format'
 import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
@@ -107,7 +107,7 @@ export function SessionTimeline({
                   {statusText(s, phase)}
                   {s.payoutStatus !== 'Unpaid' && <> · {t.payoutStatus[s.payoutStatus]}</>}
                   {' · '}
-                  <Money value={s.amount} />
+                  <Money value={isStudent ? sessionPaid(s) : s.amount} />
                 </p>
                 {s.payoutStatus === 'Disputed' && (
                   <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground">

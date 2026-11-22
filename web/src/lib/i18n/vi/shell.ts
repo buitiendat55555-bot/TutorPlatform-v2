@@ -41,6 +41,7 @@ export const shell = {
       adminDisputes: 'Khiếu nại',
       adminWithdrawals: 'Rút tiền',
       adminFinance: 'Tài chính',
+      adminCoupons: 'Mã giảm giá',
       adminAi: 'Trợ giảng AI',
       assistant: 'Trợ giảng AI',
       achievements: 'Thành tích',

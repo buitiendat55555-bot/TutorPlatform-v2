@@ -102,6 +102,7 @@ export const booking = {
     pendingBody: 'Thường mất vài giây. Đừng đóng trang này.',
     successTitle: 'Thanh toán thành công',
     successBody: '{amount} đã được giữ an toàn. Gia sư sẽ xác nhận trong 48 giờ.',
+    couponSaved: 'Đã áp mã {code}, bạn tiết kiệm {amount}.',
     creditedTitle: 'Đã nạp vào ví',
     creditedBody:
       '{amount} đã được nạp vào ví của bạn. Lịch này không còn giữ chỗ khi tiền về nên chưa được thanh toán; bạn dùng số dư ví để đặt lại.',

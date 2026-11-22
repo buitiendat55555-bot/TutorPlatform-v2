@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { BookingSummary } from '@/features/booking/components/BookingSummary'
 import { HoldCountdown } from '@/features/booking/components/HoldCountdown'
+import { discountOf, payableOf } from '@/features/booking/format'
 import { useBooking, type Booking } from '@/features/booking/queries'
 import { usePolicy } from '@/features/config/policy'
 import { useWallet } from '@/features/wallet/queries'
@@ -49,6 +50,9 @@ function Summary({ booking }: { booking: Booking }) {
       durationMinutes={first ? Number(first.durationMinutes) : 60}
       weeks={booking.sessions.length}
       hourlyRate={toMoney(booking.hourlyRate)}
+      totalAmount={toMoney(booking.totalAmount)}
+      discountAmount={discountOf(booking)}
+      couponCode={booking.couponCode}
     />
   )
 }
@@ -91,7 +95,8 @@ export function CheckoutPage() {
   }
 
   const b = booking.data
-  const total = toMoney(b.totalAmount)
+  // Học viên trả số sau giảm giá (ADR 0016); `totalAmount` là giá gốc.
+  const total = payableOf(b)
   const available = wallet.data ? toMoney(wallet.data.available) : null
   const walletEnough = available !== null && available >= total
   const viewBookings = (
