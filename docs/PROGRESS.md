@@ -152,7 +152,7 @@ Checklist hardening mobile (từ review GĐ6):
 
 ## Giai đoạn 8 — Hoàn thiện + triển khai (◐ 2026-11-12)
 
-**Trạng thái:** đã xong mọi phần không cần tài khoản bên ngoài; **chưa deploy thật** nên ROADMAP để ◐. Việc còn lại là của người dùng, liệt kê ở `docs/DEPLOY-CHECKLIST.md`. Quyết định kiến trúc: `docs/adr/0015-trien-khai-mien-phi.md`.
+**Trạng thái:** đã xong mọi phần không cần tài khoản bên ngoài; giai đoạn đã deploy thật từ 2026-11-15 (xem mục "Triển khai cloud thật" cuối tệp) nhưng ROADMAP vẫn ◐ vì còn việc dở. Việc còn lại là của người dùng, liệt kê ở `docs/DEPLOY-CHECKLIST.md`. Quyết định kiến trúc: `docs/adr/0015-trien-khai-mien-phi.md`.
 
 **Đã làm:**
 - Sẵn sàng production: `UseForwardedHeaders` (bật bằng cấu hình), `AllowedHosts` cấu hình được, `appsettings.Production.json` đưa vào repo, Dockerfile không root (target `production`, `migrate`, `offline`), bundle migration, bootstrap admin độc lập `Seed:Demo`, `Cache-Control: no-store` cho API nhạy cảm (SSE giữ `no-cache`).
@@ -223,3 +223,16 @@ Kiểm thử (Docker, `Category!=AI`): UnitTests 1333, IntegrationTests 826, AiE
 ## Xử lý backlog backend, phần C (2026-11-15)
 
 Thêm `nextAvailableAt` vào hồ sơ gia sư công khai; `avatarUrl` vào hội thoại chat và lịch đặt (danh sách + chi tiết); `minLeadTimeHours`/`maxAdvanceDays` vào `GET /api/config`. Không có migration. Chi tiết: `docs/reviews/full-review.md`, mục "Bổ sung phần C".
+
+## Triển khai cloud thật (2026-11-15..16)
+
+Neon: bật `vector` 0.8.7 + `btree_gist`, áp toàn bộ migration bằng bundle với chuỗi direct. Render: service mới `tutorplatform-api` (service cũ `tutor-platform` giữ nguyên, đang tạm ngưng), chuỗi pooled, `Seed__Demo=true`. Cloudflare Pages: project `tutorplatform` (upload trực tiếp bằng wrangler, CSP sinh lúc build). Kiểm: `/health` (Degraded vì AI ngoại tuyến), `/api/config` 200, đăng nhập admin và 6 tài khoản demo 200, 12 gia sư, đăng nhập trên web thật không lỗi console. Sự cố đã xử lý: subdomain Pages khác dự đoán (sửa `App__WebBaseUrl` + CORS), mật khẩu admin seed lệch (tạo lại), `channel_binding=require` dùng được với Npgsql. Chưa xong: xem ghi chú GĐ8 ở ROADMAP.
+
+## Đợt hoàn thiện (2026-11-16..22, nhánh `hoan-thien-do-an`)
+
+- Sửa test PDF chập chờn (trích văn bản quá hạn luôn `Unreadable`).
+- Đăng nhập Google: nút web (GIS, CSP mở có điều kiện) và mobile (`google_sign_in` 7), cùng gọi `/api/auth/google`; ẩn khi chưa cấu hình client id.
+- Nhóm Should: **gamification** (XP, cấp, huy hiệu, `GET /api/gamification/me`), **bài tập** (giao, nộp, AI chấm sơ bộ chỉ tham khảo, gia sư chấm cuối), **mã giảm giá** (nền tảng chịu phần giảm qua tài khoản `PromotionExpense`, ADR 0016). Mỗi phần đủ backend + web + mobile + migration (`AddGamification`, `AddAssignments`, `AddCoupons`; chưa áp lên Neon và DB dev).
+- Keystore release ngoài repo + script `mobile/scripts/build-release-apk.sh`.
+
+Số liệu test và việc còn dở: `docs/BAO-CAO-DEM.md`.

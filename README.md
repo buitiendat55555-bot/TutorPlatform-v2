@@ -8,7 +8,21 @@ Nền tảng kết nối gia sư trực tuyến, kèm ứng dụng di động v�
 - Lộ trình và trạng thái: [docs/ROADMAP.md](docs/ROADMAP.md), nhật ký số liệu thật: [docs/PROGRESS.md](docs/PROGRESS.md)
 - Quyết định kiến trúc: [docs/adr/](docs/adr/)
 - Hướng dẫn chạy chi tiết (dev, Docker, offline, APK, sự cố): [docs/HUONG-DAN-CHAY.md](docs/HUONG-DAN-CHAY.md)
-- Việc cần tài khoản/khoá để triển khai bản demo công khai: [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md)
+- Việc cần tài khoản/khoá để triển khai bản demo công khai: [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md); việc còn lại của người dùng: [docs/VIEC-CUA-TOI.md](docs/VIEC-CUA-TOI.md)
+
+## Bản demo công khai (đã triển khai, miễn phí)
+
+| Thành phần | Địa chỉ / dịch vụ | Ghi chú |
+|---|---|---|
+| Web (React) | https://tutorplatform-1ex.pages.dev | Cloudflare Pages, deploy bằng upload trực tiếp (không nối Git) |
+| API (.NET) | https://tutorplatform-api.onrender.com | Render Free, ngủ sau 15 phút không dùng (mở `/health` để đánh thức); health `Degraded` khi AI ngoại tuyến |
+| CSDL | Neon (Postgres + pgvector) | migration áp bằng bundle, `Database__MigrateOnStartup=false` |
+| Tài khoản | admin `admin@tutorplatform-demo.dev` + tài khoản demo (`Seed__Demo=true`) | mật khẩu do chủ dự án giữ, không có trong repo |
+| Thanh toán | VNPay sandbox (tiền giả) | chưa khai IPN URL ở trang VNPay, chưa chạy giao dịch thật |
+| Trợ giảng AI | **ngoại tuyến trên cloud** | cần Cloudflare Tunnel tới Ollama trên máy nhà; chạy đầy đủ khi chạy cục bộ |
+| Email | chưa có SMTP | xác nhận email/quên mật khẩu không gửi được trên cloud; tài khoản demo đã xác nhận sẵn |
+| Tệp tải lên | đĩa tạm của Render | mất khi khởi động lại (chưa có Cloudinary) |
+| APK Android | build cục bộ `mobile/scripts/build-release-apk.sh` | ký bằng keystore ngoài repo; chưa phát hành qua GitHub Releases |
 - Sơ đồ (Mermaid): [docs/diagrams/](docs/diagrams/) gồm [use case](docs/diagrams/use-case.md), [ERD](docs/diagrams/erd.md), [kiến trúc](docs/diagrams/kien-truc.md), [triển khai](docs/diagrams/trien-khai.md), [đặt lịch](docs/diagrams/seq-dat-lich.md), [IPN thanh toán](docs/diagrams/seq-thanh-toan-ipn.md), [trợ giảng RAG](docs/diagrams/seq-tro-giang-rag.md), [chat SignalR](docs/diagrams/seq-signalr-chat.md), [trạng thái lịch đặt](docs/diagrams/state-booking.md)
 - Tài liệu bảo vệ: [kịch bản demo](docs/bao-ve/kich-ban-demo.md), [câu hỏi dự kiến](docs/bao-ve/cau-hoi-du-kien.md)
 
