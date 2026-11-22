@@ -1,27 +1,39 @@
-# Báo cáo làm việc ban đêm (nhánh `hoan-thien-do-an`)
+# Báo cáo làm việc (nhánh `hoan-thien-do-an`)
 
-Trạng thái: **dừng giữa chừng vì hết hạn mức sử dụng**. Không push, không merge vào `main`, không redeploy Render/Cloudflare, không áp migration lên DB dev.
+Không push, không merge vào `main`, không redeploy Render/Cloudflare, không áp migration lên DB dev hay Neon, không in/commit bí mật. Mỗi việc một commit riêng, có test.
 
-## Đã làm (mỗi việc một commit, có test)
+## Đã làm
 | # | Việc | Commit | Kiểm thử |
 |---|---|---|---|
-| 1 | Sửa test PDF chập chờn (quá hạn trích văn bản luôn là `Unreadable`) | `35d7ee0` | 7/7 chạy 3 lần |
-| 2 | Nút đăng nhập Google web (CSP mở có điều kiện) và mobile (`google_sign_in`) | `4dcdc20`, `d5f912d`, `dd78258` | web 56 test auth/build; mobile 5 test mới |
-| 3a | Gamification (XP, cấp, huy hiệu): backend, web, mobile | `921b9d4`, `95d142e`, `c3d54bd` | backend unit 1381/int 840; web vitest 458; mobile 601 pass |
-| 3b | Bài tập (giao, nộp, AI chấm sơ bộ, chấm cuối): backend, web, mobile | `abfe686`, `f2cbde0`, `6beb9fb` | backend unit 1470/int 871; web 483; mobile 638 pass |
-| 3c | Mã giảm giá: **chỉ backend** | `6b6af71` | unit 1534/int 894/AiEval 26, csharpier sạch |
-| 6 | Keystore release `C:\DoAn\keys` + script build ký qua biến môi trường | `4844170` | keystore tạo và kiểm bằng keytool; chưa build APK ký bằng khoá này |
+| 1 | Test PDF chập chờn: trích văn bản quá hạn luôn `Unreadable` | `35d7ee0` | `DocumentExtractorTests` 7/7 chạy 3 lần |
+| 2 | Đăng nhập Google: nút web (GIS, CSP mở có điều kiện) + mobile (`google_sign_in` 7) → `/api/auth/google` | `4dcdc20`, `d5f912d`, `dd78258` | web 56 test auth/build; mobile 5 test mới |
+| 3a | Gamification: XP, cấp, huy hiệu (backend, web, mobile) | `921b9d4`, `95d142e`, `c3d54bd` | xem tổng kết bên dưới |
+| 3b | Bài tập: giao, nộp, AI chấm sơ bộ (chỉ tham khảo), gia sư chấm cuối | `abfe686`, `f2cbde0`, `6beb9fb` | |
+| 3c | Mã giảm giá: backend (sổ cái `PromotionExpense`, ADR 0016), web (ô mã + admin `/quan-tri/ma-giam-gia`), mobile (ô mã ở bước Xem lại) | `6b6af71`, `a01ad05`, `4b0a163` | |
+| 4 | Mobile: ngăn trợ giảng AI trong phòng học + trình xem tài liệu | `4610bc8` | |
+| 5a | Bảo mật L1: thu hồi access token (claim `sst`, cache ≤ 60 s) và M1: refresh token cookie HttpOnly **opt-in, mặc định tắt** (ADR 0017), backend | `c4db2f2` | |
+| 5b | Web hỗ trợ chế độ cookie (`VITE_REFRESH_COOKIE`, mặc định tắt) | `acf4a51` | |
+| 6 | Keystore release `C:\DoAn\keys` + `mobile/scripts/build-release-apk.sh` ký qua biến môi trường | `4844170` | keystore kiểm bằng keytool |
+| 7 | README, ROADMAP, PROGRESS cho đúng thực tế đã deploy | `971e263`, `a49f1e1` | |
+| 8 | E2E: spec luồng giao bài → nộp → thành tích | `6cb11ad` | |
 
-Migration mới (chỉ tạo, **chưa áp lên DB dev**): `AddGamification`, `AddAssignments`, `AddCoupons`.
+Migration mới (chỉ tạo, **chưa áp** lên DB dev/Neon): `AddGamification`, `AddAssignments`, `AddCoupons`.
 
-## Dở / chưa làm
-- **Mã giảm giá web và mobile**: hai agent bị dừng giữa chừng. Có thể còn thay đổi chưa commit trong `web/` và `mobile/`; xem `git status`, kiểm `npm run test` / `flutter test` rồi hoàn thiện hoặc `git checkout -- web mobile` để bỏ. UI nhập mã và trang admin `/quan-tri/ma-giam-gia` **chưa có**.
-- Mobile: ngăn trợ giảng AI trong phòng học, trình xem tài liệu (mục 4).
-- Bảo mật M1 (cookie HttpOnly cho refresh token web), L1 (security stamp trong access token) (mục 5).
-- Cập nhật `ROADMAP.md`, `PROGRESS.md`, `README.md` cho đúng thực tế đã deploy (mục 7). Hiện vẫn ghi "chưa deploy thật".
-- Nhóm Could: Quiz Battle, blog (mục 8).
-- Chưa chạy: E2E Playwright với backend thật cho các trang mới (gamification, bài tập); prompt chấm bài chưa đánh giá với Ollama thật; chưa chạy toàn bộ test lần cuối trên cả nhánh sau khi gộp mọi commit.
+## Kết quả test toàn nhánh (chạy thật, HEAD `4610bc8` + spec E2E)
+- **Backend** (`backend/scripts/test-in-docker.sh`, lọc `Category!=AI`): unit 1544/1544, integration 921/921, AiEval 26/26, 0 lỗi, 0 bỏ qua. `dotnet csharpier check` sạch (do agent chạy trước commit cuối; một dòng xuống dòng ở `AuthEndpoints.cs` được format sau lần chạy test).
+- **Web**: `lint`, `format:check`, `tsc -b` sạch; vitest 515/515 (46 tệp); build production đạt.
+- **Mobile**: `dart format` (0 thay đổi), `flutter analyze` sạch; `flutter test` 689 đạt, 18 bỏ qua (golden gắn tag `screenshots`, bỏ qua mặc định).
+- **E2E Playwright** (API trong Docker, `AI__Provider=Fake`, seed demo, bí mật ngẫu nhiên): `npx playwright test` 77/77 (gồm axe WCAG AA sáng/tối cho `/thanh-tich`, `/bai-tap`, `/gia-su-cua-toi/bai-tap`, `/quan-tri/ma-giam-gia`, `/dang-nhap`), `playwright.pages.config.ts` 5/5.
+
+## Chưa làm / hạn chế
+- **Nhóm Could**: Quiz Battle, blog công khai — chưa làm.
+- Chưa chạy trên emulator/thiết bị thật (emulator Pixel_8 không boot); mobile mới có widget test và golden. Chưa build lại APK ký bằng keystore mới sau các tính năng mới.
+- Chưa thử với backend thật: cookie refresh trên trình duyệt thật (cross-site cần `SameSite=None`), nút Google với Client ID thật, AI chấm bài với Ollama thật (prompt chấm chưa có eval chất lượng), VNPay sandbox thật với mã giảm giá.
+- Mã giảm giá: học viên luôn trả tối thiểu 10.000 đ; mỗi lịch một mã; IPN đến muộn sau khi lịch hết hạn không khôi phục lượt mã.
+- Trình xem tài liệu mobile: PDF/DOCX chỉ xem các đoạn đã trích dẫn (backend chưa có endpoint liệt kê đoạn).
+- Kết nối SignalR đang mở không bị cắt khi thu hồi access token (chỉ kết nối mới bị từ chối). Token phát hành trước khi có claim `sst` sống tới hết 15 phút.
+- `web/CLAUDE.md` vẫn mô tả auth chỉ dùng `tp.rt` (agent không được sửa CLAUDE.md); bạn cập nhật tay nếu bật chế độ cookie.
+- CI trên `main` từng đỏ vì test PDF chập chờn (đã sửa ở `35d7ee0`); chưa chạy lại CI trên GitHub vì chưa push.
 
 ## Việc cần bạn làm
-Xem `docs/VIEC-CUA-TOI.md`: Google Console (origin web, OAuth client Android với SHA-1 release `F0:96:A3:10:D1:E9:BC:CB:F8:48:E7:2C:C5:82:CC:1C:0F:F1:FE:C6`, `VITE_GOOGLE_CLIENT_ID`, `GOOGLE_SERVER_CLIENT_ID`), sao lưu keystore, GitHub secrets cho `release-apk.yml`. Brevo, FCM, Cloudinary, Sentry, VNPay thật: chưa chuẩn bị mã trong đợt này.
-Trước khi deploy: áp 3 migration mới lên Neon bằng bundle (`infra/Dockerfile.api --target migrate`) và DB dev khi bạn đồng ý.
+Xem `docs/VIEC-CUA-TOI.md` (Google Console, keystore, đưa tính năng mới lên cloud theo đúng thứ tự: merge → áp 3 migration lên Neon → redeploy Render → deploy web → build APK, các quyết định, VNPay/Tunnel/Brevo/GitHub secrets).
