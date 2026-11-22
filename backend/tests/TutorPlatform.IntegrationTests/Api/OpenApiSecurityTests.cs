@@ -69,6 +69,13 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/admin/coupons",
         "PUT /api/admin/coupons/{id}",
         "GET /api/admin/coupons/{id}/redemptions",
+        "GET /api/admin/blog",
+        "POST /api/admin/blog",
+        "GET /api/admin/blog/{id}",
+        "PUT /api/admin/blog/{id}",
+        "DELETE /api/admin/blog/{id}",
+        "POST /api/admin/blog/{id}/publish",
+        "POST /api/admin/blog/{id}/unpublish",
         "GET /api/conversations",
         "POST /api/conversations",
         "GET /api/conversations/{id}/messages",
@@ -137,7 +144,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/catalog/grade-levels",
     ];
 
-    /// <summary>Tra cứu gia sư công khai — rate limit policy "public" (429).</summary>
+    /// <summary>Tra cứu gia sư và blog công khai — rate limit policy "public" (429).</summary>
     private static readonly HashSet<string> AnonymousTutorLookup =
     [
         "GET /api/tutors",
@@ -145,6 +152,8 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/tutors/{id}/reviews",
         "GET /api/tutors/{id}/busy",
         "GET /api/tutors/{id}/avatar",
+        "GET /api/blog",
+        "GET /api/blog/{slug}",
     ];
 
     /// <summary>Callback của cổng thanh toán (VNPay gọi/redirect) — xác thực bằng chữ ký HMAC, không rate limit chặt.</summary>

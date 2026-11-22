@@ -1,5 +1,6 @@
 using TutorPlatform.Domain.Ai;
 using TutorPlatform.Domain.Assignments;
+using TutorPlatform.Domain.Blog;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
@@ -65,6 +66,9 @@ public interface IAppDbContext
     IQueryable<Coupon> Coupons { get; }
 
     IQueryable<CouponRedemption> CouponRedemptions { get; }
+
+    /// <summary>Bài blog; đổi qua <see cref="BlogPost"/> (theo dõi thay đổi), thêm/xoá qua Add/Remove.</summary>
+    IQueryable<BlogPost> BlogPosts { get; }
 
     IQueryable<Withdrawal> Withdrawals { get; }
 

@@ -96,6 +96,7 @@ public class MigrationTests(ApiFactory factory)
                 "ai_quiz_attempts",
                 "ai_study_items",
                 "ai_usage_daily",
+                "blog_posts",
                 "booking_sessions",
                 "bookings",
                 "chat_attachments",

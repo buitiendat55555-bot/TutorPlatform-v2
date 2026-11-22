@@ -5,6 +5,7 @@ using Npgsql;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Ai;
 using TutorPlatform.Domain.Assignments;
+using TutorPlatform.Domain.Blog;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
@@ -65,6 +66,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Coupon> Coupons => Set<Coupon>();
 
     public DbSet<CouponRedemption> CouponRedemptions => Set<CouponRedemption>();
+
+    public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
 
     public DbSet<Withdrawal> Withdrawals => Set<Withdrawal>();
 
@@ -144,6 +147,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<Coupon> IAppDbContext.Coupons => Coupons;
 
     IQueryable<CouponRedemption> IAppDbContext.CouponRedemptions => CouponRedemptions;
+
+    IQueryable<BlogPost> IAppDbContext.BlogPosts => BlogPosts;
 
     IQueryable<Withdrawal> IAppDbContext.Withdrawals => Withdrawals;
 

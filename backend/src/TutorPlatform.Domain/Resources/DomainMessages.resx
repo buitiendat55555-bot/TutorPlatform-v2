@@ -435,4 +435,25 @@
     <value>Nhận xét không hợp lệ (tối đa {0} ký tự).</value>
     <comment>{0}: số ký tự tối đa</comment>
   </data>
+  <data name="BlogInvalidAuthor" xml:space="preserve">
+    <value>Bài viết phải có tác giả.</value>
+  </data>
+  <data name="BlogInvalidSlug" xml:space="preserve">
+    <value>Đường dẫn (slug) phải dài 3–100 ký tự, chỉ gồm chữ thường a-z, số và dấu gạch ngang.</value>
+  </data>
+  <data name="BlogInvalidTitle" xml:space="preserve">
+    <value>Tiêu đề là bắt buộc và không quá 200 ký tự.</value>
+  </data>
+  <data name="BlogInvalidSummary" xml:space="preserve">
+    <value>Tóm tắt là bắt buộc và không quá 500 ký tự.</value>
+  </data>
+  <data name="BlogInvalidBody" xml:space="preserve">
+    <value>Nội dung là bắt buộc và không quá 50.000 ký tự.</value>
+  </data>
+  <data name="BlogInvalidCoverImage" xml:space="preserve">
+    <value>Ảnh bìa phải là địa chỉ https hợp lệ, không quá 500 ký tự.</value>
+  </data>
+  <data name="BlogInvalidTags" xml:space="preserve">
+    <value>Tối đa 5 nhãn, mỗi nhãn không quá 30 ký tự (chữ, số, khoảng trắng, gạch ngang hoặc gạch dưới).</value>
+  </data>
 </root>

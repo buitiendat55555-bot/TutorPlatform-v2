@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Domain.Blog;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
@@ -105,6 +106,8 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
         public IQueryable<Coupon> Coupons => inner.Coupons;
 
         public IQueryable<CouponRedemption> CouponRedemptions => inner.CouponRedemptions;
+
+        public IQueryable<BlogPost> BlogPosts => inner.BlogPosts;
 
         public IQueryable<Withdrawal> Withdrawals => inner.Withdrawals;
 

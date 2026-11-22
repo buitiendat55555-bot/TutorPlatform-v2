@@ -63,6 +63,8 @@ public sealed partial class DemoSeeder(
             );
         }
 
+        await SeedBlogAsync(settings.AdminEmail, cancellationToken);
+
         if (string.IsNullOrWhiteSpace(settings.DemoPassword))
         {
             LogMissingPassword("Seed:DemoPassword", "học viên và gia sư demo");

@@ -298,6 +298,23 @@ Học viên nhập mã khi đặt lịch; trả `gross − giảm`, gia sư vẫ
 
 Mã lỗi: `coupon.not_found` (không có/đã tắt/chưa tới hạn), `coupon.expired`, `coupon.min_order_not_met`, `coupon.exhausted`, `coupon.user_limit_reached`, `coupon.no_discount`, `coupon.code_taken`, `coupon.immutable_after_use`, `coupon.invalid_code|value|max_discount|period|limits|max_redemptions`. Trường mới: `BookingDto`/`BookingSummaryDto` có `discountAmount`, `couponCode`, `payableAmount`; `PaymentDto` có `discountAmount`, `couponCode`; `finance/summary` có `promotionsFunded`. Cấu hình: `RateLimiting:CouponValidate:PermitLimit`, `:WindowSeconds` (`10`, `60`).
 
+### Blog công khai
+
+Bài viết do admin soạn; nội dung là **Markdown thuần**, server lưu nguyên văn và **không render/lọc HTML** — client phải render Markdown ở chế độ an toàn (tắt HTML thô, không dùng `innerHTML`). Ảnh bìa chỉ nhận `https`. Tối đa 5 nhãn (≤ 30 ký tự, chuẩn hoá chữ thường). Demo seed 3 bài (2 đã xuất bản, 1 nháp).
+
+| Method | Route | Quyền / ghi chú |
+|---|---|---|
+| GET | `/api/blog?tag=&q=&page=&pageSize=` | Công khai (rate limit `RateLimiting:Public`) — `PagedResult` bài đã xuất bản, mới nhất trước; item `{slug, title, summary, coverImageUrl, tags, publishedAt, authorName}`; `q` khớp tiêu đề/tóm tắt |
+| GET | `/api/blog/{slug}` | Công khai — thêm `bodyMarkdown`; nháp/không có ⇒ 404 `blog.not_found` |
+| GET | `/api/admin/blog?status=&page=&pageSize=` | `Admin` — cả nháp; `status` = `Draft` \| `Published` |
+| GET | `/api/admin/blog/{id}` | `Admin` — `AdminBlogPostDto` (có `id`, `authorId`, `status`) |
+| POST | `/api/admin/blog` | `Admin` — `{slug?, title, summary, bodyMarkdown, coverImageUrl?, tags?, publish?}` ⇒ `201`; slug bỏ trống thì sinh từ tiêu đề (trùng thì thêm `-2`, `-3`) |
+| PUT | `/api/admin/blog/{id}` | `Admin` — thay nội dung, giữ trạng thái; `slug` bỏ trống thì giữ slug cũ |
+| POST | `/api/admin/blog/{id}/publish` · `/unpublish` | `Admin` — xuất bản (đặt `publishedAt`) / gỡ về nháp |
+| DELETE | `/api/admin/blog/{id}` | `Admin` — `204` |
+
+Mã lỗi: `blog.not_found` (404), `blog.slug_taken` (409, chỉ khi nhập slug tay hoặc đổi slug), `blog.invalid_slug|title|summary|body|cover_image|tags` (400). Các endpoint ghi của admin dùng rate limit `write`.
+
 ### Realtime — giai đoạn 4
 
 Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua SignalR. Tên phương thức, sự kiện, payload và mã lỗi của hub nằm trong **[docs/realtime-contract.md](docs/realtime-contract.md)** (OpenAPI không mô tả hub). Quyết định thiết kế: [ADR 0008](docs/adr/0008-realtime-signalr-va-phat-sau-commit.md) (lưu trước – phát sau commit, hub gọi chung Command với REST, presence trong bộ nhớ, phân trang con trỏ cho tin nhắn) và [ADR 0009](docs/adr/0009-phong-hoc-webrtc-p2p.md) (WebRTC P2P, STUN/TURN, link Jitsi dự phòng, bảng trắng).

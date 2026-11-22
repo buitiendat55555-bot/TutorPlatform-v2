@@ -21,6 +21,7 @@ Mọi bảng chỉ được tạo/sửa bằng **EF Core migration** ở giai đ
 | Gamification | `xp_events`, `user_badges` (migration `AddGamification`) |
 | Bài tập | `assignments` (migration `AddAssignments`) |
 | Mã giảm giá | `coupons`, `coupon_redemptions`, cột giảm giá của `bookings`/`booking_sessions` (migration `AddCoupons`) |
+| Blog công khai | `blog_posts` (migration `AddBlogPosts`) |
 | 7 – Trợ giảng AI | `documents`, `document_chunks` (`vector(768)`), `ai_conversations`, `ai_messages`, `ai_usage_logs` |
 
 ## Sơ đồ
@@ -263,6 +264,20 @@ erDiagram
         timestamptz created_at
         timestamptz released_at "tra lai luot khi lich huy/het han chua thanh toan"
     }
+    blog_posts {
+        uuid id PK
+        string slug UK "a-z0-9-, 3-100"
+        string title "toi da 200"
+        string summary "toi da 500"
+        text body_markdown "Markdown thuan, toi da 50000, server khong render HTML"
+        string cover_image_url "chi https, toi da 500, null duoc"
+        string status "Draft | Published"
+        timestamptz published_at "CHECK: co khi Published, null khi Draft"
+        uuid author_id FK "users.id (admin)"
+        text_array tags "toi da 5, chu thuong, GIN index"
+        timestamptz created_at
+        timestamptz updated_at
+    }
     withdrawals {
         uuid id PK
         uuid user_id FK
@@ -442,6 +457,7 @@ erDiagram
     coupons ||--o{ coupon_redemptions : ""
     coupons |o--o{ bookings : "ap ma"
     users ||--o{ coupon_redemptions : ""
+    users ||--o{ blog_posts : "tac gia (admin)"
     bookings ||--o| coupon_redemptions : ""
     users ||--o{ payments : ""
     users ||--o{ withdrawals : "nguoi rut, admin duyet"
@@ -488,3 +504,4 @@ erDiagram
 - **Gamification**: `xp_events` bất biến, idempotent nhờ unique một phần `(user_id, kind, ref_id) WHERE ref_id IS NOT NULL`; `user_badges` unique `(user_id, code)`; FK tới `users` `RESTRICT`. Ghi bằng `INSERT ... ON CONFLICT DO NOTHING` trong giao dịch của use case (không bắt vi phạm unique vì PostgreSQL huỷ cả giao dịch). Tổng XP/cấp độ/huy hiệu đều tính từ bảng này (cấp = floor(sqrt(tổng XP / 100)) + 1); `score` lưu điểm bài tập để xét huy hiệu `high_scorer`.
 - **Bài tập**: `assignments` giữ cả đề và bài nộp hiện hành (một bản ghi/bài, một học viên — học viên của lịch đặt). Trạng thái `Open → Submitted → Graded` (lưu chuỗi); nộp lại được tới hạn `due_at` khi chưa `Graded`, nộp lại xoá `ai_*` vì chúng chấm cho bài cũ. `ai_score`/`final_score` `numeric(4,2)` kèm CHECK `ck_assignments_ai_score`/`ck_assignments_final_score` (0–10); điểm cuối bước 0,5 do domain kiểm. Concurrency token `xmin` (shadow property `Version`, như `bookings`): nộp/chấm/AI chấm song song cho cùng bài thì bên sau nhận 409. Index `(student_id, status, created_at)`, `(tutor_user_id, status, created_at)`, `(booking_id, status)` (đếm tối đa 20 bài chưa chấm xong/lịch), `(tutor_profile_id)`; mọi FK `RESTRICT`. XP `AssignmentSubmitted`/`AssignmentGraded` tham chiếu `assignments.id` qua `xp_events.ref_id`.
 - **Mã giảm giá (coupon, [ADR 0016](adr/0016-ngu-nghia-tien-cua-coupon.md))**: `coupons.code` unique (đã chuẩn hoá chữ hoa); `coupon_redemptions.booking_id` unique (mỗi lịch tối đa một lượt), index `(coupon_id, user_id)` đếm lượt theo người và `(coupon_id, created_at)` cho danh sách của admin; mọi FK `RESTRICT`. `coupons` dùng `xmin` làm concurrency token và bị khoá dòng `FOR NO KEY UPDATE` khi giữ/trả lượt nên không vượt `max_redemptions` khi song song. CHECK: `ck_coupons_value_range`, `ck_coupons_valid_period`, `ck_coupons_per_user_limit`, `ck_coupons_max_redemptions`, `ck_coupons_redeemed_count`, `ck_coupon_redemptions_discount_positive`, `ck_bookings_discount_range` (`0 ≤ discount_amount ≤ total_amount`), `ck_booking_sessions_discount_range`. Học viên chỉ trả `total_amount − discount_amount`: payment và journal `Deposit`/`WalletPayment` mang số này (Escrow học viên = tiền đã trả); giải ngân ghi thêm `−discount_amount` vào tài khoản hệ thống `PromotionExpense` (kiểu mới, không chủ, được âm) nên journal vẫn cân bằng; kiểm toàn vẹn so Escrow với `SUM(amount − discount_amount)` các buổi đang giữ.
+- **Blog (`blog_posts`)**: `slug` unique (a-z0-9-, 3–100); index `(status, published_at)` cho danh sách công khai và GIN trên `tags` (`text[]`, lọc `tag`); CHECK `ck_blog_posts_published_at` (Published ⇔ có `published_at`); FK `author_id → users` `RESTRICT`. `body_markdown` là Markdown thuần lưu nguyên văn — server không render/lọc HTML, client phải render an toàn.

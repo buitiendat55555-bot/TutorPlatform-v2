@@ -1185,4 +1185,25 @@
     <value>{0} đã chấm bài tập "{1}": {2}/10 điểm.</value>
     <comment>{0}: tên gia sư; {1}: tiêu đề bài; {2}: điểm</comment>
   </data>
+  <data name="BlogNotFound" xml:space="preserve">
+    <value>Không tìm thấy bài viết.</value>
+  </data>
+  <data name="BlogSlugTaken" xml:space="preserve">
+    <value>Đường dẫn (slug) này đã được dùng cho bài viết khác.</value>
+  </data>
+  <data name="BlogTitleRequired" xml:space="preserve">
+    <value>Vui lòng nhập tiêu đề (tối đa 200 ký tự).</value>
+  </data>
+  <data name="BlogSummaryRequired" xml:space="preserve">
+    <value>Vui lòng nhập tóm tắt (tối đa 500 ký tự).</value>
+  </data>
+  <data name="BlogBodyRequired" xml:space="preserve">
+    <value>Vui lòng nhập nội dung (tối đa 50.000 ký tự).</value>
+  </data>
+  <data name="BlogInvalidCoverImage" xml:space="preserve">
+    <value>Ảnh bìa phải là địa chỉ https hợp lệ, không quá 500 ký tự.</value>
+  </data>
+  <data name="BlogInvalidTags" xml:space="preserve">
+    <value>Tối đa 5 nhãn, mỗi nhãn không quá 30 ký tự.</value>
+  </data>
 </root>
