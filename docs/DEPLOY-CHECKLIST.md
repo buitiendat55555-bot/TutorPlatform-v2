@@ -232,3 +232,14 @@ Các mục audit GĐ8 (`docs/security-audit-phase-8.md`) chưa kiểm được v
 - [ ] **Simulator thanh toán (L13).** Nếu bật `Payments__Simulator__AllowInNonDevelopment=true`: giao diện phải ghi rõ "tiền giả lập" và không duyệt chi rút tiền thật. Ưu tiên VNPay sandbox.
 - [ ] **Tài khoản admin.** Đăng nhập bằng `Seed__AdminEmail`/`Seed__AdminPassword` vừa đặt; log khởi động có dòng "Bootstrap admin" ở lần đầu. Sau đó có thể xoá `Seed__AdminPassword` khỏi Dashboard (tài khoản đã tạo, giữ nguyên).
 - [ ] **AllowedHosts.** `curl -i -H "Host: khac.example" https://<ten>.onrender.com/health` phải 400 sau khi đặt `AllowedHosts`; `/health` bằng host thật vẫn 200.
+
+## 14. Bật refresh cookie (tuỳ chọn, mặc định TẮT)
+
+Refresh token của web chuyển từ `localStorage` sang cookie HttpOnly `tp_rt` (ADR 0017, phần B). Mobile không đổi (không gửi `X-Client: web`). **Chỉ bật khi web và API cùng site** (domain tuỳ chỉnh); với `*.pages.dev` + `*.onrender.com` nên giữ tắt.
+
+- [ ] Render: `Auth__RefreshCookie__Enabled=true`.
+- [ ] Render: `Auth__RefreshCookie__SameSite` = `Lax` nếu cùng site (kèm `Auth__RefreshCookie__Domain=.example.com`); `None` nếu buộc phải cross-site (Secure tự bật ngoài Development).
+- [ ] Render: `Cors__AllowedOrigins__0=https://<origin web chính xác>` (không `*`, không dấu `/` cuối). Thiếu/sai ⇒ API không khởi động hoặc refresh/logout trả 403 `auth.cookie_request_rejected`.
+- [ ] Cloudflare Pages: `VITE_REFRESH_COOKIE=true` rồi **build lại** (biến build, nhúng vào JS). CSP `connect-src` không cần đổi.
+- [ ] Kiểm: đăng nhập → DevTools thấy cookie `tp_rt` (HttpOnly, Path `/api/auth`), `localStorage` không có `tp.rt`; tải lại trang vẫn đăng nhập; đăng xuất ⇒ cookie bị xoá. Thử trên Safari và Firefox.
+- Đánh đổi: cross-site ⇒ `SameSite=None` là cookie bên thứ ba, Safari (ITP)/Firefox chặn nghiêm ngặt/Chrome hạn chế ⇒ tải lại có thể mất phiên im lặng. Được: XSS không lấy được refresh token để dùng từ máy khác (vẫn dùng được phiên khi trang còn mở). Tắt lại: bỏ cả hai biến và build lại web (người dùng phải đăng nhập lại).
