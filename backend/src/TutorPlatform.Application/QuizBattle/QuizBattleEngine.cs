@@ -524,6 +524,63 @@ public sealed partial class QuizBattleEngine(
         );
     }
 
+    /// <summary>
+    /// Đóng các phòng của những trận vừa bị dọn là hết hạn trong CSDL (<c>Abandoned</c>/<c>Expired</c>, không XP): huỷ hẹn
+    /// giờ, gỡ phòng và kết nối khỏi bộ nhớ rồi báo client còn kết nối bằng <c>MatchFinished</c>. Phòng không có trong bộ
+    /// nhớ (không ai đang kết nối) thì bỏ qua.
+    /// </summary>
+    public async Task CloseExpiredAsync(IReadOnlyCollection<Guid> matchIds)
+    {
+        ArgumentNullException.ThrowIfNull(matchIds);
+        foreach (var matchId in matchIds)
+        {
+            if (!_rooms.TryGetValue(matchId, out var room))
+            {
+                continue;
+            }
+
+            await room.Gate.WaitAsync();
+            try
+            {
+                if (room.Closed)
+                {
+                    continue;
+                }
+
+                var players = room.Players.Values.ToList();
+                var payload = new MatchFinishedDto(
+                    room.MatchId,
+                    QuizBattleStatus.Abandoned,
+                    QuizBattleEndReason.Expired,
+                    null,
+                    false,
+                    [
+                        .. players.Select(p => new PlayerFinalDto(
+                            p.UserId,
+                            p.DisplayName,
+                            p.Score,
+                            p.CorrectCount,
+                            QuizBattleScoring.Rank(p.Score, players.Select(x => x.Score)),
+                            false
+                        )),
+                    ]
+                );
+                room.QuestionOpen = false;
+                CloseRoom(room);
+                await broadcaster.SendAsync(
+                    room.MatchId,
+                    RealtimeEventNames.MatchFinished,
+                    payload,
+                    CancellationToken.None
+                );
+            }
+            finally
+            {
+                room.Gate.Release();
+            }
+        }
+    }
+
     private async Task<Result<MatchStateDto>> AbandonOrphanAsync(
         Room room,
         QuizBattleMatchSnapshot snapshot,

@@ -595,6 +595,29 @@ public class QuizBattleHubTests(ApiFactory factory) : QuizBattleTestBase(factory
             .ShouldBe("Waiting");
     }
 
+    [Fact]
+    public async Task StaleWaitingRoom_IsClosedInEngine_AndConnectedClientIsToldItExpired()
+    {
+        var engine = Factory.Services.GetRequiredService<QuizBattleEngine>();
+        var alice = await StudentAsync();
+        var ticket = await CreateMatchAsync(alice);
+        await using var a = await ConnectAsync(alice);
+        await JoinMatchAsync(a, IdOf(ticket));
+        var before = engine.RoomCount;
+        before.ShouldBeGreaterThan(0);
+
+        // Phòng chờ bị bỏ quên quá 15 phút; một yêu cầu bất kỳ dọn phòng hết hạn (dọn lười).
+        Factory.Time.Advance(TimeSpan.FromMinutes(16));
+        var other = await StudentAsync();
+        await CreateMatchAsync(other);
+
+        var finished = await a.WaitForAsync(RealtimeEventNames.MatchFinished);
+        finished.GetProperty("status").GetString().ShouldBe("Abandoned");
+        finished.GetProperty("reason").GetString().ShouldBe("Expired");
+        engine.RoomCount.ShouldBe(before - 1);
+        (await MatchAsync(IdOf(ticket))).Status.ShouldBe(QuizBattleStatus.Abandoned);
+    }
+
     // ---------- Giới hạn ----------
 
     [Fact]

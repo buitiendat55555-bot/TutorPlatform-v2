@@ -174,6 +174,7 @@ public sealed class CompleteQuizBattleMatchCommandHandler(
     IUnitOfWork unitOfWork,
     IUserDirectory users,
     IGamificationService gamification,
+    QuizBattleSettings settings,
     TimeProvider time
 ) : ICommandHandler<CompleteQuizBattleMatchCommand, Result<MatchFinishedDto>>
 {
@@ -273,7 +274,8 @@ public sealed class CompleteQuizBattleMatchCommandHandler(
 
                 if (completed)
                 {
-                    foreach (var p in participants)
+                    var eligible = await EligibleForXpAsync(match, participants, now, ct);
+                    foreach (var p in participants.Where(p => eligible.Contains(p.UserId)))
                     {
                         await gamification.AwardAsync(
                             p.UserId,
@@ -283,7 +285,10 @@ public sealed class CompleteQuizBattleMatchCommandHandler(
                         );
                     }
 
-                    if (participants.FirstOrDefault(p => p.IsWinner) is { } winner)
+                    if (
+                        participants.FirstOrDefault(p => p.IsWinner) is { } winner
+                        && eligible.Contains(winner.UserId)
+                    )
                     {
                         await gamification.AwardAsync(
                             winner.UserId,
@@ -301,6 +306,64 @@ public sealed class CompleteQuizBattleMatchCommandHandler(
             },
             cancellationToken
         );
+    }
+
+    /// <summary>Múi giờ Việt Nam (UTC+7, không đổi giờ) — ranh giới "ngày" của trần XP.</summary>
+    private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
+
+    /// <summary>
+    /// Những người chơi của trận vừa chơi hết được cộng XP: chống cày XP. Một người bị loại khi đã nhận XP của
+    /// <see cref="QuizBattleSettings.MaxXpMatchesPerDay"/> trận trong ngày (giờ VN); cả hai bị loại khi cặp này đã chơi
+    /// <see cref="QuizBattleSettings.MaxXpMatchesPerPairPerDay"/> trận hoàn tất trong ngày. Trận vẫn lưu và vào bảng xếp hạng.
+    /// </summary>
+    private async Task<HashSet<Guid>> EligibleForXpAsync(
+        QuizBattleMatch match,
+        List<QuizBattleParticipant> participants,
+        DateTimeOffset now,
+        CancellationToken cancellationToken
+    )
+    {
+        var local = now.ToOffset(VietnamOffset);
+        var dayStart = new DateTimeOffset(local.Date, VietnamOffset).ToUniversalTime();
+        var eligible = participants.Select(p => p.UserId).ToHashSet();
+
+        if (participants.Count == 2)
+        {
+            var a = participants[0].UserId;
+            var b = participants[1].UserId;
+            var pairToday = await executor.CountAsync(
+                db.QuizBattleMatches.Where(m =>
+                    m.Id != match.Id
+                    && m.Status == QuizBattleStatus.Finished
+                    && m.FinishedAt >= dayStart
+                    && db.QuizBattleParticipants.Any(p => p.MatchId == m.Id && p.UserId == a)
+                    && db.QuizBattleParticipants.Any(p => p.MatchId == m.Id && p.UserId == b)
+                ),
+                cancellationToken
+            );
+            if (pairToday >= settings.MaxXpMatchesPerPairPerDay)
+            {
+                return [];
+            }
+        }
+
+        foreach (var userId in participants.Select(p => p.UserId))
+        {
+            var playedToday = await executor.CountAsync(
+                db.XpEvents.Where(e =>
+                    e.UserId == userId
+                    && e.Kind == XpKind.QuizBattlePlayed
+                    && e.CreatedAt >= dayStart
+                ),
+                cancellationToken
+            );
+            if (playedToday >= settings.MaxXpMatchesPerDay)
+            {
+                eligible.Remove(userId);
+            }
+        }
+
+        return eligible;
     }
 }
 

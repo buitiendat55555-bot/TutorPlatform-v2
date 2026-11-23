@@ -52,6 +52,8 @@ public sealed class CreateMatchCommandHandler(
     IAppDbContext db,
     IQueryExecutor executor,
     IUnitOfWork unitOfWork,
+    IQuizBattleUserLock userLock,
+    QuizBattleEngine engine,
     IUserDirectory users,
     ICurrentUser currentUser,
     QuizBattleSettings settings,
@@ -74,6 +76,8 @@ public sealed class CreateMatchCommandHandler(
             db,
             executor,
             unitOfWork,
+            userLock,
+            engine,
             settings,
             time,
             userId,
@@ -101,6 +105,8 @@ internal static class MatchFactory
         IAppDbContext db,
         IQueryExecutor executor,
         IUnitOfWork unitOfWork,
+        IQuizBattleUserLock userLock,
+        QuizBattleEngine engine,
         QuizBattleSettings settings,
         TimeProvider time,
         Guid userId,
@@ -114,6 +120,7 @@ internal static class MatchFactory
             db,
             executor,
             settings,
+            engine,
             now,
             cancellationToken
         );
@@ -153,6 +160,16 @@ internal static class MatchFactory
             var result = await unitOfWork.ExecuteInTransactionAsync(
                 async ct =>
                 {
+                    // Khoá theo người chơi rồi kiểm lại trần trận đang mở trong giao dịch (chống race kiểm-rồi-chèn).
+                    await userLock.LockAsync(userId, ct);
+                    if (
+                        await QuizBattleHousekeeping.CountOpenAsync(db, executor, userId, ct)
+                        >= settings.MaxOpenMatchesPerUser
+                    )
+                    {
+                        return Result<QuizBattleMatch>.Failure(QuizBattleErrors.TooManyOpenMatches);
+                    }
+
                     QuizBattleMatch match;
                     try
                     {
@@ -207,6 +224,9 @@ internal static class MatchSeating
 {
     public static Task<Result<QuizBattleMatch>> JoinAsync(
         IAppDbContext db,
+        IQuizBattleUserLock userLock,
+        IQueryExecutor executor,
+        QuizBattleSettings settings,
         IUnitOfWork unitOfWork,
         IRealtimePublisher publisher,
         IUserDirectory users,
@@ -218,6 +238,17 @@ internal static class MatchSeating
         unitOfWork.ExecuteInTransactionAsync(
             async ct =>
             {
+                // Khoá theo người chơi rồi kiểm lại trần trận đang mở TRONG giao dịch: kiểm ngoài giao dịch để hai yêu
+                // cầu song song cùng đọc "còn suất" rồi cùng chèn.
+                await userLock.LockAsync(userId, ct);
+                if (
+                    await QuizBattleHousekeeping.CountOpenAsync(db, executor, userId, ct)
+                    >= settings.MaxOpenMatchesPerUser
+                )
+                {
+                    return Result<QuizBattleMatch>.Failure(QuizBattleErrors.TooManyOpenMatches);
+                }
+
                 db.Add(
                     QuizBattleParticipant.Create(
                         match.Id,
@@ -305,6 +336,8 @@ public sealed class JoinMatchCommandHandler(
     IAppDbContext db,
     IQueryExecutor executor,
     IUnitOfWork unitOfWork,
+    IQuizBattleUserLock userLock,
+    QuizBattleEngine engine,
     IUserDirectory users,
     IRealtimePublisher publisher,
     ICurrentUser currentUser,
@@ -329,6 +362,7 @@ public sealed class JoinMatchCommandHandler(
             db,
             executor,
             settings,
+            engine,
             now,
             cancellationToken
         );
@@ -383,6 +417,9 @@ public sealed class JoinMatchCommandHandler(
 
         var joined = await MatchSeating.JoinAsync(
             db,
+            userLock,
+            executor,
+            settings,
             unitOfWork,
             publisher,
             users,
@@ -415,6 +452,8 @@ public sealed class QuickMatchCommandHandler(
     IAppDbContext db,
     IQueryExecutor executor,
     IUnitOfWork unitOfWork,
+    IQuizBattleUserLock userLock,
+    QuizBattleEngine engine,
     IUserDirectory users,
     IRealtimePublisher publisher,
     ICurrentUser currentUser,
@@ -441,6 +480,7 @@ public sealed class QuickMatchCommandHandler(
             db,
             executor,
             settings,
+            engine,
             now,
             cancellationToken
         );
@@ -472,6 +512,9 @@ public sealed class QuickMatchCommandHandler(
         {
             var joined = await MatchSeating.JoinAsync(
                 db,
+                userLock,
+                executor,
+                settings,
                 unitOfWork,
                 publisher,
                 users,
@@ -502,6 +545,8 @@ public sealed class QuickMatchCommandHandler(
             db,
             executor,
             unitOfWork,
+            userLock,
+            engine,
             settings,
             time,
             userId,

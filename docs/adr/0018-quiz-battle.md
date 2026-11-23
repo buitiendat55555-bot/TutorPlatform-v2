@@ -26,3 +26,8 @@ Hai học viên đấu trắc nghiệm 1–1 theo thời gian thực (mặc đ�
 - Khởi động lại API giữa trận mất trận đó (đóng `Abandoned`, không XP) — chấp nhận được cho một trò chơi ngắn.
 - Chạy nhiều instance cần sticky session/backplane; ghi chú trong hợp đồng realtime và erd.
 - Client đếm ngược từ `deadline − serverTime`, không tin đồng hồ máy.
+
+## Điều chỉnh sau review nhánh (2026-11-23)
+- **Trần XP chống cày (R4).** Trận vẫn lưu và vào bảng xếp hạng theo luật cũ, nhưng XP (`QuizBattlePlayed`, `QuizBattleWon`) chỉ được cộng khi: người đó chưa nhận XP chơi của `MaxXpMatchesPerDay` (mặc định **5**) trận trong ngày (giờ VN, UTC+7) **và** cặp đối thủ chưa chơi quá `MaxXpMatchesPerPairPerDay` (mặc định **2**) trận hoàn tất trong ngày (vượt thì cả hai không có XP của trận đó). Cấu hình `Gamification:QuizBattle:MaxXpMatchesPerDay` / `MaxXpMatchesPerPairPerDay` (≥ 0; 0 = tắt XP). Kiểm trong cùng giao dịch ghi kết quả; hai trận kết thúc đúng đồng thời có thể vượt trần 1 lượt (chấp nhận, XP vẫn idempotent theo trận).
+- **Dọn phòng hết hạn (R5a).** `QuizBattleHousekeeping.ExpireStaleAsync` sau khi đánh dấu `Abandoned/Expired` gọi `QuizBattleEngine.CloseExpiredAsync`: đóng phòng trong bộ nhớ, huỷ hẹn giờ, gỡ kết nối và phát `MatchFinished` (Abandoned/Expired) cho client còn kết nối — trước đây phòng treo trong `_rooms` và client không biết trận đã đóng.
+- **Race trần trận đang mở (R5b).** Tạo phòng và vào phòng (cả ghép nhanh) khoá `pg_advisory_xact_lock` theo người chơi (`IQuizBattleUserLock`, tiền tố `quiz-battle:user:`) rồi kiểm lại `MaxOpenMatchesPerUser` TRONG giao dịch chèn; yêu cầu song song của cùng người chạy tuần tự.

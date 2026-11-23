@@ -17,6 +17,8 @@ public sealed class QuizBattleSettings
     public const int DefaultStaleMinutes = 15;
     public const int DefaultActionsPerWindow = 20;
     public const int DefaultActionWindowSeconds = 10;
+    public const int DefaultMaxXpMatchesPerDay = 5;
+    public const int DefaultMaxXpMatchesPerPairPerDay = 2;
 
     public QuizBattleSettings(
         int questionSeconds = DefaultQuestionSeconds,
@@ -27,7 +29,9 @@ public sealed class QuizBattleSettings
         int maxOpenMatchesPerUser = DefaultMaxOpenMatchesPerUser,
         int staleMinutes = DefaultStaleMinutes,
         int actionsPerWindow = DefaultActionsPerWindow,
-        int actionWindowSeconds = DefaultActionWindowSeconds
+        int actionWindowSeconds = DefaultActionWindowSeconds,
+        int maxXpMatchesPerDay = DefaultMaxXpMatchesPerDay,
+        int maxXpMatchesPerPairPerDay = DefaultMaxXpMatchesPerPairPerDay
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(questionSeconds, 5);
@@ -44,6 +48,8 @@ public sealed class QuizBattleSettings
         ArgumentOutOfRangeException.ThrowIfLessThan(staleMinutes, 2);
         ArgumentOutOfRangeException.ThrowIfLessThan(actionsPerWindow, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(actionWindowSeconds, 1);
+        ArgumentOutOfRangeException.ThrowIfNegative(maxXpMatchesPerDay);
+        ArgumentOutOfRangeException.ThrowIfNegative(maxXpMatchesPerPairPerDay);
         QuestionDuration = TimeSpan.FromSeconds(questionSeconds);
         ResultPause = TimeSpan.FromSeconds(resultPauseSeconds);
         Countdown = TimeSpan.FromSeconds(countdownSeconds);
@@ -53,6 +59,8 @@ public sealed class QuizBattleSettings
         StaleAfter = TimeSpan.FromMinutes(staleMinutes);
         ActionsPerWindow = actionsPerWindow;
         ActionWindow = TimeSpan.FromSeconds(actionWindowSeconds);
+        MaxXpMatchesPerDay = maxXpMatchesPerDay;
+        MaxXpMatchesPerPairPerDay = maxXpMatchesPerPairPerDay;
     }
 
     public static QuizBattleSettings Default { get; } = new();
@@ -82,4 +90,16 @@ public sealed class QuizBattleSettings
     public int ActionsPerWindow { get; }
 
     public TimeSpan ActionWindow { get; }
+
+    /// <summary>
+    /// Số trận được cộng XP tối đa mỗi người mỗi ngày (giờ Việt Nam; mặc định 5, <c>Gamification:QuizBattle:MaxXpMatchesPerDay</c>).
+    /// Trận vẫn được lưu và vào bảng xếp hạng, chỉ không cộng XP/huy hiệu khi vượt trần (chống cày XP bằng đánh liên tục).
+    /// </summary>
+    public int MaxXpMatchesPerDay { get; }
+
+    /// <summary>
+    /// Số trận được cộng XP tối đa giữa CÙNG một cặp đối thủ mỗi ngày (mặc định 2,
+    /// <c>Gamification:QuizBattle:MaxXpMatchesPerPairPerDay</c>): chặn hai tài khoản tự đánh nhau để cày XP.
+    /// </summary>
+    public int MaxXpMatchesPerPairPerDay { get; }
 }

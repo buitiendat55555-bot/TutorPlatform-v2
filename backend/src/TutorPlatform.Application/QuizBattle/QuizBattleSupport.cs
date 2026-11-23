@@ -78,6 +78,7 @@ internal static class QuizBattleHousekeeping
         IAppDbContext db,
         IQueryExecutor executor,
         QuizBattleSettings settings,
+        QuizBattleEngine engine,
         DateTimeOffset now,
         CancellationToken cancellationToken
     )
@@ -103,6 +104,10 @@ internal static class QuizBattleHousekeeping
         }
 
         await db.SaveChangesAsync(cancellationToken);
+
+        // Phòng còn trong bộ nhớ của engine (trận đang chơi/chờ có kết nối): đóng phòng, huỷ hẹn giờ và báo client
+        // MatchFinished (Abandoned/Expired) — nếu không phòng treo mãi và client không biết trận đã bị đóng.
+        await engine.CloseExpiredAsync([.. stale.Select(m => m.Id)]);
     }
 
     /// <summary>Số trận đang mở (chờ/đang chơi) mà <paramref name="userId"/> tham gia.</summary>

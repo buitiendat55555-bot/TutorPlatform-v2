@@ -179,6 +179,36 @@ public class QuizBattleRestTests(ApiFactory factory) : QuizBattleTestBase(factor
         expired.EndReason.ShouldBe(QuizBattleEndReason.Expired);
     }
 
+    [Fact]
+    public async Task Create_ConcurrentRequests_NeverExceedOpenMatchLimit()
+    {
+        var host = await StudentAsync();
+
+        var statuses = await Task.WhenAll(
+            Enumerable
+                .Range(0, 8)
+                .Select(async _ =>
+                {
+                    using var response = await SendAsync(
+                        HttpMethod.Post,
+                        $"{Rest}/matches",
+                        host.Token,
+                        new { subjectKey = (string?)null }
+                    );
+                    return response.StatusCode;
+                })
+        );
+
+        // Khoá theo người chơi + kiểm lại trong giao dịch: đúng 3 (MaxOpenMatchesPerUser) lọt qua, 5 còn lại 429.
+        statuses.Count(s => s == HttpStatusCode.OK).ShouldBe(3);
+        statuses.Count(s => s == HttpStatusCode.TooManyRequests).ShouldBe(5);
+        (
+            await WithDbAsync(db =>
+                db.QuizBattleParticipants.CountAsync(p => p.UserId == host.Id, Ct)
+            )
+        ).ShouldBe(3);
+    }
+
     // ---------- Vào bằng mã ----------
 
     [Fact]

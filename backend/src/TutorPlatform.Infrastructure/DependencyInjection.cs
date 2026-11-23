@@ -75,6 +75,10 @@ public static class DependencyInjection
             TutorPlatform.Application.Ai.Documents.IDocumentUserLock,
             DocumentUserLock
         >();
+        services.AddScoped<
+            TutorPlatform.Application.QuizBattle.IQuizBattleUserLock,
+            QuizBattleUserLock
+        >();
         services.AddScoped<IUserDirectory, UserDirectory>();
         services.AddScoped<IUserAvatars, UserAvatars>();
         services.AddScoped<ITutorProfileRepository, TutorProfileRepository>();

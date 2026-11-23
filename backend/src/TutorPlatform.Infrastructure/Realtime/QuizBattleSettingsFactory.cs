@@ -12,6 +12,7 @@ internal static class QuizBattleSettingsFactory
     {
         ArgumentNullException.ThrowIfNull(configuration);
         var section = configuration.GetSection(Section);
+        var xp = configuration.GetSection("Gamification:QuizBattle");
         try
         {
             return new QuizBattleSettings(
@@ -38,6 +39,11 @@ internal static class QuizBattleSettingsFactory
                 section.GetValue(
                     "ActionWindowSeconds",
                     QuizBattleSettings.DefaultActionWindowSeconds
+                ),
+                xp.GetValue("MaxXpMatchesPerDay", QuizBattleSettings.DefaultMaxXpMatchesPerDay),
+                xp.GetValue(
+                    "MaxXpMatchesPerPairPerDay",
+                    QuizBattleSettings.DefaultMaxXpMatchesPerPairPerDay
                 )
             );
         }
@@ -46,7 +52,7 @@ internal static class QuizBattleSettingsFactory
             throw new InvalidOperationException(
                 "Cấu hình QuizBattle:* không hợp lệ (QuestionSeconds 5–120, ResultPauseSeconds/CountdownSeconds 0–30, "
                     + "DisconnectGraceSeconds 1–300, QuestionCount 1–20, MaxOpenMatchesPerUser ≥ 1, StaleMinutes ≥ 2, "
-                    + "ActionsPerWindow/ActionWindowSeconds ≥ 1): "
+                    + "ActionsPerWindow/ActionWindowSeconds ≥ 1; Gamification:QuizBattle:MaxXpMatchesPerDay/MaxXpMatchesPerPairPerDay ≥ 0): "
                     + ex.Message,
                 ex
             );
