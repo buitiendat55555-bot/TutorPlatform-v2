@@ -1480,6 +1480,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quiz-battle/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Môn chơi được (đủ câu hỏi cho một trận) kèm số câu sẵn có; subjectKey dùng khi tạo phòng/ghép nhanh. */
+        get: operations["ListQuizBattleSubjects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-battle/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tạo phòng đấu riêng (status Waiting) và nhận mã 6 ký tự để mời bạn. subjectKey bỏ trống = trộn mọi môn. Quá số trận đang mở → 429 quiz_battle.too_many_open_matches; môn thiếu câu hỏi → 409 quiz_battle.not_enough_questions. */
+        post: operations["CreateQuizBattleMatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-battle/matches/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Vào phòng bằng mã (không phân biệt hoa/thường). Chủ phòng nhận sự kiện OpponentJoined. Mã không có → 404 quiz_battle.match_not_found; tự vào phòng của mình → 400 quiz_battle.cannot_join_own; phòng đã bắt đầu/hết hạn → 409 quiz_battle.match_unavailable; đủ người → 409 quiz_battle.match_full. Đã ở trong phòng thì trả lại vé hiện tại. */
+        post: operations["JoinQuizBattleMatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-battle/matches/quick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ghép nhanh: vào phòng chờ công khai cùng môn (cũ nhất trước) hoặc tạo phòng công khai mới và chờ. opponent null nghĩa là đang chờ; khi có người ghép vào, chủ phòng nhận OpponentJoined. */
+        post: operations["QuickQuizBattleMatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-battle/matches/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lịch sử trận của tôi (cả đang chờ/đang chơi), mới nhất trước: đối thủ, điểm hai bên, kết cục Win/Loss/Draw. */
+        get: operations["ListMyQuizBattleMatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-battle/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bảng xếp hạng theo số trận thắng rồi tổng điểm; period=week (7 ngày gần nhất) hoặc all (mặc định). Chỉ tính trận chơi hết các câu. Chỉ có tên hiển thị (không email); isMe đánh dấu dòng của tôi. */
+        get: operations["GetQuizBattleLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/quiz-battle/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ngân hàng câu hỏi (kèm đáp án đúng), lọc theo subjectKey và isActive; phân trang. */
+        get: operations["AdminListQuizBattleQuestions"];
+        put?: never;
+        /** Thêm câu hỏi: đúng 4 lựa chọn khác nhau, correctIndex 0-3, có giải thích. Nội dung trùng → 409 quiz_battle.question_duplicate. */
+        post: operations["AdminCreateQuizBattleQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/quiz-battle/questions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Thay nội dung câu hỏi; isActive bỏ trống thì giữ nguyên. Trận đang chơi đã chụp câu cũ trong bộ nhớ nên không bị ảnh hưởng. */
+        put: operations["AdminUpdateQuizBattleQuestion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/quiz-battle/questions/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ngừng dùng câu hỏi (không xoá vì đáp án các trận cũ trỏ về nó); không còn được chọn cho trận mới. */
+        post: operations["AdminDeactivateQuizBattleQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tutors/me/profile": {
         parameters: {
             query?: never;
@@ -1925,6 +2079,20 @@ export interface components {
             /** Format: date-time */
             processedAt: null | string;
         };
+        AdminQuizBattleQuestionDto: {
+            /** Format: uuid */
+            id: string;
+            subjectKey: string;
+            gradeLevelKey: null | string;
+            text: string;
+            options: string[];
+            /** Format: int32 */
+            correctIndex: number | string;
+            explanation: string;
+            isActive: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
         AdminTutorDetailDto: {
             /** Format: uuid */
             id: string;
@@ -2248,6 +2416,13 @@ export interface components {
             earned: boolean;
             /** Format: date-time */
             awardedAt: null | string;
+        };
+        /** @enum {unknown} */
+        BattleOutcome: "Win" | "Loss" | "Draw" | null;
+        BattlePlayerRefDto: {
+            /** Format: uuid */
+            userId: string;
+            displayName: string;
         };
         BlogPostDetailDto: {
             slug: string;
@@ -2591,6 +2766,9 @@ export interface components {
             weeks: null | number | string;
             couponCode?: null | string;
         };
+        CreateMatchRequest: {
+            subjectKey: null | string;
+        };
         CreateReviewRequest: {
             /** Format: int32 */
             rating: number | string;
@@ -2783,6 +2961,9 @@ export interface components {
             RspCode: string;
             Message: string;
         };
+        JoinMatchRequest: {
+            code: null | string;
+        };
         /** @enum {unknown} */
         JournalType: "Deposit" | "DepositToWallet" | "WalletPayment" | "Refund" | "Release" | "WithdrawalRequest" | "WithdrawalPaid" | "WithdrawalReturned";
         LastMessageDto: {
@@ -2794,6 +2975,18 @@ export interface components {
             preview: null | string;
             /** Format: date-time */
             sentAt: string;
+        };
+        LeaderboardEntryDto: {
+            /** Format: int32 */
+            rank: number | string;
+            displayName: string;
+            /** Format: int32 */
+            wins: number | string;
+            /** Format: int32 */
+            matches: number | string;
+            /** Format: int64 */
+            totalScore: number | string;
+            isMe: boolean;
         };
         LearningDocumentDto: {
             /** Format: uuid */
@@ -2831,6 +3024,19 @@ export interface components {
             /** Format: uuid */
             upToMessageId: null | string;
         };
+        MatchTicketDto: {
+            /** Format: uuid */
+            matchId: string;
+            code: string;
+            subjectKey: null | string;
+            /** Format: int32 */
+            questionCount: number | string;
+            status: components["schemas"]["QuizBattleStatus"];
+            isHost: boolean;
+            opponent: null | components["schemas"]["BattlePlayerRefDto"];
+            /** Format: date-time */
+            createdAt: string;
+        };
         MessageDto: {
             /** Format: uuid */
             id: string;
@@ -2853,6 +3059,24 @@ export interface components {
         };
         /** @enum {unknown} */
         MessageType: "Text" | "Image" | "File";
+        MyMatchDto: {
+            /** Format: uuid */
+            matchId: string;
+            code: string;
+            subjectKey: null | string;
+            status: components["schemas"]["QuizBattleStatus"];
+            endReason: null | components["schemas"]["QuizBattleEndReason"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            opponent: null | components["schemas"]["BattlePlayerRefDto"];
+            /** Format: int32 */
+            myScore: number | string;
+            /** Format: int32 */
+            opponentScore: null | number | string;
+            outcome: null | components["schemas"]["BattleOutcome"];
+        };
         MyTutorProfileDto: {
             /** Format: uuid */
             id: string;
@@ -2932,6 +3156,17 @@ export interface components {
         };
         PagedResultOfAdminPaymentDto: {
             items: components["schemas"]["AdminPaymentDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
+        PagedResultOfAdminQuizBattleQuestionDto: {
+            items: components["schemas"]["AdminQuizBattleQuestionDto"][];
             /** Format: int32 */
             page: number | string;
             /** Format: int32 */
@@ -3051,8 +3286,30 @@ export interface components {
             /** Format: int32 */
             totalPages?: number | string;
         };
+        PagedResultOfLeaderboardEntryDto: {
+            items: components["schemas"]["LeaderboardEntryDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
         PagedResultOfLearningDocumentDto: {
             items: components["schemas"]["LearningDocumentDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
+        PagedResultOfMyMatchDto: {
+            items: components["schemas"]["MyMatchDto"][];
             /** Format: int32 */
             page: number | string;
             /** Format: int32 */
@@ -3226,6 +3483,9 @@ export interface components {
             /** Format: date-time */
             nextAvailableAt?: null | string;
         };
+        QuickMatchRequest: {
+            subjectKey: null | string;
+        };
         QuizAnswerResultDto: {
             /** Format: int32 */
             chosen: number | string;
@@ -3247,6 +3507,26 @@ export interface components {
             results: components["schemas"]["QuizAnswerResultDto"][];
             /** Format: date-time */
             createdAt: string;
+        };
+        /** @enum {unknown} */
+        QuizBattleEndReason: "Completed" | "OpponentDisconnected" | "Expired" | "ServerError" | null;
+        QuizBattleQuestionRequest: {
+            subjectKey: null | string;
+            gradeLevelKey: null | string;
+            text: null | string;
+            options: null | string[];
+            /** Format: int32 */
+            correctIndex: null | number | string;
+            explanation: null | string;
+            isActive: null | boolean;
+        };
+        /** @enum {unknown} */
+        QuizBattleStatus: "Waiting" | "InProgress" | "Finished" | "Abandoned";
+        QuizBattleSubjectDto: {
+            key: string;
+            name: string;
+            /** Format: int32 */
+            questionCount: number | string;
         };
         QuizQuestionViewDto: {
             question: string;
@@ -3595,7 +3875,7 @@ export interface components {
         /** @enum {unknown} */
         WithdrawalStatus: "Requested" | "Paid" | "Rejected" | "Cancelled";
         /** @enum {unknown} */
-        XpKind: "SessionCompleted" | "ReviewGiven" | "AssignmentSubmitted" | "AssignmentGraded";
+        XpKind: "SessionCompleted" | "ReviewGiven" | "AssignmentSubmitted" | "AssignmentGraded" | "QuizBattlePlayed" | "QuizBattleWon";
     };
     responses: never;
     parameters: never;
@@ -9374,6 +9654,629 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListQuizBattleSubjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizBattleSubjectDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateQuizBattleMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchTicketDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    JoinQuizBattleMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinMatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchTicketDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    QuickQuizBattleMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuickMatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchTicketDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyQuizBattleMatches: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfMyMatchDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetQuizBattleLeaderboard: {
+        parameters: {
+            query?: {
+                period?: string;
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfLeaderboardEntryDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminListQuizBattleQuestions: {
+        parameters: {
+            query?: {
+                subjectKey?: string;
+                isActive?: boolean;
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfAdminQuizBattleQuestionDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminCreateQuizBattleQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizBattleQuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuizBattleQuestionDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminUpdateQuizBattleQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizBattleQuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuizBattleQuestionDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminDeactivateQuizBattleQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuizBattleQuestionDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

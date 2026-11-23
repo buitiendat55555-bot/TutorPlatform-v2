@@ -48,6 +48,8 @@ export const shell = {
       assistant: 'Trợ giảng AI',
       achievements: 'Thành tích',
       assignments: 'Bài tập',
+      quizBattle: 'Đấu trí',
+      adminQuizBattle: 'Đấu trí',
     },
   },
 } as const

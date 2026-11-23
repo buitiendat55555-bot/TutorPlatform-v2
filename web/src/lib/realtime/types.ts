@@ -1,5 +1,5 @@
 /** Tên hub (đường dẫn `/hubs/<tên>` ở backend, xem `docs/realtime-contract.md`). */
-export type HubName = 'chat' | 'notifications' | 'classroom'
+export type HubName = 'chat' | 'notifications' | 'classroom' | 'quiz-battle'
 
 /**
  * Trạng thái kết nối hiển thị cho người dùng:

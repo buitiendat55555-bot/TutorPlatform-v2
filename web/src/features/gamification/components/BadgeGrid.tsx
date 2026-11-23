@@ -6,6 +6,7 @@ import {
   LockSimpleIcon,
   MedalIcon,
   StackIcon,
+  SwordIcon,
   TrophyIcon,
   type Icon,
 } from '@phosphor-icons/react'
@@ -28,6 +29,7 @@ const BADGE_ICONS: Record<string, Icon> = {
   high_scorer: TrophyIcon,
   tutor_first_session: ChalkboardTeacherIcon,
   tutor_ten_sessions: MedalIcon,
+  first_battle_win: SwordIcon,
 }
 
 function badgeIcon(code: string): Icon {

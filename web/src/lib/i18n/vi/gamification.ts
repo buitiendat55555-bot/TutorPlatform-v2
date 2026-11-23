@@ -37,6 +37,8 @@ export const gamification = {
       ReviewGiven: 'Viết đánh giá',
       AssignmentSubmitted: 'Nộp bài tập',
       AssignmentGraded: 'Bài tập được chấm',
+      QuizBattlePlayed: 'Chơi hết một trận Đấu trí',
+      QuizBattleWon: 'Thắng trận Đấu trí',
     },
     kindFallback: 'Cộng điểm',
   },

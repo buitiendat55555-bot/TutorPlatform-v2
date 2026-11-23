@@ -117,6 +117,15 @@ const ChatRoute = page(async () => ({
 const ClassroomRoute = page(async () => ({
   Component: (await import('@/features/classroom/pages/ClassroomPage')).ClassroomPage,
 }))
+const QuizBattleLobbyRoute = page(async () => ({
+  Component: (await import('@/features/quiz-battle/pages/QuizBattleLobbyPage')).QuizBattleLobbyPage,
+}))
+const QuizBattleMatchRoute = page(async () => ({
+  Component: (await import('@/features/quiz-battle/pages/QuizBattleMatchPage')).QuizBattleMatchPage,
+}))
+const AdminQuizBattleRoute = page(async () => ({
+  Component: (await import('@/features/quiz-battle/pages/AdminQuizBattlePage')).AdminQuizBattlePage,
+}))
 const AssistantRoute = page(async () => ({
   Component: (await import('@/features/ai/pages/AssistantPage')).AssistantPage,
 }))
@@ -251,6 +260,7 @@ export const routes: RouteObject[] = [
                   { path: '/dat-lich/:tutorId', lazy: BookingWizardRoute },
                   { path: '/bookings/:id/thanh-toan', lazy: CheckoutRoute },
                   { path: '/payments/result', lazy: PaymentResultRoute },
+                  { path: '/dau-tri', lazy: QuizBattleLobbyRoute },
                 ],
               },
               {
@@ -288,6 +298,7 @@ export const routes: RouteObject[] = [
                   { path: '/quan-tri/ma-giam-gia', lazy: AdminCouponsRoute },
                   { path: '/quan-tri/blog', lazy: AdminBlogRoute },
                   { path: '/quan-tri/tro-giang', lazy: AdminAiRoute },
+                  { path: '/quan-tri/dau-tri', lazy: AdminQuizBattleRoute },
                 ],
               },
             ],
@@ -302,6 +313,12 @@ export const routes: RouteObject[] = [
             ErrorBoundary: RouteError,
             element: <RequireAuth roles={['Student', 'Tutor']} />,
             children: [{ path: '/phong-hoc/:sessionId', lazy: ClassroomRoute }],
+          },
+          {
+            // Trận Đấu trí toàn màn hình (chỉ học viên).
+            ErrorBoundary: RouteError,
+            element: <RequireAuth roles={['Student']} />,
+            children: [{ path: '/dau-tri/:matchId', lazy: QuizBattleMatchRoute }],
           },
         ],
       },

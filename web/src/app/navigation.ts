@@ -18,6 +18,7 @@ import {
   NotePencilIcon,
   ScalesIcon,
   SealCheckIcon,
+  SwordIcon,
   UsersIcon,
   WalletIcon,
   type Icon,
@@ -56,6 +57,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/tin-nhan', label: n.messages, icon: ChatCircleIcon, bottom: true },
     { to: '/tro-giang', label: n.assistant, icon: BookOpenTextIcon },
     { to: '/vi', label: n.wallet, icon: WalletIcon, bottom: true },
+    { to: '/dau-tri', label: n.quizBattle, icon: SwordIcon },
     { to: '/thanh-tich', label: n.achievements, icon: MedalIcon },
     { to: '/thong-bao', label: n.notifications, icon: BellIcon },
   ],
@@ -93,6 +95,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: '/quan-tri/ma-giam-gia', label: n.adminCoupons, icon: TicketIcon },
     { to: '/quan-tri/blog', label: n.adminBlog, icon: NewspaperIcon },
     { to: '/quan-tri/tro-giang', label: n.adminAi, icon: CpuIcon },
+    { to: '/quan-tri/dau-tri', label: n.adminQuizBattle, icon: SwordIcon },
   ],
 }
 

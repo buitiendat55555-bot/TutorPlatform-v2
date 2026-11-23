@@ -17,6 +17,7 @@ import { errors } from './errors'
 import { gamification } from './gamification'
 import { notifications } from './notifications'
 import { publicPages } from './public'
+import { quizBattle } from './quizBattle'
 import { shell } from './shell'
 import { student } from './student'
 import { tutor } from './tutor'
@@ -43,6 +44,7 @@ export const strings = {
   assignments,
   coupons,
   blog,
+  quizBattle,
 } as const
 
 /** Thay `{ten}` trong mẫu câu bằng giá trị tương ứng; biến thiếu giữ nguyên. */
