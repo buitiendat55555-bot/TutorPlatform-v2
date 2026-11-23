@@ -5,7 +5,7 @@ Chạy trong **Git Bash** tại gốc repo `C:\DoAn\TutorPlatform`. Mọi khoá 
 ## Trạng thái kiểm chứng (nói thẳng)
 
 - Test toàn nhánh (lần chạy cuối): backend 2863 đạt (unit 1773 + integration 1064 + AiEval 26), web vitest 630/630, mobile 778 đạt (20 bỏ qua là golden gắn tag `screenshots`), E2E Playwright 110/110 (+ `playwright.pages.config.ts` 5/5).
-- **Thử áp migration trên bản sao giống Neon: CHƯA hoàn tất.** Tôi đã dựng Postgres pgvector 0.8.7 (db `neondb`, role `neondb_owner`), áp bundle của `main` (19 migration) và seed demo bằng API `main` (18 người dùng, 11 lịch) — rồi tiến trình bị hệ thống dừng vì thiếu RAM trước khi áp bundle mới. Vì vậy **6 migration mới chưa được thử trên dữ liệu có sẵn**. Các migration chỉ thêm bảng/cột (cột mới có default 0 hoặc nullable) nên rủi ro thấp, nhưng hãy làm bước 1 và `--dry-run` trước.
+- **Thử áp migration trên bản sao giống Neon (2026-11-23): ĐẠT.** Postgres pgvector 0.8.7 (db `neondb`, role `neondb_owner`), áp bundle `main` (19 migration, 18 người dùng, 10 lịch), rồi áp bundle nhánh này: 19 → 25 migration trong 3 giây, chạy lại lần hai không lỗi (idempotent), dữ liệu cũ nguyên vẹn (18 người dùng, 10 lịch, 0 lịch có `discount_amount` khác 0), có đủ 11 bảng mới. **Chưa kiểm được:** bước smoke API trên bản sao không chạy vì script thử không khai báo cấu hình VNPay (API ở chế độ Production từ chối khởi động); đây là lỗi của script thử, không phải của migration. Bản thân API đã được kiểm bằng test tích hợp và `demo-local.sh`.
 - Chưa kiểm trên cloud thật: cookie refresh, Cloudinary/FCM/TURN/Brevo (mặc định tắt), nút Google với Client ID thật.
 
 ## 0. Trước khi bắt đầu
