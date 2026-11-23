@@ -20,6 +20,8 @@ flowchart LR
             UC2("Tìm và lọc gia sư")
             UC3("Xem hồ sơ, đánh giá, lịch bận")
             UC4("Đăng ký, đăng nhập, quên mật khẩu")
+            UC27("Đăng nhập bằng Google")
+            UC31("Đọc blog công khai")
         end
         subgraph HOC["Học tập"]
             UC5("Đặt lịch đơn lẻ hoặc định kỳ")
@@ -28,6 +30,10 @@ flowchart LR
             UC8("Đánh giá sau buổi học")
             UC9("Chat 1-1 và nhận thông báo realtime")
             UC10("Vào phòng học: video và bảng trắng")
+            UC28("Xem thành tích: XP, cấp, huy hiệu")
+            UC29("Nộp bài tập, xem điểm AI tham khảo và điểm chốt")
+            UC30("Áp mã giảm giá khi đặt lịch")
+            UC32("Đấu Quiz Battle 1-1 realtime")
         end
         subgraph DAY["Giảng dạy"]
             UC11("Quản lý hồ sơ, môn dạy, bằng cấp")
@@ -35,6 +41,7 @@ flowchart LR
             UC13("Xác nhận hoặc từ chối lịch")
             UC14("Chốt buổi: hoàn thành hoặc vắng mặt")
             UC15("Xem ví và yêu cầu rút tiền")
+            UC36("Giao bài tập, gọi AI chấm sơ bộ, chấm điểm cuối")
         end
         subgraph QTR["Quản trị"]
             UC16("Duyệt hoặc từ chối hồ sơ gia sư")
@@ -43,6 +50,9 @@ flowchart LR
             UC19("Duyệt rút tiền")
             UC20("Đối soát và kiểm toàn vẹn sổ cái")
             UC21("Xem tổng quan trợ giảng AI")
+            UC33("Quản lý mã giảm giá")
+            UC34("Quản lý bài viết blog")
+            UC35("Quản lý ngân hàng câu hỏi Quiz Battle")
         end
         subgraph TG["Trợ giảng AI"]
             UC22("Hỏi đáp streaming, chế độ Gợi ý, Giải thích, Trả lời")
@@ -57,8 +67,16 @@ flowchart LR
     Khach --- UC2
     Khach --- UC3
     Khach --- UC4
+    Khach --- UC27
+    Khach --- UC31
 
     HV --- UC2
+    HV --- UC27
+    HV --- UC28
+    HV --- UC29
+    HV --- UC30
+    HV --- UC31
+    HV --- UC32
     HV --- UC5
     HV --- UC6
     HV --- UC7
@@ -73,6 +91,9 @@ flowchart LR
 
     GS --- UC11
     GS --- UC12
+    GS --- UC27
+    GS --- UC28
+    GS --- UC36
     GS --- UC13
     GS --- UC14
     GS --- UC15
@@ -87,6 +108,9 @@ flowchart LR
     QT --- UC19
     QT --- UC20
     QT --- UC21
+    QT --- UC33
+    QT --- UC34
+    QT --- UC35
 
     UC6 -. "IPN, return URL" .- VNP
     AI --- UC22
@@ -94,6 +118,8 @@ flowchart LR
     AI --- UC24
     AI --- UC25
     AI --- UC26
+    AI --- UC36
+    AI --- UC29
 ```
 
 ## Quan hệ include và extend của luồng chính
@@ -109,6 +135,13 @@ flowchart LR
     Dg("Đánh giá") -->|extend| Hoan
     Rag("Hỏi theo tài liệu - RAG") -->|include| Tv("Truy xuất pgvector lọc theo quyền")
     Rag -->|include| Dc("Kiểm duyệt đầu vào và đầu ra")
+    Ma("Áp mã giảm giá") -->|extend| Dat
+    Nop("Nộp bài tập") -->|extend| Hoan
+    Cham("Chấm điểm cuối") -->|include| Nop
+    AiCham("AI chấm sơ bộ, chỉ tham khảo") -->|extend| Cham
+    Cham -->|include| Xp("Cộng XP, trao huy hiệu")
+    Hoan -->|include| Xp
+    Qb("Đấu Quiz Battle") -->|include| Xp
 ```
 
-Ghi chú phạm vi: đăng nhập Google có endpoint backend (`POST /api/auth/google`) nhưng web chưa có nút Google (xem [PROGRESS.md](../PROGRESS.md)); thông báo đẩy FCM chưa có (hiện dùng `NoOpPushSender`). Admin trên mobile chỉ có màn "dùng web".
+Ghi chú phạm vi: đăng nhập Google có ở backend (`POST /api/auth/google`), web (Google Identity Services) và mobile (`google_sign_in`); nút chỉ hiện khi đã cấu hình Client ID và **chưa thử với Client ID thật** ([../BAO-CAO-DEM.md](../BAO-CAO-DEM.md)). Bài tập, mã giảm giá, gamification, Quiz Battle có đủ backend, web và mobile; blog công khai có backend, web, mobile (đọc), còn quản trị blog và quản trị câu hỏi Quiz Battle chỉ ở web. Thông báo đẩy FCM chưa có (hiện dùng `NoOpPushSender`). Admin trên mobile chỉ có màn "dùng web". Gia sư có huy hiệu riêng (`tutor_first_session`, `tutor_ten_sessions`). Quiz Battle chỉ dành cho học viên.

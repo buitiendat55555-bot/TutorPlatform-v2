@@ -77,3 +77,17 @@ flowchart TB
 ```
 
 Giới hạn bản cloud: Render Free ngủ sau 15 phút không có request và đĩa tạm (tệp tải lên mất khi khởi động lại, chưa có `IFileStorage` Cloudinary); trợ giảng AI chỉ hoạt động khi máy nhà bật Ollama và tunnel; thanh toán là sandbox hoặc cổng giả lập (khi giả lập công khai thì admin không duyệt được rút tiền); chưa có Sentry, FCM, Cloudinary trong mã. Chi tiết ở [DEPLOY-CHECKLIST.md](../DEPLOY-CHECKLIST.md).
+
+## 4. Trạng thái triển khai thực tế (cập nhật 2026-11-23)
+
+| Thành phần | Trạng thái | Ghi chú |
+|---|---|---|
+| Neon (Postgres + pgvector) | Đã chạy | Migration áp bằng bundle; **migration của đợt hoàn thiện chưa áp** (`AddGamification`, `AddAssignments`, `AddCoupons`, `AddBlogPosts`, `AddQuizBattle`) |
+| Render (`tutorplatform-api`) | Đã chạy | Free, ngủ sau 15 phút; chưa redeploy bản có các chức năng mới |
+| Cloudflare Pages (`tutorplatform`) | Đã chạy | Chưa deploy bản web mới |
+| Cloudflare Tunnel cho Ollama | Chưa làm | Cấu hình có sẵn ở `infra/tunnel/`; AI trên cloud hiện ngoại tuyến (`/health` Degraded) |
+| VNPay sandbox thật | Chưa làm | Chưa khai IPN, chưa chạy giao dịch; dùng cổng giả lập |
+| Brevo, Cloudinary, FCM, Sentry | Chưa làm | Chạy bản cục bộ (SMTP/Mailpit, thư mục uploads, `NoOpPushSender`, log) |
+| `deploy.yml` (GitHub secrets), APK trên GitHub Releases | Chưa làm | Script ký APK `mobile/scripts/build-release-apk.sh` có sẵn; chưa build bản mới |
+
+Máy dev cho video demo: [../CHAY-DEMO-LOCAL.md](../CHAY-DEMO-LOCAL.md) (một script dựng toàn bộ hệ thống cục bộ). Thứ tự đưa bản mới lên cloud: merge, áp migration lên Neon, redeploy Render, deploy web, build APK ([../VIEC-CUA-TOI.md](../VIEC-CUA-TOI.md)).

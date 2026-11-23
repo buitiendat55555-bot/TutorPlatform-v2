@@ -54,3 +54,31 @@ stateDiagram-v2
 ```
 
 Buổi bị huỷ khi chưa trả (`Unpaid`) giữ nguyên `Unpaid` vì không có tiền để hoàn. Quy tắc ghi sổ kép và các bút toán `Deposit`, `Refund`, `Release`: [ADR 0006](../adr/0006-vi-escrow-so-cai-ghi-so-kep.md). Khiếu nại có trạng thái riêng `Open`, `Released`, `Refunded` ở `session_disputes`.
+
+## 4. Ảnh hưởng của mã giảm giá lên các trạng thái trên
+
+Mã giảm giá **không thêm trạng thái** cho lịch, buổi hay tiền buổi học. Chỉ khác số tiền: `Held` giữ `amount - discount_amount`; `Refunded` hoàn đúng số học viên đã trả; `Released` ghi thêm dòng `PromotionExpense` ([seq-ma-giam-gia.md](seq-ma-giam-gia.md), [ADR 0016](../adr/0016-ngu-nghia-tien-cua-coupon.md)). Lượt dùng mã có vòng đời riêng: `redeemed_count` tăng khi tạo lịch, giảm (và `coupon_redemptions.released_at` được đặt) khi lịch `AwaitingPayment` bị huỷ hoặc hết hạn; lịch đã thanh toán giữ lượt.
+
+## 5. Bài tập (`assignments.status`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open : gia sư giao bài
+    Open --> Submitted : học viên nộp
+    Submitted --> Submitted : nộp lại, hoặc gọi AI chấm sơ bộ (chỉ ghi ai_score)
+    Submitted --> Graded : gia sư chấm điểm cuối
+    Graded --> [*]
+```
+
+## 6. Trận Quiz Battle (`quiz_battle_matches.status`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Waiting : tạo phòng riêng hoặc phòng ghép nhanh
+    Waiting --> InProgress : đủ hai người và cả hai Ready
+    Waiting --> Abandoned : quá 15 phút (Expired)
+    InProgress --> Finished : hết các câu, lưu kết quả và XP
+    InProgress --> Abandoned : một bên mất kết nối quá 30 giây, hoặc API khởi động lại giữa trận
+    Finished --> [*]
+    Abandoned --> [*]
+```
