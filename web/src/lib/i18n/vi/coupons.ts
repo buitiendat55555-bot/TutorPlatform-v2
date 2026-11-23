@@ -2,7 +2,7 @@
 export const coupons = {
   field: {
     label: 'Mã giảm giá',
-    placeholder: 'Nhập mã, ví dụ CHAOBAN10',
+    placeholder: 'Ví dụ: CHAOBAN10',
     apply: 'Áp dụng',
     applying: 'Đang kiểm tra…',
     remove: 'Gỡ mã',

@@ -151,7 +151,8 @@ export function AdminCouponsPage() {
         if (c.maxRedemptions !== null)
           return format(t.usage, { used, max: formatNumber(Number(c.maxRedemptions)) })
         return (
-          <span className="inline-flex flex-col items-end">
+          // < 768px là thẻ (nhãn: giá trị) ⇒ căn trái như các dòng khác; bảng thì căn phải cột số.
+          <span className="inline-flex flex-col items-start md:items-end">
             {used}
             <span className="text-xs whitespace-nowrap text-muted-foreground">{t.unlimited}</span>
           </span>

@@ -425,22 +425,22 @@ function ReviewStep({
             : t.reviewNoteGeneric}
         </p>
       </div>
-      <dl className="divide-y divide-border rounded-card border border-border bg-surface">
+      <div className="divide-y divide-border rounded-card border border-border bg-surface">
         <div className="flex items-start justify-between gap-4 p-4">
-          <div>
+          <dl className="min-w-0">
             <dt className="text-sm text-muted-foreground">{t.subjectLegend}</dt>
             <dd className="mt-1 font-medium text-foreground">
               {[names.subjectName, names.gradeName, state.mode && strings.public.modes[state.mode]]
                 .filter(Boolean)
                 .join(' · ')}
             </dd>
-          </div>
+          </dl>
           <Button type="button" variant="link" onClick={() => onEdit(1)}>
             {t.edit}
           </Button>
         </div>
         <div className="flex items-start justify-between gap-4 p-4">
-          <div className="min-w-0">
+          <dl className="min-w-0">
             <dt className="text-sm text-muted-foreground">{t.sessionsTitle}</dt>
             <dd className="mt-1">
               <ol className="flex flex-col gap-1 text-foreground tabular-nums">
@@ -454,12 +454,12 @@ function ReviewStep({
                 ))}
               </ol>
             </dd>
-          </div>
+          </dl>
           <Button type="button" variant="link" onClick={() => onEdit(2)}>
             {t.edit}
           </Button>
         </div>
-      </dl>
+      </div>
       {coupon}
       <div className="lg:hidden">{summary}</div>
       <StepActions
