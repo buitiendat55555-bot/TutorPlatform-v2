@@ -112,3 +112,11 @@ Mã chữ ký Cloudinary (tải lên, xoá, URL tải về) viết theo tài li�
 - **Mobile (FCM)**: thêm `firebase_core` + `firebase_messaging`, đặt `google-services.json` vào `mobile/android/app/` (không commit; CI lấy từ GitHub Secrets), xin quyền thông báo (Android 13+), sau đăng nhập gọi `PUT /api/devices/push-token` `{ "token": "...", "platform": "android" }`, khi token đổi gọi lại, khi đăng xuất gọi `DELETE /api/devices/push-token` `{ "token": "..." }`. Dữ liệu push có `notificationId`, `type`, và các id điều hướng (`bookingId`, `conversationId`...) để mở đúng màn.
 - **Web**: đã dùng `iceServers` do API trả (`ClassroomPage.tsx`), nên TURN tự có hiệu lực; không cần sửa. Web chưa đăng ký push (không nằm trong phạm vi).
 - **Mobile WebRTC**: app chưa có phòng học video nên TURN chưa có client mobile.
+
+## 7. Cảnh báo: lộ khoá trong phiên làm việc (nên xoay khoá)
+
+Trong phiên làm việc, một lệnh đọc tên biến của `C:\DoAn\deploy-secrets.txt` đã vô tình in ra terminal phần nội dung tự do của tệp (chứa **VNPay HashSecret, Google client secret và Cloudflare API token**). Chúng nằm trong nhật ký phiên của máy bạn, **không** vào repo hay commit nào. Để chắc chắn, nên xoay (đổi) các khoá này khi tiện:
+- VNPay sandbox: tạo lại Secret Key ở trang quản trị merchant, cập nhật `VnPay__HashSecret` trên Render.
+- Google: Credentials → OAuth client → Reset secret (backend chỉ dùng Client ID, nên không ảnh hưởng đăng nhập).
+- Cloudflare: My Profile → API Tokens → Roll, rồi cập nhật tệp bí mật.
+Neon, Render API key và JWT/mật khẩu demo không nằm trong phần bị in.
