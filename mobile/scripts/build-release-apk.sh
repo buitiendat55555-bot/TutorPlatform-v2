@@ -10,6 +10,10 @@ set -euo pipefail
 
 signing_env="${TP_SIGNING_ENV:-C:/DoAn/keys/release-signing.env}"
 : "${API_BASE_URL:?Đặt API_BASE_URL (https://...) trước khi build}"
+if [[ "$API_BASE_URL" != https://* ]]; then
+  echo "API_BASE_URL phải bắt đầu bằng https:// (bản release bắt buộc HTTPS)." >&2
+  exit 1
+fi
 
 if [[ ! -f "$signing_env" ]]; then
   echo "Không thấy $signing_env (xem docs/VIEC-CUA-TOI.md mục keystore)." >&2
@@ -26,7 +30,10 @@ if [[ -n "${GOOGLE_SERVER_CLIENT_ID:-}" ]]; then
 fi
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-flutter build apk --release "${defines[@]}"
+# Obfuscate + tách debug symbols như CI (release-apk.yml); symbols lưu NGOÀI repo để giải mã stack trace sau này.
+symbols_dir="${TP_SYMBOLS_DIR:-C:/DoAn/keys/symbols}"
+mkdir -p "$symbols_dir"
+flutter build apk --release --obfuscate --split-debug-info="$symbols_dir" "${defines[@]}"
 
 out="${1:-}"
 if [[ -n "$out" ]]; then

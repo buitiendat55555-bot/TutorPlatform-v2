@@ -1,6 +1,9 @@
 # Bí mật
 .env
 .env.*
+*.env
+**/demo-local.env
+**/release-signing.env
 !.env.example
 !.env.e2e.example
 !.env.production.example

@@ -55,6 +55,11 @@ fi
 echo "Docker sẵn sàng."
 
 say "2. Bí mật (ngoài repo)"
+# Từ chối đặt tệp bí mật bên trong repo (dễ bị commit nhầm).
+case "$(cd "$(dirname "$env_file")" 2>/dev/null && pwd -W 2>/dev/null || dirname "$env_file")/" in
+  "$repo_root"/*) echo "DEMO_ENV_FILE không được nằm trong repo ($repo_root)." >&2; exit 1 ;;
+esac
+umask 077
 mkdir -p "$(dirname "$env_file")"
 if [[ ! -f "$env_file" ]]; then
   {
