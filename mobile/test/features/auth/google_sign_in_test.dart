@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/features/auth/data/google_id_token_source.dart';
+import 'package:tutorplatform/features/auth/presentation/widgets/auth_layout.dart';
 
 import '../../support/fake_http.dart';
 import '../../support/pump_app.dart';
@@ -141,5 +143,101 @@ void main() {
       );
       expect((request.data as Map)['role'], 'Tutor');
     });
+
+    testWidgets(
+      'lỗi mạng => báo mất kết nối, nút dùng lại được, thử lại thành công',
+      (tester) async {
+        var fail = true;
+        final backend = TestBackend()
+          ..on('POST /api/auth/google', (o) {
+            if (fail) throw connectionError(o);
+            return jsonBody(authJson(refresh: 'rt-g2'));
+          });
+        final c = await pumpApp(
+          tester,
+          backend: backend,
+          location: '/dang-nhap',
+          extra: [googleIdTokenSourceProvider.overrideWithValue(_FakeGoogle())],
+        );
+
+        await _tapGoogle(tester);
+        expect(find.byType(FormAlert), findsOneWidget);
+        expect(
+          tester.widget<OutlinedButton>(find.byType(OutlinedButton)).onPressed,
+          isNotNull,
+        );
+        expect(backend.store.refreshToken, isNull);
+
+        fail = false;
+        await _tapGoogle(tester);
+        expect(find.byType(FormAlert), findsNothing);
+        expect(backend.store.refreshToken, 'rt-g2');
+        expect(currentLocation(c), '/');
+      },
+    );
+
+    testWidgets('429 => thông báo thao tác quá nhanh, không lưu phiên', (
+      tester,
+    ) async {
+      final backend = TestBackend()
+        ..on('POST /api/auth/google', (o) => problemBody(429));
+      await pumpApp(
+        tester,
+        backend: backend,
+        location: '/dang-nhap',
+        extra: [googleIdTokenSourceProvider.overrideWithValue(_FakeGoogle())],
+      );
+
+      await _tapGoogle(tester);
+
+      expect(find.text(ErrorMessages.tooManyRequests), findsOneWidget);
+      expect(backend.store.refreshToken, isNull);
+    });
+
+    testWidgets(
+      'nguồn token ném lỗi (cấu hình sai) => hiện lỗi, không gọi API',
+      (tester) async {
+        final backend = TestBackend();
+        await pumpApp(
+          tester,
+          backend: backend,
+          location: '/dang-nhap',
+          extra: [
+            googleIdTokenSourceProvider.overrideWithValue(_ThrowingGoogle()),
+          ],
+        );
+
+        await _tapGoogle(tester);
+
+        expect(find.byType(FormAlert), findsOneWidget);
+        expect(
+          backend.api.requests.where((r) => r.path == '/api/auth/google'),
+          isEmpty,
+        );
+      },
+    );
   });
+
+  group('GoogleSignInTokenSource', () {
+    test('không có client id => enabled=false và không mở hộp thoại', () async {
+      final source = GoogleSignInTokenSource();
+      expect(source.enabled, isFalse);
+      expect(await source.obtainIdToken(), isNull);
+    });
+
+    test('có client id => enabled=true', () {
+      final source = GoogleSignInTokenSource(serverClientId: 'x.apps.google');
+      expect(source.enabled, isTrue);
+    });
+  });
+}
+
+class _ThrowingGoogle implements GoogleIdTokenSource {
+  new();
+
+  @override
+  bool get enabled => true;
+
+  @override
+  Future<String?> obtainIdToken() async => throw StateError('no id token');
 }
