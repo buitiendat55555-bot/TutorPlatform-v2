@@ -40,6 +40,9 @@ abstract final class AppRoutes {
   static const achievements = '/thanh-tich';
   static const assignments = '/bai-tap';
   static const blog = '/blog';
+  static const quizBattle = '/dau-tri';
+
+  static String quizBattleMatch(String matchId) => '$quizBattle/tran/$matchId';
 
   /// Các trang chỉ dành cho khách (đã đăng nhập thì chuyển đi).
   static const Set<String> authPages = {
@@ -62,6 +65,8 @@ AppRole? _requiredRole(String path) {
   if (path == '/hoc-vien' ||
       path.startsWith('/hoc-vien/') ||
       path.startsWith('/dat-lich/') ||
+      path == AppRoutes.quizBattle ||
+      path.startsWith('${AppRoutes.quizBattle}/') ||
       path == AppRoutes.aiTutorMatch) {
     return AppRole.student;
   }

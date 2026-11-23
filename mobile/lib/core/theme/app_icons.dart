@@ -574,4 +574,25 @@ abstract final class AppIcons {
     fontPackage: _package,
     matchTextDirection: true,
   );
+
+  static const IconData lightning = IconData(
+    0xe2de,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData crown = IconData(
+    0xe614,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData timer = IconData(
+    0xe492,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
 }

@@ -268,4 +268,23 @@ const Map<String, String> errorCodeMessages = {
   'ai.audio_too_long': 'Bản ghi âm dài quá 60 giây.',
   'ai.speech_unavailable':
       'Chức năng chuyển giọng nói thành chữ chưa sẵn sàng. Bạn gõ câu hỏi nhé.',
+  'quiz_battle.match_not_found': 'Không tìm thấy phòng với mã này.',
+  'quiz_battle.match_full': 'Phòng này đã đủ hai người.',
+  'quiz_battle.match_unavailable':
+      'Phòng không còn nhận người chơi (đã bắt đầu hoặc hết hạn).',
+  'quiz_battle.cannot_join_own': 'Bạn không thể vào phòng do chính mình tạo.',
+  'quiz_battle.too_many_open_matches':
+      'Bạn đang có quá nhiều phòng mở. Hoàn tất hoặc rời bớt rồi tạo tiếp.',
+  'quiz_battle.not_enough_questions':
+      'Môn này chưa đủ câu hỏi để đấu. Chọn môn khác nhé.',
+  'quiz_battle.invalid_subject': 'Môn học không hợp lệ.',
+  'quiz_battle.already_in_match': 'Bạn đang ở trong một trận khác.',
+  'quiz_battle.already_started': 'Trận đã bắt đầu.',
+  'quiz_battle.already_answered': 'Bạn đã chọn đáp án cho câu này rồi.',
+  'quiz_battle.question_closed': 'Câu hỏi đã hết giờ.',
+  'quiz_battle.not_joined': 'Bạn chưa vào phòng này.',
+  'quiz_battle.not_in_progress': 'Trận chưa diễn ra hoặc đã kết thúc.',
+  'quiz_battle.rate_limited': 'Thao tác quá nhanh. Bạn chờ một lát nhé.',
+  'quiz_battle.invalid_match': 'Trận đấu không hợp lệ.',
+  'quiz_battle.invalid_state': 'Trận đang ở trạng thái không cho thao tác này.',
 };

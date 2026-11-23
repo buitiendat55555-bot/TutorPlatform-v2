@@ -3606,4 +3606,348 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get blogLoadMoreRetry => 'Thử tải thêm';
+
+  @override
+  String get gamificationKindQuizBattlePlayed => 'Chơi một trận đấu trí';
+
+  @override
+  String get gamificationKindQuizBattleWon => 'Thắng một trận đấu trí';
+
+  @override
+  String get battleTitle => 'Đấu trí';
+
+  @override
+  String get battleEntryTooltip => 'Đấu trí 1–1';
+
+  @override
+  String get battleTabPlay => 'Chơi';
+
+  @override
+  String get battleTabHistory => 'Lịch sử';
+
+  @override
+  String get battleTabLeaderboard => 'Xếp hạng';
+
+  @override
+  String get battleIntro =>
+      'Đấu 5 câu trắc nghiệm với một học viên khác, mỗi câu 20 giây. Đúng và nhanh thì điểm cao hơn.';
+
+  @override
+  String get battleSubjectLabel => 'Chọn môn';
+
+  @override
+  String get battleAnySubject => 'Mọi môn';
+
+  @override
+  String get battleSubjectsError =>
+      'Chưa tải được danh sách môn. Bạn vẫn đấu được ở mọi môn.';
+
+  @override
+  String get battleQuick => 'Ghép nhanh';
+
+  @override
+  String get battleCreate => 'Tạo phòng riêng';
+
+  @override
+  String get battleJoinTitle => 'Vào bằng mã';
+
+  @override
+  String get battleCodeLabel => 'Mã phòng';
+
+  @override
+  String get battleCodeHint => '6 ký tự';
+
+  @override
+  String get battleCodeInvalid => 'Mã phòng gồm 6 ký tự.';
+
+  @override
+  String get battleJoin => 'Vào phòng';
+
+  @override
+  String get battleHistoryEmptyTitle => 'Chưa có trận nào';
+
+  @override
+  String get battleHistoryEmptyBody =>
+      'Ghép nhanh hoặc tạo phòng để đấu trận đầu tiên.';
+
+  @override
+  String battleHistoryVs(String name) {
+    return 'Gặp $name';
+  }
+
+  @override
+  String get battleHistoryNoOpponent => 'Chưa có đối thủ';
+
+  @override
+  String battleHistoryScore(String mine, String theirs) {
+    return '$mine – $theirs';
+  }
+
+  @override
+  String get battleHistoryRejoin => 'Vào lại';
+
+  @override
+  String get battleStatusWaiting => 'Đang chờ đối thủ';
+
+  @override
+  String get battleStatusInProgress => 'Đang đấu';
+
+  @override
+  String get battleStatusExpired => 'Hết hạn';
+
+  @override
+  String get battleStatusAbandoned => 'Bỏ dở';
+
+  @override
+  String get battleOutcomeWin => 'Thắng';
+
+  @override
+  String get battleOutcomeLoss => 'Thua';
+
+  @override
+  String get battleOutcomeDraw => 'Hoà';
+
+  @override
+  String get battlePeriodWeek => 'Tuần này';
+
+  @override
+  String get battlePeriodAll => 'Tất cả';
+
+  @override
+  String get battleLeaderboardEmptyTitle => 'Chưa có ai trên bảng';
+
+  @override
+  String get battleLeaderboardEmptyBody =>
+      'Thắng một trận để có tên trên bảng xếp hạng.';
+
+  @override
+  String battleLeaderboardRecord(String wins, String matches) {
+    return '$wins/$matches trận thắng';
+  }
+
+  @override
+  String battleLeaderboardScore(String score) {
+    return '$score điểm';
+  }
+
+  @override
+  String battleLeaderboardRowLabel(
+    String rank,
+    String name,
+    String record,
+    String score,
+  ) {
+    return 'Hạng $rank, $name, $record, $score';
+  }
+
+  @override
+  String get battleYou => 'Bạn';
+
+  @override
+  String get battleJoining => 'Đang vào phòng…';
+
+  @override
+  String get battleJoinFailedTitle => 'Chưa vào được phòng';
+
+  @override
+  String get battleUnavailableTitle => 'Không vào được phòng';
+
+  @override
+  String get battleUnavailableBody =>
+      'Phòng không tồn tại, đã hết hạn hoặc bạn không phải người chơi của trận này.';
+
+  @override
+  String get battleBackToLobby => 'Về sảnh';
+
+  @override
+  String get battleRoomCode => 'Mã phòng';
+
+  @override
+  String battleRoomCodeSemantic(String code) {
+    return 'Mã phòng: $code';
+  }
+
+  @override
+  String get battleCopyCode => 'Sao chép mã';
+
+  @override
+  String battleCodeCopied(String code) {
+    return 'Đã sao chép mã $code';
+  }
+
+  @override
+  String get battleShareHint => 'Gửi mã này cho bạn bè để cùng đấu.';
+
+  @override
+  String get battleWaitingOpponent => 'Đang chờ đối thủ vào phòng…';
+
+  @override
+  String get battleWaitingNote => 'Cần đủ hai người, và cả hai bấm Sẵn sàng.';
+
+  @override
+  String battleOpponentJoined(String name) {
+    return '$name đã vào phòng. Bấm Sẵn sàng khi bạn muốn bắt đầu.';
+  }
+
+  @override
+  String battleReadyWaiting(String name) {
+    return 'Bạn đã sẵn sàng. Chờ $name…';
+  }
+
+  @override
+  String get battleReadyButton => 'Sẵn sàng';
+
+  @override
+  String get battleReadyDone => 'Đã sẵn sàng';
+
+  @override
+  String get battleReadyLabel => 'Sẵn sàng';
+
+  @override
+  String get battleNotReadyLabel => 'Chưa sẵn sàng';
+
+  @override
+  String get battleStartingIn => 'Bắt đầu sau';
+
+  @override
+  String get battleCountdownGo => 'Bắt đầu!';
+
+  @override
+  String battleCountdownSemantic(String seconds) {
+    return 'Bắt đầu sau $seconds giây';
+  }
+
+  @override
+  String get battleNextQuestion => 'Chờ câu tiếp theo…';
+
+  @override
+  String battleQuestionOf(String index, String total) {
+    return 'Câu $index/$total';
+  }
+
+  @override
+  String battleTimeLeftSemantic(String seconds) {
+    return 'Còn $seconds giây';
+  }
+
+  @override
+  String battleOptionLabel(String letter, String text) {
+    return 'Đáp án $letter: $text';
+  }
+
+  @override
+  String get battleOptionChosen => 'Bạn đã chọn';
+
+  @override
+  String get battleOptionCorrect => 'Đáp án đúng';
+
+  @override
+  String get battleOptionWrong => 'Bạn chọn sai';
+
+  @override
+  String get battlePickPrompt => 'Chọn một đáp án.';
+
+  @override
+  String get battleYouAnswered => 'Bạn đã chọn, chờ kết quả.';
+
+  @override
+  String battleOpponentAnswered(String name) {
+    return '$name đã trả lời.';
+  }
+
+  @override
+  String battleOpponentThinking(String name) {
+    return '$name đang suy nghĩ…';
+  }
+
+  @override
+  String get battleCorrect => 'Chính xác!';
+
+  @override
+  String get battleWrong => 'Chưa đúng';
+
+  @override
+  String get battleTimeUp => 'Hết giờ';
+
+  @override
+  String battlePointsGained(String points) {
+    return '+$points điểm';
+  }
+
+  @override
+  String get battleExplanation => 'Giải thích';
+
+  @override
+  String battleOpponentNoAnswer(String name) {
+    return '$name không trả lời kịp.';
+  }
+
+  @override
+  String battleOpponentCorrect(String name, String points) {
+    return '$name trả lời đúng (+$points điểm).';
+  }
+
+  @override
+  String battleOpponentWrongResult(String name) {
+    return '$name trả lời sai.';
+  }
+
+  @override
+  String get battleResultWin => 'Bạn thắng!';
+
+  @override
+  String get battleResultLoss => 'Bạn thua rồi';
+
+  @override
+  String get battleResultDraw => 'Hoà nhau';
+
+  @override
+  String get battleResultEnded => 'Trận đã kết thúc';
+
+  @override
+  String get battleResultWinByDisconnect => 'Đối thủ rời trận nên bạn thắng.';
+
+  @override
+  String get battleResultLossByDisconnect =>
+      'Bạn mất kết nối quá lâu nên bị xử thua.';
+
+  @override
+  String get battleNoXpNote =>
+      'Trận bỏ dở không tính điểm kinh nghiệm hay xếp hạng.';
+
+  @override
+  String battleCorrectCount(String count, String total) {
+    return '$count/$total câu đúng';
+  }
+
+  @override
+  String get battleWinnerTag => 'người thắng';
+
+  @override
+  String get battlePlayAgain => 'Đấu lại';
+
+  @override
+  String get battleReconnecting =>
+      'Đang kết nối lại… Trận được giữ cho bạn trong 30 giây.';
+
+  @override
+  String get battleReconnectingShort => 'Đang kết nối lại…';
+
+  @override
+  String battleOpponentOffline(String name) {
+    return '$name mất kết nối. Quá 30 giây chưa quay lại thì bạn thắng.';
+  }
+
+  @override
+  String get battleLeaveTitle => 'Rời trận?';
+
+  @override
+  String get battleLeaveBody =>
+      'Rời giữa trận, bạn sẽ bị xử thua nếu không quay lại trong 30 giây.';
+
+  @override
+  String get battleLeaveStay => 'Ở lại';
+
+  @override
+  String get battleLeaveConfirm => 'Rời trận';
 }

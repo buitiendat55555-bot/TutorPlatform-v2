@@ -6399,6 +6399,587 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Thử tải thêm'**
   String get blogLoadMoreRetry;
+
+  /// No description provided for @gamificationKindQuizBattlePlayed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chơi một trận đấu trí'**
+  String get gamificationKindQuizBattlePlayed;
+
+  /// No description provided for @gamificationKindQuizBattleWon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thắng một trận đấu trí'**
+  String get gamificationKindQuizBattleWon;
+
+  /// No description provided for @battleTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đấu trí'**
+  String get battleTitle;
+
+  /// No description provided for @battleEntryTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đấu trí 1–1'**
+  String get battleEntryTooltip;
+
+  /// No description provided for @battleTabPlay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chơi'**
+  String get battleTabPlay;
+
+  /// No description provided for @battleTabHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử'**
+  String get battleTabHistory;
+
+  /// No description provided for @battleTabLeaderboard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xếp hạng'**
+  String get battleTabLeaderboard;
+
+  /// No description provided for @battleIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đấu 5 câu trắc nghiệm với một học viên khác, mỗi câu 20 giây. Đúng và nhanh thì điểm cao hơn.'**
+  String get battleIntro;
+
+  /// No description provided for @battleSubjectLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn môn'**
+  String get battleSubjectLabel;
+
+  /// No description provided for @battleAnySubject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi môn'**
+  String get battleAnySubject;
+
+  /// No description provided for @battleSubjectsError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được danh sách môn. Bạn vẫn đấu được ở mọi môn.'**
+  String get battleSubjectsError;
+
+  /// No description provided for @battleQuick.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghép nhanh'**
+  String get battleQuick;
+
+  /// No description provided for @battleCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo phòng riêng'**
+  String get battleCreate;
+
+  /// No description provided for @battleJoinTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào bằng mã'**
+  String get battleJoinTitle;
+
+  /// No description provided for @battleCodeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã phòng'**
+  String get battleCodeLabel;
+
+  /// No description provided for @battleCodeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'6 ký tự'**
+  String get battleCodeHint;
+
+  /// No description provided for @battleCodeInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã phòng gồm 6 ký tự.'**
+  String get battleCodeInvalid;
+
+  /// No description provided for @battleJoin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào phòng'**
+  String get battleJoin;
+
+  /// No description provided for @battleHistoryEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có trận nào'**
+  String get battleHistoryEmptyTitle;
+
+  /// No description provided for @battleHistoryEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghép nhanh hoặc tạo phòng để đấu trận đầu tiên.'**
+  String get battleHistoryEmptyBody;
+
+  /// No description provided for @battleHistoryVs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gặp {name}'**
+  String battleHistoryVs(String name);
+
+  /// No description provided for @battleHistoryNoOpponent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đối thủ'**
+  String get battleHistoryNoOpponent;
+
+  /// No description provided for @battleHistoryScore.
+  ///
+  /// In vi, this message translates to:
+  /// **'{mine} – {theirs}'**
+  String battleHistoryScore(String mine, String theirs);
+
+  /// No description provided for @battleHistoryRejoin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào lại'**
+  String get battleHistoryRejoin;
+
+  /// No description provided for @battleStatusWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ đối thủ'**
+  String get battleStatusWaiting;
+
+  /// No description provided for @battleStatusInProgress.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đấu'**
+  String get battleStatusInProgress;
+
+  /// No description provided for @battleStatusExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn'**
+  String get battleStatusExpired;
+
+  /// No description provided for @battleStatusAbandoned.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ dở'**
+  String get battleStatusAbandoned;
+
+  /// No description provided for @battleOutcomeWin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thắng'**
+  String get battleOutcomeWin;
+
+  /// No description provided for @battleOutcomeLoss.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thua'**
+  String get battleOutcomeLoss;
+
+  /// No description provided for @battleOutcomeDraw.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoà'**
+  String get battleOutcomeDraw;
+
+  /// No description provided for @battlePeriodWeek.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần này'**
+  String get battlePeriodWeek;
+
+  /// No description provided for @battlePeriodAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get battlePeriodAll;
+
+  /// No description provided for @battleLeaderboardEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ai trên bảng'**
+  String get battleLeaderboardEmptyTitle;
+
+  /// No description provided for @battleLeaderboardEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thắng một trận để có tên trên bảng xếp hạng.'**
+  String get battleLeaderboardEmptyBody;
+
+  /// No description provided for @battleLeaderboardRecord.
+  ///
+  /// In vi, this message translates to:
+  /// **'{wins}/{matches} trận thắng'**
+  String battleLeaderboardRecord(String wins, String matches);
+
+  /// No description provided for @battleLeaderboardScore.
+  ///
+  /// In vi, this message translates to:
+  /// **'{score} điểm'**
+  String battleLeaderboardScore(String score);
+
+  /// No description provided for @battleLeaderboardRowLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạng {rank}, {name}, {record}, {score}'**
+  String battleLeaderboardRowLabel(
+    String rank,
+    String name,
+    String record,
+    String score,
+  );
+
+  /// No description provided for @battleYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn'**
+  String get battleYou;
+
+  /// No description provided for @battleJoining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang vào phòng…'**
+  String get battleJoining;
+
+  /// No description provided for @battleJoinFailedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa vào được phòng'**
+  String get battleJoinFailedTitle;
+
+  /// No description provided for @battleUnavailableTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không vào được phòng'**
+  String get battleUnavailableTitle;
+
+  /// No description provided for @battleUnavailableBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phòng không tồn tại, đã hết hạn hoặc bạn không phải người chơi của trận này.'**
+  String get battleUnavailableBody;
+
+  /// No description provided for @battleBackToLobby.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về sảnh'**
+  String get battleBackToLobby;
+
+  /// No description provided for @battleRoomCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã phòng'**
+  String get battleRoomCode;
+
+  /// No description provided for @battleRoomCodeSemantic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã phòng: {code}'**
+  String battleRoomCodeSemantic(String code);
+
+  /// No description provided for @battleCopyCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép mã'**
+  String get battleCopyCode;
+
+  /// No description provided for @battleCodeCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép mã {code}'**
+  String battleCodeCopied(String code);
+
+  /// No description provided for @battleShareHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi mã này cho bạn bè để cùng đấu.'**
+  String get battleShareHint;
+
+  /// No description provided for @battleWaitingOpponent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ đối thủ vào phòng…'**
+  String get battleWaitingOpponent;
+
+  /// No description provided for @battleWaitingNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần đủ hai người, và cả hai bấm Sẵn sàng.'**
+  String get battleWaitingNote;
+
+  /// No description provided for @battleOpponentJoined.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đã vào phòng. Bấm Sẵn sàng khi bạn muốn bắt đầu.'**
+  String battleOpponentJoined(String name);
+
+  /// No description provided for @battleReadyWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã sẵn sàng. Chờ {name}…'**
+  String battleReadyWaiting(String name);
+
+  /// No description provided for @battleReadyButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẵn sàng'**
+  String get battleReadyButton;
+
+  /// No description provided for @battleReadyDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sẵn sàng'**
+  String get battleReadyDone;
+
+  /// No description provided for @battleReadyLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẵn sàng'**
+  String get battleReadyLabel;
+
+  /// No description provided for @battleNotReadyLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa sẵn sàng'**
+  String get battleNotReadyLabel;
+
+  /// No description provided for @battleStartingIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu sau'**
+  String get battleStartingIn;
+
+  /// No description provided for @battleCountdownGo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu!'**
+  String get battleCountdownGo;
+
+  /// No description provided for @battleCountdownSemantic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu sau {seconds} giây'**
+  String battleCountdownSemantic(String seconds);
+
+  /// No description provided for @battleNextQuestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ câu tiếp theo…'**
+  String get battleNextQuestion;
+
+  /// No description provided for @battleQuestionOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {index}/{total}'**
+  String battleQuestionOf(String index, String total);
+
+  /// No description provided for @battleTimeLeftSemantic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {seconds} giây'**
+  String battleTimeLeftSemantic(String seconds);
+
+  /// No description provided for @battleOptionLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án {letter}: {text}'**
+  String battleOptionLabel(String letter, String text);
+
+  /// No description provided for @battleOptionChosen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã chọn'**
+  String get battleOptionChosen;
+
+  /// No description provided for @battleOptionCorrect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án đúng'**
+  String get battleOptionCorrect;
+
+  /// No description provided for @battleOptionWrong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chọn sai'**
+  String get battleOptionWrong;
+
+  /// No description provided for @battlePickPrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một đáp án.'**
+  String get battlePickPrompt;
+
+  /// No description provided for @battleYouAnswered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã chọn, chờ kết quả.'**
+  String get battleYouAnswered;
+
+  /// No description provided for @battleOpponentAnswered.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đã trả lời.'**
+  String battleOpponentAnswered(String name);
+
+  /// No description provided for @battleOpponentThinking.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đang suy nghĩ…'**
+  String battleOpponentThinking(String name);
+
+  /// No description provided for @battleCorrect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính xác!'**
+  String get battleCorrect;
+
+  /// No description provided for @battleWrong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đúng'**
+  String get battleWrong;
+
+  /// No description provided for @battleTimeUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết giờ'**
+  String get battleTimeUp;
+
+  /// No description provided for @battlePointsGained.
+  ///
+  /// In vi, this message translates to:
+  /// **'+{points} điểm'**
+  String battlePointsGained(String points);
+
+  /// No description provided for @battleExplanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải thích'**
+  String get battleExplanation;
+
+  /// No description provided for @battleOpponentNoAnswer.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} không trả lời kịp.'**
+  String battleOpponentNoAnswer(String name);
+
+  /// No description provided for @battleOpponentCorrect.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} trả lời đúng (+{points} điểm).'**
+  String battleOpponentCorrect(String name, String points);
+
+  /// No description provided for @battleOpponentWrongResult.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} trả lời sai.'**
+  String battleOpponentWrongResult(String name);
+
+  /// No description provided for @battleResultWin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn thắng!'**
+  String get battleResultWin;
+
+  /// No description provided for @battleResultLoss.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn thua rồi'**
+  String get battleResultLoss;
+
+  /// No description provided for @battleResultDraw.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoà nhau'**
+  String get battleResultDraw;
+
+  /// No description provided for @battleResultEnded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận đã kết thúc'**
+  String get battleResultEnded;
+
+  /// No description provided for @battleResultWinByDisconnect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối thủ rời trận nên bạn thắng.'**
+  String get battleResultWinByDisconnect;
+
+  /// No description provided for @battleResultLossByDisconnect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn mất kết nối quá lâu nên bị xử thua.'**
+  String get battleResultLossByDisconnect;
+
+  /// No description provided for @battleNoXpNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận bỏ dở không tính điểm kinh nghiệm hay xếp hạng.'**
+  String get battleNoXpNote;
+
+  /// No description provided for @battleCorrectCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count}/{total} câu đúng'**
+  String battleCorrectCount(String count, String total);
+
+  /// No description provided for @battleWinnerTag.
+  ///
+  /// In vi, this message translates to:
+  /// **'người thắng'**
+  String get battleWinnerTag;
+
+  /// No description provided for @battlePlayAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đấu lại'**
+  String get battlePlayAgain;
+
+  /// No description provided for @battleReconnecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối lại… Trận được giữ cho bạn trong 30 giây.'**
+  String get battleReconnecting;
+
+  /// No description provided for @battleReconnectingShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối lại…'**
+  String get battleReconnectingShort;
+
+  /// No description provided for @battleOpponentOffline.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} mất kết nối. Quá 30 giây chưa quay lại thì bạn thắng.'**
+  String battleOpponentOffline(String name);
+
+  /// No description provided for @battleLeaveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời trận?'**
+  String get battleLeaveTitle;
+
+  /// No description provided for @battleLeaveBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời giữa trận, bạn sẽ bị xử thua nếu không quay lại trong 30 giây.'**
+  String get battleLeaveBody;
+
+  /// No description provided for @battleLeaveStay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ở lại'**
+  String get battleLeaveStay;
+
+  /// No description provided for @battleLeaveConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời trận'**
+  String get battleLeaveConfirm;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

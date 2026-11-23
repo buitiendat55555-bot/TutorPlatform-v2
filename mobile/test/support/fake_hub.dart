@@ -116,9 +116,14 @@ class FakeHubFactory {
   final Map<HubName, FakeHub> hubs = {};
   int created = 0;
 
+  /// Gọi ngay khi tạo hub (trước `start()`) để test cài `onInvoke` kịp lúc.
+  void Function(FakeHub hub)? onCreate;
+
   HubConnectionFacade call(HubName name, Future<String> Function() token) {
     created++;
-    return hubs[name] = FakeHub(name, token);
+    final hub = hubs[name] = FakeHub(name, token);
+    onCreate?.call(hub);
+    return hub;
   }
 
   FakeHub of(HubName name) => hubs[name]!;

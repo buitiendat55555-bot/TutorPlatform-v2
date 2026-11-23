@@ -32,6 +32,17 @@ void main() {
       expect(_redirect(_user(['Tutor']), '/dat-lich/t-1'), AppRoutes.forbidden);
     });
 
+    test('Quiz Battle chỉ dành cho học viên', () {
+      for (final path in ['/dau-tri', '/dau-tri/tran/m-1']) {
+        expect(_redirect(_user(['Student']), path), isNull);
+        expect(_redirect(_user(['Tutor']), path), AppRoutes.forbidden);
+        expect(
+          _redirect(const AuthAnonymous(), path),
+          startsWith('/dang-nhap'),
+        );
+      }
+    });
+
     test('khách vẫn xem được tìm kiếm và hồ sơ gia sư', () {
       expect(_redirect(const AuthAnonymous(), '/tim-gia-su?q=toan'), isNull);
       expect(_redirect(const AuthAnonymous(), '/gia-su/t-1'), isNull);

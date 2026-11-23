@@ -36,6 +36,8 @@ import 'package:tutorplatform/features/home/home_screen.dart';
 import 'package:tutorplatform/features/notifications/presentation/notifications_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_result_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_web_view_screen.dart';
+import 'package:tutorplatform/features/quiz_battle/presentation/battle_screen.dart';
+import 'package:tutorplatform/features/quiz_battle/presentation/lobby_screen.dart';
 import 'package:tutorplatform/features/tutor_home/presentation/tutor_bookings_screen.dart';
 import 'package:tutorplatform/features/tutor_home/presentation/tutor_home_screen.dart';
 import 'package:tutorplatform/features/tutor_home/presentation/withdrawals_screen.dart';
@@ -187,6 +189,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/blog/:slug',
         builder: (context, state) =>
             BlogPostScreen(slug: state.pathParameters['slug']!),
+      ),
+      GoRoute(
+        path: AppRoutes.quizBattle,
+        builder: (context, state) => const QuizBattleLobbyScreen(),
+      ),
+      GoRoute(
+        path: '/dau-tri/tran/:matchId',
+        builder: (context, state) =>
+            BattleScreen(matchId: state.pathParameters['matchId']!),
       ),
       GoRoute(
         path: AppRoutes.assignments,

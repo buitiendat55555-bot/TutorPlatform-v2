@@ -10,6 +10,8 @@ String xpKindLabel(AppStrings l10n, String kind) => switch (kind) {
   'ReviewGiven' => l10n.gamificationKindReviewGiven,
   'AssignmentSubmitted' => l10n.gamificationKindAssignmentSubmitted,
   'AssignmentGraded' => l10n.gamificationKindAssignmentGraded,
+  'QuizBattlePlayed' => l10n.gamificationKindQuizBattlePlayed,
+  'QuizBattleWon' => l10n.gamificationKindQuizBattleWon,
   _ => l10n.gamificationKindFallback,
 };
 
