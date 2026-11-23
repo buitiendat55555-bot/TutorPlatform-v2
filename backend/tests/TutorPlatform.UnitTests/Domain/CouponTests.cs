@@ -47,6 +47,7 @@ public class CouponTests
 
     [Theory]
     [InlineData("ab")]
+    [InlineData("ABCDE")] // 5 ký tự (< CodeMinLength = 6)
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("co khoang trang")]
@@ -78,7 +79,7 @@ public class CouponTests
     public void Create_InvalidValue_Throws(CouponKind kind, decimal value)
     {
         Should
-            .Throw<DomainException>(() => Coupon.Create("MA123", kind, value, From, Until))
+            .Throw<DomainException>(() => Coupon.Create("MA12345", kind, value, From, Until))
             .Code.ShouldBe("coupon.invalid_value");
     }
 
@@ -87,12 +88,12 @@ public class CouponTests
     {
         Should
             .Throw<DomainException>(() =>
-                Coupon.Create("MA123", CouponKind.Percent, 10.5m, From, Until)
+                Coupon.Create("MA12345", CouponKind.Percent, 10.5m, From, Until)
             )
             .Code.ShouldBe("coupon.invalid_value");
         Should
             .Throw<DomainException>(() =>
-                Coupon.Create("MA123", CouponKind.Fixed, 1000.5m, From, Until)
+                Coupon.Create("MA12345", CouponKind.Fixed, 1000.5m, From, Until)
             )
             .Code.ShouldBe("coupon.invalid_value");
     }
@@ -102,12 +103,12 @@ public class CouponTests
     {
         Should
             .Throw<DomainException>(() =>
-                Coupon.Create("MA123", CouponKind.Fixed, 1000, From, Until, maxDiscount: 500)
+                Coupon.Create("MA12345", CouponKind.Fixed, 1000, From, Until, maxDiscount: 500)
             )
             .Code.ShouldBe("coupon.invalid_max_discount");
         Should
             .Throw<DomainException>(() =>
-                Coupon.Create("MA123", CouponKind.Percent, 10, From, Until, maxDiscount: 0)
+                Coupon.Create("MA12345", CouponKind.Percent, 10, From, Until, maxDiscount: 0)
             )
             .Code.ShouldBe("coupon.invalid_max_discount");
     }
@@ -117,22 +118,22 @@ public class CouponTests
     {
         Should
             .Throw<DomainException>(() =>
-                Coupon.Create("MA123", CouponKind.Percent, 10, Until, From)
+                Coupon.Create("MA12345", CouponKind.Percent, 10, Until, From)
             )
             .Code.ShouldBe("coupon.invalid_period");
         Should
             .Throw<DomainException>(() =>
-                Coupon.Create("MA123", CouponKind.Percent, 10, From, Until, perUserLimit: 0)
+                Coupon.Create("MA12345", CouponKind.Percent, 10, From, Until, perUserLimit: 0)
             )
             .Code.ShouldBe("coupon.invalid_limits");
         Should
             .Throw<DomainException>(() =>
-                Coupon.Create("MA123", CouponKind.Percent, 10, From, Until, maxRedemptions: 0)
+                Coupon.Create("MA12345", CouponKind.Percent, 10, From, Until, maxRedemptions: 0)
             )
             .Code.ShouldBe("coupon.invalid_limits");
         Should
             .Throw<DomainException>(() =>
-                Coupon.Create("MA123", CouponKind.Percent, 10, From, Until, minOrderAmount: -1)
+                Coupon.Create("MA12345", CouponKind.Percent, 10, From, Until, minOrderAmount: -1)
             )
             .Code.ShouldBe("coupon.invalid_limits");
     }
@@ -282,7 +283,7 @@ public class CouponTests
             .Code.ShouldBe("coupon.immutable_after_use");
         Should
             .Throw<DomainException>(() =>
-                coupon.ChangeDiscount("KHAC", CouponKind.Percent, 10, 50_000, true)
+                coupon.ChangeDiscount("KHAC12", CouponKind.Percent, 10, 50_000, true)
             )
             .Code.ShouldBe("coupon.immutable_after_use");
         coupon.Value.ShouldBe(10);
@@ -293,9 +294,9 @@ public class CouponTests
     {
         var coupon = Percent();
 
-        coupon.ChangeDiscount("moi", CouponKind.Fixed, 20_000, null, hasEverBeenRedeemed: false);
+        coupon.ChangeDiscount("moimoi", CouponKind.Fixed, 20_000, null, hasEverBeenRedeemed: false);
 
-        coupon.Code.ShouldBe("MOI");
+        coupon.Code.ShouldBe("MOIMOI");
         coupon.Kind.ShouldBe(CouponKind.Fixed);
         coupon.Value.ShouldBe(20_000);
     }
@@ -346,7 +347,7 @@ public class CouponTests
             weeks: 3
         );
 
-        booking.ApplyCoupon(Guid.CreateVersion7(), "MA123", 100_000);
+        booking.ApplyCoupon(Guid.CreateVersion7(), "MA12345", 100_000);
 
         booking.Sessions.Sum(s => s.DiscountAmount).ShouldBe(100_000);
         booking
@@ -367,7 +368,7 @@ public class CouponTests
 
         Should
             .Throw<DomainException>(() =>
-                booking.ApplyCoupon(Guid.CreateVersion7(), "MA123", discount)
+                booking.ApplyCoupon(Guid.CreateVersion7(), "MA12345", discount)
             )
             .Code.ShouldBe("booking.invalid_discount");
         booking.DiscountAmount.ShouldBe(0);
@@ -377,15 +378,17 @@ public class CouponTests
     public void Booking_ApplyCoupon_TwiceOrAfterPayment_Throws()
     {
         var booking = NewBooking(ApprovedTutor(hourlyRate: 200_000m), durationMinutes: 90);
-        booking.ApplyCoupon(Guid.CreateVersion7(), "MA123", 10_000);
+        booking.ApplyCoupon(Guid.CreateVersion7(), "MA12345", 10_000);
 
         Should.Throw<DomainException>(() =>
-            booking.ApplyCoupon(Guid.CreateVersion7(), "KHAC", 5_000)
+            booking.ApplyCoupon(Guid.CreateVersion7(), "KHAC12", 5_000)
         );
 
         var paid = NewPaidBooking(ApprovedTutor(hourlyRate: 200_000m), durationMinutes: 90);
         Should
-            .Throw<DomainException>(() => paid.ApplyCoupon(Guid.CreateVersion7(), "MA123", 10_000))
+            .Throw<DomainException>(() =>
+                paid.ApplyCoupon(Guid.CreateVersion7(), "MA12345", 10_000)
+            )
             .Code.ShouldBe("booking.invalid_status");
     }
 
@@ -393,7 +396,7 @@ public class CouponTests
     public void Booking_Reject_RefundsOnlyWhatStudentPaid()
     {
         var booking = NewBooking(ApprovedTutor(hourlyRate: 200_000m), durationMinutes: 90);
-        booking.ApplyCoupon(Guid.CreateVersion7(), "MA123", 30_000);
+        booking.ApplyCoupon(Guid.CreateVersion7(), "MA12345", 30_000);
         booking.MarkPaid(Now);
 
         booking.Reject("bận").ShouldBe(270_000);
@@ -407,7 +410,7 @@ public class CouponTests
             durationMinutes: 60,
             weeks: 3
         );
-        booking.ApplyCoupon(Guid.CreateVersion7(), "MA123", 90_000);
+        booking.ApplyCoupon(Guid.CreateVersion7(), "MA12345", 90_000);
         booking.MarkPaid(Now);
 
         // Huỷ cả lịch khi còn chờ xác nhận: hoàn đúng 450.000 − 90.000.

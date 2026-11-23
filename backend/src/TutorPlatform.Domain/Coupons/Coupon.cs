@@ -12,7 +12,7 @@ namespace TutorPlatform.Domain.Coupons;
 /// </summary>
 public sealed partial class Coupon : AuditableEntity
 {
-    public const int CodeMinLength = 3;
+    public const int CodeMinLength = 6;
     public const int CodeMaxLength = 32;
 
     /// <summary>Số tiền học viên luôn phải trả tối thiểu (VND): giảm giá không đưa tổng thanh toán xuống dưới mức này.</summary>
@@ -23,7 +23,7 @@ public sealed partial class Coupon : AuditableEntity
     private Coupon() { }
 
     /// <summary>
-    /// Tạo mã. Kiểm: mã 3–32 ký tự <c>A-Z0-9_-</c> (tự chuẩn hoá chữ hoa); Percent 1–100 nguyên (có thể kèm
+    /// Tạo mã. Kiểm: mã 6–32 ký tự <c>A-Z0-9_-</c> (tự chuẩn hoá chữ hoa); Percent 1–100 nguyên (có thể kèm
     /// <paramref name="maxDiscount"/> &gt; 0); Fixed số nguyên &gt; 0 (không có trần); ValidFrom &lt; ValidUntil;
     /// <paramref name="perUserLimit"/> ≥ 1; <paramref name="maxRedemptions"/> ≥ 1 nếu có; <paramref name="minOrderAmount"/>
     /// nguyên ≥ 0 nếu có.
@@ -90,7 +90,7 @@ public sealed partial class Coupon : AuditableEntity
     public static string NormalizeCode(string? code) =>
         (code ?? string.Empty).Trim().ToUpperInvariant();
 
-    /// <summary>Mã đã chuẩn hoá có đúng 3–32 ký tự <c>A-Z0-9_-</c> không.</summary>
+    /// <summary>Mã đã chuẩn hoá có đúng 6–32 ký tự <c>A-Z0-9_-</c> không.</summary>
     public static bool IsValidCode(string? normalized) =>
         normalized is { Length: >= CodeMinLength and <= CodeMaxLength }
         && CodeRegex().IsMatch(normalized);

@@ -88,7 +88,7 @@ public sealed class CouponEndpoints : IEndpointGroup
             )
             .WithName("AdminCreateCoupon")
             .WithSummary(
-                "Tạo mã (mã chuẩn hoá chữ hoa, 3–32 ký tự A-Z0-9_-). Percent 1–100 (maxDiscount tuỳ chọn), Fixed > 0 "
+                "Tạo mã (mã chuẩn hoá chữ hoa, 6–32 ký tự A-Z0-9_-). Percent 1–100 (maxDiscount tuỳ chọn), Fixed > 0 "
                     + "VND nguyên. Dữ liệu sai → 400 coupon.invalid_*; mã đã có → 409 coupon.code_taken."
             )
             .Produces<CouponDto>(StatusCodes.Status201Created)

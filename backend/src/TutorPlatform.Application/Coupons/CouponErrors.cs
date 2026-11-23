@@ -30,6 +30,14 @@ public static class CouponErrors
     public static Error NoDiscount { get; } =
         Error.Validation("coupon.no_discount", Messages.CouponNoDiscount);
 
+    /// <summary>Thử mã quá nhanh khi đặt lịch (chống dò mã) → 429.</summary>
+    public static Error RateLimited { get; } =
+        Error.TooManyRequests("coupon.rate_limited", Messages.CouponRateLimited, 60);
+
+    /// <summary>Đã có một lịch dùng mã đang chờ thanh toán (chống giữ lượt hàng loạt) → 409.</summary>
+    public static Error PendingPaymentExists { get; } =
+        Error.Conflict("coupon.pending_payment_exists", Messages.CouponPendingPaymentExists);
+
     /// <summary>Mã (đã chuẩn hoá) đã tồn tại khi tạo/đổi mã → 409.</summary>
     public static Error CodeTaken { get; } =
         Error.Conflict("coupon.code_taken", Messages.CouponCodeTaken);

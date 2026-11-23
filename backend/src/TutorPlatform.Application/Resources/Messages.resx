@@ -400,6 +400,12 @@
   <data name="CouponUserLimitReached" xml:space="preserve">
     <value>Bạn đã dùng mã này hết số lần cho phép.</value>
   </data>
+  <data name="CouponRateLimited" xml:space="preserve">
+    <value>Bạn thử mã giảm giá quá nhanh, vui lòng thử lại sau ít phút.</value>
+  </data>
+  <data name="CouponPendingPaymentExists" xml:space="preserve">
+    <value>Bạn đang có một lịch dùng mã giảm giá chờ thanh toán. Hãy thanh toán hoặc huỷ lịch đó trước.</value>
+  </data>
   <data name="CouponNoDiscount" xml:space="preserve">
     <value>Mã giảm giá không áp dụng được cho đơn hàng này.</value>
   </data>

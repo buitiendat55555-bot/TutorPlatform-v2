@@ -81,6 +81,9 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
 
     protected BookingActionContext Context { get; } = context;
 
+    /// <summary>Lịch ĐÃ thanh toán kết thúc bởi thao tác này có trả lượt mã giảm giá không (lỗi phía gia sư/hệ thống).</summary>
+    protected virtual bool ReleasesPaidCoupon(BookingParty party) => false;
+
     public async ValueTask<Result<BookingDto>> Handle(
         TCommand command,
         CancellationToken cancellationToken
@@ -144,8 +147,8 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
                     var refunded = await Context.Escrow.RefundAsync(booking, refund, ct);
                     if (refunded.IsSuccess && Context.Coupons is { } coupons)
                     {
-                        // Lịch chưa thanh toán bị huỷ ⇒ trả lượt mã giảm giá (lịch đã trả giữ lượt).
-                        await coupons.ReleaseAsync(booking, ct);
+                        // Lịch chưa thanh toán bị huỷ ⇒ trả lượt mã giảm giá; lịch đã trả chỉ trả khi gia sư từ chối.
+                        await coupons.ReleaseAsync(booking, ct, ReleasesPaidCoupon(party));
                     }
 
                     return refunded;
@@ -266,6 +269,8 @@ public sealed class RejectBookingCommandValidator : AbstractValidator<RejectBook
 public sealed class RejectBookingCommandHandler(BookingActionContext context)
     : BookingActionHandler<RejectBookingCommand>(context)
 {
+    protected override bool ReleasesPaidCoupon(BookingParty party) => true;
+
     protected override decimal Apply(
         Booking booking,
         BookingParty party,

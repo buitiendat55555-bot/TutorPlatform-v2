@@ -32,6 +32,7 @@ public static class DependencyInjection
         services.AddScoped<BookingActionContext>();
         services.AddScoped<EscrowLedger>();
         services.AddScoped<Coupons.CouponRedeemer>();
+        services.AddSingleton<Coupons.CouponAttemptLimiter>();
         services.AddScoped<Withdrawals.WithdrawalTransitions>();
         services.AddSingleton<Common.Jobs.JobFailureTracker>();
         services.AddScoped<Chat.Common.ConversationReader>();

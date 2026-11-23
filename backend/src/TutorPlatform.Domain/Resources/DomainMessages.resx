@@ -393,7 +393,7 @@
     <comment>{0}: điểm tối đa; {1}: bước điểm</comment>
   </data>
   <data name="CouponInvalidCode" xml:space="preserve">
-    <value>Mã giảm giá phải dài 3–32 ký tự, chỉ gồm chữ A-Z, số, gạch dưới hoặc gạch ngang.</value>
+    <value>Mã giảm giá phải dài 6–32 ký tự, chỉ gồm chữ A-Z, số, gạch dưới hoặc gạch ngang.</value>
   </data>
   <data name="CouponInvalidValue" xml:space="preserve">
     <value>Giá trị giảm không hợp lệ (phải là số nguyên).</value>

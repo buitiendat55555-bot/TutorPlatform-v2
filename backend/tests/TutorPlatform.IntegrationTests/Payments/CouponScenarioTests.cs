@@ -4,6 +4,7 @@ using System.Text.Json;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using TutorPlatform.Application.Bookings.ExpirePending;
+using TutorPlatform.Application.Coupons;
 using TutorPlatform.Application.Ledger;
 using TutorPlatform.Domain.Tutors;
 using TutorPlatform.IntegrationTests.Infrastructure;
@@ -146,7 +147,7 @@ public class CouponScenarioTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
-    public async Task TutorRejectsPaidBooking_RefundsExactlyWhatStudentPaid_AndKeepsRedemption()
+    public async Task TutorRejectsPaidBooking_RefundsExactlyWhatStudentPaid_AndReleasesRedemption()
     {
         await CreateCouponAsync(Percent("CHAOBAN10", maxDiscount: 50_000));
         var student = await _s.StudentAsync();
@@ -162,16 +163,16 @@ public class CouponScenarioTests(ApiFactory factory) : DatabaseTest(factory)
             (LedgerAccountKey.PlatformRevenue, 0m)
         );
         (await Factory.JournalCountAsync("Refund", booking)).ShouldBe(1);
-        // Lịch đã thanh toán: lượt dùng mã vẫn được giữ.
+        // Gia sư từ chối (hoàn 100%, lỗi phía gia sư): trả lượt dùng mã.
         (await CouponAsync("CHAOBAN10"))
             .GetProperty("redeemedCount")
             .GetInt32()
-            .ShouldBe(1);
+            .ShouldBe(0);
         await AssertIntegrityOkAsync();
     }
 
     [Fact]
-    public async Task PaidBookingExpiresUnconfirmed_RefundsPaidAmount()
+    public async Task PaidBookingExpiresUnconfirmed_RefundsPaidAmount_AndReleasesRedemption()
     {
         await CreateCouponAsync(Percent("CHAOBAN10", maxDiscount: 50_000));
         var student = await _s.StudentAsync();
@@ -184,8 +185,110 @@ public class CouponScenarioTests(ApiFactory factory) : DatabaseTest(factory)
             (LedgerAccountKey.Escrow(student), 0m),
             (LedgerAccountKey.Available(student), 270_000m)
         );
+        (await CouponAsync("CHAOBAN10")).GetProperty("redeemedCount").GetInt32().ShouldBe(0);
+        await AssertIntegrityOkAsync();
+    }
+
+    [Fact]
+    public async Task StudentCancelsPaidBooking_KeepsRedemption()
+    {
+        await CreateCouponAsync(Percent("CHAOBAN10", maxDiscount: 50_000));
+        var student = await _s.StudentAsync();
+        var booking = await _s.BookPaidAsync(student, couponCode: "CHAOBAN10");
+
+        await PaymentScenario.ShouldSucceedAsync(
+            await _s.SendAsync(
+                HttpMethod.Post,
+                $"/api/bookings/{booking}/cancel",
+                _s.StudentToken(student),
+                new { }
+            )
+        );
+
+        // Học viên tự huỷ lịch đã trả: hoàn tiền nhưng giữ lượt (không cho cày mã bằng đặt-huỷ).
+        (await CouponAsync("CHAOBAN10"))
+            .GetProperty("redeemedCount")
+            .GetInt32()
+            .ShouldBe(1);
+        await AssertIntegrityOkAsync();
+    }
+
+    [Fact]
+    public async Task TutorRejectsPaidBooking_FreesLastRedemptionForSomeoneElse()
+    {
+        await CreateCouponAsync(Percent("CHAOBAN10", maxRedemptions: 1));
+        var student = await _s.StudentAsync();
+        var other = await _s.StudentAsync();
+        var booking = await _s.BookPaidAsync(student, couponCode: "CHAOBAN10");
+        await PaymentScenario.ShouldBeProblemAsync(
+            await _s.PostBookingAsync(other, _s.Start(days: 1), couponCode: "CHAOBAN10"),
+            HttpStatusCode.BadRequest,
+            "coupon.exhausted"
+        );
+
+        await _s.RejectAsync(booking);
+
+        await _s.BookAsync(other, _s.Start(days: 1), couponCode: "CHAOBAN10");
         (await CouponAsync("CHAOBAN10")).GetProperty("redeemedCount").GetInt32().ShouldBe(1);
         await AssertIntegrityOkAsync();
+    }
+
+    [Fact]
+    public async Task SecondUnpaidBookingWithCoupon_IsRejected_UntilFirstIsPaid()
+    {
+        await CreateCouponAsync(Percent("CHAOBAN10", perUserLimit: 5));
+        var student = await _s.StudentAsync();
+        var tutor2 = await _s.TutorAsync(200_000m);
+        var first = await _s.BookAsync(student, couponCode: "CHAOBAN10");
+
+        await PaymentScenario.ShouldBeProblemAsync(
+            await _s.PostBookingAsync(
+                student,
+                _s.Start(days: 1),
+                tutor: tutor2,
+                couponCode: "CHAOBAN10"
+            ),
+            HttpStatusCode.Conflict,
+            "coupon.pending_payment_exists"
+        );
+        (await CouponAsync("CHAOBAN10")).GetProperty("redeemedCount").GetInt32().ShouldBe(1);
+
+        await Factory.MarkBookingPaidAsync(first);
+        await _s.BookAsync(student, _s.Start(days: 1), tutor: tutor2, couponCode: "CHAOBAN10");
+        (await CouponAsync("CHAOBAN10")).GetProperty("redeemedCount").GetInt32().ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task BookingWithCoupon_IsRateLimitedPerUser_AgainstCodeGuessing()
+    {
+        var student = await _s.StudentAsync();
+        var other = await _s.StudentAsync();
+
+        for (var i = 0; i < CouponAttemptLimiter.PermitLimit; i++)
+        {
+            await PaymentScenario.ShouldBeProblemAsync(
+                await _s.PostBookingAsync(student, couponCode: $"KHONGCO{i}"),
+                HttpStatusCode.NotFound,
+                "coupon.not_found"
+            );
+        }
+
+        await PaymentScenario.ShouldBeProblemAsync(
+            await _s.PostBookingAsync(student, couponCode: "KHONGCO99"),
+            HttpStatusCode.TooManyRequests,
+            "coupon.rate_limited"
+        );
+        await PaymentScenario.ShouldBeProblemAsync(
+            await _s.PostBookingAsync(other, couponCode: "KHONGCO"),
+            HttpStatusCode.NotFound,
+            "coupon.not_found"
+        );
+        Factory.Time.Advance(CouponAttemptLimiter.Window + TimeSpan.FromSeconds(1));
+        await PaymentScenario.ShouldBeProblemAsync(
+            await _s.PostBookingAsync(student, couponCode: "KHONGCO99"),
+            HttpStatusCode.NotFound,
+            "coupon.not_found"
+        );
     }
 
     [Fact]
@@ -447,7 +550,7 @@ public class CouponScenarioTests(ApiFactory factory) : DatabaseTest(factory)
         var student = await _s.StudentAsync();
         var other = await _s.StudentAsync();
         var tutor2 = await _s.TutorAsync(200_000m);
-        await _s.BookAsync(student, couponCode: "CHAOBAN10");
+        await _s.BookPaidAsync(student, couponCode: "CHAOBAN10");
 
         await PaymentScenario.ShouldBeProblemAsync(
             await _s.PostBookingAsync(
@@ -479,14 +582,15 @@ public class CouponScenarioTests(ApiFactory factory) : DatabaseTest(factory)
             Percent("HETHAN", validFrom: now.AddDays(-10), validUntil: now.AddDays(-1))
         );
         await CreateCouponAsync(Percent("CHUABAT", validFrom: now.AddDays(1)));
-        await CreateCouponAsync(Percent("DATAT", isActive: false));
+        await CreateCouponAsync(Percent("DATTAT", isActive: false));
         await CreateCouponAsync(Percent("TOITHIEU", minOrder: 400_000));
         var student = await _s.StudentAsync();
 
+        // Đặt lịch gộp hết hạn / chưa tới hạn / đã tắt / không tồn tại thành một lỗi chung (chống dò mã).
         await PaymentScenario.ShouldBeProblemAsync(
             await _s.PostBookingAsync(student, couponCode: "HETHAN"),
-            HttpStatusCode.BadRequest,
-            "coupon.expired"
+            HttpStatusCode.NotFound,
+            "coupon.not_found"
         );
         await PaymentScenario.ShouldBeProblemAsync(
             await _s.PostBookingAsync(student, couponCode: "TOITHIEU"),
@@ -494,7 +598,7 @@ public class CouponScenarioTests(ApiFactory factory) : DatabaseTest(factory)
             "coupon.min_order_not_met"
         );
         // Chưa tới hạn, đã tắt và không tồn tại cùng một lỗi (không lộ trạng thái nội bộ).
-        foreach (var code in new[] { "CHUABAT", "DATAT", "KHONGCO" })
+        foreach (var code in new[] { "CHUABAT", "DATTAT", "KHONGCO" })
         {
             await PaymentScenario.ShouldBeProblemAsync(
                 await _s.PostBookingAsync(student, couponCode: code),
@@ -762,7 +866,7 @@ public class CouponScenarioTests(ApiFactory factory) : DatabaseTest(factory)
                 HttpMethod.Put,
                 $"/api/admin/coupons/{Guid.NewGuid()}",
                 AdminToken,
-                Percent("KHAC")
+                Percent("KHAC12")
             ),
             HttpStatusCode.NotFound,
             "coupon.not_found"
@@ -795,7 +899,7 @@ public class CouponScenarioTests(ApiFactory factory) : DatabaseTest(factory)
         );
         var id = created.GetProperty("id").GetGuid();
         var student = await _s.StudentAsync();
-        await _s.BookAsync(student, couponCode: "CHAOBAN10");
+        await _s.BookPaidAsync(student, couponCode: "CHAOBAN10");
         await _s.BookAsync(
             student,
             _s.Start(days: 1),

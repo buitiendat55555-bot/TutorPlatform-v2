@@ -241,7 +241,7 @@ erDiagram
     }
     coupons {
         uuid id PK
-        string code UK "chu hoa, 3-32 ky tu A-Z0-9_-"
+        string code UK "chu hoa, 6-32 ky tu A-Z0-9_-"
         string kind "Percent | Fixed"
         numeric value "Percent 1-100, Fixed VND > 0 (CHECK)"
         numeric max_discount "tran giam cho Percent, null = khong tran"

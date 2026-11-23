@@ -118,8 +118,8 @@ public sealed class ExpirePendingBookingsCommandHandler(
         var refunded = await escrow.RefundAsync(booking, refund, cancellationToken);
         if (refunded.IsSuccess && coupons is not null)
         {
-            // Lịch hết hạn khi chưa thanh toán ⇒ trả lượt mã giảm giá.
-            await coupons.ReleaseAsync(booking, cancellationToken);
+            // Hết hạn chưa thanh toán, hoặc đã trả nhưng gia sư không xác nhận (hoàn 100%) ⇒ trả lượt mã giảm giá.
+            await coupons.ReleaseAsync(booking, cancellationToken, providerFault: true);
         }
 
         return refunded.IsSuccess ? true : Result<bool>.Failure(refunded.Error!);
