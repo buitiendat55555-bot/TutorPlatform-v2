@@ -66,6 +66,7 @@ public class GamificationTests(ApiFactory factory) : DatabaseTest(factory)
                 "first_review",
                 "first_submission",
                 "high_scorer",
+                "first_battle_win",
             ]);
         foreach (var badge in me.GetProperty("badges").EnumerateArray())
         {

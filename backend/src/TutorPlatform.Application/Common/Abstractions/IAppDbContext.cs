@@ -11,6 +11,7 @@ using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
+using TutorPlatform.Domain.QuizBattle;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
@@ -109,6 +110,15 @@ public interface IAppDbContext
 
     /// <summary>Chỉ để truy vấn; ghi qua <c>IGamificationStore</c>.</summary>
     IQueryable<UserBadge> UserBadges { get; }
+
+    /// <summary>Ngân hàng câu hỏi Quiz Battle (admin CRUD; trận chọn câu từ các câu IsActive).</summary>
+    IQueryable<QuizBattleQuestion> QuizBattleQuestions { get; }
+
+    IQueryable<QuizBattleMatch> QuizBattleMatches { get; }
+
+    IQueryable<QuizBattleParticipant> QuizBattleParticipants { get; }
+
+    IQueryable<QuizBattleAnswer> QuizBattleAnswers { get; }
 
     void Add<TEntity>(TEntity entity)
         where TEntity : class;

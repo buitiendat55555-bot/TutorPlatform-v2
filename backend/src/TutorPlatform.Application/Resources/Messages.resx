@@ -1206,4 +1206,73 @@
   <data name="BlogInvalidTags" xml:space="preserve">
     <value>Tối đa 5 nhãn, mỗi nhãn không quá 30 ký tự.</value>
   </data>
+  <data name="BadgeFirstBattleWinName" xml:space="preserve">
+    <value>Chiến thắng đầu tiên</value>
+  </data>
+  <data name="BadgeFirstBattleWinDescription" xml:space="preserve">
+    <value>Thắng trận Quiz Battle đầu tiên.</value>
+  </data>
+  <data name="QuizBattleMatchNotFound" xml:space="preserve">
+    <value>Không tìm thấy trận đấu.</value>
+  </data>
+  <data name="QuizBattleMatchUnavailable" xml:space="preserve">
+    <value>Phòng này không còn nhận người chơi.</value>
+  </data>
+  <data name="QuizBattleMatchFull" xml:space="preserve">
+    <value>Phòng đã đủ hai người.</value>
+  </data>
+  <data name="QuizBattleCannotJoinOwn" xml:space="preserve">
+    <value>Bạn không thể tự đấu với chính mình.</value>
+  </data>
+  <data name="QuizBattleTooManyOpenMatches" xml:space="preserve">
+    <value>Bạn đang có quá nhiều trận chưa kết thúc. Hãy hoàn thành hoặc chờ chúng hết hạn.</value>
+  </data>
+  <data name="QuizBattleNotEnoughQuestions" xml:space="preserve">
+    <value>Chưa đủ câu hỏi cho môn này. Hãy chọn môn khác.</value>
+  </data>
+  <data name="QuizBattleNotJoined" xml:space="preserve">
+    <value>Bạn chưa vào phòng đấu này.</value>
+  </data>
+  <data name="QuizBattleAlreadyInMatch" xml:space="preserve">
+    <value>Kết nối này đang ở trong một trận khác.</value>
+  </data>
+  <data name="QuizBattleAlreadyStarted" xml:space="preserve">
+    <value>Trận đã bắt đầu.</value>
+  </data>
+  <data name="QuizBattleNotInProgress" xml:space="preserve">
+    <value>Trận chưa bắt đầu hoặc đã kết thúc.</value>
+  </data>
+  <data name="QuizBattleQuestionClosed" xml:space="preserve">
+    <value>Câu hỏi này chưa mở hoặc đã đóng.</value>
+  </data>
+  <data name="QuizBattleAlreadyAnswered" xml:space="preserve">
+    <value>Bạn đã trả lời câu hỏi này.</value>
+  </data>
+  <data name="QuizBattleRateLimited" xml:space="preserve">
+    <value>Bạn thao tác quá nhanh. Hãy thử lại sau giây lát.</value>
+  </data>
+  <data name="QuizBattleCodeCollision" xml:space="preserve">
+    <value>Không tạo được mã phòng, hãy thử lại.</value>
+  </data>
+  <data name="QuizBattleQuestionNotFound" xml:space="preserve">
+    <value>Không tìm thấy câu hỏi.</value>
+  </data>
+  <data name="QuizBattleQuestionDuplicate" xml:space="preserve">
+    <value>Câu hỏi này đã có trong ngân hàng.</value>
+  </data>
+  <data name="QuizBattleInvalidPeriod" xml:space="preserve">
+    <value>Khoảng thời gian chỉ nhận week hoặc all.</value>
+  </data>
+  <data name="QuizBattleSubjectKeyInvalid" xml:space="preserve">
+    <value>Khoá môn học không hợp lệ.</value>
+  </data>
+  <data name="QuizBattleCodeInvalid" xml:space="preserve">
+    <value>Mã phòng gồm 6 ký tự chữ và số.</value>
+  </data>
+  <data name="QuizBattleChoiceInvalid" xml:space="preserve">
+    <value>Lựa chọn phải là số từ 0 đến 3.</value>
+  </data>
+  <data name="QuizBattleOptionsInvalid" xml:space="preserve">
+    <value>Cần đúng 4 lựa chọn.</value>
+  </data>
 </root>

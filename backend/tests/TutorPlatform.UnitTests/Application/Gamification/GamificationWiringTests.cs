@@ -168,7 +168,7 @@ public class GamificationWiringTests
         dto.XpIntoLevel.ShouldBe(200);
         dto.XpForNextLevel.ShouldBe(500);
         dto.Recent.Count.ShouldBe(10);
-        dto.Badges.Count.ShouldBe(5);
+        dto.Badges.Count.ShouldBe(6);
         dto.Badges.ShouldNotContain(b => b.Code.StartsWith("tutor_", StringComparison.Ordinal));
         dto.Badges.Single(b => b.Code == BadgeCatalog.FirstSession).Earned.ShouldBeTrue();
         dto.Badges.Single(b => b.Code == BadgeCatalog.FirstSession).AwardedAt.ShouldNotBeNull();

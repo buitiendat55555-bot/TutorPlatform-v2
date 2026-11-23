@@ -53,6 +53,14 @@ public static class DependencyInjection
         >();
         services.AddScoped<Classroom.ClassroomSweeper>();
 
+        // Quiz Battle: trạng thái phòng sống nằm trong bộ nhớ (singleton, chỉ đúng cho một instance).
+        services.AddSingleton<QuizBattle.QuizBattleRateLimiter>();
+        services.AddSingleton<
+            QuizBattle.IQuizBattleMatchStore,
+            QuizBattle.ScopedQuizBattleMatchStore
+        >();
+        services.AddSingleton<QuizBattle.QuizBattleEngine>();
+
         services.AddScoped<Ai.AiPreconditions>();
         services.AddScoped<Ai.Chat.PromptBuilder>();
         services.AddScoped<Ai.Chat.AssistantGenerator>();

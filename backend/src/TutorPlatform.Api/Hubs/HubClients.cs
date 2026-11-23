@@ -2,6 +2,7 @@ using TutorPlatform.Application.Chat;
 using TutorPlatform.Application.Classroom;
 using TutorPlatform.Application.Common.Realtime;
 using TutorPlatform.Application.Notifications;
+using TutorPlatform.Application.QuizBattle;
 
 namespace TutorPlatform.Api.Hubs;
 
@@ -51,4 +52,32 @@ public interface IClassroomHubClient
 
     /// <summary><see cref="RealtimeEventNames.SignalReceived"/>: tín hiệu WebRTC từ đối phương.</summary>
     Task SignalReceived(SignalReceivedDto signal);
+}
+
+/// <summary>Client của <see cref="QuizBattleHub"/>.</summary>
+public interface IQuizBattleHubClient
+{
+    /// <summary><see cref="RealtimeEventNames.OpponentJoined"/>: có người vào phòng bằng mã/ghép nhanh (gửi cho chủ phòng).</summary>
+    Task OpponentJoined(OpponentJoinedDto opponent);
+
+    /// <summary><see cref="RealtimeEventNames.PlayerPresenceChanged"/>: người chơi vào/mất kết nối phòng.</summary>
+    Task PlayerPresenceChanged(PlayerPresenceDto presence);
+
+    /// <summary><see cref="RealtimeEventNames.PlayerReady"/>.</summary>
+    Task PlayerReady(PlayerReadyDto ready);
+
+    /// <summary><see cref="RealtimeEventNames.MatchStarted"/>: cả hai sẵn sàng, câu đầu sau đếm ngược.</summary>
+    Task MatchStarted(MatchStartedDto started);
+
+    /// <summary><see cref="RealtimeEventNames.QuestionStarted"/>: câu hỏi (không kèm đáp án) và hạn trả lời.</summary>
+    Task QuestionStarted(QuestionStartedDto question);
+
+    /// <summary><see cref="RealtimeEventNames.OpponentAnswered"/>: đối thủ đã trả lời câu này (không lộ lựa chọn).</summary>
+    Task OpponentAnswered(OpponentAnsweredDto answered);
+
+    /// <summary><see cref="RealtimeEventNames.QuestionResult"/>: đáp án đúng, giải thích, điểm hai bên.</summary>
+    Task QuestionResult(QuestionResultDto result);
+
+    /// <summary><see cref="RealtimeEventNames.MatchFinished"/>: kết quả cuối (sau khi đã lưu CSDL).</summary>
+    Task MatchFinished(MatchFinishedDto finished);
 }

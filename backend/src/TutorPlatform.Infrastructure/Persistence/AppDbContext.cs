@@ -17,6 +17,7 @@ using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
+using TutorPlatform.Domain.QuizBattle;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
@@ -104,6 +105,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
 
+    public DbSet<QuizBattleQuestion> QuizBattleQuestions => Set<QuizBattleQuestion>();
+
+    public DbSet<QuizBattleMatch> QuizBattleMatches => Set<QuizBattleMatch>();
+
+    public DbSet<QuizBattleParticipant> QuizBattleParticipants => Set<QuizBattleParticipant>();
+
+    public DbSet<QuizBattleAnswer> QuizBattleAnswers => Set<QuizBattleAnswer>();
+
     public DbSet<TutorProfileEmbedding> TutorProfileEmbeddings => Set<TutorProfileEmbedding>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -182,6 +191,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<XpEvent> IAppDbContext.XpEvents => XpEvents;
 
     IQueryable<UserBadge> IAppDbContext.UserBadges => UserBadges;
+
+    IQueryable<QuizBattleQuestion> IAppDbContext.QuizBattleQuestions => QuizBattleQuestions;
+
+    IQueryable<QuizBattleMatch> IAppDbContext.QuizBattleMatches => QuizBattleMatches;
+
+    IQueryable<QuizBattleParticipant> IAppDbContext.QuizBattleParticipants =>
+        QuizBattleParticipants;
+
+    IQueryable<QuizBattleAnswer> IAppDbContext.QuizBattleAnswers => QuizBattleAnswers;
 
     void IAppDbContext.Add<TEntity>(TEntity entity) => Add(entity);
 

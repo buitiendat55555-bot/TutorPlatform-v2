@@ -101,6 +101,9 @@ public static class DependencyInjection
         services.TryAddSingleton(sp =>
             ClassroomSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );
+        services.TryAddSingleton(sp =>
+            QuizBattleSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
+        );
         services.AddPayments();
         services.TryAddSingleton(sp =>
             BookingSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())

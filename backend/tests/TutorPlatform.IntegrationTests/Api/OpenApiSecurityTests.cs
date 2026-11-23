@@ -121,6 +121,16 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/assignments/{id}/ai-grade",
         "POST /api/assignments/{id}/grade",
         "GET /api/classroom/sessions/{sessionId}",
+        "GET /api/quiz-battle/subjects",
+        "POST /api/quiz-battle/matches",
+        "POST /api/quiz-battle/matches/join",
+        "POST /api/quiz-battle/matches/quick",
+        "GET /api/quiz-battle/matches/mine",
+        "GET /api/quiz-battle/leaderboard",
+        "GET /api/admin/quiz-battle/questions",
+        "POST /api/admin/quiz-battle/questions",
+        "PUT /api/admin/quiz-battle/questions/{id}",
+        "POST /api/admin/quiz-battle/questions/{id}/deactivate",
     ];
 
     /// <summary>Endpoint xác thực ẩn danh — đều có rate limit (429).</summary>
@@ -181,6 +191,15 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "PUT /api/assignments/{id}/submission",
         "POST /api/assignments/{id}/ai-grade",
         "POST /api/assignments/{id}/grade",
+        "GET /api/quiz-battle/subjects",
+        "POST /api/quiz-battle/matches",
+        "POST /api/quiz-battle/matches/join",
+        "POST /api/quiz-battle/matches/quick",
+        "GET /api/quiz-battle/matches/mine",
+        "GET /api/quiz-battle/leaderboard",
+        "POST /api/admin/quiz-battle/questions",
+        "PUT /api/admin/quiz-battle/questions/{id}",
+        "POST /api/admin/quiz-battle/questions/{id}/deactivate",
     ];
 
     private static readonly HashSet<string> Anonymous =

@@ -68,10 +68,10 @@ public class GamificationRulesTests
             .ShouldBe(expected);
 
     [Fact]
-    public void Catalog_HasSevenUniqueBadges_AllWithText()
+    public void Catalog_HasEightUniqueBadges_AllWithText()
     {
-        BadgeCatalog.All.Count.ShouldBe(7);
-        BadgeCatalog.All.Select(b => b.Code).Distinct().Count().ShouldBe(7);
+        BadgeCatalog.All.Count.ShouldBe(8);
+        BadgeCatalog.All.Select(b => b.Code).Distinct().Count().ShouldBe(8);
         foreach (var badge in BadgeCatalog.All)
         {
             TutorPlatform

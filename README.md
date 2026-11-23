@@ -326,6 +326,7 @@ Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua S
 | `ws://localhost:5080/hubs/chat` | gửi tin, đang gõ, đã đọc; nhận `MessageReceived`, `TypingChanged`, `ConversationRead` |
 | `ws://localhost:5080/hubs/notifications` | nhận `NotificationReceived`, `UnreadCountChanged` |
 | `ws://localhost:5080/hubs/classroom` | `JoinSession`, vẽ/undo/xoá/lưu bảng trắng, `SendSignal` (offer/answer/ice/hangup) |
+| `ws://localhost:5080/hubs/quiz-battle` | **Quiz Battle** (chỉ `Student`): `JoinMatch`, `Ready`, `SubmitAnswer`, `LeaveMatch`; nhận `OpponentJoined`, `PlayerPresenceChanged`, `PlayerReady`, `MatchStarted`, `QuestionStarted`, `OpponentAnswered`, `QuestionResult`, `MatchFinished` |
 
 **Xác thực**: access token JWT gửi qua header `Authorization: Bearer` (client .NET/Dart hỗ trợ header) hoặc query `?access_token=<token>` — trình duyệt không đặt được header cho WebSocket/SSE, nên `@microsoft/signalr` dùng `accessTokenFactory` (tự gắn query). Query `access_token` chỉ được đọc ở đường dẫn `/hubs/*`. Token hết hạn (15 phút) ⇒ server đóng kết nối; client làm mới token rồi nối lại. Mỗi message ≤ 64 KB.
 
@@ -342,7 +343,14 @@ Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua S
 | GET | `/api/conversations/{id}/attachments/{attachmentId}` | tải tệp (chỉ thành viên hội thoại; `nosniff`, ảnh `inline` + CSP sandbox) |
 | GET | `/api/notifications?page=&pageSize=`, `/api/notifications/unread-count` | thông báo của mình |
 | POST | `/api/notifications/{id}/read`, `/api/notifications/read-all` | đánh dấu đã đọc ⇒ `UnreadCountChanged` |
-| GET | `/api/gamification/me` | XP, cấp độ, huy hiệu (cả chưa đạt) và 10 lần cộng điểm gần nhất của chính mình; XP cộng khi buổi học hoàn thành (+50 học viên và gia sư) và khi đánh giá (+10), thông báo `BadgeEarned` khi nhận huy hiệu |
+| GET | `/api/quiz-battle/subjects` | **Quiz Battle** (`Student`): môn đủ câu hỏi để chơi + số câu |
+| POST | `/api/quiz-battle/matches` (`{subjectKey?}`) | `Student` tạo phòng riêng ⇒ `{matchId, code, ...}` (mã 6 ký tự); tối đa 3 trận đang mở (429 `quiz_battle.too_many_open_matches`); thiếu câu hỏi 409 `quiz_battle.not_enough_questions` |
+| POST | `/api/quiz-battle/matches/join` (`{code}`) | vào phòng bằng mã; 404 `quiz_battle.match_not_found`, 400 `quiz_battle.cannot_join_own`, 409 `quiz_battle.match_full`/`match_unavailable`; chủ phòng nhận `OpponentJoined` qua hub |
+| POST | `/api/quiz-battle/matches/quick` (`{subjectKey?}`) | ghép nhanh: vào phòng chờ công khai cùng môn hoặc tạo phòng và chờ |
+| GET | `/api/quiz-battle/matches/mine?page=&pageSize=` | lịch sử trận của tôi (đối thủ, điểm hai bên, `Win`/`Loss`/`Draw`) |
+| GET | `/api/quiz-battle/leaderboard?period=week\|all&page=&pageSize=` | bảng xếp hạng (tên hiển thị, số thắng, tổng điểm; không lộ email); chỉ tính trận chơi hết |
+| GET/POST/PUT | `/api/admin/quiz-battle/questions[/{id}]`, `POST .../{id}/deactivate` | `Admin` quản lý ngân hàng câu hỏi (seed sẵn ≥ 40 câu tiếng Việt) |
+| GET | `/api/gamification/me` | XP, cấp độ, huy hiệu (cả chưa đạt) và 10 lần cộng điểm gần nhất của chính mình; XP cộng khi buổi học hoàn thành (+50 học viên và gia sư), khi đánh giá (+10) và khi chơi hết một trận Quiz Battle (+10, thắng thêm +25; huy hiệu `first_battle_win`), thông báo `BadgeEarned` khi nhận huy hiệu |
 | POST | `/api/bookings/{bookingId}/assignments` (`{title, instructions, dueAt}`) | **Gia sư** của lịch giao bài (lịch đã trả/xác nhận/hoàn thành; tối đa 20 bài chưa chấm xong/lịch) → 201 `AssignmentDto`; thông báo `AssignmentAssigned` cho học viên |
 | GET | `/api/assignments?status=&page=&pageSize=` | bài tập của tôi (học viên: của mình; gia sư: bài mình giao), mới nhất trước, `status` = `Open`/`Submitted`/`Graded` → `PagedResult<AssignmentSummaryDto>` |
 | GET | `/api/assignments/{id}` | chi tiết bài (đề, bài nộp, điểm AI, điểm cuối, tên hai bên, môn); chỉ hai bên của bài, người khác 404 |
@@ -362,6 +370,10 @@ Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua S
 | `Classroom:JoinBeforeMinutes`, `Classroom:JoinAfterMinutes` | `15`, `30` | cửa sổ vào phòng `[giờ bắt đầu − 15′, giờ kết thúc + 30′]` |
 | `Classroom:DrawEventsPerSecond`, `Classroom:SignalEventsPerSecond` | `60`, `50` | giới hạn sự kiện bảng trắng / signaling mỗi kết nối |
 | `Classroom:IceServers` | STUN `stun:stun.l.google.com:19302` | danh sách `{Urls[], Username?, Credential?}`; TURN thêm qua user-secrets/biến môi trường, vd. `Classroom__IceServers__1__Urls__0`, `Classroom__IceServers__1__Username`, `Classroom__IceServers__1__Credential` — **không commit credential** |
+| `QuizBattle:QuestionSeconds`, `QuizBattle:ResultPauseSeconds`, `QuizBattle:CountdownSeconds` | `20`, `4`, `3` | thời gian trả lời mỗi câu / nghỉ giữa câu / đếm ngược trước câu đầu (giây) |
+| `QuizBattle:DisconnectGraceSeconds`, `QuizBattle:QuestionCount` | `30`, `5` | chờ nối lại khi mất kết nối giữa trận (quá hạn ⇒ xử thua, không XP) / số câu mỗi trận |
+| `QuizBattle:MaxOpenMatchesPerUser`, `QuizBattle:StaleMinutes` | `3`, `15` | số trận đang mở tối đa mỗi người / phòng chờ-trận quá hạn thì tự hết hạn |
+| `QuizBattle:ActionsPerWindow`, `QuizBattle:ActionWindowSeconds` | `20`, `10` | giới hạn thao tác hub (`JoinMatch`/`Ready`/`SubmitAnswer`) mỗi người |
 | `Classroom:FallbackMeetingBaseUrl` | `https://meet.jit.si/` | gốc link phòng dự phòng khi P2P không nối được; bỏ trống ⇒ không có link |
 
 Thử nhanh với dữ liệu demo: đăng nhập `khanhlinh.le@demo.tutorplatform.local` và `quan.tran@demo.tutorplatform.local` ở hai trình duyệt → `GET /api/conversations` (đã có hội thoại mẫu) → gửi tin qua hub hoặc REST, bên kia nhận `MessageReceived`. Chỉ có STUN thì một số mạng (NAT đối xứng, mạng công ty chặn UDP) không gọi video P2P được — dùng `fallbackMeetingUrl`. Trạng thái realtime (presence, bảng trắng) nằm trong bộ nhớ một instance; chạy nhiều instance cần Redis backplane (Backlog).

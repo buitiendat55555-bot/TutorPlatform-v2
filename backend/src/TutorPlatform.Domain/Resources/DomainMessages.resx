@@ -456,4 +456,31 @@
   <data name="BlogInvalidTags" xml:space="preserve">
     <value>Tối đa 5 nhãn, mỗi nhãn không quá 30 ký tự (chữ, số, khoảng trắng, gạch ngang hoặc gạch dưới).</value>
   </data>
+  <data name="QuizBattleInvalidSubject" xml:space="preserve">
+    <value>Khoá môn học không hợp lệ (chữ thường không dấu, số, gạch ngang, tối đa 50 ký tự).</value>
+  </data>
+  <data name="QuizBattleInvalidGrade" xml:space="preserve">
+    <value>Khoá cấp học không hợp lệ (chữ thường không dấu, số, gạch ngang, tối đa 50 ký tự).</value>
+  </data>
+  <data name="QuizBattleInvalidText" xml:space="preserve">
+    <value>Nội dung câu hỏi là bắt buộc và không quá 500 ký tự.</value>
+  </data>
+  <data name="QuizBattleInvalidOptions" xml:space="preserve">
+    <value>Câu hỏi cần đúng 4 lựa chọn khác nhau, mỗi lựa chọn không rỗng và không quá 200 ký tự.</value>
+  </data>
+  <data name="QuizBattleInvalidCorrectIndex" xml:space="preserve">
+    <value>Đáp án đúng phải là số từ 0 đến 3.</value>
+  </data>
+  <data name="QuizBattleInvalidExplanation" xml:space="preserve">
+    <value>Phần giải thích là bắt buộc và không quá 500 ký tự.</value>
+  </data>
+  <data name="QuizBattleInvalidMatch" xml:space="preserve">
+    <value>Trận đấu không hợp lệ.</value>
+  </data>
+  <data name="QuizBattleInvalidState" xml:space="preserve">
+    <value>Trận đấu không ở trạng thái cho phép thao tác này.</value>
+  </data>
+  <data name="QuizBattleInvalidResult" xml:space="preserve">
+    <value>Kết quả trận đấu không hợp lệ.</value>
+  </data>
 </root>

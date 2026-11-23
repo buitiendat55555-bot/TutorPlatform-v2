@@ -95,7 +95,8 @@ public sealed class GamificationService(
             CountOf(counts, XpKind.SessionCompleted),
             CountOf(counts, XpKind.ReviewGiven),
             CountOf(counts, XpKind.AssignmentSubmitted),
-            best
+            best,
+            CountOf(counts, XpKind.QuizBattleWon)
         );
     }
 

@@ -14,4 +14,10 @@ public enum XpKind
 
     /// <summary>Bài tập được chấm (học viên và gia sư, ref = id bài tập).</summary>
     AssignmentGraded = 3,
+
+    /// <summary>Học viên chơi hết một trận Quiz Battle (ref = id trận; trận bị bỏ dở không tính).</summary>
+    QuizBattlePlayed = 4,
+
+    /// <summary>Học viên thắng một trận Quiz Battle (ref = id trận; hoà không tính).</summary>
+    QuizBattleWon = 5,
 }

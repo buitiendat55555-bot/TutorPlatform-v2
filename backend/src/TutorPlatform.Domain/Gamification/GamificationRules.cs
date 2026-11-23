@@ -5,7 +5,8 @@ public sealed record XpStats(
     int SessionsCompleted,
     int ReviewsGiven,
     int AssignmentsSubmitted,
-    decimal? BestScore
+    decimal? BestScore,
+    int BattlesWon = 0
 );
 
 /// <summary>Cấp độ tính từ tổng XP.</summary>
@@ -23,6 +24,8 @@ public static class GamificationRules
     public const int AssignmentGradedStudentPoints = 15;
     public const int AssignmentGradedStudentGoodPoints = 30;
     public const int AssignmentGradedTutorPoints = 10;
+    public const int QuizBattlePlayedPoints = 10;
+    public const int QuizBattleWonPoints = 25;
 
     /// <summary>Điểm bài tập (thang 10) từ mức này trở lên được thưởng <see cref="AssignmentGradedStudentGoodPoints"/>.</summary>
     public const decimal GoodScoreThreshold = 8m;
@@ -40,6 +43,8 @@ public static class GamificationRules
             XpKind.AssignmentGraded => score >= GoodScoreThreshold
                 ? AssignmentGradedStudentGoodPoints
                 : AssignmentGradedStudentPoints,
+            XpKind.QuizBattlePlayed => QuizBattlePlayedPoints,
+            XpKind.QuizBattleWon => QuizBattleWonPoints,
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
 
@@ -73,6 +78,7 @@ public static class GamificationRules
             BadgeCatalog.FirstReview => stats.ReviewsGiven >= 1,
             BadgeCatalog.FirstSubmission => stats.AssignmentsSubmitted >= 1,
             BadgeCatalog.HighScorer => stats.BestScore >= BadgeCatalog.HighScoreThreshold,
+            BadgeCatalog.FirstBattleWin => stats.BattlesWon >= 1,
             BadgeCatalog.TutorFirstSession => stats.SessionsCompleted >= 1,
             BadgeCatalog.TutorTenSessions => stats.SessionsCompleted >= 10,
             _ => false,

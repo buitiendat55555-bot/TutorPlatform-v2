@@ -18,6 +18,7 @@ public static class BadgeCatalog
     public const string FirstReview = "first_review";
     public const string FirstSubmission = "first_submission";
     public const string HighScorer = "high_scorer";
+    public const string FirstBattleWin = "first_battle_win";
     public const string TutorFirstSession = "tutor_first_session";
     public const string TutorTenSessions = "tutor_ten_sessions";
 
@@ -31,6 +32,7 @@ public static class BadgeCatalog
         new(FirstReview, BadgeAudience.Student),
         new(FirstSubmission, BadgeAudience.Student),
         new(HighScorer, BadgeAudience.Student),
+        new(FirstBattleWin, BadgeAudience.Student),
         new(TutorFirstSession, BadgeAudience.Tutor),
         new(TutorTenSessions, BadgeAudience.Tutor),
     ];
