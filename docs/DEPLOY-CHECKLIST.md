@@ -243,6 +243,7 @@ Các mục audit GĐ8 (`docs/security-audit-phase-8.md`) chưa kiểm được v
 Refresh token của web chuyển từ `localStorage` sang cookie HttpOnly `tp_rt` (ADR 0017, phần B). Mobile không đổi (không gửi `X-Client: web`). **Chỉ bật khi web và API cùng site** (domain tuỳ chỉnh); với `*.pages.dev` + `*.onrender.com` nên giữ tắt.
 
 - [ ] Render: `Auth__RefreshCookie__Enabled=true`.
+- [ ] **CẢNH BÁO cross-site**: Cloudflare Pages (`*.pages.dev`) và Render (`*.onrender.com`) là **cross-site** (khác site đăng ký). Cookie refresh BẮT BUỘC `SameSite=None; Secure`; với `Lax`/`Strict` trình duyệt **không gửi cookie trong XHR/fetch cross-site** ⇒ refresh luôn 401 và người dùng bị đăng xuất sau 15 phút. Chỉ dùng `Lax` khi web và API cùng site (domain tuỳ chỉnh, `Domain=.example.com`).
 - [ ] Render: `Auth__RefreshCookie__SameSite` = `Lax` nếu cùng site (kèm `Auth__RefreshCookie__Domain=.example.com`); `None` nếu buộc phải cross-site (Secure tự bật ngoài Development).
 - [ ] Render: `Cors__AllowedOrigins__0=https://<origin web chính xác>` (không `*`, không dấu `/` cuối). Thiếu/sai ⇒ API không khởi động hoặc refresh/logout trả 403 `auth.cookie_request_rejected`.
 - [ ] Cloudflare Pages: `VITE_REFRESH_COOKIE=true` rồi **build lại** (biến build, nhúng vào JS). CSP `connect-src` không cần đổi.

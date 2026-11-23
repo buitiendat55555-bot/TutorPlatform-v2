@@ -36,6 +36,14 @@ public static class SecurityHeaders
         "/api/admin/ai",
         // Danh sách người dùng (email, họ tên) của admin.
         "/api/admin/users",
+        // Mọi nhóm quản trị (hiện có và sẽ thêm): dữ liệu người dùng/tiền/nội dung chưa công bố.
+        "/api/admin",
+        // Bài tập (đề, bài nộp, điểm), game hoá (XP, huy hiệu), mã giảm giá, Quiz Battle, token thiết bị push.
+        "/api/assignments",
+        "/api/gamification",
+        "/api/coupons",
+        "/api/quiz-battle",
+        "/api/devices",
     ];
 
     /// <summary>Đặt NGOÀI CÙNG pipeline để áp cho cả response lỗi, 401/403, 429.</summary>

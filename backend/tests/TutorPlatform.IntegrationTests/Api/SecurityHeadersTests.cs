@@ -74,6 +74,15 @@ public class SecurityHeadersTests(ApiFactory factory)
     [InlineData("/api/ai/conversations")]
     [InlineData("/api/admin/ai/overview")]
     [InlineData("/api/admin/users")]
+    [InlineData("/api/admin/coupons")]
+    [InlineData("/api/admin/blog/posts")]
+    [InlineData("/api/admin/email/test")]
+    [InlineData("/api/admin/quiz-battle/questions")]
+    [InlineData("/api/assignments")]
+    [InlineData("/api/gamification/me")]
+    [InlineData("/api/coupons/validate")]
+    [InlineData("/api/quiz-battle/matches")]
+    [InlineData("/api/devices")]
     public async Task AiAndAdminUserPaths_HaveNoStore(string path)
     {
         // Không cần đăng nhập: 401 từ StatusCodePages cũng phải mang no-store (header đặt theo đường dẫn).
@@ -83,6 +92,21 @@ public class SecurityHeadersTests(ApiFactory factory)
 
         ShouldHaveBaseHeaders(response);
         IsNoStore(response).ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("/api/blog")]
+    [InlineData("/api/config")]
+    [InlineData("/api/tutors")]
+    [InlineData("/api/catalog/subjects")]
+    public async Task PublicPaths_DoNotGetNoStore(string path)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(path, Ct);
+
+        ShouldHaveBaseHeaders(response);
+        IsNoStore(response).ShouldBeFalse();
     }
 
     [Fact]
