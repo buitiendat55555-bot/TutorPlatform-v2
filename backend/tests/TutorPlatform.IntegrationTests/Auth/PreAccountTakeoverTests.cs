@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using TutorPlatform.Application.Auth.Abstractions;
+using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.IntegrationTests.Infrastructure;
 
@@ -126,5 +128,43 @@ public class PreAccountTakeoverTests(ApiFactory factory) : DatabaseTest(factory)
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await AuthApi.ReadProblemCodeAsync(response)).ShouldBe("auth.invalid_token");
+    }
+
+    [Fact]
+    public async Task GoogleLinking_ClearsRevocationCache_OldStampRejectedAndNewTokenAcceptedImmediately()
+    {
+        using (var register = await Api.RegisterAsync(VictimEmail, AttackerPassword))
+        {
+            register.StatusCode.ShouldBe(HttpStatusCode.Created);
+        }
+
+        string oldHash;
+        Guid userId;
+        await using (var scope = Factory.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+            var user = (await users.FindByEmailAsync(VictimEmail))!;
+            userId = user.Id;
+            var signingKey = scope
+                .ServiceProvider.GetRequiredService<IOptions<JwtOptions>>()
+                .Value.SigningKey;
+            oldHash = SecurityStampClaim.Compute(user.SecurityStamp!, signingKey);
+        }
+
+        // Làm nóng đệm kiểm tra thu hồi bằng stamp cũ (như một request mang token cũ vừa đi qua).
+        var checker = Factory.Services.GetRequiredService<AccessTokenStatusChecker>();
+        (await checker.IsActiveAsync(userId, oldHash, Ct)).ShouldBeTrue();
+
+        var google = Factory.Google.Issue(
+            new GoogleUserInfo("sub-nannhan2", VictimEmail, true, "Nạn Nhân")
+        );
+        using var googleLogin = await Api.GoogleLoginAsync(google);
+        googleLogin.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var auth = (await googleLogin.Content.ReadFromJsonAsync<AuthResponse>(Ct))!;
+
+        // Ngay lập tức (không chờ hết hạn đệm): stamp cũ bị từ chối, token mới dùng được.
+        (await checker.IsActiveAsync(userId, oldHash, Ct)).ShouldBeFalse();
+        using var me = await Api.GetMeAsync(auth.AccessToken);
+        me.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 }
