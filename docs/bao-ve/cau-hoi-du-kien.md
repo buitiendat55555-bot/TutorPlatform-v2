@@ -1,6 +1,6 @@
 # Câu hỏi dự kiến khi bảo vệ
 
-Mỗi câu có câu trả lời ngắn và nơi dẫn chứng (ADR, sơ đồ, tài liệu). Số liệu chỉ lấy từ [../PROGRESS.md](../PROGRESS.md) và [ADR 0013](../adr/0013-rag-pgvector.md), [ADR 0014](../adr/0014-model-va-phan-cung.md); không có số nào ngoài các nguồn đó. Hai điều cần nói thẳng, không né: **TTFT dưới 3 giây chưa đạt** và **chạy offline lớp (c), tắt Wi-Fi thật, chưa làm**. Xem thêm mục "Ba hạn chế" trong [kich-ban-demo.md](kich-ban-demo.md).
+Mỗi câu có câu trả lời ngắn và nơi dẫn chứng (ADR, sơ đồ, tài liệu). Số liệu chỉ lấy từ [../PROGRESS.md](../PROGRESS.md), [../BAO-CAO-DEM.md](../BAO-CAO-DEM.md) và [ADR 0013](../adr/0013-rag-pgvector.md), [ADR 0014](../adr/0014-model-va-phan-cung.md); không có số nào ngoài các nguồn đó. Hai điều cần nói thẳng, không né: **TTFT dưới 3 giây chưa đạt** và **chạy offline lớp (c), tắt Wi-Fi thật, chưa làm**. Xem thêm mục "Ba hạn chế" trong [kich-ban-demo.md](kich-ban-demo.md).
 
 ## Kiến trúc và công nghệ
 
@@ -22,7 +22,7 @@ Chỉ bằng EF Core migration (cấm `ExecuteSqlRaw` để ALTER lúc khởi đ
 Identity + JWT 15 phút; refresh token mờ 256 bit, chỉ lưu SHA-256, xoay vòng mỗi lần dùng, phát hiện dùng lại sau 30 giây ân hạn thì thu hồi cả chuỗi. Không dùng cookie vì mobile không có cookie jar tự nhiên và web khác domain với API sẽ cần `SameSite=None` cùng chống CSRF. Dẫn chứng: [ADR 0002](../adr/0002-xac-thuc-jwt-refresh-token.md).
 
 **6. Lưu token trên web có an toàn không?**
-Access token chỉ trong bộ nhớ; refresh token ở `localStorage`, nên rủi ro là XSS đọc được. Giảm nhẹ bằng CSP chặt sinh lúc build (`script-src 'self'`). Phương án cookie HttpOnly đã cân nhắc nhưng để backlog vì kéo theo CSRF và cookie bên thứ ba. Mobile dùng secure storage (Keystore/Keychain). Dẫn chứng: [ADR 0010](../adr/0010-luu-token-tren-web.md), [ADR 0011](../adr/0011-luu-token-tren-mobile.md).
+Access token chỉ trong bộ nhớ; refresh token ở `localStorage`, nên rủi ro là XSS đọc được. Giảm nhẹ bằng CSP chặt sinh lúc build (`script-src 'self'`). Phương án cookie HttpOnly nay đã cài nhưng **tắt mặc định** (xem câu 41). Mobile dùng secure storage (Keystore/Keychain). Dẫn chứng: [ADR 0010](../adr/0010-luu-token-tren-web.md), [ADR 0011](../adr/0011-luu-token-tren-mobile.md).
 
 **7. Chống truy cập tài nguyên của người khác (IDOR) thế nào?**
 Id người dùng luôn lấy từ claim `sub`, không nhận từ client; mọi truy vấn lọc theo chủ sở hữu và trả 404 (không phải 403) để không lộ sự tồn tại. Có kiểm cả ở tầng AI: tài liệu chỉ đọc được khi của mình hoặc thuộc buổi học đã thanh toán của mình. Dẫn chứng: [ADR 0002](../adr/0002-xac-thuc-jwt-refresh-token.md), [ADR 0013](../adr/0013-rag-pgvector.md), [README](../../README.md).
@@ -99,22 +99,54 @@ Hội thoại là riêng tư theo chủ sở hữu. Log chỉ ghi model, chế �
 ## Chất lượng, kiểm thử, triển khai
 
 **29. Kiểm thử gồm những gì, kết quả bao nhiêu?**
-Theo PROGRESS giai đoạn 7 (2026-11-12): backend unit 1303/1303, integration 777/777 (Testcontainers PostgreSQL), bộ eval AI không cần Ollama 26/26, tổng 2106 đạt, 0 lỗi, build 0 cảnh báo. Giai đoạn 5: web vitest 352/352, Playwright E2E 31/31 (tìm, đặt, thanh toán, chat 2 tab, axe WCAG AA 14 trang). Giai đoạn 6: Flutter `analyze` sạch, 471 test đạt. Đây là số tại các mốc đó, không phải chạy lại hôm nay. Dẫn chứng: [PROGRESS](../PROGRESS.md).
+Theo PROGRESS giai đoạn 7 (2026-11-12): backend unit 1303/1303, integration 777/777 (Testcontainers PostgreSQL), bộ eval AI không cần Ollama 26/26, tổng 2106 đạt, 0 lỗi, build 0 cảnh báo. Giai đoạn 5: web vitest 352/352, Playwright E2E 31/31 (tìm, đặt, thanh toán, chat 2 tab, axe WCAG AA 14 trang). Giai đoạn 6: Flutter `analyze` sạch, 471 test đạt. Lần chạy toàn nhánh mới nhất (sau blog, [BAO-CAO-DEM](../BAO-CAO-DEM.md)): backend 1595 unit, 944 integration, 26 eval; web Vitest 535; mobile 689 đạt, 18 bỏ qua; E2E 77/77 (trước blog). Đây là số tại các mốc đó, **chưa có lần chạy tổng hợp sau Quiz Battle**. Dẫn chứng: [PROGRESS](../PROGRESS.md).
 
 **30. Vì sao test chạy trong Docker?**
 Máy dev Windows có Smart App Control chặn nạp DLL vừa build (lỗi chính sách máy, không phải lỗi code), nên có `backend/scripts/test-in-docker.sh` chạy giống CI; Flutter cũng chạy trong container vì `flutter_tester.exe` bị chặn. Dẫn chứng: [HUONG-DAN-CHAY](../HUONG-DAN-CHAY.md) mục sự cố.
 
 **31. Triển khai công khai thế nào và giới hạn?**
-Dựng miễn phí: Neon (Postgres + pgvector), Render Free (API, ngủ sau 15 phút, đĩa tạm), Cloudflare Pages (web), Cloudflare Tunnel + Caddy kiểm header bí mật để API đến Ollama trên máy nhà, APK qua GitHub Releases. Đã có đủ tệp cấu hình và workflow tự bỏ qua khi thiếu khoá, nhưng **chưa được triển khai thật** vì cần tài khoản của người dùng. Buổi bảo vệ chạy hoàn toàn trên máy. Dẫn chứng: [trien-khai](../diagrams/trien-khai.md), [DEPLOY-CHECKLIST](../DEPLOY-CHECKLIST.md).
+Dựng miễn phí: Neon (Postgres + pgvector), Render Free (API, ngủ sau 15 phút, đĩa tạm), Cloudflare Pages (web), Cloudflare Tunnel + Caddy kiểm header bí mật để API đến Ollama trên máy nhà, APK qua GitHub Releases. Đã có đủ tệp cấu hình và workflow tự bỏ qua khi thiếu khoá, nhưng Đã triển khai thật Neon, Render và Cloudflare Pages (đăng nhập admin và 6 tài khoản demo chạy được); chưa làm VNPay sandbox thật, Tunnel cho Ollama, Brevo, GitHub secrets, APK trên Releases; bản cloud chưa có chức năng mới vì 5 migration chưa áp. Buổi bảo vệ chạy hoàn toàn trên máy. Dẫn chứng: [trien-khai](../diagrams/trien-khai.md), [DEPLOY-CHECKLIST](../DEPLOY-CHECKLIST.md).
 
 **32. Mobile đã chạy thật chưa? Còn thiếu gì?**
 Đã chạy trên Android emulator với backend thật ở giai đoạn 6 (đăng nhập, đặt lịch, thanh toán WebView, ví, chat hai chiều, thông báo realtime). Còn thiếu: thông báo đẩy FCM, video hai chiều chưa kiểm, ảnh emulator cho màn AI chưa chụp (emulator không boot trên máy 16 GB sau đó; ảnh là golden test), chưa có ghi nhận chạy trên iOS. Dẫn chứng: [PROGRESS](../PROGRESS.md) giai đoạn 6 và 7, [ADR 0011](../adr/0011-luu-token-tren-mobile.md).
 
 **33. Hạn chế và hướng phát triển?**
-Hạn chế thật: TTFT chưa đạt 3 s; offline lớp (c) chưa làm; chưa thử VNPay sandbox thật, camera qua NAT/TURN, bản cloud; Whisper tiếng Việt chưa đo; realtime một instance; tệp trên Render mất khi khởi động lại (chưa có Cloudinary); chưa có FCM, Sentry; đăng nhập Google chưa có ở web/mobile. Hướng phát triển: GPU 8 GB hoặc giảm số đoạn RAG để đạt TTFT, Redis backplane, hoàn tiền qua API VNPay, TURN riêng, viewer tài liệu trong ứng dụng. Dẫn chứng: [PROGRESS](../PROGRESS.md), [ADR 0014](../adr/0014-model-va-phan-cung.md), [DEPLOY-CHECKLIST](../DEPLOY-CHECKLIST.md).
+Hạn chế thật: TTFT chưa đạt 3 s; offline lớp (c) chưa làm; chưa thử VNPay sandbox thật, Google Client ID thật, camera qua NAT/TURN; bản cloud chưa cập nhật chức năng mới; Whisper tiếng Việt chưa đo; realtime một instance; tệp trên Render mất khi khởi động lại (chưa có Cloudinary); chưa có FCM, Sentry; chưa chạy các màn mới trên emulator hay thiết bị thật. Hướng phát triển: GPU 8 GB hoặc giảm số đoạn RAG để đạt TTFT, Redis backplane, hoàn tiền qua API VNPay, TURN riêng, backplane cho Quiz Battle nhiều instance, eval cho AI chấm bài. Dẫn chứng: [PROGRESS](../PROGRESS.md), [ADR 0014](../adr/0014-model-va-phan-cung.md), [DEPLOY-CHECKLIST](../DEPLOY-CHECKLIST.md).
 
 **34. Điểm nào của đồ án là đóng góp chính so với bản cũ?**
 Từ MVC đơn khối gọi AI cloud sang hệ thống có API sạch, ví escrow ghi sổ kép đối soát được, realtime, ứng dụng di động, và trợ giảng AI cục bộ có RAG kèm trích dẫn kiểm được và bộ đánh giá đo lường. Dẫn chứng: [ADR 0001](../adr/0001-monorepo-clean-architecture.md), [ADR 0006](../adr/0006-vi-escrow-so-cai-ghi-so-kep.md), [ADR 0013](../adr/0013-rag-pgvector.md).
 
 **35. Dữ liệu demo có "thật" không? Thời gian lưu thế nào?**
 Dữ liệu là seed giả (tài khoản `demo.tutorplatform.local`, thanh toán qua cổng giả lập), tính thời gian tương đối theo lúc seed nên cần chạy `reset-demo` trước buổi bảo vệ. Thời gian lưu UTC (`DateTimeOffset`) và hiển thị theo `Asia/Ho_Chi_Minh`; tiền dùng `decimal`/số nguyên VND, không dùng số thực. Dẫn chứng: [HUONG-DAN-CHAY](../HUONG-DAN-CHAY.md), [../../README.md](../../README.md) mục Seed dữ liệu.
+
+## Chức năng mở rộng và bảo mật nâng cao
+
+**36. Mã giảm giá ảnh hưởng thế nào đến sổ cái? Ai chịu phần giảm?**
+Học viên trả `gross - discount`, gia sư nhận như không có mã, **nền tảng chịu phần giảm**. Phần giảm ghi bằng tài khoản hệ thống `PromotionExpense` trong đúng một journal `Release`, nên mọi journal vẫn cân bằng 0 và kiểm toàn vẹn không đổi; lãi gộp thực là `PlatformRevenue + PromotionExpense`. Hoàn tiền trả đúng số học viên đã trả. Dẫn chứng: [ADR 0016](../adr/0016-ngu-nghia-tien-cua-coupon.md), [seq-ma-giam-gia](../diagrams/seq-ma-giam-gia.md).
+
+**37. Hai người cùng dùng nốt lượt cuối của một mã thì sao? Có dò mã được không?**
+Áp mã nằm trong cùng giao dịch tạo lịch và khoá dòng mã (`FOR NO KEY UPDATE`) nên không vượt giới hạn; test 6 yêu cầu song song khi còn 2 lượt cho đúng 2 thành công. Kiểm mã bị giới hạn 10 lần mỗi phút và mọi lỗi (không có, tắt, chưa tới hạn) cùng trả `coupon.not_found`. Hạn chế thật: học viên luôn trả tối thiểu 10.000 đồng, mỗi lịch một mã, IPN đến muộn sau khi lịch hết hạn không khôi phục lượt, và **chưa thử với VNPay sandbox thật**. Dẫn chứng: ADR 0016.
+
+**38. Điểm AI chấm bài có đáng tin không? Học viên bị tính điểm theo AI à?**
+Không. Điểm AI (`ai_score`) chỉ để tham khảo và giao diện ghi rõ; điểm chốt (`final_score`) luôn do gia sư nhập, và chỉ điểm chốt kích hoạt XP chấm bài. AI lỗi (tắt, ngoại tuyến, sai schema JSON) thì không lưu gì. Nói thẳng: prompt chấm chưa có bộ eval chất lượng và chưa thử với Ollama thật, nên chưa có số liệu độ chính xác. Dẫn chứng: [seq-bai-tap](../diagrams/seq-bai-tap.md).
+
+**39. Quiz Battle chống gian lận thế nào? Mất mạng giữa trận thì sao?**
+Server giữ đáp án đúng và đồng hồ; câu hỏi gửi không kèm đáp án; đáp án chỉ nhận lần đầu và trước hạn; client chỉ đếm ngược từ `deadline`. Mất kết nối quá 30 giây thì xử thua, người còn lại không được cộng XP và không vào bảng xếp hạng để chống farm bằng hai tài khoản; nối lại trong hạn thì nhận lại câu đang mở. Người không thuộc trận không được vào group nhận sự kiện (chống IDOR). Dẫn chứng: [ADR 0018](../adr/0018-quiz-battle.md), [seq-quiz-battle](../diagrams/seq-quiz-battle.md).
+
+**40. Quiz Battle chạy nhiều instance được không? Khởi động lại API thì sao?**
+Chưa. Trạng thái trận sống trong bộ nhớ một instance (giống bảng trắng); nhiều instance cần sticky session hoặc backplane và chuyển trạng thái phòng sang nơi dùng chung. Khởi động lại giữa trận thì trận đó bị đóng `Abandoned`, không XP; chấp nhận được cho một trò chơi ngắn và vì Render Free chạy một instance. CSDL chỉ giữ kết quả cuối, ghi một lần trong một giao dịch. Dẫn chứng: ADR 0018.
+
+**41. "Thu hồi token" là gì? Vì sao refresh cookie HttpOnly lại tắt mặc định?**
+Access token mang claim `sst` (HMAC của security stamp), được kiểm ở `OnTokenValidated` với cache tối đa 60 giây; khoá tài khoản hoặc đặt lại mật khẩu thì token cũ nhận 401 ngay trên cùng instance, thay vì sống tới 15 phút. Refresh cookie HttpOnly đã cài (có chống CSRF bằng header `X-Client` và kiểm `Origin`) nhưng tắt mặc định vì web (`*.pages.dev`) và API (`*.onrender.com`) khác site: cookie bên thứ ba bị Safari/Firefox chặn nên đăng nhập có thể hỏng im lặng; cần domain cùng site trước khi bật. Chưa thử trên trình duyệt thật. Dẫn chứng: [ADR 0017](../adr/0017-refresh-token-cookie.md).
+
+**42. Thu hồi token còn lỗ hổng nào?**
+Ba điểm đã ghi: (a) kết nối SignalR đang mở không bị cắt (chỉ kết nối mới bị từ chối); (b) token phát hành trước khi có claim `sst` sống tới hết 15 phút, một lần khi triển khai; (c) nếu CSDL lỗi khi tra cứu thì coi token còn hiệu lực (fail-open có chủ đích, có log cảnh báo) để sự cố thoáng qua không đá người dùng hợp lệ ra. Hiện chạy một instance nên bộ nhớ đệm không lệch. Dẫn chứng: ADR 0017.
+
+**43. Gamification chống cộng XP trùng thế nào?**
+`xp_events` có chỉ mục duy nhất `(user_id, kind, ref_id)`, XP và huy hiệu ghi trong cùng giao dịch với sự kiện gốc (hoàn thành buổi, đánh giá, nộp và chấm bài, Quiz Battle), nên thử lại hay xử lý lặp không cộng hai lần. Cấp = `floor(sqrt(XP/100)) + 1`. Dẫn chứng: [erd](../diagrams/erd.md) mục 5.
+
+**44. Blog có nguy cơ XSS không? Ảnh bìa lấy từ đâu?**
+Server không render HTML; web dùng `react-markdown` và mobile `flutter_markdown_plus`, bỏ HTML thô, liên kết chỉ http, https, mailto, ảnh chỉ https, không dùng WebView. Đánh đổi thật: CSP web mở `img-src https:` để hiện ảnh bìa từ host bất kỳ, nên chủ host ảnh thấy được IP người xem; có thể siết lại trong `web/build/pagesHeaders.ts`. Blog trên mobile chỉ đọc.
+
+**45. Đăng nhập Google đã chạy thật chưa?**
+Có đủ mã ở backend (`POST /api/auth/google`), web (Google Identity Services) và mobile (`google_sign_in` 7) và có test với bộ kiểm token giả; nút ẩn khi chưa cấu hình Client ID. **Chưa thử với Client ID thật** vì cần tạo trong Google Cloud Console. Dẫn chứng: [VIEC-CUA-TOI](../VIEC-CUA-TOI.md), [BAO-CAO-DEM](../BAO-CAO-DEM.md).
