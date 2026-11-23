@@ -17,4 +17,7 @@ public static class Policies
 
     /// <summary>Dùng trợ giảng AI (học viên hoặc gia sư) — admin không đọc nội dung học tập của người dùng.</summary>
     public const string AiUser = "AiUser";
+
+    /// <summary>Xem bài tập của mình (học viên hoặc gia sư); admin không xem bài tập của người dùng.</summary>
+    public const string AssignmentUser = "AssignmentUser";
 }

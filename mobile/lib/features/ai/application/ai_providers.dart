@@ -12,6 +12,7 @@ import 'package:tutorplatform/features/ai/data/dto/ai_conversation.dart';
 import 'package:tutorplatform/features/ai/data/dto/ai_document.dart';
 import 'package:tutorplatform/features/ai/data/dto/ai_status.dart';
 import 'package:tutorplatform/features/ai/data/dto/study_item.dart';
+import 'package:tutorplatform/features/ai/domain/document_view.dart';
 
 const int aiPageSize = 20;
 
@@ -141,8 +142,67 @@ final studyItemProvider = FutureProvider.autoDispose.family<StudyItem, String>((
   return ref.read(aiRepositoryProvider).studyItem(id);
 });
 
-/// Đoạn tài liệu mở từ trích dẫn: `(documentId, chunkId)`.
-final chunkProvider = FutureProvider.autoDispose
-    .family<DocumentChunk, (String, String)>(
-      (ref, key) => ref.read(aiRepositoryProvider).chunk(key.$1, key.$2),
-    );
+/// Nội dung trình xem tài liệu. Backend chưa có API liệt kê đoạn/toàn văn:
+/// ghi chú (và .md/.txt) đọc toàn văn qua `GET .../file`; PDF/DOCX chỉ có các
+/// đoạn đã biết id (từ trích dẫn) qua `GET .../chunks/{id}`.
+final documentViewProvider = FutureProvider.autoDispose
+    .family<DocumentViewData, DocumentViewArgs>((ref, args) async {
+      ref.watch(currentUserIdProvider);
+      final repo = ref.read(aiRepositoryProvider);
+      final doc = await repo.document(args.documentId);
+      if (doc.status != DocumentStatus.ready) {
+        return DocumentViewData(document: doc, blocks: const []);
+      }
+      final ids = {...args.chunkIds, ?args.focusChunkId}.toList();
+      Future<DocumentChunk?> load(String id) async {
+        try {
+          return await repo.chunk(doc.id, id);
+        } on Object {
+          return null;
+        }
+      }
+
+      final loaded = (await Future.wait(ids.map(load))).nonNulls.toList();
+      final focus = loaded.where((c) => c.id == args.focusChunkId).firstOrNull;
+      final focusMissing = args.focusChunkId != null && focus == null;
+
+      List<ViewerBlock> fromChunks() {
+        loaded.sort((a, b) => a.ordinal.compareTo(b.ordinal));
+        return [
+          for (final c in loaded)
+            ViewerBlock(
+              text: c.content,
+              page: c.page,
+              section: c.section,
+              chunkId: c.id,
+              cited: c.id == args.focusChunkId,
+            ),
+        ];
+      }
+
+      if (doc.kind == DocumentKind.note) {
+        try {
+          final text = await repo.documentText(doc.id);
+          var blocks = blocksFromText(text, chunkContent: focus?.content);
+          if (focus != null && !blocks.any((b) => b.cited)) {
+            blocks = [
+              ViewerBlock(text: focus.content, chunkId: focus.id, cited: true),
+              ...blocks,
+            ];
+          }
+          return DocumentViewData(
+            document: doc,
+            blocks: blocks,
+            focusMissing: focusMissing,
+          );
+        } on Object {
+          // Không đọc được tệp: lùi về các đoạn đã trích dẫn.
+        }
+      }
+      return DocumentViewData(
+        document: doc,
+        blocks: fromChunks(),
+        partial: true,
+        focusMissing: focusMissing,
+      );
+    });

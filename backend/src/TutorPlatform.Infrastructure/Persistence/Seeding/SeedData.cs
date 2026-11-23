@@ -94,6 +94,32 @@ public sealed record DemoBookingSeed(
     int? StartInMinutes = null
 );
 
+/// <summary>Trạng thái đích của một bài tập demo.</summary>
+public enum DemoAssignmentOutcome
+{
+    Open,
+    Submitted,
+    Graded,
+}
+
+/// <summary>
+/// Bài tập demo trên lịch (chưa huỷ) giữa học viên và gia sư demo (theo email). Chỉ tạo khi lịch đó chưa có bài trùng
+/// tiêu đề; <see cref="SubmissionText"/> bắt buộc khi đã nộp, điểm AI/điểm cuối theo trạng thái.
+/// </summary>
+public sealed record DemoAssignmentSeed(
+    string StudentEmail,
+    string TutorEmail,
+    string Title,
+    string Instructions,
+    int DueInDays,
+    DemoAssignmentOutcome Outcome,
+    string? SubmissionText = null,
+    decimal? AiScore = null,
+    string? AiFeedback = null,
+    decimal? FinalScore = null,
+    string? TutorFeedback = null
+);
+
 /// <summary>
 /// Toàn bộ dữ liệu seed (chuỗi tiếng Việt tập trung ở đây). Danh mục so khớp theo slug, tài khoản demo theo email.
 /// </summary>
@@ -507,6 +533,46 @@ public static class SeedData
                 ),
                 new(true, 20, "Dạ em vừa đặt lịch buổi đầu rồi ạ, nhờ thầy xác nhận giúp em với."),
             ]
+        ),
+    ];
+
+    /// <summary>
+    /// Bài tập mẫu trên lịch demo có sẵn (học viên + gia sư), đủ ba trạng thái: Open (chưa nộp), Submitted (đã nộp, có điểm
+    /// AI sơ bộ), Graded (đã chấm cuối). Hạn nộp tính từ lúc seed (<c>DueInDays</c> ngày sau).
+    /// </summary>
+    public static IReadOnlyList<DemoAssignmentSeed> Assignments { get; } =
+    [
+        new(
+            Demo("minhanh.nguyen"),
+            Demo("phuc.le"),
+            "Bài tập về chuyển động thẳng đều",
+            "Một xe đi từ A đến B dài 120 km với vận tốc 60 km/h rồi quay về với vận tốc 40 km/h. Tính vận tốc trung bình cả đi lẫn về và vẽ đồ thị (x, t).",
+            DueInDays: 5,
+            DemoAssignmentOutcome.Open
+        ),
+        new(
+            Demo("giabao.tran"),
+            Demo("quan.tran"),
+            "Viết đoạn văn IELTS Writing Task 2",
+            "Viết một đoạn văn 150 từ về chủ đề: Some people think online learning is better than classroom learning. Do you agree or disagree?",
+            DueInDays: 3,
+            DemoAssignmentOutcome.Submitted,
+            SubmissionText: "I partly agree. Online learning gives students flexibility because they can study at any time and review recorded lessons. However, face-to-face classes help learners ask questions immediately and stay motivated. In my opinion, a combination of both is the best choice.",
+            AiScore: 6.5m,
+            AiFeedback: "Bài viết nêu rõ quan điểm và có hai luận điểm đối lập. Cần thêm ví dụ cụ thể và mở rộng lập luận cho đủ 150 từ; chú ý dùng từ nối đa dạng hơn."
+        ),
+        new(
+            Demo("minhanh.nguyen"),
+            Demo("lan.nguyen"),
+            "Ôn tập hàm số bậc hai",
+            "Cho hàm số y = x^2 - 4x + 3. Tìm toạ độ đỉnh, trục đối xứng, giao điểm với các trục và vẽ đồ thị.",
+            DueInDays: 2,
+            DemoAssignmentOutcome.Graded,
+            SubmissionText: "Đỉnh I(2; -1), trục đối xứng x = 2. Giao Oy tại (0; 3), giao Ox tại (1; 0) và (3; 0). Em đã vẽ đồ thị đi qua các điểm trên.",
+            AiScore: 9m,
+            AiFeedback: "Xác định đúng đỉnh, trục đối xứng và các giao điểm. Có thể trình bày thêm bảng biến thiên.",
+            FinalScore: 9.5m,
+            TutorFeedback: "Em làm rất tốt, chỉ cần bổ sung bảng biến thiên cho đầy đủ."
         ),
     ];
 

@@ -140,7 +140,8 @@ public sealed class GetFinanceSummaryQueryHandler(
             t.Refunded,
             t.Withdrawn,
             t.PendingWithdrawals,
-            t.PendingWithdrawalCount
+            t.PendingWithdrawalCount,
+            t.PromotionsFunded
         );
     }
 }

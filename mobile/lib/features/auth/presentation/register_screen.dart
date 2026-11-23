@@ -9,6 +9,7 @@ import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/auth/presentation/auth_validators.dart';
 import 'package:tutorplatform/features/auth/presentation/widgets/auth_layout.dart';
+import 'package:tutorplatform/features/auth/presentation/widgets/google_sign_in_button.dart';
 import 'package:tutorplatform/features/auth/presentation/widgets/password_field.dart';
 import 'package:tutorplatform/features/auth/presentation/widgets/role_card.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
@@ -176,6 +177,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ],
           ),
         ),
+        GoogleSignInButton(role: _role),
         const SizedBox(height: AppSpacing.xl),
         Wrap(
           alignment: WrapAlignment.center,

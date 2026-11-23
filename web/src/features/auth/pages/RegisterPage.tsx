@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { EnvelopeSimpleIcon } from '@phosphor-icons/react'
 import { useMutation } from '@tanstack/react-query'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Link, Navigate, useSearchParams } from 'react-router'
 
 import { api } from '@/api/client'
@@ -17,6 +17,7 @@ import { format, strings } from '@/lib/i18n/vi'
 
 import { AuthHeading, AuthLayout, FormAlert } from '../components/AuthLayout'
 import { PasswordInput } from '../components/PasswordInput'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { safeNext } from '../safeNext'
 import { registerSchema, type RegisterValues } from '../schemas'
 import { useAuthState } from '../useAuth'
@@ -81,6 +82,8 @@ export function RegisterPage() {
       password: '',
     },
   })
+
+  const role = useWatch({ control, name: 'role' })
 
   const signUp = useMutation({
     meta: { silent: true },
@@ -180,6 +183,8 @@ export function RegisterPage() {
           {signUp.isPending ? t.submitting : t.submit}
         </Button>
       </form>
+
+      <GoogleSignInButton role={role} next={next} />
 
       <p className="mt-8 text-sm text-muted-foreground">
         {t.hasAccount}{' '}

@@ -68,6 +68,14 @@ class PaymentResultScreen extends ConsumerWidget {
     );
   }
 
+  /// Thêm câu "Đã áp mã X, giảm Y." khi thanh toán có giảm giá.
+  String _withCoupon(AppStrings l10n, String body, Payment p) {
+    final code = p.couponCode;
+    if (p.discountAmount <= 0 || code == null) return body;
+    final note = l10n.resultCouponNote(code, formatVnd(p.discountAmount));
+    return '$body $note';
+  }
+
   Widget _outcome(
     BuildContext context,
     Payment p, {
@@ -118,7 +126,11 @@ class PaymentResultScreen extends ConsumerWidget {
         return OutcomeView(
           tone: OutcomeTone.success,
           title: l10n.resultSuccessTitle,
-          body: l10n.resultSuccessBody(formatVnd(p.amount)),
+          body: _withCoupon(
+            l10n,
+            l10n.resultSuccessBody(formatVnd(p.amount)),
+            p,
+          ),
           reference: p.txnRef,
           actions: [
             FilledButton(

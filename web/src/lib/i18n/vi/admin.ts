@@ -278,7 +278,10 @@ export const admin = {
       refunded: 'Hoàn tiền',
       withdrawn: 'Đã rút',
       pendingWithdrawals: 'Chờ rút ({count} yêu cầu)',
+      promotionsFunded: 'Chi khuyến mãi (mã giảm giá)',
     },
+    promotionsNote:
+      'Chi khuyến mãi do nền tảng chịu khi giải ngân buổi có mã giảm giá; gia sư vẫn nhận đủ. Lãi thực = phí nền tảng − chi khuyến mãi.',
     errorTitle: 'Chưa tải được số liệu tài chính',
     integrityTitle: 'Kiểm tra toàn vẹn sổ cái',
     integrityHint: 'Đối chiếu bút toán, số dư và tiền đang giữ. Chạy khi cần, có thể mất vài giây.',

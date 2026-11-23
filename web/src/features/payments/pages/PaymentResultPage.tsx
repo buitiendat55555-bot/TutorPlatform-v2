@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 
 import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
+import { discountOf } from '@/features/booking/format'
 import { formatVnd } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
 
@@ -109,7 +110,16 @@ export function PaymentResultPage() {
         <PaymentOutcome
           tone="success"
           title={t.successTitle}
-          body={format(t.successBody, { amount: formatVnd(p.amount) })}
+          body={
+            <>
+              {format(t.successBody, { amount: formatVnd(p.amount) })}
+              {discountOf(p) > 0 && p.couponCode && (
+                <span className="mt-2 block text-sm text-muted-foreground">
+                  {format(t.couponSaved, { code: p.couponCode, amount: formatVnd(discountOf(p)) })}
+                </span>
+              )}
+            </>
+          }
           txnRef={p.txnRef}
           actions={
             <>

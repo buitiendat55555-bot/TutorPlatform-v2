@@ -12,8 +12,10 @@ import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/ai_teaser_card.dart';
+import 'package:tutorplatform/features/blog/presentation/widgets/blog_entry.dart';
 import 'package:tutorplatform/features/catalog/data/catalog_api.dart';
 import 'package:tutorplatform/features/notifications/presentation/widgets/notification_bell.dart';
+import 'package:tutorplatform/features/quiz_battle/presentation/widgets/battle_entry_button.dart';
 import 'package:tutorplatform/features/tutors/presentation/tutor_controllers.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/filter_chips.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/tutor_card.dart';
@@ -82,6 +84,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       style: theme.textTheme.headlineSmall,
                     ),
                   ),
+                  const BattleEntryButton(),
                   const NotificationBell(),
                 ],
               ),
@@ -192,6 +195,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ],
                       ),
               ),
+              const BlogEntry(),
             ],
           ),
         ),

@@ -45,6 +45,13 @@ _BookingSummary _$BookingSummaryFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['cancellableUntil'] as String),
       counterpartAvatarUrl: json['counterpartAvatarUrl'] as String?,
+      discountAmount: json['discountAmount'] == null
+          ? 0
+          : const MoneyConverter().fromJson(json['discountAmount']),
+      couponCode: json['couponCode'] as String?,
+      payableAmountRaw: const NullableMoneyConverter().fromJson(
+        json['payableAmount'],
+      ),
     );
 
 Map<String, dynamic> _$BookingSummaryToJson(_BookingSummary instance) =>
@@ -66,6 +73,11 @@ Map<String, dynamic> _$BookingSummaryToJson(_BookingSummary instance) =>
       'paymentExpiresAt': instance.paymentExpiresAt?.toIso8601String(),
       'cancellableUntil': instance.cancellableUntil?.toIso8601String(),
       'counterpartAvatarUrl': instance.counterpartAvatarUrl,
+      'discountAmount': const MoneyConverter().toJson(instance.discountAmount),
+      'couponCode': instance.couponCode,
+      'payableAmount': const NullableMoneyConverter().toJson(
+        instance.payableAmountRaw,
+      ),
     };
 
 const _$BookingTypeEnumMap = {

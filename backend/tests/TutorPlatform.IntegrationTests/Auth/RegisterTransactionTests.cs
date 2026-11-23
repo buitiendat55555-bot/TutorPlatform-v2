@@ -4,10 +4,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Domain.Blog;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Classroom;
+using TutorPlatform.Domain.Coupons;
 using TutorPlatform.Domain.Disputes;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
@@ -90,6 +92,9 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
 
         public IQueryable<Review> Reviews => inner.Reviews;
 
+        public IQueryable<TutorPlatform.Domain.Assignments.Assignment> Assignments =>
+            inner.Assignments;
+
         public IQueryable<LedgerAccount> LedgerAccounts => inner.LedgerAccounts;
 
         public IQueryable<Journal> Journals => inner.Journals;
@@ -97,6 +102,12 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
         public IQueryable<LedgerEntry> LedgerEntries => inner.LedgerEntries;
 
         public IQueryable<Payment> Payments => inner.Payments;
+
+        public IQueryable<Coupon> Coupons => inner.Coupons;
+
+        public IQueryable<CouponRedemption> CouponRedemptions => inner.CouponRedemptions;
+
+        public IQueryable<BlogPost> BlogPosts => inner.BlogPosts;
 
         public IQueryable<Withdrawal> Withdrawals => inner.Withdrawals;
 
@@ -112,6 +123,8 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
         public IQueryable<ChatAttachment> ChatAttachments => inner.ChatAttachments;
 
         public IQueryable<Notification> Notifications => inner.Notifications;
+
+        public IQueryable<DeviceToken> DeviceTokens => inner.DeviceTokens;
 
         public IQueryable<WhiteboardSnapshot> WhiteboardSnapshots => inner.WhiteboardSnapshots;
 
@@ -129,6 +142,23 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
         public IQueryable<TutorPlatform.Domain.Ai.StudyItem> StudyItems => inner.StudyItems;
 
         public IQueryable<TutorPlatform.Domain.Ai.QuizAttempt> QuizAttempts => inner.QuizAttempts;
+
+        public IQueryable<TutorPlatform.Domain.Gamification.XpEvent> XpEvents => inner.XpEvents;
+
+        public IQueryable<TutorPlatform.Domain.Gamification.UserBadge> UserBadges =>
+            inner.UserBadges;
+
+        public IQueryable<TutorPlatform.Domain.QuizBattle.QuizBattleQuestion> QuizBattleQuestions =>
+            inner.QuizBattleQuestions;
+
+        public IQueryable<TutorPlatform.Domain.QuizBattle.QuizBattleMatch> QuizBattleMatches =>
+            inner.QuizBattleMatches;
+
+        public IQueryable<TutorPlatform.Domain.QuizBattle.QuizBattleParticipant> QuizBattleParticipants =>
+            inner.QuizBattleParticipants;
+
+        public IQueryable<TutorPlatform.Domain.QuizBattle.QuizBattleAnswer> QuizBattleAnswers =>
+            inner.QuizBattleAnswers;
 
         public void Add<TEntity>(TEntity entity)
             where TEntity : class => inner.Add(entity);

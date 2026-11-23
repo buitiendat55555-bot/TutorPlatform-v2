@@ -13,6 +13,7 @@ import { strings } from '@/lib/i18n/vi'
 
 import { authStore } from '../authStore'
 import { AuthHeading, AuthLayout, FormAlert } from '../components/AuthLayout'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { PasswordInput } from '../components/PasswordInput'
 import { safeNext } from '../safeNext'
 import { loginSchema, type LoginValues } from '../schemas'
@@ -127,6 +128,8 @@ export function LoginPage() {
           {login.isPending ? t.submitting : t.submit}
         </Button>
       </form>
+
+      <GoogleSignInButton next={next} />
 
       <p className="mt-8 text-sm text-muted-foreground">
         {t.noAccount}{' '}

@@ -84,6 +84,7 @@ public sealed class AuthEndpoints : IEndpointGroup
             )
             .AllowAnonymous()
             .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithRefreshCookie(RefreshCookieKind.Issue)
             .WithName("Login")
             .WithSummary("Đăng nhập bằng email + mật khẩu.")
             .Produces<AuthResponse>()
@@ -100,6 +101,7 @@ public sealed class AuthEndpoints : IEndpointGroup
             )
             .AllowAnonymous()
             .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithRefreshCookie(RefreshCookieKind.Issue)
             .WithName("GoogleLogin")
             .WithSummary(
                 "Đăng nhập bằng Google ID token; tự tạo tài khoản (Student/Tutor) hoặc liên kết theo email đã xác minh."
@@ -115,11 +117,14 @@ public sealed class AuthEndpoints : IEndpointGroup
         group
             .MapPost(
                 "/refresh",
-                async (RefreshTokenCommand command, ISender sender, CancellationToken ct) =>
-                    (await sender.Send(command, ct)).ToHttpResult()
+                async (RefreshTokenCommand? command, ISender sender, CancellationToken ct) =>
+                    (
+                        await sender.Send(command ?? new RefreshTokenCommand(string.Empty), ct)
+                    ).ToHttpResult()
             )
             .AllowAnonymous()
             .RequireRateLimiting(RateLimiting.RefreshPolicy)
+            .WithRefreshCookie(RefreshCookieKind.Refresh)
             .WithName("RefreshToken")
             .WithSummary("Đổi refresh token lấy cặp token mới (token cũ bị thu hồi).")
             .Produces<AuthResponse>()
@@ -164,10 +169,13 @@ public sealed class AuthEndpoints : IEndpointGroup
         group
             .MapPost(
                 "/logout",
-                async (LogoutCommand command, ISender sender, CancellationToken ct) =>
-                    (await sender.Send(command, ct)).ToHttpResult()
+                async (LogoutCommand? command, ISender sender, CancellationToken ct) =>
+                    (
+                        await sender.Send(command ?? new LogoutCommand(string.Empty), ct)
+                    ).ToHttpResult()
             )
             .RequireAuthorization()
+            .WithRefreshCookie(RefreshCookieKind.Logout)
             .WithName("Logout")
             .WithSummary(
                 "Đăng xuất: thu hồi phiên chứa refresh token (kể cả token cũ đã xoay) của người dùng hiện tại."

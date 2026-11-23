@@ -36,6 +36,14 @@ public sealed class JwtOptions
     /// </summary>
     [Range(0, 300)]
     public int RefreshReuseGraceSeconds { get; set; } = 30;
+
+    /// <summary>
+    /// Thời gian (giây) đệm trạng thái "security stamp + khoá" của người dùng khi kiểm tra access token. Đây là cửa
+    /// sổ tối đa mà token đã thu hồi còn dùng được trên instance KHÁC với instance xử lý việc khoá/đặt lại (cùng
+    /// instance thì xoá đệm ngay). 0 = không đệm (mỗi request một truy vấn). Xem ADR 0017.
+    /// </summary>
+    [Range(0, 60)]
+    public int RevocationCacheSeconds { get; set; } = 30;
 }
 
 /// <summary>Kiểm tra độ dài khoá ký (DataAnnotations không diễn đạt được "≥ 32 byte UTF-8").</summary>

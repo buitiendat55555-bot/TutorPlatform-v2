@@ -108,6 +108,7 @@ void main() {
       'startsAt': '2029-12-31T12:00:00.000Z',
       'durationMinutes': 90,
       'weeks': null,
+      'couponCode': null,
     });
     expect(find.byType(CheckoutScreen), findsOneWidget);
   });

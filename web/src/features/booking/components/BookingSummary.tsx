@@ -22,6 +22,11 @@ export interface BookingSummaryProps {
   durationMinutes: number
   weeks: number
   hourlyRate: number
+  /** Tổng gốc do backend tính (trang thanh toán); thiếu ⇒ tự tính từ học phí × thời lượng × số buổi. */
+  totalAmount?: number
+  /** Phần giảm của mã đã áp (VND); > 0 ⇒ hiện dòng tạm tính, giảm giá và số phải trả. */
+  discountAmount?: number
+  couponCode?: string | null
   className?: string
 }
 
@@ -37,10 +42,15 @@ export function BookingSummary({
   durationMinutes,
   weeks,
   hourlyRate,
+  totalAmount,
+  discountAmount = 0,
+  couponCode,
   className,
 }: BookingSummaryProps) {
   const policy = usePolicy()
-  const total = bookingTotal(hourlyRate, durationMinutes, weeks)
+  const total = totalAmount ?? bookingTotal(hourlyRate, durationMinutes, weeks)
+  const discount = discountAmount > 0 ? discountAmount : 0
+  const c = strings.coupons.summary
   const hours = formatDecimal(durationMinutes / 60)
   const details = [subjectName, gradeName, mode && strings.public.modes[mode]].filter(Boolean)
 
@@ -79,9 +89,28 @@ export function BookingSummary({
             <span>{format(t.sessions, { count: weeks })}</span>
           </p>
         )}
-        <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-dashed border-border pt-3 text-foreground">
-          <span className="font-medium">{t.total}</span>
-          <Money value={total} className="font-serif text-2xl font-semibold" />
+        {discount > 0 && (
+          <>
+            <p className="mt-3 flex justify-between gap-3 border-t border-dashed border-border pt-3 text-muted-foreground">
+              <span>{c.subtotal}</span>
+              <Money value={total} />
+            </p>
+            <p className="flex justify-between gap-3 text-success">
+              <span className="min-w-0 truncate">
+                {couponCode ? format(c.discount, { code: couponCode }) : c.discountGeneric}
+              </span>
+              <span className="tabular-nums">−{formatVnd(discount)}</span>
+            </p>
+          </>
+        )}
+        <p
+          className={cn(
+            'flex items-baseline justify-between gap-3 text-foreground',
+            discount > 0 ? 'mt-1' : 'mt-3 border-t border-dashed border-border pt-3',
+          )}
+        >
+          <span className="font-medium">{discount > 0 ? c.payable : t.total}</span>
+          <Money value={total - discount} className="font-serif text-2xl font-semibold" />
         </p>
       </div>
       <p className="text-xs text-muted-foreground">

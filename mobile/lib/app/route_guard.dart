@@ -20,9 +20,29 @@ abstract final class AppRoutes {
   static const withdrawals = '/vi/rut-tien';
   static const aiAssistant = '/tro-giang';
   static const aiDocuments = '/tro-giang/tai-lieu';
+
+  /// Trình xem tài liệu: `chunks` = id đoạn đã biết, `focus` = đoạn cần tới.
+  static String aiDocumentViewer(
+    String documentId, {
+    List<String> chunkIds = const [],
+    String? focusChunkId,
+  }) => Uri(
+    path: '$aiDocuments/$documentId',
+    queryParameters: {
+      if (chunkIds.isNotEmpty) 'chunks': chunkIds.join(','),
+      'focus': ?focusChunkId,
+    },
+  ).toString();
+
   static const aiStudy = '/tro-giang/on-tap';
   static const aiTutorMatch = '/tim-gia-su/goi-y';
   static const account = '/tai-khoan';
+  static const achievements = '/thanh-tich';
+  static const assignments = '/bai-tap';
+  static const blog = '/blog';
+  static const quizBattle = '/dau-tri';
+
+  static String quizBattleMatch(String matchId) => '$quizBattle/tran/$matchId';
 
   /// Các trang chỉ dành cho khách (đã đăng nhập thì chuyển đi).
   static const Set<String> authPages = {
@@ -36,6 +56,8 @@ abstract final class AppRoutes {
 bool _isPublic(String path) =>
     path == AppRoutes.home ||
     path == AppRoutes.search ||
+    path == AppRoutes.blog ||
+    path.startsWith('/blog/') ||
     path.startsWith('/gia-su/') ||
     AppRoutes.authPages.contains(path);
 
@@ -43,6 +65,8 @@ AppRole? _requiredRole(String path) {
   if (path == '/hoc-vien' ||
       path.startsWith('/hoc-vien/') ||
       path.startsWith('/dat-lich/') ||
+      path == AppRoutes.quizBattle ||
+      path.startsWith('${AppRoutes.quizBattle}/') ||
       path == AppRoutes.aiTutorMatch) {
     return AppRole.student;
   }

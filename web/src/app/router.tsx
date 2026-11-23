@@ -40,6 +40,16 @@ const MyBookingsRoute = page(async () => ({
 const BookingDetailRoute = page(async () => ({
   Component: (await import('@/features/student/pages/BookingDetailPage')).BookingDetailPage,
 }))
+const AchievementsRoute = page(async () => ({
+  Component: (await import('@/features/gamification/pages/AchievementsPage')).AchievementsPage,
+}))
+const AssignmentsRoute = page(async () => ({
+  Component: (await import('@/features/assignments/pages/AssignmentsPage')).AssignmentsPage,
+}))
+const AssignmentDetailRoute = page(async () => ({
+  Component: (await import('@/features/assignments/pages/AssignmentDetailPage'))
+    .AssignmentDetailPage,
+}))
 const WalletRoute = page(async () => ({
   Component: (await import('@/features/wallet/pages/WalletPage')).WalletPage,
 }))
@@ -83,6 +93,18 @@ const AdminWithdrawalsRoute = page(async () => ({
 const AdminFinanceRoute = page(async () => ({
   Component: (await import('@/features/admin/pages/FinancePage')).FinancePage,
 }))
+const AdminCouponsRoute = page(async () => ({
+  Component: (await import('@/features/coupons/pages/AdminCouponsPage')).AdminCouponsPage,
+}))
+const BlogListRoute = page(async () => ({
+  Component: (await import('@/features/blog/pages/BlogListPage')).BlogListPage,
+}))
+const BlogPostRoute = page(async () => ({
+  Component: (await import('@/features/blog/pages/BlogPostPage')).BlogPostPage,
+}))
+const AdminBlogRoute = page(async () => ({
+  Component: (await import('@/features/blog/pages/AdminBlogPage')).AdminBlogPage,
+}))
 const AdminAiRoute = page(async () => ({
   Component: (await import('@/features/admin/pages/AiOverviewPage')).AiOverviewPage,
 }))
@@ -94,6 +116,15 @@ const ChatRoute = page(async () => ({
 }))
 const ClassroomRoute = page(async () => ({
   Component: (await import('@/features/classroom/pages/ClassroomPage')).ClassroomPage,
+}))
+const QuizBattleLobbyRoute = page(async () => ({
+  Component: (await import('@/features/quiz-battle/pages/QuizBattleLobbyPage')).QuizBattleLobbyPage,
+}))
+const QuizBattleMatchRoute = page(async () => ({
+  Component: (await import('@/features/quiz-battle/pages/QuizBattleMatchPage')).QuizBattleMatchPage,
+}))
+const AdminQuizBattleRoute = page(async () => ({
+  Component: (await import('@/features/quiz-battle/pages/AdminQuizBattlePage')).AdminQuizBattlePage,
 }))
 const AssistantRoute = page(async () => ({
   Component: (await import('@/features/ai/pages/AssistantPage')).AssistantPage,
@@ -161,6 +192,8 @@ export const routes: RouteObject[] = [
               { index: true, lazy: HomeRoute },
               { path: '/tim-gia-su', lazy: SearchRoute },
               { path: '/gia-su/:id', lazy: TutorProfileRoute },
+              { path: '/blog', lazy: BlogListRoute },
+              { path: '/blog/:slug', lazy: BlogPostRoute },
               { path: '/dang-nhap', lazy: LoginRoute },
               { path: '/dang-ky', lazy: RegisterRoute },
               { path: '/quen-mat-khau', lazy: ForgotPasswordRoute },
@@ -221,10 +254,13 @@ export const routes: RouteObject[] = [
                 element: <RequireAuth roles={['Student']} />,
                 children: [
                   { path: '/hoc-vien/lich-hoc', lazy: MyBookingsRoute },
+                  { path: '/bai-tap', lazy: AssignmentsRoute },
+                  { path: '/bai-tap/:id', lazy: AssignmentDetailRoute },
                   { path: '/tim-gia-su/goi-y', lazy: TutorMatchRoute },
                   { path: '/dat-lich/:tutorId', lazy: BookingWizardRoute },
                   { path: '/bookings/:id/thanh-toan', lazy: CheckoutRoute },
                   { path: '/payments/result', lazy: PaymentResultRoute },
+                  { path: '/dau-tri', lazy: QuizBattleLobbyRoute },
                 ],
               },
               {
@@ -233,6 +269,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: '/bookings/:id', lazy: BookingDetailRoute },
                   { path: '/vi', lazy: WalletRoute },
+                  { path: '/thanh-tich', lazy: AchievementsRoute },
                 ],
               },
               {
@@ -240,6 +277,8 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: '/gia-su-cua-toi', lazy: TutorHomeRoute },
                   { path: '/gia-su-cua-toi/lich-day', lazy: TutorBookingsRoute },
+                  { path: '/gia-su-cua-toi/bai-tap', lazy: AssignmentsRoute },
+                  { path: '/gia-su-cua-toi/bai-tap/:id', lazy: AssignmentDetailRoute },
                   { path: '/gia-su-cua-toi/ho-so', lazy: TutorProfileEditRoute },
                   { path: '/gia-su-cua-toi/lich-ranh', lazy: AvailabilityRoute },
                   { path: '/vi/rut-tien', lazy: WithdrawalsRoute },
@@ -256,7 +295,10 @@ export const routes: RouteObject[] = [
                   { path: '/quan-tri/khieu-nai', lazy: AdminDisputesRoute },
                   { path: '/quan-tri/rut-tien', lazy: AdminWithdrawalsRoute },
                   { path: '/quan-tri/tai-chinh', lazy: AdminFinanceRoute },
+                  { path: '/quan-tri/ma-giam-gia', lazy: AdminCouponsRoute },
+                  { path: '/quan-tri/blog', lazy: AdminBlogRoute },
                   { path: '/quan-tri/tro-giang', lazy: AdminAiRoute },
+                  { path: '/quan-tri/dau-tri', lazy: AdminQuizBattleRoute },
                 ],
               },
             ],
@@ -271,6 +313,12 @@ export const routes: RouteObject[] = [
             ErrorBoundary: RouteError,
             element: <RequireAuth roles={['Student', 'Tutor']} />,
             children: [{ path: '/phong-hoc/:sessionId', lazy: ClassroomRoute }],
+          },
+          {
+            // Trận Đấu trí toàn màn hình (chỉ học viên).
+            ErrorBoundary: RouteError,
+            element: <RequireAuth roles={['Student']} />,
+            children: [{ path: '/dau-tri/:matchId', lazy: QuizBattleMatchRoute }],
           },
         ],
       },

@@ -129,6 +129,8 @@ Map<String, Object?> bookingJson({
   DateTime? cancellableUntil,
   String? studentAvatarUrl,
   String? tutorAvatarUrl,
+  int discount = 0,
+  String? couponCode,
 }) {
   final start = DateTime.utc(2030, 1, 7, 12);
   return {
@@ -146,6 +148,11 @@ Map<String, Object?> bookingJson({
     'gradeLevelName': 'THPT',
     'hourlyRate': 250000.0,
     'totalAmount': total,
+    if (discount > 0) ...{
+      'discountAmount': discount,
+      'couponCode': couponCode ?? 'CHAOBAN10',
+      'payableAmount': total - discount,
+    },
     'rejectionReason': null,
     'cancelReason': null,
     'cancelledBy': null,
@@ -166,6 +173,10 @@ Map<String, Object?> bookingJson({
               .toIso8601String(),
           'durationMinutes': 90,
           'amount': 375000.0,
+          if (discount > 0)
+            // Chia đều, phần dư dồn cho các buổi đầu như backend.
+            'discountAmount':
+                discount ~/ sessions + (i < discount % sessions ? 1 : 0),
           'status': 'Scheduled',
           'payoutStatus': 'Unpaid',
           'releaseAfter': null,
@@ -185,11 +196,17 @@ Map<String, Object?> paymentJson({
   String? outcome,
   String? bookingStatus,
   String? tutorId,
+  int discount = 0,
+  String? couponCode,
 }) => {
   'txnRef': txnRef,
   'bookingId': bookingId,
   'tutorId': tutorId,
-  'amount': 375000.0,
+  'amount': 375000.0 - discount,
+  if (discount > 0) ...{
+    'discountAmount': discount,
+    'couponCode': couponCode ?? 'CHAOBAN10',
+  },
   'provider': 'Simulated',
   'status': status,
   'responseCode': responseCode,
@@ -218,6 +235,8 @@ Map<String, Object?> bookingSummaryJson({
   num total = 375000.0,
   bool hasReview = false,
   String? avatarUrl,
+  int discount = 0,
+  String? couponCode,
 }) => {
   'id': id,
   'type': type,
@@ -237,6 +256,11 @@ Map<String, Object?> bookingSummaryJson({
   'nextSessionId': 'ss-0',
 
   'totalAmount': total,
+  if (discount > 0) ...{
+    'discountAmount': discount,
+    'couponCode': couponCode ?? 'CHAOBAN10',
+    'payableAmount': total - discount,
+  },
   'createdAt': '2029-12-20T10:00:00Z',
   'hasReview': hasReview,
   'counterpartAvatarUrl': avatarUrl,

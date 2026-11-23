@@ -3,6 +3,12 @@ import createClient from 'openapi-fetch'
 import type { paths } from '@/api/generated/schema'
 import { resolveApiBaseUrl } from '@/api/baseUrl'
 import { networkError, toApiError } from '@/api/problem'
+import {
+  AUTH_PATH_PREFIX,
+  CLIENT_HEADER,
+  isRefreshCookieMode,
+  WEB_CLIENT,
+} from '@/api/refreshCookieMode'
 
 export const API_BASE_URL: string = resolveApiBaseUrl(import.meta.env)
 
@@ -39,6 +45,19 @@ function isAnonymousAuthRequest(request: Request): boolean {
   return ANONYMOUS_AUTH_PATHS.includes(pathname)
 }
 
+/**
+ * Chế độ cookie (opt-in, `VITE_REFRESH_COOKIE`): mọi `/api/auth/*` gửi `X-Client: web` +
+ * `credentials: 'include'` để trình duyệt gửi/nhận cookie HttpOnly `tp_rt`. Request khác không đổi
+ * (API thường dùng Bearer, không cần cookie). Tắt ⇒ trả nguyên request.
+ */
+function withAuthTransport(request: Request): Request {
+  if (!isRefreshCookieMode()) return request
+  if (!new URL(request.url).pathname.startsWith(AUTH_PATH_PREFIX)) return request
+  const prepared = new Request(request, { credentials: 'include' })
+  prepared.headers.set(CLIENT_HEADER, WEB_CLIENT)
+  return prepared
+}
+
 async function send(request: Request, token: string | null): Promise<Response> {
   const req = request.clone()
   if (token) req.headers.set('Authorization', `Bearer ${token}`)
@@ -53,7 +72,8 @@ async function send(request: Request, token: string | null): Promise<Response> {
  * Wrapper `fetch` dùng cho openapi-fetch (W2, W7): gắn `Authorization`, gặp 401 thì refresh một
  * lần rồi gửi lại, và ném `ApiError` cho mọi status ≥ 400 để Query/Mutation nhận lỗi thống nhất.
  */
-export async function apiFetch(request: Request): Promise<Response> {
+export async function apiFetch(input: Request): Promise<Response> {
+  const request = withAuthTransport(input)
   const anonymous = isAnonymousAuthRequest(request)
   const hooks = anonymous ? null : authHooks
   const token = hooks ? await hooks.getAccessToken() : null

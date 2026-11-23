@@ -56,6 +56,10 @@
     <value>Bạn cần đăng nhập.</value>
     <comment>auth.unauthenticated</comment>
   </data>
+  <data name="AuthCookieRequestRejected" xml:space="preserve">
+    <value>Yêu cầu dùng cookie phiên bị từ chối: thiếu hoặc sai nguồn gốc (Origin) hay header X-Client.</value>
+    <comment>auth.cookie_request_rejected</comment>
+  </data>
   <data name="AdminUserNotFound" xml:space="preserve">
     <value>Không tìm thấy người dùng.</value>
     <comment>admin.user_not_found</comment>
@@ -380,6 +384,49 @@
   </data>
   <data name="WalletConcurrencyConflict" xml:space="preserve">
     <value>Số dư ví vừa thay đổi, vui lòng thử lại.</value>
+  </data>
+  <data name="CouponNotFound" xml:space="preserve">
+    <value>Mã giảm giá không tồn tại hoặc chưa có hiệu lực.</value>
+  </data>
+  <data name="CouponExpired" xml:space="preserve">
+    <value>Mã giảm giá đã hết hạn.</value>
+  </data>
+  <data name="CouponMinOrderNotMet" xml:space="preserve">
+    <value>Đơn hàng chưa đạt giá trị tối thiểu để dùng mã này.</value>
+  </data>
+  <data name="CouponExhausted" xml:space="preserve">
+    <value>Mã giảm giá đã hết lượt sử dụng.</value>
+  </data>
+  <data name="CouponUserLimitReached" xml:space="preserve">
+    <value>Bạn đã dùng mã này hết số lần cho phép.</value>
+  </data>
+  <data name="CouponRateLimited" xml:space="preserve">
+    <value>Bạn thử mã giảm giá quá nhanh, vui lòng thử lại sau ít phút.</value>
+  </data>
+  <data name="CouponPendingPaymentExists" xml:space="preserve">
+    <value>Bạn đang có một lịch dùng mã giảm giá chờ thanh toán. Hãy thanh toán hoặc huỷ lịch đó trước.</value>
+  </data>
+  <data name="CouponNoDiscount" xml:space="preserve">
+    <value>Mã giảm giá không áp dụng được cho đơn hàng này.</value>
+  </data>
+  <data name="CouponCodeTaken" xml:space="preserve">
+    <value>Mã giảm giá này đã tồn tại.</value>
+  </data>
+  <data name="CouponConcurrencyConflict" xml:space="preserve">
+    <value>Mã giảm giá vừa được cập nhật bởi thao tác khác, vui lòng tải lại rồi thử lại.</value>
+  </data>
+  <data name="CouponCodeRequired" xml:space="preserve">
+    <value>Vui lòng nhập mã giảm giá.</value>
+  </data>
+  <data name="CouponCodeTooLong" xml:space="preserve">
+    <value>Mã giảm giá không hợp lệ (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="CouponAmountInvalid" xml:space="preserve">
+    <value>Số tiền phải lớn hơn 0.</value>
+  </data>
+  <data name="CouponKindInvalid" xml:space="preserve">
+    <value>Loại mã giảm giá không hợp lệ.</value>
   </data>
   <data name="PaymentNotFound" xml:space="preserve">
     <value>Không tìm thấy giao dịch thanh toán.</value>
@@ -1034,5 +1081,219 @@
   <data name="AvatarNotFound" xml:space="preserve">
     <value>Không có ảnh đại diện.</value>
     <comment>avatar.not_found</comment>
+  </data>
+  <data name="NotificationBadgeEarnedTitle" xml:space="preserve">
+    <value>Bạn nhận được huy hiệu mới</value>
+  </data>
+  <data name="NotificationBadgeEarnedBody" xml:space="preserve">
+    <value>Chúc mừng! Bạn vừa đạt huy hiệu "{0}".</value>
+    <comment>{0}: tên huy hiệu</comment>
+  </data>
+  <data name="BadgeFirstSessionName" xml:space="preserve">
+    <value>Buổi học đầu tiên</value>
+  </data>
+  <data name="BadgeFirstSessionDescription" xml:space="preserve">
+    <value>Hoàn thành buổi học đầu tiên của bạn.</value>
+  </data>
+  <data name="BadgeFiveSessionsName" xml:space="preserve">
+    <value>Chăm học</value>
+  </data>
+  <data name="BadgeFiveSessionsDescription" xml:space="preserve">
+    <value>Hoàn thành 5 buổi học.</value>
+  </data>
+  <data name="BadgeFirstReviewName" xml:space="preserve">
+    <value>Người đánh giá</value>
+  </data>
+  <data name="BadgeFirstReviewDescription" xml:space="preserve">
+    <value>Gửi đánh giá đầu tiên cho một gia sư.</value>
+  </data>
+  <data name="BadgeFirstSubmissionName" xml:space="preserve">
+    <value>Nộp bài đầu tiên</value>
+  </data>
+  <data name="BadgeFirstSubmissionDescription" xml:space="preserve">
+    <value>Nộp bài tập đầu tiên.</value>
+  </data>
+  <data name="BadgeHighScorerName" xml:space="preserve">
+    <value>Điểm cao</value>
+  </data>
+  <data name="BadgeHighScorerDescription" xml:space="preserve">
+    <value>Đạt từ 9 điểm trở lên ở một bài tập.</value>
+  </data>
+  <data name="BadgeTutorFirstSessionName" xml:space="preserve">
+    <value>Buổi dạy đầu tiên</value>
+  </data>
+  <data name="BadgeTutorFirstSessionDescription" xml:space="preserve">
+    <value>Hoàn thành buổi dạy đầu tiên.</value>
+  </data>
+  <data name="BadgeTutorTenSessionsName" xml:space="preserve">
+    <value>Gia sư tận tâm</value>
+  </data>
+  <data name="BadgeTutorTenSessionsDescription" xml:space="preserve">
+    <value>Hoàn thành 10 buổi dạy.</value>
+  </data>
+  <data name="AssignmentNotFound" xml:space="preserve">
+    <value>Không tìm thấy bài tập.</value>
+  </data>
+  <data name="AssignmentTooManyUnfinished" xml:space="preserve">
+    <value>Lịch đặt này đã có {0} bài tập chưa chấm xong, hãy chấm bớt trước khi giao thêm.</value>
+    <comment>{0}: số bài tối đa</comment>
+  </data>
+  <data name="AssignmentNotSubmitted" xml:space="preserve">
+    <value>Học viên chưa nộp bài.</value>
+  </data>
+  <data name="AssignmentAlreadyGraded" xml:space="preserve">
+    <value>Bài tập đã được chấm điểm cuối.</value>
+  </data>
+  <data name="AssignmentConcurrencyConflict" xml:space="preserve">
+    <value>Bài tập vừa được cập nhật bởi thao tác khác, vui lòng tải lại rồi thử lại.</value>
+  </data>
+  <data name="AssignmentTitleInvalid" xml:space="preserve">
+    <value>Vui lòng nhập tiêu đề bài tập (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="AssignmentInstructionsInvalid" xml:space="preserve">
+    <value>Vui lòng nhập yêu cầu bài tập (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="AssignmentDueAtInvalid" xml:space="preserve">
+    <value>Hạn nộp phải ở tương lai.</value>
+  </data>
+  <data name="AssignmentSubmissionInvalid" xml:space="preserve">
+    <value>Vui lòng nhập bài làm (tối đa {0} ký tự).</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="AssignmentScoreInvalid" xml:space="preserve">
+    <value>Điểm phải từ 0 đến {0} (bội số của {1}).</value>
+    <comment>{0}: điểm tối đa; {1}: bước điểm</comment>
+  </data>
+  <data name="AssignmentFeedbackInvalid" xml:space="preserve">
+    <value>Nhận xét tối đa {0} ký tự.</value>
+    <comment>{0}: số ký tự tối đa</comment>
+  </data>
+  <data name="NotificationAssignmentAssignedTitle" xml:space="preserve">
+    <value>Bài tập mới</value>
+  </data>
+  <data name="NotificationAssignmentAssignedBody" xml:space="preserve">
+    <value>{0} đã giao bài tập "{1}", hạn nộp {2}.</value>
+    <comment>{0}: tên gia sư; {1}: tiêu đề bài; {2}: hạn nộp</comment>
+  </data>
+  <data name="NotificationAssignmentSubmittedTitle" xml:space="preserve">
+    <value>Học viên đã nộp bài</value>
+  </data>
+  <data name="NotificationAssignmentSubmittedBody" xml:space="preserve">
+    <value>{0} đã nộp bài tập "{1}" (môn {2}).</value>
+    <comment>{0}: tên học viên; {1}: tiêu đề bài; {2}: môn</comment>
+  </data>
+  <data name="NotificationAssignmentGradedTitle" xml:space="preserve">
+    <value>Bài tập đã được chấm</value>
+  </data>
+  <data name="NotificationAssignmentGradedBody" xml:space="preserve">
+    <value>{0} đã chấm bài tập "{1}": {2}/10 điểm.</value>
+    <comment>{0}: tên gia sư; {1}: tiêu đề bài; {2}: điểm</comment>
+  </data>
+  <data name="BlogNotFound" xml:space="preserve">
+    <value>Không tìm thấy bài viết.</value>
+  </data>
+  <data name="BlogSlugTaken" xml:space="preserve">
+    <value>Đường dẫn (slug) này đã được dùng cho bài viết khác.</value>
+  </data>
+  <data name="BlogTitleRequired" xml:space="preserve">
+    <value>Vui lòng nhập tiêu đề (tối đa 200 ký tự).</value>
+  </data>
+  <data name="BlogSummaryRequired" xml:space="preserve">
+    <value>Vui lòng nhập tóm tắt (tối đa 500 ký tự).</value>
+  </data>
+  <data name="BlogBodyRequired" xml:space="preserve">
+    <value>Vui lòng nhập nội dung (tối đa 50.000 ký tự).</value>
+  </data>
+  <data name="BlogInvalidCoverImage" xml:space="preserve">
+    <value>Ảnh bìa phải là địa chỉ https hợp lệ, không quá 500 ký tự.</value>
+  </data>
+  <data name="BlogInvalidTags" xml:space="preserve">
+    <value>Tối đa 5 nhãn, mỗi nhãn không quá 30 ký tự.</value>
+  </data>
+  <data name="BadgeFirstBattleWinName" xml:space="preserve">
+    <value>Chiến thắng đầu tiên</value>
+  </data>
+  <data name="BadgeFirstBattleWinDescription" xml:space="preserve">
+    <value>Thắng trận Quiz Battle đầu tiên.</value>
+  </data>
+  <data name="QuizBattleMatchNotFound" xml:space="preserve">
+    <value>Không tìm thấy trận đấu.</value>
+  </data>
+  <data name="QuizBattleMatchUnavailable" xml:space="preserve">
+    <value>Phòng này không còn nhận người chơi.</value>
+  </data>
+  <data name="QuizBattleMatchFull" xml:space="preserve">
+    <value>Phòng đã đủ hai người.</value>
+  </data>
+  <data name="QuizBattleCannotJoinOwn" xml:space="preserve">
+    <value>Bạn không thể tự đấu với chính mình.</value>
+  </data>
+  <data name="QuizBattleTooManyOpenMatches" xml:space="preserve">
+    <value>Bạn đang có quá nhiều trận chưa kết thúc. Hãy hoàn thành hoặc chờ chúng hết hạn.</value>
+  </data>
+  <data name="QuizBattleNotEnoughQuestions" xml:space="preserve">
+    <value>Chưa đủ câu hỏi cho môn này. Hãy chọn môn khác.</value>
+  </data>
+  <data name="QuizBattleNotJoined" xml:space="preserve">
+    <value>Bạn chưa vào phòng đấu này.</value>
+  </data>
+  <data name="QuizBattleAlreadyInMatch" xml:space="preserve">
+    <value>Kết nối này đang ở trong một trận khác.</value>
+  </data>
+  <data name="QuizBattleAlreadyStarted" xml:space="preserve">
+    <value>Trận đã bắt đầu.</value>
+  </data>
+  <data name="QuizBattleNotInProgress" xml:space="preserve">
+    <value>Trận chưa bắt đầu hoặc đã kết thúc.</value>
+  </data>
+  <data name="QuizBattleQuestionClosed" xml:space="preserve">
+    <value>Câu hỏi này chưa mở hoặc đã đóng.</value>
+  </data>
+  <data name="QuizBattleAlreadyAnswered" xml:space="preserve">
+    <value>Bạn đã trả lời câu hỏi này.</value>
+  </data>
+  <data name="QuizBattleRateLimited" xml:space="preserve">
+    <value>Bạn thao tác quá nhanh. Hãy thử lại sau giây lát.</value>
+  </data>
+  <data name="QuizBattleCodeCollision" xml:space="preserve">
+    <value>Không tạo được mã phòng, hãy thử lại.</value>
+  </data>
+  <data name="QuizBattleQuestionNotFound" xml:space="preserve">
+    <value>Không tìm thấy câu hỏi.</value>
+  </data>
+  <data name="QuizBattleQuestionDuplicate" xml:space="preserve">
+    <value>Câu hỏi này đã có trong ngân hàng.</value>
+  </data>
+  <data name="QuizBattleInvalidPeriod" xml:space="preserve">
+    <value>Khoảng thời gian chỉ nhận week hoặc all.</value>
+  </data>
+  <data name="QuizBattleSubjectKeyInvalid" xml:space="preserve">
+    <value>Khoá môn học không hợp lệ.</value>
+  </data>
+  <data name="QuizBattleCodeInvalid" xml:space="preserve">
+    <value>Mã phòng gồm 6 ký tự chữ và số.</value>
+  </data>
+  <data name="QuizBattleChoiceInvalid" xml:space="preserve">
+    <value>Lựa chọn phải là số từ 0 đến 3.</value>
+  </data>
+  <data name="QuizBattleOptionsInvalid" xml:space="preserve">
+    <value>Cần đúng 4 lựa chọn.</value>
+  </data>
+  <data name="EmailTestSubject" xml:space="preserve">
+    <value>[TutorPlatform] Email kiểm tra cấu hình</value>
+  </data>
+  <data name="EmailTestBody" xml:space="preserve">
+    <value>Nếu bạn nhận được email này thì cấu hình gửi email của TutorPlatform hoạt động.</value>
+  </data>
+  <data name="AdminEmailQueueFull" xml:space="preserve">
+    <value>Hàng đợi email đang đầy, hãy thử lại sau.</value>
+  </data>
+  <data name="PushTokenInvalid" xml:space="preserve">
+    <value>Token thiết bị không hợp lệ (1–4096 ký tự).</value>
+  </data>
+  <data name="PushPlatformInvalid" xml:space="preserve">
+    <value>Nền tảng phải là android hoặc ios.</value>
   </data>
 </root>

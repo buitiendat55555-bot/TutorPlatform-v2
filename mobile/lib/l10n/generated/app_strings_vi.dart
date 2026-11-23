@@ -151,6 +151,12 @@ class AppStringsVi extends AppStrings {
   String get validationFullNameLength => 'Họ và tên cần từ 2 đến 100 ký tự.';
 
   @override
+  String get googleDivider => 'hoặc';
+
+  @override
+  String get googleContinue => 'Tiếp tục với Google';
+
+  @override
   String get loginTitle => 'Đăng nhập';
 
   @override
@@ -680,6 +686,9 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
+  String get bookDiscount => 'Giảm giá';
+
+  @override
   String get bookSessions => 'Các buổi học';
 
   @override
@@ -699,6 +708,50 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get bookTotal => 'Tổng cộng';
+
+  @override
+  String get bookTuition => 'Học phí';
+
+  @override
+  String bookDiscountLine(String code) {
+    return 'Giảm giá ($code)';
+  }
+
+  @override
+  String get bookPayable => 'Phải trả';
+
+  @override
+  String get bookCouponLabel => 'Mã giảm giá';
+
+  @override
+  String get bookCouponHint => 'Nhập mã nếu bạn có';
+
+  @override
+  String get bookCouponApply => 'Áp dụng';
+
+  @override
+  String get bookCouponChecking => 'Đang kiểm tra…';
+
+  @override
+  String get bookCouponRemove => 'Gỡ mã';
+
+  @override
+  String bookCouponApplied(String code, String amount) {
+    return 'Đã áp mã $code: giảm $amount';
+  }
+
+  @override
+  String get bookCouponTooMany =>
+      'Bạn thử mã hơi nhiều lần. Chờ một phút rồi thử lại nhé.';
+
+  @override
+  String get bookCouponFloorNote =>
+      'Bạn luôn trả tối thiểu 10.000đ cho mỗi lịch.';
+
+  @override
+  String resultCouponNote(String code, String amount) {
+    return 'Đã áp mã $code, giảm $amount.';
+  }
 
   @override
   String bookSessionCount(String count) {
@@ -2790,4 +2843,1111 @@ class AppStringsVi extends AppStrings {
   String relativeTomorrow(String time) {
     return 'Ngày mai, $time';
   }
+
+  @override
+  String get gamificationTitle => 'Thành tích';
+
+  @override
+  String get gamificationDescription =>
+      'Điểm kinh nghiệm, cấp độ và huy hiệu bạn nhận được khi học và dạy.';
+
+  @override
+  String get gamificationErrorTitle => 'Chưa tải được thành tích';
+
+  @override
+  String get gamificationLoading => 'Đang tải thành tích…';
+
+  @override
+  String get gamificationLevelLabel => 'Cấp độ hiện tại';
+
+  @override
+  String gamificationLevelValue(String level) {
+    return 'Cấp $level';
+  }
+
+  @override
+  String gamificationTotalXp(String xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String get gamificationTotalXpLabel => 'Tổng điểm';
+
+  @override
+  String gamificationProgressLabel(String next) {
+    return 'Tiến độ lên cấp $next';
+  }
+
+  @override
+  String gamificationProgressValue(String into, String width) {
+    return '$into / $width XP';
+  }
+
+  @override
+  String gamificationRemaining(String remaining, String next) {
+    return 'Còn $remaining XP nữa để lên cấp $next.';
+  }
+
+  @override
+  String get gamificationHowTo =>
+      'Hoàn thành buổi học, viết đánh giá và nộp bài tập để nhận thêm điểm.';
+
+  @override
+  String gamificationChipText(String level, String xp) {
+    return 'Cấp $level · $xp XP';
+  }
+
+  @override
+  String gamificationChipLabel(String level, String xp) {
+    return 'Thành tích: cấp $level, $xp XP';
+  }
+
+  @override
+  String get gamificationBadgesTitle => 'Huy hiệu';
+
+  @override
+  String gamificationBadgesSummary(String earned, String total) {
+    return 'Đã đạt $earned/$total';
+  }
+
+  @override
+  String gamificationEarnedOn(String date) {
+    return 'Đạt ngày $date';
+  }
+
+  @override
+  String get gamificationNotEarned => 'Chưa đạt';
+
+  @override
+  String get gamificationBadgesEmptyTitle => 'Chưa có huy hiệu nào';
+
+  @override
+  String get gamificationBadgesEmptyBody =>
+      'Huy hiệu dành cho vai trò của bạn sẽ hiện ở đây.';
+
+  @override
+  String get gamificationRecentTitle => 'Hoạt động gần đây';
+
+  @override
+  String gamificationRecentPoints(String points) {
+    return '+$points XP';
+  }
+
+  @override
+  String get gamificationRecentEmptyTitle => 'Chưa có điểm nào';
+
+  @override
+  String get gamificationRecentEmptyBody =>
+      'Sau buổi học đầu tiên, điểm kinh nghiệm của bạn sẽ được ghi ở đây.';
+
+  @override
+  String get gamificationKindSessionCompleted => 'Hoàn thành buổi học';
+
+  @override
+  String get gamificationKindReviewGiven => 'Viết đánh giá';
+
+  @override
+  String get gamificationKindAssignmentSubmitted => 'Nộp bài tập';
+
+  @override
+  String get gamificationKindAssignmentGraded => 'Bài tập được chấm';
+
+  @override
+  String get gamificationKindFallback => 'Cộng điểm';
+
+  @override
+  String get assignmentsTitleStudent => 'Bài tập';
+
+  @override
+  String get assignmentsDescriptionStudent =>
+      'Bài gia sư giao cho bạn: hạn nộp, bài làm và điểm.';
+
+  @override
+  String get assignmentsTitleTutor => 'Bài tập đã giao';
+
+  @override
+  String get assignmentsDescriptionTutor =>
+      'Theo dõi bài nộp của học viên và chấm điểm cuối.';
+
+  @override
+  String get assignmentsLoading => 'Đang tải bài tập…';
+
+  @override
+  String get assignmentsErrorTitle => 'Chưa tải được danh sách bài tập';
+
+  @override
+  String get assignmentsFilterLabel => 'Lọc theo trạng thái';
+
+  @override
+  String get assignmentsFilterAll => 'Tất cả';
+
+  @override
+  String get assignmentsFilterOpen => 'Chưa nộp';
+
+  @override
+  String get assignmentsFilterSubmitted => 'Chờ chấm';
+
+  @override
+  String get assignmentsFilterGraded => 'Đã chấm';
+
+  @override
+  String get assignmentsStatusOpen => 'Chưa nộp';
+
+  @override
+  String get assignmentsStatusSubmitted => 'Đã nộp · chờ chấm';
+
+  @override
+  String get assignmentsStatusGraded => 'Đã chấm';
+
+  @override
+  String get assignmentsStatusOverdue => 'Quá hạn';
+
+  @override
+  String assignmentsDue(String date) {
+    return 'Hạn $date';
+  }
+
+  @override
+  String assignmentsSubjectWith(String subject, String name) {
+    return '$subject · $name';
+  }
+
+  @override
+  String assignmentsScoreValue(String score, String max) {
+    return '$score/$max';
+  }
+
+  @override
+  String get assignmentsScoreFinalLabel => 'Điểm';
+
+  @override
+  String get assignmentsScoreAiLabel => 'AI gợi ý';
+
+  @override
+  String assignmentsSubmittedOn(String date) {
+    return 'Nộp $date';
+  }
+
+  @override
+  String get assignmentsEmptyStudentAllTitle => 'Chưa có bài tập nào';
+
+  @override
+  String get assignmentsEmptyStudentAllBody =>
+      'Khi gia sư giao bài sau buổi học, bài sẽ hiện ở đây kèm hạn nộp.';
+
+  @override
+  String get assignmentsEmptyStudentOpenTitle => 'Không còn bài nào cần nộp';
+
+  @override
+  String get assignmentsEmptyStudentOpenBody =>
+      'Bạn đã nộp hết các bài được giao.';
+
+  @override
+  String get assignmentsEmptyStudentSubmittedTitle =>
+      'Không có bài nào đang chờ chấm';
+
+  @override
+  String get assignmentsEmptyStudentSubmittedBody =>
+      'Bài bạn nộp sẽ nằm ở đây tới khi gia sư chấm xong.';
+
+  @override
+  String get assignmentsEmptyStudentGradedTitle => 'Chưa có bài nào được chấm';
+
+  @override
+  String get assignmentsEmptyStudentGradedBody =>
+      'Điểm và nhận xét sẽ hiện ở đây.';
+
+  @override
+  String get assignmentsEmptyTutorAllTitle => 'Bạn chưa giao bài tập nào';
+
+  @override
+  String get assignmentsEmptyTutorAllBody =>
+      'Mở một lịch dạy rồi bấm \"Giao bài tập\" để gửi đề cho học viên.';
+
+  @override
+  String get assignmentsEmptyTutorOpenTitle => 'Không có bài nào đang chờ nộp';
+
+  @override
+  String get assignmentsEmptyTutorOpenBody => 'Học viên đã nộp hết các bài.';
+
+  @override
+  String get assignmentsEmptyTutorSubmittedTitle => 'Không có bài nào cần chấm';
+
+  @override
+  String get assignmentsEmptyTutorSubmittedBody =>
+      'Khi học viên nộp bài, bài sẽ hiện ở đây.';
+
+  @override
+  String get assignmentsEmptyTutorGradedTitle => 'Chưa chấm bài nào';
+
+  @override
+  String get assignmentsEmptyTutorGradedBody =>
+      'Bài đã chốt điểm cuối sẽ nằm ở đây.';
+
+  @override
+  String get assignmentsToTeaching => 'Mở lịch dạy';
+
+  @override
+  String get assignmentsDetailTitle => 'Chi tiết bài tập';
+
+  @override
+  String get assignmentsDetailLoading => 'Đang tải bài tập…';
+
+  @override
+  String get assignmentsNotFound => 'Không tìm thấy bài tập';
+
+  @override
+  String get assignmentsBackToList => 'Về danh sách bài tập';
+
+  @override
+  String assignmentsWithTutor(String subject, String name) {
+    return '$subject · gia sư $name';
+  }
+
+  @override
+  String assignmentsWithStudent(String subject, String name) {
+    return '$subject · học viên $name';
+  }
+
+  @override
+  String get assignmentsOpenBooking => 'Xem lịch học';
+
+  @override
+  String get assignmentsInstructionsTitle => 'Đề bài';
+
+  @override
+  String assignmentsAssignedOn(String date) {
+    return 'Giao lúc $date';
+  }
+
+  @override
+  String get assignmentsDueTitle => 'Hạn nộp';
+
+  @override
+  String assignmentsDueLeft(String time) {
+    return 'Còn $time';
+  }
+
+  @override
+  String assignmentsTimeLeftDays(String d, String h) {
+    return '$d ngày $h giờ';
+  }
+
+  @override
+  String assignmentsTimeLeftHours(String h, String m) {
+    return '$h giờ $m phút';
+  }
+
+  @override
+  String assignmentsTimeLeftMinutes(String m) {
+    return '$m phút';
+  }
+
+  @override
+  String get assignmentsOverdueStudent =>
+      'Đã quá hạn nộp. Bạn không nộp hay sửa bài được nữa.';
+
+  @override
+  String get assignmentsOverdueTutor => 'Đã quá hạn nộp.';
+
+  @override
+  String get assignmentsOverdueSubmittedTutor =>
+      'Đã quá hạn. Bạn vẫn chấm được bài đã nộp.';
+
+  @override
+  String get assignmentsSubmissionTitle => 'Bài làm';
+
+  @override
+  String assignmentsSubmittedAt(String date) {
+    return 'Nộp lúc $date';
+  }
+
+  @override
+  String get assignmentsNoSubmissionTutor => 'Học viên chưa nộp bài.';
+
+  @override
+  String get assignmentsNoSubmissionStudentLate => 'Bạn chưa nộp bài này.';
+
+  @override
+  String get assignmentsScoreTitle => 'Điểm cuối';
+
+  @override
+  String get assignmentsScorePendingStudent => 'Gia sư chưa chấm điểm cuối.';
+
+  @override
+  String get assignmentsScorePendingTutor => 'Bạn chưa chốt điểm cuối.';
+
+  @override
+  String assignmentsGradedAt(String date) {
+    return 'Chấm lúc $date';
+  }
+
+  @override
+  String get assignmentsTutorFeedback => 'Nhận xét của gia sư';
+
+  @override
+  String get assignmentsSubmitLabel => 'Bài làm của bạn';
+
+  @override
+  String get assignmentsSubmitPlaceholder =>
+      'Trình bày lời giải, các bước làm và đáp án…';
+
+  @override
+  String assignmentsSubmitCounter(String count, String max) {
+    return '$count/$max ký tự';
+  }
+
+  @override
+  String get assignmentsSubmitButton => 'Nộp bài';
+
+  @override
+  String get assignmentsResubmitButton => 'Nộp lại';
+
+  @override
+  String get assignmentsSubmitting => 'Đang nộp…';
+
+  @override
+  String get assignmentsResubmitHint =>
+      'Nộp lại sẽ thay bài cũ và xoá điểm AI sơ bộ trước đó.';
+
+  @override
+  String get assignmentsSubmitRequired => 'Bạn chưa viết bài làm.';
+
+  @override
+  String assignmentsSubmitTooLong(String max) {
+    return 'Bài làm tối đa $max ký tự.';
+  }
+
+  @override
+  String get assignmentsSubmitSuccess =>
+      'Đã nộp bài. Gia sư sẽ nhận được thông báo.';
+
+  @override
+  String get assignmentsSubmitXpHint =>
+      'Nộp bài giúp bạn nhận thêm điểm kinh nghiệm.';
+
+  @override
+  String get assignmentsAiTitle => 'AI chấm sơ bộ';
+
+  @override
+  String get assignmentsAiReferenceOnly => 'Chỉ tham khảo';
+
+  @override
+  String get assignmentsAiDisclaimer =>
+      'Điểm do AI chấm chỉ để tham khảo. Điểm chính thức là điểm cuối của gia sư.';
+
+  @override
+  String get assignmentsAiIntro =>
+      'AI đọc đề và bài làm rồi gợi ý điểm cùng nhận xét ngắn.';
+
+  @override
+  String get assignmentsAiNotSubmitted =>
+      'Cần có bài nộp trước khi AI chấm sơ bộ.';
+
+  @override
+  String get assignmentsAiRun => 'AI chấm sơ bộ';
+
+  @override
+  String get assignmentsAiRerun => 'Chấm lại bằng AI';
+
+  @override
+  String get assignmentsAiRunning => 'AI đang chấm…';
+
+  @override
+  String get assignmentsAiRunningHint =>
+      'Có thể mất khoảng một phút trên máy chạy mô hình.';
+
+  @override
+  String get assignmentsAiScoreLabel => 'AI gợi ý';
+
+  @override
+  String get assignmentsAiFeedback => 'Nhận xét của AI';
+
+  @override
+  String assignmentsAiGradedAt(String date) {
+    return 'AI chấm lúc $date';
+  }
+
+  @override
+  String get assignmentsAiOfflineTitle => 'Trợ giảng AI đang ngoại tuyến';
+
+  @override
+  String get assignmentsAiOfflineBody =>
+      'Máy chạy mô hình chưa bật nên chưa chấm sơ bộ được. Nộp bài và chấm điểm cuối vẫn dùng bình thường.';
+
+  @override
+  String get assignmentsAiDisabledBody =>
+      'AI đang tắt trên máy chủ này. Nộp bài và chấm điểm cuối vẫn dùng bình thường.';
+
+  @override
+  String get assignmentsAiQuotaBody =>
+      'Bạn đã dùng hết lượt AI hôm nay, lượt mới lúc 00:00.';
+
+  @override
+  String get assignmentsAiInvalidOutput =>
+      'AI trả kết quả chưa đúng định dạng. Bạn thử chấm lại nhé.';
+
+  @override
+  String get assignmentsAiSuccess =>
+      'AI đã chấm sơ bộ. Điểm này chỉ để tham khảo.';
+
+  @override
+  String get assignmentsGradeTitle => 'Chấm điểm cuối';
+
+  @override
+  String assignmentsGradeDescription(String max) {
+    return 'Điểm từ 0 đến $max, bước 0,5. Sau khi chốt, học viên không nộp lại được nữa.';
+  }
+
+  @override
+  String get assignmentsGradeScore => 'Điểm';
+
+  @override
+  String get assignmentsGradeScoreHint => 'Ví dụ 8 hoặc 8,5';
+
+  @override
+  String assignmentsGradeUseAi(String score) {
+    return 'Dùng điểm AI gợi ý ($score)';
+  }
+
+  @override
+  String get assignmentsGradeFeedback => 'Nhận xét (không bắt buộc)';
+
+  @override
+  String get assignmentsGradeFeedbackHint =>
+      'Điểm mạnh, chỗ cần sửa, gợi ý luyện thêm…';
+
+  @override
+  String get assignmentsGradeSubmit => 'Chốt điểm';
+
+  @override
+  String get assignmentsGradeSubmitting => 'Đang lưu…';
+
+  @override
+  String get assignmentsGradeScoreRequired => 'Nhập điểm.';
+
+  @override
+  String assignmentsGradeScoreInvalid(String max) {
+    return 'Điểm phải từ 0 đến $max, bước 0,5.';
+  }
+
+  @override
+  String assignmentsGradeFeedbackTooLong(String max) {
+    return 'Nhận xét tối đa $max ký tự.';
+  }
+
+  @override
+  String get assignmentsGradeSuccess =>
+      'Đã chốt điểm và gửi nhận xét cho học viên.';
+
+  @override
+  String get assignmentsGradeNeedSubmission =>
+      'Chấm được khi học viên đã nộp bài.';
+
+  @override
+  String get assignmentsCreateOpen => 'Giao bài tập';
+
+  @override
+  String get assignmentsCreateTitle => 'Giao bài tập';
+
+  @override
+  String assignmentsCreateDescription(String name, String subject) {
+    return 'Bài giao cho $name, môn $subject. Thang điểm 10.';
+  }
+
+  @override
+  String get assignmentsCreateFieldTitle => 'Tên bài';
+
+  @override
+  String get assignmentsCreateFieldTitleHint =>
+      'Ví dụ: Luyện tập phương trình bậc hai';
+
+  @override
+  String get assignmentsCreateInstructions => 'Đề bài và yêu cầu';
+
+  @override
+  String get assignmentsCreateInstructionsHint =>
+      'Nêu rõ câu hỏi, yêu cầu trình bày, tài liệu cần dùng…';
+
+  @override
+  String get assignmentsCreateDueDate => 'Ngày hạn nộp';
+
+  @override
+  String get assignmentsCreateDueTime => 'Giờ';
+
+  @override
+  String get assignmentsCreateDueHint => 'Theo giờ Việt Nam.';
+
+  @override
+  String get assignmentsCreatePickDate => 'Chọn ngày';
+
+  @override
+  String get assignmentsCreatePickTime => 'Chọn giờ';
+
+  @override
+  String get assignmentsCreateSubmit => 'Giao bài';
+
+  @override
+  String get assignmentsCreateSubmitting => 'Đang giao…';
+
+  @override
+  String get assignmentsCreateTitleRequired => 'Nhập tên bài.';
+
+  @override
+  String assignmentsCreateTitleTooLong(String max) {
+    return 'Tên bài tối đa $max ký tự.';
+  }
+
+  @override
+  String get assignmentsCreateInstructionsRequired => 'Nhập đề bài.';
+
+  @override
+  String assignmentsCreateInstructionsTooLong(String max) {
+    return 'Đề bài tối đa $max ký tự.';
+  }
+
+  @override
+  String get assignmentsCreateDueRequired => 'Chọn ngày và giờ hạn nộp.';
+
+  @override
+  String get assignmentsCreateDuePast => 'Hạn nộp phải ở tương lai.';
+
+  @override
+  String get assignmentsCreateSuccess =>
+      'Đã giao bài tập. Học viên sẽ nhận được thông báo.';
+
+  @override
+  String get assignmentsCardTitle => 'Bài tập';
+
+  @override
+  String get assignmentsCardTutorHint =>
+      'Giao bài sau buổi học để học viên luyện thêm. AI có thể chấm sơ bộ giúp bạn.';
+
+  @override
+  String get assignmentsCardTutorInactive =>
+      'Chỉ giao được bài cho lịch đang chờ xác nhận, đã xác nhận hoặc đã hoàn thành.';
+
+  @override
+  String get assignmentsCardStudentHint =>
+      'Bài gia sư giao sẽ có trong mục Bài tập.';
+
+  @override
+  String get assignmentsCardViewAll => 'Xem bài tập';
+
+  @override
+  String get assignmentsCardViewAllTutor => 'Xem bài đã giao';
+
+  @override
+  String get classroomAiOpen => 'Mở trợ giảng của buổi này';
+
+  @override
+  String get classroomAiTitle => 'Trợ giảng · Buổi này';
+
+  @override
+  String get classroomAiClose => 'Đóng trợ giảng';
+
+  @override
+  String get classroomAiPrivate =>
+      'Chỉ bạn thấy. Câu hỏi không chia sẻ cho người cùng lớp.';
+
+  @override
+  String get classroomAiEmptyTitle => 'Hỏi nhanh về bài đang học';
+
+  @override
+  String get classroomAiEmptyBody =>
+      'Trợ giảng dùng tài liệu của buổi này để trả lời và ghi nguồn.';
+
+  @override
+  String get classroomAiDocsLabel =>
+      'Chỉ dùng các tài liệu này (không chọn = tất cả)';
+
+  @override
+  String get classroomAiDocsManage => 'Tài liệu của buổi';
+
+  @override
+  String get aiViewerFallbackTitle => 'Tài liệu';
+
+  @override
+  String get aiViewerOpen => 'Xem tài liệu';
+
+  @override
+  String get aiViewerSearchHint => 'Tìm trong tài liệu';
+
+  @override
+  String get aiViewerSearchClear => 'Xoá từ khoá';
+
+  @override
+  String get aiViewerSearchNone => 'Không có kết quả';
+
+  @override
+  String aiViewerSearchCount(String current, String total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get aiViewerPrev => 'Kết quả trước';
+
+  @override
+  String get aiViewerNext => 'Kết quả sau';
+
+  @override
+  String get aiViewerCited => 'Đoạn được trích dẫn';
+
+  @override
+  String aiViewerPartialNote(String kind) {
+    return 'Ứng dụng chưa mở trọn tệp $kind. Bạn đang xem các đoạn đã được trích dẫn trong câu trả lời.';
+  }
+
+  @override
+  String get aiViewerProcessingTitle => 'Tài liệu đang được xử lý';
+
+  @override
+  String get aiViewerProcessingBody =>
+      'Trợ giảng đang đọc và chia đoạn. Màn hình tự cập nhật khi xong.';
+
+  @override
+  String get aiViewerFailedTitle => 'Không đọc được tài liệu';
+
+  @override
+  String get aiViewerEmptyTitle => 'Chưa có đoạn nào để hiển thị';
+
+  @override
+  String get aiViewerEmptyBody =>
+      'Hỏi trợ giảng về tài liệu này. Khi câu trả lời trích dẫn [n], đoạn đó sẽ hiện ở đây.';
+
+  @override
+  String get aiViewerFocusMissing =>
+      'Không mở được đoạn được trích dẫn. Có thể tài liệu đã đổi hoặc bị xoá.';
+
+  @override
+  String get aiViewerKindPdf => 'PDF';
+
+  @override
+  String get aiViewerKindDocx => 'DOCX';
+
+  @override
+  String get aiViewerKindNote => 'ghi chú';
+
+  @override
+  String get blogTitle => 'Blog';
+
+  @override
+  String get blogDescription =>
+      'Mẹo học, cách chọn gia sư và dùng trợ giảng AI.';
+
+  @override
+  String get blogSearchHint => 'Tìm theo tiêu đề hoặc tóm tắt';
+
+  @override
+  String get blogSearchClear => 'Xoá từ khoá';
+
+  @override
+  String get blogTagsLabel => 'Lọc theo chủ đề';
+
+  @override
+  String get blogTagAll => 'Tất cả';
+
+  @override
+  String get blogLoading => 'Đang tải bài viết…';
+
+  @override
+  String get blogEmptyTitle => 'Chưa có bài viết nào';
+
+  @override
+  String get blogEmptyBody =>
+      'Các bài viết mới sẽ xuất hiện ở đây. Bạn quay lại sau nhé.';
+
+  @override
+  String get blogNoMatchTitle => 'Không có bài khớp tìm kiếm';
+
+  @override
+  String get blogNoMatchBody => 'Thử từ khoá khác hoặc bỏ lọc chủ đề.';
+
+  @override
+  String get blogClearFilters => 'Xem tất cả bài viết';
+
+  @override
+  String blogByline(String author, String date) {
+    return '$author · $date';
+  }
+
+  @override
+  String get blogPostTitle => 'Bài viết';
+
+  @override
+  String get blogPostLoading => 'Đang tải bài viết…';
+
+  @override
+  String get blogPostNotFoundTitle =>
+      'Bài viết này không còn hoặc chưa được đăng';
+
+  @override
+  String get blogPostNotFoundBody =>
+      'Có thể đường dẫn bị sai, hoặc bài đã được gỡ. Bạn xem các bài khác trong blog nhé.';
+
+  @override
+  String get blogBackToList => 'Tất cả bài viết';
+
+  @override
+  String get blogTagsOfPost => 'Chủ đề';
+
+  @override
+  String get blogImageBlocked =>
+      'Ảnh không hiển thị vì không dùng địa chỉ https.';
+
+  @override
+  String get blogImageFailed => 'Chưa tải được ảnh.';
+
+  @override
+  String get blogEntryTitle => 'Blog';
+
+  @override
+  String get blogEntrySubtitle => 'Mẹo học và cách chọn gia sư';
+
+  @override
+  String get blogLoadMoreRetry => 'Thử tải thêm';
+
+  @override
+  String get gamificationKindQuizBattlePlayed => 'Chơi một trận đấu trí';
+
+  @override
+  String get gamificationKindQuizBattleWon => 'Thắng một trận đấu trí';
+
+  @override
+  String get battleTitle => 'Đấu trí';
+
+  @override
+  String get battleEntryTooltip => 'Đấu trí 1–1';
+
+  @override
+  String get battleTabPlay => 'Chơi';
+
+  @override
+  String get battleTabHistory => 'Lịch sử';
+
+  @override
+  String get battleTabLeaderboard => 'Xếp hạng';
+
+  @override
+  String get battleIntro =>
+      'Đấu 5 câu trắc nghiệm với một học viên khác, mỗi câu 20 giây. Đúng và nhanh thì điểm cao hơn.';
+
+  @override
+  String get battleSubjectLabel => 'Chọn môn';
+
+  @override
+  String get battleAnySubject => 'Mọi môn';
+
+  @override
+  String get battleSubjectsError =>
+      'Chưa tải được danh sách môn. Bạn vẫn đấu được ở mọi môn.';
+
+  @override
+  String get battleQuick => 'Ghép nhanh';
+
+  @override
+  String get battleCreate => 'Tạo phòng riêng';
+
+  @override
+  String get battleJoinTitle => 'Vào bằng mã';
+
+  @override
+  String get battleCodeLabel => 'Mã phòng';
+
+  @override
+  String get battleCodeHint => '6 ký tự';
+
+  @override
+  String get battleCodeInvalid => 'Mã phòng gồm 6 ký tự.';
+
+  @override
+  String get battleJoin => 'Vào phòng';
+
+  @override
+  String get battleHistoryEmptyTitle => 'Chưa có trận nào';
+
+  @override
+  String get battleHistoryEmptyBody =>
+      'Ghép nhanh hoặc tạo phòng để đấu trận đầu tiên.';
+
+  @override
+  String battleHistoryVs(String name) {
+    return 'Gặp $name';
+  }
+
+  @override
+  String get battleHistoryNoOpponent => 'Chưa có đối thủ';
+
+  @override
+  String battleHistoryScore(String mine, String theirs) {
+    return '$mine – $theirs';
+  }
+
+  @override
+  String get battleHistoryRejoin => 'Vào lại';
+
+  @override
+  String get battleStatusWaiting => 'Đang chờ đối thủ';
+
+  @override
+  String get battleStatusInProgress => 'Đang đấu';
+
+  @override
+  String get battleStatusExpired => 'Hết hạn';
+
+  @override
+  String get battleStatusAbandoned => 'Bỏ dở';
+
+  @override
+  String get battleOutcomeWin => 'Thắng';
+
+  @override
+  String get battleOutcomeLoss => 'Thua';
+
+  @override
+  String get battleOutcomeDraw => 'Hoà';
+
+  @override
+  String get battlePeriodWeek => 'Tuần này';
+
+  @override
+  String get battlePeriodAll => 'Tất cả';
+
+  @override
+  String get battleLeaderboardEmptyTitle => 'Chưa có ai trên bảng';
+
+  @override
+  String get battleLeaderboardEmptyBody =>
+      'Thắng một trận để có tên trên bảng xếp hạng.';
+
+  @override
+  String battleLeaderboardRecord(String wins, String matches) {
+    return '$wins/$matches trận thắng';
+  }
+
+  @override
+  String battleLeaderboardScore(String score) {
+    return '$score điểm';
+  }
+
+  @override
+  String battleLeaderboardRowLabel(
+    String rank,
+    String name,
+    String record,
+    String score,
+  ) {
+    return 'Hạng $rank, $name, $record, $score';
+  }
+
+  @override
+  String get battleYou => 'Bạn';
+
+  @override
+  String get battleJoining => 'Đang vào phòng…';
+
+  @override
+  String get battleJoinFailedTitle => 'Chưa vào được phòng';
+
+  @override
+  String get battleUnavailableTitle => 'Không vào được phòng';
+
+  @override
+  String get battleUnavailableBody =>
+      'Phòng không tồn tại, đã hết hạn hoặc bạn không phải người chơi của trận này.';
+
+  @override
+  String get battleBackToLobby => 'Về sảnh';
+
+  @override
+  String get battleRoomCode => 'Mã phòng';
+
+  @override
+  String battleRoomCodeSemantic(String code) {
+    return 'Mã phòng: $code';
+  }
+
+  @override
+  String get battleCopyCode => 'Sao chép mã';
+
+  @override
+  String battleCodeCopied(String code) {
+    return 'Đã sao chép mã $code';
+  }
+
+  @override
+  String get battleShareHint => 'Gửi mã này cho bạn bè để cùng đấu.';
+
+  @override
+  String get battleWaitingOpponent => 'Đang chờ đối thủ vào phòng…';
+
+  @override
+  String get battleWaitingNote => 'Cần đủ hai người, và cả hai bấm Sẵn sàng.';
+
+  @override
+  String battleOpponentJoined(String name) {
+    return '$name đã vào phòng. Bấm Sẵn sàng khi bạn muốn bắt đầu.';
+  }
+
+  @override
+  String battleReadyWaiting(String name) {
+    return 'Bạn đã sẵn sàng. Chờ $name…';
+  }
+
+  @override
+  String get battleReadyButton => 'Sẵn sàng';
+
+  @override
+  String get battleReadyDone => 'Đã sẵn sàng';
+
+  @override
+  String get battleReadyLabel => 'Sẵn sàng';
+
+  @override
+  String get battleNotReadyLabel => 'Chưa sẵn sàng';
+
+  @override
+  String get battleStartingIn => 'Bắt đầu sau';
+
+  @override
+  String get battleCountdownGo => 'Bắt đầu!';
+
+  @override
+  String battleCountdownSemantic(String seconds) {
+    return 'Bắt đầu sau $seconds giây';
+  }
+
+  @override
+  String get battleNextQuestion => 'Chờ câu tiếp theo…';
+
+  @override
+  String battleQuestionOf(String index, String total) {
+    return 'Câu $index/$total';
+  }
+
+  @override
+  String battleTimeLeftSemantic(String seconds) {
+    return 'Còn $seconds giây';
+  }
+
+  @override
+  String battleOptionLabel(String letter, String text) {
+    return 'Đáp án $letter: $text';
+  }
+
+  @override
+  String get battleOptionChosen => 'Bạn đã chọn';
+
+  @override
+  String get battleOptionCorrect => 'Đáp án đúng';
+
+  @override
+  String get battleOptionWrong => 'Bạn chọn sai';
+
+  @override
+  String get battlePickPrompt => 'Chọn một đáp án.';
+
+  @override
+  String get battleYouAnswered => 'Bạn đã chọn, chờ kết quả.';
+
+  @override
+  String battleOpponentAnswered(String name) {
+    return '$name đã trả lời.';
+  }
+
+  @override
+  String battleOpponentThinking(String name) {
+    return '$name đang suy nghĩ…';
+  }
+
+  @override
+  String get battleCorrect => 'Chính xác!';
+
+  @override
+  String get battleWrong => 'Chưa đúng';
+
+  @override
+  String get battleTimeUp => 'Hết giờ';
+
+  @override
+  String battlePointsGained(String points) {
+    return '+$points điểm';
+  }
+
+  @override
+  String get battleExplanation => 'Giải thích';
+
+  @override
+  String battleOpponentNoAnswer(String name) {
+    return '$name không trả lời kịp.';
+  }
+
+  @override
+  String battleOpponentCorrect(String name, String points) {
+    return '$name trả lời đúng (+$points điểm).';
+  }
+
+  @override
+  String battleOpponentWrongResult(String name) {
+    return '$name trả lời sai.';
+  }
+
+  @override
+  String get battleResultWin => 'Bạn thắng!';
+
+  @override
+  String get battleResultLoss => 'Bạn thua rồi';
+
+  @override
+  String get battleResultDraw => 'Hoà nhau';
+
+  @override
+  String get battleResultEnded => 'Trận đã kết thúc';
+
+  @override
+  String get battleResultWinByDisconnect => 'Đối thủ rời trận nên bạn thắng.';
+
+  @override
+  String get battleResultLossByDisconnect =>
+      'Bạn mất kết nối quá lâu nên bị xử thua.';
+
+  @override
+  String get battleNoXpNote =>
+      'Trận bỏ dở không tính điểm kinh nghiệm hay xếp hạng.';
+
+  @override
+  String battleCorrectCount(String count, String total) {
+    return '$count/$total câu đúng';
+  }
+
+  @override
+  String get battleWinnerTag => 'người thắng';
+
+  @override
+  String get battlePlayAgain => 'Đấu lại';
+
+  @override
+  String get battleReconnecting =>
+      'Đang kết nối lại… Trận được giữ cho bạn trong 30 giây.';
+
+  @override
+  String get battleReconnectingShort => 'Đang kết nối lại…';
+
+  @override
+  String battleOpponentOffline(String name) {
+    return '$name mất kết nối. Quá 30 giây chưa quay lại thì bạn thắng.';
+  }
+
+  @override
+  String get battleLeaveTitle => 'Rời trận?';
+
+  @override
+  String get battleLeaveBody =>
+      'Rời giữa trận, bạn sẽ bị xử thua nếu không quay lại trong 30 giây.';
+
+  @override
+  String get battleLeaveStay => 'Ở lại';
+
+  @override
+  String get battleLeaveConfirm => 'Rời trận';
 }

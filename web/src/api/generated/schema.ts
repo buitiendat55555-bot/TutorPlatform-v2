@@ -504,6 +504,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bookings/{bookingId}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gia sư của lịch giao bài tập (title ≤ 200, instructions ≤ 4000 ký tự, dueAt ở tương lai; thang điểm 10). Lịch không phải của gia sư → 404 booking.not_found; lịch đã huỷ/từ chối/hết hạn/chưa thanh toán → 409 assignment.booking_not_active; đã có 20 bài chưa chấm xong → 409 assignment.too_many_open. Thông báo AssignmentAssigned cho học viên. */
+        post: operations["CreateBookingAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bài tập của tôi, mới nhất trước: gia sư thấy bài mình giao, học viên thấy bài của mình; lọc status = Open | Submitted | Graded; phân trang ?page=&pageSize=. */
+        get: operations["ListAssignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chi tiết bài tập: đề, bài nộp, điểm AI sơ bộ (chỉ tham khảo) và điểm cuối của gia sư, kèm tên hai bên và môn. Chỉ học viên hoặc gia sư của bài xem được; người khác → 404. */
+        get: operations["GetAssignment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments/{id}/submission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Học viên nộp (hoặc nộp lại) bài làm text ≤ 8000 ký tự trước hạn khi chưa chấm xong; nộp lại thay bài cũ và xoá điểm AI cũ. Sau hạn → 409 assignment.past_due; đã chấm cuối → 409 assignment.already_graded; song song với thao tác khác → 409 assignment.concurrency_conflict. Cộng XP và báo gia sư. */
+        put: operations["SubmitAssignment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments/{id}/ai-grade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** AI chấm sơ bộ bài đã nộp (gia sư của bài hoặc học viên chủ bài): điểm 0-10 + nhận xét ngắn lưu vào aiScore/aiFeedback/aiGradedAt, KHÔNG đổi trạng thái. Điểm AI chỉ để tham khảo. Chưa nộp → 409 assignment.not_submitted; đã chấm cuối → 409 assignment.already_graded; nội dung bị chặn → 400 ai.content_blocked; hết hạn mức → 429 ai.quota_exceeded; AI tắt/ngoại tuyến → 503 ai.disabled/ai.unavailable và không lưu gì; JSON sai schema sau thử lại → 502 ai.invalid_output. */
+        post: operations["AiGradeAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments/{id}/grade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gia sư giao bài chốt điểm cuối (score 0-10, bước 0,5; feedback ≤ 2000 ký tự, tuỳ chọn) cho bài đã nộp → trạng thái Graded. Chưa nộp → 409 assignment.not_submitted; đã chấm → 409 assignment.already_graded. Cộng XP cho học viên (theo điểm) và gia sư, báo học viên. */
+        post: operations["GradeAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/register": {
         parameters: {
             query?: never;
@@ -657,6 +759,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/blog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bài blog đã xuất bản, mới nhất trước; lọc theo nhãn (tag) và từ khoá q (tiêu đề/tóm tắt). Không cần đăng nhập; rate limit công khai (429). */
+        get: operations["ListBlogPosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/blog/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chi tiết một bài đã xuất bản theo slug. bodyMarkdown là Markdown thuần — client không được render HTML thô. Bài nháp hoặc không có → 404 blog.not_found. */
+        get: operations["GetBlogPost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/blog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách bài (cả nháp), mới tạo trước; lọc theo status Draft | Published. */
+        get: operations["AdminListBlogPosts"];
+        put?: never;
+        /** Tạo bài: Draft, hoặc xuất bản ngay khi publish=true. Slug bỏ trống thì sinh từ tiêu đề (tự thêm hậu tố -2, -3 nếu trùng). Dữ liệu sai → 400 blog.invalid_*; slug nhập tay đã có → 409 blog.slug_taken. */
+        post: operations["AdminCreateBlogPost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/blog/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Một bài đầy đủ (kể cả nháp). */
+        get: operations["AdminGetBlogPost"];
+        /** Thay nội dung bài (không đổi trạng thái; publish trong body bị bỏ qua). Slug bỏ trống thì giữ slug cũ. */
+        put: operations["AdminUpdateBlogPost"];
+        post?: never;
+        /** Xoá hẳn bài. */
+        delete: operations["AdminDeleteBlogPost"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/blog/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xuất bản bài (đặt publishedAt = bây giờ; đã xuất bản thì giữ nguyên). */
+        post: operations["AdminPublishBlogPost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/blog/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gỡ bài về nháp (xoá publishedAt); bài biến mất khỏi API công khai. */
+        post: operations["AdminUnpublishBlogPost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/bookings": {
         parameters: {
             query?: never;
@@ -667,7 +874,7 @@ export interface paths {
         /** Lịch đặt của tôi, mới nhất trước. as = student | tutor (mặc định theo vai trò; tutor cần vai trò Tutor và hồ sơ gia sư); lọc theo trạng thái. */
         get: operations["ListMyBookings"];
         put?: never;
-        /** Đặt lịch với gia sư đã duyệt (weeks bỏ trống/1 = đơn lẻ, 2–12 = định kỳ hằng tuần). Mọi buổi phải nằm trong lịch rảnh; trùng buổi của gia sư → 409 booking.slot_taken, của chính học viên → 409 booking.student_conflict. Học viên giữ tối đa Booking:MaxPendingPerStudent lịch chờ, 1 lịch chờ với mỗi gia sư (409 booking.too_many_pending); rate limit theo người dùng (429). */
+        /** Đặt lịch với gia sư đã duyệt (weeks bỏ trống/1 = đơn lẻ, 2–12 = định kỳ hằng tuần; couponCode tuỳ chọn: mã không dùng được → 404 coupon.not_found hoặc 400 coupon.*). Mọi buổi phải nằm trong lịch rảnh; trùng buổi của gia sư → 409 booking.slot_taken, của chính học viên → 409 booking.student_conflict. Học viên giữ tối đa Booking:MaxPendingPerStudent lịch chờ, 1 lịch chờ với mỗi gia sư (409 booking.too_many_pending); rate limit theo người dùng (429). */
         post: operations["CreateBooking"];
         delete?: never;
         options?: never;
@@ -932,6 +1139,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/coupons/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Học viên kiểm mã giảm giá, tuỳ chọn kèm tổng tiền (amount, VND) để biết mức giảm. Mã không dùng được vẫn 200 với valid=false và reason (coupon.not_found | expired | min_order_not_met | exhausted | user_limit_reached | no_discount); không lộ giới hạn nội bộ của mã. Thiếu mã → 400; rate limit theo người dùng (429). Không giữ lượt — lượt chỉ được giữ khi đặt lịch. */
+        post: operations["ValidateCoupon"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách mã giảm giá, mới nhất trước; tìm theo mã, lọc theo bật/tắt. */
+        get: operations["AdminListCoupons"];
+        put?: never;
+        /** Tạo mã (mã chuẩn hoá chữ hoa, 3–32 ký tự A-Z0-9_-). Percent 1–100 (maxDiscount tuỳ chọn), Fixed > 0 VND nguyên. Dữ liệu sai → 400 coupon.invalid_*; mã đã có → 409 coupon.code_taken. */
+        post: operations["AdminCreateCoupon"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/coupons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Thay các trường của mã (bật/tắt, hạn, giới hạn). Mã đã có lượt dùng không đổi được code/kind/value/maxDiscount (409 coupon.immutable_after_use); tổng lượt không thấp hơn số lượt đang giữ (409 coupon.invalid_max_redemptions). */
+        put: operations["AdminUpdateCoupon"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/coupons/{id}/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Các lượt dùng mã (kể cả lượt đã trả lại), mới nhất trước. */
+        get: operations["AdminListCouponRedemptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/bookings/{id}/sessions/{sessionId}/dispute": {
         parameters: {
             query?: never;
@@ -1026,6 +1302,23 @@ export interface paths {
         };
         /** Kiểm tra toàn vẹn sổ cái → {ok, checks:[{name, ok, detail}]}: tổng số dư = 0, số dư = tổng bút toán (liệt kê ≤ 20 tài khoản lệch), journal cân bằng, giao dịch thành công có đúng 1 journal nạp tiền, không tài khoản người dùng âm, tổng Escrow = tiền các buổi đang giữ. */
         get: operations["AdminLedgerIntegrity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gamification/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Điểm kinh nghiệm, cấp độ (floor(sqrt(totalXp/100))+1; xpIntoLevel/xpForNextLevel là tiến độ trong cấp hiện tại), danh sách huy hiệu theo vai trò (cả chưa đạt, earned=false) và 10 lần cộng điểm gần nhất của tôi. */
+        get: operations["GetMyGamification"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1181,6 +1474,160 @@ export interface paths {
         get: operations["GetPayment"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-battle/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Môn chơi được (đủ câu hỏi cho một trận) kèm số câu sẵn có; subjectKey dùng khi tạo phòng/ghép nhanh. */
+        get: operations["ListQuizBattleSubjects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-battle/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tạo phòng đấu riêng (status Waiting) và nhận mã 6 ký tự để mời bạn. subjectKey bỏ trống = trộn mọi môn. Quá số trận đang mở → 429 quiz_battle.too_many_open_matches; môn thiếu câu hỏi → 409 quiz_battle.not_enough_questions. */
+        post: operations["CreateQuizBattleMatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-battle/matches/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Vào phòng bằng mã (không phân biệt hoa/thường). Chủ phòng nhận sự kiện OpponentJoined. Mã không có → 404 quiz_battle.match_not_found; tự vào phòng của mình → 400 quiz_battle.cannot_join_own; phòng đã bắt đầu/hết hạn → 409 quiz_battle.match_unavailable; đủ người → 409 quiz_battle.match_full. Đã ở trong phòng thì trả lại vé hiện tại. */
+        post: operations["JoinQuizBattleMatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-battle/matches/quick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ghép nhanh: vào phòng chờ công khai cùng môn (cũ nhất trước) hoặc tạo phòng công khai mới và chờ. opponent null nghĩa là đang chờ; khi có người ghép vào, chủ phòng nhận OpponentJoined. */
+        post: operations["QuickQuizBattleMatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-battle/matches/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lịch sử trận của tôi (cả đang chờ/đang chơi), mới nhất trước: đối thủ, điểm hai bên, kết cục Win/Loss/Draw. */
+        get: operations["ListMyQuizBattleMatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quiz-battle/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bảng xếp hạng theo số trận thắng rồi tổng điểm; period=week (7 ngày gần nhất) hoặc all (mặc định). Chỉ tính trận chơi hết các câu. Chỉ có tên hiển thị (không email); isMe đánh dấu dòng của tôi. */
+        get: operations["GetQuizBattleLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/quiz-battle/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ngân hàng câu hỏi (kèm đáp án đúng), lọc theo subjectKey và isActive; phân trang. */
+        get: operations["AdminListQuizBattleQuestions"];
+        put?: never;
+        /** Thêm câu hỏi: đúng 4 lựa chọn khác nhau, correctIndex 0-3, có giải thích. Nội dung trùng → 409 quiz_battle.question_duplicate. */
+        post: operations["AdminCreateQuizBattleQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/quiz-battle/questions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Thay nội dung câu hỏi; isActive bỏ trống thì giữ nguyên. Trận đang chơi đã chụp câu cũ trong bộ nhớ nên không bị ảnh hưởng. */
+        put: operations["AdminUpdateQuizBattleQuestion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/quiz-battle/questions/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ngừng dùng câu hỏi (không xoá vì đáp án các trận cũ trỏ về nó); không còn được chọn cho trận mới. */
+        post: operations["AdminDeactivateQuizBattleQuestion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1569,6 +2016,43 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdminBlogPostDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            title: string;
+            summary: string;
+            bodyMarkdown: string;
+            coverImageUrl: null | string;
+            tags: string[];
+            status: components["schemas"]["BlogPostStatus"];
+            /** Format: date-time */
+            publishedAt: null | string;
+            /** Format: uuid */
+            authorId: string;
+            authorName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: null | string;
+        };
+        AdminBlogPostSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            title: string;
+            summary: string;
+            coverImageUrl: null | string;
+            tags: string[];
+            status: components["schemas"]["BlogPostStatus"];
+            /** Format: date-time */
+            publishedAt: null | string;
+            authorName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: null | string;
+        };
         AdminPaymentDto: {
             /** Format: uuid */
             id: string;
@@ -1594,6 +2078,20 @@ export interface components {
             expiresAt: string;
             /** Format: date-time */
             processedAt: null | string;
+        };
+        AdminQuizBattleQuestionDto: {
+            /** Format: uuid */
+            id: string;
+            subjectKey: string;
+            gradeLevelKey: null | string;
+            text: string;
+            options: string[];
+            /** Format: int32 */
+            correctIndex: number | string;
+            explanation: string;
+            isActive: boolean;
+            /** Format: date-time */
+            createdAt: string;
         };
         AdminTutorDetailDto: {
             /** Format: uuid */
@@ -1827,6 +2325,64 @@ export interface components {
         ApproveWithdrawalRequest: {
             reference: null | string;
         };
+        AssignmentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            bookingId: string;
+            subjectName: string;
+            /** Format: uuid */
+            tutorId: string;
+            tutorName: string;
+            /** Format: uuid */
+            studentId: string;
+            studentName: string;
+            title: string;
+            instructions: string;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: double */
+            maxScore: number | string;
+            status: components["schemas"]["AssignmentStatus"];
+            submissionText: null | string;
+            /** Format: date-time */
+            submittedAt: null | string;
+            /** Format: double */
+            aiScore: null | number | string;
+            aiFeedback: null | string;
+            /** Format: date-time */
+            aiGradedAt: null | string;
+            /** Format: double */
+            finalScore: null | number | string;
+            tutorFeedback: null | string;
+            /** Format: date-time */
+            gradedAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {unknown} */
+        AssignmentStatus: "Open" | "Submitted" | "Graded";
+        AssignmentSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            bookingId: string;
+            subjectName: string;
+            tutorName: string;
+            studentName: string;
+            title: string;
+            /** Format: date-time */
+            dueAt: string;
+            status: components["schemas"]["AssignmentStatus"];
+            /** Format: date-time */
+            submittedAt: null | string;
+            /** Format: double */
+            aiScore: null | number | string;
+            /** Format: double */
+            finalScore: null | number | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         AuthResponse: {
             accessToken: string;
             /** Format: date-time */
@@ -1852,6 +2408,53 @@ export interface components {
         };
         AvatarDto: {
             avatarUrl: string;
+        };
+        BadgeDto: {
+            code: string;
+            name: string;
+            description: string;
+            earned: boolean;
+            /** Format: date-time */
+            awardedAt: null | string;
+        };
+        /** @enum {unknown} */
+        BattleOutcome: "Win" | "Loss" | "Draw" | null;
+        BattlePlayerRefDto: {
+            /** Format: uuid */
+            userId: string;
+            displayName: string;
+        };
+        BlogPostDetailDto: {
+            slug: string;
+            title: string;
+            summary: string;
+            coverImageUrl: null | string;
+            tags: string[];
+            /** Format: date-time */
+            publishedAt: string;
+            authorName: string;
+            bodyMarkdown: string;
+        };
+        BlogPostRequest: {
+            slug: null | string;
+            title: null | string;
+            summary: null | string;
+            bodyMarkdown: null | string;
+            coverImageUrl: null | string;
+            tags: null | string[];
+            publish: null | boolean;
+        };
+        /** @enum {unknown} */
+        BlogPostStatus: "Draft" | "Published";
+        BlogPostSummaryDto: {
+            slug: string;
+            title: string;
+            summary: string;
+            coverImageUrl: null | string;
+            tags: string[];
+            /** Format: date-time */
+            publishedAt: string;
+            authorName: string;
         };
         BookingDto: {
             /** Format: uuid */
@@ -1890,6 +2493,14 @@ export interface components {
             cancellableUntil: null | string;
             studentAvatarUrl?: null | string;
             tutorAvatarUrl?: null | string;
+            /**
+             * Format: double
+             * @default 0
+             */
+            discountAmount: number | string;
+            couponCode?: null | string;
+            /** Format: double */
+            payableAmount?: number | string;
         };
         /** @enum {unknown} */
         BookingMode: "Online" | "Offline";
@@ -1916,6 +2527,11 @@ export interface components {
             /** Format: date-time */
             completedAt: null | string;
             completedAutomatically: boolean;
+            /**
+             * Format: double
+             * @default 0
+             */
+            discountAmount: number | string;
         };
         /** @enum {unknown} */
         BookingStatus: "Pending" | "Confirmed" | "Rejected" | "Cancelled" | "Completed" | "Expired" | "AwaitingPayment";
@@ -1946,6 +2562,14 @@ export interface components {
             /** Format: date-time */
             cancellableUntil: null | string;
             counterpartAvatarUrl?: null | string;
+            /**
+             * Format: double
+             * @default 0
+             */
+            discountAmount: number | string;
+            couponCode?: null | string;
+            /** Format: double */
+            payableAmount?: number | string;
         };
         /** @enum {unknown} */
         BookingType: "Single" | "Recurring";
@@ -2024,6 +2648,80 @@ export interface components {
             /** Format: date-time */
             lastReadAt: null | string;
         };
+        CouponDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            kind: components["schemas"]["CouponKind"];
+            /** Format: double */
+            value: number | string;
+            /** Format: double */
+            maxDiscount: null | number | string;
+            /** Format: double */
+            minOrderAmount: null | number | string;
+            /** Format: date-time */
+            validFrom: string;
+            /** Format: date-time */
+            validUntil: string;
+            /** Format: int32 */
+            maxRedemptions: null | number | string;
+            /** Format: int32 */
+            perUserLimit: number | string;
+            isActive: boolean;
+            /** Format: int32 */
+            redeemedCount: number | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {unknown} */
+        CouponKind: "Percent" | "Fixed" | null;
+        CouponRedemptionDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            userName: string;
+            /** Format: uuid */
+            bookingId: string;
+            /** Format: double */
+            discountAmount: number | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            releasedAt: null | string;
+        };
+        CouponRequest: {
+            code: null | string;
+            kind: components["schemas"]["CouponKind"];
+            /** Format: double */
+            value: number | string;
+            /** Format: double */
+            maxDiscount: null | number | string;
+            /** Format: double */
+            minOrderAmount: null | number | string;
+            /** Format: date-time */
+            validFrom: string;
+            /** Format: date-time */
+            validUntil: string;
+            /** Format: int32 */
+            maxRedemptions: null | number | string;
+            /** Format: int32 */
+            perUserLimit: null | number | string;
+            isActive: null | boolean;
+        };
+        CouponValidationDto: {
+            valid: boolean;
+            code: string;
+            kind: null | components["schemas"]["CouponKind"];
+            /** Format: double */
+            value: null | number | string;
+            /** Format: double */
+            discountAmount: null | number | string;
+            /** Format: double */
+            finalAmount: null | number | string;
+            reason: null | string;
+            message: null | string;
+        };
         CreateAiConversationRequest: {
             title: null | string;
             /** Format: uuid */
@@ -2046,6 +2744,12 @@ export interface components {
             /** Format: uuid */
             subjectId: null | string;
         };
+        CreateAssignmentRequest: {
+            title: null | string;
+            instructions: null | string;
+            /** Format: date-time */
+            dueAt: string;
+        };
         CreateBookingCommand: {
             /** Format: uuid */
             tutorId: string;
@@ -2060,6 +2764,10 @@ export interface components {
             durationMinutes: number | string;
             /** Format: int32 */
             weeks: null | number | string;
+            couponCode?: null | string;
+        };
+        CreateMatchRequest: {
+            subjectKey: null | string;
         };
         CreateReviewRequest: {
             /** Format: int32 */
@@ -2156,6 +2864,11 @@ export interface components {
             pendingWithdrawals: number | string;
             /** Format: int32 */
             pendingWithdrawalCount: number | string;
+            /**
+             * Format: double
+             * @default 0
+             */
+            promotionsFunded: number | string;
         };
         FlashcardDeckDto: {
             cards: components["schemas"]["FlashcardDto"][];
@@ -2168,6 +2881,18 @@ export interface components {
         };
         ForgotPasswordCommand: {
             email: string;
+        };
+        GamificationSummaryDto: {
+            /** Format: int64 */
+            totalXp: number | string;
+            /** Format: int32 */
+            level: number | string;
+            /** Format: int64 */
+            xpIntoLevel: number | string;
+            /** Format: int64 */
+            xpForNextLevel: number | string;
+            badges: components["schemas"]["BadgeDto"][];
+            recent: components["schemas"]["RecentXpDto"][];
         };
         GenerateAiFlashcardsRequest: {
             documentIds: null | string[];
@@ -2189,6 +2914,11 @@ export interface components {
         GoogleLoginCommand: {
             idToken: string;
             role: null | string;
+        };
+        GradeAssignmentRequest: {
+            /** Format: double */
+            score: number | string;
+            feedback: null | string;
         };
         GradeLevelDto: {
             /** Format: uuid */
@@ -2231,6 +2961,9 @@ export interface components {
             RspCode: string;
             Message: string;
         };
+        JoinMatchRequest: {
+            code: null | string;
+        };
         /** @enum {unknown} */
         JournalType: "Deposit" | "DepositToWallet" | "WalletPayment" | "Refund" | "Release" | "WithdrawalRequest" | "WithdrawalPaid" | "WithdrawalReturned";
         LastMessageDto: {
@@ -2242,6 +2975,18 @@ export interface components {
             preview: null | string;
             /** Format: date-time */
             sentAt: string;
+        };
+        LeaderboardEntryDto: {
+            /** Format: int32 */
+            rank: number | string;
+            displayName: string;
+            /** Format: int32 */
+            wins: number | string;
+            /** Format: int32 */
+            matches: number | string;
+            /** Format: int64 */
+            totalScore: number | string;
+            isMe: boolean;
         };
         LearningDocumentDto: {
             /** Format: uuid */
@@ -2267,7 +3012,7 @@ export interface components {
             processedAt: null | string;
         };
         /** @enum {unknown} */
-        LedgerAccountType: "Available" | "Escrow" | "WithdrawalHold" | "PlatformRevenue" | "GatewayClearing" | "PayoutClearing";
+        LedgerAccountType: "Available" | "Escrow" | "WithdrawalHold" | "PlatformRevenue" | "GatewayClearing" | "PayoutClearing" | "PromotionExpense";
         LoginCommand: {
             email: string;
             password: string;
@@ -2278,6 +3023,19 @@ export interface components {
         MarkReadRequest: {
             /** Format: uuid */
             upToMessageId: null | string;
+        };
+        MatchTicketDto: {
+            /** Format: uuid */
+            matchId: string;
+            code: string;
+            subjectKey: null | string;
+            /** Format: int32 */
+            questionCount: number | string;
+            status: components["schemas"]["QuizBattleStatus"];
+            isHost: boolean;
+            opponent: null | components["schemas"]["BattlePlayerRefDto"];
+            /** Format: date-time */
+            createdAt: string;
         };
         MessageDto: {
             /** Format: uuid */
@@ -2301,6 +3059,24 @@ export interface components {
         };
         /** @enum {unknown} */
         MessageType: "Text" | "Image" | "File";
+        MyMatchDto: {
+            /** Format: uuid */
+            matchId: string;
+            code: string;
+            subjectKey: null | string;
+            status: components["schemas"]["QuizBattleStatus"];
+            endReason: null | components["schemas"]["QuizBattleEndReason"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            opponent: null | components["schemas"]["BattlePlayerRefDto"];
+            /** Format: int32 */
+            myScore: number | string;
+            /** Format: int32 */
+            opponentScore: null | number | string;
+            outcome: null | components["schemas"]["BattleOutcome"];
+        };
         MyTutorProfileDto: {
             /** Format: uuid */
             id: string;
@@ -2344,6 +3120,8 @@ export interface components {
             count?: null | number | string;
             /** Format: uuid */
             documentId?: null | string;
+            /** Format: uuid */
+            assignmentId?: null | string;
         };
         NotificationDto: {
             /** Format: uuid */
@@ -2361,12 +3139,34 @@ export interface components {
             isRead?: boolean;
         };
         /** @enum {unknown} */
-        NotificationType: "BookingPaid" | "BookingConfirmed" | "BookingRejected" | "BookingCancelled" | "BookingExpired" | "SessionReminder" | "SessionAutoCompleted" | "PayoutReleased" | "DisputeOpened" | "DisputeResolved" | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage" | "DocumentProcessed" | "DocumentFailed";
+        NotificationType: "BookingPaid" | "BookingConfirmed" | "BookingRejected" | "BookingCancelled" | "BookingExpired" | "SessionReminder" | "SessionAutoCompleted" | "PayoutReleased" | "DisputeOpened" | "DisputeResolved" | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage" | "DocumentProcessed" | "DocumentFailed" | "BadgeEarned" | "AssignmentAssigned" | "AssignmentSubmitted" | "AssignmentGraded";
         OpenDisputeRequest: {
             reason: null | string;
         };
+        PagedResultOfAdminBlogPostSummaryDto: {
+            items: components["schemas"]["AdminBlogPostSummaryDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
         PagedResultOfAdminPaymentDto: {
             items: components["schemas"]["AdminPaymentDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
+        PagedResultOfAdminQuizBattleQuestionDto: {
+            items: components["schemas"]["AdminQuizBattleQuestionDto"][];
             /** Format: int32 */
             page: number | string;
             /** Format: int32 */
@@ -2409,6 +3209,28 @@ export interface components {
             /** Format: int32 */
             totalPages?: number | string;
         };
+        PagedResultOfAssignmentSummaryDto: {
+            items: components["schemas"]["AssignmentSummaryDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
+        PagedResultOfBlogPostSummaryDto: {
+            items: components["schemas"]["BlogPostSummaryDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
         PagedResultOfBookingSummaryDto: {
             items: components["schemas"]["BookingSummaryDto"][];
             /** Format: int32 */
@@ -2431,6 +3253,28 @@ export interface components {
             /** Format: int32 */
             totalPages?: number | string;
         };
+        PagedResultOfCouponDto: {
+            items: components["schemas"]["CouponDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
+        PagedResultOfCouponRedemptionDto: {
+            items: components["schemas"]["CouponRedemptionDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
         PagedResultOfDisputeDto: {
             items: components["schemas"]["DisputeDto"][];
             /** Format: int32 */
@@ -2442,8 +3286,30 @@ export interface components {
             /** Format: int32 */
             totalPages?: number | string;
         };
+        PagedResultOfLeaderboardEntryDto: {
+            items: components["schemas"]["LeaderboardEntryDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
         PagedResultOfLearningDocumentDto: {
             items: components["schemas"]["LearningDocumentDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
+        PagedResultOfMyMatchDto: {
+            items: components["schemas"]["MyMatchDto"][];
             /** Format: int32 */
             page: number | string;
             /** Format: int32 */
@@ -2549,6 +3415,12 @@ export interface components {
             bookingStatus?: null | components["schemas"]["BookingStatus"];
             /** Format: uuid */
             tutorId?: null | string;
+            /**
+             * Format: double
+             * @default 0
+             */
+            discountAmount: number | string;
+            couponCode?: null | string;
         };
         /** @enum {unknown} */
         PaymentOutcome: "BookingPaid" | "CreditedToWallet" | null;
@@ -2611,6 +3483,9 @@ export interface components {
             /** Format: date-time */
             nextAvailableAt?: null | string;
         };
+        QuickMatchRequest: {
+            subjectKey: null | string;
+        };
         QuizAnswerResultDto: {
             /** Format: int32 */
             chosen: number | string;
@@ -2633,6 +3508,26 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        /** @enum {unknown} */
+        QuizBattleEndReason: "Completed" | "OpponentDisconnected" | "Expired" | "ServerError" | null;
+        QuizBattleQuestionRequest: {
+            subjectKey: null | string;
+            gradeLevelKey: null | string;
+            text: null | string;
+            options: null | string[];
+            /** Format: int32 */
+            correctIndex: null | number | string;
+            explanation: null | string;
+            isActive: null | boolean;
+        };
+        /** @enum {unknown} */
+        QuizBattleStatus: "Waiting" | "InProgress" | "Finished" | "Abandoned";
+        QuizBattleSubjectDto: {
+            key: string;
+            name: string;
+            /** Format: int32 */
+            questionCount: number | string;
+        };
         QuizQuestionViewDto: {
             question: string;
             options: string[];
@@ -2644,6 +3539,13 @@ export interface components {
         };
         QuizViewDto: {
             questions: components["schemas"]["QuizQuestionViewDto"][];
+        };
+        RecentXpDto: {
+            kind: components["schemas"]["XpKind"];
+            /** Format: int32 */
+            points: number | string;
+            /** Format: date-time */
+            createdAt: string;
         };
         RecommendAiTutorsRequest: {
             need: null | string;
@@ -2794,6 +3696,9 @@ export interface components {
         SubmitAiQuizAttemptRequest: {
             answers: null | (number | string)[];
         };
+        SubmitAssignmentRequest: {
+            text: null | string;
+        };
         SummarizeAiSessionRequest: {
             /** Format: uuid */
             bookingId: string;
@@ -2919,6 +3824,11 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        ValidateCouponRequest: {
+            code: null | string;
+            /** Format: double */
+            amount: null | number | string;
+        };
         WalletDto: {
             /** Format: double */
             available: number | string;
@@ -2964,6 +3874,8 @@ export interface components {
         };
         /** @enum {unknown} */
         WithdrawalStatus: "Requested" | "Paid" | "Rejected" | "Cancelled";
+        /** @enum {unknown} */
+        XpKind: "SessionCompleted" | "ReviewGiven" | "AssignmentSubmitted" | "AssignmentGraded" | "QuizBattlePlayed" | "QuizBattleWon";
     };
     responses: never;
     parameters: never;
@@ -5127,6 +6039,476 @@ export interface operations {
             };
         };
     };
+    CreateBookingAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListAssignments: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["AssignmentStatus"];
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfAssignmentSummaryDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SubmitAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AiGradeAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GradeAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GradeAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     Register: {
         parameters: {
             query?: never;
@@ -5412,9 +6794,9 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["RefreshTokenCommand"];
+                "application/json": null | components["schemas"]["RefreshTokenCommand"];
             };
         };
         responses: {
@@ -5543,9 +6925,9 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["LogoutCommand"];
+                "application/json": null | components["schemas"]["LogoutCommand"];
             };
         };
         responses: {
@@ -5567,6 +6949,492 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListBlogPosts: {
+        parameters: {
+            query?: {
+                tag?: string;
+                q?: string;
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfBlogPostSummaryDto"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetBlogPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlogPostDetailDto"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminListBlogPosts: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["BlogPostStatus"];
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfAdminBlogPostSummaryDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminCreateBlogPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogPostRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBlogPostDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminGetBlogPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBlogPostDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminUpdateBlogPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlogPostRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBlogPostDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminDeleteBlogPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminPublishBlogPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBlogPostDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminUnpublishBlogPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBlogPostDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6748,6 +8616,292 @@ export interface operations {
             };
         };
     };
+    ValidateCoupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValidateCouponRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponValidationDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminListCoupons: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                pageSize?: number | string;
+                search?: string;
+                isActive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfCouponDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminCreateCoupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouponRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminUpdateCoupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouponRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminListCouponRedemptions: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfCouponRedemptionDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     OpenSessionDispute: {
         parameters: {
             query?: never;
@@ -7083,6 +9237,44 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyGamification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GamificationSummaryDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7462,6 +9654,629 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListQuizBattleSubjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizBattleSubjectDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateQuizBattleMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchTicketDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    JoinQuizBattleMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinMatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchTicketDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    QuickQuizBattleMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuickMatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchTicketDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyQuizBattleMatches: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfMyMatchDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetQuizBattleLeaderboard: {
+        parameters: {
+            query?: {
+                period?: string;
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfLeaderboardEntryDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminListQuizBattleQuestions: {
+        parameters: {
+            query?: {
+                subjectKey?: string;
+                isActive?: boolean;
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfAdminQuizBattleQuestionDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminCreateQuizBattleQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizBattleQuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuizBattleQuestionDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminUpdateQuizBattleQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizBattleQuestionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuizBattleQuestionDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminDeactivateQuizBattleQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuizBattleQuestionDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

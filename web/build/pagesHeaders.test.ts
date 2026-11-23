@@ -25,6 +25,22 @@ describe('_headers cho Cloudflare Pages', () => {
     expect(csp).not.toContain('unsafe-eval')
   })
 
+  it('img-src: self, data, blob, API và ảnh https (blog) — không mở http: hay *', () => {
+    const csp = buildCsp({ apiBaseUrl: 'https://api.example.com' })
+    expect(directive(csp, 'img-src')).toEqual([
+      "'self'",
+      'data:',
+      'blob:',
+      'https://api.example.com',
+      'https:',
+    ])
+    expect(directive(csp, 'img-src')).not.toContain('http:')
+    expect(directive(csp, 'img-src')).not.toContain('*')
+    // Nới img-src không được kéo theo nguồn script/frame.
+    expect(directive(csp, 'script-src')).toEqual(["'self'"])
+    expect(directive(csp, 'default-src')).toEqual(["'self'"])
+  })
+
   it('API cục bộ http ⇒ ws:// và không ép https', () => {
     expect(apiOrigins('http://localhost:5180')).toEqual({
       http: 'http://localhost:5180',
@@ -57,5 +73,31 @@ describe('_headers cho Cloudflare Pages', () => {
       expect(file).toContain(header)
     expect(file).toMatch(/^\/assets\/\*\n {2}Cache-Control: public, max-age=31536000, immutable$/m)
     expect(file.split('\n').every((l) => l.length <= PAGES_LINE_LIMIT)).toBe(true)
+  })
+})
+
+describe('CSP cho đăng nhập Google (GIS)', () => {
+  it('mặc định không mở origin Google, COOP same-origin', () => {
+    const csp = buildCsp({ apiBaseUrl: 'https://api.example.com' })
+    expect(csp).not.toContain('accounts.google.com')
+    expect(buildPagesHeaders({ apiBaseUrl: 'https://api.example.com' })).toContain(
+      'Cross-Origin-Opener-Policy: same-origin\n',
+    )
+  })
+
+  it('googleSignIn mở đúng script/frame/connect/style của GIS và COOP allow-popups', () => {
+    const options = { apiBaseUrl: 'https://api.example.com', googleSignIn: true }
+    const csp = buildCsp(options)
+    expect(directive(csp, 'script-src')).toEqual([
+      "'self'",
+      'https://accounts.google.com/gsi/client',
+    ])
+    expect(directive(csp, 'frame-src')).toContain('https://accounts.google.com/gsi/')
+    expect(directive(csp, 'connect-src')).toContain('https://accounts.google.com/gsi/')
+    expect(directive(csp, 'style-src')).toContain('https://accounts.google.com/gsi/style')
+    expect(csp).not.toContain('unsafe-eval')
+    expect(buildPagesHeaders(options)).toContain(
+      'Cross-Origin-Opener-Policy: same-origin-allow-popups',
+    )
   })
 })

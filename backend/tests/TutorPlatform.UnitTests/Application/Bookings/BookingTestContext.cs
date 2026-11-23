@@ -7,6 +7,7 @@ using TutorPlatform.Application.Bookings.Create;
 using TutorPlatform.Application.Bookings.Queries;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Gamification;
 using TutorPlatform.Application.Ledger;
 using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payouts;
@@ -20,6 +21,7 @@ using TutorPlatform.Domain.Tutors;
 using TutorPlatform.Domain.Users;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.UnitTests.Application.Auth;
+using TutorPlatform.UnitTests.Application.Gamification;
 using TutorPlatform.UnitTests.Application.Notifications;
 using TutorPlatform.UnitTests.Domain;
 
@@ -257,11 +259,15 @@ internal sealed class BookingTestContext
             Settings,
             UnitOfWork,
             Escrow(),
-            Notifier()
+            Notifier(),
+            Gamification
         );
 
     /// <summary>Thông báo đã gửi qua <see cref="INotificationService"/> giả.</summary>
     public RecordingNotificationService Notifications { get; } = new();
+
+    /// <summary>XP đã cộng qua <see cref="IGamificationService"/> giả.</summary>
+    public RecordingGamification Gamification { get; } = new();
 
     public BookingNotifier Notifier() => Notifications.Notifier(Db, Users, Executor);
 

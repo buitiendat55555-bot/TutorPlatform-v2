@@ -5,6 +5,7 @@ using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Jobs;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Coupons;
 using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Bookings;
@@ -38,7 +39,8 @@ public sealed class ExpirePendingBookingsCommandHandler(
     BookingSettings settings,
     JobFailureTracker failures,
     BookingNotifier notifier,
-    ILogger<ExpirePendingBookingsCommandHandler> logger
+    ILogger<ExpirePendingBookingsCommandHandler> logger,
+    CouponRedeemer? coupons = null
 ) : ICommandHandler<ExpirePendingBookingsCommand, int>
 {
     public const string JobName = "ExpirePendingBookings";
@@ -114,6 +116,12 @@ public sealed class ExpirePendingBookingsCommandHandler(
         }
 
         var refunded = await escrow.RefundAsync(booking, refund, cancellationToken);
+        if (refunded.IsSuccess && coupons is not null)
+        {
+            // Hết hạn chưa thanh toán, hoặc đã trả nhưng gia sư không xác nhận (hoàn 100%) ⇒ trả lượt mã giảm giá.
+            await coupons.ReleaseAsync(booking, cancellationToken, providerFault: true);
+        }
+
         return refunded.IsSuccess ? true : Result<bool>.Failure(refunded.Error!);
     }
 }

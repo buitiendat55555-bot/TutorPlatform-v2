@@ -28,6 +28,9 @@ public sealed record LedgerAccountKey
     public static LedgerAccountKey PayoutClearing { get; } =
         new(null, LedgerAccountType.PayoutClearing);
 
+    public static LedgerAccountKey PromotionExpense { get; } =
+        new(null, LedgerAccountType.PromotionExpense);
+
     public static LedgerAccountKey Available(Guid userId) =>
         User(userId, LedgerAccountType.Available);
 

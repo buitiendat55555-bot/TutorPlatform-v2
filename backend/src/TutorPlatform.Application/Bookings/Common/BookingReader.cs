@@ -37,6 +37,8 @@ internal static class BookingReader
             GradeLevelName = g.Name,
             HourlyRate = b.HourlyRate,
             TotalAmount = b.TotalAmount,
+            DiscountAmount = b.DiscountAmount,
+            CouponCode = b.CouponCode,
             RejectionReason = b.RejectionReason,
             CancelReason = b.CancelReason,
             CancelledBy = b.CancelledBy,
@@ -103,7 +105,8 @@ internal static class BookingReader
                     s.PayoutStatus,
                     s.ReleaseAfter,
                     s.CompletedAt,
-                    s.CompletedAutomatically
+                    s.CompletedAutomatically,
+                    s.DiscountAmount
                 )),
             cancellationToken
         );
@@ -165,7 +168,9 @@ internal static class BookingReader
             PaymentExpiresAt(r.Status, r.CreatedAt, policy),
             CancellableUntil(r.Status, r.NextUpcomingStartsAt, policy),
             AvatarUrls.ForUser(r.StudentId, r.StudentAvatarKey),
-            AvatarUrls.ForTutor(r.TutorId, r.TutorAvatarKey)
+            AvatarUrls.ForTutor(r.TutorId, r.TutorAvatarKey),
+            r.DiscountAmount,
+            r.CouponCode
         );
 }
 
@@ -205,6 +210,10 @@ internal sealed class BookingRow
     public decimal HourlyRate { get; init; }
 
     public decimal TotalAmount { get; init; }
+
+    public decimal DiscountAmount { get; init; }
+
+    public string? CouponCode { get; init; }
 
     public string? RejectionReason { get; init; }
 

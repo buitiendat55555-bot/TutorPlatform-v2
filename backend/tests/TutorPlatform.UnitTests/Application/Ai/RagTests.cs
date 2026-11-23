@@ -462,3 +462,46 @@ public class RagTests
         built.Messages[^1].Text.ShouldNotContain("ghi số thẻ");
     }
 }
+
+/// <summary>Trần ngữ cảnh RAG (ADR 0020): giảm token vào để giảm TTFT, luôn giữ đoạn đầu, giữ thứ tự theo độ liên quan.</summary>
+public class RagContextBudgetTests
+{
+    private static RetrievedChunk Chunk(int length, double distance = 0.2) =>
+        new(Guid.NewGuid(), Guid.NewGuid(), "t", 1, null, new string('a', length), false, distance);
+
+    [Fact]
+    public void ZeroBudget_KeepsEverything()
+    {
+        var chunks = new[] { Chunk(1500), Chunk(1500), Chunk(1500) };
+        RagService.FitBudget(chunks, 0).ShouldBe(chunks);
+    }
+
+    [Fact]
+    public void Budget_DropsLowerRankedChunks_KeepsOrder()
+    {
+        var chunks = new[] { Chunk(1500), Chunk(1200), Chunk(1000), Chunk(300) };
+
+        var kept = RagService.FitBudget(chunks, 3000);
+
+        kept.ShouldBe([chunks[0], chunks[1]]);
+    }
+
+    [Fact]
+    public void Budget_AlwaysKeepsFirstChunk_EvenWhenItAloneExceeds()
+    {
+        var chunks = new[] { Chunk(1500), Chunk(100) };
+
+        RagService.FitBudget(chunks, 500).ShouldBe([chunks[0]]);
+    }
+
+    [Fact]
+    public void Budget_StopsAtFirstChunkThatDoesNotFit_NoSkippingAhead()
+    {
+        var chunks = new[] { Chunk(1000), Chunk(1500), Chunk(100) };
+
+        RagService.FitBudget(chunks, 1500).ShouldBe([chunks[0]]);
+    }
+
+    [Fact]
+    public void Empty_ReturnsEmpty() => RagService.FitBudget([], 100).ShouldBeEmpty();
+}

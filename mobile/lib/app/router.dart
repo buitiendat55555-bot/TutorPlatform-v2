@@ -8,16 +8,22 @@ import 'package:tutorplatform/app/splash_screen.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/features/account/presentation/account_screen.dart';
 import 'package:tutorplatform/features/account/presentation/admin_screen.dart';
+import 'package:tutorplatform/features/ai/domain/document_view.dart';
 import 'package:tutorplatform/features/ai/presentation/ai_assistant_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/ai_thread_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/document_viewer_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/documents_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_item_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_items_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/tutor_match_screen.dart';
+import 'package:tutorplatform/features/assignments/presentation/assignment_detail_screen.dart';
+import 'package:tutorplatform/features/assignments/presentation/assignments_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/check_email_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/forgot_password_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/login_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/register_screen.dart';
+import 'package:tutorplatform/features/blog/presentation/blog_list_screen.dart';
+import 'package:tutorplatform/features/blog/presentation/blog_post_screen.dart';
 import 'package:tutorplatform/features/booking/presentation/booking_wizard_screen.dart';
 import 'package:tutorplatform/features/booking/presentation/checkout_screen.dart';
 import 'package:tutorplatform/features/bookings/presentation/booking_detail_screen.dart';
@@ -25,10 +31,13 @@ import 'package:tutorplatform/features/bookings/presentation/my_bookings_screen.
 import 'package:tutorplatform/features/chat/presentation/chat_screen.dart';
 import 'package:tutorplatform/features/chat/presentation/conversations_screen.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_screen.dart';
+import 'package:tutorplatform/features/gamification/presentation/achievements_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
 import 'package:tutorplatform/features/notifications/presentation/notifications_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_result_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_web_view_screen.dart';
+import 'package:tutorplatform/features/quiz_battle/presentation/battle_screen.dart';
+import 'package:tutorplatform/features/quiz_battle/presentation/lobby_screen.dart';
 import 'package:tutorplatform/features/tutor_home/presentation/tutor_bookings_screen.dart';
 import 'package:tutorplatform/features/tutor_home/presentation/tutor_home_screen.dart';
 import 'package:tutorplatform/features/tutor_home/presentation/withdrawals_screen.dart';
@@ -122,6 +131,21 @@ final routerProvider = Provider<GoRouter>((ref) {
             DocumentsScreen(bookingId: state.uri.queryParameters['bookingId']),
       ),
       GoRoute(
+        path: '${AppRoutes.aiDocuments}/:id',
+        builder: (context, state) => DocumentViewerScreen(
+          args: DocumentViewArgs(
+            documentId: state.pathParameters['id']!,
+            chunkIds: [
+              for (final s in (state.uri.queryParameters['chunks'] ?? '').split(
+                ',',
+              ))
+                if (s.isNotEmpty) s,
+            ],
+            focusChunkId: state.uri.queryParameters['focus'],
+          ),
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.aiStudy,
         builder: (context, state) => const StudyItemsScreen(),
       ),
@@ -152,6 +176,37 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/phong-hoc/:sessionId',
         builder: (context, state) =>
             ClassroomScreen(sessionId: state.pathParameters['sessionId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.achievements,
+        builder: (context, state) => const AchievementsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.blog,
+        builder: (context, state) => const BlogListScreen(),
+      ),
+      GoRoute(
+        path: '/blog/:slug',
+        builder: (context, state) =>
+            BlogPostScreen(slug: state.pathParameters['slug']!),
+      ),
+      GoRoute(
+        path: AppRoutes.quizBattle,
+        builder: (context, state) => const QuizBattleLobbyScreen(),
+      ),
+      GoRoute(
+        path: '/dau-tri/tran/:matchId',
+        builder: (context, state) =>
+            BattleScreen(matchId: state.pathParameters['matchId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.assignments,
+        builder: (context, state) => const AssignmentsScreen(),
+      ),
+      GoRoute(
+        path: '/bai-tap/:id',
+        builder: (context, state) =>
+            AssignmentDetailScreen(assignmentId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/payments/gateway',

@@ -15,6 +15,7 @@ public class RealtimeContractTests
             { RealtimeHub.Chat, typeof(IChatHubClient) },
             { RealtimeHub.Notifications, typeof(INotificationHubClient) },
             { RealtimeHub.Classroom, typeof(IClassroomHubClient) },
+            { RealtimeHub.QuizBattle, typeof(IQuizBattleHubClient) },
         };
 
     private static IEnumerable<RealtimeEvent> AllEvents() =>
@@ -49,7 +50,15 @@ public class RealtimeContractTests
     [Fact]
     public void HubPaths_AreUnderJwtQueryPrefix()
     {
-        foreach (var path in new[] { ChatHub.Path, NotificationHub.Path, ClassroomHub.Path })
+        foreach (
+            var path in new[]
+            {
+                ChatHub.Path,
+                NotificationHub.Path,
+                ClassroomHub.Path,
+                QuizBattleHub.Path,
+            }
+        )
         {
             path.ShouldStartWith(AuthServiceCollectionExtensions.HubPathPrefix + "/");
         }

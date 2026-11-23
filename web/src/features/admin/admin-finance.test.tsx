@@ -34,6 +34,7 @@ function summary(overrides: Partial<Summary> = {}): Summary {
     withdrawn: 600000,
     pendingWithdrawals: 300000,
     pendingWithdrawalCount: 1,
+    promotionsFunded: 0,
     ...overrides,
   }
 }

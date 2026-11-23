@@ -113,6 +113,37 @@ public static class NotificationContent
                 Messages.NotificationDocumentFailedTitle,
                 F(Messages.NotificationDocumentFailedBody, Text(args.DocumentTitle, string.Empty))
             ),
+            NotificationType.BadgeEarned => (
+                Messages.NotificationBadgeEarnedTitle,
+                F(Messages.NotificationBadgeEarnedBody, Text(args.BadgeName, string.Empty))
+            ),
+            NotificationType.AssignmentAssigned => (
+                Messages.NotificationAssignmentAssignedTitle,
+                F(
+                    Messages.NotificationAssignmentAssignedBody,
+                    actor,
+                    Text(args.AssignmentTitle, string.Empty),
+                    args.DueAt is { } dueAt ? Time(dueAt, timeZone) : string.Empty
+                )
+            ),
+            NotificationType.AssignmentSubmitted => (
+                Messages.NotificationAssignmentSubmittedTitle,
+                F(
+                    Messages.NotificationAssignmentSubmittedBody,
+                    actor,
+                    Text(args.AssignmentTitle, string.Empty),
+                    subject
+                )
+            ),
+            NotificationType.AssignmentGraded => (
+                Messages.NotificationAssignmentGradedTitle,
+                F(
+                    Messages.NotificationAssignmentGradedBody,
+                    actor,
+                    Text(args.AssignmentTitle, string.Empty),
+                    Score(args.Score ?? 0m)
+                )
+            ),
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         };
 
@@ -149,6 +180,13 @@ public static class NotificationContent
         TimeZoneInfo
             .ConvertTime(value, timeZone)
             .ToString("HH:mm dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+    private static readonly NumberFormatInfo ScoreFormat = NumberFormatInfo.ReadOnly(
+        new NumberFormatInfo { NumberDecimalSeparator = "," }
+    );
+
+    /// <summary>Điểm thang 10 dạng <c>7,5</c> hoặc <c>8</c>.</summary>
+    public static string Score(decimal score) => score.ToString("0.##", ScoreFormat);
 
     public static string Money(decimal amount) => TutorValidation.Vnd(amount) + " đ";
 

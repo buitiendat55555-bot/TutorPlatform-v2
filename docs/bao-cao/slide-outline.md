@@ -1,5 +1,7 @@
 # Dàn ý slide bảo vệ (18 slide, khoảng 15 đến 20 phút)
 
+> Bản dàn ý cũ (18 slide, trước đợt hoàn thiện). Bản dùng để bảo vệ là [../bao-ve/slide.md](../bao-ve/slide.md) (20 slide, đã cập nhật chức năng mới, số liệu và hạn chế).
+
 Ảnh lấy từ `docs/screenshots/` (đường dẫn tính từ `docs/bao-cao/`). Sơ đồ lấy từ `docs/diagrams/`. Kịch bản demo trực tiếp: `docs/bao-ve/kich-ban-demo.md`; câu hỏi dự kiến: `docs/bao-ve/cau-hoi-du-kien.md`. Mọi số liệu trích từ `docs/PROGRESS.md`, ADR 0014, `perf/results`. Chưa dựng file PowerPoint vì chưa có biểu mẫu của trường.
 
 ---

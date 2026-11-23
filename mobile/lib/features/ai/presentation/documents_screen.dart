@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
@@ -174,65 +175,73 @@ class _DocumentTile extends StatelessWidget {
       _ => (l10n.aiDocPending, BadgeTone.neutral),
     };
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(AppIcons.fileText, color: theme.colorScheme.primary),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    doc.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      StatusBadge(label: label, tone: tone),
-                      if (doc.status == DocumentStatus.ready)
-                        Text(
-                          l10n.aiDocMeta(
-                            '${doc.pageCount}',
-                            '${doc.chunkCount}',
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () =>
+            unawaited(context.push<void>(AppRoutes.aiDocumentViewer(doc.id))),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(AppIcons.fileText, color: theme.colorScheme.primary),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      doc.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        StatusBadge(label: label, tone: tone),
+                        if (doc.status == DocumentStatus.ready)
+                          Text(
+                            l10n.aiDocMeta(
+                              '${doc.pageCount}',
+                              '${doc.chunkCount}',
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: muted,
+                            ),
                           ),
+                      ],
+                    ),
+                    if (doc.status == DocumentStatus.failed &&
+                        doc.errorCode != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xs),
+                        child: Text(
+                          errorCodeMessages[doc.errorCode] ??
+                              ErrorMessages.generic,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: muted,
+                            color: theme.colorScheme.error,
                           ),
-                        ),
-                    ],
-                  ),
-                  if (doc.status == DocumentStatus.failed &&
-                      doc.errorCode != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xs),
-                      child: Text(
-                        errorCodeMessages[doc.errorCode] ??
-                            ErrorMessages.generic,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.error,
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            if (onDelete != null)
-              IconButton(
-                tooltip: l10n.commonDelete,
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: Icon(AppIcons.trash, color: muted),
-                onPressed: onDelete,
-              ),
-          ],
+              if (onDelete != null)
+                IconButton(
+                  tooltip: l10n.commonDelete,
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  icon: Icon(AppIcons.trash, color: muted),
+                  onPressed: onDelete,
+                ),
+            ],
+          ),
         ),
       ),
     );

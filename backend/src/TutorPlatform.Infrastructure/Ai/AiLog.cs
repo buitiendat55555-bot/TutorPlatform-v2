@@ -19,7 +19,7 @@ internal static partial class AiLog
 
     [LoggerMessage(
         Level = LogLevel.Information,
-        Message = "Khởi động nóng model chat: HTTP {Status}"
+        Message = "Khởi động nóng model (chat hoặc embedding): HTTP {Status}"
     )]
     public static partial void WarmedUp(ILogger logger, System.Net.HttpStatusCode status);
 

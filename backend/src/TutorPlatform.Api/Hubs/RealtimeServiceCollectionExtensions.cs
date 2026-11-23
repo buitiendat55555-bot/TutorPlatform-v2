@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.JsonWebTokens;
 using TutorPlatform.Application.Common.Realtime;
+using TutorPlatform.Application.QuizBattle;
 using TutorPlatform.Infrastructure.Authorization;
 using TutorPlatform.Infrastructure.Realtime;
 
@@ -37,6 +38,7 @@ public static class RealtimeServiceCollectionExtensions
 
         services.AddSingleton<IUserIdProvider, SubClaimUserIdProvider>();
         services.AddSingleton<IRealtimeTransport, SignalRRealtimeTransport>();
+        services.AddSingleton<IQuizBattleBroadcaster, SignalRQuizBattleBroadcaster>();
         return services;
     }
 
@@ -52,6 +54,10 @@ public static class RealtimeServiceCollectionExtensions
         endpoints
             .MapHub<ClassroomHub>(ClassroomHub.Path, ConfigureConnection)
             .RequireAuthorization();
+        // Quiz Battle chỉ cho học viên — cùng policy với REST /api/quiz-battle.
+        endpoints
+            .MapHub<QuizBattleHub>(QuizBattleHub.Path, ConfigureConnection)
+            .RequireAuthorization(Policies.Student);
         return endpoints;
     }
 
@@ -78,7 +84,8 @@ public sealed class SubClaimUserIdProvider : IUserIdProvider
 public sealed class SignalRRealtimeTransport(
     IHubContext<ChatHub> chat,
     IHubContext<NotificationHub> notifications,
-    IHubContext<ClassroomHub> classroom
+    IHubContext<ClassroomHub> classroom,
+    IHubContext<QuizBattleHub> quizBattle
 ) : IRealtimeTransport
 {
     public Task SendToUsersAsync(
@@ -103,6 +110,7 @@ public sealed class SignalRRealtimeTransport(
             RealtimeHub.Chat => chat.Clients,
             RealtimeHub.Notifications => notifications.Clients,
             RealtimeHub.Classroom => classroom.Clients,
+            RealtimeHub.QuizBattle => quizBattle.Clients,
             _ => throw new ArgumentOutOfRangeException(nameof(hub), hub, null),
         };
 }

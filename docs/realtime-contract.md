@@ -2,14 +2,14 @@
 
 OpenAPI không mô tả hub, nên tài liệu này là hợp đồng giữa backend và client web/mobile. Nguồn sự thật là code:
 `backend/src/TutorPlatform.Api/Hubs/*` (phương thức server, interface client có kiểu `I*HubClient`),
-`Application/Common/Realtime/RealtimeEvents.cs` (tên sự kiện) và DTO trong `Application/{Chat,Notifications,Classroom}`.
+`Application/Common/Realtime/RealtimeEvents.cs` (tên sự kiện) và DTO trong `Application/{Chat,Notifications,Classroom,QuizBattle}`.
 Đổi tên phương thức/sự kiện/trường là **phá client**.
 
 ## Quy ước chung
 
 | Mục | Giá trị |
 |---|---|
-| Hub | `/hubs/chat`, `/hubs/notifications`, `/hubs/classroom` — đều `[Authorize]` |
+| Hub | `/hubs/chat`, `/hubs/notifications`, `/hubs/classroom`, `/hubs/quiz-battle` (chỉ `Student`) — đều `[Authorize]` |
 | Xác thực | JWT access token: header `Authorization: Bearer` (client .NET) hoặc query `?access_token=` (WebSocket/SSE trên trình duyệt, chỉ nhận ở đường dẫn `/hubs`). Token hết hạn ⇒ server đóng kết nối (`CloseOnAuthenticationExpiration`), client kết nối lại bằng token mới |
 | Định danh | `userId` = claim `sub` (id tài khoản) |
 | Giao thức | JSON (System.Text.Json): tên trường **camelCase**, enum là **chuỗi** (`"Text"`, `"BookingPaid"`), thời gian ISO 8601 UTC |
@@ -215,3 +215,170 @@ thay đổi chưa lưu. Trạng thái trực tiếp chỉ nằm trong bộ nhớ
 payload. Web dùng *perfect negotiation* (học viên `polite`, gia sư `impolite`) nên **cả hai bên** có thể gửi offer
 (không chỉ người vào sau); tín hiệu được xử lý tuần tự theo thứ tự nhận. Bên không có camera/micro vẫn thêm
 transceiver `recvonly` để nhận video đối phương.
+
+---
+
+## 4. Quiz Battle — `/hubs/quiz-battle`
+
+Đấu trắc nghiệm realtime 1–1 giữa hai **học viên** (`Student`; Tutor/Admin ⇒ 403 ở bước bắt tay). **Phòng** tạo và vào bằng REST,
+**trận** chạy qua hub; server điều khiển mọi thứ theo **đồng hồ server** (client chỉ hiển thị đếm ngược từ `deadline`/`serverTime`).
+Mặc định 5 câu/trận, 20 giây/câu (`QuizBattle:*`, xem README). Không có `matchId` trong `Ready`/`SubmitAnswer`: server nhớ phòng của
+**kết nối** (`JoinMatch` trước, mỗi kết nối một trận); người không phải người chơi của trận ⇒ `quiz_battle.match_not_found` và không bao giờ
+được thêm vào group nhận sự kiện (chống IDOR).
+
+**Trạng thái sống chỉ nằm trong bộ nhớ của MỘT instance** (như bảng trắng/presence; nhiều instance cần sticky session hoặc backplane +
+chuyển trạng thái phòng sang nơi dùng chung). CSDL chỉ giữ vòng đời + **kết quả cuối**, ghi một lần trong một giao dịch (trận, điểm/hạng,
+đáp án từng câu, XP, huy hiệu); `MatchFinished` chỉ phát **sau khi** đã commit. Server khởi động lại giữa trận ⇒ trận `InProgress` mồ côi
+được đóng `Abandoned` (`ServerError`, không XP) lần kế có người vào.
+
+### 4.1 REST (đều `Student`; 401 chưa đăng nhập, 403 sai vai trò; rate limit `write` ⇒ 429)
+
+| Method | Route | Body → Phản hồi |
+|---|---|---|
+| GET | `/api/quiz-battle/subjects` | → `QuizBattleSubjectDto[]` — môn đủ câu hỏi để chơi |
+| POST | `/api/quiz-battle/matches` | `{ subjectKey?: string \| null }` → `MatchTicketDto` (200) — tạo phòng **riêng**, `status: "Waiting"` |
+| POST | `/api/quiz-battle/matches/join` | `{ code: string }` → `MatchTicketDto` — vào bằng mã (không phân biệt hoa/thường); đã ở trong phòng ⇒ trả lại vé hiện tại |
+| POST | `/api/quiz-battle/matches/quick` | `{ subjectKey?: string \| null }` → `MatchTicketDto` — ghép nhanh: vào phòng chờ công khai cùng môn (cũ nhất trước) hoặc tạo phòng công khai và chờ (`opponent: null`) |
+| GET | `/api/quiz-battle/matches/mine?page=&pageSize=` | → `PagedResult<MyMatchDto>` — lịch sử của tôi (cả đang chờ/đang chơi), mới nhất trước |
+| GET | `/api/quiz-battle/leaderboard?period=week\|all&page=&pageSize=` | → `PagedResult<LeaderboardEntryDto>`; `period` mặc định `all`, `week` = 7 ngày gần nhất; sai ⇒ 400 `validation_failed` |
+| GET/POST/PUT | `/api/admin/quiz-battle/questions[/{id}]`, `POST .../{id}/deactivate` | `Admin` — ngân hàng câu hỏi (xem dưới) |
+
+```ts
+type MatchTicketDto = {
+  matchId: Guid; code: string;                 // mã 6 ký tự [A-HJ-NP-Z2-9] (không có I, O, 0, 1)
+  subjectKey: string | null; questionCount: number;
+  status: "Waiting" | "InProgress" | "Finished" | "Abandoned";
+  isHost: boolean;
+  opponent: { userId: Guid; displayName: string } | null;   // null khi phòng còn thiếu người
+  createdAt: DateTime;
+};
+type MyMatchDto = {
+  matchId: Guid; code: string; subjectKey: string | null;
+  status: "Waiting" | "InProgress" | "Finished" | "Abandoned";
+  endReason: "Completed" | "OpponentDisconnected" | "Expired" | "ServerError" | null;
+  createdAt: DateTime; finishedAt: DateTime | null;
+  opponent: { userId: Guid; displayName: string } | null;
+  myScore: number; opponentScore: number | null;
+  outcome: "Win" | "Loss" | "Draw" | null;     // null khi chưa kết thúc hoặc hết hạn/lỗi server
+};
+type LeaderboardEntryDto = {                    // không có email/id người dùng
+  rank: number; displayName: string; wins: number; matches: number; totalScore: number; isMe: boolean;
+};
+type QuizBattleSubjectDto = { key: string; name: string; questionCount: number };
+type AdminQuizBattleQuestionDto = {
+  id: Guid; subjectKey: string; gradeLevelKey: string | null; text: string; options: string[4];
+  correctIndex: number; explanation: string; isActive: boolean; createdAt: DateTime;
+};
+```
+
+Ví dụ `POST /api/quiz-battle/matches/join` `{ "code": "K7M2QX" }` ⇒
+`{ "matchId": "0194…", "code": "K7M2QX", "subjectKey": "toan", "questionCount": 5, "status": "Waiting", "isHost": false,
+"opponent": { "userId": "0194…", "displayName": "Lan" }, "createdAt": "2026-11-23T10:00:00+00:00" }`.
+
+Xếp hạng theo số trận thắng giảm dần, rồi tổng điểm; **chỉ tính trận `Finished`** (chơi hết các câu) — trận bỏ dở/hết hạn không tính.
+Giới hạn: tối đa 3 trận đang mở (chờ/đang chơi) mỗi người (`QuizBattle:MaxOpenMatchesPerUser`); phòng chờ/trận quá 15 phút (`QuizBattle:StaleMinutes`)
+tự hết hạn (`Abandoned`, `Expired`) và nhả suất.
+
+**Admin** (`Admin`; Student ⇒ 403): `GET /api/admin/quiz-battle/questions?subjectKey=&isActive=&page=&pageSize=` (`PagedResult<AdminQuizBattleQuestionDto>`);
+`POST` `{ subjectKey, gradeLevelKey?, text (≤500), options: string[4] (khác nhau, ≤200), correctIndex 0–3, explanation (≤500), isActive? }` ⇒ 201;
+`PUT /{id}` cùng body (`isActive` bỏ trống thì giữ nguyên) ⇒ 200; `POST /{id}/deactivate` ⇒ 200 (không xoá cứng vì đáp án các trận cũ trỏ về câu hỏi).
+
+### 4.2 Phương thức server (client gọi)
+
+| Phương thức | Tham số | Trả về | Tác dụng |
+|---|---|---|---|
+| `JoinMatch` | `matchId: Guid` | `MatchStateDto` | Vào phòng (phải là người chơi của trận). Idempotent; **vào lại giữa trận** (mất mạng) trả câu hỏi đang mở + `hasAnsweredCurrent` để chơi tiếp. Trận đã kết thúc ⇒ trả `status` + `result` đã lưu. Người khác trong phòng nhận `PlayerPresenceChanged` |
+| `Ready` | — | — | Báo sẵn sàng; đủ **hai** người và cả hai sẵn sàng ⇒ chọn câu hỏi, `MatchStarted`, sau đếm ngược (mặc định 3 s) phát câu đầu. Mất kết nối khi chưa bắt đầu ⇒ phải `Ready` lại |
+| `SubmitAnswer` | `questionIndex: number`, `choice: number` (0–3) | `AnswerAckDto` | Nộp đáp án cho câu đang mở — **chỉ lần đầu** của mỗi người, kiểm hạn theo đồng hồ server. Không trả đúng/sai (chỉ lộ ở `QuestionResult`) |
+| `LeaveMatch` | — | — | Rời phòng; giữa trận tính như mất kết nối (quá hạn chờ nối lại ⇒ xử thua) |
+
+Điểm mỗi câu: **đúng = 100 + thưởng tốc độ** `floor(50 × thờiGianCònLại / thờiGianCâu)` (0–50); sai, bỏ trống, hết giờ = 0. Câu đóng khi cả hai
+đã trả lời hoặc hết giờ; 4 s sau (mặc định) phát câu kế. Điểm bằng nhau ⇒ hoà (không ai thắng).
+
+**Mất kết nối giữa trận**: người chơi hết kết nối > 30 s (`QuizBattle:DisconnectGraceSeconds`) mà chưa nối lại ⇒ trận `Abandoned` (`reason: "OpponentDisconnected"`),
+người còn lại thắng (`winnerUserId`), **không cộng XP** và không tính vào bảng xếp hạng; đối thủ nhận `MatchFinished`. Nối lại trong hạn ⇒ huỷ đếm.
+Phòng chờ (chưa bắt đầu) không bị xử thua khi ngắt kết nối (chủ phòng có thể rời đi gửi mã rồi quay lại).
+
+```ts
+type MatchStateDto = {
+  matchId: Guid; code: string; subjectKey: string | null; questionCount: number;
+  status: "Waiting" | "InProgress" | "Finished" | "Abandoned";
+  players: { userId: Guid; displayName: string; connected: boolean; ready: boolean; score: number }[];
+  currentQuestion: QuestionStartedDto | null;  // câu đang mở (InProgress)
+  hasAnsweredCurrent: boolean;
+  serverTime: DateTime;                        // đồng hồ server lúc trả lời — để hiệu chỉnh lệch giờ khi đếm ngược
+  result: MatchFinishedDto | null;             // chỉ khi Finished/Abandoned
+};
+type AnswerAckDto = { questionIndex: number; receivedAt: DateTime };
+```
+
+### 4.3 Sự kiện client (server đẩy)
+
+Mọi sự kiện của phòng gửi tới **group của trận** (cả hai người chơi, gồm cả người vừa gây ra sự kiện — client bỏ qua `userId` của mình khi cần),
+ngoại trừ `OpponentJoined` (chỉ chủ phòng, mọi kết nối của họ).
+
+| Sự kiện | Payload |
+|---|---|
+| `OpponentJoined` | `{ matchId, userId, displayName }` — có người vào phòng bằng mã/ghép nhanh (sau khi REST commit) |
+| `PlayerPresenceChanged` | `{ matchId, userId, connected: boolean }` |
+| `PlayerReady` | `{ matchId, userId }` |
+| `MatchStarted` | `{ matchId, startedAt, questionCount, firstQuestionAt }` — câu đầu phát lúc `firstQuestionAt` |
+| `QuestionStarted` | `QuestionStartedDto` — **không có đáp án đúng** |
+| `OpponentAnswered` | `{ matchId, questionIndex, userId }` — đã trả lời (không lộ lựa chọn) |
+| `QuestionResult` | `QuestionResultDto` |
+| `MatchFinished` | `MatchFinishedDto` — sau khi đã lưu CSDL |
+
+```ts
+type QuestionStartedDto = {
+  matchId: Guid; index: number; total: number;       // index từ 0
+  text: string; options: string[4];
+  startedAt: DateTime; deadline: DateTime;           // UTC; deadline = startedAt + durationSeconds
+  durationSeconds: number;                           // mặc định 20
+};
+type QuestionResultDto = {
+  matchId: Guid; index: number; correctIndex: number; explanation: string;
+  players: { userId: Guid; choice: number | null; correct: boolean; points: number; score: number }[]; // score = tổng tới hết câu này
+};
+type MatchFinishedDto = {
+  matchId: Guid;
+  status: "Finished" | "Abandoned";
+  reason: "Completed" | "OpponentDisconnected" | "Expired" | "ServerError";
+  winnerUserId: Guid | null;                          // null khi hoà (isDraw) hoặc lỗi server
+  isDraw: boolean;
+  players: { userId: Guid; displayName: string; score: number; correctCount: number; rank: number; isWinner: boolean }[];
+};
+```
+
+Ví dụ `QuestionResult`: `{ "matchId": "0194…", "index": 0, "correctIndex": 1, "explanation": "2x = 14 − 6 = 8 nên x = 4.",
+"players": [ { "userId": "0194…", "choice": 1, "correct": true, "points": 125, "score": 125 }, { "userId": "0194…", "choice": null,
+"correct": false, "points": 0, "score": 0 } ] }`.
+
+Thứ tự điển hình: `PlayerReady`×2 → `MatchStarted` → (`QuestionStarted` → `OpponentAnswered`* → `QuestionResult`) × 5 → `MatchFinished`.
+Client dựng đếm ngược từ `deadline − serverTime` (không tin đồng hồ máy). Quá `deadline` mà chưa nhận `QuestionResult` thì chờ — server luôn phát.
+
+### 4.4 Gamification
+
+Trận **chơi hết** (`Finished`): mỗi người +10 XP (`QuizBattlePlayed`), người thắng thêm +25 XP (`QuizBattleWon`), `ref_id` = `matchId` nên
+idempotent; hoà không có `QuizBattleWon`; thắng trận đầu nhận huy hiệu `first_battle_win` (chỉ danh mục huy hiệu của học viên). Trận
+`Abandoned` không cộng XP. Hai giá trị `kind` mới (`QuizBattlePlayed`, `QuizBattleWon`) xuất hiện trong `recent` của `GET /api/gamification/me`.
+
+### 4.5 Mã lỗi
+
+| Mã | Khi nào |
+|---|---|
+| `quiz_battle.match_not_found` | Trận/mã không tồn tại **hoặc** người gọi không phải người chơi (hub: chống IDOR; REST join: 404) |
+| `quiz_battle.match_unavailable` | (REST 409) Phòng đã bắt đầu/kết thúc/hết hạn, không còn nhận người |
+| `quiz_battle.match_full` | (REST 409) Phòng đủ hai người, hoặc thua cuộc đua giành ghế khi vào song song |
+| `quiz_battle.cannot_join_own` | (REST 400) Tự vào phòng của mình — không tự đấu chính mình |
+| `quiz_battle.too_many_open_matches` | (REST 429) Đã có 3 trận đang mở |
+| `quiz_battle.not_enough_questions` | (REST/hub 409) Môn chưa đủ câu hỏi cho một trận (≥ 5 câu hoạt động) |
+| `quiz_battle.code_collision` | (REST 409, cực hiếm) Không sinh được mã phòng — thử lại |
+| `quiz_battle.not_joined` | Kết nối chưa `JoinMatch` (hoặc đã `LeaveMatch`/trận đã kết thúc) |
+| `quiz_battle.already_in_match` | Kết nối đang ở trận khác — `LeaveMatch` trước |
+| `quiz_battle.already_started` | `Ready` khi trận đã bắt đầu |
+| `quiz_battle.not_in_progress` | `SubmitAnswer` khi trận chưa bắt đầu |
+| `quiz_battle.question_closed` | `SubmitAnswer` sai `questionIndex`, câu chưa mở/đã đóng, hoặc **quá hạn** (đồng hồ server) |
+| `quiz_battle.already_answered` | Đã nộp đáp án cho câu này (chỉ lần đầu được tính) |
+| `quiz_battle.rate_limited` | (hub) Quá 20 thao tác / 10 giây / người (`JoinMatch`, `Ready`, `SubmitAnswer` dùng chung) |
+| `validation_failed` | `choice` ngoài 0–3; REST: khoá môn/mã phòng/`period` sai dạng |
+| `quiz_battle.question_not_found`, `quiz_battle.question_duplicate`, `quiz_battle.invalid_*` | (Admin) câu hỏi không có (404) / trùng nội dung (409) / dữ liệu sai (400) |

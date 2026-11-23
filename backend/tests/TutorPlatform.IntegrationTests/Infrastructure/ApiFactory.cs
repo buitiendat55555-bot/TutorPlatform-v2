@@ -12,6 +12,7 @@ using Serilog.Core;
 using TutorPlatform.Api.Endpoints;
 using TutorPlatform.Application.Auth.Abstractions;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.Infrastructure.Persistence.Seeding;
 
@@ -156,6 +157,7 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("RateLimiting:WithdrawalCreate:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:PaymentCallback:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:DisputeCreate:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:CouponValidate:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:ChatConversationCreate:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:ChatAttachmentUpload:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:AiChat:PermitLimit", "100000");
@@ -164,6 +166,7 @@ public sealed class ApiFactory(PostgresFixture postgres)
         builder.UseSetting("RateLimiting:AiDocumentUpload:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:AiStudyWrite:PermitLimit", "100000");
         builder.UseSetting("RateLimiting:Write:PermitLimit", "100000");
+        builder.UseSetting("RateLimiting:PushToken:PermitLimit", "100000");
         // Cổng VNPay với khoá giả (giống production); test cổng giả lập dựng host riêng với Provider=Simulated.
         builder.UseSetting("Payments:Provider", "VnPay");
         builder.UseSetting("VnPay:TmnCode", TestVnPayTmnCode);
@@ -194,6 +197,12 @@ public sealed class ApiFactory(PostgresFixture postgres)
             services.AddSingleton(Google);
             services.AddSingleton<ILogEventSink>(Logs);
             services.AddScoped<IGoogleTokenVerifier, FakeGoogleTokenVerifier>();
+            // Đếm số truy vấn kiểm tra thu hồi access token (test chứng minh đệm hoạt động).
+            services.RemoveAll<ISecurityStampLookup>();
+            services.AddSingleton<CountingSecurityStampLookup>();
+            services.AddSingleton<ISecurityStampLookup>(sp =>
+                sp.GetRequiredService<CountingSecurityStampLookup>()
+            );
         });
     }
 

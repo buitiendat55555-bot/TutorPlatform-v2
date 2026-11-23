@@ -31,6 +31,7 @@ function Flows({ s }: { s: FinanceSummary | undefined }) {
   const rows: [string, number | string | undefined][] = [
     [t.flows.walletPayments, s?.walletPayments],
     [t.flows.refunded, s?.refunded],
+    [t.flows.promotionsFunded, s?.promotionsFunded],
     [t.flows.withdrawn, s?.withdrawn],
     [
       format(t.flows.pendingWithdrawals, { count: s ? Number(s.pendingWithdrawalCount) : 0 }),
@@ -52,7 +53,9 @@ function Flows({ s }: { s: FinanceSummary | undefined }) {
           </div>
         ))}
       </dl>
-      <p className="text-sm text-muted-foreground">{t.nowNote}</p>
+      <p className="max-w-[75ch] text-sm text-muted-foreground">
+        {t.nowNote} {t.promotionsNote}
+      </p>
     </section>
   )
 }

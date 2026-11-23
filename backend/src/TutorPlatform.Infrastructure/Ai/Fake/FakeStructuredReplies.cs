@@ -101,6 +101,13 @@ internal static partial class FakeStructuredReplies
                     tips = new[] { "Học đều mỗi ngày, nghỉ ngắn giữa các buổi." },
                 }
             ),
+            "assignment_grade" => Serialize(
+                new
+                {
+                    score = 7.5,
+                    feedback = "Bài làm đúng hướng, trình bày rõ ràng; cần bổ sung thêm bước kiểm tra kết quả.",
+                }
+            ),
             "tutor_need" => "{}",
             _ => null,
         };

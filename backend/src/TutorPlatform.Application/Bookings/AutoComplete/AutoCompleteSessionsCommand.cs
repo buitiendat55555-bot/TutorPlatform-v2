@@ -5,6 +5,7 @@ using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Jobs;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Gamification;
 using TutorPlatform.Application.Notifications;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Common;
@@ -36,6 +37,7 @@ public sealed class AutoCompleteSessionsCommandHandler(
     BookingSettings settings,
     JobFailureTracker failures,
     BookingNotifier notifier,
+    IGamificationService gamification,
     ILogger<AutoCompleteSessionsCommandHandler> logger
 ) : ICommandHandler<AutoCompleteSessionsCommand, int>
 {
@@ -110,6 +112,14 @@ public sealed class AutoCompleteSessionsCommandHandler(
             NotificationType.SessionAutoCompleted,
             BookingRecipients.Both,
             new NotificationArgs { SessionId = session.Id, StartsAt = session.StartsAt },
+            cancellationToken
+        );
+
+        await gamification.AwardSessionCompletedAsync(
+            db,
+            executor,
+            booking,
+            session.Id,
             cancellationToken
         );
 

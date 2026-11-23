@@ -24,6 +24,7 @@ const f = strings.shell.footer
 
 const NAV = [
   { to: '/tim-gia-su', label: h.findTutor },
+  { to: '/blog', label: h.blog },
   { to: '/dang-ky?vai-tro=gia-su', label: h.becomeTutor },
 ]
 
@@ -146,7 +147,13 @@ function PublicHeader() {
 
 function PublicFooter() {
   const columns = [
-    { title: f.explore, links: [{ to: '/tim-gia-su', label: h.findTutor }] },
+    {
+      title: f.explore,
+      links: [
+        { to: '/tim-gia-su', label: h.findTutor },
+        { to: '/blog', label: h.blog },
+      ],
+    },
     { title: f.forTutors, links: [{ to: '/dang-ky?vai-tro=gia-su', label: h.becomeTutor }] },
   ]
   return (

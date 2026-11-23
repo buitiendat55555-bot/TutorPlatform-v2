@@ -6,6 +6,7 @@ public enum RealtimeHub
     Chat = 0,
     Notifications = 1,
     Classroom = 2,
+    QuizBattle = 3,
 }
 
 /// <summary>Sự kiện server → client: hub đích + tên phương thức phía client.</summary>
@@ -33,6 +34,16 @@ public static class RealtimeEventNames
     public const string StrokeUndone = nameof(StrokeUndone);
     public const string BoardCleared = nameof(BoardCleared);
     public const string SignalReceived = nameof(SignalReceived);
+
+    // Quiz Battle (/hubs/quiz-battle)
+    public const string OpponentJoined = nameof(OpponentJoined);
+    public const string PlayerPresenceChanged = nameof(PlayerPresenceChanged);
+    public const string PlayerReady = nameof(PlayerReady);
+    public const string MatchStarted = nameof(MatchStarted);
+    public const string QuestionStarted = nameof(QuestionStarted);
+    public const string OpponentAnswered = nameof(OpponentAnswered);
+    public const string QuestionResult = nameof(QuestionResult);
+    public const string MatchFinished = nameof(MatchFinished);
 }
 
 /// <summary>Các sự kiện dùng với <see cref="IRealtimePublisher"/>.</summary>
@@ -92,6 +103,46 @@ public static class RealtimeEvents
         RealtimeHub.Classroom,
         RealtimeEventNames.SignalReceived
     );
+
+    public static readonly RealtimeEvent OpponentJoined = new(
+        RealtimeHub.QuizBattle,
+        RealtimeEventNames.OpponentJoined
+    );
+
+    public static readonly RealtimeEvent PlayerPresenceChanged = new(
+        RealtimeHub.QuizBattle,
+        RealtimeEventNames.PlayerPresenceChanged
+    );
+
+    public static readonly RealtimeEvent PlayerReady = new(
+        RealtimeHub.QuizBattle,
+        RealtimeEventNames.PlayerReady
+    );
+
+    public static readonly RealtimeEvent MatchStarted = new(
+        RealtimeHub.QuizBattle,
+        RealtimeEventNames.MatchStarted
+    );
+
+    public static readonly RealtimeEvent QuestionStarted = new(
+        RealtimeHub.QuizBattle,
+        RealtimeEventNames.QuestionStarted
+    );
+
+    public static readonly RealtimeEvent OpponentAnswered = new(
+        RealtimeHub.QuizBattle,
+        RealtimeEventNames.OpponentAnswered
+    );
+
+    public static readonly RealtimeEvent QuestionResult = new(
+        RealtimeHub.QuizBattle,
+        RealtimeEventNames.QuestionResult
+    );
+
+    public static readonly RealtimeEvent MatchFinished = new(
+        RealtimeHub.QuizBattle,
+        RealtimeEventNames.MatchFinished
+    );
 }
 
 /// <summary>Tên group SignalR dùng chung (join group chỉ sau khi handler đã kiểm quyền).</summary>
@@ -100,4 +151,6 @@ public static class RealtimeGroups
     public static string Conversation(Guid conversationId) => $"conversation:{conversationId:N}";
 
     public static string ClassroomSession(Guid sessionId) => $"classroom:{sessionId:N}";
+
+    public static string QuizBattleMatch(Guid matchId) => $"quizbattle:{matchId:N}";
 }

@@ -18,7 +18,12 @@ public class HubConnectionTests(ApiFactory factory)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     public static TheoryData<string> HubPaths =>
-        [RealtimeHubPaths.Chat, RealtimeHubPaths.Notifications, RealtimeHubPaths.Classroom];
+        [
+            RealtimeHubPaths.Chat,
+            RealtimeHubPaths.Notifications,
+            RealtimeHubPaths.Classroom,
+            RealtimeHubPaths.QuizBattle,
+        ];
 
     private IPresenceTracker Presence => factory.Services.GetRequiredService<IPresenceTracker>();
 
@@ -73,6 +78,7 @@ public class HubConnectionTests(ApiFactory factory)
         {
             RealtimeHubPaths.Chat => RealtimeHub.Chat,
             RealtimeHubPaths.Notifications => RealtimeHub.Notifications,
+            RealtimeHubPaths.QuizBattle => RealtimeHub.QuizBattle,
             _ => RealtimeHub.Classroom,
         };
 

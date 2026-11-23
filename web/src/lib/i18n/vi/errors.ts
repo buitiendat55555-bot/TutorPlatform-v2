@@ -70,6 +70,37 @@ export const errors = {
     'booking.tutor_not_found': 'Không tìm thấy gia sư.',
     'booking.tutor_role_required': 'Chỉ gia sư mới thực hiện được thao tác này.',
     'booking.auto_complete_not_due': 'Chưa tới thời điểm tự hoàn thành buổi học.',
+    // Mã giảm giá
+    'coupon.not_found': 'Mã giảm giá không tồn tại hoặc chưa có hiệu lực.',
+    'coupon.expired': 'Mã giảm giá đã hết hạn.',
+    'coupon.min_order_not_met': 'Đơn chưa đạt giá trị tối thiểu để dùng mã này.',
+    'coupon.exhausted': 'Mã giảm giá đã hết lượt sử dụng.',
+    'coupon.user_limit_reached': 'Bạn đã dùng mã này hết số lần cho phép.',
+    'coupon.no_discount': 'Mã giảm giá không áp dụng được cho lịch này.',
+    'coupon.code_taken': 'Mã này đã tồn tại. Bạn chọn mã khác nhé.',
+    'coupon.concurrency_conflict': 'Mã vừa được cập nhật ở nơi khác. Tải lại rồi thử lần nữa.',
+    'coupon.immutable_after_use': 'Mã đã có lượt dùng nên không thể đổi mã, loại hoặc mức giảm.',
+    // Blog
+    'blog.not_found': 'Không tìm thấy bài viết.',
+    'blog.slug_taken': 'Slug này đã được bài khác dùng. Bạn chọn slug khác nhé.',
+    'blog.invalid_slug': 'Slug dài 3–100 ký tự, chỉ gồm a-z, 0-9 và gạch ngang giữa các từ.',
+    'blog.invalid_title': 'Tiêu đề bắt buộc, tối đa 200 ký tự.',
+    'blog.invalid_summary': 'Tóm tắt bắt buộc, tối đa 500 ký tự.',
+    'blog.invalid_body': 'Nội dung bắt buộc, tối đa 50.000 ký tự.',
+    'blog.invalid_cover_image': 'Ảnh bìa phải là địa chỉ https hợp lệ (tối đa 500 ký tự).',
+    'blog.invalid_tags':
+      'Tối đa 5 chủ đề; mỗi chủ đề ≤ 30 ký tự, chỉ gồm chữ, số, khoảng trắng hoặc gạch.',
+    'blog.invalid_author': 'Tác giả không hợp lệ.',
+    'coupon.invalid_code': 'Mã dài 3–32 ký tự, chỉ gồm chữ A-Z, số, gạch dưới hoặc gạch ngang.',
+    'coupon.invalid_value':
+      'Mức giảm không hợp lệ: phần trăm từ 1 đến 100, số tiền cố định là số nguyên dương (tối đa 100.000.000 đồng).',
+    'coupon.invalid_max_discount':
+      'Mức giảm tối đa chỉ dành cho mã phần trăm và phải là số tiền nguyên lớn hơn 0.',
+    'coupon.invalid_period': 'Thời điểm hết hạn phải sau thời điểm bắt đầu.',
+    'coupon.invalid_limits':
+      'Giới hạn không hợp lệ: đơn tối thiểu không âm, tổng lượt và lượt mỗi người từ 1 trở lên.',
+    'coupon.invalid_max_redemptions': 'Tổng số lượt không được thấp hơn số lượt đang được giữ.',
+    'coupon.invalid_redemption': 'Lượt sử dụng mã giảm giá không hợp lệ.',
     // Thanh toán, ví, rút tiền
     'payment.booking_expired': 'Thời gian giữ chỗ đã hết, không thể thanh toán.',
     'payment.booking_not_payable': 'Lịch này không ở trạng thái chờ thanh toán.',
@@ -210,6 +241,17 @@ export const errors = {
     'ai.speech_unavailable': 'Nhận giọng nói chưa bật trên máy chủ.',
     'ai.audio_invalid_format': 'Không đọc được đoạn ghi âm. Bạn thử ghi lại nhé.',
     'ai.audio_too_long': 'Đoạn ghi âm dài quá 60 giây.',
+    // Bài tập
+    'assignment.not_found': 'Không tìm thấy bài tập.',
+    'assignment.past_due': 'Đã quá hạn nộp bài.',
+    'assignment.already_graded': 'Bài đã được gia sư chấm điểm cuối.',
+    'assignment.not_submitted': 'Học viên chưa nộp bài.',
+    'assignment.booking_not_active':
+      'Lịch học đã huỷ, bị từ chối hoặc chưa thanh toán nên không giao bài được.',
+    'assignment.too_many_open':
+      'Lịch học này đã có nhiều bài chưa chấm xong. Chấm bớt rồi giao thêm.',
+    'assignment.concurrency_conflict':
+      'Bài tập vừa được cập nhật ở nơi khác. Tải lại rồi thử lần nữa.',
     // Phòng học
     'classroom.session_unavailable': 'Buổi học đã kết thúc hoặc không còn mở.',
     'classroom.session_not_found': 'Không tìm thấy buổi học.',
@@ -223,5 +265,32 @@ export const errors = {
     'classroom.stroke_not_found': 'Không tìm thấy nét vẽ.',
     'classroom.invalid_snapshot': 'Ảnh bảng trắng không hợp lệ.',
     'classroom.snapshot_too_large': 'Ảnh bảng trắng quá lớn.',
+    // Đấu trí (Quiz Battle)
+    'quiz_battle.match_not_found': 'Không tìm thấy phòng với mã này. Kiểm tra lại mã nhé.',
+    'quiz_battle.match_unavailable': 'Phòng này đã bắt đầu, kết thúc hoặc hết hạn.',
+    'quiz_battle.match_full': 'Phòng đã đủ hai người chơi.',
+    'quiz_battle.cannot_join_own': 'Đây là phòng của bạn. Gửi mã cho bạn khác để cùng đấu nhé.',
+    'quiz_battle.too_many_open_matches':
+      'Bạn đang có 3 trận chưa xong. Chơi tiếp hoặc chờ phòng cũ hết hạn rồi tạo trận mới.',
+    'quiz_battle.not_enough_questions': 'Môn này chưa đủ câu hỏi để đấu. Bạn chọn môn khác nhé.',
+    'quiz_battle.code_collision': 'Chưa tạo được mã phòng. Bạn thử lại nhé.',
+    'quiz_battle.not_joined': 'Bạn chưa vào phòng đấu. Đang vào lại…',
+    'quiz_battle.already_in_match': 'Bạn đang ở một trận khác trên tab này.',
+    'quiz_battle.already_started': 'Trận đã bắt đầu.',
+    'quiz_battle.not_in_progress': 'Trận chưa bắt đầu.',
+    'quiz_battle.question_closed': 'Câu này đã hết giờ trả lời.',
+    'quiz_battle.already_answered': 'Bạn đã trả lời câu này.',
+    'quiz_battle.rate_limited': 'Thao tác quá nhanh. Bạn chờ một lát nhé.',
+    'quiz_battle.question_not_found': 'Không tìm thấy câu hỏi.',
+    'quiz_battle.question_duplicate': 'Câu hỏi này đã có trong ngân hàng.',
+    'quiz_battle.invalid_subject': 'Môn học không hợp lệ.',
+    'quiz_battle.invalid_grade': 'Cấp học không hợp lệ.',
+    'quiz_battle.invalid_text': 'Nội dung câu hỏi không hợp lệ (tối đa 500 ký tự).',
+    'quiz_battle.invalid_options': 'Cần đúng 4 đáp án khác nhau, mỗi đáp án tối đa 200 ký tự.',
+    'quiz_battle.invalid_correct_index': 'Chọn một đáp án đúng trong 4 đáp án.',
+    'quiz_battle.invalid_explanation': 'Giải thích không hợp lệ (tối đa 500 ký tự).',
+    'quiz_battle.invalid_match': 'Thông tin trận đấu không hợp lệ.',
+    'quiz_battle.invalid_state': 'Trận đang ở trạng thái không cho phép thao tác này.',
+    'quiz_battle.invalid_result': 'Kết quả trận không hợp lệ.',
   } as Record<string, string>,
 } as const

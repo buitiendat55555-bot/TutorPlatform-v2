@@ -2,6 +2,7 @@ import { useMatches } from 'react-router'
 
 import { AppShell } from '@/app/layouts/AppShell'
 import { AccountMenu, RequireAuth, SidebarAccount, useAuthState, useMeSync } from '@/features/auth'
+import { LevelChip } from '@/features/gamification'
 import { NotificationCenter } from '@/features/notifications'
 
 /** `handle` của route con để chỉnh khung: `flush` bỏ lề/giới hạn rộng (tin nhắn), `hideBottomNav`. */
@@ -28,7 +29,12 @@ function AuthenticatedShell() {
       role={activeRole}
       flush={handle.flush}
       hideBottomNav={handle.hideBottomNav}
-      sidebarFooter={<SidebarAccount />}
+      sidebarFooter={
+        <>
+          <SidebarAccount />
+          {activeRole !== 'Admin' && <LevelChip />}
+        </>
+      }
       topbarActions={
         <>
           <NotificationCenter />

@@ -1,5 +1,6 @@
 import { api, configureAuth } from '@/api/client'
 import { isApiError } from '@/api/problem'
+import { isRefreshCookieMode } from '@/api/refreshCookieMode'
 import { configureRealtimeAuth } from '@/lib/realtime/hubManager'
 
 import { authStore, type AuthResponse } from './authStore'
@@ -16,6 +17,10 @@ import { authStore, type AuthResponse } from './authStore'
  * - Lỗi mạng/5xx/408/429 **lúc khởi động** (trạng thái `unknown`): không coi là khách khi còn
  *   `tp.rt`; thử lại với backoff (`STARTUP_RETRY_DELAYS_MS`, hoặc ngay khi có mạng lại), màn chờ
  *   hiện "đang thử kết nối lại" + nút thử ngay (`useSessionRecovery`).
+ * - **Chế độ cookie** (`VITE_REFRESH_COOKIE=true`, ADR 0017): refresh token là cookie HttpOnly nên
+ *   body gửi `refreshToken: ''` (server đọc cookie); "dấu phiên" giữa các tab là `tp.sgen` (mã thế
+ *   hệ ngẫu nhiên) thay cho `tp.rt`, kênh chỉ chở access token + mã thế hệ, **không** chở refresh
+ *   token. Khởi động luôn gọi `/refresh` (JS không biết có cookie không): bị từ chối ⇒ khách, im lặng.
  */
 
 /** Refresh chủ động khi access token còn dưới ngưỡng này. */
@@ -29,7 +34,8 @@ export const DEFAULT_RETRY_AFTER_MS = 5000
 /** Thời gian đợi phiên mới từ tab khác qua BroadcastChannel sau khi thấy `tp.rt` đổi. */
 export const CROSS_TAB_SYNC_WAIT_MS = 3000
 
-type AuthMessage = { type: 'session'; auth: AuthResponse } | { type: 'logout' }
+/** `generation` chỉ có ở chế độ cookie (mã thế hệ `tp.sgen` mà tab gửi đã ghi). */
+type AuthMessage = { type: 'session'; auth: AuthResponse; generation?: string } | { type: 'logout' }
 
 let inflight: Promise<string | null> | null = null
 let channel: BroadcastChannel | null = null
@@ -73,7 +79,7 @@ function stopRecovery() {
 /** Lỗi tạm lúc khởi động ⇒ hẹn lần thử sau (backoff, tôn trọng `Retry-After`). */
 function scheduleRecovery() {
   if (authStore.getState().status !== 'unknown') return stopRecovery()
-  if (!authStore.getRefreshToken()) {
+  if (!authStore.canRefresh()) {
     stopRecovery()
     authStore.markAnonymous()
     return
@@ -112,11 +118,15 @@ async function withCrossTabLock<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /**
- * Đợi phiên ứng với refresh token `rt` có trong bộ nhớ (tab khác phát qua kênh). Trả access token
- * mới, `null` nếu trong lúc đợi phiên bị xoá, `undefined` nếu quá hạn.
+ * Đợi phiên ứng với dấu phiên `marker` (`tp.rt` hoặc `tp.sgen`) có trong bộ nhớ (tab khác phát qua
+ * kênh). Trả access token mới, `null` nếu trong lúc đợi phiên bị xoá, `undefined` nếu quá hạn.
  */
-function waitForSyncedSession(rt: string, timeoutMs: number): Promise<string | null | undefined> {
-  if (authStore.getSessionRefreshToken() === rt) return Promise.resolve(authStore.getAccessToken())
+function waitForSyncedSession(
+  marker: string,
+  timeoutMs: number,
+): Promise<string | null | undefined> {
+  if (authStore.getSessionMarkerInTab() === marker)
+    return Promise.resolve(authStore.getAccessToken())
   return new Promise((resolve) => {
     let done = false
     const finish = (value: string | null | undefined) => {
@@ -127,8 +137,8 @@ function waitForSyncedSession(rt: string, timeoutMs: number): Promise<string | n
       resolve(value)
     }
     const unsubscribe = authStore.subscribe(() => {
-      if (authStore.getSessionRefreshToken() === rt) finish(authStore.getAccessToken())
-      else if (!authStore.getRefreshToken()) finish(null)
+      if (authStore.getSessionMarkerInTab() === marker) finish(authStore.getAccessToken())
+      else if (!authStore.canRefresh()) finish(null)
     })
     const timer = setTimeout(() => finish(undefined), timeoutMs)
   })
@@ -138,13 +148,27 @@ function stillValidAccessToken(): string | null {
   return authStore.getAccessTokenExpiresAt() > Date.now() ? authStore.getAccessToken() : null
 }
 
-async function doRefresh(): Promise<string | null> {
-  const before = authStore.getRefreshToken()
-  if (!before) {
-    stopRecovery()
+/** Hết khả năng refresh ⇒ phiên cục bộ thành khách (chế độ cookie: vốn đã là khách, không ghi gì). */
+function endSessionLocally(): null {
+  stopRecovery()
+  if (authStore.getState().status !== 'anonymous' || !isRefreshCookieMode())
     authStore.clearSession()
-    return null
+  return null
+}
+
+/** Tin nhắn phiên cho tab khác: chế độ cookie gửi kèm mã thế hệ và không bao giờ chở refresh token. */
+function sessionMessage(auth: AuthResponse): AuthMessage {
+  if (!isRefreshCookieMode()) return { type: 'session', auth }
+  return {
+    type: 'session',
+    auth: { ...auth, refreshToken: '' },
+    generation: authStore.getSessionMarkerInTab() ?? undefined,
   }
+}
+
+async function doRefresh(): Promise<string | null> {
+  const before = authStore.getSessionMarker()
+  if (!authStore.canRefresh()) return endSessionLocally()
   const starting = authStore.getState().status === 'unknown'
   // Đang hẹn thử lại lúc khởi động ⇒ không để mỗi request của trang công khai gọi refresh.
   if (starting && recoveryTimer) return null
@@ -154,33 +178,35 @@ async function doRefresh(): Promise<string | null> {
   }
 
   return withCrossTabLock(async () => {
-    const current = authStore.getRefreshToken()
-    if (!current) {
-      stopRecovery()
-      authStore.clearSession()
-      return null
-    }
+    if (!authStore.canRefresh()) return endSessionLocally()
+    const current = authStore.getSessionMarker()
     // Tab khác đã refresh trong lúc chờ khoá ⇒ dùng phiên nó vừa phát (đợi tin nhắn tới).
-    if (current !== before) {
+    if (current && current !== before) {
       const synced = await waitForSyncedSession(current, CROSS_TAB_SYNC_WAIT_MS)
       if (synced !== undefined) return synced
     }
-    const rt = authStore.getRefreshToken()
-    if (!rt) return null
+    if (!authStore.canRefresh()) return null
+    const cookieMode = isRefreshCookieMode()
+    // Chế độ cookie: body rỗng ⇒ server đọc cookie HttpOnly `tp_rt`.
+    const refreshToken = cookieMode ? '' : authStore.getRefreshToken()
+    if (refreshToken === null) return null
+    const wasAuthenticated = authStore.getState().status === 'authenticated'
 
     try {
-      const { data } = await api.POST('/api/auth/refresh', { body: { refreshToken: rt } })
+      const { data } = await api.POST('/api/auth/refresh', { body: { refreshToken } })
       if (!data) throw new Error('Empty refresh response')
       retryNotBefore = 0
       stopRecovery()
       authStore.setSession(data)
-      broadcast({ type: 'session', auth: data })
+      broadcast(sessionMessage(data))
       return data.accessToken
     } catch (error) {
       if (isApiError(error) && SESSION_REJECTED_STATUSES.includes(error.status)) {
         stopRecovery()
         authStore.clearSession()
-        broadcast({ type: 'logout' })
+        // Chế độ cookie lúc khởi động: "không có cookie" là chuyện thường của khách, không được
+        // đá tab khác (có thể vừa đăng nhập xong trong lúc request này đang bay).
+        if (!cookieMode || wasAuthenticated) broadcast({ type: 'logout' })
         return null
       }
       if (isApiError(error) && (error.status === 429 || error.status === 408)) {
@@ -208,7 +234,7 @@ export async function getValidAccessToken(): Promise<string | null> {
   const token = authStore.getAccessToken()
   const expiresAt = authStore.getAccessTokenExpiresAt()
   if (token && expiresAt - Date.now() > PROACTIVE_REFRESH_MS) return token
-  if (!authStore.getRefreshToken()) return token
+  if (!authStore.canRefresh()) return token
   return (await refreshSession()) ?? null
 }
 
@@ -227,7 +253,11 @@ function startCrossTabSync() {
     const msg = event.data
     if (msg?.type === 'session') {
       stopRecovery()
-      authStore.setSession(msg.auth)
+      // Chế độ cookie: không có mã thế hệ (tab cũ) ⇒ lấy dấu hiện có trong localStorage.
+      const generation = isRefreshCookieMode()
+        ? (msg.generation ?? authStore.getSessionMarker() ?? undefined)
+        : undefined
+      authStore.setSession(msg.auth, generation)
     } else if (msg?.type === 'logout' && authStore.getState().status !== 'anonymous') {
       stopRecovery()
       authStore.clearSession()
@@ -235,8 +265,9 @@ function startCrossTabSync() {
   }
 }
 
+/** Gọi ngay sau `authStore.setSession(auth)` của tab này (đăng nhập ở form). */
 export function broadcastSession(auth: AuthResponse) {
-  broadcast({ type: 'session', auth })
+  broadcast(sessionMessage(auth))
 }
 
 export function broadcastLogout() {
@@ -252,7 +283,8 @@ function onOnline() {
 
 /**
  * Lắp xác thực vào client API và khôi phục phiên lúc khởi động: có `tp.rt` thì refresh trước khi
- * route bảo vệ render (trạng thái `unknown` ⇒ màn hình chờ), không có thì là khách.
+ * route bảo vệ render (trạng thái `unknown` ⇒ màn hình chờ), không có thì là khách. Chế độ cookie:
+ * luôn thử refresh bằng cookie (body rỗng); bị từ chối ⇒ khách.
  */
 export function initAuth() {
   configureAuth({ getAccessToken: getValidAccessToken, refreshAfterUnauthorized })
@@ -265,7 +297,8 @@ export function initAuth() {
     if (authStore.getState().status !== 'unknown' && (recovery || recoveryTimer)) stopRecovery()
   })
   if (typeof window !== 'undefined') window.addEventListener('online', onOnline)
-  if (authStore.getRefreshToken()) void refreshSession()
+  authStore.discardLegacyRefreshToken()
+  if (authStore.canRefresh()) void refreshSession()
   else authStore.markAnonymous()
 }
 

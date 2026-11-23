@@ -15,6 +15,10 @@ abstract class AuthRepository {
     required String role,
   });
 
+  /// `POST /api/auth/google`: tài khoản mới nhận [role] (Student/Tutor), tài
+  /// khoản đã có giữ nguyên vai trò.
+  Future<AuthResponse> loginWithGoogle({required String idToken, String? role});
+
   Future<void> resendConfirmation(String email);
 
   Future<void> forgotPassword(String email);

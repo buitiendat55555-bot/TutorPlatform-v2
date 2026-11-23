@@ -108,6 +108,7 @@ describe('BookingWizardPage', () => {
       startsAt: '2026-11-11T12:00:00.000Z',
       durationMinutes: 90,
       weeks: null,
+      couponCode: null,
     })
     // Lưới tuần hỏi khung bận đúng tuần 09/11 (00:00 thứ Hai giờ VN = 17:00Z Chủ Nhật).
     expect(api.busyCalls[0]?.get('from')).toBe('2026-11-08T17:00:00.000Z')

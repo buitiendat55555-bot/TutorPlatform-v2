@@ -42,6 +42,7 @@ class ClassroomHarness {
     PermissionResult? cameraAfter,
     PermissionResult? microphoneAfter,
     bool canJoinNow = true,
+    String role = 'Student',
     this.now,
     this.videoView,
   }) : gateway = FakePermissionGateway(
@@ -50,9 +51,9 @@ class ClassroomHarness {
          cameraAfterRequest: cameraAfter,
          microphoneAfterRequest: microphoneAfter,
        ),
-       backend = TestBackend(refreshToken: 'rt') {
+       backend = TestBackend(refreshToken: 'rt', role: role) {
     backend
-      ..refreshHandler = ((o) => jsonBody(authJson()))
+      ..refreshHandler = ((o) => jsonBody(authJson(roles: [role])))
       ..on(
         'GET /api/classroom/sessions/s-1',
         (_) => jsonBody(classroomSessionJson(canJoinNow: canJoinNow)),

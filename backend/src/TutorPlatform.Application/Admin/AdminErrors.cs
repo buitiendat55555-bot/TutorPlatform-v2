@@ -16,6 +16,9 @@ public static class AdminErrors
     /// Admin không khoá được Admin khác: tránh một tài khoản quản trị bị chiếm khoá hết các quản trị viên còn lại
     /// (không còn ai mở khoá được qua API). Gỡ quyền/khoá Admin là thao tác vận hành trực tiếp trên CSDL.
     /// </summary>
+    public static Error EmailQueueFull { get; } =
+        Error.ServiceUnavailable("admin.email_queue_full", Messages.AdminEmailQueueFull);
+
     public static Error CannotLockAdmin { get; } =
         Error.Validation("admin.cannot_lock_admin", Messages.AdminCannotLockAdmin);
 }

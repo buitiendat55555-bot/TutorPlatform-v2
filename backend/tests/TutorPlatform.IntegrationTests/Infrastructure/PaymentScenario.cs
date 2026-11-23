@@ -84,10 +84,24 @@ public sealed class PaymentScenario(ApiFactory factory)
         Guid student,
         DateTimeOffset? start = null,
         int weeks = 1,
-        TutorProfile? tutor = null
+        TutorProfile? tutor = null,
+        string? couponCode = null
     )
     {
-        using var response = await SendAsync(
+        using var response = await PostBookingAsync(student, start, weeks, tutor, couponCode);
+        response.StatusCode.ShouldBe(HttpStatusCode.Created, await TextAsync(response));
+        return (await TutorApi.ReadAsync(response)).GetProperty("id").GetGuid();
+    }
+
+    /// <summary><c>POST /api/bookings</c> (90 phút) trả nguyên response — cho test cần kiểm lỗi.</summary>
+    public Task<HttpResponseMessage> PostBookingAsync(
+        Guid student,
+        DateTimeOffset? start = null,
+        int weeks = 1,
+        TutorProfile? tutor = null,
+        string? couponCode = null
+    ) =>
+        SendAsync(
             HttpMethod.Post,
             "/api/bookings",
             StudentToken(student),
@@ -100,29 +114,32 @@ public sealed class PaymentScenario(ApiFactory factory)
                 startsAt = start ?? Start(),
                 durationMinutes = 90,
                 weeks,
+                couponCode,
             }
         );
-        response.StatusCode.ShouldBe(HttpStatusCode.Created, await TextAsync(response));
-        return (await TutorApi.ReadAsync(response)).GetProperty("id").GetGuid();
-    }
 
     /// <summary>Đặt lịch rồi trả qua IPN thật ⇒ <c>Pending</c>, tiền ở Escrow học viên (journal Deposit).</summary>
     public async Task<Guid> BookPaidAsync(
         Guid student,
         DateTimeOffset? start = null,
         int weeks = 1,
-        TutorProfile? tutor = null
+        TutorProfile? tutor = null,
+        string? couponCode = null
     )
     {
-        var id = await BookAsync(student, start, weeks, tutor);
+        var id = await BookAsync(student, start, weeks, tutor, couponCode);
         await Factory.MarkBookingPaidAsync(id);
         return id;
     }
 
     /// <summary>Đặt lịch rồi trả bằng số dư ví (journal WalletPayment).</summary>
-    public async Task<Guid> BookPaidWithWalletAsync(Guid student, DateTimeOffset? start = null)
+    public async Task<Guid> BookPaidWithWalletAsync(
+        Guid student,
+        DateTimeOffset? start = null,
+        string? couponCode = null
+    )
     {
-        var id = await BookAsync(student, start);
+        var id = await BookAsync(student, start, couponCode: couponCode);
         await ShouldSucceedAsync(
             await SendAsync(
                 HttpMethod.Post,

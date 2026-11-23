@@ -64,6 +64,12 @@ public static class AuthServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>();
+        services.AddMemoryCache();
+        services.AddSingleton<ISecurityStampLookup, EfSecurityStampLookup>();
+        services.AddSingleton<AccessTokenStatusChecker>();
+        services.AddSingleton<IAccessTokenInvalidator>(sp =>
+            sp.GetRequiredService<AccessTokenStatusChecker>()
+        );
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services
@@ -81,6 +87,10 @@ public static class AuthServiceCollectionExtensions
             .AddPolicy(Policies.WalletUser, p => p.RequireRole(Policies.Student, Policies.Tutor))
             .AddPolicy(Policies.ChatUser, p => p.RequireRole(Policies.Student, Policies.Tutor))
             .AddPolicy(Policies.AiUser, p => p.RequireRole(Policies.Student, Policies.Tutor))
+            .AddPolicy(
+                Policies.AssignmentUser,
+                p => p.RequireRole(Policies.Student, Policies.Tutor)
+            )
             // Mặc định mọi endpoint cần đăng nhập; endpoint công khai phải AllowAnonymous() rõ ràng.
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
@@ -104,6 +114,7 @@ public static class AuthServiceCollectionExtensions
             .BindConfiguration(SmtpOptions.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<SmtpOptions>, SmtpOptionsValidator>();
         services.AddSingleton<IEmailTemplates, EmailTemplates>();
         services
             .AddOptions<EmailDispatchOptions>()
@@ -132,7 +143,12 @@ public static class AuthServiceCollectionExtensions
         // Giữ nguyên tên claim (sub, role...) thay vì đổi sang URI kiểu WS-Federation.
         bearer.MapInboundClaims = false;
         bearer.TimeProvider = timeProvider;
-        bearer.Events = new JwtBearerEvents { OnMessageReceived = ReadHubAccessTokenFromQuery };
+        bearer.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = ReadHubAccessTokenFromQuery,
+            // Cùng scheme cho REST và SignalR (token qua query access_token) nên một chỗ kiểm tra thu hồi là đủ.
+            OnTokenValidated = AccessTokenStatusChecker.OnTokenValidated,
+        };
         bearer.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,

@@ -1,0 +1,69 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/features/ai/application/ai_thread_controller.dart';
+import 'package:tutorplatform/features/ai/domain/ai_chat_repository.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/answer_block.dart';
+
+/// Danh sách câu hỏi/câu trả lời của một cuộc trò chuyện (đảo chiều: mới nhất
+/// ở đáy). Dùng chung cho màn hội thoại và ngăn trợ giảng trong phòng học.
+class ThreadEntries extends StatelessWidget {
+  const new({
+    required this.state,
+    required this.controller,
+    required this.onRetry,
+    required this.onCitation,
+    required this.empty,
+    super.key,
+  });
+
+  final ThreadState state;
+  final ScrollController controller;
+  final Future<void> Function() onRetry;
+  final void Function(AiCitation citation) onCitation;
+
+  /// Hiện khi chưa có tin nào.
+  final Widget empty;
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = state.entries;
+    if (entries.isEmpty) return empty;
+    final reversed = entries.reversed.toList();
+    return ListView.builder(
+      controller: controller,
+      reverse: true,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      itemCount: reversed.length + (state.hasMore ? 1 : 0),
+      itemBuilder: (context, i) {
+        if (i >= reversed.length) {
+          return const Padding(
+            padding: EdgeInsets.all(AppSpacing.lg),
+            child: Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          );
+        }
+        final e = reversed[i];
+        return Padding(
+          padding: EdgeInsets.only(
+            top: e.kind == EntryKind.question ? AppSpacing.lg : AppSpacing.md,
+          ),
+          child: e.kind == EntryKind.question
+              ? QuestionLine(text: e.text)
+              : AnswerBlock(
+                  entry: e,
+                  isLast: i == 0,
+                  onRetry: () => unawaited(onRetry()),
+                  onCitation: onCitation,
+                ),
+        );
+      },
+    );
+  }
+}

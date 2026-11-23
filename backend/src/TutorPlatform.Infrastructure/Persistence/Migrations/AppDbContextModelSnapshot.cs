@@ -678,6 +678,209 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("tutor_profile_embeddings", (string)null);
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Assignments.Assignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AiFeedback")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("ai_feedback");
+
+                    b.Property<DateTimeOffset?>("AiGradedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ai_graded_at");
+
+                    b.Property<decimal?>("AiScore")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)")
+                        .HasColumnName("ai_score");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<decimal?>("FinalScore")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)")
+                        .HasColumnName("final_score");
+
+                    b.Property<DateTimeOffset?>("GradedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("graded_at");
+
+                    b.Property<string>("Instructions")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("instructions");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_id");
+
+                    b.Property<string>("SubmissionText")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)")
+                        .HasColumnName("submission_text");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("TutorFeedback")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("tutor_feedback");
+
+                    b.Property<Guid>("TutorProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_profile_id");
+
+                    b.Property<Guid>("TutorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_user_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_assignments");
+
+                    b.HasIndex("TutorProfileId")
+                        .HasDatabaseName("ix_assignments_tutor_profile_id");
+
+                    b.HasIndex("BookingId", "Status")
+                        .HasDatabaseName("ix_assignments_booking_id_status");
+
+                    b.HasIndex("StudentId", "Status", "CreatedAt")
+                        .HasDatabaseName("ix_assignments_student_id_status_created_at");
+
+                    b.HasIndex("TutorUserId", "Status", "CreatedAt")
+                        .HasDatabaseName("ix_assignments_tutor_user_id_status_created_at");
+
+                    b.ToTable("assignments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_assignments_ai_score", "ai_score IS NULL OR (ai_score >= 0 AND ai_score <= 10)");
+
+                            t.HasCheckConstraint("ck_assignments_final_score", "final_score IS NULL OR (final_score >= 0 AND final_score <= 10)");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Blog.BlogPost", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<string>("BodyMarkdown")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("body_markdown");
+
+                    b.Property<string>("CoverImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cover_image_url");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("slug");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("summary");
+
+                    b.PrimitiveCollection<string[]>("Tags")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("tags");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_blog_posts");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_blog_posts_author_id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ix_blog_posts_slug");
+
+                    b.HasIndex("Tags")
+                        .HasDatabaseName("ix_blog_posts_tags");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Tags"), "gin");
+
+                    b.HasIndex("Status", "PublishedAt")
+                        .HasDatabaseName("ix_blog_posts_status_published_at");
+
+                    b.ToTable("blog_posts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_blog_posts_published_at", "(status = 'Published' AND published_at IS NOT NULL) OR (status = 'Draft' AND published_at IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Bookings.Booking", b =>
                 {
                     b.Property<Guid>("Id")
@@ -698,9 +901,23 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("cancelled_by");
 
+                    b.Property<string>("CouponCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("coupon_code");
+
+                    b.Property<Guid?>("CouponId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("coupon_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_amount");
 
                     b.Property<Guid>("GradeLevelId")
                         .HasColumnType("uuid")
@@ -773,6 +990,9 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_bookings");
 
+                    b.HasIndex("CouponId")
+                        .HasDatabaseName("ix_bookings_coupon_id");
+
                     b.HasIndex("GradeLevelId")
                         .HasDatabaseName("ix_bookings_grade_level_id");
 
@@ -788,7 +1008,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.HasIndex("TutorProfileId", "Status")
                         .HasDatabaseName("ix_bookings_tutor_profile_id_status");
 
-                    b.ToTable("bookings", (string)null);
+                    b.ToTable("bookings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bookings_discount_range", "discount_amount >= 0 AND discount_amount <= total_amount");
+                        });
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Bookings.BookingSession", b =>
@@ -813,6 +1036,11 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.Property<bool>("CompletedAutomatically")
                         .HasColumnType("boolean")
                         .HasColumnName("completed_automatically");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_amount");
 
                     b.Property<DateTimeOffset>("EndsAt")
                         .HasColumnType("timestamp with time zone")
@@ -873,6 +1101,8 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
 
                     b.ToTable("booking_sessions", null, t =>
                         {
+                            t.HasCheckConstraint("ck_booking_sessions_discount_range", "discount_amount >= 0 AND discount_amount <= amount");
+
                             t.HasCheckConstraint("ck_booking_sessions_time_range", "starts_at < ends_at");
                         });
                 });
@@ -1178,6 +1408,151 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Coupons.Coupon", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<decimal?>("MaxDiscount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("max_discount");
+
+                    b.Property<int?>("MaxRedemptions")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_redemptions");
+
+                    b.Property<decimal?>("MinOrderAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("min_order_amount");
+
+                    b.Property<int>("PerUserLimit")
+                        .HasColumnType("integer")
+                        .HasColumnName("per_user_limit");
+
+                    b.Property<int>("RedeemedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("redeemed_count");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<DateTimeOffset>("ValidFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_from");
+
+                    b.Property<DateTimeOffset>("ValidUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_until");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("value");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_coupons");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_coupons_code");
+
+                    b.ToTable("coupons", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_coupons_max_redemptions", "max_redemptions IS NULL OR max_redemptions >= 1");
+
+                            t.HasCheckConstraint("ck_coupons_per_user_limit", "per_user_limit >= 1");
+
+                            t.HasCheckConstraint("ck_coupons_redeemed_count", "redeemed_count >= 0");
+
+                            t.HasCheckConstraint("ck_coupons_valid_period", "valid_until > valid_from");
+
+                            t.HasCheckConstraint("ck_coupons_value_range", "(kind = 'Percent' AND value >= 1 AND value <= 100) OR (kind = 'Fixed' AND value > 0)");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Coupons.CouponRedemption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<Guid>("CouponId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("coupon_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_amount");
+
+                    b.Property<DateTimeOffset?>("ReleasedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("released_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_coupon_redemptions");
+
+                    b.HasIndex("BookingId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_coupon_redemptions_booking_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_coupon_redemptions_user_id");
+
+                    b.HasIndex("CouponId", "CreatedAt")
+                        .HasDatabaseName("ix_coupon_redemptions_coupon_id_created_at");
+
+                    b.HasIndex("CouponId", "UserId")
+                        .HasDatabaseName("ix_coupon_redemptions_coupon_id_user_id");
+
+                    b.ToTable("coupon_redemptions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_coupon_redemptions_discount_positive", "discount_amount > 0");
+                        });
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Disputes.SessionDispute", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1255,6 +1630,86 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_session_disputes_status_created_at");
 
                     b.ToTable("session_disputes", (string)null);
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Gamification.UserBadge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AwardedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("awarded_at");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_badges");
+
+                    b.HasIndex("UserId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_badges_user_id_code");
+
+                    b.ToTable("user_badges", (string)null);
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Gamification.XpEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("integer")
+                        .HasColumnName("points");
+
+                    b.Property<Guid?>("RefId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ref_id");
+
+                    b.Property<decimal?>("Score")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)")
+                        .HasColumnName("score");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_xp_events");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_xp_events_user_id_created_at");
+
+                    b.HasIndex("UserId", "Kind", "RefId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_xp_events_user_id_kind_ref_id")
+                        .HasFilter("ref_id IS NOT NULL");
+
+                    b.ToTable("xp_events", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_xp_events_points", "points > 0");
+                        });
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Ledger.Journal", b =>
@@ -1389,6 +1844,56 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_ledger_entries_amount_non_zero", "amount <> 0");
                         });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Notifications.DeviceToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("platform");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)")
+                        .HasColumnName("token");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("token_hash")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_device_tokens");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_device_tokens_token_hash");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_device_tokens_user_id");
+
+                    b.ToTable("device_tokens", (string)null);
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Notifications.Notification", b =>
@@ -1537,6 +2042,278 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("payments", null, t =>
                         {
                             t.HasCheckConstraint("ck_payments_amount_positive", "amount > 0");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.QuizBattle.QuizBattleAnswer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("Choice")
+                        .HasColumnType("integer")
+                        .HasColumnName("choice");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("ElapsedMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("elapsed_ms");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_correct");
+
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("match_id");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("integer")
+                        .HasColumnName("points");
+
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("question_id");
+
+                    b.Property<int>("QuestionIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("question_index");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_quiz_battle_answers");
+
+                    b.HasIndex("QuestionId")
+                        .HasDatabaseName("ix_quiz_battle_answers_question_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_quiz_battle_answers_user_id");
+
+                    b.HasIndex("MatchId", "UserId", "QuestionIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_quiz_battle_answers_match_id_user_id_question_index");
+
+                    b.ToTable("quiz_battle_answers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_quiz_battle_answers_choice", "choice IS NULL OR (choice >= 0 AND choice <= 3)");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.QuizBattle.QuizBattleMatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EndReason")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("end_reason");
+
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.Property<Guid>("HostUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("host_user_id");
+
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_public");
+
+                    b.Property<int>("QuestionCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("question_count");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SubjectKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("subject_key");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_quiz_battle_matches");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_quiz_battle_matches_code");
+
+                    b.HasIndex("HostUserId")
+                        .HasDatabaseName("ix_quiz_battle_matches_host_user_id");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_quiz_battle_matches_status_created_at");
+
+                    b.ToTable("quiz_battle_matches", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_quiz_battle_matches_question_count", "question_count >= 1 AND question_count <= 20");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.QuizBattle.QuizBattleParticipant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("CorrectCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("correct_count");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsWinner")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_winner");
+
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("match_id");
+
+                    b.Property<int?>("Rank")
+                        .HasColumnType("integer")
+                        .HasColumnName("rank");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer")
+                        .HasColumnName("score");
+
+                    b.Property<int>("Seat")
+                        .HasColumnType("integer")
+                        .HasColumnName("seat");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_quiz_battle_participants");
+
+                    b.HasIndex("MatchId", "Seat")
+                        .IsUnique()
+                        .HasDatabaseName("ix_quiz_battle_participants_match_id_seat");
+
+                    b.HasIndex("MatchId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_quiz_battle_participants_match_id_user_id");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_quiz_battle_participants_user_id_created_at");
+
+                    b.ToTable("quiz_battle_participants", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_quiz_battle_participants_score", "score >= 0 AND correct_count >= 0");
+
+                            t.HasCheckConstraint("ck_quiz_battle_participants_seat", "seat IN (1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.QuizBattle.QuizBattleQuestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("CorrectIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("correct_index");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("explanation");
+
+                    b.Property<string>("GradeLevelKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("grade_level_key");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.PrimitiveCollection<string[]>("Options")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("options");
+
+                    b.Property<string>("SubjectKey")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("subject_key");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_quiz_battle_questions");
+
+                    b.HasIndex("Text")
+                        .IsUnique()
+                        .HasDatabaseName("ix_quiz_battle_questions_text");
+
+                    b.HasIndex("SubjectKey", "IsActive")
+                        .HasDatabaseName("ix_quiz_battle_questions_subject_key_is_active");
+
+                    b.ToTable("quiz_battle_questions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_quiz_battle_questions_correct_index", "correct_index >= 0 AND correct_index <= 3");
+
+                            t.HasCheckConstraint("ck_quiz_battle_questions_options", "cardinality(options) = 4");
                         });
                 });
 
@@ -2308,8 +3085,55 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_tutor_profile_embeddings_tutor_profiles_tutor_profile_id");
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Assignments.Assignment", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_assignments_bookings_booking_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_assignments_users_student_id");
+
+                    b.HasOne("TutorPlatform.Domain.Tutors.TutorProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TutorProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_assignments_tutor_profiles_tutor_profile_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("TutorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_assignments_users_tutor_user_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Blog.BlogPost", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_blog_posts_users_author_id");
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Bookings.Booking", b =>
                 {
+                    b.HasOne("TutorPlatform.Domain.Coupons.Coupon", null)
+                        .WithMany()
+                        .HasForeignKey("CouponId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_bookings_coupons_coupon_id");
+
                     b.HasOne("TutorPlatform.Domain.Catalog.GradeLevel", null)
                         .WithMany()
                         .HasForeignKey("GradeLevelId")
@@ -2447,6 +3271,30 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_whiteboard_snapshots_users_created_by");
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Coupons.CouponRedemption", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Bookings.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_coupon_redemptions_bookings_booking_id");
+
+                    b.HasOne("TutorPlatform.Domain.Coupons.Coupon", null)
+                        .WithMany()
+                        .HasForeignKey("CouponId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_coupon_redemptions_coupons_coupon_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_coupon_redemptions_users_user_id");
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Disputes.SessionDispute", b =>
                 {
                     b.HasOne("TutorPlatform.Domain.Bookings.Booking", null)
@@ -2475,6 +3323,26 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_session_disputes_users_student_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Gamification.UserBadge", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_badges_users_user_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Gamification.XpEvent", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_xp_events_users_user_id");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Ledger.Journal", b =>
@@ -2524,6 +3392,16 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_ledger_entries_journals_journal_id");
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Notifications.DeviceToken", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_device_tokens_users_user_id");
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Notifications.Notification", b =>
                 {
                     b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
@@ -2549,6 +3427,57 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_payments_users_user_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.QuizBattle.QuizBattleAnswer", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.QuizBattle.QuizBattleMatch", null)
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_battle_answers_quiz_battle_matches_match_id");
+
+                    b.HasOne("TutorPlatform.Domain.QuizBattle.QuizBattleQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_battle_answers_quiz_battle_questions_question_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_battle_answers_users_user_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.QuizBattle.QuizBattleMatch", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("HostUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_battle_matches_users_host_user_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.QuizBattle.QuizBattleParticipant", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.QuizBattle.QuizBattleMatch", null)
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_battle_participants_quiz_battle_matches_match_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_battle_participants_users_user_id");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Reviews.Review", b =>

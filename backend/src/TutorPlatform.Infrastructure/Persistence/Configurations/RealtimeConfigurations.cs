@@ -211,3 +211,28 @@ internal sealed class WhiteboardSnapshotConfiguration : IEntityTypeConfiguration
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class DeviceTokenConfiguration : IEntityTypeConfiguration<DeviceToken>
+{
+    public void Configure(EntityTypeBuilder<DeviceToken> builder)
+    {
+        builder.ToTable("device_tokens");
+        builder.HasKey(d => d.Id);
+        builder.Property(d => d.Token).HasMaxLength(DeviceToken.TokenMaxLength);
+        builder.Property(d => d.TokenHash).HasMaxLength(64).IsFixedLength();
+        builder
+            .Property(d => d.Platform)
+            .HasConversion<string>()
+            .HasMaxLength(EnumColumn.MaxLength);
+
+        // Mỗi token đúng một chủ (đăng ký lại ⇒ chuyển chủ). Khoá duy nhất trên hash vì token dài vượt giới hạn index.
+        builder.HasIndex(d => d.TokenHash).IsUnique();
+        builder.HasIndex(d => d.UserId);
+
+        builder
+            .HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(d => d.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}

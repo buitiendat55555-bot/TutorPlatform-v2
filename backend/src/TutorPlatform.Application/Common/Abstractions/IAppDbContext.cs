@@ -1,12 +1,17 @@
 using TutorPlatform.Domain.Ai;
+using TutorPlatform.Domain.Assignments;
+using TutorPlatform.Domain.Blog;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Classroom;
+using TutorPlatform.Domain.Coupons;
 using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
+using TutorPlatform.Domain.QuizBattle;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
@@ -44,6 +49,9 @@ public interface IAppDbContext
 
     IQueryable<Review> Reviews { get; }
 
+    /// <summary>Bài tập (kèm bài nộp); đổi trạng thái qua <see cref="Assignment"/>.</summary>
+    IQueryable<Assignment> Assignments { get; }
+
     /// <summary>Chỉ để truy vấn; số dư chỉ đổi qua <c>ILedgerService</c>.</summary>
     IQueryable<LedgerAccount> LedgerAccounts { get; }
 
@@ -54,6 +62,14 @@ public interface IAppDbContext
     IQueryable<LedgerEntry> LedgerEntries { get; }
 
     IQueryable<Payment> Payments { get; }
+
+    /// <summary>Chỉ để truy vấn; đổi/khoá qua <c>ICouponRepository</c> và <c>CouponRedeemer</c>.</summary>
+    IQueryable<Coupon> Coupons { get; }
+
+    IQueryable<CouponRedemption> CouponRedemptions { get; }
+
+    /// <summary>Bài blog; đổi qua <see cref="BlogPost"/> (theo dõi thay đổi), thêm/xoá qua Add/Remove.</summary>
+    IQueryable<BlogPost> BlogPosts { get; }
 
     IQueryable<Withdrawal> Withdrawals { get; }
 
@@ -70,6 +86,9 @@ public interface IAppDbContext
     IQueryable<ChatAttachment> ChatAttachments { get; }
 
     IQueryable<Notification> Notifications { get; }
+
+    /// <summary>Token push FCM của thiết bị; ghi qua command đăng ký/gỡ token.</summary>
+    IQueryable<DeviceToken> DeviceTokens { get; }
 
     IQueryable<WhiteboardSnapshot> WhiteboardSnapshots { get; }
 
@@ -88,6 +107,21 @@ public interface IAppDbContext
     IQueryable<StudyItem> StudyItems { get; }
 
     IQueryable<QuizAttempt> QuizAttempts { get; }
+
+    /// <summary>Chỉ để truy vấn; ghi qua <c>IGamificationStore</c> (INSERT ... ON CONFLICT DO NOTHING).</summary>
+    IQueryable<XpEvent> XpEvents { get; }
+
+    /// <summary>Chỉ để truy vấn; ghi qua <c>IGamificationStore</c>.</summary>
+    IQueryable<UserBadge> UserBadges { get; }
+
+    /// <summary>Ngân hàng câu hỏi Quiz Battle (admin CRUD; trận chọn câu từ các câu IsActive).</summary>
+    IQueryable<QuizBattleQuestion> QuizBattleQuestions { get; }
+
+    IQueryable<QuizBattleMatch> QuizBattleMatches { get; }
+
+    IQueryable<QuizBattleParticipant> QuizBattleParticipants { get; }
+
+    IQueryable<QuizBattleAnswer> QuizBattleAnswers { get; }
 
     void Add<TEntity>(TEntity entity)
         where TEntity : class;

@@ -33,6 +33,7 @@ internal static class ClassroomSettingsFactory
             .ToList();
         try
         {
+            var turn = CreateTurn(section.GetSection("Turn"));
             return new ClassroomSettings(
                 section.GetValue("JoinBeforeMinutes", ClassroomSettings.DefaultJoinBeforeMinutes),
                 section.GetValue("JoinAfterMinutes", ClassroomSettings.DefaultJoinAfterMinutes),
@@ -65,7 +66,8 @@ internal static class ClassroomSettingsFactory
                 section.GetValue(
                     "AvailabilityRecheckSeconds",
                     ClassroomSettings.DefaultAvailabilityRecheckSeconds
-                )
+                ),
+                turn
             );
         }
         catch (ArgumentException ex)
@@ -79,6 +81,31 @@ internal static class ClassroomSettingsFactory
                 ex
             );
         }
+    }
+
+    /// <summary>
+    /// <c>Classroom:Turn</c>: tắt khi không có <c>Urls</c> lẫn <c>SharedSecret</c>; có một trong hai mà thiếu/sai bên kia ⇒
+    /// lỗi khởi động (không âm thầm tắt). Secret đặt bằng <c>Classroom__Turn__SharedSecret</c>.
+    /// </summary>
+    private static TurnSettings? CreateTurn(IConfigurationSection turn)
+    {
+        var urls = turn.GetSection("Urls")
+            .GetChildren()
+            .Select(u => u.Value)
+            .Where(u => !string.IsNullOrWhiteSpace(u))
+            .Select(u => u!.Trim())
+            .ToList();
+        var secret = Blank(turn["SharedSecret"]);
+        if (urls.Count == 0 && secret is null)
+        {
+            return null;
+        }
+
+        return new TurnSettings(
+            urls,
+            secret ?? string.Empty,
+            turn.GetValue("TtlSeconds", TurnSettings.DefaultTtlSeconds)
+        );
     }
 
     private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;

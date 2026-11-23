@@ -39,6 +39,19 @@ class AuthApi implements AuthRepository {
   });
 
   @override
+  Future<AuthResponse> loginWithGoogle({
+    required String idToken,
+    String? role,
+  }) => _guard(() async {
+    final response = await _dio.post<Object?>(
+      '/api/auth/google',
+      data: {'idToken': idToken, 'role': role},
+      options: AuthInterceptor.publicOptions(),
+    );
+    return AuthResponse.fromJson(_json(response));
+  });
+
+  @override
   Future<void> register({
     required String email,
     required String password,

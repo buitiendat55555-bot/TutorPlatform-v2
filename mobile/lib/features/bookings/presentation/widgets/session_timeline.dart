@@ -179,7 +179,7 @@ class _SessionRow extends StatelessWidget {
                         ),
                       ),
                       Money(
-                        s.amount,
+                        isStudent ? s.amount - s.discountAmount : s.amount,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.muted,
                         ),

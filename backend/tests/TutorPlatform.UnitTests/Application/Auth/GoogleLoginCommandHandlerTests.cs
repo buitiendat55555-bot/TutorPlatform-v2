@@ -22,6 +22,8 @@ public class GoogleLoginCommandHandlerTests
     private readonly IGoogleTokenVerifier _verifier = Substitute.For<IGoogleTokenVerifier>();
     private readonly IIdentityService _identity = Substitute.For<IIdentityService>();
     private readonly ITokenService _tokens = Substitute.For<ITokenService>();
+    private readonly IAccessTokenInvalidator _invalidator =
+        Substitute.For<IAccessTokenInvalidator>();
     private readonly IAppDbContext _db = Substitute.For<IAppDbContext>();
     private readonly PassThroughUnitOfWork _uow = new();
 
@@ -37,7 +39,8 @@ public class GoogleLoginCommandHandlerTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private GoogleLoginCommandHandler Handler => new(_verifier, _identity, _tokens, _db, _uow);
+    private GoogleLoginCommandHandler Handler =>
+        new(_verifier, _identity, _tokens, _invalidator, _db, _uow);
 
     private static ExternalLogin ExpectedLogin => new("Google", "sub-1", "Google");
 
@@ -172,6 +175,8 @@ public class GoogleLoginCommandHandlerTests
             .Received(1)
             .AddLoginAsync(unconfirmed.Id, ExpectedLogin, Arg.Any<CancellationToken>());
         _tokens.Received(1).CreateAccessToken(confirmed);
+        // Stamp đã đổi khi xoá mật khẩu: xoá đệm kiểm tra thu hồi để token cũ/mới đúng ngay.
+        _invalidator.Received(1).Invalidate(unconfirmed.Id);
     }
 
     [Fact]

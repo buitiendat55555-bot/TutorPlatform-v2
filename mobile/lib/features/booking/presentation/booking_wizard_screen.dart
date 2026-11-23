@@ -16,6 +16,7 @@ import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/booking/domain/slot_grid.dart';
 import 'package:tutorplatform/features/booking/presentation/booking_wizard_controller.dart';
 import 'package:tutorplatform/features/booking/presentation/widgets/booking_summary.dart';
+import 'package:tutorplatform/features/booking/presentation/widgets/coupon_box.dart';
 import 'package:tutorplatform/features/booking/presentation/widgets/week_slot_picker.dart';
 import 'package:tutorplatform/features/config/data/config_providers.dart';
 import 'package:tutorplatform/features/tutors/data/dto/tutor_detail.dart';
@@ -167,17 +168,22 @@ class _Wizard extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  l10n.bookTotal,
+                                  state.step == 3 && state.coupon != null
+                                      ? l10n.bookPayable
+                                      : l10n.bookTotal,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: context.appColors.muted,
                                   ),
                                 ),
                                 Money(
                                   bookingTotal(
-                                    tutor.hourlyRate,
-                                    state.durationMinutes,
-                                    state.weeks,
-                                  ),
+                                        tutor.hourlyRate,
+                                        state.durationMinutes,
+                                        state.weeks,
+                                      ) -
+                                      (state.step == 3
+                                          ? (state.coupon?.discountAmount ?? 0)
+                                          : 0),
                                   style: theme.textTheme.titleMedium,
                                 ),
                               ],
@@ -530,6 +536,17 @@ class _ReviewStep extends ConsumerWidget {
               : sessionStarts(state.startsAt!, state.weeks),
           durationMinutes: state.durationMinutes,
           hourlyRate: tutor.hourlyRate,
+          discount: state.coupon?.discountAmount ?? 0,
+          couponCode: state.coupon?.code,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        CouponBox(
+          state: state,
+          onChanged: controller.setCouponInput,
+          onApply: () => controller.applyCoupon(
+            bookingTotal(tutor.hourlyRate, state.durationMinutes, state.weeks),
+          ),
+          onRemove: controller.removeCoupon,
         ),
         const SizedBox(height: AppSpacing.md),
         Wrap(

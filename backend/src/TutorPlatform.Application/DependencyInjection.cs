@@ -31,6 +31,8 @@ public static class DependencyInjection
         services.AddScoped<EmailConfirmationSender>();
         services.AddScoped<BookingActionContext>();
         services.AddScoped<EscrowLedger>();
+        services.AddScoped<Coupons.CouponRedeemer>();
+        services.AddSingleton<Coupons.CouponAttemptLimiter>();
         services.AddScoped<Withdrawals.WithdrawalTransitions>();
         services.AddSingleton<Common.Jobs.JobFailureTracker>();
         services.AddScoped<Chat.Common.ConversationReader>();
@@ -39,6 +41,7 @@ public static class DependencyInjection
         services.AddSingleton<Chat.ChatTypingThrottle>();
         services.AddScoped<Notifications.INotificationService, Notifications.NotificationService>();
         services.AddScoped<Notifications.BookingNotifier>();
+        services.AddScoped<Gamification.IGamificationService, Gamification.GamificationService>();
         services.AddScoped<Classroom.ClassroomAccess>();
         services.AddScoped<Classroom.WhiteboardSnapshots>();
         services.AddScoped<Classroom.ClassroomRoomGuard>();
@@ -50,6 +53,14 @@ public static class DependencyInjection
             Classroom.CachedClassroomAvailability
         >();
         services.AddScoped<Classroom.ClassroomSweeper>();
+
+        // Quiz Battle: trạng thái phòng sống nằm trong bộ nhớ (singleton, chỉ đúng cho một instance).
+        services.AddSingleton<QuizBattle.QuizBattleRateLimiter>();
+        services.AddSingleton<
+            QuizBattle.IQuizBattleMatchStore,
+            QuizBattle.ScopedQuizBattleMatchStore
+        >();
+        services.AddSingleton<QuizBattle.QuizBattleEngine>();
 
         services.AddScoped<Ai.AiPreconditions>();
         services.AddScoped<Ai.Chat.PromptBuilder>();
@@ -63,6 +74,7 @@ public static class DependencyInjection
         services.AddScoped<Ai.Study.StudyAccess>();
         services.AddScoped<Ai.Study.StudyContentService>();
         services.AddScoped<Ai.Matching.NeedFilterExtractor>();
+        services.AddScoped<Assignments.IAssignmentAiGrader, Assignments.AssignmentAiGrader>();
 
         return services;
     }

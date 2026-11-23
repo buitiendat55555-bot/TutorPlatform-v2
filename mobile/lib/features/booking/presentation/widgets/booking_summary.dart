@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/format/money.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
-import 'package:tutorplatform/core/widgets/money.dart';
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/booking/domain/slot_grid.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
@@ -34,6 +33,8 @@ class BookingSummary extends StatelessWidget {
     required this.starts,
     required this.durationMinutes,
     required this.hourlyRate,
+    this.discount = 0,
+    this.couponCode,
     super.key,
   });
 
@@ -43,6 +44,10 @@ class BookingSummary extends StatelessWidget {
   final List<DateTime> starts;
   final int durationMinutes;
   final int hourlyRate;
+
+  /// Giảm giá (VND) đã áp; > 0 thì hiện dòng giảm và "Phải trả".
+  final int discount;
+  final String? couponCode;
 
   @override
   Widget build(BuildContext context) {
@@ -97,20 +102,66 @@ class BookingSummary extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.bookTotal,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ),
-                Money(total, style: theme.textTheme.titleMedium),
-              ],
-            ),
+            if (discount > 0) ...[
+              _MoneyRow(label: l10n.bookTuition, amount: total),
+              const SizedBox(height: AppSpacing.xs),
+              _MoneyRow(
+                label: couponCode == null
+                    ? l10n.bookDiscount
+                    : l10n.bookDiscountLine(couponCode!),
+                amount: -discount,
+                color: context.appColors.success,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _MoneyRow(
+                label: l10n.bookPayable,
+                amount: total - discount,
+                strong: true,
+              ),
+            ] else
+              _MoneyRow(label: l10n.bookTotal, amount: total, strong: true),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _MoneyRow extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.amount,
+    this.strong = false,
+    this.color,
+  });
+
+  final String label;
+  final int amount;
+  final bool strong;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = (strong ? theme.textTheme.titleMedium : null)?.copyWith(
+      color: color,
+    );
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(color: color),
+          ),
+        ),
+        Text(
+          formatVnd(amount),
+          style: (style ?? theme.textTheme.bodyMedium)?.copyWith(
+            color: color,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
     );
   }
 }

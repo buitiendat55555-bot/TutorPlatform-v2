@@ -111,7 +111,7 @@ public sealed class CreatePaymentCommandHandler(
             booking.Id,
             userId,
             gateway.Provider,
-            booking.TotalAmount,
+            booking.PayableAmount,
             now,
             holdEndsAt - now
         );

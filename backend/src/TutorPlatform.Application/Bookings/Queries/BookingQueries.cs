@@ -178,7 +178,9 @@ public sealed class ListMyBookingsQueryHandler(
                 BookingReader.CancellableUntil(r.Status, r.NextUpcomingStartsAt, settings.Policy),
                 asTutor
                     ? AvatarUrls.ForUser(r.StudentId, r.StudentAvatarKey)
-                    : AvatarUrls.ForTutor(r.TutorId, r.TutorAvatarKey)
+                    : AvatarUrls.ForTutor(r.TutorId, r.TutorAvatarKey),
+                r.DiscountAmount,
+                r.CouponCode
             ))
             .ToList();
         return new PagedResult<BookingSummaryDto>(items, page.Page, page.PageSize, page.TotalCount);

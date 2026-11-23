@@ -35,6 +35,7 @@ TestBackend _thread({
     'GET /api/ai/conversations/c-1/messages',
     (_) => jsonBody({'items': history, 'nextBefore': null}),
   )
+  ..on('GET /api/ai/documents/d-1', (_) => jsonBody(aiDocumentJson()))
   ..on(
     'GET /api/ai/documents/d-1/chunks/k-1',
     (_) => jsonBody({
@@ -146,7 +147,7 @@ void main() {
     });
 
     testApp(
-      'stream: chữ đổ dần, Gửi biến thành Dừng, trích dẫn mở bottom sheet',
+      'stream: chữ đổ dần, Gửi thành Dừng, trích dẫn mở trình xem đúng đoạn',
       (tester) async {
         final chat = FakeAiChat();
         await pumpApp(
@@ -180,6 +181,8 @@ void main() {
         await tester.tap(find.text('[1]'));
         await pumpFrames(tester);
         expect(find.text('Trang 3'), findsOneWidget);
+        expect(find.byKey(const Key('viewer-cited')), findsOneWidget);
+        expect(find.text('Đoạn được trích dẫn'), findsOneWidget);
         expect(
           find.text('Đạo hàm của hàm số f tại x0 là giới hạn của tỉ số.'),
           findsOneWidget,

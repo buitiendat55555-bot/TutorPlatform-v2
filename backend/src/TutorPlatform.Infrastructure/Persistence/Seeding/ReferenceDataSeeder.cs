@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TutorPlatform.Domain.Catalog;
+using TutorPlatform.Domain.QuizBattle;
 using TutorPlatform.Domain.Users;
 using TutorPlatform.Infrastructure.Identity;
 
@@ -38,8 +39,38 @@ public sealed partial class ReferenceDataSeeder(
             .ToList();
         db.GradeLevels.AddRange(newGrades);
 
+        var newQuestions = await SeedQuizBattleQuestionsAsync(cancellationToken);
+
         await db.SaveChangesAsync(cancellationToken);
         LogSeeded(roles, newSubjects.Count, newGrades.Count);
+        LogQuizSeeded(newQuestions);
+    }
+
+    /// <summary>Câu hỏi Quiz Battle mẫu: chỉ thêm câu chưa có (so theo nội dung), không sửa câu admin đã chỉnh.</summary>
+    private async Task<int> SeedQuizBattleQuestionsAsync(CancellationToken cancellationToken)
+    {
+        var texts = QuizBattleSeedData.Questions.Select(q => q.Text).ToList();
+        var existing = (
+            await db
+                .QuizBattleQuestions.Where(q => texts.Contains(q.Text))
+                .Select(q => q.Text)
+                .ToListAsync(cancellationToken)
+        ).ToHashSet(StringComparer.Ordinal);
+        var added = QuizBattleSeedData
+            .Questions.Where(q => !existing.Contains(q.Text))
+            .Select(q =>
+                QuizBattleQuestion.Create(
+                    q.SubjectKey,
+                    q.GradeLevelKey,
+                    q.Text,
+                    q.Options,
+                    q.CorrectIndex,
+                    q.Explanation
+                )
+            )
+            .ToList();
+        db.QuizBattleQuestions.AddRange(added);
+        return added.Count;
     }
 
     private async Task<int> SeedRolesAsync()
@@ -72,4 +103,10 @@ public sealed partial class ReferenceDataSeeder(
         Message = "Seed danh mục: thêm {Roles} vai trò, {Subjects} môn học, {GradeLevels} cấp học."
     )]
     private partial void LogSeeded(int roles, int subjects, int gradeLevels);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Seed danh mục: thêm {Questions} câu hỏi Quiz Battle."
+    )]
+    private partial void LogQuizSeeded(int questions);
 }

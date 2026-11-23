@@ -98,6 +98,19 @@ public sealed class PaymentCallbackRateLimitOptions
 }
 
 /// <summary>
+/// Giới hạn tần suất kiểm mã giảm giá (<c>POST /api/coupons/validate</c>, mục <c>RateLimiting:CouponValidate</c>) theo
+/// người dùng: chặn dò mã hàng loạt.
+/// </summary>
+public sealed class CouponValidateRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:CouponValidate";
+
+    public int PermitLimit { get; set; } = 10;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
+/// <summary>
 /// Giới hạn tần suất mở khiếu nại (<c>POST /api/bookings/{id}/sessions/{sessionId}/dispute</c>, mục
 /// <c>RateLimiting:DisputeCreate</c>) theo người dùng.
 /// </summary>
@@ -199,8 +212,34 @@ public sealed class WriteRateLimitOptions
     public int WindowSeconds { get; set; } = 60;
 }
 
+/// <summary>Giới hạn email thử của admin (<c>POST /api/admin/email/test</c>, mục <c>RateLimiting:EmailTest</c>) theo người dùng.</summary>
+public sealed class EmailTestRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:EmailTest";
+
+    public int PermitLimit { get; set; } = 3;
+
+    public int WindowSeconds { get; set; } = 600;
+}
+
+/// <summary>Giới hạn đăng ký/gỡ token push thiết bị (mục <c>RateLimiting:PushToken</c>) theo người dùng.</summary>
+public sealed class PushTokenRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:PushToken";
+
+    public int PermitLimit { get; set; } = 30;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
 public static class RateLimiting
 {
+    /// <summary>Policy email thử của admin: fixed window theo id người dùng.</summary>
+    public const string EmailTestPolicy = "email-test";
+
+    /// <summary>Policy đăng ký/gỡ token push: fixed window theo id người dùng.</summary>
+    public const string PushTokenPolicy = "push-token";
+
     /// <summary>Policy thao tác ghi chung: fixed window theo id người dùng.</summary>
     public const string WritePolicy = "write";
 
@@ -215,6 +254,9 @@ public static class RateLimiting
 
     /// <summary>Policy cho mở khiếu nại: fixed window theo id người dùng.</summary>
     public const string DisputeCreatePolicy = "dispute-create";
+
+    /// <summary>Policy kiểm mã giảm giá: fixed window theo id người dùng, chặt để chống dò mã.</summary>
+    public const string CouponValidatePolicy = "coupon-validate";
 
     /// <summary>Policy cho tạo yêu cầu rút tiền: fixed window theo id người dùng.</summary>
     public const string WithdrawalCreatePolicy = "withdrawal-create";
@@ -327,6 +369,32 @@ public static class RateLimiting
             .Validate(
                 o => o.PermitLimit > 0 && o.WindowSeconds > 0,
                 "RateLimiting:ChatAttachmentUpload phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<EmailTestRateLimitOptions>()
+            .BindConfiguration(EmailTestRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:EmailTest phải > 0."
+            )
+            .ValidateOnStart();
+        services
+            .AddOptions<PushTokenRateLimitOptions>()
+            .BindConfiguration(PushTokenRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:PushToken phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<CouponValidateRateLimitOptions>()
+            .BindConfiguration(CouponValidateRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:CouponValidate phải > 0."
             )
             .ValidateOnStart();
 
@@ -469,6 +537,38 @@ public static class RateLimiting
                         >()
                         .Value;
                     return PerIp(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                EmailTestPolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<IOptions<EmailTestRateLimitOptions>>()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                PushTokenPolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<IOptions<PushTokenRateLimitOptions>>()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                CouponValidatePolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<
+                            IOptions<CouponValidateRateLimitOptions>
+                        >()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
                 }
             );
             options.AddPolicy(

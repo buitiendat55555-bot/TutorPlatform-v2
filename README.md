@@ -8,7 +8,21 @@ Nền tảng kết nối gia sư trực tuyến, kèm ứng dụng di động v�
 - Lộ trình và trạng thái: [docs/ROADMAP.md](docs/ROADMAP.md), nhật ký số liệu thật: [docs/PROGRESS.md](docs/PROGRESS.md)
 - Quyết định kiến trúc: [docs/adr/](docs/adr/)
 - Hướng dẫn chạy chi tiết (dev, Docker, offline, APK, sự cố): [docs/HUONG-DAN-CHAY.md](docs/HUONG-DAN-CHAY.md)
-- Việc cần tài khoản/khoá để triển khai bản demo công khai: [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md)
+- Việc cần tài khoản/khoá để triển khai bản demo công khai: [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md); việc còn lại của người dùng: [docs/VIEC-CUA-TOI.md](docs/VIEC-CUA-TOI.md)
+
+## Bản demo công khai (đã triển khai, miễn phí)
+
+| Thành phần | Địa chỉ / dịch vụ | Ghi chú |
+|---|---|---|
+| Web (React) | https://tutorplatform-1ex.pages.dev | Cloudflare Pages, deploy bằng upload trực tiếp (không nối Git) |
+| API (.NET) | https://tutorplatform-api.onrender.com | Render Free, ngủ sau 15 phút không dùng (mở `/health` để đánh thức); health `Degraded` khi AI ngoại tuyến |
+| CSDL | Neon (Postgres + pgvector) | migration áp bằng bundle, `Database__MigrateOnStartup=false` |
+| Tài khoản | admin `admin@tutorplatform-demo.dev` + tài khoản demo (`Seed__Demo=true`) | mật khẩu do chủ dự án giữ, không có trong repo |
+| Thanh toán | VNPay sandbox (tiền giả) | chưa khai IPN URL ở trang VNPay, chưa chạy giao dịch thật |
+| Trợ giảng AI | **ngoại tuyến trên cloud** | cần Cloudflare Tunnel tới Ollama trên máy nhà; chạy đầy đủ khi chạy cục bộ |
+| Email | chưa có SMTP | xác nhận email/quên mật khẩu không gửi được trên cloud; tài khoản demo đã xác nhận sẵn |
+| Tệp tải lên | đĩa tạm của Render | mất khi khởi động lại (chưa có Cloudinary) |
+| APK Android | build cục bộ `mobile/scripts/build-release-apk.sh` | ký bằng keystore ngoài repo; chưa phát hành qua GitHub Releases |
 - Sơ đồ (Mermaid): [docs/diagrams/](docs/diagrams/) gồm [use case](docs/diagrams/use-case.md), [ERD](docs/diagrams/erd.md), [kiến trúc](docs/diagrams/kien-truc.md), [triển khai](docs/diagrams/trien-khai.md), [đặt lịch](docs/diagrams/seq-dat-lich.md), [IPN thanh toán](docs/diagrams/seq-thanh-toan-ipn.md), [trợ giảng RAG](docs/diagrams/seq-tro-giang-rag.md), [chat SignalR](docs/diagrams/seq-signalr-chat.md), [trạng thái lịch đặt](docs/diagrams/state-booking.md)
 - Tài liệu bảo vệ: [kịch bản demo](docs/bao-ve/kich-ban-demo.md), [câu hỏi dự kiến](docs/bao-ve/cau-hoi-du-kien.md)
 
@@ -95,6 +109,8 @@ dotnet user-secrets list --project backend/src/TutorPlatform.Api   # xem lại m
 | Gia sư đã duyệt (12) | `lan.nguyen@` (Toán THPT, Hà Nội), `quan.tran@` (IELTS, online), `phuc.le@` (Lý/Hoá, TP. HCM), `ha.pham@` (Ngữ văn, Đà Nẵng), `huy.bui@` (Toán tiểu học/THCS, rảnh cả ngày), `huong.ngo@` (Hoá, Hà Nội), `khoa.do@` (Sinh, online), `duyen.phan@` (TOEIC, online), `giahuy.hoang@` (Lập trình/Tin học, online), `tram.ly@` (Tiếng Anh tiểu học/THCS, TP. HCM), `chau.trinh@` (Sử/Địa, Huế), `dang.vu@` (IELTS 8.5, online) `demo.tutorplatform.local`; học phí 160.000–500.000 đ/giờ; video giới thiệu của gia sư bổ sung để trống | mật khẩu `Seed:DemoPassword` |
 | Gia sư chờ duyệt | `ducanh.vo@` (Lập trình), `mai.dang@` (Tiếng Anh tiểu học) `demo.tutorplatform.local` | mật khẩu `Seed:DemoPassword` |
 
+**Mã giảm giá demo** (seed không cần mật khẩu, idempotent theo mã): `CHAOBAN10` giảm 10% tối đa 50.000 đ (mỗi người tối đa 3 lần), `GIAM50K` giảm cố định 50.000 đ cho đơn từ 300.000 đ (100 lượt, 1 lần/người), `HETHAN` đã hết hạn (để thử thông báo lỗi). Thử: đăng nhập học viên → `POST /api/coupons/validate` `{"code":"CHAOBAN10","amount":300000}` → `POST /api/bookings` kèm `couponCode`.
+
 **Đặt lại dữ liệu demo:** dữ liệu mẫu dùng thời gian tương đối theo lúc seed nên sẽ "cũ" dần. Chạy `infra/scripts/reset-demo.sh` (hoặc `infra/scripts/reset-demo.ps1` trên Windows) — hỏi xác nhận, xoá CSDL dev trong container postgres rồi tạo lại rỗng; lần chạy API kế tiếp (`--launch-profile http`) tự migrate và seed lại. Thêm `--start` / `-Start` để chạy API ngay, `--yes` / `-Yes` bỏ qua câu hỏi. Mật khẩu vẫn lấy từ user-secrets, script không chứa mật khẩu.
 
 Nếu một email demo đã thuộc tài khoản có vai trò khác (ví dụ ai đó tự đăng ký `admin@tutorplatform.local` làm học viên), seed bỏ qua email đó và không cấp thêm vai trò. Nếu CSDL chưa có bảng (chưa migrate), API ghi lỗi Critical rồi dừng.
@@ -116,6 +132,21 @@ Tài liệu đầy đủ và gọi thử trực tiếp tại http://localhost:50
 | POST | `/api/admin/users/{id}/lock`, `/unlock` | Admin |
 
 Nhóm `/api/auth` giới hạn 10 request/phút/IP (`RateLimiting:Auth`). Đăng nhập Google tắt cho tới khi đặt `Auth:Google:ClientIds:0` bằng user-secrets. Thiết kế xác thực và các rủi ro chấp nhận: [ADR 0002](docs/adr/0002-xac-thuc-jwt-refresh-token.md); cấu trúc use case: [ADR 0003](docs/adr/0003-cqrs-mediator-result.md); sơ đồ CSDL: [docs/erd.md](docs/erd.md).
+
+#### Cấu hình xác thực (`Auth`, `Jwt`)
+
+| Khoá | Mặc định | Ý nghĩa |
+|---|---|---|
+| `Jwt:RevocationCacheSeconds` | `30` (0–60) | Thời gian đệm trạng thái "security stamp + khoá" khi kiểm tra access token. Khoá tài khoản / đặt lại mật khẩu làm token cũ bị 401 ngay trên instance xử lý, instance khác chậm tối đa bằng số giây này. `0` = tra CSDL mọi request. |
+| `Auth:RefreshCookie:Enabled` | `false` | Bật giao refresh token cho **web** qua cookie `HttpOnly`. Tắt: mọi client nhận refresh token trong body như cũ. |
+| `Auth:RefreshCookie:Name` | `tp_rt` | Tên cookie. |
+| `Auth:RefreshCookie:SameSite` | `Lax` | `Lax`, `Strict` hoặc `None` (cross-site; bắt buộc `Secure`, nếu không API không khởi động). |
+| `Auth:RefreshCookie:Path` | `/api/auth` | Trình duyệt chỉ gửi cookie tới `/api/auth/*`. |
+| `Auth:RefreshCookie:Domain` | (trống) | Tuỳ chọn, vd. `.example.com` khi web và API cùng site. |
+| `Auth:RefreshCookie:Secure` | tự động | Trống = `Secure` ở mọi môi trường trừ Development/Testing. |
+
+Khi bật cookie, `Cors:AllowedOrigins` phải liệt kê rõ từng origin (không `*`), CORS tự thêm `Access-Control-Allow-Credentials`. Client web phải gửi header `X-Client: web` và `credentials: "include"`; `/api/auth/refresh` và `/logout` đọc cookie khi body trống và yêu cầu `Origin` thuộc danh sách cho phép. Mobile không gửi `X-Client` nên không đổi. Đánh đổi và lý do mặc định tắt: [ADR 0017](docs/adr/0017-refresh-token-cookie.md).
+
 
 Thử nhanh luồng đăng ký: gọi `register` trong Scalar → mở Mailpit (http://localhost:8025) lấy `userId` và `token` từ link → gọi `confirm-email` kèm mật khẩu → `login` → bấm *Authorize* trong Scalar, dán `accessToken` → gọi `GET /api/users/me`.
 
@@ -157,7 +188,7 @@ Enum trong JSON là chuỗi (`"Online"`, `"Pending"`, `"Monday"`…); thời gia
 
 | Method | Route | Quyền |
 |---|---|---|
-| POST | `/api/bookings` | `Student` — `{tutorId, subjectId, gradeLevelId, mode, startsAt, durationMinutes, weeks?}`; `weeks` 1 = đơn lẻ, 2–12 = định kỳ hằng tuần; trùng giờ ⇒ 409 `booking.slot_taken` ([ADR 0004](docs/adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md)) |
+| POST | `/api/bookings` | `Student` — `{tutorId, subjectId, gradeLevelId, mode, startsAt, durationMinutes, weeks?, couponCode?}`; `weeks` 1 = đơn lẻ, 2–12 = định kỳ hằng tuần; `couponCode` áp mã giảm giá (xem "Mã giảm giá" bên dưới; mã sai ⇒ 404 `coupon.not_found` / 400 `coupon.*`); trùng giờ ⇒ 409 `booking.slot_taken` ([ADR 0004](docs/adr/0004-chong-dat-trung-lich-bang-exclusion-constraint.md)) |
 | GET | `/api/bookings?as=student\|tutor&status=&page=&pageSize=` | lịch của tôi |
 | GET | `/api/bookings/{id}` | học viên, gia sư của booking hoặc Admin |
 | POST | `/api/bookings/{id}/confirm`, `/reject` | `Tutor` chủ booking; xác nhận cần hồ sơ còn công khai (409 `booking.tutor_not_available`) và lịch chưa hết hạn chờ (409 `booking.expired`) |
@@ -253,6 +284,37 @@ VNPay gọi IPN từ Internet nên máy dev cần URL công khai: chạy `cloudf
 
 Dữ liệu demo đã có sẵn tiền: đăng nhập admin → `GET /api/admin/finance/integrity` (đạt), `GET /api/admin/disputes?status=Open` (1 khiếu nại), `GET /api/admin/withdrawals?status=Requested` (yêu cầu rút của gia sư Lan).
 
+### Mã giảm giá (coupon)
+
+Học viên nhập mã khi đặt lịch; trả `gross − giảm`, gia sư vẫn nhận đủ, nền tảng chịu phần giảm (sổ cái ghi vào tài khoản hệ thống `PromotionExpense`, mức giảm luôn để lại tối thiểu 10.000 đ phải trả): xem [ADR 0016](docs/adr/0016-ngu-nghia-tien-cua-coupon.md). Hoàn tiền khi huỷ trả đúng số đã trả; lịch chưa thanh toán bị huỷ/hết hạn trả lại lượt dùng.
+
+| Method | Route | Quyền / ghi chú |
+|---|---|---|
+| POST | `/api/coupons/validate` (`{code, amount?}`) | `Student` — `200 {valid, code, kind, value, discountAmount, finalAmount, reason, message}`; mã không dùng được vẫn 200 `valid=false` kèm `reason` `coupon.*`; không lộ giới hạn nội bộ; giới hạn `RateLimiting:CouponValidate` theo người dùng (429) |
+| GET | `/api/admin/coupons?search=&isActive=&page=&pageSize=` | `Admin` |
+| POST | `/api/admin/coupons` | `Admin` — `201 CouponDto`; trùng mã ⇒ 409 `coupon.code_taken`, dữ liệu sai ⇒ 400 `coupon.invalid_*` |
+| PUT | `/api/admin/coupons/{id}` | `Admin` — thay toàn bộ trường; mã đã có lượt dùng không đổi code/kind/value/maxDiscount ⇒ 409 `coupon.immutable_after_use` |
+| GET | `/api/admin/coupons/{id}/redemptions?page=&pageSize=` | `Admin` — lượt dùng (kèm lượt đã trả lại `releasedAt`) |
+
+Mã lỗi: `coupon.not_found` (không có/đã tắt/chưa tới hạn), `coupon.expired`, `coupon.min_order_not_met`, `coupon.exhausted`, `coupon.user_limit_reached`, `coupon.no_discount`, `coupon.code_taken`, `coupon.immutable_after_use`, `coupon.invalid_code|value|max_discount|period|limits|max_redemptions`. Trường mới: `BookingDto`/`BookingSummaryDto` có `discountAmount`, `couponCode`, `payableAmount`; `PaymentDto` có `discountAmount`, `couponCode`; `finance/summary` có `promotionsFunded`. Cấu hình: `RateLimiting:CouponValidate:PermitLimit`, `:WindowSeconds` (`10`, `60`).
+
+### Blog công khai
+
+Bài viết do admin soạn; nội dung là **Markdown thuần**, server lưu nguyên văn và **không render/lọc HTML** — client phải render Markdown ở chế độ an toàn (tắt HTML thô, không dùng `innerHTML`). Ảnh bìa chỉ nhận `https`. Tối đa 5 nhãn (≤ 30 ký tự, chuẩn hoá chữ thường). Demo seed 3 bài (2 đã xuất bản, 1 nháp).
+
+| Method | Route | Quyền / ghi chú |
+|---|---|---|
+| GET | `/api/blog?tag=&q=&page=&pageSize=` | Công khai (rate limit `RateLimiting:Public`) — `PagedResult` bài đã xuất bản, mới nhất trước; item `{slug, title, summary, coverImageUrl, tags, publishedAt, authorName}`; `q` khớp tiêu đề/tóm tắt |
+| GET | `/api/blog/{slug}` | Công khai — thêm `bodyMarkdown`; nháp/không có ⇒ 404 `blog.not_found` |
+| GET | `/api/admin/blog?status=&page=&pageSize=` | `Admin` — cả nháp; `status` = `Draft` \| `Published` |
+| GET | `/api/admin/blog/{id}` | `Admin` — `AdminBlogPostDto` (có `id`, `authorId`, `status`) |
+| POST | `/api/admin/blog` | `Admin` — `{slug?, title, summary, bodyMarkdown, coverImageUrl?, tags?, publish?}` ⇒ `201`; slug bỏ trống thì sinh từ tiêu đề (trùng thì thêm `-2`, `-3`) |
+| PUT | `/api/admin/blog/{id}` | `Admin` — thay nội dung, giữ trạng thái; `slug` bỏ trống thì giữ slug cũ |
+| POST | `/api/admin/blog/{id}/publish` · `/unpublish` | `Admin` — xuất bản (đặt `publishedAt`) / gỡ về nháp |
+| DELETE | `/api/admin/blog/{id}` | `Admin` — `204` |
+
+Mã lỗi: `blog.not_found` (404), `blog.slug_taken` (409, chỉ khi nhập slug tay hoặc đổi slug), `blog.invalid_slug|title|summary|body|cover_image|tags` (400). Các endpoint ghi của admin dùng rate limit `write`.
+
 ### Realtime — giai đoạn 4
 
 Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua SignalR. Tên phương thức, sự kiện, payload và mã lỗi của hub nằm trong **[docs/realtime-contract.md](docs/realtime-contract.md)** (OpenAPI không mô tả hub). Quyết định thiết kế: [ADR 0008](docs/adr/0008-realtime-signalr-va-phat-sau-commit.md) (lưu trước – phát sau commit, hub gọi chung Command với REST, presence trong bộ nhớ, phân trang con trỏ cho tin nhắn) và [ADR 0009](docs/adr/0009-phong-hoc-webrtc-p2p.md) (WebRTC P2P, STUN/TURN, link Jitsi dự phòng, bảng trắng).
@@ -264,6 +326,7 @@ Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua S
 | `ws://localhost:5080/hubs/chat` | gửi tin, đang gõ, đã đọc; nhận `MessageReceived`, `TypingChanged`, `ConversationRead` |
 | `ws://localhost:5080/hubs/notifications` | nhận `NotificationReceived`, `UnreadCountChanged` |
 | `ws://localhost:5080/hubs/classroom` | `JoinSession`, vẽ/undo/xoá/lưu bảng trắng, `SendSignal` (offer/answer/ice/hangup) |
+| `ws://localhost:5080/hubs/quiz-battle` | **Quiz Battle** (chỉ `Student`): `JoinMatch`, `Ready`, `SubmitAnswer`, `LeaveMatch`; nhận `OpponentJoined`, `PlayerPresenceChanged`, `PlayerReady`, `MatchStarted`, `QuestionStarted`, `OpponentAnswered`, `QuestionResult`, `MatchFinished` |
 
 **Xác thực**: access token JWT gửi qua header `Authorization: Bearer` (client .NET/Dart hỗ trợ header) hoặc query `?access_token=<token>` — trình duyệt không đặt được header cho WebSocket/SSE, nên `@microsoft/signalr` dùng `accessTokenFactory` (tự gắn query). Query `access_token` chỉ được đọc ở đường dẫn `/hubs/*`. Token hết hạn (15 phút) ⇒ server đóng kết nối; client làm mới token rồi nối lại. Mỗi message ≤ 64 KB.
 
@@ -280,6 +343,20 @@ Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua S
 | GET | `/api/conversations/{id}/attachments/{attachmentId}` | tải tệp (chỉ thành viên hội thoại; `nosniff`, ảnh `inline` + CSP sandbox) |
 | GET | `/api/notifications?page=&pageSize=`, `/api/notifications/unread-count` | thông báo của mình |
 | POST | `/api/notifications/{id}/read`, `/api/notifications/read-all` | đánh dấu đã đọc ⇒ `UnreadCountChanged` |
+| GET | `/api/quiz-battle/subjects` | **Quiz Battle** (`Student`): môn đủ câu hỏi để chơi + số câu |
+| POST | `/api/quiz-battle/matches` (`{subjectKey?}`) | `Student` tạo phòng riêng ⇒ `{matchId, code, ...}` (mã 6 ký tự); tối đa 3 trận đang mở (429 `quiz_battle.too_many_open_matches`); thiếu câu hỏi 409 `quiz_battle.not_enough_questions` |
+| POST | `/api/quiz-battle/matches/join` (`{code}`) | vào phòng bằng mã; 404 `quiz_battle.match_not_found`, 400 `quiz_battle.cannot_join_own`, 409 `quiz_battle.match_full`/`match_unavailable`; chủ phòng nhận `OpponentJoined` qua hub |
+| POST | `/api/quiz-battle/matches/quick` (`{subjectKey?}`) | ghép nhanh: vào phòng chờ công khai cùng môn hoặc tạo phòng và chờ |
+| GET | `/api/quiz-battle/matches/mine?page=&pageSize=` | lịch sử trận của tôi (đối thủ, điểm hai bên, `Win`/`Loss`/`Draw`) |
+| GET | `/api/quiz-battle/leaderboard?period=week\|all&page=&pageSize=` | bảng xếp hạng (tên hiển thị, số thắng, tổng điểm; không lộ email); chỉ tính trận chơi hết |
+| GET/POST/PUT | `/api/admin/quiz-battle/questions[/{id}]`, `POST .../{id}/deactivate` | `Admin` quản lý ngân hàng câu hỏi (seed sẵn ≥ 40 câu tiếng Việt) |
+| GET | `/api/gamification/me` | XP, cấp độ, huy hiệu (cả chưa đạt) và 10 lần cộng điểm gần nhất của chính mình; XP cộng khi buổi học hoàn thành (+50 học viên và gia sư), khi đánh giá (+10) và khi chơi hết một trận Quiz Battle (+10, thắng thêm +25; huy hiệu `first_battle_win`), thông báo `BadgeEarned` khi nhận huy hiệu |
+| POST | `/api/bookings/{bookingId}/assignments` (`{title, instructions, dueAt}`) | **Gia sư** của lịch giao bài (lịch đã trả/xác nhận/hoàn thành; tối đa 20 bài chưa chấm xong/lịch) → 201 `AssignmentDto`; thông báo `AssignmentAssigned` cho học viên |
+| GET | `/api/assignments?status=&page=&pageSize=` | bài tập của tôi (học viên: của mình; gia sư: bài mình giao), mới nhất trước, `status` = `Open`/`Submitted`/`Graded` → `PagedResult<AssignmentSummaryDto>` |
+| GET | `/api/assignments/{id}` | chi tiết bài (đề, bài nộp, điểm AI, điểm cuối, tên hai bên, môn); chỉ hai bên của bài, người khác 404 |
+| PUT | `/api/assignments/{id}/submission` (`{text}`) | **Học viên** nộp/nộp lại trước hạn (sau hạn 409 `assignment.past_due`); +20 XP lần đầu, thông báo `AssignmentSubmitted` cho gia sư |
+| POST | `/api/assignments/{id}/ai-grade` | AI chấm **sơ bộ** bài đã nộp (gia sư của bài hoặc học viên chủ bài): `aiScore` 0–10 + `aiFeedback` chỉ để tham khảo, không đổi trạng thái; AI tắt/ngoại tuyến 503 `ai.disabled`/`ai.unavailable` (không lưu gì); dùng hạn mức sinh nội dung của AI |
+| POST | `/api/assignments/{id}/grade` (`{score, feedback?}`) | **Gia sư** chốt điểm cuối 0–10 bước 0,5 → `Graded`; XP cho học viên (15, hoặc 30 khi ≥ 8 điểm) và gia sư (10), thông báo `AssignmentGraded` cho học viên |
 | GET | `/api/classroom/sessions/{sessionId}` | học viên/gia sư của buổi đã xác nhận: đối phương, `iceServers`, `fallbackMeetingUrl`, `canJoinFrom/canJoinUntil/canJoinNow` |
 
 **Cấu hình**
@@ -293,9 +370,26 @@ Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua S
 | `Classroom:JoinBeforeMinutes`, `Classroom:JoinAfterMinutes` | `15`, `30` | cửa sổ vào phòng `[giờ bắt đầu − 15′, giờ kết thúc + 30′]` |
 | `Classroom:DrawEventsPerSecond`, `Classroom:SignalEventsPerSecond` | `60`, `50` | giới hạn sự kiện bảng trắng / signaling mỗi kết nối |
 | `Classroom:IceServers` | STUN `stun:stun.l.google.com:19302` | danh sách `{Urls[], Username?, Credential?}`; TURN thêm qua user-secrets/biến môi trường, vd. `Classroom__IceServers__1__Urls__0`, `Classroom__IceServers__1__Username`, `Classroom__IceServers__1__Credential` — **không commit credential** |
+| `QuizBattle:QuestionSeconds`, `QuizBattle:ResultPauseSeconds`, `QuizBattle:CountdownSeconds` | `20`, `4`, `3` | thời gian trả lời mỗi câu / nghỉ giữa câu / đếm ngược trước câu đầu (giây) |
+| `QuizBattle:DisconnectGraceSeconds`, `QuizBattle:QuestionCount` | `30`, `5` | chờ nối lại khi mất kết nối giữa trận (quá hạn ⇒ xử thua, không XP) / số câu mỗi trận |
+| `QuizBattle:MaxOpenMatchesPerUser`, `QuizBattle:StaleMinutes` | `3`, `15` | số trận đang mở tối đa mỗi người / phòng chờ-trận quá hạn thì tự hết hạn |
+| `QuizBattle:ActionsPerWindow`, `QuizBattle:ActionWindowSeconds` | `20`, `10` | giới hạn thao tác hub (`JoinMatch`/`Ready`/`SubmitAnswer`) mỗi người |
 | `Classroom:FallbackMeetingBaseUrl` | `https://meet.jit.si/` | gốc link phòng dự phòng khi P2P không nối được; bỏ trống ⇒ không có link |
 
 Thử nhanh với dữ liệu demo: đăng nhập `khanhlinh.le@demo.tutorplatform.local` và `quan.tran@demo.tutorplatform.local` ở hai trình duyệt → `GET /api/conversations` (đã có hội thoại mẫu) → gửi tin qua hub hoặc REST, bên kia nhận `MessageReceived`. Chỉ có STUN thì một số mạng (NAT đối xứng, mạng công ty chặn UDP) không gọi video P2P được — dùng `fallbackMeetingUrl`. Trạng thái realtime (presence, bảng trắng) nằm trong bộ nhớ một instance; chạy nhiều instance cần Redis backplane (Backlog).
+
+### Dịch vụ ngoài (tuỳ chọn, mặc định TẮT)
+
+Chạy cục bộ không cần biến nào dưới đây. Bật dịch vụ nào thì đặt biến của nó; cấu hình sai khi đã bật ⇒ API không khởi động (ADR 0019). Chi tiết cách lấy khoá và tự kiểm: `docs/VIEC-CUA-TOI.md` mục 6.
+
+| Dịch vụ | Biến môi trường | Mặc định khi không đặt |
+|---|---|---|
+| Email Brevo | `Smtp__Host=smtp-relay.brevo.com`, `Smtp__Port=587`, `Smtp__User`, `Smtp__Password`, `Smtp__From` (đã xác minh) | Mailpit `localhost:1025` |
+| Cloudinary | `Storage__Provider=Cloudinary`, `CLOUDINARY_URL=cloudinary://key:secret@cloud` (`Storage__Cloudinary__Folder` tuỳ chọn) | thư mục `uploads/` |
+| Push FCM | `Push__Provider=Fcm`, `Fcm__ServiceAccountJson` hoặc `Fcm__ServiceAccountPath`, `Fcm__ProjectId` (tuỳ chọn) | không gửi push |
+| TURN | `Classroom__Turn__Urls__0`..., `Classroom__Turn__SharedSecret`, `Classroom__Turn__TtlSeconds` | chỉ STUN |
+
+Endpoint liên quan: `PUT|DELETE /api/devices/push-token` (đăng nhập; body `{ "token", "platform": "android|ios" }`), `POST /api/admin/email/test` (Admin; gửi mail thử tới chính mình), `GET /api/classroom/sessions/{id}` (thêm một `iceServers` TURN có `username`/`credential` ngắn hạn khi bật TURN).
 
 ### Trợ giảng AI cục bộ — giai đoạn 7
 

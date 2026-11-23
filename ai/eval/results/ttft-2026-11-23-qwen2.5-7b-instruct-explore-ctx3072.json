@@ -1,0 +1,64 @@
+﻿{
+    "date":  "2026-11-23T16:02:22.7693474+07:00",
+    "model":  "qwen2.5:7b-instruct",
+    "endpoint":  "http://localhost:11434",
+    "numCtx":  3072,
+    "numPredict":  160,
+    "ragChunks":  5,
+    "chunkChars":  1200,
+    "numBatch":  0,
+    "hardware":  {
+                     "cpu":  "12th Gen Intel(R) Core(TM) i5-12500H",
+                     "gpu":  "NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB",
+                     "ramFreeMbAtStart":  5190,
+                     "ramTotalMb":  16088
+                 },
+    "ollamaPs":  "NAME                   ID              SIZE      PROCESSOR          CONTEXT    RUNNER      UNTIL               \r\nqwen2.5:7b-instruct    845dbda0ea48    5.1 GB    52%/48% CPU/GPU    3072       llamacpp    29 minutes from now",
+    "cold":  {
+                 "ttftMs":  22836,
+                 "totalMs":  29647,
+                 "promptTokens":  2673,
+                 "outputTokens":  75,
+                 "promptEvalMs":  12451,
+                 "loadMs":  10286,
+                 "tokensPerSec":  10.94
+             },
+    "warm":  [
+                 {
+                     "ttftMs":  9245,
+                     "totalMs":  17029,
+                     "promptTokens":  2672,
+                     "outputTokens":  81,
+                     "promptEvalMs":  9147,
+                     "loadMs":  7,
+                     "tokensPerSec":  10.4
+                 },
+                 {
+                     "ttftMs":  9412,
+                     "totalMs":  10507,
+                     "promptTokens":  2672,
+                     "outputTokens":  14,
+                     "promptEvalMs":  9244,
+                     "loadMs":  9,
+                     "tokensPerSec":  12.79
+                 },
+                 {
+                     "ttftMs":  9317,
+                     "totalMs":  10404,
+                     "promptTokens":  2672,
+                     "outputTokens":  14,
+                     "promptEvalMs":  9128,
+                     "loadMs":  10,
+                     "tokensPerSec":  12.88
+                 }
+             ],
+    "summary":  {
+                    "warmN":  3,
+                    "ttftP50Ms":  9317,
+                    "ttftP95Ms":  9412,
+                    "ttftMinMs":  9245,
+                    "ttftMaxMs":  9412,
+                    "tokensPerSecMedian":  12.79,
+                    "under3sWarm":  0
+                }
+}

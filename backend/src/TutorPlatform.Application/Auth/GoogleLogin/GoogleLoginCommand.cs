@@ -43,6 +43,7 @@ public sealed class GoogleLoginCommandHandler(
     IGoogleTokenVerifier googleTokenVerifier,
     IIdentityService identityService,
     ITokenService tokenService,
+    IAccessTokenInvalidator accessTokens,
     IAppDbContext dbContext,
     IUnitOfWork unitOfWork
 ) : ICommandHandler<GoogleLoginCommand, Result<AuthResponse>>
@@ -82,6 +83,10 @@ public sealed class GoogleLoginCommandHandler(
         }
 
         var user = resolved.Value;
+
+        // Liên kết có thể đã đổi security stamp (xoá mật khẩu chưa chứng minh): xoá đệm kiểm tra thu hồi SAU commit để
+        // token cũ bị từ chối và token mới (stamp mới) được chấp nhận ngay, không phải chờ hết hạn đệm.
+        accessTokens.Invalidate(user.Id);
         var accessToken = tokenService.CreateAccessToken(user);
         var refreshToken = await tokenService.IssueRefreshTokenAsync(user.Id, cancellationToken);
         return AuthResponse.Create(accessToken, refreshToken, user);

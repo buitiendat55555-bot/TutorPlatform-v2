@@ -59,6 +59,16 @@ public sealed partial class JwtTokenService(
             new(JwtRegisteredClaimNames.Name, user.FullName),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };
+        if (user.SecurityStamp is { } stamp)
+        {
+            claims.Add(
+                new Claim(
+                    SecurityStampClaim.Name,
+                    SecurityStampClaim.Compute(stamp, _options.SigningKey)
+                )
+            );
+        }
+
         claims.AddRange(user.Roles.Select(role => new Claim(RoleClaim, role)));
 
         var descriptor = new SecurityTokenDescriptor

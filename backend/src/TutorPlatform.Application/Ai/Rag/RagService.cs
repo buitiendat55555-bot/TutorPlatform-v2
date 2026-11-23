@@ -24,6 +24,37 @@ public sealed class RagService(
     /// <summary>Số tài liệu tối đa đưa vào một truy vấn.</summary>
     public const int MaxScopeDocuments = 500;
 
+    /// <summary>
+    /// Giữ các đoạn đầu (đã xếp theo độ liên quan) cho tới khi tổng ký tự chạm trần; luôn giữ ít nhất đoạn đầu. Prefill của model
+    /// tỉ lệ với số token vào nên đây là đòn bẩy chính cho TTFT (ADR 0020). <paramref name="maxChars"/> &lt;= 0: không giới hạn.
+    /// </summary>
+    public static IReadOnlyList<RetrievedChunk> FitBudget(
+        IReadOnlyList<RetrievedChunk> chunks,
+        int maxChars
+    )
+    {
+        ArgumentNullException.ThrowIfNull(chunks);
+        if (maxChars <= 0 || chunks.Count <= 1)
+        {
+            return chunks;
+        }
+
+        var kept = new List<RetrievedChunk>(chunks.Count);
+        var total = 0;
+        foreach (var chunk in chunks)
+        {
+            if (kept.Count > 0 && total + chunk.Content.Length > maxChars)
+            {
+                break;
+            }
+
+            kept.Add(chunk);
+            total += chunk.Content.Length;
+        }
+
+        return kept;
+    }
+
     public async Task<Result<RagResult>> RetrieveAsync(
         Guid userId,
         AiConversation conversation,
@@ -125,6 +156,6 @@ public sealed class RagService(
                 .ToList();
         }
 
-        return new RagResult(true, chunks);
+        return new RagResult(true, FitBudget(chunks, settings.Rag.MaxContextChars));
     }
 }

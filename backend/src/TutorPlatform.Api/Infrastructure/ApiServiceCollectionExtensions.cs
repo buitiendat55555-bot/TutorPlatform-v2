@@ -53,16 +53,28 @@ public static class ApiServiceCollectionExtensions
 
         services.AddApiRateLimiting();
 
+        services.AddRefreshCookie(configuration);
+
         var origins = configuration.GetSection(CorsOriginsKey).Get<string[]>() ?? [];
+        // Cookie refresh token (opt-in, ADR 0017) cần Access-Control-Allow-Credentials. AllowCredentials chỉ đi với danh
+        // sách origin cụ thể (WithOrigins; không bao giờ AllowAnyOrigin/"*" — validator của RefreshCookieOptions chặn).
+        var allowCredentials = configuration.GetValue<bool>(
+            $"{RefreshCookieOptions.SectionName}:Enabled"
+        );
         services.AddCors(options =>
             options.AddDefaultPolicy(policy =>
+            {
                 policy
                     .WithOrigins(origins)
                     .AllowAnyHeader()
                     .AllowAnyMethod()
                     // Web đọc Retry-After của 429 để tạm ngừng refresh/thử lại (không phải header CORS-safelisted).
-                    .WithExposedHeaders("Retry-After")
-            )
+                    .WithExposedHeaders("Retry-After");
+                if (allowCredentials)
+                {
+                    policy.AllowCredentials();
+                }
+            })
         );
 
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>();

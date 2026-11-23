@@ -55,7 +55,12 @@ public sealed class DocumentTextExtractor : IDocumentTextExtractor
         );
         try
         {
-            return await work.WaitAsync(limits.EffectiveTimeout, cancellationToken);
+            var result = await work.WaitAsync(limits.EffectiveTimeout, cancellationToken);
+            // Việc xong sát hạn (hoặc hạn bằng 0) có thể thắng WaitAsync: hạn đã quá thì vẫn tính là quá hạn,
+            // để kết quả không phụ thuộc thứ tự lập lịch của thread pool.
+            return deadline.IsCancellationRequested && !cancellationToken.IsCancellationRequested
+                ? ExtractionResult.Fail(ExtractionFailure.Unreadable)
+                : result;
         }
         catch (TimeoutException)
         {

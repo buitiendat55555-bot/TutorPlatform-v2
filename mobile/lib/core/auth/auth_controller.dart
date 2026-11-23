@@ -9,6 +9,7 @@ import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/features/auth/data/auth_providers.dart';
 import 'package:tutorplatform/features/auth/data/dto/auth_response.dart';
 import 'package:tutorplatform/features/auth/data/dto/auth_user.dart';
+import 'package:tutorplatform/features/auth/data/google_id_token_source.dart';
 
 part 'auth_controller.g.dart';
 
@@ -52,6 +53,19 @@ class AuthController extends _$AuthController {
         .login(email: email, password: password);
     await ref.read(tokenRefresherProvider).setSession(auth);
     await _apply(auth.user);
+  }
+
+  /// Đăng nhập bằng Google. Trả `false` khi người dùng đóng hộp thoại chọn
+  /// tài khoản (không phải lỗi). [role] chỉ dùng khi Google tạo tài khoản mới.
+  Future<bool> loginWithGoogle({AppRole? role}) async {
+    final idToken = await ref.read(googleIdTokenSourceProvider).obtainIdToken();
+    if (idToken == null) return false;
+    final auth = await ref
+        .read(authRepositoryProvider)
+        .loginWithGoogle(idToken: idToken, role: role?.wireName);
+    await ref.read(tokenRefresherProvider).setSession(auth);
+    await _apply(auth.user);
+    return true;
   }
 
   Future<void> register({

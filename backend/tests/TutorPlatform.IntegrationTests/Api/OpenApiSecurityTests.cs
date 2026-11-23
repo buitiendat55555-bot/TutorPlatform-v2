@@ -20,6 +20,9 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "DELETE /api/users/me/avatar",
         "GET /api/users/{id}/avatar",
         "POST /api/auth/logout",
+        "POST /api/admin/email/test",
+        "PUT /api/devices/push-token",
+        "DELETE /api/devices/push-token",
         "GET /api/admin/users",
         "POST /api/admin/users/{id}/lock",
         "POST /api/admin/users/{id}/unlock",
@@ -64,6 +67,18 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/admin/payments",
         "GET /api/admin/finance/summary",
         "GET /api/admin/finance/integrity",
+        "POST /api/coupons/validate",
+        "GET /api/admin/coupons",
+        "POST /api/admin/coupons",
+        "PUT /api/admin/coupons/{id}",
+        "GET /api/admin/coupons/{id}/redemptions",
+        "GET /api/admin/blog",
+        "POST /api/admin/blog",
+        "GET /api/admin/blog/{id}",
+        "PUT /api/admin/blog/{id}",
+        "DELETE /api/admin/blog/{id}",
+        "POST /api/admin/blog/{id}/publish",
+        "POST /api/admin/blog/{id}/unpublish",
         "GET /api/conversations",
         "POST /api/conversations",
         "GET /api/conversations/{id}/messages",
@@ -101,7 +116,24 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/notifications/unread-count",
         "POST /api/notifications/{id}/read",
         "POST /api/notifications/read-all",
+        "GET /api/gamification/me",
+        "POST /api/bookings/{bookingId}/assignments",
+        "GET /api/assignments",
+        "GET /api/assignments/{id}",
+        "PUT /api/assignments/{id}/submission",
+        "POST /api/assignments/{id}/ai-grade",
+        "POST /api/assignments/{id}/grade",
         "GET /api/classroom/sessions/{sessionId}",
+        "GET /api/quiz-battle/subjects",
+        "POST /api/quiz-battle/matches",
+        "POST /api/quiz-battle/matches/join",
+        "POST /api/quiz-battle/matches/quick",
+        "GET /api/quiz-battle/matches/mine",
+        "GET /api/quiz-battle/leaderboard",
+        "GET /api/admin/quiz-battle/questions",
+        "POST /api/admin/quiz-battle/questions",
+        "PUT /api/admin/quiz-battle/questions/{id}",
+        "POST /api/admin/quiz-battle/questions/{id}/deactivate",
     ];
 
     /// <summary>Endpoint xác thực ẩn danh — đều có rate limit (429).</summary>
@@ -125,7 +157,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/catalog/grade-levels",
     ];
 
-    /// <summary>Tra cứu gia sư công khai — rate limit policy "public" (429).</summary>
+    /// <summary>Tra cứu gia sư và blog công khai — rate limit policy "public" (429).</summary>
     private static readonly HashSet<string> AnonymousTutorLookup =
     [
         "GET /api/tutors",
@@ -133,6 +165,8 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "GET /api/tutors/{id}/reviews",
         "GET /api/tutors/{id}/busy",
         "GET /api/tutors/{id}/avatar",
+        "GET /api/blog",
+        "GET /api/blog/{slug}",
     ];
 
     /// <summary>Callback của cổng thanh toán (VNPay gọi/redirect) — xác thực bằng chữ ký HMAC, không rate limit chặt.</summary>
@@ -149,9 +183,26 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/bookings/{id}/payments",
         "POST /api/bookings/{id}/pay-with-wallet",
         "POST /api/withdrawals",
+        "POST /api/coupons/validate",
         "POST /api/conversations",
         "POST /api/conversations/{id}/messages",
         "POST /api/conversations/{id}/attachments",
+        "GET /api/gamification/me",
+        "POST /api/bookings/{bookingId}/assignments",
+        "GET /api/assignments",
+        "GET /api/assignments/{id}",
+        "PUT /api/assignments/{id}/submission",
+        "POST /api/assignments/{id}/ai-grade",
+        "POST /api/assignments/{id}/grade",
+        "GET /api/quiz-battle/subjects",
+        "POST /api/quiz-battle/matches",
+        "POST /api/quiz-battle/matches/join",
+        "POST /api/quiz-battle/matches/quick",
+        "GET /api/quiz-battle/matches/mine",
+        "GET /api/quiz-battle/leaderboard",
+        "POST /api/admin/quiz-battle/questions",
+        "PUT /api/admin/quiz-battle/questions/{id}",
+        "POST /api/admin/quiz-battle/questions/{id}/deactivate",
     ];
 
     private static readonly HashSet<string> Anonymous =

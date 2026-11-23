@@ -44,6 +44,12 @@ String errorMessage(Object error) {
 }
 
 const Map<String, String> errorCodeMessages = {
+  'coupon.not_found': 'Mã giảm giá không tồn tại hoặc chưa dùng được.',
+  'coupon.expired': 'Mã giảm giá đã hết hạn.',
+  'coupon.min_order_not_met': 'Đơn chưa đạt giá trị tối thiểu để dùng mã này.',
+  'coupon.exhausted': 'Mã giảm giá đã hết lượt sử dụng.',
+  'coupon.user_limit_reached': 'Bạn đã dùng hết số lần cho mã này.',
+  'coupon.no_discount': 'Mã này không giảm được cho đơn hiện tại.',
   'auth.invalid_credentials': 'Email hoặc mật khẩu không đúng.',
   'auth.email_not_confirmed': 'Email của bạn chưa được xác nhận.',
   'auth.email_taken': 'Email này đã được dùng để đăng ký.',
@@ -195,6 +201,17 @@ const Map<String, String> errorCodeMessages = {
   'chat.conflict': 'Tin nhắn đã được gửi.',
   'notification.not_found': 'Không tìm thấy thông báo.',
   'notification.already_read': 'Thông báo đã được đọc.',
+  'assignment.not_found': 'Không tìm thấy bài tập.',
+  'assignment.past_due': 'Đã quá hạn nộp bài.',
+  'assignment.already_graded': 'Bài đã được gia sư chấm điểm cuối.',
+  'assignment.not_submitted': 'Học viên chưa nộp bài.',
+  'assignment.booking_not_active':
+      'Lịch học đã huỷ, bị từ chối hoặc chưa thanh toán nên không giao bài '
+      'được.',
+  'assignment.too_many_open':
+      'Lịch học này đã có nhiều bài chưa chấm xong. Chấm bớt rồi giao thêm.',
+  'assignment.concurrency_conflict':
+      'Bài tập vừa được cập nhật ở nơi khác. Tải lại rồi thử lần nữa.',
   'classroom.session_unavailable': 'Buổi học đã kết thúc hoặc không còn mở.',
   'classroom.session_not_found': 'Không tìm thấy buổi học.',
   'classroom.outside_window': 'Chưa tới giờ vào lớp hoặc buổi học đã qua.',
@@ -251,4 +268,23 @@ const Map<String, String> errorCodeMessages = {
   'ai.audio_too_long': 'Bản ghi âm dài quá 60 giây.',
   'ai.speech_unavailable':
       'Chức năng chuyển giọng nói thành chữ chưa sẵn sàng. Bạn gõ câu hỏi nhé.',
+  'quiz_battle.match_not_found': 'Không tìm thấy phòng với mã này.',
+  'quiz_battle.match_full': 'Phòng này đã đủ hai người.',
+  'quiz_battle.match_unavailable':
+      'Phòng không còn nhận người chơi (đã bắt đầu hoặc hết hạn).',
+  'quiz_battle.cannot_join_own': 'Bạn không thể vào phòng do chính mình tạo.',
+  'quiz_battle.too_many_open_matches':
+      'Bạn đang có quá nhiều phòng mở. Hoàn tất hoặc rời bớt rồi tạo tiếp.',
+  'quiz_battle.not_enough_questions':
+      'Môn này chưa đủ câu hỏi để đấu. Chọn môn khác nhé.',
+  'quiz_battle.invalid_subject': 'Môn học không hợp lệ.',
+  'quiz_battle.already_in_match': 'Bạn đang ở trong một trận khác.',
+  'quiz_battle.already_started': 'Trận đã bắt đầu.',
+  'quiz_battle.already_answered': 'Bạn đã chọn đáp án cho câu này rồi.',
+  'quiz_battle.question_closed': 'Câu hỏi đã hết giờ.',
+  'quiz_battle.not_joined': 'Bạn chưa vào phòng này.',
+  'quiz_battle.not_in_progress': 'Trận chưa diễn ra hoặc đã kết thúc.',
+  'quiz_battle.rate_limited': 'Thao tác quá nhanh. Bạn chờ một lát nhé.',
+  'quiz_battle.invalid_match': 'Trận đấu không hợp lệ.',
+  'quiz_battle.invalid_state': 'Trận đang ở trạng thái không cho thao tác này.',
 };

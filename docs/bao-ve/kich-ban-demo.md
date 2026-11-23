@@ -34,6 +34,22 @@ Tài khoản: học viên `minhanh.nguyen@demo.tutorplatform.local`, học viên
 | 9 | 16-18 | Mobile (điện thoại hoặc emulator): đăng nhập, tìm gia sư, Lịch học, chat, màn trợ giảng | cùng API và cùng hub với web; thanh toán qua WebView; chưa có thông báo đẩy FCM | ADR 0011 |
 | 10 | 18-20 | Admin: duyệt hồ sơ chờ duyệt `ducanh.vo`; mở khiếu nại đang mở; mở yêu cầu rút tiền chờ duyệt (gia sư Lan); mở **kiểm toàn vẹn sổ cái**; mở **Tổng quan trợ giảng AI** | sổ cái ghi sổ kép, tổng số dư bằng 0; trang AI không trả nội dung hội thoại, chỉ số liệu | [state-booking](../diagrams/state-booking.md), ADR 0006 |
 
+## B2. Phần bổ sung cho chức năng mới (5 đến 6 phút, thêm vào hoặc thay mục 5, 6)
+
+Cách dựng nhanh: `bash infra/scripts/demo-local.sh` ([../CHAY-DEMO-LOCAL.md](../CHAY-DEMO-LOCAL.md)); web http://localhost:5174, API http://localhost:5081, Mailpit http://localhost:8126; mật khẩu chung của tài khoản demo nằm trong `C:\DoAn\keys\demo-local.env` (hoặc chạy với `--show-passwords`, không chiếu lên màn hình). Dữ liệu tính thời gian tương đối theo lúc seed nên chạy `--reset` vào buổi sáng ngày bảo vệ.
+
+| # | Phút | Việc | Điểm cần nói | Sơ đồ / ADR |
+|---|---|---|---|---|
+| 11 | +0-1 | Học viên `minhanh`: đặt lịch với `lan.nguyen`, nhập mã `CHAOBAN10` ở bước Xem lại, thấy số phải trả giảm; thanh toán giả lập | học viên trả `gross - discount`, gia sư nhận đủ, nền tảng chịu phần giảm bằng tài khoản `PromotionExpense`; tối thiểu 10.000 đồng | [seq-ma-giam-gia](../diagrams/seq-ma-giam-gia.md), ADR 0016 |
+| 12 | +1-2 | Admin: mở "Mã giảm giá" xem lượt dùng; mở tài chính và kiểm toàn vẹn | sổ cái vẫn cân bằng 0 khi có mã; mã đã dùng không đổi giá trị (409) | ADR 0016 |
+| 13 | +2-3 | Gia sư `lan` giao bài tập cho `minhanh`; học viên nộp; bấm **AI chấm sơ bộ**; gia sư chấm điểm cuối | điểm AI chỉ tham khảo, điểm chốt do gia sư; lỗi AI không lưu gì; chưa có eval chất lượng chấm bài | [seq-bai-tap](../diagrams/seq-bai-tap.md) |
+| 14 | +3-4 | Học viên mở **Thành tích**: XP, cấp, huy hiệu vừa nhận | mỗi sự kiện cộng đúng một lần (chỉ mục duy nhất); XP cùng giao dịch với sự kiện gốc | [erd](../diagrams/erd.md) mục 5 |
+| 15 | +4-6 | **Quiz Battle**: `minhanh` tạo phòng, `khanhlinh` (cửa sổ khác) vào bằng mã, cả hai Sẵn sàng, chơi 5 câu, xem tổng kết; mở bảng xếp hạng | server giữ đáp án và đồng hồ; mất kết nối quá 30 giây bị xử thua và không XP; trạng thái sống ở một instance | [seq-quiz-battle](../diagrams/seq-quiz-battle.md), ADR 0018 |
+| 16 | tuỳ chọn | Khách mở **Blog**; admin mở quản trị blog và xem trước | Markdown an toàn, không render HTML thô | ảnh `docs/screenshots/blog/` |
+| 17 | tuỳ chọn | Admin khoá một tài khoản đang đăng nhập ở cửa sổ khác; request kế tiếp của tài khoản đó nhận 401 | thu hồi access token tức thì bằng claim `sst`, không đợi 15 phút | ADR 0017 |
+
+Nếu mục 15 trục trặc (mạng hub, hai cửa sổ): dùng ảnh `docs/screenshots/quiz-battle/` và nói rõ đây là ảnh dự phòng. Mobile: các màn mới có ảnh golden, **chưa chạy trên emulator hay thiết bị thật** (nói thẳng nếu được hỏi).
+
 Mốc kết: nêu 3 hạn chế thật (mục D) trước khi hội đồng hỏi.
 
 ## C. Phương án dự phòng
@@ -53,4 +69,4 @@ Mốc kết: nêu 3 hạn chế thật (mục D) trước khi hội đồng hỏ
 
 1. **TTFT chưa đạt dưới 3 s** trên máy dev (RTX 3050 4 GB, 16 GB RAM): 7B nóng p50 9,25 s, 3B nóng p50 3,55 s với 5 đoạn RAG (ADR 0014); chưa có số đo cho GPU 8 GB. 3B nhanh hơn nhưng không đạt ngưỡng chất lượng.
 2. **Offline lớp (c) chưa làm**: đã chứng minh bằng test CI và mạng Docker cô lập, chưa thử tắt Wi-Fi thật.
-3. **Chưa thử với dịch vụ thật**: VNPay sandbox (mới có test IPN giả lập và cổng giả lập), camera/mic qua NAT/TURN, bản cloud (Neon, Render, Pages) chưa được triển khai và kiểm. Whisper tiếng Việt chưa đo độ chính xác.
+3. **Chưa thử với dịch vụ thật**: VNPay sandbox (mới có test IPN giả lập và cổng giả lập), Google Client ID thật, camera/mic qua NAT/TURN. Bản cloud (Neon, Render, Pages) đã chạy nhưng chưa có chức năng mới (5 migration chưa áp), chưa có Tunnel cho AI. Các màn mobile mới chưa chạy trên emulator hay thiết bị thật. Whisper tiếng Việt chưa đo độ chính xác.

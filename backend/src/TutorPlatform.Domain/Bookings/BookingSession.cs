@@ -46,6 +46,15 @@ public sealed class BookingSession : Entity
 
     public SessionStatus Status { get; private set; }
 
+    /// <summary>
+    /// Phần giảm giá (coupon) phân bổ cho buổi (VND, 0 nếu không có): học viên chỉ trả <see cref="PayableAmount"/>, gia
+    /// sư vẫn nhận theo <see cref="Amount"/> (nền tảng chịu phần giảm — ADR 0016).
+    /// </summary>
+    public decimal DiscountAmount { get; private set; }
+
+    /// <summary>Số tiền học viên thực trả cho buổi = <see cref="Amount"/> − <see cref="DiscountAmount"/>.</summary>
+    public decimal PayableAmount => Amount - DiscountAmount;
+
     /// <summary>Trạng thái tiền escrow của buổi (P3).</summary>
     public PayoutStatus PayoutStatus { get; private set; }
 
@@ -122,7 +131,24 @@ public sealed class BookingSession : Entity
         StartReleaseWindow(now, disputeWindow);
     }
 
-    /// <summary>Huỷ buổi; tiền đang giữ (nếu có) được hoàn. Trả về số tiền cần hoàn (0 nếu chưa trả).</summary>
+    /// <summary>Gán phần giảm giá phân bổ (chỉ qua <see cref="Booking.ApplyCoupon"/>, trước khi thanh toán).</summary>
+    internal void SetDiscount(decimal discount)
+    {
+        if (discount < 0 || discount > Amount || PayoutStatus != PayoutStatus.Unpaid)
+        {
+            throw new DomainException(
+                "booking.invalid_discount",
+                DomainMessages.BookingInvalidDiscount
+            );
+        }
+
+        DiscountAmount = discount;
+    }
+
+    /// <summary>
+    /// Huỷ buổi; tiền đang giữ (nếu có) được hoàn. Trả về số tiền cần hoàn (0 nếu chưa trả) = số học viên đã trả cho
+    /// buổi (<see cref="PayableAmount"/>) — phần giảm giá không hoàn.
+    /// </summary>
     internal decimal Cancel()
     {
         Status = SessionStatus.Cancelled;
@@ -132,7 +158,7 @@ public sealed class BookingSession : Entity
         }
 
         PayoutStatus = PayoutStatus.Refunded;
-        return Amount;
+        return PayableAmount;
     }
 
     internal void Hold()

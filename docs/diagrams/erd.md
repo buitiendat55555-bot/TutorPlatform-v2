@@ -1,6 +1,6 @@
 # Sơ đồ ERD (theo mã nguồn)
 
-Bảng lấy từ `AppDbContextModelSnapshot.cs` và các entity trong `backend/src/TutorPlatform.Domain/`. Chỉ ghi cột chính; sơ đồ đầy đủ kèm quy ước và giải thích ràng buộc ở [../erd.md](../erd.md) (phần giai đoạn 7 trong tệp đó là thiết kế đích, tên bảng AI khác thực tế: thực tế là `learning_documents`, `ai_usage_daily`, `ai_study_items`...). Khoá chính `uuid`, thời gian `timestamptz` UTC, tiền `numeric` VND. Các bảng Identity phụ (`user_claims`, `user_logins`, `user_tokens`, `role_claims`) lược bớt.
+Bảng lấy từ `AppDbContextModelSnapshot.cs` và các entity trong `backend/src/TutorPlatform.Domain/`. Chỉ ghi cột chính; sơ đồ đầy đủ kèm quy ước và giải thích ràng buộc ở [../erd.md](../erd.md) (phần giai đoạn 7 trong tệp đó là thiết kế đích, tên bảng AI khác thực tế: thực tế là `learning_documents`, `ai_usage_daily`, `ai_study_items`...). Khoá chính `uuid`, thời gian `timestamptz` UTC, tiền `numeric` VND. Các bảng Identity phụ (`user_claims`, `user_logins`, `user_tokens`, `role_claims`) lược bớt. Bảng của đợt hoàn thiện (gamification, bài tập, mã giảm giá, blog, Quiz Battle) nằm ở mục 5; tên bảng và cột đã đối chiếu với các migration `AddGamification`, `AddAssignments`, `AddCoupons`, `AddBlogPosts`, `AddQuizBattle` (chưa áp lên Neon, xem [../BAO-CAO-DEM.md](../BAO-CAO-DEM.md)).
 
 ## 1. Người dùng, gia sư, đặt lịch, đánh giá
 
@@ -102,6 +102,9 @@ erDiagram
         numeric total_amount
         timestamptz paid_at
         numeric platform_fee_percent
+        numeric discount_amount "mã giảm giá, 0..total_amount"
+        uuid coupon_id FK "null nếu không dùng mã"
+        string coupon_code
     }
     booking_sessions {
         uuid id PK
@@ -114,6 +117,7 @@ erDiagram
         string payout_status "Unpaid, Held, ReleasePending, Released, Refunded, Disputed"
         timestamptz release_after
         string meeting_url
+        numeric discount_amount "phần giảm phân bổ cho buổi, 0..amount"
     }
     reviews {
         uuid id PK
@@ -158,7 +162,7 @@ erDiagram
     ledger_accounts {
         uuid id PK
         uuid owner_user_id FK "null với tài khoản hệ thống"
-        string type "Available, Escrow, WithdrawalHold, PlatformRevenue, GatewayClearing, PayoutClearing"
+        string type "Available, Escrow, WithdrawalHold, PlatformRevenue, GatewayClearing, PayoutClearing, PromotionExpense"
         numeric balance "user không âm - CHECK"
     }
     ledger_journals {
@@ -357,3 +361,141 @@ erDiagram
 ```
 
 Cột `embedding` là thuộc tính bóng của EF (Domain không phụ thuộc thư viện vector), xem `DocumentConfigurations.cs`. Chỉ mục duy nhất `(owner_id, booking_id, sha256)` của `learning_documents` được thêm ở migration `Phase8DocumentUniqueSha` (xem [DEPLOY-CHECKLIST.md](../DEPLOY-CHECKLIST.md) về việc áp lên DB dev).
+
+## 5. Gamification, bài tập, mã giảm giá, blog, Quiz Battle
+
+Thêm trong đợt hoàn thiện. Cột `discount_amount`, `coupon_id`, `coupon_code` của `bookings` và `discount_amount` của `booking_sessions` đã vẽ ở mục 1; tài khoản sổ cái `PromotionExpense` là một giá trị của `ledger_accounts.type` ở mục 2 (không có bảng mới, [ADR 0016](../adr/0016-ngu-nghia-tien-cua-coupon.md)). `quiz_battle_questions.subject_key` là slug môn, không có khoá ngoại tới `subjects`.
+
+```mermaid
+erDiagram
+    users ||--o{ xp_events : "nhận XP"
+    users ||--o{ user_badges : "có huy hiệu"
+    bookings ||--o{ assignments : "có bài tập"
+    tutor_profiles ||--o{ assignments : "giao"
+    users ||--o{ assignments : "giao, nộp"
+    coupons ||--o{ coupon_redemptions : "lượt dùng"
+    users ||--o{ coupon_redemptions : "dùng mã"
+    bookings ||--o| coupon_redemptions : "tối đa một lượt"
+    coupons ||--o{ bookings : "áp cho"
+    users ||--o{ blog_posts : "admin viết"
+    users ||--o{ quiz_battle_matches : "chủ phòng"
+    quiz_battle_matches ||--|{ quiz_battle_participants : "hai ghế"
+    users ||--o{ quiz_battle_participants : "chơi"
+    quiz_battle_matches ||--o{ quiz_battle_answers : "đáp án từng câu"
+    quiz_battle_questions ||--o{ quiz_battle_answers : "câu được hỏi"
+    users ||--o{ quiz_battle_answers : "trả lời"
+
+    xp_events {
+        uuid id PK
+        uuid user_id FK
+        string kind "SessionCompleted, ReviewGiven, AssignmentSubmitted, AssignmentGraded, QuizBattlePlayed, QuizBattleWon"
+        int points
+        uuid ref_id "UK với user_id, kind khi khác null: mỗi sự kiện cộng một lần"
+        numeric score "chỉ AssignmentGraded của học viên"
+        timestamptz created_at
+    }
+    user_badges {
+        uuid id PK
+        uuid user_id FK
+        string code "UK với user_id: first_session, first_review, first_battle_win..."
+        timestamptz awarded_at
+    }
+    assignments {
+        uuid id PK
+        uuid booking_id FK
+        uuid tutor_profile_id FK
+        uuid tutor_user_id FK
+        uuid student_id FK
+        string title
+        string instructions
+        timestamptz due_at
+        string status "Open, Submitted, Graded"
+        string submission_text
+        timestamptz submitted_at
+        numeric ai_score "0-10, chỉ tham khảo"
+        string ai_feedback
+        timestamptz ai_graded_at
+        numeric final_score "0-10, gia sư chấm"
+        string tutor_feedback
+        timestamptz graded_at
+    }
+    coupons {
+        uuid id PK
+        string code UK
+        string kind "Percent, Fixed"
+        numeric value
+        numeric max_discount
+        numeric min_order_amount
+        timestamptz valid_from
+        timestamptz valid_until
+        int max_redemptions
+        int per_user_limit
+        bool is_active
+        int redeemed_count "lượt đang giữ"
+    }
+    coupon_redemptions {
+        uuid id PK
+        uuid coupon_id FK
+        uuid user_id FK
+        uuid booking_id FK "UK: mỗi lịch một lượt"
+        numeric discount_amount
+        timestamptz released_at "trả lượt khi lịch huỷ hoặc hết hạn chưa trả tiền"
+    }
+    blog_posts {
+        uuid id PK
+        string slug UK
+        string title
+        string summary
+        string body_markdown "Markdown thuần, server không render HTML"
+        string cover_image_url "chỉ https"
+        string status "Draft, Published"
+        timestamptz published_at
+        uuid author_id FK
+        string tags "mảng văn bản, tối đa 5, chỉ mục GIN"
+    }
+    quiz_battle_questions {
+        uuid id PK
+        string subject_key
+        string grade_level_key
+        string text UK
+        string options "4 lựa chọn"
+        int correct_index "0..3"
+        string explanation
+        bool is_active
+    }
+    quiz_battle_matches {
+        uuid id PK
+        string code UK "6 ký tự"
+        string subject_key "null = trộn môn"
+        int question_count
+        string status "Waiting, InProgress, Finished, Abandoned"
+        bool is_public "phòng ghép nhanh"
+        uuid host_user_id FK
+        timestamptz started_at
+        timestamptz finished_at
+        string end_reason "Completed, OpponentDisconnected, Expired, ServerError"
+    }
+    quiz_battle_participants {
+        uuid id PK
+        uuid match_id FK
+        uuid user_id FK
+        int seat "1 hoặc 2, UK với match_id"
+        int score
+        int correct_count
+        int rank
+        bool is_winner
+    }
+    quiz_battle_answers {
+        uuid id PK
+        uuid match_id FK
+        uuid user_id FK
+        int question_index "UK với match_id, user_id"
+        uuid question_id FK
+        int choice "null = hết giờ"
+        bool is_correct
+        int points
+        int elapsed_ms
+    }
+```
+
+Điểm đáng chú ý: `xp_events` chống cộng trùng bằng chỉ mục duy nhất `(user_id, kind, ref_id)`; `coupon_redemptions.booking_id` duy nhất nên mỗi lịch tối đa một mã; chỗ ngồi của `quiz_battle_participants` duy nhất `(match_id, seat)` nên cuộc đua vào ghế 2 do CSDL phân xử ([ADR 0018](../adr/0018-quiz-battle.md)).

@@ -58,7 +58,7 @@ final class BookingWizardProvider
   }
 }
 
-String _$bookingWizardHash() => r'2c8ee9ba0ac464ba0d32a7420c96f41007f77717';
+String _$bookingWizardHash() => r'f5c6044bf9c791b804b95ad17e0d87ece5840d99';
 
 final class BookingWizardFamily extends $Family
     with

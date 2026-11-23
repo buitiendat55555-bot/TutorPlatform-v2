@@ -4,15 +4,20 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Domain.Ai;
+using TutorPlatform.Domain.Assignments;
+using TutorPlatform.Domain.Blog;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Catalog;
 using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.Coupons;
 using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
+using TutorPlatform.Domain.QuizBattle;
 using TutorPlatform.Domain.Reviews;
 using TutorPlatform.Domain.Students;
 using TutorPlatform.Domain.Tutors;
@@ -49,6 +54,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Review> Reviews => Set<Review>();
 
+    public DbSet<Assignment> Assignments => Set<Assignment>();
+
     public DbSet<LedgerAccount> LedgerAccounts => Set<LedgerAccount>();
 
     public DbSet<Journal> Journals => Set<Journal>();
@@ -56,6 +63,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
 
     public DbSet<Payment> Payments => Set<Payment>();
+
+    public DbSet<Coupon> Coupons => Set<Coupon>();
+
+    public DbSet<CouponRedemption> CouponRedemptions => Set<CouponRedemption>();
+
+    public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
 
     public DbSet<Withdrawal> Withdrawals => Set<Withdrawal>();
 
@@ -72,6 +85,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Notification> Notifications => Set<Notification>();
 
+    public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
+
     public DbSet<WhiteboardSnapshot> WhiteboardSnapshots => Set<WhiteboardSnapshot>();
 
     public DbSet<AiConversation> AiConversations => Set<AiConversation>();
@@ -87,6 +102,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<StudyItem> StudyItems => Set<StudyItem>();
 
     public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
+
+    public DbSet<XpEvent> XpEvents => Set<XpEvent>();
+
+    public DbSet<UserBadge> UserBadges => Set<UserBadge>();
+
+    public DbSet<QuizBattleQuestion> QuizBattleQuestions => Set<QuizBattleQuestion>();
+
+    public DbSet<QuizBattleMatch> QuizBattleMatches => Set<QuizBattleMatch>();
+
+    public DbSet<QuizBattleParticipant> QuizBattleParticipants => Set<QuizBattleParticipant>();
+
+    public DbSet<QuizBattleAnswer> QuizBattleAnswers => Set<QuizBattleAnswer>();
 
     public DbSet<TutorProfileEmbedding> TutorProfileEmbeddings => Set<TutorProfileEmbedding>();
 
@@ -118,6 +145,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     IQueryable<Review> IAppDbContext.Reviews => Reviews;
 
+    IQueryable<Assignment> IAppDbContext.Assignments => Assignments;
+
     IQueryable<LedgerAccount> IAppDbContext.LedgerAccounts => LedgerAccounts;
 
     IQueryable<Journal> IAppDbContext.Journals => Journals;
@@ -125,6 +154,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<LedgerEntry> IAppDbContext.LedgerEntries => LedgerEntries;
 
     IQueryable<Payment> IAppDbContext.Payments => Payments;
+
+    IQueryable<Coupon> IAppDbContext.Coupons => Coupons;
+
+    IQueryable<CouponRedemption> IAppDbContext.CouponRedemptions => CouponRedemptions;
+
+    IQueryable<BlogPost> IAppDbContext.BlogPosts => BlogPosts;
 
     IQueryable<Withdrawal> IAppDbContext.Withdrawals => Withdrawals;
 
@@ -141,6 +176,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     IQueryable<Notification> IAppDbContext.Notifications => Notifications;
 
+    IQueryable<DeviceToken> IAppDbContext.DeviceTokens => DeviceTokens;
+
     IQueryable<WhiteboardSnapshot> IAppDbContext.WhiteboardSnapshots => WhiteboardSnapshots;
 
     IQueryable<AiConversation> IAppDbContext.AiConversations => AiConversations;
@@ -154,6 +191,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<StudyItem> IAppDbContext.StudyItems => StudyItems;
 
     IQueryable<QuizAttempt> IAppDbContext.QuizAttempts => QuizAttempts;
+
+    IQueryable<XpEvent> IAppDbContext.XpEvents => XpEvents;
+
+    IQueryable<UserBadge> IAppDbContext.UserBadges => UserBadges;
+
+    IQueryable<QuizBattleQuestion> IAppDbContext.QuizBattleQuestions => QuizBattleQuestions;
+
+    IQueryable<QuizBattleMatch> IAppDbContext.QuizBattleMatches => QuizBattleMatches;
+
+    IQueryable<QuizBattleParticipant> IAppDbContext.QuizBattleParticipants =>
+        QuizBattleParticipants;
+
+    IQueryable<QuizBattleAnswer> IAppDbContext.QuizBattleAnswers => QuizBattleAnswers;
 
     void IAppDbContext.Add<TEntity>(TEntity entity) => Add(entity);
 

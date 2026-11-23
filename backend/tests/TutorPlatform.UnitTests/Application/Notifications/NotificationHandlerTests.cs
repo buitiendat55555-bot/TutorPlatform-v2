@@ -206,6 +206,7 @@ public class NotificationHandlerTests
             _ctx.Settings,
             new JobFailureTracker(_ctx.Time),
             _ctx.Notifier(),
+            _ctx.Gamification,
             NullLogger<AutoCompleteSessionsCommandHandler>.Instance
         ).Handle(new AutoCompleteSessionsCommand(), Ct);
 

@@ -24,6 +24,12 @@ public enum LedgerAccountType
 
     /// <summary>Đối ứng tiền đã chuyển khoản ra ngân hàng khi rút (hệ thống, dương).</summary>
     PayoutClearing = 5,
+
+    /// <summary>
+    /// Chi phí khuyến mãi nền tảng chịu (hệ thống, âm): mỗi lần giải ngân buổi có mã giảm giá ghi −(phần giảm), để học
+    /// viên trả ít hơn mà gia sư vẫn nhận đủ (ADR 0016). Không phải tài khoản của người dùng nào.
+    /// </summary>
+    PromotionExpense = 6,
 }
 
 public static class LedgerAccountTypeExtensions

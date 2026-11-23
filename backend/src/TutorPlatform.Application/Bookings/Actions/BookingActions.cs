@@ -5,6 +5,8 @@ using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Application.Coupons;
+using TutorPlatform.Application.Gamification;
 using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Payouts;
 using TutorPlatform.Application.Resources;
@@ -27,7 +29,9 @@ public sealed class BookingActionContext(
     BookingSettings settings,
     IUnitOfWork unitOfWork,
     EscrowLedger escrow,
-    BookingNotifier notifier
+    BookingNotifier notifier,
+    IGamificationService gamification,
+    CouponRedeemer? coupons = null
 )
 {
     public IBookingRepository Bookings { get; } = bookings;
@@ -49,6 +53,11 @@ public sealed class BookingActionContext(
     public EscrowLedger Escrow { get; } = escrow;
 
     public BookingNotifier Notifier { get; } = notifier;
+
+    public IGamificationService Gamification { get; } = gamification;
+
+    /// <summary>Trả lượt mã giảm giá khi lịch kết thúc mà chưa thanh toán (null: không có dịch vụ — vd. test).</summary>
+    public CouponRedeemer? Coupons { get; } = coupons;
 }
 
 /// <summary>Command nhắm vào một booking.</summary>
@@ -71,6 +80,9 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
     protected virtual bool StudentAllowed => false;
 
     protected BookingActionContext Context { get; } = context;
+
+    /// <summary>Lịch ĐÃ thanh toán kết thúc bởi thao tác này có trả lượt mã giảm giá không (lỗi phía gia sư/hệ thống).</summary>
+    protected virtual bool ReleasesPaidCoupon(BookingParty party) => false;
 
     public async ValueTask<Result<BookingDto>> Handle(
         TCommand command,
@@ -132,7 +144,14 @@ public abstract class BookingActionHandler<TCommand>(BookingActionContext contex
                     // Thông báo thêm vào cùng giao dịch: rollback ⇒ không lưu, không đẩy.
                     await NotifyAsync(booking, party, command, refund, ct);
                     await Context.Db.SaveChangesAsync(ct);
-                    return await Context.Escrow.RefundAsync(booking, refund, ct);
+                    var refunded = await Context.Escrow.RefundAsync(booking, refund, ct);
+                    if (refunded.IsSuccess && Context.Coupons is { } coupons)
+                    {
+                        // Lịch chưa thanh toán bị huỷ ⇒ trả lượt mã giảm giá; lịch đã trả chỉ trả khi gia sư từ chối.
+                        await coupons.ReleaseAsync(booking, ct, ReleasesPaidCoupon(party));
+                    }
+
+                    return refunded;
                 },
                 cancellationToken
             );
@@ -250,6 +269,8 @@ public sealed class RejectBookingCommandValidator : AbstractValidator<RejectBook
 public sealed class RejectBookingCommandHandler(BookingActionContext context)
     : BookingActionHandler<RejectBookingCommand>(context)
 {
+    protected override bool ReleasesPaidCoupon(BookingParty party) => true;
+
     protected override decimal Apply(
         Booking booking,
         BookingParty party,
@@ -337,6 +358,22 @@ public sealed class CompleteBookingSessionCommandHandler(BookingActionContext co
         booking.CompleteSession(command.SessionId, now, Context.Settings.Policy);
         return 0m;
     }
+
+    /// <summary>Cộng XP cho học viên và gia sư (idempotent theo id buổi), cùng giao dịch với lần lưu buổi hoàn thành.</summary>
+    protected override Task NotifyAsync(
+        Booking booking,
+        BookingParty party,
+        CompleteBookingSessionCommand command,
+        decimal refund,
+        CancellationToken cancellationToken
+    ) =>
+        Context.Gamification.AwardSessionCompletedAsync(
+            Context.Db,
+            Context.Executor,
+            booking,
+            command.SessionId,
+            cancellationToken
+        );
 }
 
 /// <summary>Gia sư đánh dấu học viên vắng mặt (sau giờ kết thúc, lịch đã xác nhận — D7).</summary>

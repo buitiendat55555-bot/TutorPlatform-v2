@@ -55,6 +55,18 @@ public sealed class Booking : AuditableEntity
     /// <summary>Tổng tiền các buổi (VND).</summary>
     public decimal TotalAmount { get; private set; }
 
+    /// <summary>Tổng giảm giá của mã (VND, 0 nếu không dùng mã). Học viên trả <see cref="PayableAmount"/>.</summary>
+    public decimal DiscountAmount { get; private set; }
+
+    /// <summary>Id mã giảm giá đã áp (<c>null</c> nếu không).</summary>
+    public Guid? CouponId { get; private set; }
+
+    /// <summary>Mã giảm giá đã áp (chốt lúc đặt, để hiển thị).</summary>
+    public string? CouponCode { get; private set; }
+
+    /// <summary>Số tiền học viên phải trả = <see cref="TotalAmount"/> − <see cref="DiscountAmount"/> (VND).</summary>
+    public decimal PayableAmount => TotalAmount - DiscountAmount;
+
     public string? RejectionReason { get; private set; }
 
     public string? CancelReason { get; private set; }
@@ -214,6 +226,52 @@ public sealed class Booking : AuditableEntity
         // Mốc bắt đầu hạn thanh toán (PaymentTimeout); Infrastructure ghi lại cùng giá trị đồng hồ khi lưu.
         booking.CreatedAt = now;
         return booking;
+    }
+
+    /// <summary>
+    /// Áp mã giảm giá lên lịch chưa thanh toán (một lần): <paramref name="discount"/> trong (0, TotalAmount −
+    /// <see cref="Coupons.Coupon.MinPayableAmount"/>]. Phân bổ cho các buổi theo tỷ lệ tiền buổi (phần dư từng đồng
+    /// dồn cho các buổi đầu) để mỗi buổi hoàn/giải ngân đúng riêng và tổng phân bổ = <paramref name="discount"/>.
+    /// </summary>
+    public void ApplyCoupon(Guid couponId, string couponCode, decimal discount)
+    {
+        EnsureStatus(BookingStatus.AwaitingPayment);
+        if (
+            CouponId is not null
+            || couponId == Guid.Empty
+            || string.IsNullOrWhiteSpace(couponCode)
+            || discount <= 0
+            || discount != decimal.Truncate(discount)
+            || discount > TotalAmount - Coupons.Coupon.MinPayableAmount
+        )
+        {
+            throw new DomainException(
+                "booking.invalid_discount",
+                DomainMessages.BookingInvalidDiscount
+            );
+        }
+
+        var shares = _sessions
+            .Select(s => decimal.Floor(discount * s.Amount / TotalAmount))
+            .ToArray();
+        var remainder = discount - shares.Sum();
+        for (var i = 0; remainder > 0 && i < shares.Length; i = (i + 1) % shares.Length)
+        {
+            if (shares[i] < _sessions[i].Amount)
+            {
+                shares[i]++;
+                remainder--;
+            }
+        }
+
+        for (var i = 0; i < shares.Length; i++)
+        {
+            _sessions[i].SetDiscount(shares[i]);
+        }
+
+        CouponId = couponId;
+        CouponCode = couponCode;
+        DiscountAmount = discount;
     }
 
     /// <summary>Tiền một buổi: round(giá/giờ × phút / 60) VND, làm tròn AwayFromZero (D4).</summary>

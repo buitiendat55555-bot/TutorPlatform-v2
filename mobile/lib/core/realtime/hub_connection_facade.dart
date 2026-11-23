@@ -2,9 +2,15 @@
 enum HubName {
   chat,
   notifications,
-  classroom;
+  classroom,
+  quizBattle;
 
-  String get path => '/hubs/$name';
+  String get path => switch (this) {
+    HubName.chat => '/hubs/chat',
+    HubName.notifications => '/hubs/notifications',
+    HubName.classroom => '/hubs/classroom',
+    HubName.quizBattle => '/hubs/quiz-battle',
+  };
 }
 
 /// Trạng thái mức thấp của một kết nối.

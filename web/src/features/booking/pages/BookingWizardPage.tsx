@@ -17,6 +17,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePolicy } from '@/features/config/policy'
+import { CouponField, isCouponErrorCode, type AppliedCoupon } from '@/features/coupons'
 import { useTutor, type TutorProfile } from '@/features/tutors/queries'
 import { cn } from '@/lib/cn'
 import { formatDecimal, formatLongDate, formatTime } from '@/lib/format'
@@ -397,6 +398,7 @@ function ReviewStep({
   onEdit,
   onSubmit,
   pending,
+  coupon,
   summary,
   mobileSummary,
 }: {
@@ -406,6 +408,7 @@ function ReviewStep({
   onEdit: (step: Step) => void
   onSubmit: () => void
   pending: boolean
+  coupon: ReactNode
   summary: ReactNode
   mobileSummary: ReactNode
 }) {
@@ -422,22 +425,22 @@ function ReviewStep({
             : t.reviewNoteGeneric}
         </p>
       </div>
-      <dl className="divide-y divide-border rounded-card border border-border bg-surface">
+      <div className="divide-y divide-border rounded-card border border-border bg-surface">
         <div className="flex items-start justify-between gap-4 p-4">
-          <div>
+          <dl className="min-w-0">
             <dt className="text-sm text-muted-foreground">{t.subjectLegend}</dt>
             <dd className="mt-1 font-medium text-foreground">
               {[names.subjectName, names.gradeName, state.mode && strings.public.modes[state.mode]]
                 .filter(Boolean)
                 .join(' · ')}
             </dd>
-          </div>
+          </dl>
           <Button type="button" variant="link" onClick={() => onEdit(1)}>
             {t.edit}
           </Button>
         </div>
         <div className="flex items-start justify-between gap-4 p-4">
-          <div className="min-w-0">
+          <dl className="min-w-0">
             <dt className="text-sm text-muted-foreground">{t.sessionsTitle}</dt>
             <dd className="mt-1">
               <ol className="flex flex-col gap-1 text-foreground tabular-nums">
@@ -451,12 +454,13 @@ function ReviewStep({
                 ))}
               </ol>
             </dd>
-          </div>
+          </dl>
           <Button type="button" variant="link" onClick={() => onEdit(2)}>
             {t.edit}
           </Button>
         </div>
-      </dl>
+      </div>
+      {coupon}
       <div className="lg:hidden">{summary}</div>
       <StepActions
         summary={mobileSummary}
@@ -481,6 +485,10 @@ export function BookingWizardPage() {
   const create = useCreateBooking()
   const [error, setError] = useState<string | null>(null)
   const alertRef = useRef<HTMLDivElement>(null)
+  // Mã giảm giá chỉ nằm trong bộ nhớ: gắn với đúng lịch đã kiểm (`basis`), lịch đổi ⇒ kết quả cũ bỏ.
+  const [couponDraft, setCouponDraft] = useState('')
+  const [coupon, setCoupon] = useState<(AppliedCoupon & { basis: string }) | null>(null)
+  const [couponError, setCouponError] = useState<string | null>(null)
 
   const urlState = readState(params)
   const [draft, setDraft] = useState<Partial<WizardState>>({})
@@ -519,6 +527,10 @@ export function BookingWizardPage() {
   const rate = Number(profile.hourlyRate)
   const names = subjectNames(profile, state.subjectKey)
   const startsAt = state.startsAt ? new Date(state.startsAt) : null
+  const gross = bookingTotal(rate, state.duration, state.weeks)
+  const basis = [state.startsAt ?? '', state.duration, state.weeks, gross].join('|')
+  const applied = coupon && coupon.basis === basis ? coupon : null
+  const staleCode = coupon && !applied ? coupon.code : null
 
   const go = (next: Partial<WizardState>) => {
     setError(null)
@@ -538,10 +550,17 @@ export function BookingWizardPage() {
         startsAt: new Date(state.startsAt!).toISOString(),
         durationMinutes: state.duration,
         weeks: state.weeks > 1 ? state.weeks : null,
+        couponCode: applied?.code ?? null,
       },
       {
         onSuccess: (booking) => navigate(`/bookings/${booking.id}/thanh-toan`),
         onError: (err) => {
+          // Mã hết lượt/hết hạn giữa lúc kiểm và lúc giữ chỗ: báo ở ô mã, giữ nguyên lựa chọn khác.
+          if (isApiError(err) && isCouponErrorCode(err.code)) {
+            setCoupon(null)
+            setCouponError(getErrorMessage(err))
+            return
+          }
           const conflict =
             isApiError(err) &&
             (err.code === 'booking.slot_taken' ||
@@ -570,6 +589,8 @@ export function BookingWizardPage() {
     durationMinutes: state.duration,
     weeks: state.weeks,
     hourlyRate: rate,
+    discountAmount: applied?.discount,
+    couponCode: applied?.code,
   }
   const summary = <BookingSummary {...summaryProps} />
   const mobileSummary = (
@@ -577,10 +598,7 @@ export function BookingWizardPage() {
       <span className="truncate text-muted-foreground tabular-nums">
         {startsAt ? formatSlot(startsAt, state.duration) : strings.booking.summary.notChosen}
       </span>
-      <Money
-        value={bookingTotal(rate, state.duration, state.weeks)}
-        className="font-semibold text-foreground"
-      />
+      <Money value={gross - (applied?.discount ?? 0)} className="font-semibold text-foreground" />
     </span>
   )
 
@@ -645,6 +663,22 @@ export function BookingWizardPage() {
                 summary={summary}
                 mobileSummary={null}
                 pending={create.isPending}
+                coupon={
+                  <CouponField
+                    amount={gross}
+                    draft={couponDraft}
+                    onDraftChange={setCouponDraft}
+                    applied={applied}
+                    onApplied={(c) => setCoupon({ ...c, basis })}
+                    onRemove={() => {
+                      setCoupon(null)
+                      setCouponError(null)
+                    }}
+                    error={couponError}
+                    onError={setCouponError}
+                    staleCode={staleCode}
+                  />
+                }
                 onBack={() => go({ step: 2 })}
                 onEdit={(s) => go({ step: s })}
                 onSubmit={submit}

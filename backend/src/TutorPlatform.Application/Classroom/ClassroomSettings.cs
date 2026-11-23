@@ -46,7 +46,8 @@ public sealed class ClassroomSettings
         int maxSnapshotsPerSession = DefaultMaxSnapshotsPerSession,
         int maxSnapshotKilobytes = DefaultMaxSnapshotKilobytes,
         int maxConnectionsPerUserInRoom = DefaultMaxConnectionsPerUserInRoom,
-        int availabilityRecheckSeconds = DefaultAvailabilityRecheckSeconds
+        int availabilityRecheckSeconds = DefaultAvailabilityRecheckSeconds,
+        TurnSettings? turn = null
     )
     {
         ArgumentOutOfRangeException.ThrowIfNegative(joinBeforeMinutes);
@@ -109,6 +110,7 @@ public sealed class ClassroomSettings
             fallback = fallbackMeetingBaseUrl.Trim().TrimEnd('/') + "/";
         }
 
+        Turn = turn;
         JoinBefore = TimeSpan.FromMinutes(joinBeforeMinutes);
         JoinAfter = TimeSpan.FromMinutes(joinAfterMinutes);
         IceServers = servers;
@@ -118,6 +120,9 @@ public sealed class ClassroomSettings
     }
 
     public static ClassroomSettings Default { get; } = new();
+
+    /// <summary>TURN (credential ngắn hạn phát theo từng người vào phòng); <c>null</c> ⇒ chỉ STUN/ICE tĩnh như trước.</summary>
+    public TurnSettings? Turn { get; }
 
     public TimeSpan JoinBefore { get; }
 

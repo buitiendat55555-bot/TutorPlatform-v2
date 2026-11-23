@@ -24,6 +24,10 @@ enum NotificationType {
   tutorProfileApproved,
   tutorProfileRejected,
   newMessage,
+  badgeEarned,
+  assignmentAssigned,
+  assignmentSubmitted,
+  assignmentGraded,
   unknown,
 }
 
@@ -38,6 +42,7 @@ abstract class NotificationData with _$NotificationData {
     String? withdrawalId,
     String? disputeId,
     String? tutorProfileId,
+    String? assignmentId,
     int? count,
   }) = _NotificationData;
 

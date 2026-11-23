@@ -20,6 +20,7 @@ using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Payments;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.Infrastructure.Persistence.Seeding;
+using TutorPlatform.Infrastructure.Push;
 using TutorPlatform.Infrastructure.Realtime;
 
 namespace TutorPlatform.Infrastructure;
@@ -74,11 +75,16 @@ public static class DependencyInjection
             TutorPlatform.Application.Ai.Documents.IDocumentUserLock,
             DocumentUserLock
         >();
+        services.AddScoped<
+            TutorPlatform.Application.QuizBattle.IQuizBattleUserLock,
+            QuizBattleUserLock
+        >();
         services.AddScoped<IUserDirectory, UserDirectory>();
         services.AddScoped<IUserAvatars, UserAvatars>();
         services.AddScoped<ITutorProfileRepository, TutorProfileRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
+        services.AddScoped<TutorPlatform.Application.Coupons.ICouponRepository, CouponRepository>();
         services.AddScoped<ILedgerService, LedgerService>();
         services.AddScoped<IWithdrawalRepository, WithdrawalRepository>();
         services.AddScoped<IFinanceReadService, FinanceReadService>();
@@ -89,7 +95,8 @@ public static class DependencyInjection
             NotificationRepository
         >();
         services.AddScoped<INotificationDelivery, NotificationDelivery>();
-        services.TryAddSingleton<IPushSender, NoOpPushSender>();
+        services.AddScoped<Application.Gamification.IGamificationStore, GamificationStore>();
+        services.AddPush();
         services.TryAddSingleton(sp =>
             ChatSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );
@@ -99,6 +106,10 @@ public static class DependencyInjection
         services.TryAddSingleton(sp =>
             ClassroomSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );
+        services.TryAddSingleton(sp =>
+            QuizBattleSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
+        );
+        services.AddHostedService<ClassroomSettingsCheck>();
         services.AddPayments();
         services.TryAddSingleton(sp =>
             BookingSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
@@ -116,7 +127,7 @@ public static class DependencyInjection
         services.AddHostedService<BookingMaintenanceWorker>();
 
         services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);
-        services.TryAddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddStorage();
 
         services.AddLocalAi(configuration);
 

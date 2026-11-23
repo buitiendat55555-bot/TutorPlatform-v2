@@ -86,6 +86,7 @@ export const student = {
     sessionsLabel: 'Danh sách buổi học theo thời gian',
     paymentTitle: 'Thanh toán',
     total: 'Tổng',
+    grossAmount: 'Giá gốc',
     held: 'Đang giữ',
     released: 'Đã giải ngân',
     refunded: 'Đã hoàn',
