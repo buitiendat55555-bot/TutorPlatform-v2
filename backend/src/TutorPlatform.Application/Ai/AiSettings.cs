@@ -131,6 +131,9 @@ public sealed record AiRagSettings
 
     /// <summary>Chế độ lai: chỉ giữ đoạn vector còn khớp từ khoá của câu hỏi (<see cref="Rag.LexicalGate"/>).</summary>
     public bool Hybrid { get; init; } = true;
+
+    /// <summary>Trần tổng ký tự các đoạn tài liệu đưa vào prompt (0 = không giới hạn); luôn giữ ít nhất đoạn đầu.</summary>
+    public int MaxContextChars { get; init; }
 }
 
 /// <summary>Giới hạn chuyển giọng nói thành chữ (A16): WAV 16 kHz mono PCM16, mặc định tối đa 60 giây và 2,5 MB.</summary>

@@ -172,7 +172,11 @@ public static class AiServiceCollectionExtensions
         {
             var options = sp.GetRequiredService<IOptions<AiOptions>>().Value;
             var http = sp.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName);
-            return new OllamaApiClient(http, options.EmbeddingModel);
+            return new CachingEmbeddingGenerator(
+                new OllamaApiClient(http, options.EmbeddingModel),
+                options.EmbeddingModel,
+                options.Rag.EmbeddingCacheSize
+            );
         });
         services.TryAddSingleton<IAiProbe, OllamaProbe>();
     }
@@ -251,12 +255,15 @@ public sealed class AiStartupCheck(IServiceProvider services) : IHostedService
 }
 
 /// <summary>
-/// Gửi một yêu cầu <c>/api/chat</c> không có tin nhắn để Ollama nạp model vào bộ nhớ (kèm <c>keep_alive</c>) — giảm TTFT
-/// của câu hỏi đầu tiên. Chạy nền, lỗi chỉ ghi log, không chặn khởi động.
+/// Khởi động nóng (chạy nền, lỗi chỉ ghi log, không chặn khởi động): (1) nạp model chat với ĐÚNG <c>num_ctx</c> của yêu cầu thật
+/// (khác <c>num_ctx</c> làm Ollama nạp lại model) kèm <c>keep_alive</c>; (2) "mồi" phần đầu prompt ổn định (prompt hệ thống) bằng
+/// một lượt sinh 1 token để KV-cache có sẵn phần này cho câu hỏi đầu tiên; (3) nạp luôn model embedding (câu hỏi RAG đầu tiên
+/// không phải đợi nạp). Giảm TTFT của câu hỏi đầu tiên (ADR 0020).
 /// </summary>
 public sealed class AiWarmupService(
     IHttpClientFactory httpClients,
     IOptions<AiOptions> options,
+    IPromptLibrary prompts,
     ILogger<AiWarmupService> logger
 ) : BackgroundService
 {
@@ -268,16 +275,52 @@ public sealed class AiWarmupService(
             return;
         }
 
+        using var http = httpClients.CreateClient(AiServiceCollectionExtensions.HttpClientName);
+        await TryAsync(
+            http,
+            "api/chat",
+            new
+            {
+                model = o.ChatModel,
+                stream = false,
+                keep_alive = o.KeepAlive,
+                options = new { num_ctx = o.ContextTokens, num_predict = 1 },
+                messages = new object[]
+                {
+                    new { role = "system", content = prompts.Get(PromptIds.SystemTutor).Content },
+                    new { role = "user", content = "Xin chào" },
+                },
+            },
+            o,
+            stoppingToken
+        );
+        await TryAsync(
+            http,
+            "api/embed",
+            new
+            {
+                model = o.EmbeddingModel,
+                input = "search_query: khởi động",
+                keep_alive = o.KeepAlive,
+            },
+            o,
+            stoppingToken
+        );
+    }
+
+    private async Task TryAsync(
+        HttpClient http,
+        string path,
+        object body,
+        AiOptions o,
+        CancellationToken stoppingToken
+    )
+    {
         try
         {
-            using var http = httpClients.CreateClient(AiServiceCollectionExtensions.HttpClientName);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
             timeout.CancelAfter(TimeSpan.FromSeconds(o.FirstTokenTimeoutSeconds));
-            using var response = await http.PostAsJsonAsync(
-                "api/chat",
-                new { model = o.ChatModel, keep_alive = o.KeepAlive },
-                timeout.Token
-            );
+            using var response = await http.PostAsJsonAsync(path, body, timeout.Token);
             AiLog.WarmedUp(logger, response.StatusCode);
         }
         catch (Exception ex)

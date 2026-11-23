@@ -45,6 +45,58 @@ public class AssistantSseResultTests
 
     private static AiMetaEvent Meta() => new(null, null, null, AiMode.Hint, "p@1", "fake", false);
 
+    private sealed class FlushRecordingStream : MemoryStream
+    {
+        public int Flushes;
+
+        public override Task FlushAsync(CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref Flushes);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task FirstDelta_IsWrittenAndFlushed_BeforeTheModelProducesTheNextToken()
+    {
+        // Không đệm ở lớp SSE (ADR 0020): delta đầu tới client ngay khi sinh ra, không đợi các delta sau hay lúc kết thúc.
+        var body = new FlushRecordingStream();
+        var release = new TaskCompletionSource();
+        using var abort = new CancellationTokenSource();
+
+        async IAsyncEnumerable<AiStreamEvent> Source([EnumeratorCancellation] CancellationToken ct)
+        {
+            yield return Meta();
+            yield return new AiDeltaEvent("xin");
+            await release.Task.WaitAsync(ct);
+            yield return new AiDeltaEvent(" chào");
+        }
+
+        var run = new AssistantSseResult(new AssistantReply(Source, new Probe())).ExecuteAsync(
+            NewContext(body, abort.Token)
+        );
+
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (!Text(body).Contains("\"xin\"", StringComparison.Ordinal) || body.Flushes < 2)
+        {
+            DateTime.UtcNow.ShouldBeLessThan(deadline);
+            await Task.Delay(10, Ct);
+        }
+
+        run.IsCompleted.ShouldBeFalse();
+        release.SetResult();
+        await abort.CancelAsync();
+        await run.WaitAsync(TimeSpan.FromSeconds(5), Ct);
+
+        static string Text(MemoryStream s)
+        {
+            lock (s)
+            {
+                return System.Text.Encoding.UTF8.GetString(s.ToArray());
+            }
+        }
+    }
+
     [Fact]
     public async Task ClientAbort_ReleasesLease_BeforeStreamFinallyPersists_AndNoRaceOnDispose()
     {

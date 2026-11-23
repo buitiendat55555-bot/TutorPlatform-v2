@@ -20,7 +20,7 @@ Phép đo: đi thẳng vào Ollama (không qua backend), prompt hệ thống th�
 
 Nhận xét: thời gian chờ chủ yếu là xử lý prompt (prefill) của ngữ cảnh RAG (7B: 9,2 s cho 2 670 token; 3B: 3,5 s). Câu hỏi ngắn không RAG nhanh hơn nhiều (ADR 0013 đo TTFT trung vị 2,5 s qua API với hội thoại ngắn, cùng 7B). Trong container Ollama chỉ dùng CPU (3B, 1 111 token vào), kiểm chứng offline đo TTFT 3,7 s qua API (`offline-smoke.txt`). **Mục tiêu < 3 s chưa đạt trên máy dev 4 GB VRAM**; không hạ mục tiêu, ghi là giới hạn phần cứng.
 
-Cách giảm đã có hoặc có thể làm: `keep_alive` 30 phút + `AiWarmupService` (tránh lượt lạnh 11 đến 23 s); `TopK`/`ChunkChars` nhỏ hơn (giảm số token vào, GĐ8 thử TopK 3); `num_ctx` 3072; GPU từ 8 GB cho 7B chạy toàn GPU (dự kiến prefill dưới 1 s, chưa kiểm vì không có máy); 3B cho demo CPU/GPU nhỏ (nhưng 3B không đạt eval, xem dưới).
+Cập nhật 2026-11-23: đã đo lại và tối ưu, xem ADR 0020 (7B nóng 4,6 s, 3B 1,8 s với trần ngữ cảnh 3200 ký tự). Cách giảm đã có hoặc có thể làm: `keep_alive` 30 phút + `AiWarmupService` (tránh lượt lạnh 11 đến 23 s); `TopK`/`ChunkChars` nhỏ hơn (giảm số token vào, GĐ8 thử TopK 3); `num_ctx` 3072; GPU từ 8 GB cho 7B chạy toàn GPU (dự kiến prefill dưới 1 s, chưa kiểm vì không có máy); 3B cho demo CPU/GPU nhỏ (nhưng 3B không đạt eval, xem dưới).
 
 ## Chất lượng (eval đầy đủ, 7B + nomic-embed-text, nhiệt độ 0, 18 phút)
 Chạy lại ngày 2026-11-12 sau khi đổi phạm vi RAG (M1) và prompt: `backend/scripts/eval-in-docker.sh`, tệp `ai/eval/results/2026-11-12-qwen2.5-7b-instruct-nomic-embed-text-gd7-final.json`, 15/15 test `Category=AI` đạt.

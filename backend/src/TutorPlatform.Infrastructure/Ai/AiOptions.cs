@@ -148,6 +148,7 @@ public sealed class AiOptions
                 ChunkChars = Rag.ChunkChars,
                 OverlapChars = Rag.OverlapChars,
                 Hybrid = Rag.Hybrid,
+                MaxContextChars = Rag.MaxContextChars,
             },
             Quota = new AiQuotaSettings
             {
@@ -307,6 +308,14 @@ public sealed class AiRagOptions
     public int OverlapChars { get; set; } = 150;
 
     public bool Hybrid { get; set; } = true;
+
+    /// <summary>Trần tổng ký tự các đoạn tài liệu đưa vào một prompt (0 = không giới hạn; mặc định 3200 ≈ 2 đoạn đầy). Xem ADR 0020.</summary>
+    [Range(0, 20000)]
+    public int MaxContextChars { get; set; } = 3200;
+
+    /// <summary>Số embedding câu hỏi giữ trong bộ nhớ đệm LRU (0 = tắt).</summary>
+    [Range(0, 5000)]
+    public int EmbeddingCacheSize { get; set; } = 256;
 }
 
 /// <summary>Cấu hình đồng bộ embedding hồ sơ gia sư (<c>AI:TutorEmbeddings</c>).</summary>
