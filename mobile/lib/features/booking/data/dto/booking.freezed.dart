@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BookingSession {
 
- String get id; DateTime get startsAt; DateTime get endsAt; int get durationMinutes;@MoneyConverter() int get amount;@JsonKey(unknownEnumValue: SessionStatus.unknown) SessionStatus get status;@JsonKey(unknownEnumValue: PayoutStatus.unknown) PayoutStatus get payoutStatus; DateTime? get releaseAfter; DateTime? get completedAt; bool get completedAutomatically;/// Phần giảm giá của mã phân bổ cho buổi này (học viên trả `amount - discountAmount`).
+ String get id; DateTime get startsAt; DateTime get endsAt; int get durationMinutes;@MoneyConverter() int get amount;@JsonKey(unknownEnumValue: SessionStatus.unknown) SessionStatus get status;@JsonKey(unknownEnumValue: PayoutStatus.unknown) PayoutStatus get payoutStatus; DateTime? get releaseAfter; DateTime? get completedAt; bool get completedAutomatically;/// Phần giảm giá của mã chia cho buổi này (học viên trả amount - giảm).
 @MoneyConverter() int get discountAmount;
 /// Create a copy of BookingSession
 /// with the given fields replaced by the non-null parameter values.
@@ -239,7 +239,7 @@ class _BookingSession implements BookingSession {
 @override final  DateTime? releaseAfter;
 @override final  DateTime? completedAt;
 @override@JsonKey() final  bool completedAutomatically;
-/// Phần giảm giá của mã phân bổ cho buổi này (học viên trả `amount - discountAmount`).
+/// Phần giảm giá của mã chia cho buổi này (học viên trả amount - giảm).
 @override@JsonKey()@MoneyConverter() final  int discountAmount;
 
 /// Create a copy of BookingSession

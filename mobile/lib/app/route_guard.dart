@@ -39,6 +39,7 @@ abstract final class AppRoutes {
   static const account = '/tai-khoan';
   static const achievements = '/thanh-tich';
   static const assignments = '/bai-tap';
+  static const blog = '/blog';
 
   /// Các trang chỉ dành cho khách (đã đăng nhập thì chuyển đi).
   static const Set<String> authPages = {
@@ -52,6 +53,8 @@ abstract final class AppRoutes {
 bool _isPublic(String path) =>
     path == AppRoutes.home ||
     path == AppRoutes.search ||
+    path == AppRoutes.blog ||
+    path.startsWith('/blog/') ||
     path.startsWith('/gia-su/') ||
     AppRoutes.authPages.contains(path);
 

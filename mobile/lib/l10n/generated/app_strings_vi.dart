@@ -3527,4 +3527,83 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get aiViewerKindNote => 'ghi chú';
+
+  @override
+  String get blogTitle => 'Blog';
+
+  @override
+  String get blogDescription =>
+      'Mẹo học, cách chọn gia sư và dùng trợ giảng AI.';
+
+  @override
+  String get blogSearchHint => 'Tìm theo tiêu đề hoặc tóm tắt';
+
+  @override
+  String get blogSearchClear => 'Xoá từ khoá';
+
+  @override
+  String get blogTagsLabel => 'Lọc theo chủ đề';
+
+  @override
+  String get blogTagAll => 'Tất cả';
+
+  @override
+  String get blogLoading => 'Đang tải bài viết…';
+
+  @override
+  String get blogEmptyTitle => 'Chưa có bài viết nào';
+
+  @override
+  String get blogEmptyBody =>
+      'Các bài viết mới sẽ xuất hiện ở đây. Bạn quay lại sau nhé.';
+
+  @override
+  String get blogNoMatchTitle => 'Không có bài khớp tìm kiếm';
+
+  @override
+  String get blogNoMatchBody => 'Thử từ khoá khác hoặc bỏ lọc chủ đề.';
+
+  @override
+  String get blogClearFilters => 'Xem tất cả bài viết';
+
+  @override
+  String blogByline(String author, String date) {
+    return '$author · $date';
+  }
+
+  @override
+  String get blogPostTitle => 'Bài viết';
+
+  @override
+  String get blogPostLoading => 'Đang tải bài viết…';
+
+  @override
+  String get blogPostNotFoundTitle =>
+      'Bài viết này không còn hoặc chưa được đăng';
+
+  @override
+  String get blogPostNotFoundBody =>
+      'Có thể đường dẫn bị sai, hoặc bài đã được gỡ. Bạn xem các bài khác trong blog nhé.';
+
+  @override
+  String get blogBackToList => 'Tất cả bài viết';
+
+  @override
+  String get blogTagsOfPost => 'Chủ đề';
+
+  @override
+  String get blogImageBlocked =>
+      'Ảnh không hiển thị vì không dùng địa chỉ https.';
+
+  @override
+  String get blogImageFailed => 'Chưa tải được ảnh.';
+
+  @override
+  String get blogEntryTitle => 'Blog';
+
+  @override
+  String get blogEntrySubtitle => 'Mẹo học và cách chọn gia sư';
+
+  @override
+  String get blogLoadMoreRetry => 'Thử tải thêm';
 }

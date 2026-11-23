@@ -22,6 +22,8 @@ import 'package:tutorplatform/features/auth/presentation/check_email_screen.dart
 import 'package:tutorplatform/features/auth/presentation/forgot_password_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/login_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/register_screen.dart';
+import 'package:tutorplatform/features/blog/presentation/blog_list_screen.dart';
+import 'package:tutorplatform/features/blog/presentation/blog_post_screen.dart';
 import 'package:tutorplatform/features/booking/presentation/booking_wizard_screen.dart';
 import 'package:tutorplatform/features/booking/presentation/checkout_screen.dart';
 import 'package:tutorplatform/features/bookings/presentation/booking_detail_screen.dart';
@@ -176,6 +178,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.achievements,
         builder: (context, state) => const AchievementsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.blog,
+        builder: (context, state) => const BlogListScreen(),
+      ),
+      GoRoute(
+        path: '/blog/:slug',
+        builder: (context, state) =>
+            BlogPostScreen(slug: state.pathParameters['slug']!),
       ),
       GoRoute(
         path: AppRoutes.assignments,

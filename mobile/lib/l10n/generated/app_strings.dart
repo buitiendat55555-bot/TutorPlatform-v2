@@ -6255,6 +6255,150 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'ghi chú'**
   String get aiViewerKindNote;
+
+  /// No description provided for @blogTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Blog'**
+  String get blogTitle;
+
+  /// No description provided for @blogDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẹo học, cách chọn gia sư và dùng trợ giảng AI.'**
+  String get blogDescription;
+
+  /// No description provided for @blogSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm theo tiêu đề hoặc tóm tắt'**
+  String get blogSearchHint;
+
+  /// No description provided for @blogSearchClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá từ khoá'**
+  String get blogSearchClear;
+
+  /// No description provided for @blogTagsLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc theo chủ đề'**
+  String get blogTagsLabel;
+
+  /// No description provided for @blogTagAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get blogTagAll;
+
+  /// No description provided for @blogLoading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải bài viết…'**
+  String get blogLoading;
+
+  /// No description provided for @blogEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bài viết nào'**
+  String get blogEmptyTitle;
+
+  /// No description provided for @blogEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các bài viết mới sẽ xuất hiện ở đây. Bạn quay lại sau nhé.'**
+  String get blogEmptyBody;
+
+  /// No description provided for @blogNoMatchTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có bài khớp tìm kiếm'**
+  String get blogNoMatchTitle;
+
+  /// No description provided for @blogNoMatchBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử từ khoá khác hoặc bỏ lọc chủ đề.'**
+  String get blogNoMatchBody;
+
+  /// No description provided for @blogClearFilters.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tất cả bài viết'**
+  String get blogClearFilters;
+
+  /// No description provided for @blogByline.
+  ///
+  /// In vi, this message translates to:
+  /// **'{author} · {date}'**
+  String blogByline(String author, String date);
+
+  /// No description provided for @blogPostTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết'**
+  String get blogPostTitle;
+
+  /// No description provided for @blogPostLoading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải bài viết…'**
+  String get blogPostLoading;
+
+  /// No description provided for @blogPostNotFoundTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết này không còn hoặc chưa được đăng'**
+  String get blogPostNotFoundTitle;
+
+  /// No description provided for @blogPostNotFoundBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có thể đường dẫn bị sai, hoặc bài đã được gỡ. Bạn xem các bài khác trong blog nhé.'**
+  String get blogPostNotFoundBody;
+
+  /// No description provided for @blogBackToList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả bài viết'**
+  String get blogBackToList;
+
+  /// No description provided for @blogTagsOfPost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ đề'**
+  String get blogTagsOfPost;
+
+  /// No description provided for @blogImageBlocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh không hiển thị vì không dùng địa chỉ https.'**
+  String get blogImageBlocked;
+
+  /// No description provided for @blogImageFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được ảnh.'**
+  String get blogImageFailed;
+
+  /// No description provided for @blogEntryTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Blog'**
+  String get blogEntryTitle;
+
+  /// No description provided for @blogEntrySubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẹo học và cách chọn gia sư'**
+  String get blogEntrySubtitle;
+
+  /// No description provided for @blogLoadMoreRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử tải thêm'**
+  String get blogLoadMoreRetry;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
