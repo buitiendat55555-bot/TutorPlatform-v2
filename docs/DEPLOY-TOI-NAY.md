@@ -4,7 +4,7 @@ Chạy trong **Git Bash** tại gốc repo `C:\DoAn\TutorPlatform`. Mọi khoá 
 
 ## Trạng thái kiểm chứng (nói thẳng)
 
-- Test toàn nhánh: backend 2863 đạt (unit 1773 + integration 1064 + AiEval 26), web vitest 577 đạt, mobile 758 đạt; E2E Playwright 77/77 chạy **trước** blog/Quiz Battle/sửa lỗi review (chưa chạy lại).
+- Test toàn nhánh (lần chạy cuối): backend 2863 đạt (unit 1773 + integration 1064 + AiEval 26), web vitest 630/630, mobile 778 đạt (20 bỏ qua là golden gắn tag `screenshots`), E2E Playwright 110/110 (+ `playwright.pages.config.ts` 5/5).
 - **Thử áp migration trên bản sao giống Neon: CHƯA hoàn tất.** Tôi đã dựng Postgres pgvector 0.8.7 (db `neondb`, role `neondb_owner`), áp bundle của `main` (19 migration) và seed demo bằng API `main` (18 người dùng, 11 lịch) — rồi tiến trình bị hệ thống dừng vì thiếu RAM trước khi áp bundle mới. Vì vậy **6 migration mới chưa được thử trên dữ liệu có sẵn**. Các migration chỉ thêm bảng/cột (cột mới có default 0 hoặc nullable) nên rủi ro thấp, nhưng hãy làm bước 1 và `--dry-run` trước.
 - Chưa kiểm trên cloud thật: cookie refresh, Cloudinary/FCM/TURN/Brevo (mặc định tắt), nút Google với Client ID thật.
 

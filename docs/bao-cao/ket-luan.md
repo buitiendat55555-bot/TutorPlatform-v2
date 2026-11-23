@@ -12,7 +12,7 @@ Những kết quả chính, kèm bằng chứng:
 - **Realtime** bằng SignalR theo nguyên tắc lưu trước, phát sau commit; phòng học WebRTC và bảng trắng (ADR 0008, 0009).
 - **Trợ giảng AI cục bộ**: bộ đánh giá trên Ollama thật với `qwen2.5:7b-instruct` đạt mọi ngưỡng đã đặt (Recall@5 0,97; câu trả lời đạt 0,97; trích dẫn hợp lệ 1,00; chống injection 1,00), và có bằng chứng chạy trong mạng Docker không có đường ra Internet (ADR 0013, 0014).
 - **Hiệu năng API**: trong thử nghiệm k6 trên máy phát triển (20 VU × 2 phút), mọi endpoint đọc có p95 tối đa 38,4 ms, thấp hơn ngưỡng 300 ms, kể cả khi AI đang sinh.
-- **Kiểm thử**: lần chạy toàn nhánh gần nhất (sau khi thêm blog, `docs/BAO-CAO-DEM.md`) gồm backend 1595 unit, 944 integration, 26 eval không cần Ollama, 0 lỗi; web Vitest 535; mobile 689 đạt, 18 bỏ qua (golden gắn nhãn `screenshots`); E2E Playwright 77/77 ở lần chạy trước khi thêm blog. Chưa có lần chạy tổng hợp sau khi thêm Quiz Battle.
+- **Kiểm thử**: lần chạy toàn nhánh cuối (`docs/BAO-CAO-DEM.md`) gồm backend 1773 unit, 1064 integration, 26 eval không cần Ollama, 0 lỗi; web Vitest 630/630; mobile 778 đạt, 20 bỏ qua (golden gắn nhãn `screenshots`); E2E Playwright 110/110.
 - **Chức năng mở rộng**: gamification, bài tập có AI chấm sơ bộ, mã giảm giá với sổ cái `PromotionExpense` (ADR 0016), blog, Quiz Battle (ADR 0018); thu hồi access token tức thì (ADR 0017).
 - **Bảo mật**: audit giai đoạn 8 không có mục Nghiêm trọng hay Cao; quét NuGet, npm và pub không thấy lỗ hổng đã biết.
 - **Tài liệu**: 18 ADR, bộ sơ đồ (use case, kiến trúc, ERD, sequence, trạng thái, triển khai), kịch bản demo và 35 câu hỏi dự kiến.

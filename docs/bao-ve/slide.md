@@ -180,12 +180,12 @@ Note: ADR 0017. Giới hạn: kết nối SignalR đang mở không bị cắt k
 
 ## 14. Kiểm thử (số thật)
 
-- Backend: 1595 unit, 944 integration (PostgreSQL thật), 26 eval; 0 lỗi
-- Web: Vitest 535; E2E Playwright 77/77 (axe WCAG AA sáng/tối), chạy trước khi có blog
-- Mobile: 689 đạt, 18 bỏ qua (golden); chưa chạy lại sau blog và Quiz Battle
+- Backend: 1773 unit, 1064 integration (PostgreSQL thật), 26 eval; 0 lỗi
+- Web: Vitest 630; E2E Playwright 110/110 (axe WCAG AA sáng/tối)
+- Mobile: 778 đạt, 20 bỏ qua (golden)
 - API đọc: p95 tối đa 38,4 ms (k6, 20 VU, máy dev); chưa đo đường ghi
 
-Note: Nguồn docs/BAO-CAO-DEM.md và PROGRESS.md. Nói thẳng: chưa có lần chạy tổng hợp sau Quiz Battle, chưa đo độ phủ mã, CI GitHub chưa chạy lại vì chưa push.
+Note: Nguồn docs/BAO-CAO-DEM.md và PROGRESS.md. Nói thẳng: chưa đo độ phủ mã, CI GitHub chưa chạy lại vì chưa push.
 
 ---
 

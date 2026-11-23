@@ -168,16 +168,16 @@ Số liệu lấy nguyên văn từ `docs/BAO-CAO-DEM.md` và `docs/PROGRESS.md`
 
 | Bộ test | Số liệu | Ghi chú |
 |---|---|---|
-| Backend `UnitTests` | 1595 đạt | Sau khi thêm blog (lần chạy ngay trước đó, HEAD `4610bc8`: 1544) |
-| Backend `IntegrationTests` | 944 đạt | Lần trước: 921 |
+| Backend `UnitTests` | 1773 đạt | Lần chạy toàn nhánh cuối (sau Quiz Battle, review và sửa lỗi); trước đó 1595 |
+| Backend `IntegrationTests` | 1064 đạt | Lần trước: 944 |
 | Backend `AiEvalTests` (không cần Ollama) | 26 đạt | 0 lỗi, 0 bỏ qua |
-| Web Vitest | 535 đạt | `lint`, `format:check`, `tsc -b` và build production sạch |
-| Mobile `flutter test` | 689 đạt, 18 bỏ qua | Lần chạy trước blog; bỏ qua là golden gắn nhãn `screenshots`. `dart format` và `flutter analyze` sạch |
-| Web Playwright E2E | 77/77 (gồm axe WCAG AA sáng và tối cho `/thanh-tich`, `/bai-tap`, `/gia-su-cua-toi/bai-tap`, `/quan-tri/ma-giam-gia`, `/dang-nhap`); `playwright.pages.config.ts` 5/5 | API trong Docker, `AI__Provider=Fake`; chạy **trước** khi có blog |
+| Web Vitest | 630 đạt | `lint`, `format:check`, `tsc -b` và build production sạch |
+| Mobile `flutter test` | 778 đạt, 20 bỏ qua | Bỏ qua là golden gắn nhãn `screenshots`. `dart format` và `flutter analyze` sạch |
+| Web Playwright E2E | 110/110 (gồm axe WCAG AA sáng và tối cho `/thanh-tich`, `/bai-tap`, `/gia-su-cua-toi/bai-tap`, `/quan-tri/ma-giam-gia`, `/dang-nhap`); `playwright.pages.config.ts` 5/5 | API trong Docker, `AI__Provider=Fake`; chạy sau blog và Quiz Battle |
 
 > [Hình 4.11: Kết quả chạy `backend/scripts/test-in-docker.sh`, `npm run test`, `flutter test` (đầu ra terminal)] — tệp: CHƯA CÓ (cần chụp, xem danh-sach-hinh-can-chen.md mục 5)
 
-**Điều chưa có số liệu mới**: Quiz Battle có test (unit và integration phía backend, Vitest phía web, widget và golden phía mobile theo nội dung các commit) nhưng báo cáo chưa ghi lần chạy toàn nhánh sau Quiz Battle; E2E axe cho `/blog`, `/blog/:slug`, `/quan-tri/blog` đã viết nhưng chưa chạy với backend thật; mobile chưa chạy lại sau blog và Quiz Battle trong lần đếm này; CI trên GitHub chưa chạy lại vì chưa push. Cần chạy `/check` trước khi nộp để có số cuối cùng.
+**Ghi chú số liệu**: các số trên là lần chạy toàn nhánh cuối (backend 2863, web 630, mobile 778, E2E 110/110). CI trên GitHub chưa chạy lại vì chưa push.
 
 ### 4.4.2. Luồng tích hợp tiêu biểu
 
