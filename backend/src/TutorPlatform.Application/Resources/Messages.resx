@@ -1275,4 +1275,19 @@
   <data name="QuizBattleOptionsInvalid" xml:space="preserve">
     <value>Cần đúng 4 lựa chọn.</value>
   </data>
+  <data name="EmailTestSubject" xml:space="preserve">
+    <value>[TutorPlatform] Email kiểm tra cấu hình</value>
+  </data>
+  <data name="EmailTestBody" xml:space="preserve">
+    <value>Nếu bạn nhận được email này thì cấu hình gửi email của TutorPlatform hoạt động.</value>
+  </data>
+  <data name="AdminEmailQueueFull" xml:space="preserve">
+    <value>Hàng đợi email đang đầy, hãy thử lại sau.</value>
+  </data>
+  <data name="PushTokenInvalid" xml:space="preserve">
+    <value>Token thiết bị không hợp lệ (1–4096 ký tự).</value>
+  </data>
+  <data name="PushPlatformInvalid" xml:space="preserve">
+    <value>Nền tảng phải là android hoặc ios.</value>
+  </data>
 </root>

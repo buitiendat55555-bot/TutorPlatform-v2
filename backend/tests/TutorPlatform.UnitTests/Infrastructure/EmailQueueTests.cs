@@ -59,11 +59,18 @@ public class EmailDispatcherBackgroundServiceTests
 
     private static (EmailOutbox Queue, EmailDispatcherBackgroundService Service) Create(
         IEmailTransport transport,
-        int drainSeconds = 10
+        int drainSeconds = 10,
+        int maxAttempts = 1
     )
     {
         var options = Options.Create(
-            new EmailDispatchOptions { QueueCapacity = 100, ShutdownDrainSeconds = drainSeconds }
+            new EmailDispatchOptions
+            {
+                QueueCapacity = 100,
+                ShutdownDrainSeconds = drainSeconds,
+                MaxAttempts = maxAttempts,
+                RetryDelayMilliseconds = 1,
+            }
         );
         var queue = new EmailOutbox(options);
         var service = new EmailDispatcherBackgroundService(
@@ -105,6 +112,54 @@ public class EmailDispatcherBackgroundServiceTests
         transport.Attempts.ShouldBe(2);
         transport.Sent.Select(m => m.To).ShouldBe(["u2@example.com"]);
         service.ExecuteTask.ShouldNotBeNull().IsFaulted.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task TransientFailure_IsRetried_ThenDelivered()
+    {
+        var transport = new RecordingTransport { FailFirst = 2 };
+        var (queue, service) = Create(transport, maxAttempts: 3);
+        await service.StartAsync(Ct);
+
+        queue.TryEnqueue(Message(1));
+        await transport.WaitForAsync(1);
+        await service.StopAsync(Ct);
+
+        transport.Attempts.ShouldBe(3);
+        transport.Sent.Select(m => m.To).ShouldBe(["u1@example.com"]);
+    }
+
+    [Fact]
+    public async Task TransientFailure_GivesUpAfterMaxAttempts()
+    {
+        var transport = new RecordingTransport { FailFirst = 100 };
+        var (queue, service) = Create(transport, maxAttempts: 3);
+        await service.StartAsync(Ct);
+
+        queue.TryEnqueue(Message(1));
+        await transport.WaitForAttemptsAsync(3);
+        await service.StopAsync(Ct);
+
+        transport.Attempts.ShouldBe(3);
+        transport.Sent.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AuthenticationFailure_IsPermanent_NotRetried()
+    {
+        var transport = new RecordingTransport
+        {
+            FailFirst = 100,
+            Error = new MailKit.Security.AuthenticationException("bad credentials"),
+        };
+        var (queue, service) = Create(transport, maxAttempts: 3);
+        await service.StartAsync(Ct);
+
+        queue.TryEnqueue(Message(1));
+        await transport.WaitForAttemptsAsync(1);
+        await service.StopAsync(Ct);
+
+        transport.Attempts.ShouldBe(1);
     }
 
     [Fact]
@@ -170,6 +225,11 @@ public class EmailDispatcherBackgroundServiceTests
 
         public string? FailFor { get; init; }
 
+        /// <summary>Số lần thử đầu tiên bị lỗi (rồi thành công).</summary>
+        public int FailFirst { get; init; }
+
+        public Exception? Error { get; init; }
+
         public TimeSpan Delay { get; init; }
 
         public bool Hang { get; init; }
@@ -189,6 +249,11 @@ public class EmailDispatcherBackgroundServiceTests
             if (Delay > TimeSpan.Zero)
             {
                 await Task.Delay(Delay, cancellationToken);
+            }
+
+            if (Attempts <= FailFirst)
+            {
+                throw Error ?? new InvalidOperationException("smtp down");
             }
 
             if (message.To == FailFor)

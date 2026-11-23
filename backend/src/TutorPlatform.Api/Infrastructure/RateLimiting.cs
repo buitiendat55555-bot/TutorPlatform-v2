@@ -212,8 +212,34 @@ public sealed class WriteRateLimitOptions
     public int WindowSeconds { get; set; } = 60;
 }
 
+/// <summary>Giới hạn email thử của admin (<c>POST /api/admin/email/test</c>, mục <c>RateLimiting:EmailTest</c>) theo người dùng.</summary>
+public sealed class EmailTestRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:EmailTest";
+
+    public int PermitLimit { get; set; } = 3;
+
+    public int WindowSeconds { get; set; } = 600;
+}
+
+/// <summary>Giới hạn đăng ký/gỡ token push thiết bị (mục <c>RateLimiting:PushToken</c>) theo người dùng.</summary>
+public sealed class PushTokenRateLimitOptions
+{
+    public const string SectionName = "RateLimiting:PushToken";
+
+    public int PermitLimit { get; set; } = 30;
+
+    public int WindowSeconds { get; set; } = 60;
+}
+
 public static class RateLimiting
 {
+    /// <summary>Policy email thử của admin: fixed window theo id người dùng.</summary>
+    public const string EmailTestPolicy = "email-test";
+
+    /// <summary>Policy đăng ký/gỡ token push: fixed window theo id người dùng.</summary>
+    public const string PushTokenPolicy = "push-token";
+
     /// <summary>Policy thao tác ghi chung: fixed window theo id người dùng.</summary>
     public const string WritePolicy = "write";
 
@@ -343,6 +369,23 @@ public static class RateLimiting
             .Validate(
                 o => o.PermitLimit > 0 && o.WindowSeconds > 0,
                 "RateLimiting:ChatAttachmentUpload phải > 0."
+            )
+            .ValidateOnStart();
+
+        services
+            .AddOptions<EmailTestRateLimitOptions>()
+            .BindConfiguration(EmailTestRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:EmailTest phải > 0."
+            )
+            .ValidateOnStart();
+        services
+            .AddOptions<PushTokenRateLimitOptions>()
+            .BindConfiguration(PushTokenRateLimitOptions.SectionName)
+            .Validate(
+                o => o.PermitLimit > 0 && o.WindowSeconds > 0,
+                "RateLimiting:PushToken phải > 0."
             )
             .ValidateOnStart();
 
@@ -494,6 +537,26 @@ public static class RateLimiting
                         >()
                         .Value;
                     return PerIp(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                EmailTestPolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<IOptions<EmailTestRateLimitOptions>>()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
+                }
+            );
+            options.AddPolicy(
+                PushTokenPolicy,
+                httpContext =>
+                {
+                    var limits = httpContext
+                        .RequestServices.GetRequiredService<IOptions<PushTokenRateLimitOptions>>()
+                        .Value;
+                    return PerUser(httpContext, limits.PermitLimit, limits.WindowSeconds);
                 }
             );
             options.AddPolicy(

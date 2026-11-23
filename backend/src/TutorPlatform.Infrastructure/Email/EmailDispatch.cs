@@ -19,6 +19,14 @@ public sealed class EmailDispatchOptions
     /// <summary>Khi tắt ứng dụng: thời gian tối đa để gửi nốt mail còn trong hàng đợi.</summary>
     [Range(1, 120)]
     public int ShutdownDrainSeconds { get; set; } = 10;
+
+    /// <summary>Số lần thử gửi tối đa mỗi mail khi lỗi tạm thời (mạng, SMTP 4xx); lỗi vĩnh viễn (xác thực, 5xx) không thử lại.</summary>
+    [Range(1, 10)]
+    public int MaxAttempts { get; set; } = 3;
+
+    /// <summary>Chờ trước lần thử lại đầu tiên (mili giây), nhân đôi mỗi lần sau.</summary>
+    [Range(0, 60_000)]
+    public int RetryDelayMilliseconds { get; set; } = 2000;
 }
 
 /// <summary>Kênh gửi mail thật (SMTP) mà dispatcher nền dùng; tách khỏi <see cref="IEmailSender"/> của Application.</summary>
@@ -110,20 +118,61 @@ public sealed partial class EmailDispatcherBackgroundService(
 
     private async Task SendSafelyAsync(EmailMessage message, CancellationToken cancellationToken)
     {
-        try
+        var maxAttempts = Math.Max(1, options.Value.MaxAttempts);
+        for (var attempt = 1; ; attempt++)
         {
-            await transport.SendAsync(message, cancellationToken);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            LogSendCancelled(logger);
-        }
-        catch (Exception ex)
-        {
-            // Chỉ loại lỗi + tiêu đề (cố định theo mẫu); không ghi người nhận, nội dung, link hay token.
-            LogSendFailed(logger, ex.GetType().Name, message.Subject);
+            try
+            {
+                await transport.SendAsync(message, cancellationToken);
+                return;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                LogSendCancelled(logger);
+                return;
+            }
+            catch (Exception ex)
+            {
+                // Chỉ loại lỗi + tiêu đề (cố định theo mẫu); không ghi người nhận, nội dung, link hay token.
+                if (attempt >= maxAttempts || IsPermanent(ex))
+                {
+                    LogSendFailed(logger, ex.GetType().Name, message.Subject);
+                    return;
+                }
+
+                LogRetrying(logger, ex.GetType().Name, message.Subject, attempt, maxAttempts);
+                var delay = TimeSpan.FromMilliseconds(
+                    options.Value.RetryDelayMilliseconds * Math.Pow(2, attempt - 1)
+                );
+                try
+                {
+                    await Task.Delay(delay, cancellationToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    LogSendCancelled(logger);
+                    return;
+                }
+            }
         }
     }
+
+    /// <summary>Lỗi không đáng thử lại: sai thông tin đăng nhập hoặc máy chủ từ chối vĩnh viễn (SMTP 5xx).</summary>
+    private static bool IsPermanent(Exception ex) =>
+        ex is MailKit.Security.AuthenticationException
+        || (ex is MailKit.Net.Smtp.SmtpCommandException smtp && (int)smtp.StatusCode >= 500);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Gửi email \"{Subject}\" lỗi ({ErrorType}), thử lại sau lần {Attempt}/{MaxAttempts}"
+    )]
+    private static partial void LogRetrying(
+        ILogger logger,
+        string errorType,
+        string subject,
+        int attempt,
+        int maxAttempts
+    );
 
     [LoggerMessage(
         Level = LogLevel.Warning,

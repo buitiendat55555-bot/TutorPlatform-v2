@@ -114,6 +114,7 @@ public static class AuthServiceCollectionExtensions
             .BindConfiguration(SmtpOptions.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<SmtpOptions>, SmtpOptionsValidator>();
         services.AddSingleton<IEmailTemplates, EmailTemplates>();
         services
             .AddOptions<EmailDispatchOptions>()
