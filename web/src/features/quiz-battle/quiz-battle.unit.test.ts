@@ -231,3 +231,28 @@ describe('Kiểm tra dữ liệu', () => {
     )
   })
 })
+
+describe('Đồng hồ trận đấu: biên', () => {
+  it('đồng hồ máy đi lùi (sentAt > receivedAt) ⇒ RTT kẹp về 0, không âm', () => {
+    const s = clockSample('2026-11-23T10:00:00Z', 1000, 900)
+    expect(s.rttMs).toBe(0)
+  })
+
+  it('RTT bằng nhau ⇒ lấy mẫu mới (phản ánh độ lệch gần đây hơn)', () => {
+    const a = { offsetMs: 100, rttMs: 80, takenAt: 0 }
+    const b = { offsetMs: 140, rttMs: 80, takenAt: 5000 }
+    expect(betterSample(a, b)).toBe(b)
+  })
+
+  it('đúng 60 s chưa hết hạn mẫu; không có mẫu cũ ⇒ nhận mẫu mới', () => {
+    const a = { offsetMs: 100, rttMs: 10, takenAt: 0 }
+    const worse = { offsetMs: 900, rttMs: 500, takenAt: 60_000 }
+    expect(betterSample(a, worse)).toBe(a)
+    expect(betterSample(null, worse)).toBe(worse)
+  })
+
+  it('làm tròn lên theo giây: 1000 ms ⇒ 1, 1001 ms ⇒ 2', () => {
+    expect(secondsLeft(1000)).toBe(1)
+    expect(secondsLeft(1001)).toBe(2)
+  })
+})
