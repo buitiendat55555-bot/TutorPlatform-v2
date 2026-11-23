@@ -20,6 +20,7 @@ using TutorPlatform.Infrastructure.Identity;
 using TutorPlatform.Infrastructure.Payments;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.Infrastructure.Persistence.Seeding;
+using TutorPlatform.Infrastructure.Push;
 using TutorPlatform.Infrastructure.Realtime;
 
 namespace TutorPlatform.Infrastructure;
@@ -91,7 +92,7 @@ public static class DependencyInjection
         >();
         services.AddScoped<INotificationDelivery, NotificationDelivery>();
         services.AddScoped<Application.Gamification.IGamificationStore, GamificationStore>();
-        services.TryAddSingleton<IPushSender, NoOpPushSender>();
+        services.AddPush();
         services.TryAddSingleton(sp =>
             ChatSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );
@@ -104,6 +105,7 @@ public static class DependencyInjection
         services.TryAddSingleton(sp =>
             QuizBattleSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );
+        services.AddHostedService<ClassroomSettingsCheck>();
         services.AddPayments();
         services.TryAddSingleton(sp =>
             BookingSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
@@ -121,7 +123,7 @@ public static class DependencyInjection
         services.AddHostedService<BookingMaintenanceWorker>();
 
         services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);
-        services.TryAddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddStorage();
 
         services.AddLocalAi(configuration);
 

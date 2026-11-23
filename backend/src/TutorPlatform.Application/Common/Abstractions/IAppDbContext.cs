@@ -87,6 +87,9 @@ public interface IAppDbContext
 
     IQueryable<Notification> Notifications { get; }
 
+    /// <summary>Token push FCM của thiết bị; ghi qua command đăng ký/gỡ token.</summary>
+    IQueryable<DeviceToken> DeviceTokens { get; }
+
     IQueryable<WhiteboardSnapshot> WhiteboardSnapshots { get; }
 
     /// <summary>Cuộc trò chuyện với trợ giảng AI; chỉ chủ sở hữu truy cập (use case luôn lọc theo owner).</summary>

@@ -68,13 +68,19 @@ public sealed class GetClassroomSessionQueryHandler(
                 counterpartId,
                 names.GetValueOrDefault(counterpartId, string.Empty)
             ),
-            settings.IceServers,
+            IceServersFor(userId, now),
             meetingUrl,
             settings.JoinFrom(session.StartsAt),
             settings.JoinUntil(session.EndsAt),
             access.IsWithinWindow(session, now)
         );
     }
+
+    /// <summary>ICE tĩnh (STUN...) + TURN với credential ngắn hạn riêng của người này (chỉ khi bật TURN).</summary>
+    private IReadOnlyList<IceServerDto> IceServersFor(Guid userId, DateTimeOffset now) =>
+        settings.Turn is { } turn
+            ? [.. settings.IceServers, turn.CreateIceServer(userId, now)]
+            : settings.IceServers;
 
     private async Task<string?> AssignMeetingUrlAsync(
         ClassroomSessionInfo session,

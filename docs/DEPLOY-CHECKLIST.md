@@ -123,6 +123,8 @@ Tạo tại https://www.brevo.com, vào SMTP & API, tạo **SMTP key**. Mã dùn
 | `Smtp__Password` | SMTP key vừa tạo |
 | `Smtp__From` | địa chỉ người gửi đã xác minh trên Brevo |
 
+Mã đã kiểm: máy chủ không phải `localhost`/`mailpit` bắt buộc đủ `Smtp__User`, `Smtp__Password`, `Smtp__From` (khác địa chỉ mặc định cục bộ) và cổng khác 25, nếu không API không khởi động; kết nối luôn STARTTLS bắt buộc (không hạ cấp xuống không mã hoá), mail đi qua hàng đợi nền, lỗi tạm thời thử lại tối đa 3 lần, log không chứa mật khẩu/người nhận. Kiểm bằng `POST /api/admin/email/test` (xem `docs/VIEC-CUA-TOI.md` mục 6).
+
 Không có email thật thì xác nhận tài khoản và quên mật khẩu không hoạt động trên cloud (dev dùng Mailpit). Có thể tạo sẵn tài khoản bằng seed demo (đã xác nhận email).
 
 ## 7. GitHub (Actions secrets và variables)
@@ -163,12 +165,15 @@ base64 -w0 tutorplatform-release.jks      # dán kết quả vào ANDROID_KEYSTO
 
 Phát hành: `git tag v1.0.0 && git push origin v1.0.0` (đây là thao tác của bạn). `release-apk.yml` kiểm đủ secret + `API_BASE_URL` https, build `flutter build apk --release --dart-define=API_BASE_URL=...`, tạo Release gồm `tutorplatform-<tag>.apk` và `.sha256`. Build cục bộ: xem [HUONG-DAN-CHAY.md](HUONG-DAN-CHAY.md) mục 6. Bản release bắt buộc HTTPS; chưa có FCM nên không có thông báo đẩy khi ứng dụng đóng.
 
-## 10. Dịch vụ chưa có mã nguồn (tuỳ chọn, ghi để khỏi tạo tài khoản thừa)
+## 10. Dịch vụ ngoài: đã có mã (tắt mặc định) và chưa có mã
 
-| Dịch vụ | Trạng thái | Nếu muốn làm |
+Biến môi trường, cách lấy khoá và cách tự kiểm của Cloudinary, FCM, TURN, Brevo nằm ở `docs/VIEC-CUA-TOI.md` mục 6 (ADR 0019). Tất cả mặc định TẮT; bật mà sai cấu hình thì API không khởi động.
+
+| Dịch vụ | Trạng thái | Việc còn lại |
 |---|---|---|
-| Cloudinary | chưa có bản cài `IFileStorage`; `CLOUDINARY_URL` chưa được đọc | viết `CloudinaryFileStorage`, khoá `CLOUDINARY_URL` lấy ở Cloudinary Console; khi đó tệp tải lên mới không mất khi Render khởi động lại |
-| Firebase Cloud Messaging | chỉ có `NoOpPushSender`; app chưa có `google-services.json` | tạo project Firebase, thêm app Android `vn.edu.tutorplatform`, file `google-services.json` không commit (lấy từ GitHub Secrets khi CI build); cần cài `IPushSender` bản FCM |
+| Cloudinary | có `CloudinaryFileStorage` (`Storage__Provider=Cloudinary` + `CLOUDINARY_URL`), test bằng HTTP giả; **chưa chạy với Cloudinary thật** | lấy `CLOUDINARY_URL`, bật trên Render, tự kiểm theo mục 6.3; tệp cũ trên đĩa không tự chuyển |
+| Firebase Cloud Messaging | có `FcmPushSender`, bảng `device_tokens` (migration `AddDeviceTokens`), `PUT/DELETE /api/devices/push-token`; **chưa gửi thử tới FCM thật** | tạo project Firebase, đặt `Push__Provider=Fcm` + tài khoản dịch vụ; **áp migration `AddDeviceTokens` lên Neon trước khi chạy API mới**; phía mobile chưa tích hợp `firebase_messaging`/`google-services.json` |
+| TURN | có phát credential ngắn hạn trong `GET /api/classroom/sessions/{id}` (`Classroom__Turn__*`); web đã dùng `iceServers` của API | dựng coturn với `use-auth-secret` (hoặc để tắt, còn STUN + link Jitsi) |
 | Sentry | chưa tích hợp; `SENTRY_DSN` chưa được đọc | tạo project Sentry, lấy DSN, thêm SDK vào backend và Flutter |
 
 ## 11. Chỗ sai trong skill `deploy-mien-phi` (bạn tự sửa; agent không được sửa `.claude/`)
@@ -184,7 +189,7 @@ Skill nằm ở `.claude/skills/deploy-mien-phi/SKILL.md`. Các chỗ lệch so 
 | `_redirects` với `/* /index.html 200` | **không** có catch-all | theo tài liệu Pages quy tắc `_redirects` áp cả khi có tệp tĩnh khớp, có thể trả `index.html` thay cho `/assets/*.js`; Pages tự fallback SPA khi không có `404.html` (xem `web/public/_redirects`) |
 | "Migration bundle trong CI hoặc `MigrateOnStartup=true`" | bundle chạy ở `deploy.yml`, production để `Database__MigrateOnStartup=false` | dùng `infra/Dockerfile.api --target migrate` |
 | "Brevo Free cho email" (ngầm hiểu API key) | SMTP: `Smtp__Host/Port/User/Password/From` | `BREVO_API_KEY` chưa được dùng |
-| Cloudinary/FCM/Sentry như mục "Dịch vụ phụ" | chưa có mã | xem mục 10 |
+| Cloudinary/FCM như mục "Dịch vụ phụ" | đã có mã, bật bằng biến môi trường; Sentry chưa có mã | xem mục 10 |
 | "Bật CORS cho domain Cloudflare Pages" | `Cors__AllowedOrigins__0` và `App__WebBaseUrl` | cả hai phải là origin https của web |
 
 ## 12. Việc cần bạn xác nhận hoặc cung cấp
@@ -227,7 +232,7 @@ Các mục audit GĐ8 (`docs/security-audit-phase-8.md`) chưa kiểm được v
 
 - [ ] **ForwardLimit theo số tầng proxy của Render (M2).** `ForwardedHeadersSetup` đang đặt `ForwardLimit=1`. Gửi vài request từ hai mạng khác nhau (kèm `X-Forwarded-For` giả) và xem `RemoteIpAddress` thực nhận (log tạm rồi gỡ). Nếu mọi người dùng cùng một IP thì rate limit `Auth` (10 yêu cầu/60 s) thành dùng chung, kẻ tấn công làm hết ngân sách đăng nhập của tất cả. Khi đó đặt `ForwardLimit` đúng số tầng hoặc đọc header mà Render ghi đè theo tài liệu Render.
 - [ ] **Log truy cập ở edge có ghi `access_token` không (L10).** Hub SignalR nhận token qua query `?access_token=`. Xem log HTTP của Render (và Cloudflare nếu có) xem query có bị ghi. Nếu có: chấp nhận rủi ro (token sống 15 phút) hoặc đổi sang vé hub ngắn hạn dùng một lần.
-- [ ] **TURN (L11).** Cấu hình mặc định chỉ có STUN. Nếu thêm TURN thì phải dùng credential có hạn (TURN REST API, HMAC theo thời gian) và chỉ phát cho người tham gia buổi học; không dùng `Credential` tĩnh.
+- [ ] **TURN (L11).** Mã đã có: bật `Classroom__Turn__*` thì API phát credential TURN REST ngắn hạn (HMAC theo thời gian, TTL ≤ 1 giờ) chỉ cho học viên/gia sư của buổi học, không dùng `Credential` tĩnh. Mặc định vẫn chỉ STUN. Kiểm thật khi dựng coturn (VIEC-CUA-TOI mục 6.3).
 - [ ] **Dữ liệu AI qua Cloudflare Tunnel (L12).** Trên bản cloud, câu hỏi và tài liệu đi qua Cloudflare (TLS kết thúc ở đó) nên rời khỏi máy; lời hứa "không gửi dữ liệu ra ngoài" chỉ đúng với bản chạy trên máy. Nói rõ khi bảo vệ và chỉ dùng dữ liệu demo.
 - [ ] **Simulator thanh toán (L13).** Nếu bật `Payments__Simulator__AllowInNonDevelopment=true`: giao diện phải ghi rõ "tiền giả lập" và không duyệt chi rút tiền thật. Ưu tiên VNPay sandbox.
 - [ ] **Tài khoản admin.** Đăng nhập bằng `Seed__AdminEmail`/`Seed__AdminPassword` vừa đặt; log khởi động có dòng "Bootstrap admin" ở lần đầu. Sau đó có thể xoá `Seed__AdminPassword` khỏi Dashboard (tài khoản đã tạo, giữ nguyên).

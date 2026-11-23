@@ -124,6 +124,8 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
 
         public IQueryable<Notification> Notifications => inner.Notifications;
 
+        public IQueryable<DeviceToken> DeviceTokens => inner.DeviceTokens;
+
         public IQueryable<WhiteboardSnapshot> WhiteboardSnapshots => inner.WhiteboardSnapshots;
 
         public IQueryable<TutorPlatform.Domain.Ai.AiConversation> AiConversations =>

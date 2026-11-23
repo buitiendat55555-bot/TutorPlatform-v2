@@ -378,6 +378,19 @@ Chat 1-1, thông báo và phòng học (bảng trắng + video WebRTC P2P) qua S
 
 Thử nhanh với dữ liệu demo: đăng nhập `khanhlinh.le@demo.tutorplatform.local` và `quan.tran@demo.tutorplatform.local` ở hai trình duyệt → `GET /api/conversations` (đã có hội thoại mẫu) → gửi tin qua hub hoặc REST, bên kia nhận `MessageReceived`. Chỉ có STUN thì một số mạng (NAT đối xứng, mạng công ty chặn UDP) không gọi video P2P được — dùng `fallbackMeetingUrl`. Trạng thái realtime (presence, bảng trắng) nằm trong bộ nhớ một instance; chạy nhiều instance cần Redis backplane (Backlog).
 
+### Dịch vụ ngoài (tuỳ chọn, mặc định TẮT)
+
+Chạy cục bộ không cần biến nào dưới đây. Bật dịch vụ nào thì đặt biến của nó; cấu hình sai khi đã bật ⇒ API không khởi động (ADR 0019). Chi tiết cách lấy khoá và tự kiểm: `docs/VIEC-CUA-TOI.md` mục 6.
+
+| Dịch vụ | Biến môi trường | Mặc định khi không đặt |
+|---|---|---|
+| Email Brevo | `Smtp__Host=smtp-relay.brevo.com`, `Smtp__Port=587`, `Smtp__User`, `Smtp__Password`, `Smtp__From` (đã xác minh) | Mailpit `localhost:1025` |
+| Cloudinary | `Storage__Provider=Cloudinary`, `CLOUDINARY_URL=cloudinary://key:secret@cloud` (`Storage__Cloudinary__Folder` tuỳ chọn) | thư mục `uploads/` |
+| Push FCM | `Push__Provider=Fcm`, `Fcm__ServiceAccountJson` hoặc `Fcm__ServiceAccountPath`, `Fcm__ProjectId` (tuỳ chọn) | không gửi push |
+| TURN | `Classroom__Turn__Urls__0`..., `Classroom__Turn__SharedSecret`, `Classroom__Turn__TtlSeconds` | chỉ STUN |
+
+Endpoint liên quan: `PUT|DELETE /api/devices/push-token` (đăng nhập; body `{ "token", "platform": "android|ios" }`), `POST /api/admin/email/test` (Admin; gửi mail thử tới chính mình), `GET /api/classroom/sessions/{id}` (thêm một `iceServers` TURN có `username`/`credential` ngắn hạn khi bật TURN).
+
 ### Trợ giảng AI cục bộ — giai đoạn 7
 
 Chạy hoàn toàn trên máy qua Ollama (`qwen2.5:7b-instruct` chat, `nomic-embed-text` embedding), không gửi dữ liệu học tập ra Internet. Kiến trúc và quyết định: [ADR 0012](docs/adr/0012-tro-giang-ai-cuc-bo.md) (cờ `AI:Provider`, SSE), [ADR 0013](docs/adr/0013-rag-pgvector.md) (RAG pgvector, trích dẫn), [ADR 0014](docs/adr/0014-model-va-phan-cung.md) (model, phần cứng, số đo, bằng chứng offline). Hợp đồng API: [docs/ai-contract.md](docs/ai-contract.md). Nhóm `/api/ai` (đăng nhập): `status`, `conversations` (+ `/{id}/messages` trả luồng SSE), `transcriptions` (Whisper), `documents` (+ `/notes`, `/{id}/chunks/{chunkId}`), sinh `quizzes`/`flashcards`/`summaries`/`study-plans`, `tutor-recommendations`, `study-items`; admin: `GET /api/admin/ai/overview` (không trả nội dung hội thoại).

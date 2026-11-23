@@ -85,6 +85,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Notification> Notifications => Set<Notification>();
 
+    public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
+
     public DbSet<WhiteboardSnapshot> WhiteboardSnapshots => Set<WhiteboardSnapshot>();
 
     public DbSet<AiConversation> AiConversations => Set<AiConversation>();
@@ -173,6 +175,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<ChatAttachment> IAppDbContext.ChatAttachments => ChatAttachments;
 
     IQueryable<Notification> IAppDbContext.Notifications => Notifications;
+
+    IQueryable<DeviceToken> IAppDbContext.DeviceTokens => DeviceTokens;
 
     IQueryable<WhiteboardSnapshot> IAppDbContext.WhiteboardSnapshots => WhiteboardSnapshots;
 
