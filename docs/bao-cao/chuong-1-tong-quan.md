@@ -23,10 +23,15 @@ Nhu cầu học thêm và học trực tuyến tại Việt Nam tăng nhanh, nh�
 5. Ứng dụng web React và ứng dụng di động Flutter cho các luồng chính.
 6. Trợ giảng AI cục bộ: hỏi đáp streaming với ba chế độ (gợi ý, giải thích, trả lời), RAG có trích dẫn, sinh quiz/flashcard/tóm tắt/kế hoạch học tập, gợi ý gia sư bằng embedding, chuyển giọng nói thành văn bản.
 7. Kiểm thử tự động ở ba lớp (unit, integration, E2E) và đo hiệu năng.
+8. Các chức năng mở rộng nhóm *Should/Could* làm trong đợt hoàn thiện: đăng nhập Google, gamification (XP, cấp, huy hiệu), bài tập có AI chấm sơ bộ, mã giảm giá, blog công khai, Quiz Battle (đấu trắc nghiệm realtime 1-1).
+9. Bảo mật nâng cao: thu hồi access token tức thì khi khoá tài khoản hoặc đặt lại mật khẩu, refresh token qua cookie HttpOnly (tuỳ chọn, mặc định tắt).
 
 ## 1.3. Phạm vi và đối tượng sử dụng
 
-Phân loại chức năng theo MoSCoW lấy từ `docs/YEU-CAU.md`. Các chức năng nhóm *Must* đã được cài đặt ở mức demo được; một số chức năng nhóm *Should* (phòng học, bài tập, mã giảm giá, gamification) chỉ được làm một phần (phòng học có; bài tập, mã giảm giá và gamification chưa làm). Nhóm *Could* (Quiz Battle, blog, đa ngôn ngữ) nằm ngoài phạm vi. Mục 4.7 nêu đầy đủ các hạn chế.
+Phân loại chức năng theo MoSCoW lấy từ `docs/YEU-CAU.md`. Các chức năng nhóm *Must* đã được cài đặt ở mức demo được. Nhóm *Should* làm gần đủ: phòng học (video, bảng trắng), bài tập (giao, nộp, AI chấm sơ bộ chỉ để tham khảo, gia sư chấm cuối), mã giảm giá và gamification (XP, cấp, huy hiệu). Nhóm *Could* làm hai trong ba mục: blog công khai và Quiz Battle realtime; đa ngôn ngữ chưa làm. Đăng nhập Google có trên web và mobile nhưng chưa thử với Client ID thật. Mục 4.7 nêu đầy đủ các hạn chế.
+
+![Hình 1.1](../screenshots/gamification/thanh-tich-1440-sang.png)
+> [Hình 1.1: Trang thành tích của học viên (XP, cấp, huy hiệu), một trong các chức năng mở rộng của đợt hoàn thiện] — tệp: docs/screenshots/gamification/thanh-tich-1440-sang.png
 
 | Tác nhân | Mô tả |
 |---|---|
@@ -36,12 +41,12 @@ Phân loại chức năng theo MoSCoW lấy từ `docs/YEU-CAU.md`. Các chức 
 | Quản trị | Duyệt gia sư, quản lý người dùng, xử lý khiếu nại, rút tiền, đối soát |
 | Trợ giảng AI | Tác nhân hệ thống chạy cục bộ (Ollama), hỗ trợ học viên và gia sư |
 
-Ngoài phạm vi của đồ án: triển khai thương mại, thanh toán tiền thật, thông báo đẩy FCM, đăng nhập Google trên giao diện web, và mọi dịch vụ AI đám mây.
+Ngoài phạm vi của đồ án: triển khai thương mại, thanh toán tiền thật, thông báo đẩy FCM, đa ngôn ngữ, và mọi dịch vụ AI đám mây.
 
 ## 1.4. Phương pháp thực hiện
 
-- **Phát triển theo giai đoạn** (`docs/ROADMAP.md`): 9 giai đoạn từ khởi tạo (giai đoạn 0) đến hoàn thiện và triển khai (giai đoạn 8). Mỗi giai đoạn có kế hoạch trong `docs/plans/`, tiêu chí xong, và nhật ký kết quả trong `docs/PROGRESS.md`. Tại thời điểm viết, giai đoạn 0 đến 7 đã hoàn thành; giai đoạn 8 đang thực hiện.
-- **Ghi quyết định kiến trúc** bằng 14 ADR (`docs/adr/`), mỗi ADR nêu bối cảnh, quyết định và hệ quả.
+- **Phát triển theo giai đoạn** (`docs/ROADMAP.md`): 9 giai đoạn từ khởi tạo (giai đoạn 0) đến hoàn thiện và triển khai (giai đoạn 8). Mỗi giai đoạn có kế hoạch trong `docs/plans/`, tiêu chí xong, và nhật ký kết quả trong `docs/PROGRESS.md`. Tại thời điểm viết (2026-11-23), giai đoạn 0 đến 7 đã hoàn thành; giai đoạn 8 đang thực hiện (đã triển khai thật lên Neon, Render, Cloudflare Pages, còn một số việc dở nêu ở mục 4.7). Sau giai đoạn 8, nhánh `hoan-thien-do-an` bổ sung các chức năng mở rộng ở trên.
+- **Ghi quyết định kiến trúc** bằng 18 ADR (`docs/adr/`), mỗi ADR nêu bối cảnh, quyết định và hệ quả.
 - **Kiểm thử đi kèm tính năng**: handler có unit test, endpoint có integration test chạy trên PostgreSQL thật (Testcontainers), màn hình quan trọng có widget test hoặc E2E Playwright.
 - **Rà soát độc lập**: cuối mỗi giai đoạn chạy rà soát mã (code review) và rà soát bảo mật theo OWASP Top 10; các mục phát hiện và cách sửa được ghi trong `docs/PROGRESS.md`.
 - **Đo lường thay vì ước đoán**: chất lượng RAG đo bằng bộ đánh giá `ai/eval`, độ trễ AI đo bằng `ai/scripts/bench-ttft.ps1`, hiệu năng API đo bằng k6 (`perf/`). Báo cáo này chỉ trích các số đó và ghi rõ cấu hình máy đo.

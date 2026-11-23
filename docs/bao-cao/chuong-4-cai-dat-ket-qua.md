@@ -1,6 +1,6 @@
 # Chương 4. Cài đặt và kết quả
 
-Mọi con số trong chương được trích từ `docs/PROGRESS.md`, `docs/adr/0014-model-va-phan-cung.md` và `perf/results/*.json` (tóm tắt ở `perf/README.md`), kèm thời điểm và cấu hình máy đo. Không có số nào được ước lượng hay làm tròn thêm. Chỗ nào chưa đo, báo cáo ghi "chưa đo".
+Mọi con số trong chương được trích từ `docs/PROGRESS.md`, `docs/BAO-CAO-DEM.md`, `docs/adr/0014-model-va-phan-cung.md` và `perf/results/*.json` (tóm tắt ở `perf/README.md`), kèm thời điểm và cấu hình máy đo. Không có số nào được ước lượng hay làm tròn thêm. Chỗ nào chưa đo, báo cáo ghi "chưa đo".
 
 ## 4.1. Môi trường phát triển và cấu hình máy đo
 
@@ -27,10 +27,18 @@ mobile/    Flutter (Riverpod, go_router, dio)
 ai/        Modelfile, prompt, kiểm duyệt, dữ liệu eval (ai/eval), script (bench TTFT, offline smoke)
 infra/     docker-compose (postgres+pgvector, ollama, mailpit), compose offline/perf, Dockerfile
 perf/      kịch bản k6, SQL phóng to dữ liệu, kết quả JSON
-docs/      yêu cầu, roadmap, 14 ADR, sơ đồ, tiến độ, báo cáo
+docs/      yêu cầu, roadmap, 18 ADR, sơ đồ, tiến độ, báo cáo
 ```
 
-Có 18 EF Core migration (từ `InitialSchema` đến `Phase8DocumentUniqueSha`). Hạ tầng dựng được bằng `docker compose -f infra/docker-compose.yml up -d`; các bước chi tiết ở Phụ lục.
+Có 24 EF Core migration (từ `InitialSchema` đến `AddQuizBattle`; năm migration cuối `AddGamification`, `AddAssignments`, `AddCoupons`, `AddBlogPosts`, `AddQuizBattle` **chưa áp lên Neon và CSDL dev**). Hạ tầng dựng được bằng `docker compose -f infra/docker-compose.yml up -d`; các bước chi tiết ở Phụ lục.
+
+### 4.2.1. Môi trường triển khai thực tế (miễn phí)
+
+Theo `docs/PROGRESS.md` (mục "Triển khai cloud thật", 2026-11-15..16) và `docs/ROADMAP.md` (cập nhật 2026-11-22): cơ sở dữ liệu **Neon** (bật `vector` 0.8.7 và `btree_gist`, áp toàn bộ migration bằng bundle); API **Render** (service `tutorplatform-api`, chuỗi kết nối pooled, `Seed__Demo=true`); web **Cloudflare Pages** (project `tutorplatform`, tải lên bằng wrangler, CSP sinh lúc build). Đã kiểm: `/health` (trạng thái Degraded vì AI ngoại tuyến), `/api/config` 200, đăng nhập admin và 6 tài khoản demo 200, 12 gia sư, đăng nhập trên web thật không lỗi console. Sự cố đã xử lý: địa chỉ Pages khác dự đoán (sửa `App__WebBaseUrl` và CORS), mật khẩu admin seed lệch (tạo lại).
+
+**Chưa làm** (nêu thẳng): VNPay sandbox thật (chưa khai IPN, chưa chạy giao dịch); Cloudflare Tunnel nên AI trên cloud ngoại tuyến; Brevo (email); GitHub secrets cho `deploy.yml`; phát hành APK qua GitHub Releases; Cloudinary, FCM, Sentry; chưa xác minh `ForwardLimit` (mục M2) và SSE qua proxy thật. Bản cloud hiện **chưa có các chức năng mới** vì 5 migration chưa áp. Vì vậy ROADMAP vẫn ghi giai đoạn 8 là "đang làm". Buổi bảo vệ chạy trên máy bằng `docs/CHAY-DEMO-LOCAL.md`.
+
+> [Hình 4.1: Trang web chạy trên Cloudflare Pages và `/health` của API trên Render] — tệp: CHƯA CÓ (cần chụp, xem danh-sach-hinh-can-chen.md mục 3)
 
 ## 4.3. Kết quả cài đặt: ảnh màn hình
 
@@ -90,12 +98,42 @@ Có 18 EF Core migration (từ `InitialSchema` đến `Phase8DocumentUniqueSha`)
 
 ### 4.3.6. Mobile: trợ giảng AI (giai đoạn 7), **không phải ảnh emulator**
 
+
 | | |
 |---|---|
 | ![Trợ giảng](../screenshots/phase-7/mobile-tro-giang-thread-sang.png) | ![Trích dẫn](../screenshots/phase-7/mobile-tro-giang-trich-dan-sang.png) |
 | Hội thoại trợ giảng | Trích dẫn nguồn |
 
 Các ảnh mobile trong `docs/screenshots/phase-7/` là ảnh *golden* sinh từ widget test, **không phải ảnh chụp trên emulator hay điện thoại thật**: emulator Pixel_8 không khởi động được ở giai đoạn 7 (adb báo `offline` sau khoảng 10 phút, máy 16 GB RAM). Ảnh chụp thật của các màn hình AI trên mobile **chưa có**.
+
+### 4.3.7. Chức năng mở rộng của đợt hoàn thiện
+
+Các ảnh dưới đây của web chụp bằng Playwright; ảnh mobile là ảnh *golden* sinh từ widget test 390×844, **không phải ảnh chụp trên emulator** (emulator Pixel_8 không khởi động được). Ảnh mobile của các chức năng này trên thiết bị thật **chưa có**.
+
+| | |
+|---|---|
+| ![Thành tích](../screenshots/gamification/thanh-tich-1440-sang.png) | ![Thành tích mobile](../screenshots/gamification/mobile-sang.png) |
+| Thành tích: XP, cấp, huy hiệu (web) | Thành tích (mobile, golden) |
+| ![Danh sách bài tập](../screenshots/bai-tap/danh-sach-1440-sang.png) | ![Bài tập gia sư](../screenshots/bai-tap/chi-tiet-gia-su-1440-sang.png) |
+| Danh sách bài tập của học viên | Chi tiết bài tập phía gia sư: điểm AI tham khảo và chấm cuối |
+| ![Đặt lịch có mã](../screenshots/ma-giam-gia/dat-lich-co-ma-1440-sang.png) | ![Mã giảm giá mobile](../screenshots/ma-giam-gia/mobile-xem-lai-co-ma-sang.png) |
+| Đặt lịch có mã giảm giá (web) | Bước xem lại có mã (mobile, golden) |
+| ![Quản trị mã](../screenshots/ma-giam-gia/quan-tri-sua-ma-1440-sang.png) | ![Blog](../screenshots/blog/bai-viet-1440-sang.png) |
+| Quản trị: sửa mã giảm giá | Bài viết blog |
+| ![Quiz Battle sảnh](../screenshots/quiz-battle/web-sanh-1440-sang.png) | ![Quiz Battle phòng chờ](../screenshots/quiz-battle/web-phong-cho-1440-sang.png) |
+| Quiz Battle: sảnh | Quiz Battle: phòng chờ |
+| ![Phòng học mobile](../screenshots/mobile-ai/phong-hoc-ngan-tro-giang-sang.png) | ![Trình xem PDF](../screenshots/mobile-ai/trinh-xem-pdf-sang.png) |
+| Ngăn trợ giảng trong phòng học (mobile, golden) | Trình xem tài liệu PDF (mobile, golden) |
+
+> [Hình 4.2: Gamification: thành tích web và mobile] — tệp: docs/screenshots/gamification/thanh-tich-1440-sang.png, docs/screenshots/gamification/mobile-sang.png
+> [Hình 4.3: Bài tập: danh sách học viên, chi tiết gia sư] — tệp: docs/screenshots/bai-tap/danh-sach-1440-sang.png, docs/screenshots/bai-tap/chi-tiet-gia-su-1440-sang.png
+> [Hình 4.4: Mã giảm giá: đặt lịch có mã (web, mobile), quản trị sửa mã] — tệp: docs/screenshots/ma-giam-gia/dat-lich-co-ma-1440-sang.png, docs/screenshots/ma-giam-gia/mobile-xem-lai-co-ma-sang.png, docs/screenshots/ma-giam-gia/quan-tri-sua-ma-1440-sang.png
+> [Hình 4.5: Blog: bài viết] — tệp: docs/screenshots/blog/bai-viet-1440-sang.png
+> [Hình 4.6: Quiz Battle: sảnh và phòng chờ] — tệp: docs/screenshots/quiz-battle/web-sanh-1440-sang.png, docs/screenshots/quiz-battle/web-phong-cho-1440-sang.png
+> [Hình 4.7: Mobile: ngăn trợ giảng trong phòng học và trình xem tài liệu] — tệp: docs/screenshots/mobile-ai/phong-hoc-ngan-tro-giang-sang.png, docs/screenshots/mobile-ai/trinh-xem-pdf-sang.png
+> [Hình 4.8: Nâng cấp giao diện: so sánh trước và sau (trang tìm gia sư)] — tệp: docs/screenshots/nang-cap-ui/tim-gia-su-1440-sang-truoc.png, docs/screenshots/nang-cap-ui/tim-gia-su-1440-sang-sau.png
+> [Hình 4.9: Quiz Battle trên mobile: sảnh và câu hỏi] — tệp: docs/screenshots/quiz-battle/mobile-sanh-sang.png, docs/screenshots/quiz-battle/mobile-cau-hoi-sang.png
+> [Hình 4.10: Màn hình mới chạy trên Android emulator hoặc thiết bị thật] — tệp: CHƯA CÓ (cần chụp, xem danh-sach-hinh-can-chen.md mục 4)
 
 ## 4.4. Kết quả kiểm thử
 
@@ -124,11 +162,30 @@ Các bộ phía client, chạy lại ngày 2026-11-15 (cuối đợt nâng cấp
 
 Kiểm tra chập chờn: giai đoạn 7 chạy lặp 3 lần nhóm AI (unit 42 + integration 140) và 2 lần `AssistantGeneratorTests` + `AiConversationTests`, đều đạt. Giai đoạn 3 ghi chạy nhiều lần không chập chờn, kèm kiểm thử ngẫu nhiên 3 seed × 150 thao tác đối chiếu mô hình tiền độc lập. Giai đoạn 5 ghi nhận một test đồng thời hoàn tiền từng fail một lần rồi đạt khi chạy lại; mục này được ghi là cần theo dõi.
 
+### 4.4.1b. Lần chạy toàn nhánh sau đợt hoàn thiện
+
+Số liệu lấy nguyên văn từ `docs/BAO-CAO-DEM.md` và `docs/PROGRESS.md` (backend chạy bằng `backend/scripts/test-in-docker.sh`, lọc `Category!=AI`).
+
+| Bộ test | Số liệu | Ghi chú |
+|---|---|---|
+| Backend `UnitTests` | 1595 đạt | Sau khi thêm blog (lần chạy ngay trước đó, HEAD `4610bc8`: 1544) |
+| Backend `IntegrationTests` | 944 đạt | Lần trước: 921 |
+| Backend `AiEvalTests` (không cần Ollama) | 26 đạt | 0 lỗi, 0 bỏ qua |
+| Web Vitest | 535 đạt | `lint`, `format:check`, `tsc -b` và build production sạch |
+| Mobile `flutter test` | 689 đạt, 18 bỏ qua | Lần chạy trước blog; bỏ qua là golden gắn nhãn `screenshots`. `dart format` và `flutter analyze` sạch |
+| Web Playwright E2E | 77/77 (gồm axe WCAG AA sáng và tối cho `/thanh-tich`, `/bai-tap`, `/gia-su-cua-toi/bai-tap`, `/quan-tri/ma-giam-gia`, `/dang-nhap`); `playwright.pages.config.ts` 5/5 | API trong Docker, `AI__Provider=Fake`; chạy **trước** khi có blog |
+
+> [Hình 4.11: Kết quả chạy `backend/scripts/test-in-docker.sh`, `npm run test`, `flutter test` (đầu ra terminal)] — tệp: CHƯA CÓ (cần chụp, xem danh-sach-hinh-can-chen.md mục 5)
+
+**Điều chưa có số liệu mới**: Quiz Battle có test (unit và integration phía backend, Vitest phía web, widget và golden phía mobile theo nội dung các commit) nhưng báo cáo chưa ghi lần chạy toàn nhánh sau Quiz Battle; E2E axe cho `/blog`, `/blog/:slug`, `/quan-tri/blog` đã viết nhưng chưa chạy với backend thật; mobile chưa chạy lại sau blog và Quiz Battle trong lần đếm này; CI trên GitHub chưa chạy lại vì chưa push. Cần chạy `/check` trước khi nộp để có số cuối cùng.
+
 ### 4.4.2. Luồng tích hợp tiêu biểu
 
 - `Phase2FlowTests`: tìm → đặt → hoàn thành → đánh giá.
 - `Phase3FlowTests`: VNPay IPN, ví, cổng giả lập.
 - `Phase4FlowTests`: hai `HubConnection` thật qua TestServer.
+- Mã giảm giá: đặt song song 6 yêu cầu khi mã còn 2 lượt thì đúng 2 thành công; sổ cái vẫn cân bằng và kiểm toàn vẹn sạch với buổi có mã (`PromotionExpense`).
+- Thu hồi access token: 100 lần kiểm cho 1 truy vấn nhờ cache; 20 request HTTP tối đa 1 truy vấn; khoá tài khoản làm token cũ nhận 401.
 - Kiểm thử đồng thời: đặt lịch song song (phát hiện và sửa deadlock `40P01` ở giai đoạn 2), IPN lặp, hoàn tiền đồng thời.
 
 ### 4.4.3. Rà soát mã và bảo mật theo giai đoạn
@@ -143,6 +200,8 @@ Mỗi giai đoạn có rà soát mã và rà soát bảo mật độc lập; m�
 | 5 | Tin chat thiếu khi quay lại; chia sẻ màn hình không dừng khi rời phòng; hỏng khi không có camera |
 | 6 | Đăng xuất không thu hồi refresh token; race đăng xuất/refresh; rời màn chat khi đang gửi; token JWT bị ghi ra logcat (phát hiện khi chạy emulator) |
 | 7 | Phạm vi tài liệu RAG chỉ booking đã thanh toán và mặc định chỉ tài liệu của mình; rate limit theo người dùng; luồng SSE bị ngắt lưu `Cancelled`; XSS/link trong câu trả lời |
+
+Đợt hoàn thiện: bảo mật L1 (thu hồi access token) và M1 (refresh cookie HttpOnly, tuỳ chọn) đã cài và có test (ADR 0017); chưa chạy lại bộ quét bảo mật tự động cho mã mới và chưa kiểm cookie refresh trên trình duyệt thật.
 
 Giai đoạn 8 (`docs/security-audit-phase-8.md`): 0 Nghiêm trọng, 0 Cao, 2 Trung bình (một mục chưa xác minh), 13 Thấp; các quét NuGet, npm, osv-scanner, gitleaks (8 dương tính giả) và trivy không thấy lỗ hổng mức Cao trở lên. Tóm tắt đầy đủ và giới hạn của lần rà soát ở mục 3.8. Đây là kết quả rà soát; các mục Trung bình/Thấp chưa được ghi nhận là đã sửa.
 
@@ -226,7 +285,7 @@ Phần này liệt kê thẳng những điều **chưa đạt hoặc chưa làm*
 
 - **TTFT < 3 s chưa đạt** trên GPU 4 GB: 7B nóng p50 9,25 s, 3B nóng p50 3,55 s (mục 4.5.2). Chưa có số đo trên GPU 8 GB.
 - **Offline lớp (c)** (tắt Wi-Fi thật) chưa làm; mới có lớp (a) test tự động và lớp (b) mạng Docker cô lập.
-- **Triển khai cloud chưa thực hiện**: chưa có tài khoản Neon, Render, Cloudflare, chưa chạy `deploy.yml`, chưa phát hành APK; mới có cấu hình (`render.yaml`, `infra/Dockerfile.*`, `.github/workflows/`) và checklist (`docs/DEPLOY-CHECKLIST.md`). Chưa có `IFileStorage` Cloudinary, Sentry, FCM trong mã. Buổi bảo vệ chạy hoàn toàn trên máy.
+- **Triển khai cloud chưa hoàn tất**: đã chạy thật trên Neon, Render, Cloudflare Pages (mục 4.2.1) nhưng chưa có bản mới (5 migration chưa áp), chưa VNPay sandbox thật, Cloudflare Tunnel, Brevo, GitHub secrets cho `deploy.yml`, phát hành APK; chưa có `IFileStorage` Cloudinary, Sentry, FCM trong mã. Buổi bảo vệ chạy hoàn toàn trên máy (`docs/CHAY-DEMO-LOCAL.md`).
 - **Ảnh emulator cho màn hình AI trên mobile chưa chụp**; ảnh mobile giai đoạn 7 là ảnh golden từ widget test (mục 4.3.6). Emulator không khởi động được ở giai đoạn 7.
 - Rà soát bảo mật giai đoạn 8 còn 2 mục Trung bình và 13 mục Thấp chưa ghi nhận đã sửa; chưa chạy DAST; chưa kiểm hành vi trên Render/Neon thật (mục 3.8).
 - Độ chính xác nhận dạng tiếng Việt của Whisper `base` **chưa đo**: tệp mẫu `cau-hoi-mau.wav` không có giọng người thật nên văn bản rỗng.
@@ -236,9 +295,15 @@ Phần này liệt kê thẳng những điều **chưa đạt hoặc chưa làm*
 
 - Thanh toán chưa thử với tài khoản VNPay sandbox thật; hoàn tiền qua API VNPay, `querydr`, chi hộ tự động nằm trong backlog. Rút tiền do admin duyệt chuyển khoản tay.
 - Video/audio hai chiều WebRTC chưa kiểm với camera/micro vật lý và qua NAT/TURN (chỉ có STUN; có link Jitsi dự phòng). Trên emulator, ICE không nối vì web gửi địa chỉ mDNS.
-- Đăng nhập Google chưa có trên web; thông báo đẩy FCM chưa có; mobile của gia sư ở mức tối thiểu, quản trị chỉ có màn "dùng web".
+- Đăng nhập Google có trên web và mobile nhưng chưa thử với Client ID thật; thông báo đẩy FCM chưa có; mobile của gia sư ở mức tối thiểu, quản trị chỉ có màn "dùng web".
 - Trạng thái phòng học, presence và limiter nằm trong bộ nhớ, chỉ đúng với một instance (Redis backplane là backlog).
-- Chưa có: bài tập và chấm bài, mã giảm giá, gamification, viewer tài liệu ngay trong ứng dụng; hoãn: một số mục trong kế hoạch giai đoạn 7 (T4/L3).
+- Mobile: trình xem tài liệu PDF/DOCX chỉ xem được các đoạn đã trích dẫn (backend chưa có endpoint liệt kê đoạn); hoãn: một số mục trong kế hoạch giai đoạn 7 (T4/L3).
+- Chức năng mới chưa chạy trên emulator hay thiết bị thật; chưa build lại APK ký bằng keystore mới.
+- AI chấm bài tập: prompt chấm chưa có eval chất lượng, chưa thử với Ollama thật; điểm AI chỉ để tham khảo.
+- Mã giảm giá: học viên luôn trả tối thiểu 10.000 đồng, mỗi lịch một mã, IPN đến muộn không khôi phục lượt mã; chưa thử với VNPay sandbox thật.
+- Thu hồi token: kết nối SignalR đang mở không bị cắt; token phát hành trước khi có claim `sst` sống tới hết 15 phút. Refresh cookie chưa thử trên trình duyệt thật và mặc định tắt.
+- Quiz Battle: trạng thái sống chỉ ở một instance; API khởi động lại giữa trận thì mất trận đó.
+- Blog: CSP mở `img-src https:` để hiện ảnh bìa từ host bất kỳ; blog trên mobile chỉ đọc.
 - Chưa đo độ phủ mã; chưa có biểu mẫu trường nên báo cáo chưa xuất sang Word.
 
 **Chất lượng AI**

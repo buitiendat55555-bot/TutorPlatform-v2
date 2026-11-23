@@ -59,6 +59,32 @@ E2E Playwright cần `web/.env.e2e` sao chép từ `web/.env.e2e.example`.
 
 Backend chạy bằng `dotnet run --launch-profile http` (nghe 0.0.0.0), đặt `Payments__Simulator__BaseUrl=http://10.0.2.2:5080`; build `flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:5080` rồi cài lên emulator bằng adb. Chi tiết ở `mobile/README.md`.
 
+## E2. Script chạy demo cục bộ (quay video)
+
+Một lệnh dựng PostgreSQL, Mailpit, API, web (nginx) trong compose project riêng `tpdemo`, kiểm Ollama và model, seed dữ liệu demo (chi tiết ở `docs/CHAY-DEMO-LOCAL.md`):
+
+```bash
+bash infra/scripts/demo-local.sh --pull-models   # lần đầu
+bash infra/scripts/demo-local.sh                 # các lần sau; --reset để seed lại, --down để dừng
+```
+
+> [Hình P.1: Đầu ra của `infra/scripts/demo-local.sh` khi dựng xong và trang web trên cổng 5174] — tệp: CHƯA CÓ (cần chụp, xem danh-sach-hinh-can-chen.md mục 6)
+
+Web http://localhost:5174, API http://localhost:5081, Mailpit http://localhost:8126. Bí mật sinh ngẫu nhiên một lần và lưu ngoài repo (`C:\DoAn\keys\demo-local.env`); thanh toán dùng cổng giả lập. Trên máy GPU 4 GB nên dùng model 3B (xem ADR 0014).
+
+## E3. Build APK release ký bằng keystore riêng
+
+Keystore nằm ngoài repo; thông tin ký đọc từ tệp env (4 biến `TP_KEYSTORE_FILE`, `TP_KEYSTORE_PASSWORD`, `TP_KEY_ALIAS`, `TP_KEY_PASSWORD`), script không in mật khẩu và không ghi gì vào repo:
+
+```bash
+API_BASE_URL=https://<api-cua-ban> GOOGLE_SERVER_CLIENT_ID=<client-id-web-tuy-chon> \
+  mobile/scripts/build-release-apk.sh [duong/dan/ra/file.apk]
+```
+
+> [Hình P.2: Kết quả `apksigner verify --print-certs` của APK release đã ký] — tệp: CHƯA CÓ (cần build và chụp, xem danh-sach-hinh-can-chen.md mục 7)
+
+Trạng thái: keystore đã tạo và kiểm bằng `keytool`; **chưa build lại APK ký sau các tính năng mới** và chưa phát hành qua GitHub Releases.
+
 ## F. Chạy offline (chứng minh AI cục bộ)
 
 `infra/docker-compose.offline.yml` dựng PostgreSQL, Ollama và API trong mạng Docker `internal: true`; kịch bản `ai/scripts/offline-smoke.sh` kiểm các bước và lưu nhật ký (mẫu: `docs/screenshots/phase-7/offline-smoke.txt`). Cách làm lớp (c) tắt Wi-Fi thật nằm ở ADR 0014 (chưa thực hiện).

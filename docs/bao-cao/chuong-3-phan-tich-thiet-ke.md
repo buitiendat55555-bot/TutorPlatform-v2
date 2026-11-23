@@ -14,7 +14,7 @@ Yêu cầu chi tiết ở `docs/YEU-CAU.md`. Bảng dưới tóm tắt các nhó
 
 | Nhóm | Nội dung | Tình trạng |
 |---|---|---|
-| Xác thực | Đăng ký, đăng nhập, quên mật khẩu, JWT + refresh token xoay vòng, 3 vai trò | Đã làm; đăng nhập Google có endpoint backend, web chưa có nút |
+| Xác thực | Đăng ký, đăng nhập, quên mật khẩu, JWT + refresh token xoay vòng, 3 vai trò, thu hồi access token (claim `sst`), refresh cookie HttpOnly tuỳ chọn | Đã làm; đăng nhập Google có trên backend, web và mobile (chưa thử Client ID thật); chế độ cookie mặc định tắt |
 | Hồ sơ gia sư | Thông tin, môn/cấp, bằng cấp (PDF/JPEG/PNG), video giới thiệu, admin duyệt | Đã làm |
 | Tìm kiếm | Lọc môn/cấp/giá/sao/hình thức/khu vực/từ khoá, 5 kiểu sắp xếp, phân trang | Đã làm |
 | Đặt lịch | Đơn lẻ và định kỳ hằng tuần (tối đa 12 tuần), xác nhận/từ chối, huỷ theo chính sách 24 giờ, nhắc lịch, đánh giá | Đã làm |
@@ -23,7 +23,12 @@ Yêu cầu chi tiết ở `docs/YEU-CAU.md`. Bảng dưới tóm tắt các nhó
 | Web | Trang công khai, học viên, gia sư, quản trị | Đã làm |
 | Mobile | Đăng nhập, tìm gia sư, đặt lịch, thanh toán WebView, lịch học, chat, thông báo, trợ giảng AI | Đã làm; gia sư ở mức tối thiểu, quản trị chỉ có màn "dùng web"; chưa có FCM |
 | Trợ giảng AI | Hỏi đáp streaming 3 chế độ, RAG có trích dẫn, quiz/flashcard/tóm tắt/kế hoạch, gợi ý gia sư, giọng nói, giới hạn và kiểm duyệt | Đã làm; TTFT chưa đạt mục tiêu (mục 4.5) |
-| Should/Could | Bài tập, mã giảm giá, gamification, Quiz Battle, blog | Chưa làm |
+| Gamification | XP, cấp độ, huy hiệu (`GET /api/gamification/me`) | Đã làm (backend, web, mobile) |
+| Bài tập | Giao, nộp, AI chấm sơ bộ (chỉ tham khảo), gia sư chấm cuối | Đã làm (backend, web, mobile); chất lượng chấm của AI chưa có eval |
+| Mã giảm giá | Áp khi đặt lịch, nền tảng chịu phần giảm, admin quản lý | Đã làm (backend, web, mobile); chưa thử với VNPay sandbox thật |
+| Blog công khai | Danh sách, chi tiết Markdown an toàn, admin CRUD | Đã làm (web đủ; mobile chỉ đọc) |
+| Quiz Battle | Đấu trắc nghiệm realtime 1-1, bảng xếp hạng, admin ngân hàng câu hỏi | Đã làm (backend, web, mobile) |
+| Đa ngôn ngữ | Nhóm *Could* | Chưa làm |
 
 ### 3.1.3. Yêu cầu phi chức năng
 
@@ -231,7 +236,7 @@ flowchart TB
 
 *Nguồn: `docs/diagrams/kien-truc.md`, sơ đồ 1.*
 
-Ba hub: `/hubs/chat`, `/hubs/notifications`, `/hubs/classroom`. Media video đi thẳng giữa hai client (ADR 0009).
+Bốn hub: `/hubs/chat`, `/hubs/notifications`, `/hubs/classroom` và `/hubs/quiz-battle` (mục 3.5.11). Media video đi thẳng giữa hai client (ADR 0009).
 
 ### 3.3.2. Các lớp Clean Architecture
 
@@ -749,6 +754,146 @@ erDiagram
 - `document_chunks.embedding vector(768)` với chỉ mục HNSW cosine (ADR 0013); `learning_documents` duy nhất theo (chủ sở hữu, booking, SHA-256) để chống nạp trùng (migration `Phase8DocumentUniqueSha`).
 - `refresh_tokens.token_hash` duy nhất, nhóm theo `family_id` (ADR 0002).
 
+### 3.4.6. Gamification, bài tập, mã giảm giá, blog, Quiz Battle
+
+Năm migration của đợt hoàn thiện (`AddGamification`, `AddAssignments`, `AddCoupons`, `AddBlogPosts`, `AddQuizBattle`) thêm 10 bảng và các cột giảm giá của `bookings`, `booking_sessions`. Tên bảng và cột dưới đây đã đối chiếu với các tệp migration.
+
+```mermaid
+erDiagram
+    users ||--o{ xp_events : "nhận XP"
+    users ||--o{ user_badges : "có huy hiệu"
+    bookings ||--o{ assignments : "có bài tập"
+    tutor_profiles ||--o{ assignments : "giao"
+    users ||--o{ assignments : "giao, nộp"
+    coupons ||--o{ coupon_redemptions : "lượt dùng"
+    users ||--o{ coupon_redemptions : "dùng mã"
+    bookings ||--o| coupon_redemptions : "tối đa một lượt"
+    coupons ||--o{ bookings : "áp cho"
+    users ||--o{ blog_posts : "admin viết"
+    users ||--o{ quiz_battle_matches : "chủ phòng"
+    quiz_battle_matches ||--|{ quiz_battle_participants : "hai ghế"
+    users ||--o{ quiz_battle_participants : "chơi"
+    quiz_battle_matches ||--o{ quiz_battle_answers : "đáp án từng câu"
+    quiz_battle_questions ||--o{ quiz_battle_answers : "câu được hỏi"
+    users ||--o{ quiz_battle_answers : "trả lời"
+
+    xp_events {
+        uuid id PK
+        uuid user_id FK
+        string kind "SessionCompleted, ReviewGiven, AssignmentSubmitted, AssignmentGraded, QuizBattlePlayed, QuizBattleWon"
+        int points
+        uuid ref_id "UK với user_id, kind khi khác null: mỗi sự kiện cộng một lần"
+        numeric score "chỉ AssignmentGraded của học viên"
+        timestamptz created_at
+    }
+    user_badges {
+        uuid id PK
+        uuid user_id FK
+        string code "UK với user_id: first_session, first_review, first_battle_win..."
+        timestamptz awarded_at
+    }
+    assignments {
+        uuid id PK
+        uuid booking_id FK
+        uuid tutor_profile_id FK
+        uuid tutor_user_id FK
+        uuid student_id FK
+        string title
+        string instructions
+        timestamptz due_at
+        string status "Open, Submitted, Graded"
+        string submission_text
+        timestamptz submitted_at
+        numeric ai_score "0-10, chỉ tham khảo"
+        string ai_feedback
+        timestamptz ai_graded_at
+        numeric final_score "0-10, gia sư chấm"
+        string tutor_feedback
+        timestamptz graded_at
+    }
+    coupons {
+        uuid id PK
+        string code UK
+        string kind "Percent, Fixed"
+        numeric value
+        numeric max_discount
+        numeric min_order_amount
+        timestamptz valid_from
+        timestamptz valid_until
+        int max_redemptions
+        int per_user_limit
+        bool is_active
+        int redeemed_count "lượt đang giữ"
+    }
+    coupon_redemptions {
+        uuid id PK
+        uuid coupon_id FK
+        uuid user_id FK
+        uuid booking_id FK "UK: mỗi lịch một lượt"
+        numeric discount_amount
+        timestamptz released_at "trả lượt khi lịch huỷ hoặc hết hạn chưa trả tiền"
+    }
+    blog_posts {
+        uuid id PK
+        string slug UK
+        string title
+        string summary
+        string body_markdown "Markdown thuần, server không render HTML"
+        string cover_image_url "chỉ https"
+        string status "Draft, Published"
+        timestamptz published_at
+        uuid author_id FK
+        string tags "mảng văn bản, tối đa 5, chỉ mục GIN"
+    }
+    quiz_battle_questions {
+        uuid id PK
+        string subject_key
+        string grade_level_key
+        string text UK
+        string options "4 lựa chọn"
+        int correct_index "0..3"
+        string explanation
+        bool is_active
+    }
+    quiz_battle_matches {
+        uuid id PK
+        string code UK "6 ký tự"
+        string subject_key "null = trộn môn"
+        int question_count
+        string status "Waiting, InProgress, Finished, Abandoned"
+        bool is_public "phòng ghép nhanh"
+        uuid host_user_id FK
+        timestamptz started_at
+        timestamptz finished_at
+        string end_reason "Completed, OpponentDisconnected, Expired, ServerError"
+    }
+    quiz_battle_participants {
+        uuid id PK
+        uuid match_id FK
+        uuid user_id FK
+        int seat "1 hoặc 2, UK với match_id"
+        int score
+        int correct_count
+        int rank
+        bool is_winner
+    }
+    quiz_battle_answers {
+        uuid id PK
+        uuid match_id FK
+        uuid user_id FK
+        int question_index "UK với match_id, user_id"
+        uuid question_id FK
+        int choice "null = hết giờ"
+        bool is_correct
+        int points
+        int elapsed_ms
+    }
+```
+
+*Nguồn: `docs/diagrams/erd.md`, mục 5; chi tiết ràng buộc ở `docs/erd.md`.*
+
+Ràng buộc bổ sung: `xp_events` duy nhất `(user_id, kind, ref_id)` chống cộng XP hai lần; `coupon_redemptions.booking_id` duy nhất, `bookings.discount_amount` và `booking_sessions.discount_amount` có CHECK trong khoảng `0..amount`; `quiz_battle_participants` duy nhất `(match_id, seat)`; `blog_posts.tags` có chỉ mục GIN. Tổng cộng có 24 EF Core migration. Năm migration mới **chưa áp lên Neon và CSDL dev**.
+
 ## 3.5. Thiết kế luồng nghiệp vụ
 
 ### 3.5.1. Đặt lịch, thanh toán, xác nhận, giải ngân
@@ -1036,6 +1181,262 @@ sequenceDiagram
 
 *Nguồn: `docs/diagrams/seq-tro-giang-rag.md`, sơ đồ 2.*
 
+### 3.5.6. Đăng nhập Google
+
+Học viên hoặc gia sư bấm nút "Tiếp tục với Google" (web dùng Google Identity Services, mobile dùng `google_sign_in` 7); client gửi ID token tới `POST /api/auth/google`, backend kiểm chữ ký và `aud` rồi phát cặp JWT và refresh token như đăng nhập thường. Nút chỉ hiện khi đã cấu hình Client ID và CSP của web chỉ mở thêm nguồn Google khi cấu hình đó có. **Chưa thử với Client ID thật** (cần tạo trong Google Cloud Console, xem `docs/VIEC-CUA-TOI.md`); chỉ có test với bộ kiểm token giả.
+
+> [Hình 3.1: Màn đăng nhập có nút "Tiếp tục với Google" (web, mobile)] — tệp: CHƯA CÓ (cần chụp, xem danh-sach-hinh-can-chen.md mục 1)
+
+### 3.5.7. Gamification: XP, cấp độ, huy hiệu
+
+Mỗi sự kiện học tập cộng XP đúng một lần nhờ chỉ mục duy nhất `(user_id, kind, ref_id)`: hoàn thành buổi +50, đánh giá +10, nộp bài +20, được chấm bài +15 (+30 nếu điểm từ 8), gia sư chấm bài +10, chơi Quiz Battle +10, thắng +25. Cấp = `floor(sqrt(tổng XP / 100)) + 1`. Huy hiệu (`first_session`, `five_sessions`, `first_review`, `first_submission`, `high_scorer`, `first_battle_win`, `tutor_first_session`, `tutor_ten_sessions`) được xét từ số liệu đếm trên `xp_events`. XP và huy hiệu ghi trong cùng giao dịch với sự kiện gốc nên không lệch.
+
+![Hình 3.2](../screenshots/gamification/thanh-tich-1440-sang.png)
+> [Hình 3.2: Trang thành tích: XP, cấp độ, huy hiệu (web)] — tệp: docs/screenshots/gamification/thanh-tich-1440-sang.png
+
+### 3.5.8. Bài tập: giao, nộp, AI chấm sơ bộ, chấm cuối
+
+Gia sư giao bài trong một lịch của mình (học viên nhận thông báo realtime), học viên nộp văn bản (tối đa 8000 ký tự, nộp lại được cho tới khi chấm), có thể gọi AI chấm sơ bộ: mô hình cục bộ trả JSON `{điểm 0-10, nhận xét}` có schema, lưu vào `ai_score`, `ai_feedback` nhưng **không đổi trạng thái** và giao diện ghi rõ chỉ để tham khảo. Điểm chốt (`final_score`, bước 0,5) luôn do gia sư nhập. Lỗi AI (tắt, ngoại tuyến, sai schema) không lưu gì. Concurrency token `xmin` chống ghi đè đồng thời.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor GS as Gia sư
+    actor HV as Học viên
+    participant API as Endpoint
+    participant H as Handler
+    participant AI as IChatClient (Ollama cục bộ)
+    participant DB as PostgreSQL
+    participant X as XP và huy hiệu
+
+    GS->>API: POST /api/bookings/{id}/assignments (title, instructions, dueAt)
+    API->>H: kiểm gia sư sở hữu lịch (chống IDOR)
+    H->>DB: INSERT assignments (Open)
+    H-->>HV: thông báo realtime có bài mới
+
+    HV->>API: PUT /api/assignments/{id}/submission (nội dung tối đa 8000 ký tự)
+    API->>H: kiểm đúng học viên của bài, chưa chấm cuối
+    H->>DB: UPDATE status Submitted, submitted_at
+    H->>X: XP AssignmentSubmitted +20 (một lần mỗi bài)
+    H-->>GS: thông báo bài đã nộp
+
+    opt gia sư hoặc học viên gọi AI chấm sơ bộ
+        GS->>API: POST /api/assignments/{id}/ai-grade
+        API->>H: rate limit AI, kiểm đã nộp và chưa chấm cuối
+        H->>H: AiInputGuard, hạn mức ngày
+        H->>AI: prompt chấm, ép JSON có schema
+        alt AI tắt hoặc ngoại tuyến
+            H-->>GS: 503 ai.disabled hoặc ai.unavailable, không lưu gì
+        else JSON sai schema sau khi thử lại
+            H-->>GS: 502 ai.invalid_output
+        else hợp lệ
+            AI-->>H: điểm 0-10 và nhận xét ngắn
+            H->>DB: ai_score, ai_feedback, ai_graded_at (không đổi trạng thái)
+            H-->>GS: AssignmentDto kèm điểm AI tham khảo
+        end
+    end
+
+    GS->>API: POST /api/assignments/{id}/grade (score 0-10 bước 0,5, feedback)
+    API->>H: chỉ gia sư của bài, bài đã nộp
+    H->>DB: final_score, tutor_feedback, status Graded (xmin chống ghi đè)
+    H->>X: học viên +15 XP, +30 nếu điểm từ 8, gia sư +10 XP (một lần mỗi bài)
+    X->>DB: INSERT xp_events (UK user_id, kind, ref_id), xét huy hiệu
+    H-->>HV: thông báo đã có điểm
+```
+
+*Nguồn: `docs/diagrams/seq-bai-tap.md`.*
+
+![Hình 3.3](../screenshots/bai-tap/giao-bai-1440-sang.png)
+> [Hình 3.3: Gia sư giao bài tập cho học viên (web)] — tệp: docs/screenshots/bai-tap/giao-bai-1440-sang.png
+
+![Hình 3.4](../screenshots/bai-tap/chi-tiet-hoc-vien-1440-sang.png)
+> [Hình 3.4: Chi tiết bài tập phía học viên: bài nộp, điểm AI tham khảo, điểm chốt] — tệp: docs/screenshots/bai-tap/chi-tiet-hoc-vien-1440-sang.png
+
+![Hình 3.5](../screenshots/bai-tap/mobile-cham-diem-gia-su-sang.png)
+> [Hình 3.5: Gia sư chấm điểm trên mobile (ảnh golden từ widget test, không phải emulator)] — tệp: docs/screenshots/bai-tap/mobile-cham-diem-gia-su-sang.png
+
+### 3.5.9. Mã giảm giá và sổ cái PromotionExpense
+
+Quyết định ở [ADR 0016](../adr/0016-ngu-nghia-tien-cua-coupon.md): học viên trả `gross - discount`, gia sư nhận như không có mã, **nền tảng chịu phần giảm**. Phần giảm phân bổ cho từng buổi (`booking_sessions.discount_amount`) để giải ngân và hoàn tiền từng buổi vẫn đúng. Tài khoản hệ thống `PromotionExpense` (loại mới của `ledger_accounts`, được âm) ghi chi phí khuyến mãi trong đúng một journal `Release`, nên mọi journal vẫn cân bằng 0 và kiểm toàn vẹn không đổi. Học viên luôn trả tối thiểu 10.000 đồng. Áp mã nằm trong cùng giao dịch tạo lịch, khoá dòng mã (`FOR NO KEY UPDATE`) nên không vượt số lượt khi đặt song song (có test 6 yêu cầu song song, còn 2 lượt, đúng 2 thành công). Kiểm mã bị giới hạn 10 lần mỗi phút và mọi lỗi dùng chung mã `coupon.not_found` để chống dò mã.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor HV as Học viên
+    participant API as /api/coupons, /api/bookings
+    participant V as ValidateCouponQuery
+    participant H as CreateBookingCommandHandler
+    participant D as Booking (Domain)
+    participant DB as PostgreSQL
+
+    HV->>API: POST /api/coupons/validate (code, tổng tiền)
+    API->>V: Send ValidateCouponQuery
+    V->>DB: đọc mã, kiểm bật, trong hạn, tiền tối thiểu, còn lượt
+    V-->>HV: valid, discountAmount, finalAmount (không giữ lượt, 10 lần mỗi phút)
+    Note over V,HV: mã không có, đã tắt, chưa tới hạn cùng trả coupon.not_found để chống dò mã
+
+    HV->>API: POST /api/bookings (kèm couponCode)
+    API->>H: Send CreateBookingCommand
+    H->>DB: BEGIN, khoá lịch gia sư và học viên (advisory lock)
+    H->>DB: SELECT coupons FOR NO KEY UPDATE (tuần tự hoá mọi lần giữ lượt của mã)
+    H->>H: kiểm lại hiệu lực, per_user_limit, max_redemptions
+    H->>D: Booking.ApplyCoupon, discount = min(tính theo gross, gross - 10.000)
+    D-->>H: discount của lịch, phân bổ theo tỷ lệ cho từng buổi
+    H->>DB: INSERT bookings, booking_sessions, coupon_redemptions, redeemed_count + 1
+    H->>DB: COMMIT
+    H-->>HV: 201, BookingDto có discountAmount, couponCode, payableAmount
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor HV as Học viên
+    participant API as Thanh toán và IPN
+    participant L as EscrowLedger
+    participant J as Job giải ngân
+    participant DB as PostgreSQL
+
+    HV->>API: tạo thanh toán
+    API->>DB: payments.amount = total - discount (số học viên thực trả)
+    HV->>API: trả qua cổng, IPN thành công
+    API->>L: Deposit, MarkPaid
+    L->>DB: journal Deposit: GatewayClearing -(trả), Escrow học viên +(trả)
+    Note over DB: Escrow giữ đúng amount - discount của từng buổi
+    J->>DB: buổi hoàn thành và hết cửa sổ khiếu nại 24 giờ
+    J->>L: Release buổi có mã
+    L->>DB: một journal Release, tổng bằng 0
+    Note over DB: Escrow học viên: -(amount - discount)<br/>Available gia sư: +(amount - phí)<br/>PlatformRevenue: +phí<br/>PromotionExpense: -discount
+```
+
+*Nguồn: `docs/diagrams/seq-ma-giam-gia.md`.*
+
+![Hình 3.6](../screenshots/ma-giam-gia/dat-lich-co-ma-1440-sang.png)
+> [Hình 3.6: Đặt lịch có áp mã giảm giá, hiển thị số phải trả (web)] — tệp: docs/screenshots/ma-giam-gia/dat-lich-co-ma-1440-sang.png
+
+![Hình 3.7](../screenshots/ma-giam-gia/quan-tri-ma-giam-gia-1440-sang.png)
+> [Hình 3.7: Quản trị mã giảm giá] — tệp: docs/screenshots/ma-giam-gia/quan-tri-ma-giam-gia-1440-sang.png
+
+> [Hình 3.8: Trang tài chính quản trị có dòng chi khuyến mãi `promotionsFunded`] — tệp: CHƯA CÓ (cần chụp, xem danh-sach-hinh-can-chen.md mục 2)
+
+Hạn chế: mỗi lịch một mã, mã áp cho cả lịch định kỳ (không theo từng buổi), IPN đến muộn sau khi lịch hết hạn không khôi phục lượt mã; chưa thử với VNPay sandbox thật.
+
+### 3.5.10. Blog công khai
+
+Admin viết bài Markdown (nháp hoặc xuất bản, tối đa 5 thẻ, ảnh bìa chỉ https); khách đọc ở `/blog` và `/blog/:slug`. Server không render HTML: web dùng `react-markdown` 10.1.0 và mobile dùng `flutter_markdown_plus` với HTML thô bị bỏ, liên kết chỉ http, https, mailto, ảnh chỉ https, không dùng WebView. Lưu ý: CSP của web mở `img-src https:` để hiện ảnh bìa từ host bất kỳ (chủ host ảnh thấy IP người xem).
+
+![Hình 3.9](../screenshots/blog/danh-sach-1440-sang.png)
+> [Hình 3.9: Danh sách bài viết blog (web)] — tệp: docs/screenshots/blog/danh-sach-1440-sang.png
+
+![Hình 3.10](../screenshots/blog/quan-tri-1440-sang.png)
+> [Hình 3.10: Quản trị blog] — tệp: docs/screenshots/blog/quan-tri-1440-sang.png
+
+### 3.5.11. Quiz Battle: đấu trắc nghiệm realtime 1-1
+
+Hai học viên đấu 5 câu (20 giây mỗi câu) qua hub `/hubs/quiz-battle`. Quyết định ở [ADR 0018](../adr/0018-quiz-battle.md): **server điều khiển** bằng đồng hồ server (client chỉ đếm ngược từ `deadline`), câu hỏi gửi không kèm đáp án, nhận đáp án lần đầu và trước hạn; điểm 100 cộng thưởng tốc độ tới 50. Trạng thái sống chỉ ở bộ nhớ một instance (mỗi phòng một `SemaphoreSlim`); CSDL chỉ lưu kết quả cuối trong một giao dịch (điểm, hạng, đáp án từng câu, XP, huy hiệu) và `MatchFinished` chỉ phát sau commit. Mất kết nối quá 30 giây bị xử thua và đối thủ không được cộng XP (chống farm bằng hai tài khoản). Cuộc đua vào ghế 2 do chỉ mục duy nhất `(match_id, seat)` phân xử; tối đa 3 trận mở mỗi người. Ngân hàng câu hỏi seed 60 câu tiếng Việt, admin quản lý.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Học viên A (chủ phòng)
+    actor B as Học viên B
+    participant API as REST /api/quiz-battle
+    participant Hub as Hub quiz-battle
+    participant E as QuizBattleEngine
+    participant DB as PostgreSQL
+
+    A->>API: POST /matches (subjectKey) hoặc /matches/quick
+    API->>DB: INSERT quiz_battle_matches (Waiting, mã 6 ký tự), participant ghế 1
+    API-->>A: MatchTicketDto (code)
+    A->>Hub: JoinMatch
+    B->>API: POST /matches/join (code)
+    API->>DB: INSERT participant ghế 2 (UK match_id, seat, người thua cuộc đua nhận 409)
+    API-->>B: MatchTicketDto
+    B->>Hub: JoinMatch
+    Hub-->>A: OpponentJoined
+    A->>Hub: Ready
+    B->>Hub: Ready
+    Hub->>E: cả hai sẵn sàng, bắt đầu trận
+    E-->>A: MatchStarted
+    E-->>B: MatchStarted
+
+    loop mỗi câu (mặc định 5 câu, 20 giây)
+        E-->>A: QuestionStarted (4 lựa chọn, deadline UTC, không có đáp án)
+        E-->>B: QuestionStarted
+        A->>Hub: SubmitAnswer (questionIndex, choice)
+        Hub->>E: nhận lần đầu và trước hạn, chấm 100 + thưởng tốc độ tới 50
+        E-->>B: OpponentAnswered (không lộ lựa chọn)
+        B->>Hub: SubmitAnswer
+        E->>E: đóng câu khi cả hai đã trả lời hoặc hết giờ
+        E-->>A: QuestionResult (đáp án đúng, giải thích, điểm)
+        E-->>B: QuestionResult
+    end
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant E as QuizBattleEngine
+    participant C as CompleteQuizBattleMatchCommand
+    participant DB as PostgreSQL
+    participant Hub as Hub quiz-battle
+    actor A as Học viên A
+    actor B as Học viên B
+
+    E->>C: hết câu cuối, gửi điểm và đáp án từng câu
+    C->>DB: BEGIN
+    C->>DB: UPDATE match Finished, participants (điểm, hạng, is_winner)
+    C->>DB: INSERT quiz_battle_answers, xp_events (chơi +10, thắng +25), user_badges first_battle_win
+    C->>DB: COMMIT (idempotent: trận đã kết thúc thì trả lại kết quả đã lưu)
+    C-->>E: kết quả
+    E->>Hub: phát sau commit
+    Hub-->>A: MatchFinished
+    Hub-->>B: MatchFinished
+    Note over C,DB: lưu lỗi thì thử lại 3 lần rồi báo ServerError, không XP
+
+    alt một bên mất kết nối quá 30 giây giữa trận
+        E->>C: xử thua, end_reason OpponentDisconnected, trận Abandoned
+        Note over C: người còn lại thắng nhưng không cộng XP và không vào bảng xếp hạng (chống farm bằng hai tài khoản)
+        E->>Hub: MatchFinished cho người còn lại
+    else nối lại trong 30 giây
+        A->>Hub: JoinMatch lại, nhận ảnh chụp trạng thái và câu đang mở
+    end
+```
+
+*Nguồn: `docs/diagrams/seq-quiz-battle.md`; hợp đồng sự kiện ở `docs/realtime-contract.md` mục 4.*
+
+![Hình 3.11](../screenshots/quiz-battle/web-cau-hoi-1440-sang.png)
+> [Hình 3.11: Màn câu hỏi của trận Quiz Battle (web)] — tệp: docs/screenshots/quiz-battle/web-cau-hoi-1440-sang.png
+
+![Hình 3.12](../screenshots/quiz-battle/web-tong-ket-1440-sang.png)
+> [Hình 3.12: Tổng kết trận (web)] — tệp: docs/screenshots/quiz-battle/web-tong-ket-1440-sang.png
+
+![Hình 3.13](../screenshots/quiz-battle/mobile-xep-hang-sang.png)
+> [Hình 3.13: Bảng xếp hạng Quiz Battle trên mobile (ảnh golden từ widget test)] — tệp: docs/screenshots/quiz-battle/mobile-xep-hang-sang.png
+
+### 3.5.12. Trạng thái bài tập và trận Quiz Battle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open : gia sư giao bài
+    Open --> Submitted : học viên nộp
+    Submitted --> Submitted : nộp lại, hoặc gọi AI chấm sơ bộ (chỉ ghi ai_score)
+    Submitted --> Graded : gia sư chấm điểm cuối
+    Graded --> [*]
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Waiting : tạo phòng riêng hoặc phòng ghép nhanh
+    Waiting --> InProgress : đủ hai người và cả hai Ready
+    Waiting --> Abandoned : quá 15 phút (Expired)
+    InProgress --> Finished : hết các câu, lưu kết quả và XP
+    InProgress --> Abandoned : một bên mất kết nối quá 30 giây, hoặc API khởi động lại giữa trận
+    Finished --> [*]
+    Abandoned --> [*]
+```
+
+*Nguồn: `docs/diagrams/state-booking.md`, mục 5 và 6. Mã giảm giá không thêm trạng thái mới cho lịch, buổi hay tiền buổi học.*
+
 ## 3.6. Thiết kế API
 
 - **Phong cách**: REST/JSON dưới `/api`, tài liệu OpenAPI hiển thị qua Scalar tại `/scalar`; phân trang `?page=&pageSize=` trả `PagedResult<T>`; lỗi dạng `ProblemDetails` có `code` ổn định (tiếng Anh) và `detail` tiếng Việt (ADR 0003).
@@ -1052,7 +1453,12 @@ sequenceDiagram
 | Quản trị | `/api/admin/tutors/*`, `/api/admin/finance/integrity` | Admin |
 | Trợ giảng AI | `/api/ai/conversations`, `POST /api/ai/conversations/{id}/messages` (SSE), `/api/ai/documents` | Chủ tài nguyên |
 | Phòng học | `GET /api/classroom/sessions/{id}` | Đúng hai người của booking, trong cửa sổ giờ học |
-| Hub | `/hubs/chat`, `/hubs/notifications`, `/hubs/classroom` | JWT |
+| Gamification | `GET /api/gamification/me` | Người dùng đăng nhập |
+| Bài tập | `POST /api/bookings/{id}/assignments`, `/api/assignments/{id}`, `PUT .../submission`, `POST .../ai-grade`, `POST .../grade` | Gia sư giao và chấm, học viên nộp; kiểm chủ sở hữu |
+| Mã giảm giá | `POST /api/coupons/validate`; `/api/admin/coupons` | Học viên (rate limit 10 lần/phút); Admin |
+| Blog | `GET /api/blog`, `/api/blog/{slug}`; `/api/admin/blog` | Công khai; Admin |
+| Quiz Battle | `/api/quiz-battle/matches`, `/matches/join`, `/matches/quick`, `/leaderboard`; `/api/admin/quiz-battle/questions` | Student; Admin |
+| Hub | `/hubs/chat`, `/hubs/notifications`, `/hubs/classroom`, `/hubs/quiz-battle` | JWT (quiz-battle chỉ Student) |
 
 - **Hợp đồng sự kiện hub** ở `docs/realtime-contract.md`; hợp đồng AI ở `docs/ai-contract.md`.
 - **Client sinh từ OpenAPI**: web chạy `npm run gen:api`; mobile có contract test chạy với API thật.
@@ -1074,6 +1480,12 @@ Các biện pháp thiết kế chính (nguồn: ADR và PROGRESS):
 | Toàn vẹn thanh toán | Kiểm chữ ký HMAC, `vnp_TmnCode`, số tiền; IPN idempotent; chặn dùng URL thanh toán làm IPN giả; cổng giả lập bị khoá ngoài Development/Testing trừ khi bật cờ rõ ràng |
 | Quyền riêng tư AI | Endpoint AI chỉ cục bộ (trừ cờ rõ ràng); che thông tin cá nhân; trang quản trị AI chỉ có số liệu, không có nội dung hội thoại |
 
+| Phiên sau khi khoá tài khoản (L1) | Access token mang claim `sst` = HMAC-SHA256 của security stamp (cắt 16 byte); `JwtBearerEvents.OnTokenValidated` so với stamp hiện tại và trạng thái khoá, cache theo người dùng tối đa 60 giây, thu hồi tức thì trên cùng instance sau commit khi khoá hoặc đặt lại mật khẩu (ADR 0017, phần A) |
+| Đánh cắp refresh token qua XSS (M1) | Chế độ cookie HttpOnly `tp_rt` **tuỳ chọn, mặc định tắt** (`Auth:RefreshCookie:Enabled`); chỉ cho client gửi `X-Client: web`; chống CSRF bằng header tuỳ chỉnh, kiểm `Origin` trong danh sách CORS và cookie `Path` hẹp (ADR 0017, phần B) |
+| Lạm dụng mã giảm giá | Khoá dòng khi áp mã, `per_user_limit`, rate limit kiểm mã, thông báo lỗi không lộ giới hạn nội bộ (ADR 0016) |
+| Gian lận Quiz Battle | Server giữ đáp án và đồng hồ, không XP cho trận bị xử thua, giới hạn trận mở và tốc độ thao tác hub (ADR 0018) |
+| Nội dung người dùng nhập (blog, bài tập) | Markdown không render HTML, liên kết và ảnh chỉ giao thức an toàn; AI chấm bài đi qua cùng bộ lọc đầu vào |
+
 Mỗi giai đoạn đều có rà soát bảo mật độc lập; kết quả từng giai đoạn nằm trong `docs/PROGRESS.md` (ví dụ: giai đoạn 3 không có mục Nghiêm trọng/Cao sau khi sửa; giai đoạn 6 có một mục Cao về thu hồi refresh token khi đăng xuất, đã sửa).
 
 **Rà soát bảo mật giai đoạn 8** (`docs/security-audit-phase-8.md`, ngày 2026-11-12, mã đọc tại commit `1fa8837`, do subagent `security-auditor` thực hiện, chỉ đọc mã): không có mục Nghiêm trọng hay Cao; 2 mục Trung bình (một mục chưa xác minh); 13 mục Thấp. Đây là kết quả rà soát, chưa phải xác nhận các mục đã được sửa; báo cáo audit khuyến nghị sửa M1 trước khi triển khai.
@@ -1081,6 +1493,8 @@ Mỗi giai đoạn đều có rà soát bảo mật độc lập; kết quả t�
 - M1 (Trung bình): `appsettings.Production.json` bị `.gitignore` loại nên image dựng từ git thiếu cấu hình production; các khoá an ninh chính đã được `render.yaml` đặt lại bằng biến môi trường.
 - M2 (Trung bình, chưa xác minh): `ForwardLimit=1` tin mục cuối của `X-Forwarded-For` khi chưa biết chuỗi proxy thật của Render; cần kiểm sau lần triển khai đầu.
 - 13 mục Thấp gồm thiếu `Cache-Control: no-store` cho một số đường dẫn, thiếu `.dockerignore` gốc, `AllowedHosts: "*"`, thiếu HSTS ở API, APK chưa làm rối mã, image nền chưa ghim digest, Caddy chuyển tiếp mọi đường dẫn Ollama, TURN credential tĩnh (hiện chỉ có STUN), v.v.
+
+**Hai mục L1 và M1 của rà soát toàn nhánh** (`docs/reviews/full-review.md`; không trùng với mục M1 của audit giai đoạn 8 ở trên) được xử lý ở [ADR 0017](../adr/0017-refresh-token-cookie.md). Đánh đổi cần nói thẳng: (a) phần A bật mặc định, nhưng kết nối SignalR đang mở không bị cắt khi thu hồi (chỉ kết nối mới bị từ chối) và token phát hành trước khi có claim `sst` sống tới hết 15 phút; (b) phần B tắt mặc định vì web (Cloudflare Pages) và API (Render) là hai site khác nhau, cookie bên thứ ba có thể bị Safari/Firefox chặn khiến đăng nhập hỏng im lặng; khuyến nghị dùng domain tuỳ chỉnh cùng site trước khi bật. Cookie refresh chưa thử trên trình duyệt thật. Test: `AccessTokenStatusCheckerTests`, `AccessTokenRevocationTests`, `RefreshCookieTests`.
 
 Quét tự động (đều chạy bằng Docker): NuGet 7/7 project không có gói lỗ hổng; `npm audit --omit=dev` 0 lỗ hổng; osv-scanner trên `pubspec.lock` (162 gói) không có vấn đề; gitleaks trên 239 commit có 8 phát hiện, cả 8 là dương tính giả (giá trị giữ chỗ hoặc khoá chỉ dùng cho test); trivy trên image API: 0 CRITICAL, 0 HIGH, 17 MEDIUM ở gói hệ điều hành Ubuntu 24.04; 7 action GitHub ghim SHA đều khớp tag.
 
