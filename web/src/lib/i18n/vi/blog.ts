@@ -3,9 +3,9 @@ export const blog = {
   list: {
     eyebrow: 'Góc học tập',
     title: 'Blog',
-    metaTitle: 'Blog · TutorPlatform',
+    metaTitle: 'Blog · Gia Sư Việt',
     description:
-      'Mẹo học, hướng dẫn chọn gia sư và cách dùng trợ giảng AI, viết bởi đội ngũ TutorPlatform.',
+      'Mẹo học, hướng dẫn chọn gia sư và cách dùng trợ giảng AI, viết bởi đội ngũ Gia Sư Việt.',
     search: 'Tìm bài viết',
     searchPlaceholder: 'Tìm theo tiêu đề hoặc tóm tắt',
     searchSubmit: 'Tìm',
@@ -36,7 +36,7 @@ export const blog = {
     notFoundTitle: 'Bài viết này không còn hoặc chưa được đăng',
     notFoundBody:
       'Có thể đường dẫn bị sai, hoặc bài đã được gỡ. Bạn xem các bài khác trong blog nhé.',
-    metaTitle: '{title} · Blog TutorPlatform',
+    metaTitle: '{title} · Blog Gia Sư Việt',
     imageBlocked: 'Ảnh không hiển thị vì không dùng địa chỉ https.',
   },
   admin: {

@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using TutorPlatform.Application.Auth;
@@ -17,6 +18,7 @@ public sealed partial class IdentityService(
     UserManager<AppUser> userManager,
     IPasswordHasher<AppUser> passwordHasher,
     AppDbContext dbContext,
+    IConfiguration configuration,
     ILogger<IdentityService> logger
 ) : IIdentityService
 {
@@ -43,6 +45,8 @@ public sealed partial class IdentityService(
             UserName = user.Email,
             Email = user.Email,
             FullName = user.FullName,
+            // Chỉ bật khi chưa có dịch vụ email (demo/cloud chưa cấu hình SMTP): tài khoản dùng được ngay, không cần mail xác nhận.
+            EmailConfirmed = configuration.GetValue("Auth:AutoConfirmEmail", false),
         };
 
         IdentityResult created;

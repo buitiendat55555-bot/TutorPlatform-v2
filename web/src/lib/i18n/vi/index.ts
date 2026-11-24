@@ -15,6 +15,7 @@ import { coupons } from './coupons'
 import { design } from './design'
 import { errors } from './errors'
 import { gamification } from './gamification'
+import { legal } from './legal'
 import { notifications } from './notifications'
 import { publicPages } from './public'
 import { quizBattle } from './quizBattle'
@@ -37,6 +38,7 @@ export const strings = {
   tutor,
   admin,
   notifications,
+  legal,
   chat,
   classroom,
   ai,

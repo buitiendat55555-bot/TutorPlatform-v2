@@ -119,6 +119,7 @@ public class MigrationTests(ApiFactory factory)
                 "role_claims",
                 "roles",
                 "session_disputes",
+                "stored_files",
                 "student_profiles",
                 "subjects",
                 "tutor_availabilities",

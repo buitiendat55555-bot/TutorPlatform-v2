@@ -24,6 +24,7 @@ public class PaymentCallbackHandlerTests
     };
 
     private readonly IPaymentGateway _gateway = Substitute.For<IPaymentGateway>();
+    private readonly Mediator.ISender _sender = Substitute.For<Mediator.ISender>();
     private readonly IPaymentRepository _payments = Substitute.For<IPaymentRepository>();
 
     private HandlePaymentIpnCommandHandler Ipn(IUnitOfWork? unitOfWork = null) =>
@@ -79,7 +80,7 @@ public class PaymentCallbackHandlerTests
     {
         _gateway.VerifyCallback(AnyParameters).Returns(PaymentCallbackVerification.NotACallback);
 
-        var result = await new VerifyPaymentReturnQueryHandler(_gateway).Handle(
+        var result = await new VerifyPaymentReturnQueryHandler(_gateway, _sender).Handle(
             new VerifyPaymentReturnQuery(AnyParameters),
             Ct
         );
@@ -131,12 +132,16 @@ public class PaymentCallbackHandlerTests
             .VerifyCallback(AnyParameters)
             .Returns(PaymentCallbackVerification.Valid(Callback(code)));
 
-        var result = await new VerifyPaymentReturnQueryHandler(_gateway).Handle(
+        var result = await new VerifyPaymentReturnQueryHandler(_gateway, _sender).Handle(
             new VerifyPaymentReturnQuery(AnyParameters),
             Ct
         );
 
         result.ShouldBe(new PaymentReturnResult("0123456789abcdef0123456789abcdef", expected));
+        // Chỉ khi cổng báo thành công mới chốt giao dịch qua luồng IPN.
+        await _sender
+            .Received(code == "00" ? 1 : 0)
+            .Send(Arg.Any<HandlePaymentIpnCommand>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -146,7 +151,7 @@ public class PaymentCallbackHandlerTests
             .VerifyCallback(AnyParameters)
             .Returns(PaymentCallbackVerification.InvalidSignature);
 
-        var result = await new VerifyPaymentReturnQueryHandler(_gateway).Handle(
+        var result = await new VerifyPaymentReturnQueryHandler(_gateway, _sender).Handle(
             new VerifyPaymentReturnQuery(AnyParameters),
             Ct
         );

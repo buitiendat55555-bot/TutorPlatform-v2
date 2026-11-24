@@ -6,6 +6,7 @@ import 'package:tutorplatform/core/auth/app_role.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
+import 'package:tutorplatform/core/push/push_registration.dart';
 import 'package:tutorplatform/features/auth/data/auth_providers.dart';
 import 'package:tutorplatform/features/auth/data/dto/auth_response.dart';
 import 'package:tutorplatform/features/auth/data/dto/auth_user.dart';
@@ -127,6 +128,8 @@ class AuthController extends _$AuthController {
 
   /// Đăng xuất: xoá cục bộ trước (giao diện đổi ngay), rồi thu hồi ở server.
   Future<void> signOut() async {
+    // Gỡ token đẩy khi còn phiên (cần Bearer); lỗi bị nuốt, tối đa 3 giây.
+    await ref.read(pushRegistrationProvider).stop();
     final store = ref.read(tokenStoreProvider);
     final refresher = ref.read(tokenRefresherProvider);
     // Lấy access token còn hạn TRƯỚC khi xoá (logout cần Bearer). Refresh lỗi

@@ -325,7 +325,7 @@ describe('học viên: chi tiết bài tập', () => {
     expect(within(panel).getByText('Chỉ tham khảo')).toBeInTheDocument()
     expect(within(panel).getByText(/chỉ để tham khảo/)).toBeInTheDocument()
     expect(
-      within(panel).getByText('Chạy trên máy · không gửi dữ liệu ra ngoài'),
+      within(panel).getByText('Trợ giảng AI · tự động lọc nội dung không phù hợp'),
     ).toBeInTheDocument()
 
     await userEvent.click(within(panel).getByRole('button', { name: 'AI chấm sơ bộ' }))

@@ -6,6 +6,9 @@ public enum StorageProvider
     /// <summary>Thư mục <c>uploads/</c> trên đĩa (mặc định, không cần tài khoản ngoài).</summary>
     Local,
 
+    /// <summary>Bảng <c>stored_files</c> trong PostgreSQL: bền vững trên host đĩa tạm khi chưa có Cloudinary.</summary>
+    Database,
+
     /// <summary>Cloudinary (REST API, tệp <c>raw</c> + <c>type=authenticated</c> — không có URL công khai).</summary>
     Cloudinary,
 }

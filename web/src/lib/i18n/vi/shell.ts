@@ -1,7 +1,7 @@
 /** Khung trang: header công khai, footer, sidebar ứng dụng theo vai trò. */
 export const shell = {
   header: {
-    homeLabel: 'TutorPlatform — về trang chủ',
+    homeLabel: 'Gia Sư Việt — về trang chủ',
     mainNav: 'Điều hướng chính',
     findTutor: 'Tìm gia sư',
     becomeTutor: 'Trở thành gia sư',
@@ -14,7 +14,7 @@ export const shell = {
     explore: 'Khám phá',
     forTutors: 'Dành cho gia sư',
     about: 'Về dự án',
-    aboutBody: 'Đồ án chuyên ngành về học cùng gia sư trực tuyến, kèm trợ giảng AI chạy trên máy.',
+    aboutBody: 'Đồ án chuyên ngành về học cùng gia sư trực tuyến, kèm trợ giảng AI.',
   },
   app: {
     sidebarLabel: 'Menu ứng dụng',

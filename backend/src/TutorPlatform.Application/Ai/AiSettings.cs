@@ -1,6 +1,6 @@
 namespace TutorPlatform.Application.Ai;
 
-/// <summary>Nhà cung cấp AI (cờ <c>AI:Provider</c>). Không có provider đám mây: mọi giá trị khác làm app dừng khi khởi động.</summary>
+/// <summary>Nhà cung cấp AI (cờ <c>AI:Provider</c>). Ollama cục bộ là mặc định; Gemini là lựa chọn cho bản cloud (chọn tường minh bằng AI__Provider). Giá trị lạ làm app dừng khi khởi động.</summary>
 public enum AiProviderKind
 {
     /// <summary>Ollama chạy cục bộ (mặc định).</summary>
@@ -8,6 +8,9 @@ public enum AiProviderKind
 
     /// <summary>Bản giả lập cho test/CI/E2E — không cần Ollama.</summary>
     Fake,
+
+    /// <summary>Google Gemini qua điểm cuối tương thích OpenAI (chỉ dùng cho bản cloud không có máy chạy Ollama).</summary>
+    Gemini,
 
     /// <summary>Tắt toàn bộ AI: mọi endpoint AI trả 503 <c>ai.disabled</c>.</summary>
     Disabled,

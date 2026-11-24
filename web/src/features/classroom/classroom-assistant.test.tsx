@@ -100,7 +100,7 @@ describe('Phòng học — ngăn trợ giảng', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Trợ giảng · Buổi này' })
     expect(within(sheet).getByText(/Chỉ bạn thấy/)).toBeInTheDocument()
     expect(
-      within(sheet).getByText('Chạy trên máy · không gửi dữ liệu ra ngoài'),
+      within(sheet).getByText('Trợ giảng AI · tự động lọc nội dung không phù hợp'),
     ).toBeInTheDocument()
 
     const input = within(sheet).getByRole('textbox', { name: 'Câu hỏi cho trợ giảng' })

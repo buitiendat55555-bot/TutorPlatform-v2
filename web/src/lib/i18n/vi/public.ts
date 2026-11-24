@@ -2,18 +2,18 @@
 export const publicPages = {
   home: {
     eyebrow: 'Nền tảng gia sư trực tuyến',
-    title: 'Học cùng gia sư thật, ôn bài cùng trợ giảng AI ngay trên máy.',
+    title: 'Học cùng gia sư thật, ôn bài cùng trợ giảng AI mọi lúc.',
     /** Tiêu đề tách phần nhấn (in nghiêng serif): lead + accent + rest = `title`. */
     titleParts: {
       lead: 'Học cùng ',
       accent: 'gia sư thật',
-      rest: ', ôn bài cùng trợ giảng AI ngay trên máy.',
+      rest: ', ôn bài cùng trợ giảng AI mọi lúc.',
     },
     /** Cam kết có thật của nền tảng (không phải số liệu). */
     facts: [
       'Học phí giữ trong ví escrow tới khi buổi học xong',
       'Huỷ trước 24 giờ, hoàn 100% về ví',
-      'Trợ giảng AI chạy trên máy, không gửi dữ liệu ra ngoài',
+      'Trợ giảng AI hỗ trợ ôn bài mọi lúc, có lọc nội dung',
     ],
     description:
       'Tìm gia sư theo môn và cấp học, đặt buổi lẻ hoặc định kỳ, học trực tuyến hoặc gặp tại nhà. Học phí chỉ tới tay gia sư khi buổi học đã xong.',
@@ -27,7 +27,7 @@ export const publicPages = {
     featuredTitle: 'Gia sư được đánh giá cao',
     featuredAll: 'Xem tất cả',
     featuredEmpty: 'Chưa có gia sư nào được duyệt. Bạn quay lại sau nhé.',
-    escrowTitle: 'Cách TutorPlatform giữ tiền của bạn',
+    escrowTitle: 'Cách Gia Sư Việt giữ tiền của bạn',
     escrowBody:
       'Học phí không chuyển thẳng cho gia sư. Tiền nằm trong ví giữ hộ của nền tảng và chỉ được giải ngân khi buổi học đã diễn ra.',
     escrowSteps: [
@@ -44,10 +44,10 @@ export const publicPages = {
         body: 'Có vấn đề với buổi học? Bạn báo trong 24 giờ, quản trị viên sẽ xem xét trước khi trả tiền.',
       },
     ],
-    aiTitle: 'Trợ giảng AI ngay trên máy',
+    aiTitle: 'Trợ giảng AI luôn sẵn sàng',
     aiBody:
       'Hỏi lại bài sau buổi học, nhận gợi ý từng bước thay vì đáp án có sẵn, ôn tập bằng câu hỏi trắc nghiệm sinh từ tài liệu của chính buổi học.',
-    aiNote: 'Chạy trên máy · không gửi dữ liệu ra ngoài',
+    aiNote: 'Trợ giảng AI · tự động lọc nội dung không phù hợp',
     aiPoints: [
       'Gợi ý từng bước hoặc giải thích đầy đủ, bạn chọn',
       'Trả lời có trích dẫn [1] từ tài liệu bạn tải lên',

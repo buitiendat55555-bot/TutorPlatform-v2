@@ -96,6 +96,12 @@ const AdminFinanceRoute = page(async () => ({
 const AdminCouponsRoute = page(async () => ({
   Component: (await import('@/features/coupons/pages/AdminCouponsPage')).AdminCouponsPage,
 }))
+const PrivacyRoute = page(async () => ({
+  Component: (await import('@/features/legal/LegalPage')).PrivacyPage,
+}))
+const TermsRoute = page(async () => ({
+  Component: (await import('@/features/legal/LegalPage')).TermsPage,
+}))
 const BlogListRoute = page(async () => ({
   Component: (await import('@/features/blog/pages/BlogListPage')).BlogListPage,
 }))
@@ -192,6 +198,8 @@ export const routes: RouteObject[] = [
               { index: true, lazy: HomeRoute },
               { path: '/tim-gia-su', lazy: SearchRoute },
               { path: '/gia-su/:id', lazy: TutorProfileRoute },
+              { path: '/privacy', lazy: PrivacyRoute },
+              { path: '/terms', lazy: TermsRoute },
               { path: '/blog', lazy: BlogListRoute },
               { path: '/blog/:slug', lazy: BlogPostRoute },
               { path: '/dang-nhap', lazy: LoginRoute },

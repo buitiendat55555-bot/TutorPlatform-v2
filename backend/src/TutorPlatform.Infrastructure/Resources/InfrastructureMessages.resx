@@ -13,11 +13,11 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="EmailConfirmationSubject" xml:space="preserve">
-    <value>Xác nhận email tài khoản TutorPlatform</value>
+    <value>Xác nhận email tài khoản Gia Sư Việt</value>
     <comment>Tiêu đề email xác nhận</comment>
   </data>
   <data name="PasswordResetSubject" xml:space="preserve">
-    <value>Đặt lại mật khẩu tài khoản TutorPlatform</value>
+    <value>Đặt lại mật khẩu tài khoản Gia Sư Việt</value>
     <comment>Tiêu đề email đặt lại mật khẩu</comment>
   </data>
   <data name="SessionReminderSubject" xml:space="preserve">

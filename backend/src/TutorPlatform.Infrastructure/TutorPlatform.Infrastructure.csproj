@@ -10,6 +10,7 @@
     <PackageReference Include="Microsoft.Extensions.AI" />
     <PackageReference Include="DocumentFormat.OpenXml" />
     <PackageReference Include="OllamaSharp" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
     <PackageReference Include="PdfPig" />
     <PackageReference Include="Whisper.net" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />

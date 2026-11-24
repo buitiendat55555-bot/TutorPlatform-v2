@@ -12,7 +12,7 @@ public sealed class AiOptions
 {
     public const string SectionName = "AI";
 
-    /// <summary><c>Ollama</c> (mặc định) | <c>Fake</c> (test/CI) | <c>Disabled</c>.</summary>
+    /// <summary><c>Ollama</c> (mặc định) | <c>Gemini</c> (cloud) | <c>Fake</c> (test/CI) | <c>Disabled</c>.</summary>
     public string Provider { get; set; } = nameof(AiProviderKind.Ollama);
 
     public string Endpoint { get; set; } = "http://localhost:11434";
@@ -101,6 +101,8 @@ public sealed class AiOptions
     public AiSpeechOptions Speech { get; set; } = new();
 
     public AiFakeOptions Fake { get; set; } = new();
+
+    public AiGeminiOptions Gemini { get; set; } = new();
 
     public AiProviderKind GetProviderKind() =>
         Enum.TryParse<AiProviderKind>(Provider, ignoreCase: false, out var kind)
@@ -202,7 +204,7 @@ public sealed class AiOptionsValidator : IValidateOptions<AiOptions>
         if (!Enum.TryParse<AiProviderKind>(options.Provider, ignoreCase: false, out var kind))
         {
             return ValidateOptionsResult.Fail(
-                $"AI:Provider phải là Ollama, Fake hoặc Disabled (nhận '{options.Provider}'). Không có provider đám mây."
+                $"AI:Provider phải là Ollama, Gemini, Fake hoặc Disabled (nhận '{options.Provider}')."
             );
         }
 
@@ -211,6 +213,11 @@ public sealed class AiOptionsValidator : IValidateOptions<AiOptions>
             return ValidateOptionsResult.Fail(
                 "AI:FirstTokenTimeoutSeconds không được lớn hơn AI:RequestTimeoutSeconds."
             );
+        }
+
+        if (kind == AiProviderKind.Gemini)
+        {
+            return ValidateGemini(options);
         }
 
         if (kind != AiProviderKind.Ollama)
@@ -248,6 +255,26 @@ public sealed class AiOptionsValidator : IValidateOptions<AiOptions>
                 "AI:EndpointHeaders là bắt buộc khi AI:Endpoint không phải máy cục bộ (AllowRemoteEndpoint=true): "
                     + "đặt header xác thực (vd. Cloudflare Access service token), khoá và giá trị không được rỗng."
             );
+        }
+
+        return ValidateOptionsResult.Success;
+    }
+
+    private static ValidateOptionsResult ValidateGemini(AiOptions options)
+    {
+        if (string.IsNullOrWhiteSpace(options.Gemini.ApiKey))
+        {
+            return ValidateOptionsResult.Fail(
+                "AI:Gemini:ApiKey (biến AI__Gemini__ApiKey) là bắt buộc khi AI:Provider=Gemini."
+            );
+        }
+
+        if (
+            !Uri.TryCreate(options.Gemini.BaseUrl, UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps
+        )
+        {
+            return ValidateOptionsResult.Fail("AI:Gemini:BaseUrl phải là URL https tuyệt đối.");
         }
 
         return ValidateOptionsResult.Success;
@@ -359,4 +386,20 @@ public sealed class AiSpeechOptions
     /// <summary>Thời hạn tối đa cho một lần chuyển giọng nói (giây).</summary>
     [Range(5, 600)]
     public int TimeoutSeconds { get; set; } = 60;
+}
+
+/// <summary>Cấu hình Gemini (<c>AI:Gemini</c>); tên model lấy từ <c>AI:ChatModel</c> và <c>AI:EmbeddingModel</c>. Khoá API chỉ qua biến môi trường.</summary>
+public sealed class AiGeminiOptions
+{
+    public string ApiKey { get; set; } = string.Empty;
+
+    /// <summary>Điểm cuối tương thích OpenAI của Gemini (có dấu <c>/</c> cuối).</summary>
+    public string BaseUrl { get; set; } = "https://generativelanguage.googleapis.com/v1beta/openai/";
+
+    /// <summary>Số lần thử lại khi 429/5xx tạm thời.</summary>
+    [Range(0, 6)]
+    public int MaxRetries { get; set; } = 2;
+
+    /// <summary>Model chat dự phòng, thử lần lượt khi model chính quá tải/hết hạn mức (<c>AI__Gemini__FallbackChatModels__0</c>...).</summary>
+    public List<string> FallbackChatModels { get; set; } = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"];
 }

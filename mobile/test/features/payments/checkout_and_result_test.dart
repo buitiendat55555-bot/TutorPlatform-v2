@@ -88,7 +88,7 @@ void main() {
       await _checkout(tester, _backend());
 
       expect(find.textContaining('Thiếu 275.000 ₫'), findsOneWidget);
-      await tester.tap(find.textContaining('Ví TutorPlatform'));
+      await tester.tap(find.textContaining('Ví Gia Sư Việt'));
       await tester.pump();
       // Vẫn đang chọn VNPay: nút thanh toán ghi đủ số tiền, bấm sẽ gọi cổng.
       expect(find.text('Thanh toán 375.000 ₫'), findsOneWidget);
@@ -100,7 +100,7 @@ void main() {
       final b = _backend(walletAvailable: 500000);
       await _checkout(tester, b);
 
-      await tester.tap(find.textContaining('Ví TutorPlatform'));
+      await tester.tap(find.textContaining('Ví Gia Sư Việt'));
       await tester.pump();
       await tester.tap(find.text('Thanh toán 375.000 ₫'));
       await pumpFrames(tester);
@@ -148,7 +148,7 @@ void main() {
           (_) => problemBody(409, code: 'payment.booking_expired'),
         );
       await _checkout(tester, b);
-      await tester.tap(find.textContaining('Ví TutorPlatform'));
+      await tester.tap(find.textContaining('Ví Gia Sư Việt'));
       await tester.pump();
       await tester.tap(find.text('Thanh toán 375.000 ₫'));
       await pumpFrames(tester);

@@ -6,7 +6,7 @@ import 'support/pump_app.dart';
 import 'support/test_backend.dart';
 
 void main() {
-  testWidgets('hiển thị tên ứng dụng TutorPlatform ở màn hình đầu', (
+  testWidgets('hiển thị tên ứng dụng Gia Sư Việt ở màn hình đầu', (
     tester,
   ) async {
     await pumpApp(tester, backend: TestBackend());

@@ -27,7 +27,7 @@ void main() {
 
       // Màn danh sách hội thoại thật: nhãn cục bộ, lối vào, hội thoại từ API.
       expect(
-        find.text('Chạy trên máy · không gửi dữ liệu ra ngoài'),
+        find.text('Trợ giảng AI · tự động lọc nội dung không phù hợp'),
         findsOneWidget,
       );
       expect(find.text('Tài liệu'), findsOneWidget);
@@ -52,7 +52,7 @@ void main() {
     // Màn đăng nhập (có nút Đăng nhập), không phải danh sách trợ giảng.
     expect(find.widgetWithText(FilledButton, 'Đăng nhập'), findsWidgets);
     expect(
-      find.text('Chạy trên máy · không gửi dữ liệu ra ngoài'),
+      find.text('Trợ giảng AI · tự động lọc nội dung không phù hợp'),
       findsNothing,
     );
     expect(b.api.requests.any((r) => _isAi(r.path)), isFalse);
@@ -93,7 +93,7 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(
-      find.text('Chạy trên máy · không gửi dữ liệu ra ngoài'),
+      find.text('Trợ giảng AI · tự động lọc nội dung không phù hợp'),
       findsOneWidget,
     );
   });

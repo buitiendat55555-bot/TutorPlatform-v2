@@ -1,7 +1,7 @@
 {
   "@@locale": "vi",
-  "appName": "TutorPlatform",
-  "homeTagline": "Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI chạy ngay trên máy của bạn.",
+  "appName": "Gia Sư Việt",
+  "homeTagline": "Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI mọi lúc.",
   "homeFindTutor": "Tìm gia sư",
   "homeLogin": "Đăng nhập",
   "homeRegister": "Tạo tài khoản",
@@ -29,7 +29,7 @@
   "forbiddenBody": "Trang này dành cho vai trò khác. Quay về trang chủ của bạn.",
   "forbiddenHome": "Về trang chủ",
   "adminTitle": "Quản trị dùng trên web",
-  "adminBody": "Các thao tác quản trị chưa có trên ứng dụng di động. Hãy mở trang web TutorPlatform trên máy tính.",
+  "adminBody": "Các thao tác quản trị chưa có trên ứng dụng di động. Hãy mở trang web Gia Sư Việt trên máy tính.",
   "fieldEmail": "Email",
   "fieldEmailHint": "ban@vidu.vn",
   "fieldPassword": "Mật khẩu",
@@ -411,7 +411,7 @@
   "checkoutMethod": "Chọn cách thanh toán",
   "checkoutVnpay": "VNPay",
   "checkoutVnpayHint": "Thẻ ATM, QR hoặc thẻ quốc tế qua cổng VNPay.",
-  "checkoutWallet": "Ví TutorPlatform · {balance}",
+  "checkoutWallet": "Ví Gia Sư Việt · {balance}",
   "@checkoutWallet": {
     "placeholders": {
       "balance": {
@@ -419,7 +419,7 @@
       }
     }
   },
-  "checkoutWalletPlain": "Ví TutorPlatform",
+  "checkoutWalletPlain": "Ví Gia Sư Việt",
   "checkoutWalletHint": "Trừ trực tiếp từ số dư, không cần chuyển khoản.",
   "checkoutWalletInsufficient": "Thiếu {missing}. Chọn VNPay để thanh toán.",
   "@checkoutWalletInsufficient": {
@@ -1301,9 +1301,9 @@
   },
   "aiTitle": "Trợ giảng AI",
   "aiCardTitle": "Trợ giảng AI",
-  "aiCardSubtitle": "Hỏi bài, ôn tập từ tài liệu buổi học, chạy ngay trên máy của bạn.",
+  "aiCardSubtitle": "Hỏi bài, ôn tập từ tài liệu buổi học, ngay trong ứng dụng.",
   "aiOpen": "Mở trợ giảng",
-  "aiLocalBadge": "Chạy trên máy · không gửi dữ liệu ra ngoài",
+  "aiLocalBadge": "Trợ giảng AI · tự động lọc nội dung không phù hợp",
   "aiNewChat": "Cuộc trò chuyện mới",
   "aiUntitled": "Cuộc trò chuyện mới",
   "aiLoginPrompt": "Đăng nhập để hỏi trợ giảng",

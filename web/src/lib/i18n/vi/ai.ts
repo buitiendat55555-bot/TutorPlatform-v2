@@ -1,7 +1,7 @@
 /** Trợ giảng AI (giai đoạn 7, thiết kế `docs/design/ai-screens.md`). */
 export const ai = {
   nav: 'Trợ giảng AI',
-  localBadge: 'Chạy trên máy · không gửi dữ liệu ra ngoài',
+  localBadge: 'Trợ giảng AI · tự động lọc nội dung không phù hợp',
   assistant: {
     title: 'Trợ giảng',
     newConversation: 'Cuộc trò chuyện mới',

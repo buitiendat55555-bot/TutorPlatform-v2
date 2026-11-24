@@ -129,7 +129,7 @@ void main() {
       );
       expect(find.text('Hỏi nhanh về bài đang học'), findsOneWidget);
       expect(
-        find.text('Chạy trên máy · không gửi dữ liệu ra ngoài'),
+        find.text('Trợ giảng AI · tự động lọc nội dung không phù hợp'),
         findsOneWidget,
       );
 

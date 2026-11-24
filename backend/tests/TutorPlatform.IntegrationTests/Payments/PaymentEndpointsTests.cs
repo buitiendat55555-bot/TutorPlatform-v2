@@ -384,12 +384,9 @@ public class PaymentEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     // ---------- Return URL ----------
 
     [Fact]
-    public async Task Return_RedirectsToWebResult_WithoutChangingData()
+    public async Task Return_RedirectsToWebResult_FailedAndTamperedDoNotChangeData_SuccessConfirmsOnce()
     {
         var (_, bookingId, txnRef, amount) = await PendingPaymentAsync();
-
-        var success = await ReturnLocationAsync(TestPayments.IpnParameters(txnRef, amount));
-        success.ShouldBe($"http://localhost:5173/payments/result?txnRef={txnRef}&status=success");
 
         var failed = await ReturnLocationAsync(
             TestPayments.IpnParameters(txnRef, amount, responseCode: "24", transactionStatus: "02")
@@ -403,9 +400,19 @@ public class PaymentEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
             "http://localhost:5173/payments/result?status=invalid"
         );
 
-        // Return URL chỉ để hiển thị: IPN mới là nguồn sự thật.
+        // Thất bại hoặc sai chữ ký: không đổi dữ liệu.
         (await PaymentAsync(txnRef)).Status.ShouldBe(PaymentStatus.Pending);
         (await BookingStatusAsync(bookingId)).ShouldBe(BookingStatus.AwaitingPayment);
+
+        // Thành công + chữ ký đúng: return URL tự chốt giao dịch (IPN có thể không bao giờ gọi về).
+        var success = await ReturnLocationAsync(TestPayments.IpnParameters(txnRef, amount));
+        success.ShouldBe($"http://localhost:5173/payments/result?txnRef={txnRef}&status=success");
+        (await PaymentAsync(txnRef)).Status.ShouldBe(PaymentStatus.Succeeded);
+        (await BookingStatusAsync(bookingId)).ShouldBe(BookingStatus.Pending);
+
+        // Return lặp / IPN đến sau: idempotent, chỉ một bút toán.
+        _ = await ReturnLocationAsync(TestPayments.IpnParameters(txnRef, amount));
+        (await JournalsAsync((await PaymentAsync(txnRef)).Id)).Count.ShouldBe(1);
     }
 
     // ---------- Xem giao dịch ----------

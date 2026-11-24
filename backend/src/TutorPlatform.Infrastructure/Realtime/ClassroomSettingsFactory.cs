@@ -96,6 +96,19 @@ internal static class ClassroomSettingsFactory
             .Select(u => u!.Trim())
             .ToList();
         var secret = Blank(turn["SharedSecret"]);
+        var staticUser = Blank(turn["Username"]);
+        var staticCredential = Blank(turn["Credential"]);
+        if (staticUser is not null || staticCredential is not null)
+        {
+            // Credential tĩnh của nhà cung cấp TURN thuê; loại trừ với SharedSecret để tránh cấu hình nhập nhằng.
+            if (secret is not null)
+            {
+                throw new InvalidOperationException("Classroom:Turn: chỉ đặt SharedSecret HOẶC Username/Credential, không cả hai.");
+            }
+
+            return new TurnSettings(urls, staticUser ?? string.Empty, staticCredential ?? string.Empty, isStatic: true);
+        }
+
         if (urls.Count == 0 && secret is null)
         {
             return null;

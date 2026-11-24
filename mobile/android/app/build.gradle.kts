@@ -6,6 +6,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// google-services.json (Firebase) không commit; có tệp thì bật FCM, không có thì app vẫn build và chạy (không nhận push).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Khoá ký release: đọc android/key.properties (đã gitignore) hoặc biến môi
 // trường TP_KEYSTORE_FILE / TP_KEYSTORE_PASSWORD / TP_KEY_ALIAS / TP_KEY_PASSWORD.
 // KHÔNG commit keystore. Xem docs/PROGRESS.md (checklist Giai đoạn 8).

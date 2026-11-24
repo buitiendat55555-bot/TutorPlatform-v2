@@ -20,6 +20,40 @@ public class AiInfrastructureTests
 
     // ---------- AiOptions ----------
 
+    [Fact]
+    public void Options_Gemini_WithoutApiKey_Fails_WithoutLeakingValues()
+    {
+        var result = Validator.Validate(null, new AiOptions { Provider = "Gemini" });
+
+        result.Failed.ShouldBeTrue();
+        result.FailureMessage.ShouldContain("AI:Gemini:ApiKey");
+    }
+
+    [Fact]
+    public void Options_Gemini_WithKey_Succeeds_AndSkipsOllamaEndpointRules()
+    {
+        var options = new AiOptions
+        {
+            Provider = "Gemini",
+            Endpoint = "http://khong-phai-may-cuc-bo.example",
+            Gemini = { ApiKey = "k" },
+        };
+
+        Validator.Validate(null, options).Succeeded.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Options_Gemini_HttpBaseUrl_Fails()
+    {
+        var options = new AiOptions
+        {
+            Provider = "Gemini",
+            Gemini = { ApiKey = "k", BaseUrl = "http://generativelanguage.googleapis.com/" },
+        };
+
+        Validator.Validate(null, options).Failed.ShouldBeTrue();
+    }
+
     [Theory]
     [InlineData("OpenAI")]
     [InlineData("Groq")]

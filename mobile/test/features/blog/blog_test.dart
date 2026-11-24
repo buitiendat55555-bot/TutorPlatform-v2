@@ -154,6 +154,9 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      // Cuộn thêm để thẻ không nằm dưới thanh điều hướng dưới.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -120));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Mẹo học và cách chọn gia sư'));
       await tester.pumpAndSettle();
       expect(find.text('Bài viết số 1'), findsOneWidget);

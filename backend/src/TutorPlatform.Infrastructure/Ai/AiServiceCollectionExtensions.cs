@@ -56,6 +56,9 @@ public static class AiServiceCollectionExtensions
             case AiProviderKind.Ollama:
                 AddOllama(services);
                 break;
+            case AiProviderKind.Gemini:
+                AddGemini(services);
+                break;
             case AiProviderKind.Fake:
                 // AI:Fake:TokenDelayMs đặt độ trễ mặc định giữa các từ (E2E/demo thấy luồng chảy); Reset() trả về giá trị này.
                 services.TryAddSingleton(sp => new FakeAiBehavior(
@@ -126,6 +129,44 @@ public static class AiServiceCollectionExtensions
             .AddHealthChecks()
             .AddCheck<AiHealthCheck>("ai", failureStatus: HealthStatus.Degraded, tags: [HealthTag]);
         return services;
+    }
+
+    private static void AddGemini(IServiceCollection services)
+    {
+        // Whisper chạy trong tiến trình; bản cloud không có tệp model nên ISpeechToText tự báo không khả dụng.
+        services.TryAddSingleton<Application.Ai.Speech.ISpeechToText, Speech.WhisperSpeechToText>();
+        services
+            .AddHttpClient(GeminiClientFactory.HttpClientName)
+            .ConfigureHttpClient(http => http.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() =>
+                new SocketsHttpHandler
+                {
+                    ConnectTimeout = TimeSpan.FromSeconds(10),
+                    PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+                    AllowAutoRedirect = false,
+                }
+            );
+        services.AddChatClient(sp =>
+            GeminiClientFactory.CreateChat(
+                sp.GetRequiredService<IOptions<AiOptions>>().Value,
+                sp.GetRequiredService<IHttpClientFactory>()
+                    .CreateClient(GeminiClientFactory.HttpClientName)
+            )
+        );
+        services.AddEmbeddingGenerator(sp =>
+        {
+            var options = sp.GetRequiredService<IOptions<AiOptions>>().Value;
+            return new CachingEmbeddingGenerator(
+                GeminiClientFactory.CreateEmbedding(
+                    options,
+                    sp.GetRequiredService<IHttpClientFactory>()
+                        .CreateClient(GeminiClientFactory.HttpClientName)
+                ),
+                options.EmbeddingModel,
+                options.Rag.EmbeddingCacheSize
+            );
+        });
+        services.TryAddSingleton<IAiProbe, GeminiProbe>();
     }
 
     private static void AddOllama(IServiceCollection services)

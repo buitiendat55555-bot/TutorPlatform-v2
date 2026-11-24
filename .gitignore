@@ -57,3 +57,6 @@ web/coverage/
 
 # Nhật ký tiến độ của lần chạy đánh giá AI
 ai/eval/results/*.log
+
+# Cloudflare Wrangler cache
+.wrangler/

@@ -10,11 +10,11 @@ class AppStringsVi extends AppStrings {
   AppStringsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => 'TutorPlatform';
+  String get appName => 'Gia Sư Việt';
 
   @override
   String get homeTagline =>
-      'Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI chạy ngay trên máy của bạn.';
+      'Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI mọi lúc.';
 
   @override
   String get homeFindTutor => 'Tìm gia sư';
@@ -103,7 +103,7 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get adminBody =>
-      'Các thao tác quản trị chưa có trên ứng dụng di động. Hãy mở trang web TutorPlatform trên máy tính.';
+      'Các thao tác quản trị chưa có trên ứng dụng di động. Hãy mở trang web Gia Sư Việt trên máy tính.';
 
   @override
   String get fieldEmail => 'Email';
@@ -794,11 +794,11 @@ class AppStringsVi extends AppStrings {
 
   @override
   String checkoutWallet(String balance) {
-    return 'Ví TutorPlatform · $balance';
+    return 'Ví Gia Sư Việt · $balance';
   }
 
   @override
-  String get checkoutWalletPlain => 'Ví TutorPlatform';
+  String get checkoutWalletPlain => 'Ví Gia Sư Việt';
 
   @override
   String get checkoutWalletHint =>
@@ -2378,13 +2378,14 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get aiCardSubtitle =>
-      'Hỏi bài, ôn tập từ tài liệu buổi học, chạy ngay trên máy của bạn.';
+      'Hỏi bài, ôn tập từ tài liệu buổi học, ngay trong ứng dụng.';
 
   @override
   String get aiOpen => 'Mở trợ giảng';
 
   @override
-  String get aiLocalBadge => 'Chạy trên máy · không gửi dữ liệu ra ngoài';
+  String get aiLocalBadge =>
+      'Trợ giảng AI · tự động lọc nội dung không phù hợp';
 
   @override
   String get aiNewChat => 'Cuộc trò chuyện mới';

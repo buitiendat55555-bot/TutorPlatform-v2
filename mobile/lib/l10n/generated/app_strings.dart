@@ -97,13 +97,13 @@ abstract class AppStrings {
   /// No description provided for @appName.
   ///
   /// In vi, this message translates to:
-  /// **'TutorPlatform'**
+  /// **'Gia Sư Việt'**
   String get appName;
 
   /// No description provided for @homeTagline.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI chạy ngay trên máy của bạn.'**
+  /// **'Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI mọi lúc.'**
   String get homeTagline;
 
   /// No description provided for @homeFindTutor.
@@ -271,7 +271,7 @@ abstract class AppStrings {
   /// No description provided for @adminBody.
   ///
   /// In vi, this message translates to:
-  /// **'Các thao tác quản trị chưa có trên ứng dụng di động. Hãy mở trang web TutorPlatform trên máy tính.'**
+  /// **'Các thao tác quản trị chưa có trên ứng dụng di động. Hãy mở trang web Gia Sư Việt trên máy tính.'**
   String get adminBody;
 
   /// No description provided for @fieldEmail.
@@ -1501,13 +1501,13 @@ abstract class AppStrings {
   /// No description provided for @checkoutWallet.
   ///
   /// In vi, this message translates to:
-  /// **'Ví TutorPlatform · {balance}'**
+  /// **'Ví Gia Sư Việt · {balance}'**
   String checkoutWallet(String balance);
 
   /// No description provided for @checkoutWalletPlain.
   ///
   /// In vi, this message translates to:
-  /// **'Ví TutorPlatform'**
+  /// **'Ví Gia Sư Việt'**
   String get checkoutWalletPlain;
 
   /// No description provided for @checkoutWalletHint.
@@ -4297,7 +4297,7 @@ abstract class AppStrings {
   /// No description provided for @aiCardSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Hỏi bài, ôn tập từ tài liệu buổi học, chạy ngay trên máy của bạn.'**
+  /// **'Hỏi bài, ôn tập từ tài liệu buổi học, ngay trong ứng dụng.'**
   String get aiCardSubtitle;
 
   /// No description provided for @aiOpen.
@@ -4309,7 +4309,7 @@ abstract class AppStrings {
   /// No description provided for @aiLocalBadge.
   ///
   /// In vi, this message translates to:
-  /// **'Chạy trên máy · không gửi dữ liệu ra ngoài'**
+  /// **'Trợ giảng AI · tự động lọc nội dung không phù hợp'**
   String get aiLocalBadge;
 
   /// No description provided for @aiNewChat.

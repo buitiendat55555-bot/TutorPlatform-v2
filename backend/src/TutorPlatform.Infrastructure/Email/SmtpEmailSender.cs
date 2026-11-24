@@ -23,7 +23,7 @@ public sealed class SmtpOptions
     [EmailAddress]
     public string From { get; set; } = DefaultFrom;
 
-    public string FromName { get; set; } = "TutorPlatform";
+    public string FromName { get; set; } = "Gia Sư Việt";
 
     /// <summary><c>true</c>: TLS ngay khi kết nối (cổng 465). <c>false</c>: STARTTLS nếu máy chủ hỗ trợ.</summary>
     public bool UseSsl { get; set; }

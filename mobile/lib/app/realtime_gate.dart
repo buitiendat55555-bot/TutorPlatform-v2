@@ -6,6 +6,7 @@ import 'package:tutorplatform/app/router.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/auth/current_user.dart';
+import 'package:tutorplatform/core/push/push_registration.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
 import 'package:tutorplatform/core/realtime/hub_providers.dart';
 import 'package:tutorplatform/features/notifications/data/dto/notification.dart';
@@ -45,16 +46,45 @@ class _RealtimeGateState extends ConsumerState<RealtimeGate>
   Timer? _pauseTimer;
   bool _hubsPaused = false;
 
+  StreamSubscription<Map<String, String>>? _pushOpenedSub;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Phiên đã khôi phục sẵn lúc mở app (không có thay đổi để listen bắt).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(currentUserIdProvider) != null) {
+        unawaited(_startPush());
+      }
+    });
+  }
+
+  /// Bấm thông báo đẩy (từ nền hoặc app tắt hẳn) ⇒ mở đúng màn.
+  void _openFromPush(Map<String, String> data) {
+    final auth = ref.read(authControllerProvider);
+    if (auth is! AuthAuthenticated) return;
+    final target = notificationTarget(
+      notificationFromPush(data),
+      auth.activeRole,
+    );
+    if (target != null) unawaited(ref.read(routerProvider).push(target));
+  }
+
+  Future<void> _startPush() async {
+    await ref.read(pushRegistrationProvider).start();
+    final gateway = ref.read(pushGatewayProvider);
+    await _pushOpenedSub?.cancel();
+    _pushOpenedSub = gateway.onOpened.listen(_openFromPush);
+    final initial = await gateway.initialMessage();
+    if (initial != null) _openFromPush(initial);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _pauseTimer?.cancel();
+    unawaited(_pushOpenedSub?.cancel());
     super.dispose();
   }
 
@@ -123,6 +153,7 @@ class _RealtimeGateState extends ConsumerState<RealtimeGate>
         if (previous != null && previous != next) {
           ref.read(hubManagerProvider).stopAll();
         }
+        if (next != null && next != previous) unawaited(_startPush());
       })
       ..listen(incomingNotificationProvider, (_, next) {
         if (next != null) _showSnack(next);

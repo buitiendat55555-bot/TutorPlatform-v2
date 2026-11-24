@@ -34,7 +34,7 @@ function detail(overrides: Partial<BlogPostDetail> = {}): BlogPostDetail {
 }
 
 afterEach(() => {
-  document.title = 'TutorPlatform'
+  document.title = 'Gia Sư Việt'
 })
 
 describe('SafeMarkdown: không chạy script, không chèn HTML thô', () => {
@@ -150,7 +150,7 @@ describe('Blog công khai /blog', () => {
       'href',
       '/blog?chu-de=m%E1%BA%B9o+h%E1%BB%8Dc+t%E1%BA%ADp',
     )
-    expect(document.title).toBe('Blog · TutorPlatform')
+    expect(document.title).toBe('Blog · Gia Sư Việt')
   })
 
   it('lọc chủ đề, tìm kiếm và phân trang ⇒ query tag/q/page, giữ trên URL', async () => {
@@ -227,7 +227,7 @@ describe('Bài blog /blog/:slug', () => {
       '/blog',
     )
     await waitFor(() =>
-      expect(document.title).toBe('Năm mẹo giúp buổi học online hiệu quả hơn · Blog TutorPlatform'),
+      expect(document.title).toBe('Năm mẹo giúp buổi học online hiệu quả hơn · Blog Gia Sư Việt'),
     )
   })
 

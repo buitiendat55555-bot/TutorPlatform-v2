@@ -11,6 +11,22 @@ public class EmailConfirmationTests(ApiFactory factory) : DatabaseTest(factory)
     private AuthApi Api => new(Factory, Factory.CreateClient());
 
     [Fact]
+    public async Task AutoConfirmEmail_Enabled_RegisterThenLoginWorksWithoutMail()
+    {
+        await using var host = Factory.WithWebHostBuilder(b =>
+            b.UseSetting("Auth:AutoConfirmEmail", "true")
+        );
+        var api = new AuthApi(Factory, host.CreateClient());
+        var emailsBefore = Factory.Emails.Messages.Count;
+
+        (await api.RegisterAsync("tudong@example.com")).Dispose();
+        using var login = await api.LoginAsync("tudong@example.com");
+
+        login.StatusCode.ShouldBe(HttpStatusCode.OK);
+        Factory.Emails.Messages.Count.ShouldBe(emailsBefore);
+    }
+
+    [Fact]
     public async Task Login_BeforeConfirmation_WithCorrectPassword_Returns403EmailNotConfirmed()
     {
         (await Api.RegisterAsync("chua@example.com")).Dispose();

@@ -85,7 +85,10 @@ public sealed class RegisterCommandHandler(
         }
 
         var user = created.Value;
-        await confirmationSender.SendAsync(user, cancellationToken);
+        if (!user.EmailConfirmed)
+        {
+            await confirmationSender.SendAsync(user, cancellationToken);
+        }
 
         return new RegisteredUserDto(
             user.Id,

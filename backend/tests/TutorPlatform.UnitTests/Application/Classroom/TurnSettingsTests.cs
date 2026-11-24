@@ -17,6 +17,27 @@ public class TurnSettingsTests
         );
 
     [Fact]
+    public void StaticCredential_IsReturnedVerbatim_ForAnyUser()
+    {
+        var turn = new TurnSettings(["turn:relay.example.com:80"], "user-a", "cred-b", isStatic: true);
+
+        var ice = turn.CreateIceServer(Guid.NewGuid(), Now);
+
+        ice.Username.ShouldBe("user-a");
+        ice.Credential.ShouldBe("cred-b");
+        ice.Urls.ShouldBe(["turn:relay.example.com:80"]);
+        turn.ToString().ShouldNotContain("cred-b");
+    }
+
+    [Theory]
+    [InlineData("", "c")]
+    [InlineData("u", " ")]
+    public void StaticCredential_BlankPart_Throws(string user, string credential) =>
+        Should.Throw<ArgumentException>(() =>
+            new TurnSettings(["turn:relay.example.com:80"], user, credential, isStatic: true)
+        );
+
+    [Fact]
     public void Credential_FollowsTurnRestApiFormula()
     {
         var userId = Guid.Parse("33333333-3333-3333-3333-333333333333");

@@ -155,10 +155,17 @@ function PublicFooter() {
       ],
     },
     { title: f.forTutors, links: [{ to: '/dang-ky?vai-tro=gia-su', label: h.becomeTutor }] },
+    {
+      title: strings.legal.footerLabel,
+      links: [
+        { to: '/privacy', label: strings.legal.privacyLink },
+        { to: '/terms', label: strings.legal.termsLink },
+      ],
+    },
   ]
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-3 sm:px-6 lg:px-8">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         {columns.map((col) => (
           <div key={col.title}>
             <h2 className="font-sans text-xs font-semibold tracking-wide text-muted-foreground uppercase">

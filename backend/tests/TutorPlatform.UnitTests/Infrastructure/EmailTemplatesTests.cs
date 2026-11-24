@@ -18,7 +18,7 @@ public class EmailTemplatesTests
         var link = $"http://localhost:5173/confirm-email?userId={UserId}&token=abc_DEF-123";
         message.To.ShouldBe("hv@example.com");
         message.ToName.ShouldBeNull();
-        message.Subject.ShouldBe("Xác nhận email tài khoản TutorPlatform");
+        message.Subject.ShouldBe("Xác nhận email tài khoản Gia Sư Việt");
         message.TextBody.ShouldContain(link);
         message.HtmlBody.ShouldContain(
             $"href=\"{link.Replace("&", "&amp;", StringComparison.Ordinal)}\""
@@ -30,7 +30,7 @@ public class EmailTemplatesTests
     {
         var message = Create().PasswordReset("hv@example.com", UserId, "tok");
 
-        message.Subject.ShouldBe("Đặt lại mật khẩu tài khoản TutorPlatform");
+        message.Subject.ShouldBe("Đặt lại mật khẩu tài khoản Gia Sư Việt");
         message.TextBody.ShouldContain(
             $"http://localhost:5173/reset-password?userId={UserId}&token=tok"
         );

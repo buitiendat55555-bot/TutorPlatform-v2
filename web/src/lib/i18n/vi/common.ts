@@ -1,10 +1,10 @@
 /** Chuỗi dùng chung toàn ứng dụng: tên app, nút chung, trạng thái, phân trang, giao diện. */
 export const common = {
   app: {
-    name: 'TutorPlatform',
+    name: 'Gia Sư Việt',
     skipToContent: 'Bỏ qua, tới nội dung chính',
     previewBadge: 'Bản xem trước',
-    footer: 'TutorPlatform · Đồ án chuyên ngành',
+    footer: 'Gia Sư Việt · Kết nối gia sư trực tuyến',
   },
   actions: {
     close: 'Đóng',

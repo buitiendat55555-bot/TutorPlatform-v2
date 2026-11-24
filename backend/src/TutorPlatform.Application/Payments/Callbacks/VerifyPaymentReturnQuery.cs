@@ -25,16 +25,16 @@ public sealed record PaymentReturnResult(string? TxnRef, PaymentReturnStatus Sta
 
 /// <summary>Tham số cổng gắn vào return URL.</summary>
 public sealed record VerifyPaymentReturnQuery(IReadOnlyDictionary<string, string> Parameters)
-    : IQuery<PaymentReturnResult>;
+    : ICommand<PaymentReturnResult>;
 
 /// <summary>
-/// Return URL chỉ kiểm toàn vẹn dữ liệu (chữ ký) để hiển thị; KHÔNG cập nhật CSDL — tài liệu VNPay: "Không cập nhật
-/// kết quả giao dịch tại địa chỉ này" (https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html).
+/// Return URL: kiểm chữ ký; khi cổng báo thành công thì tự chốt giao dịch bằng đúng luồng IPN (idempotent, khoá dòng payment)
+/// để vẫn đúng khi cổng không gọi được IPN (sandbox chưa khai IPN URL). IPN đến sau chỉ nhận mã 02, không ghi sổ hai lần.
 /// </summary>
-public sealed partial class VerifyPaymentReturnQueryHandler(IPaymentGateway gateway)
-    : IQueryHandler<VerifyPaymentReturnQuery, PaymentReturnResult>
+public sealed partial class VerifyPaymentReturnQueryHandler(IPaymentGateway gateway, ISender sender)
+    : ICommandHandler<VerifyPaymentReturnQuery, PaymentReturnResult>
 {
-    public ValueTask<PaymentReturnResult> Handle(
+    public async ValueTask<PaymentReturnResult> Handle(
         VerifyPaymentReturnQuery query,
         CancellationToken cancellationToken
     )
@@ -43,14 +43,18 @@ public sealed partial class VerifyPaymentReturnQueryHandler(IPaymentGateway gate
         var verification = gateway.VerifyCallback(query.Parameters);
         if (verification.Callback is not { } callback || !TxnRefPattern().IsMatch(callback.TxnRef))
         {
-            return ValueTask.FromResult(new PaymentReturnResult(null, PaymentReturnStatus.Invalid));
+            return new PaymentReturnResult(null, PaymentReturnStatus.Invalid);
         }
 
-        return ValueTask.FromResult(
-            new PaymentReturnResult(
-                callback.TxnRef,
-                callback.IsSuccess ? PaymentReturnStatus.Success : PaymentReturnStatus.Failed
-            )
+        if (callback.IsSuccess)
+        {
+            // Idempotent: nếu IPN đã chốt thì trả 02, không ghi sổ lần hai. Lỗi bất ngờ để IPN/đối soát xử lý sau.
+            _ = await sender.Send(new HandlePaymentIpnCommand(query.Parameters), cancellationToken);
+        }
+
+        return new PaymentReturnResult(
+            callback.TxnRef,
+            callback.IsSuccess ? PaymentReturnStatus.Success : PaymentReturnStatus.Failed
         );
     }
 
