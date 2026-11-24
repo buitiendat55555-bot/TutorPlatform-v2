@@ -16,3 +16,9 @@ Bản cloud (Render + Neon) không có máy chạy Ollama. Cloudinary chưa có 
 - Dữ liệu câu hỏi/tài liệu rời khỏi hệ thống tới Google khi dùng Gemini; chính sách riêng tư và nhãn UI đã được sửa tương ứng (không còn khẳng định "không gửi dữ liệu ra ngoài").
 - Lưu tệp trong Postgres tốn dung lượng Neon free (0,5 GB); chấp nhận cho demo, chuyển Cloudinary khi có khoá.
 - Ngưỡng `AI:Rag:MaxDistance` (0,55) chỉnh cho nomic-embed-text; chưa hiệu chỉnh lại cho Gemini.
+
+## Cập nhật 2026-11-24 (có khoá thật)
+- Cloudinary đã bật (`Storage__Provider=Cloudinary`); kho Postgres giữ làm lựa chọn dự phòng.
+- Email Brevo qua **cổng 2525**: Render Free chặn SMTP 25/465/587 (timeout), 2525 thông.
+- `Auth__AutoConfirmEmail=false` trở lại.
+- Thanh toán: mỗi lần bấm "Thanh toán" sau cửa sổ 20 giây tạo `vnp_TxnRef` mới (VNPay từ chối trùng TxnRef khi lượt trước đã tới bước OTP, mã 01).
