@@ -69,7 +69,12 @@ public sealed class TurnSettings
     /// Chế độ credential tĩnh cho dịch vụ TURN thuê (Metered, Twilio...) tự cấp username/credential cố định: API phát lại đúng
     /// cặp này cho người trong buổi học. Không có tính ngắn hạn; xoay khoá ở nhà cung cấp khi cần.
     /// </summary>
-    public TurnSettings(IReadOnlyList<string> urls, string username, string credential, bool isStatic)
+    public TurnSettings(
+        IReadOnlyList<string> urls,
+        string username,
+        string credential,
+        bool isStatic
+    )
     {
         ArgumentNullException.ThrowIfNull(urls);
         if (!isStatic)
@@ -79,12 +84,18 @@ public sealed class TurnSettings
 
         if (urls.Count == 0 || urls.Any(u => !IsTurnUrl(u)))
         {
-            throw new ArgumentException("Classroom:Turn:Urls cần ít nhất một URL turn:/turns:.", nameof(urls));
+            throw new ArgumentException(
+                "Classroom:Turn:Urls cần ít nhất một URL turn:/turns:.",
+                nameof(urls)
+            );
         }
 
         if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(credential))
         {
-            throw new ArgumentException("Classroom:Turn:Username và Credential không được rỗng.", nameof(username));
+            throw new ArgumentException(
+                "Classroom:Turn:Username và Credential không được rỗng.",
+                nameof(username)
+            );
         }
 
         Urls = urls;

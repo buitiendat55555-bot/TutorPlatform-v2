@@ -50,8 +50,11 @@ public static class StorageServiceCollectionExtensions
         services.TryAddSingleton<IFileStorage>(sp =>
             sp.GetRequiredService<IOptions<StorageOptions>>().Value.Provider switch
             {
-                StorageProvider.Cloudinary => ActivatorUtilities.CreateInstance<CloudinaryFileStorage>(sp),
-                StorageProvider.Database => ActivatorUtilities.CreateInstance<DatabaseFileStorage>(sp),
+                StorageProvider.Cloudinary =>
+                    ActivatorUtilities.CreateInstance<CloudinaryFileStorage>(sp),
+                StorageProvider.Database => ActivatorUtilities.CreateInstance<DatabaseFileStorage>(
+                    sp
+                ),
                 _ => ActivatorUtilities.CreateInstance<LocalFileStorage>(sp),
             }
         );

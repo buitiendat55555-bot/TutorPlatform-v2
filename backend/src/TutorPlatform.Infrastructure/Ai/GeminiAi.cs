@@ -43,7 +43,9 @@ public static class GeminiClientFactory
             .Concat(options.Gemini.FallbackChatModels)
             .Where(m => !string.IsNullOrWhiteSpace(m))
             .Distinct(StringComparer.Ordinal)
-            .Select(m => (IChatClient)new GeminiDefaultsChatClient(client.GetChatClient(m).AsIChatClient()))
+            .Select(m =>
+                (IChatClient)new GeminiDefaultsChatClient(client.GetChatClient(m).AsIChatClient())
+            )
             .ToList();
         return models.Count == 1 ? models[0] : new GeminiFallbackChatClient(models);
     }
@@ -72,14 +74,20 @@ public sealed class GeminiFallbackChatClient(IReadOnlyList<IChatClient> clients)
         CancellationToken cancellationToken = default
     )
     {
-        var list = messages as IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> ?? messages.ToList();
+        var list =
+            messages as IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> ?? messages.ToList();
         for (var i = 0; ; i++)
         {
             try
             {
-                return await clients[i % clients.Count].GetResponseAsync(list, options, cancellationToken);
+                return await clients[i % clients.Count]
+                    .GetResponseAsync(list, options, cancellationToken);
             }
-            catch (Exception ex) when (i < clients.Count * Rounds - 1 && IsTransient(ex) && !cancellationToken.IsCancellationRequested)
+            catch (Exception ex)
+                when (i < clients.Count * Rounds - 1
+                    && IsTransient(ex)
+                    && !cancellationToken.IsCancellationRequested
+                )
             {
                 await PauseAtRoundEndAsync(i, cancellationToken);
             }
@@ -89,13 +97,17 @@ public sealed class GeminiFallbackChatClient(IReadOnlyList<IChatClient> clients)
     public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
         IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
         ChatOptions? options = null,
-        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default
+        [System.Runtime.CompilerServices.EnumeratorCancellation]
+            CancellationToken cancellationToken = default
     )
     {
-        var list = messages as IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> ?? messages.ToList();
+        var list =
+            messages as IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> ?? messages.ToList();
         for (var i = 0; ; i++)
         {
-            var enumerator = clients[i % clients.Count].GetStreamingResponseAsync(list, options, cancellationToken).GetAsyncEnumerator(cancellationToken);
+            var enumerator = clients[i % clients.Count]
+                .GetStreamingResponseAsync(list, options, cancellationToken)
+                .GetAsyncEnumerator(cancellationToken);
             try
             {
                 bool has;
@@ -103,7 +115,11 @@ public sealed class GeminiFallbackChatClient(IReadOnlyList<IChatClient> clients)
                 {
                     has = await enumerator.MoveNextAsync();
                 }
-                catch (Exception ex) when (i < clients.Count * Rounds - 1 && IsTransient(ex) && !cancellationToken.IsCancellationRequested)
+                catch (Exception ex)
+                    when (i < clients.Count * Rounds - 1
+                        && IsTransient(ex)
+                        && !cancellationToken.IsCancellationRequested
+                    )
                 {
                     await PauseAtRoundEndAsync(i, cancellationToken);
                     continue;
@@ -125,10 +141,14 @@ public sealed class GeminiFallbackChatClient(IReadOnlyList<IChatClient> clients)
     }
 
     private Task PauseAtRoundEndAsync(int attempt, CancellationToken cancellationToken) =>
-        (attempt + 1) % clients.Count == 0 ? Task.Delay(TimeSpan.FromSeconds(1.5), cancellationToken) : Task.CompletedTask;
+        (attempt + 1) % clients.Count == 0
+            ? Task.Delay(TimeSpan.FromSeconds(1.5), cancellationToken)
+            : Task.CompletedTask;
 
     public object? GetService(Type serviceType, object? serviceKey = null) =>
-        serviceKey is null && serviceType.IsInstanceOfType(this) ? this : clients[0].GetService(serviceType, serviceKey);
+        serviceKey is null && serviceType.IsInstanceOfType(this)
+            ? this
+            : clients[0].GetService(serviceType, serviceKey);
 
     public void Dispose()
     {
@@ -139,7 +159,9 @@ public sealed class GeminiFallbackChatClient(IReadOnlyList<IChatClient> clients)
     }
 
     private static bool IsTransient(Exception ex) =>
-        ex is ClientResultException { Status: 429 or 404 or 500 or 502 or 503 or 504 } or HttpRequestException;
+        ex
+            is ClientResultException { Status: 429 or 404 or 500 or 502 or 503 or 504 }
+                or HttpRequestException;
 }
 
 /// <summary>

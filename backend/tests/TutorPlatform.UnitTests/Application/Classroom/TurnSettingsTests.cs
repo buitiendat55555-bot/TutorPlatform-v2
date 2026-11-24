@@ -19,7 +19,12 @@ public class TurnSettingsTests
     [Fact]
     public void StaticCredential_IsReturnedVerbatim_ForAnyUser()
     {
-        var turn = new TurnSettings(["turn:relay.example.com:80"], "user-a", "cred-b", isStatic: true);
+        var turn = new TurnSettings(
+            ["turn:relay.example.com:80"],
+            "user-a",
+            "cred-b",
+            isStatic: true
+        );
 
         var ice = turn.CreateIceServer(Guid.NewGuid(), Now);
 

@@ -1,8 +1,8 @@
-# TutorPlatform
+# Gia Sư Việt (TutorPlatform)
 
 [![CI](https://github.com/buitiendat55555-bot/TutorPlatform-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/buitiendat55555-bot/TutorPlatform-v2/actions/workflows/ci.yml)
 
-Nền tảng kết nối gia sư trực tuyến, kèm ứng dụng di động và trợ giảng AI chạy cục bộ (Ollama), không gửi dữ liệu học tập ra ngoài. Đồ án chuyên ngành.
+Nền tảng kết nối gia sư trực tuyến, kèm ứng dụng di động và trợ giảng AI. Chạy cục bộ thì AI dùng Ollama và không gửi dữ liệu học tập ra ngoài; bản cloud dùng Gemini (dữ liệu hỏi đáp gửi tới Google). Đồ án chuyên ngành. Tên hiển thị là "Gia Sư Việt"; tên package, namespace và domain vẫn là TutorPlatform.
 
 - Yêu cầu: [docs/YEU-CAU.md](docs/YEU-CAU.md)
 - Lộ trình và trạng thái: [docs/ROADMAP.md](docs/ROADMAP.md), nhật ký số liệu thật: [docs/PROGRESS.md](docs/PROGRESS.md)
@@ -15,13 +15,15 @@ Nền tảng kết nối gia sư trực tuyến, kèm ứng dụng di động v�
 | Thành phần | Địa chỉ / dịch vụ | Ghi chú |
 |---|---|---|
 | Web (React) | https://tutorplatform-1ex.pages.dev | Cloudflare Pages, deploy bằng upload trực tiếp (không nối Git) |
-| API (.NET) | https://tutorplatform-api.onrender.com | Render Free, ngủ sau 15 phút không dùng (mở `/health` để đánh thức); health `Degraded` khi AI ngoại tuyến |
+| API (.NET) | https://tutorplatform-api.onrender.com | Render Free, ngủ sau 15 phút không dùng (mở `/health` để đánh thức); health `Degraded` khi AI không sẵn sàng |
 | CSDL | Neon (Postgres + pgvector) | migration áp bằng bundle, `Database__MigrateOnStartup=false` |
 | Tài khoản | admin `admin@tutorplatform-demo.dev` + tài khoản demo (`Seed__Demo=true`) | mật khẩu do chủ dự án giữ, không có trong repo |
-| Thanh toán | VNPay sandbox (tiền giả) | chưa khai IPN URL ở trang VNPay, chưa chạy giao dịch thật |
-| Trợ giảng AI | **ngoại tuyến trên cloud** | cần Cloudflare Tunnel tới Ollama trên máy nhà; chạy đầy đủ khi chạy cục bộ |
-| Email | chưa có SMTP | xác nhận email/quên mật khẩu không gửi được trên cloud; tài khoản demo đã xác nhận sẵn |
-| Tệp tải lên | đĩa tạm của Render | mất khi khởi động lại (chưa có Cloudinary) |
+| Thanh toán | VNPay sandbox (tiền giả) | đã thanh toán thành công 1 giao dịch bằng thẻ test NCB trên cloud (return URL tự chốt đơn); chưa khai IPN URL ở trang merchant, chưa thử kịch bản huỷ/thất bại |
+| Trợ giảng AI | Gemini trên cloud; Ollama khi chạy local | cloud: `AI__Provider=Gemini` (gói miễn phí, hay gặp 503/429, không có giọng nói); local: Ollama, không gửi dữ liệu ra ngoài |
+| Email | Brevo SMTP (cổng 2525) | có xác nhận email; Render Free chặn cổng 25/465/587 nên dùng 2525; chưa có bằng chứng thư tới hộp thư thật |
+| Tệp tải lên | Cloudinary | đã kiểm tải lên/đọc/xoá trên cloud |
+| Push (FCM) | Firebase Cloud Messaging | server đã bật, app đã code; chưa thử nhận push trên máy thật |
+| Gọi video (TURN) | Metered (credential tĩnh) | đã cấu hình; chưa thử relay thật trong phòng học |
 | APK Android | build cục bộ `mobile/scripts/build-release-apk.sh` | ký bằng keystore ngoài repo; chưa phát hành qua GitHub Releases |
 - Sơ đồ (Mermaid): [docs/diagrams/](docs/diagrams/) gồm [use case](docs/diagrams/use-case.md), [ERD](docs/diagrams/erd.md), [kiến trúc](docs/diagrams/kien-truc.md), [triển khai](docs/diagrams/trien-khai.md), [đặt lịch](docs/diagrams/seq-dat-lich.md), [IPN thanh toán](docs/diagrams/seq-thanh-toan-ipn.md), [trợ giảng RAG](docs/diagrams/seq-tro-giang-rag.md), [chat SignalR](docs/diagrams/seq-signalr-chat.md), [trạng thái lịch đặt](docs/diagrams/state-booking.md)
 - Tài liệu bảo vệ: [kịch bản demo](docs/bao-ve/kich-ban-demo.md), [câu hỏi dự kiến](docs/bao-ve/cau-hoi-du-kien.md)
@@ -384,7 +386,7 @@ Chạy cục bộ không cần biến nào dưới đây. Bật dịch vụ nào
 
 | Dịch vụ | Biến môi trường | Mặc định khi không đặt |
 |---|---|---|
-| Email Brevo | `Smtp__Host=smtp-relay.brevo.com`, `Smtp__Port=587`, `Smtp__User`, `Smtp__Password`, `Smtp__From` (đã xác minh) | Mailpit `localhost:1025` |
+| Email Brevo | `Smtp__Host=smtp-relay.brevo.com`, `Smtp__Port=2525` (Render Free chặn 587), `Smtp__User`, `Smtp__Password`, `Smtp__From` (đã xác minh) | Mailpit `localhost:1025` |
 | Cloudinary | `Storage__Provider=Cloudinary`, `CLOUDINARY_URL=cloudinary://key:secret@cloud` (`Storage__Cloudinary__Folder` tuỳ chọn) | thư mục `uploads/` |
 | Push FCM | `Push__Provider=Fcm`, `Fcm__ServiceAccountJson` hoặc `Fcm__ServiceAccountPath`, `Fcm__ProjectId` (tuỳ chọn) | không gửi push |
 | TURN | `Classroom__Turn__Urls__0`..., `Classroom__Turn__SharedSecret`, `Classroom__Turn__TtlSeconds` | chỉ STUN |

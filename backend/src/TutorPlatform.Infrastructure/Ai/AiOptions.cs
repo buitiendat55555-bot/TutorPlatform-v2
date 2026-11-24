@@ -394,12 +394,14 @@ public sealed class AiGeminiOptions
     public string ApiKey { get; set; } = string.Empty;
 
     /// <summary>Điểm cuối tương thích OpenAI của Gemini (có dấu <c>/</c> cuối).</summary>
-    public string BaseUrl { get; set; } = "https://generativelanguage.googleapis.com/v1beta/openai/";
+    public string BaseUrl { get; set; } =
+        "https://generativelanguage.googleapis.com/v1beta/openai/";
 
     /// <summary>Số lần thử lại khi 429/5xx tạm thời.</summary>
     [Range(0, 6)]
     public int MaxRetries { get; set; } = 2;
 
     /// <summary>Model chat dự phòng, thử lần lượt khi model chính quá tải/hết hạn mức (<c>AI__Gemini__FallbackChatModels__0</c>...).</summary>
-    public List<string> FallbackChatModels { get; set; } = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"];
+    public List<string> FallbackChatModels { get; set; } =
+    ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"];
 }
