@@ -433,8 +433,20 @@ abstract class AppStrings {
   /// No description provided for @registerDescription.
   ///
   /// In vi, this message translates to:
-  /// **'Miễn phí. Bạn cần xác nhận email trước khi đăng nhập.'**
+  /// **'Miễn phí, chỉ mất chưa đầy một phút.'**
   String get registerDescription;
+
+  /// No description provided for @accountReadyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản đã sẵn sàng'**
+  String get accountReadyTitle;
+
+  /// No description provided for @accountReadyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản {email} đã được tạo. Đăng nhập để bắt đầu.'**
+  String accountReadyBody(String email);
 
   /// No description provided for @registerRoleLegend.
   ///

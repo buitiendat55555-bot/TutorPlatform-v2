@@ -77,6 +77,26 @@ void main() {
       expect(find.textContaining('hung@vidu.vn'), findsOneWidget);
     });
 
+    testWidgets('server đã tự xác nhận email => màn "Tài khoản đã sẵn sàng"', (
+      tester,
+    ) async {
+      final backend = TestBackend()
+        ..on(
+          'POST /api/auth/register',
+          (o) => jsonBody({'id': 'x', 'emailConfirmed': true}, status: 201),
+        );
+      final c = await pumpApp(tester, backend: backend, location: '/dang-ky');
+
+      await _enter(tester, 0, 'Trần Văn Hùng');
+      await _enter(tester, 1, 'hung@vidu.vn');
+      await _enter(tester, 2, 'Matkhau123');
+      await _submit(tester, 'Tạo tài khoản');
+
+      expect(currentLocation(c), contains('confirmed=1'));
+      expect(find.text('Tài khoản đã sẵn sàng'), findsOneWidget);
+      expect(find.textContaining('Kiểm tra email'), findsNothing);
+    });
+
     testWidgets('lỗi server theo trường đổ vào đúng ô', (tester) async {
       final backend = TestBackend()
         ..on(

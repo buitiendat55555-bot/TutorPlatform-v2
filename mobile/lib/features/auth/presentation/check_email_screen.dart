@@ -13,9 +13,12 @@ import 'package:tutorplatform/l10n/l10n.dart';
 /// Sau khi đăng ký: hướng dẫn mở liên kết xác nhận trong email (trang web xử
 /// lý việc xác nhận), kèm nút gửi lại.
 class CheckEmailScreen extends ConsumerStatefulWidget {
-  const new({required this.email, super.key});
+  const new({required this.email, this.confirmed = false, super.key});
 
   final String email;
+
+  /// Máy chủ đã tự xác nhận email: chỉ cần đăng nhập.
+  final bool confirmed;
 
   @override
   ConsumerState<CheckEmailScreen> createState() => _CheckEmailScreenState();
@@ -48,6 +51,22 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    if (widget.confirmed) {
+      return AuthLayout(
+        title: l10n.accountReadyTitle,
+        children: [
+          Text(
+            l10n.accountReadyBody(widget.email),
+            style: theme.textTheme.bodyLarge,
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          FilledButton(
+            onPressed: () => context.go(AppRoutes.login),
+            child: Text(l10n.registerLogin),
+          ),
+        ],
+      );
+    }
     return AuthLayout(
       title: l10n.checkEmailTitle,
       children: [

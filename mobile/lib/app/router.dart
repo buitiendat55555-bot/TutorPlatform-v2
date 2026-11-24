@@ -79,8 +79,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.checkEmail,
-        builder: (context, state) =>
-            CheckEmailScreen(email: state.uri.queryParameters['email'] ?? ''),
+        builder: (context, state) => CheckEmailScreen(
+          email: state.uri.queryParameters['email'] ?? '',
+          confirmed: state.uri.queryParameters['confirmed'] == '1',
+        ),
       ),
       GoRoute(
         path: AppRoutes.forbidden,

@@ -15,7 +15,7 @@ namespace TutorPlatform.Application.Ai.Status;
 /// <param name="Embeddings">Model embedding sẵn sàng.</param>
 /// <param name="Speech">Chuyển giọng nói thành chữ dùng được.</param>
 /// <param name="Model">Tên model chat đang cấu hình.</param>
-/// <param name="Local">Luôn <c>true</c>: mọi xử lý chạy trên máy, không gửi dữ liệu ra ngoài.</param>
+/// <param name="Local"><c>false</c> khi dùng nhà cung cấp đám mây (Gemini): dữ liệu được gửi tới nhà cung cấp; <c>true</c> khi chạy trên máy (Ollama/Fake).</param>
 /// <param name="Quota">Hạn mức còn lại hôm nay (giờ Việt Nam) của chính người gọi.</param>
 public sealed record AiStatusDto(
     bool Available,
@@ -34,7 +34,8 @@ public sealed class GetAiStatusQueryHandler(
     ICurrentUser currentUser,
     IAiAvailability availability,
     ISpeechToText speech,
-    AiQuotaService quota
+    AiQuotaService quota,
+    AiSettings settings
 ) : IQueryHandler<GetAiStatusQuery, Result<AiStatusDto>>
 {
     public async ValueTask<Result<AiStatusDto>> Handle(
@@ -56,7 +57,7 @@ public sealed class GetAiStatusQueryHandler(
             s.Enabled && s.Reachable && s.EmbeddingModelReady,
             Speech: s.Enabled && speech.IsAvailable,
             s.ChatModel,
-            Local: true,
+            Local: settings.Provider != AiProviderKind.Gemini,
             await quota.GetAsync(userId, cancellationToken)
         );
     }

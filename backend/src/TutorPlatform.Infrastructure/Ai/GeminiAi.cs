@@ -16,7 +16,7 @@ public static class GeminiClientFactory
 {
     public const string HttpClientName = "gemini";
 
-    public static OpenAIClient Create(AiOptions options, HttpClient http)
+    public static OpenAIClient Create(AiOptions options, HttpClient http, int? retries = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(http);
@@ -25,7 +25,7 @@ public static class GeminiClientFactory
             Endpoint = new Uri(BaseUrl(options)),
             Transport = new HttpClientPipelineTransport(http),
             // Gemini hay trả 429/503 tạm thời (gói miễn phí): để SDK thử lại có backoff.
-            RetryPolicy = new ClientRetryPolicy(options.Gemini.MaxRetries),
+            RetryPolicy = new ClientRetryPolicy(retries ?? options.Gemini.MaxRetries),
         };
         return new OpenAIClient(new ApiKeyCredential(options.Gemini.ApiKey), clientOptions);
     }
@@ -37,7 +37,8 @@ public static class GeminiClientFactory
 
     public static IChatClient CreateChat(AiOptions options, HttpClient http)
     {
-        var client = Create(options, http);
+        // Chat: lỗi tạm thời đi sang model dự phòng ngay (ít thử lại tại chỗ) để không treo hàng chục giây.
+        var client = Create(options, http, retries: 1);
         var models = new[] { options.ChatModel }
             .Concat(options.Gemini.FallbackChatModels)
             .Where(m => !string.IsNullOrWhiteSpace(m))
@@ -62,6 +63,9 @@ public static class GeminiClientFactory
 /// </summary>
 public sealed class GeminiFallbackChatClient(IReadOnlyList<IChatClient> clients) : IChatClient
 {
+    /// <summary>Số vòng duyệt cả chuỗi model (có nghỉ ngắn giữa các vòng) trước khi bỏ cuộc.</summary>
+    private const int Rounds = 2;
+
     public async Task<ChatResponse> GetResponseAsync(
         IEnumerable<Microsoft.Extensions.AI.ChatMessage> messages,
         ChatOptions? options = null,
@@ -73,11 +77,11 @@ public sealed class GeminiFallbackChatClient(IReadOnlyList<IChatClient> clients)
         {
             try
             {
-                return await clients[i].GetResponseAsync(list, options, cancellationToken);
+                return await clients[i % clients.Count].GetResponseAsync(list, options, cancellationToken);
             }
-            catch (Exception ex) when (i < clients.Count - 1 && IsTransient(ex) && !cancellationToken.IsCancellationRequested)
+            catch (Exception ex) when (i < clients.Count * Rounds - 1 && IsTransient(ex) && !cancellationToken.IsCancellationRequested)
             {
-                // thử model kế tiếp
+                await PauseAtRoundEndAsync(i, cancellationToken);
             }
         }
     }
@@ -91,7 +95,7 @@ public sealed class GeminiFallbackChatClient(IReadOnlyList<IChatClient> clients)
         var list = messages as IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> ?? messages.ToList();
         for (var i = 0; ; i++)
         {
-            var enumerator = clients[i].GetStreamingResponseAsync(list, options, cancellationToken).GetAsyncEnumerator(cancellationToken);
+            var enumerator = clients[i % clients.Count].GetStreamingResponseAsync(list, options, cancellationToken).GetAsyncEnumerator(cancellationToken);
             try
             {
                 bool has;
@@ -99,8 +103,9 @@ public sealed class GeminiFallbackChatClient(IReadOnlyList<IChatClient> clients)
                 {
                     has = await enumerator.MoveNextAsync();
                 }
-                catch (Exception ex) when (i < clients.Count - 1 && IsTransient(ex) && !cancellationToken.IsCancellationRequested)
+                catch (Exception ex) when (i < clients.Count * Rounds - 1 && IsTransient(ex) && !cancellationToken.IsCancellationRequested)
                 {
+                    await PauseAtRoundEndAsync(i, cancellationToken);
                     continue;
                 }
 
@@ -118,6 +123,9 @@ public sealed class GeminiFallbackChatClient(IReadOnlyList<IChatClient> clients)
             }
         }
     }
+
+    private Task PauseAtRoundEndAsync(int attempt, CancellationToken cancellationToken) =>
+        (attempt + 1) % clients.Count == 0 ? Task.Delay(TimeSpan.FromSeconds(1.5), cancellationToken) : Task.CompletedTask;
 
     public object? GetService(Type serviceType, object? serviceKey = null) =>
         serviceKey is null && serviceType.IsInstanceOfType(this) ? this : clients[0].GetService(serviceType, serviceKey);

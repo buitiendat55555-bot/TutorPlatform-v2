@@ -69,7 +69,7 @@ class AuthController extends _$AuthController {
     return true;
   }
 
-  Future<void> register({
+  Future<bool> register({
     required String email,
     required String password,
     required String fullName,

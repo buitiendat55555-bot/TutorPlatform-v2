@@ -30,6 +30,24 @@ const ROLE_OPTIONS = [
   { value: 'Tutor', title: t.roleTutor, body: t.roleTutorBody },
 ] as const
 
+/** Tài khoản đã được kích hoạt ngay (máy chủ chưa gửi email xác nhận): chỉ cần đăng nhập. */
+function AccountReady({ email, next }: { email: string; next?: string }) {
+  return (
+    <AuthLayout>
+      <div role="status" aria-live="polite">
+        <AuthHeading title={t.readyTitle} description={format(t.readyBody, { email })} />
+      </div>
+      <div className="mt-8">
+        <Button asChild>
+          <Link to={next ? `/dang-nhap?next=${encodeURIComponent(next)}` : '/dang-nhap'}>
+            {t.login}
+          </Link>
+        </Button>
+      </div>
+    </AuthLayout>
+  )
+}
+
 /** Màn "Kiểm tra email" sau khi đăng ký (tài khoản chưa xác nhận thì chưa đăng nhập được). */
 function CheckEmail({ email }: { email: string }) {
   const resend = useMutation({
@@ -98,7 +116,13 @@ export function RegisterPage() {
     },
   })
 
-  if (signUp.isSuccess) return <CheckEmail email={signUp.data.email} />
+  if (signUp.isSuccess) {
+    return signUp.data.emailConfirmed ? (
+      <AccountReady email={signUp.data.email} next={next ?? undefined} />
+    ) : (
+      <CheckEmail email={signUp.data.email} />
+    )
+  }
   if (status === 'authenticated') {
     return <Navigate to={next ?? (activeRole ? HOME_BY_ROLE[activeRole] : '/')} replace />
   }
@@ -182,6 +206,17 @@ export function RegisterPage() {
         <Button type="submit" className="w-full" disabled={signUp.isPending}>
           {signUp.isPending ? t.submitting : t.submit}
         </Button>
+        <p className="text-xs text-muted-foreground">
+          {t.consent}{' '}
+          <Link to="/terms" className="underline underline-offset-2 hover:text-foreground">
+            {strings.legal.termsLink}
+          </Link>{' '}
+          {t.consentAnd}{' '}
+          <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
+            {strings.legal.privacyLink}
+          </Link>
+          .
+        </p>
       </form>
 
       <GoogleSignInButton role={role} next={next} />

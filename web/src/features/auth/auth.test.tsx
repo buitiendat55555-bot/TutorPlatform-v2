@@ -112,6 +112,39 @@ describe('Đăng ký', () => {
     expect(body).toMatchObject({ role: 'Tutor', fullName: 'Nguyễn Thị Lan', email: 'lan@vidu.vn' })
   })
 
+  it('máy chủ tự xác nhận email ⇒ màn "Tài khoản đã sẵn sàng", không bảo kiểm tra email', async () => {
+    server.use(
+      http.post(apiUrl('/api/auth/register'), async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json(
+          { ...tutorUser, email: body.email, emailConfirmed: true },
+          { status: 201 },
+        )
+      }),
+    )
+    renderRoute('/dang-ky')
+    await userEvent.type(await screen.findByLabelText('Họ và tên'), 'Nguyễn Thị Lan')
+    await userEvent.type(screen.getByLabelText('Email'), 'lan@vidu.vn')
+    await userEvent.type(screen.getByLabelText('Mật khẩu'), 'matkhau123')
+    await userEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Tài khoản đã sẵn sàng' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Kiểm tra email của bạn')).not.toBeInTheDocument()
+    expect(
+      within(screen.getByRole('main')).getByRole('link', { name: 'Đăng nhập' }),
+    ).toHaveAttribute('href', '/dang-nhap')
+  })
+
+  it('form đăng ký có link tới điều khoản và chính sách', async () => {
+    renderRoute('/dang-ky')
+    await screen.findByLabelText('Họ và tên')
+    const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'))
+    expect(hrefs).toContain('/terms')
+    expect(hrefs).toContain('/privacy')
+  })
+
   it('?vai-tro=gia-su chọn sẵn vai trò gia sư', async () => {
     renderRoute('/dang-ky?vai-tro=gia-su')
     expect(await screen.findByRole('radio', { name: /tôi muốn dạy/i })).toBeChecked()

@@ -8,7 +8,8 @@ import 'package:tutorplatform/features/auth/data/dto/current_user.dart';
 abstract class AuthRepository {
   Future<AuthResponse> login({required String email, required String password});
 
-  Future<void> register({
+  /// Trả `true` nếu máy chủ đã tự xác nhận email (chưa cấu hình gửi email).
+  Future<bool> register({
     required String email,
     required String password,
     required String fullName,

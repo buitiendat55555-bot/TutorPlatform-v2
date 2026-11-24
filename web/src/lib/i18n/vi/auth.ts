@@ -46,7 +46,11 @@ export const auth = {
   },
   register: {
     title: 'Tạo tài khoản',
-    description: 'Miễn phí. Bạn cần xác nhận email trước khi đăng nhập.',
+    description: 'Miễn phí, chỉ mất chưa đầy một phút.',
+    consent: 'Bằng việc tạo tài khoản, bạn đồng ý với',
+    consentAnd: 'và',
+    readyTitle: 'Tài khoản đã sẵn sàng',
+    readyBody: 'Tài khoản {email} đã được tạo. Đăng nhập để bắt đầu.',
     roleLegend: 'Bạn muốn',
     roleStudent: 'Tôi muốn học',
     roleStudentBody: 'Tìm gia sư, đặt lịch, ôn bài cùng AI.',

@@ -52,13 +52,13 @@ class AuthApi implements AuthRepository {
   });
 
   @override
-  Future<void> register({
+  Future<bool> register({
     required String email,
     required String password,
     required String fullName,
     required String role,
   }) => _guard(() async {
-    await _dio.post<Object?>(
+    final response = await _dio.post<Object?>(
       '/api/auth/register',
       data: {
         'email': email,
@@ -68,6 +68,8 @@ class AuthApi implements AuthRepository {
       },
       options: AuthInterceptor.publicOptions(),
     );
+    final data = response.data;
+    return data is Map && data['emailConfirmed'] == true;
   });
 
   @override

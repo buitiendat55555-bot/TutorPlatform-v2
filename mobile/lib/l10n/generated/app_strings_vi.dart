@@ -186,8 +186,15 @@ class AppStringsVi extends AppStrings {
   String get registerTitle => 'Tạo tài khoản';
 
   @override
-  String get registerDescription =>
-      'Miễn phí. Bạn cần xác nhận email trước khi đăng nhập.';
+  String get registerDescription => 'Miễn phí, chỉ mất chưa đầy một phút.';
+
+  @override
+  String get accountReadyTitle => 'Tài khoản đã sẵn sàng';
+
+  @override
+  String accountReadyBody(String email) {
+    return 'Tài khoản $email đã được tạo. Đăng nhập để bắt đầu.';
+  }
 
   @override
   String get registerRoleLegend => 'Bạn muốn';

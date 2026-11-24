@@ -59,7 +59,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
     final email = _email.text.trim();
     try {
-      await ref
+      final confirmed = await ref
           .read(authControllerProvider.notifier)
           .register(
             email: email,
@@ -69,7 +69,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           );
       if (!mounted) return;
       context.go(
-        '${AppRoutes.checkEmail}?email=${Uri.encodeQueryComponent(email)}',
+        '${AppRoutes.checkEmail}?email=${Uri.encodeQueryComponent(email)}'
+        '${confirmed ? '&confirmed=1' : ''}',
       );
     } on AppException catch (e) {
       if (!mounted) return;
