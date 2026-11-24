@@ -65,7 +65,7 @@ public class PaymentEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
     // ---------- Tạo thanh toán ----------
 
     [Fact]
-    public async Task Create_ReturnsSignedVnPayUrl_AndSamePendingPaymentOnRetry()
+    public async Task Create_ReturnsSignedVnPayUrl_SamePaymentOnDoubleClick_NewTxnRefOnLaterRetry()
     {
         var student = await StudentAsync();
         var bookingId = await BookAsync(student.Token);
@@ -95,6 +95,14 @@ public class PaymentEndpointsTests(ApiFactory factory) : DatabaseTest(factory)
         again.StatusCode.ShouldBe(HttpStatusCode.OK);
         (await TutorApi.ReadAsync(again)).GetProperty("txnRef").GetString().ShouldBe(txnRef);
         (await PaymentsAsync(bookingId)).Count.ShouldBe(1);
+
+        // Bấm lại sau cửa sổ chống bấm đúp: lượt trước có thể đã vào trang ngân hàng/OTP, VNPay từ chối cùng TxnRef (mã 01)
+        // ⇒ phải có TxnRef mới; giao dịch cũ vẫn Pending để IPN đến trễ còn chốt được.
+        Factory.Time.Advance(TimeSpan.FromMinutes(1));
+        using var later = await PostAsync(student.Token, $"/api/bookings/{bookingId}/payments");
+        later.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await TutorApi.ReadAsync(later)).GetProperty("txnRef").GetString().ShouldNotBe(txnRef);
+        (await PaymentsAsync(bookingId)).Count.ShouldBe(2);
     }
 
     [Fact]

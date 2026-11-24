@@ -25,8 +25,10 @@ public sealed record CreatePaymentCommand(Guid BookingId, string ClientIp)
 /// <list type="bullet">
 /// <item>Lịch không tồn tại/không phải của người gọi → 404 <c>booking.not_found</c>; không còn chờ thanh toán → 409
 /// <c>payment.booking_not_payable</c>; quá hạn giữ chỗ → 409 <c>payment.booking_expired</c>.</item>
-/// <item>Còn giao dịch <see cref="PaymentStatus.Pending"/> chưa hết hạn ở cùng cổng → dựng lại URL của chính giao dịch
-/// đó (cùng <c>TxnRef</c>, cùng hạn) — VNPay coi là cùng một đơn.</item>
+/// <item>Còn giao dịch <see cref="PaymentStatus.Pending"/> chưa hết hạn ở cùng cổng, tạo trong <see cref="ReuseWindow"/> gần
+/// đây (bấm đúp) → dựng lại URL của chính giao dịch đó. Cũ hơn thì KHÔNG dùng lại: lượt trước có thể đã vào tới trang
+/// ngân hàng/OTP và VNPay từ chối cùng <c>vnp_TxnRef</c> (mã <c>01</c>, giao dịch đã tồn tại). Giao dịch cũ vẫn Pending để IPN
+/// đến trễ còn chốt được (tiền vào ví nếu lịch đã trả bằng lượt khác).</item>
 /// <item>Không thì tạo giao dịch mới, hạn = hết thời gian giữ chỗ của lịch (<c>CreatedAt + PaymentTimeout</c>) để
 /// học viên không trả tiền cho chỗ đã bị nhả.</item>
 /// </list>
@@ -44,6 +46,9 @@ public sealed class CreatePaymentCommandHandler(
 {
     /// <summary>Nội dung đơn gửi cổng: tiếng Việt không dấu, không ký tự đặc biệt (yêu cầu của VNPay).</summary>
     public const string OrderInfoPrefix = "Thanh toan lich hoc ";
+
+    /// <summary>Cửa sổ chống bấm đúp: trong khoảng này dùng lại giao dịch Pending vừa tạo.</summary>
+    public static readonly TimeSpan ReuseWindow = TimeSpan.FromSeconds(20);
 
     public async ValueTask<Result<PaymentUrlDto>> Handle(
         CreatePaymentCommand command,
@@ -97,6 +102,7 @@ public sealed class CreatePaymentCommandHandler(
                     && p.Provider == gateway.Provider
                     && p.Status == PaymentStatus.Pending
                     && p.ExpiresAt > now
+                    && p.CreatedAt > now - ReuseWindow
                 )
                 .OrderByDescending(p => p.CreatedAt),
             cancellationToken

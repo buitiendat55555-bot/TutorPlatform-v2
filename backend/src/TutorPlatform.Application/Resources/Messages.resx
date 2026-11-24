@@ -1282,7 +1282,7 @@
     <value>Cần đúng 4 lựa chọn.</value>
   </data>
   <data name="EmailTestSubject" xml:space="preserve">
-    <value>[TutorPlatform] Email kiểm tra cấu hình</value>
+    <value>[Gia Sư Việt] Email kiểm tra cấu hình</value>
   </data>
   <data name="EmailTestBody" xml:space="preserve">
     <value>Nếu bạn nhận được email này thì cấu hình gửi email của TutorPlatform hoạt động.</value>
