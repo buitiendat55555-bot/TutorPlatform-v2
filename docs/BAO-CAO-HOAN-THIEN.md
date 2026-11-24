@@ -60,3 +60,14 @@ Xem mục "Test cuối" ở cuối tài liệu (cập nhật sau lần chạy cu
 - Gói miễn phí: model thường trả 503 "high demand" hoặc 429; đã bù bằng chuỗi dự phòng nhưng độ trễ vẫn dao động (chat 9-15 s, quiz 8-70 s).
 - Dữ liệu câu hỏi/tài liệu đi tới Google; chính sách riêng tư đã nói rõ.
 - Giới hạn tốc độ và hạn mức ngày theo người dùng của ứng dụng vẫn áp dụng.
+
+## 8. Test cuối (2026-11-24)
+
+| Phần | Kết quả |
+|---|---|
+| Backend (Docker, trừ Category=AI) | unit 1787 + integration 1070 + AiEval 26 = **2883 đạt, 0 lỗi** |
+| Web | `tsc -b`, `eslint`, `prettier --check` sạch; vitest **635/635** |
+| Mobile | `flutter analyze` sạch; `flutter test` **782 đạt** (20 bỏ qua là golden gắn tag `screenshots`) |
+| E2E Playwright | **chưa chạy lại** trong đợt này (máy chặn `dotnet run`) |
+| APK | `C:\DoAn\TutorPlatform.apk` (95,8 MB), ký bằng khoá release, SHA-1 `F0:96:A3:10:…:FE:C6` khớp; build với `API_BASE_URL=https://tutorplatform-api.onrender.com` và `GOOGLE_SERVER_CLIENT_ID`; có `google-services.json` (không commit) |
+| Cloud sau deploy cuối | `/health` Healthy; web `/privacy` 200 |
