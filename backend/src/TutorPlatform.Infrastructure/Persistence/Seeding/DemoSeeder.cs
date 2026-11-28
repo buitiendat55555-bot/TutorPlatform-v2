@@ -203,6 +203,7 @@ public sealed partial class DemoSeeder(
         await RecalculateRatingsAsync(tutors.Values, cancellationToken);
         await SeedRealtimeDataAsync(userIds, cancellationToken);
         await SeedAssignmentsAsync(userIds, cancellationToken);
+        await SeedGroupClassesAsync(userIds, cancellationToken);
         await SeedGamificationAsync(userIds, cancellationToken);
         await SeedAiAsync(userIds, cancellationToken);
     }

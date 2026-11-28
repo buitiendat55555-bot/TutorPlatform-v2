@@ -99,6 +99,25 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Demo_SeedsOneUpcomingGroupClass_WithTwoStudents_Idempotent()
+    {
+        await Factory.SeedReferenceDataAsync();
+        await RunDemoAsync(FullDemo);
+        await RunDemoAsync(FullDemo);
+
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var group = await db
+            .GroupClasses.Include(g => g.Enrollments)
+            .SingleAsync(g => g.Title == DemoSeeder.DemoGroupClassTitle, Ct);
+        group.ActiveCount.ShouldBe(2);
+        group.Capacity.ShouldBe(4);
+        var now = Factory.Time.GetUtcNow();
+        group.StartsAt.ShouldBeGreaterThan(now);
+        group.StartsAt.ShouldBeLessThanOrEqualTo(now.AddMinutes(90));
+    }
+
+    [Fact]
     public async Task Demo_CreatesConfirmedAccounts_AndApprovedTutorsWithSubjects()
     {
         await Factory.SeedReferenceDataAsync();

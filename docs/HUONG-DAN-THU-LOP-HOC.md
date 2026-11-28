@@ -1,12 +1,12 @@
 # Phòng học video — kiến trúc hiện tại và cách tự thử với 3 thiết bị
 
-Cập nhật 2026-11-28 (nhánh `feat/lop-hoc-tuong-tac`, Đợt 0).
+Cập nhật 2026-11-28 (nhánh `feat/lop-hoc-tuong-tac`, Đợt 0; Đợt 3 thêm **lớp học nhóm** — mục 4).
 
 ## 1. Kiến trúc đang dùng (đọc từ code)
 
 | Câu hỏi | Trả lời | Ở đâu trong code |
 |---|---|---|
-| Mesh P2P hay SFU? | **WebRTC P2P 1-1**, không có SFU/MCU. Media đi thẳng giữa 2 máy, server không chạm vào hình/tiếng. | `mobile/lib/features/classroom/domain/peer_session.dart`, `web/src/features/classroom/webrtc/peerSession.ts` |
+| Mesh P2P hay SFU? | **WebRTC P2P**: buổi 1-1 một cặp; **lớp nhóm (Đợt 3) mesh ≤ 5 người** (mỗi máy tối đa 4 phiên P2P), không có SFU/MCU. Media đi thẳng giữa 2 máy, server không chạm vào hình/tiếng. | `mobile/lib/features/classroom/domain/peer_session.dart`, `web/src/features/classroom/webrtc/peerSession.ts` |
 | Signaling | **SignalR** hub `/hubs/classroom`: `SendSignal({type: offer\|answer\|ice\|hangup, payload ≤ 16 KB})` ⇒ server chuyển cho đối phương qua sự kiện `SignalReceived`. Đàm phán theo mẫu *perfect negotiation* (học viên `polite`, gia sư `impolite`). | `backend/src/TutorPlatform.Api/Hubs/ClassroomHub.cs`, `Application/Classroom/ClassroomRoomCommands.cs` |
 | STUN | Mặc định `stun:stun.l.google.com:19302` (cấu hình `Classroom:IceServers`). | `appsettings.json`, `ClassroomSettings.cs` |
 | TURN | **Tuỳ chọn, mặc định TẮT.** Hỗ trợ 2 kiểu: coturn "TURN REST API" (secret dùng chung, credential ngắn hạn HMAC-SHA1) hoặc credential tĩnh của dịch vụ thuê (Metered…). Bật bằng `Classroom:Turn:*` qua biến môi trường. | `Application/Classroom/TurnSettings.cs` |
@@ -15,10 +15,11 @@ Cập nhật 2026-11-28 (nhánh `feat/lop-hoc-tuong-tac`, Đợt 0).
 | Bảng trắng | Trong bộ nhớ server, phát qua SignalR, chụp ảnh JSON vào bảng `whiteboard_snapshots`. Dùng được cả khi video không nối. | `WhiteboardStore.cs` |
 
 ### Tối đa mấy người?
-- **Mỗi buổi học là đúng 2 người** (1 gia sư – 1 học viên) — đây là ràng buộc nghiệp vụ (booking 1-1), không phải giới hạn kỹ thuật. Người thứ ba có tài khoản khác **không vào được** phòng.
+- **Buổi 1-1 là đúng 2 người** (1 gia sư – 1 học viên, ràng buộc của booking). Người thứ ba **không vào được** phòng.
+- **Lớp học nhóm (Đợt 3, ADR 0023): 1 gia sư + tối đa 4 học viên** đã đặt chỗ, lưới video trên app. Người không có chỗ ⇒ 404.
 - Mỗi người được mở **tối đa 3 thiết bị** cùng lúc trong phòng (`Classroom:MaxConnectionsPerUserInRoom = 3`). Bảng trắng đồng bộ cho mọi thiết bị.
 - **Video chỉ có 1 cặp**: mỗi người chỉ một thiết bị "giữ video" (thiết bị vào phòng gần nhất). Các thiết bị khác của cùng người vẫn dùng bảng trắng, đồng hồ giải lao, cảm xúc.
-- Nếu sau này muốn lớp nhóm: mesh P2P ổn tới ~4 người (mỗi máy gửi N−1 luồng, 720p cần ~1,5 Mbps/luồng tải lên); trên 4–5 người cần SFU (LiveKit/mediasoup) — xem phần "việc cần anh/chị quyết" trong `docs/BAO-CAO-DOT-1.md`.
+- Lớp đông hơn 5 người cần SFU (LiveKit/mediasoup) — chưa làm (ADR 0023).
 
 ## 2. Lỗi đã sửa ở Đợt 0: hai thiết bị của cùng một người giành nhau video
 
@@ -76,3 +77,34 @@ Test: `WhiteboardStoreTests.Signals_RouteOnlyBetweenLatestConnectionOfEachUser`,
 - Hai điện thoại khác mạng (4G + Wi-Fi) hoặc Wi-Fi công ty/trường chặn UDP ⇒ P2P chỉ có STUN có thể không nối được. Chờ 20 giây sẽ hiện **link dự phòng Jitsi**; hoặc cấu hình TURN (`Classroom:Turn:Urls`, `Classroom:Turn:Username`, `Classroom:Turn:Credential` qua biến môi trường — Metered.ca có gói miễn phí).
 - Máy ảo Android không có camera thật: video hiển thị khung giả của emulator; thử trên điện thoại thật để đánh giá chất lượng.
 - "Buổi học đã kết thúc / chưa tới giờ": ngoài cửa sổ `[−15 phút, +30 phút]` — chạy lại `--reset`.
+
+## 4. Lớp học nhóm: 1 gia sư + 2 học viên (Đợt 3)
+
+### Có sẵn trong seed
+`bash infra/scripts/demo-local.sh --reset` tạo thêm lớp **"Ôn tập phương trình bậc hai (lớp nhóm)"** của gia sư **`lan.nguyen@demo.tutorplatform.local`**, đã có 2 học viên **`giabao.tran@…`** và **`khanhlinh.le@…`** giữ chỗ, bắt đầu khoảng **60 phút sau lúc seed** (cùng mốc với buổi 1-1 ở mục 3 nhưng khác người, nên chạy song song được). Phòng mở 15 phút trước giờ học. Cần **3 điện thoại** (hoặc 2 điện thoại + máy ảo Android) cài APK như mục 3 bước 3 — web **không** vào được phòng lớp nhóm (chỉ báo "học trên ứng dụng").
+
+Muốn tự tạo lớp khác: gia sư vào **Tài khoản → Lớp học nhóm → Mở lớp** (tên, môn mình dạy, ngày giờ, 45–120 phút, 2–4 chỗ, học phí chỉ hiển thị). Học viên vào **Tài khoản → Lớp học nhóm → Đang mở → Đặt chỗ**.
+
+### Phân vai
+| Thiết bị | Đăng nhập | Vai trò |
+|---|---|---|
+| Điện thoại A | gia sư `lan.nguyen@…` | dạy, ghi lời giảng, đặt đồng hồ, xem giơ tay + mức hiểu bài |
+| Điện thoại B | học viên `giabao.tran@…` | học viên 1 |
+| Điện thoại C (hoặc máy ảo) | học viên `khanhlinh.le@…` | học viên 2 |
+
+### Các bước và kết quả mong đợi
+1. Cả ba: **Tài khoản → Lớp học nhóm → Lớp của tôi** ⇒ thấy lớp, có nút **"Vào lớp"** khi tới cửa sổ (15 phút trước giờ). Gia sư thấy dòng "Học viên: Trần Gia Bảo, Lê Khánh Linh". Học viên không thấy tên bạn cùng lớp ở danh sách (chỉ số chỗ).
+2. A vào lớp trước ⇒ lưới có ô "Bạn · Gia sư" và hai ô mờ "Chưa vào lớp". B, C lần lượt vào ⇒ sau vài giây **mỗi máy thấy video của hai người còn lại** (lưới 2×2: mình + 2 người). Tiêu đề hiện "… · 3 người".
+3. **Bảng trắng**: một máy vẽ ⇒ hai máy kia thấy ngay.
+4. **Giơ tay**: B và C cùng bấm "Giơ tay" ⇒ A thấy **hai dòng** "Trần Gia Bảo đang giơ tay", "Lê Khánh Linh đang giơ tay"; ô video của họ có viền cam + bàn tay. A chạm dòng của B ⇒ chỉ tay B hạ (nút trên máy B về "Giơ tay"), tay C vẫn giơ.
+5. **Cảm xúc + mức hiểu bài**: B bấm "Đã hiểu", C bấm "Chậm lại" ⇒ bong bóng bay trên máy A, thanh "Mức hiểu bài" gộp cả lớp.
+6. **Đồng hồ giải lao**: A mở **Công cụ lớp → Đồng hồ giải lao** → 1/1 phút ⇒ đồng hồ hiện trên cả ba máy, hết giờ cả ba reo.
+7. **Ghi lời giảng + "Em chưa hiểu"**: A bật **Công cụ lớp → Ghi lời giảng** (B, C thấy hộp xác nhận lần đầu + dải "Đang ghi"). A nói ~1 phút về công thức nghiệm. C bấm **"Em chưa hiểu — nhờ trợ giảng giảng lại"** ⇒ ngăn trợ giảng mở hội thoại riêng "Lớp nhóm: …" và giải thích lại phần vừa giảng; A chỉ thấy tín hiệu "Chậm lại". Cần Ollama + Whisper chạy trên laptop.
+8. **Một học viên rời rồi vào lại**: C bấm "Rời lớp" ⇒ trên A, B ô của C về "Chưa vào lớp", tay đang giơ của C (nếu có) bị bỏ; C vào lại ⇒ video tự nối lại với cả hai.
+9. **Tóm tắt tự động**: 30 phút sau giờ kết thúc (job nền), B và C mỗi người nhận thông báo "tóm tắt buổi học" riêng nếu đã có lời giảng.
+10. **Huỷ lớp** (thử với lớp khác tự tạo): gia sư bấm "Huỷ lớp" ⇒ học viên đã đặt chỗ nhận thông báo "Lớp học nhóm bị huỷ"; phòng không vào được nữa.
+
+### Lưu ý
+- Mesh 3 người: mỗi máy gửi 2 luồng video. Wi-Fi yếu hoặc máy cũ có thể giật — chưa đo trên máy thật (ADR 0023 mục "Rủi ro").
+- Lớp nhóm **chưa thu tiền**: học phí chỉ để hiển thị.
+- Không có link Jitsi dự phòng cho lớp nhóm; mạng chặn UDP cần cấu hình TURN như mục 3.
