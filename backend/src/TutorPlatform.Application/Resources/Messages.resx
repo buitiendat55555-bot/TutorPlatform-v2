@@ -956,6 +956,15 @@
     <value>Tệp gốc của tài liệu không còn.</value>
     <comment>ai.document_file_missing</comment>
   </data>
+  <data name="NotificationLectureSummaryTitle" xml:space="preserve">
+    <value>Đã có tóm tắt buổi học</value>
+  </data>
+  <data name="NotificationLectureSummaryBody" xml:space="preserve">
+    <value>Tóm tắt buổi {0} (từ lời giảng và tài liệu) đã sẵn sàng trong mục Trợ giảng.</value>
+  </data>
+  <data name="AiLectureSourceTitle" xml:space="preserve">
+    <value>Lời giảng của gia sư (chép tự động)</value>
+  </data>
   <data name="NotificationDocumentProcessedTitle" xml:space="preserve">
     <value>Tài liệu đã sẵn sàng</value>
   </data>

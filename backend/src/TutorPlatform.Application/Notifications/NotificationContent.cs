@@ -109,6 +109,10 @@ public static class NotificationContent
                     Text(args.DocumentTitle, string.Empty)
                 )
             ),
+            NotificationType.LectureSummaryReady => (
+                Messages.NotificationLectureSummaryTitle,
+                F(Messages.NotificationLectureSummaryBody, Text(args.SubjectName, string.Empty))
+            ),
             NotificationType.DocumentFailed => (
                 Messages.NotificationDocumentFailedTitle,
                 F(Messages.NotificationDocumentFailedBody, Text(args.DocumentTitle, string.Empty))

@@ -246,3 +246,31 @@ public class ClassroomInteractiveTests
         _store.TutorOf(_session).ShouldBeNull();
     }
 }
+
+public class LectureSamplingTests
+{
+    [Fact]
+    public void Short_JoinedAsIs() =>
+        TutorPlatform
+            .Application.Ai.Study.SessionSourceCollector.SampleLecture(["một", "hai"])
+            .ShouldBe("một hai");
+
+    [Fact]
+    public void Long_SampledEvenly_KeepsFirstAndLast_UnderCap()
+    {
+        var segments = Enumerable
+            .Range(0, 400)
+            .Select(i => $"đoạn {i:D3} " + new string('x', 40))
+            .ToList();
+        var sampled = TutorPlatform.Application.Ai.Study.SessionSourceCollector.SampleLecture(
+            segments
+        );
+
+        sampled.Length.ShouldBeLessThanOrEqualTo(
+            TutorPlatform.Application.Ai.Study.SessionSourceCollector.MaxLectureChars
+        );
+        sampled.ShouldStartWith("đoạn 000");
+        sampled.ShouldContain("đoạn 399");
+        sampled.ShouldContain("đoạn 2");
+    }
+}

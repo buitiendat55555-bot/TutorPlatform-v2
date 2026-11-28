@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TutorPlatform.Application.Ai.Conversations;
+using TutorPlatform.Application.Ai.Study;
 using TutorPlatform.Application.Bookings.AutoComplete;
 using TutorPlatform.Application.Bookings.ExpirePending;
 using TutorPlatform.Application.Bookings.Reminders;
@@ -156,6 +157,33 @@ public sealed partial class BookingMaintenanceWorker(
             },
             cancellationToken
         );
+        await RunSafelyAsync(
+            "AutoSummarizeLectures",
+            async sender =>
+            {
+                var created = await sender.Send(
+                    new AutoSummarizeLecturesCommand(),
+                    cancellationToken
+                );
+                if (created > 0)
+                {
+                    LogLectureSummaries(logger, created);
+                }
+            },
+            cancellationToken
+        );
+        await RunSafelyAsync(
+            "PurgeOldLectures",
+            async sender =>
+            {
+                var purged = await sender.Send(new PurgeOldLecturesCommand(), cancellationToken);
+                if (purged > 0)
+                {
+                    LogLecturesPurged(logger, purged);
+                }
+            },
+            cancellationToken
+        );
     }
 
     [LoggerMessage(
@@ -166,6 +194,18 @@ public sealed partial class BookingMaintenanceWorker(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Đã dọn {Count} phòng học quá giờ")]
     private static partial void LogClassroomsSwept(ILogger logger, int count);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Đã tạo {Count} tóm tắt buổi học tự động"
+    )]
+    private static partial void LogLectureSummaries(ILogger logger, int count);
+
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Đã xoá {Count} đoạn lời giảng quá hạn lưu"
+    )]
+    private static partial void LogLecturesPurged(ILogger logger, int count);
 
     private async Task RunSafelyAsync(
         string step,

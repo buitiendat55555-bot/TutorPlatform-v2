@@ -22,6 +22,7 @@ String? notificationTarget(NotificationDto n, AppRole? role) {
     NotificationType.tutorProfileApproved ||
     NotificationType.tutorProfileRejected => AppRoutes.account,
     NotificationType.badgeEarned => AppRoutes.achievements,
+    NotificationType.lectureSummaryReady => AppRoutes.aiStudy,
     NotificationType.assignmentAssigned ||
     NotificationType.assignmentSubmitted ||
     NotificationType.assignmentGraded =>
@@ -69,5 +70,6 @@ Set<Refresh> refreshFor(NotificationType type) => switch (type) {
   },
   NotificationType.tutorProfileApproved ||
   NotificationType.tutorProfileRejected ||
+  NotificationType.lectureSummaryReady ||
   NotificationType.unknown => const {},
 };

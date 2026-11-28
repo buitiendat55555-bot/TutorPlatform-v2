@@ -28,6 +28,9 @@ enum NotificationType {
   assignmentAssigned,
   assignmentSubmitted,
   assignmentGraded,
+
+  /// Tóm tắt buổi học tự động từ lời giảng đã sẵn sàng (Đợt 2).
+  lectureSummaryReady,
   unknown,
 }
 

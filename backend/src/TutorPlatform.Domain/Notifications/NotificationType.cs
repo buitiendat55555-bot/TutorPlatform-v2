@@ -39,4 +39,7 @@ public enum NotificationType
 
     /// <summary>Học viên: gia sư đã chấm điểm cuối bài tập.</summary>
     AssignmentGraded = 20,
+
+    /// <summary>Học viên: tóm tắt buổi học tự động (từ lời giảng đã chép) đã sẵn sàng (Đợt 2).</summary>
+    LectureSummaryReady = 21,
 }

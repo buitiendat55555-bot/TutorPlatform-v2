@@ -294,4 +294,85 @@ public class ClassroomLectureTests(ApiFactory factory) : DatabaseTest(factory)
         denied.StatusCode.ShouldBe(HttpStatusCode.NotFound);
         (await AuthApi.ReadProblemCodeAsync(denied)).ShouldBe("classroom.session_not_found");
     }
+
+    [Fact]
+    public async Task AutoSummary_AfterLessonWithLecture_CreatedOnceForStudent_AndOldLecturesPurged()
+    {
+        var (session, student) = await LessonAsync();
+        var now = Factory.Time.GetUtcNow();
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.LectureSegments.Add(
+                TutorPlatform.Domain.Classroom.LectureSegment.Create(
+                    session.Id,
+                    _s.Tutor.UserId,
+                    now,
+                    now.AddSeconds(15),
+                    "Hôm nay ta học quy tắc luỹ thừa của đạo hàm.",
+                    now
+                )
+            );
+            await db.SaveChangesAsync(Ct);
+        }
+
+        async Task<int> RunAsync()
+        {
+            await using var scope = Factory.CreateScope();
+            return await scope
+                .ServiceProvider.GetRequiredService<Mediator.ISender>()
+                .Send(new TutorPlatform.Application.Ai.Study.AutoSummarizeLecturesCommand(), Ct);
+        }
+
+        // Phòng còn mở (chưa quá endsAt + 30 phút) ⇒ chưa tóm tắt.
+        (await RunAsync()).ShouldBe(0);
+
+        Factory.Time.Advance(session.EndsAt.AddMinutes(31) - Factory.Time.GetUtcNow());
+        (await RunAsync()).ShouldBe(1);
+        Factory.FakeAi.LastMessages![^1].Text.ShouldContain("quy tắc luỹ thừa của đạo hàm");
+        Factory.FakeAi.LastMessages![^1].Text.ShouldContain("Lời giảng của gia sư");
+
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (
+                await db.StudyItems.CountAsync(
+                    i =>
+                        i.OwnerId == student
+                        && i.BookingId == session.BookingId
+                        && i.Kind == TutorPlatform.Domain.Ai.StudyItemKind.Summary,
+                    Ct
+                )
+            ).ShouldBe(1);
+            (
+                await db.Notifications.CountAsync(
+                    n =>
+                        n.UserId == student
+                        && n.Type
+                            == TutorPlatform
+                                .Domain
+                                .Notifications
+                                .NotificationType
+                                .LectureSummaryReady,
+                    Ct
+                )
+            ).ShouldBe(1);
+        }
+
+        // Đã có tóm tắt sau giờ học ⇒ không tạo lại.
+        (await RunAsync()).ShouldBe(0);
+
+        // Quá 30 ngày ⇒ lời giảng bị xoá (tóm tắt vẫn giữ).
+        Factory.Time.Advance(TimeSpan.FromDays(31));
+        await using (var scope = Factory.CreateScope())
+        {
+            (
+                await scope
+                    .ServiceProvider.GetRequiredService<Mediator.ISender>()
+                    .Send(new TutorPlatform.Application.Classroom.PurgeOldLecturesCommand(), Ct)
+            ).ShouldBe(1);
+        }
+
+        (await SegmentCountAsync(session.Id)).ShouldBe(0);
+    }
 }

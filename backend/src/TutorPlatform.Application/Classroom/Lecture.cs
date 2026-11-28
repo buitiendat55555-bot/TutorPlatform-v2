@@ -385,3 +385,44 @@ public sealed class LectureExcerpts(
         return space is > 0 and < 40 ? tail[(space + 1)..] : tail;
     }
 }
+
+/// <summary>
+/// Job dọn (Đợt 2 T6): xoá lời giảng đã chép quá <see cref="RetentionDays"/> ngày (quyền riêng tư — tóm tắt đã tạo vẫn
+/// giữ). Trả số đoạn đã xoá.
+/// </summary>
+public sealed record PurgeOldLecturesCommand(int BatchSize = 500) : ICommand<int>;
+
+public sealed class PurgeOldLecturesCommandHandler(
+    IAppDbContext db,
+    IQueryExecutor executor,
+    TimeProvider time
+) : ICommandHandler<PurgeOldLecturesCommand, int>
+{
+    public const int RetentionDays = 30;
+
+    public async ValueTask<int> Handle(
+        PurgeOldLecturesCommand command,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var cutoff = time.GetUtcNow().AddDays(-RetentionDays);
+        var stale = await executor.ToListAsync(
+            db.LectureSegments.Where(s => s.CreatedAt < cutoff)
+                .OrderBy(s => s.CreatedAt)
+                .Take(Math.Max(1, command.BatchSize)),
+            cancellationToken
+        );
+        foreach (var segment in stale)
+        {
+            db.Remove(segment);
+        }
+
+        if (stale.Count > 0)
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return stale.Count;
+    }
+}
