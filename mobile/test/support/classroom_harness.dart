@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/permissions/media_permissions.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
@@ -13,6 +14,7 @@ import 'package:tutorplatform/features/classroom/presentation/classroom_provider
 import 'fake_http.dart';
 import 'fake_hub.dart';
 import 'fake_webrtc.dart';
+import 'pump_app.dart';
 import 'test_backend.dart';
 
 /// Dữ liệu + bản giả dùng chung cho test phòng học (widget + ảnh chụp).
@@ -178,4 +180,12 @@ class FakeLectureUploader implements LectureUploader {
     if (errors.isNotEmpty) throw errors.removeAt(0);
     uploads.add(wav);
   }
+}
+
+/// Mở menu "Công cụ lớp" của gia sư rồi chọn [item] (vd. "Ghi lời giảng").
+Future<void> openClassTool(WidgetTester tester, String item) async {
+  await tester.tap(find.byTooltip('Công cụ lớp'));
+  await pumpFrames(tester);
+  await tester.tap(find.text(item));
+  await pumpFrames(tester);
 }

@@ -51,7 +51,7 @@ void main() {
       expect(find.bySemanticsLabel('Đã hiểu'), findsOneWidget);
       expect(find.bySemanticsLabel('Chậm lại'), findsOneWidget);
       // Học viên không có nút đặt đồng hồ.
-      expect(find.byTooltip('Đồng hồ giải lao'), findsNothing);
+      expect(find.byTooltip('Công cụ lớp'), findsNothing);
 
       await tester.tap(find.bySemanticsLabel('Giơ tay'));
       await pumpFrames(tester);
@@ -139,7 +139,7 @@ void main() {
     ) async {
       final h = ClassroomHarness(role: 'Tutor');
       await _enterRoom(tester, h);
-      await tester.tap(find.byTooltip('Đồng hồ giải lao'));
+      await openClassTool(tester, 'Đồng hồ giải lao');
       await pumpFrames(tester);
       expect(find.text('25 phút'), findsOneWidget);
 

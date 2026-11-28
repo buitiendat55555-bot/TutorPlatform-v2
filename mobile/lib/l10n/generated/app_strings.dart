@@ -7311,6 +7311,12 @@ abstract class AppStrings {
   /// **'Tối'**
   String get accountThemeDark;
 
+  /// No description provided for @classToolsMenu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công cụ lớp'**
+  String get classToolsMenu;
+
   /// No description provided for @lectureRecordStart.
   ///
   /// In vi, this message translates to:

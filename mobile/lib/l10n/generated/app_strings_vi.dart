@@ -4144,6 +4144,9 @@ class AppStringsVi extends AppStrings {
   String get accountThemeDark => 'Tối';
 
   @override
+  String get classToolsMenu => 'Công cụ lớp';
+
+  @override
   String get lectureRecordStart => 'Ghi lời giảng';
 
   @override

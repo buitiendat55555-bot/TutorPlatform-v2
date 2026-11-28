@@ -47,20 +47,19 @@ void main() {
     ) async {
       final h = ClassroomHarness(role: 'Tutor');
       await _enterRoom(tester, h);
-      expect(find.byTooltip('Ghi lời giảng'), findsOneWidget);
+      expect(find.byTooltip('Công cụ lớp'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Ghi lời giảng'));
+      await openClassTool(tester, 'Ghi lời giảng');
       await pumpFrames(tester);
       expect(_calls(h, 'SetLectureRecording').single.args, ['s-1', true]);
       expect(h.mic.starts, 1);
       expect(find.text(_banner), findsOneWidget);
-      expect(find.byTooltip('Dừng ghi lời giảng'), findsOneWidget);
 
       h.mic.push(Uint8List(15 * lectureBytesPerSecond));
       await pumpFrames(tester);
       expect(h.uploader.uploads, hasLength(1));
 
-      await tester.tap(find.byTooltip('Dừng ghi lời giảng'));
+      await openClassTool(tester, 'Dừng ghi lời giảng');
       await pumpFrames(tester);
       expect(_calls(h, 'SetLectureRecording').last.args, ['s-1', false]);
       expect(h.mic.open, isFalse);
@@ -73,7 +72,7 @@ void main() {
       final h = ClassroomHarness(role: 'Tutor');
       h.mic.failStart = true;
       await _enterRoom(tester, h);
-      await tester.tap(find.byTooltip('Ghi lời giảng'));
+      await openClassTool(tester, 'Ghi lời giảng');
       await pumpFrames(tester);
       expect(
         find.text(
@@ -94,7 +93,7 @@ void main() {
     ) async {
       final h = ClassroomHarness();
       await _enterRoom(tester, h);
-      expect(find.byTooltip('Ghi lời giảng'), findsNothing);
+      expect(find.byTooltip('Công cụ lớp'), findsNothing);
       h.hub.emit('LectureRecordingChanged', [
         {'sessionId': 's-1', 'recording': true},
       ]);

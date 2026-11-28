@@ -106,7 +106,7 @@ void main() {
 
     testApp('gia-su-ghi-loi-giang $suffix', (tester) async {
       final h = await enter(tester, role: 'Tutor');
-      await tester.tap(find.byTooltip('Ghi lời giảng'));
+      await openClassTool(tester, 'Ghi lời giảng');
       await pumpFrames(tester);
       h.hub.emit('ReactionReceived', [_reaction('slow_down')]);
       await pumpFrames(tester, 3);
@@ -116,7 +116,7 @@ void main() {
 
     testApp('gia-su-cai-dong-ho $suffix', (tester) async {
       await enter(tester, role: 'Tutor');
-      await tester.tap(find.byTooltip('Đồng hồ giải lao'));
+      await openClassTool(tester, 'Đồng hồ giải lao');
       await pumpFrames(tester, 8);
       await shot('gia-su-cai-dong-ho');
     });

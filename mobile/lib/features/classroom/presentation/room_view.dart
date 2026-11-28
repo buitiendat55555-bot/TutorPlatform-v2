@@ -427,31 +427,10 @@ class _RoomViewState extends ConsumerState<RoomView>
         ),
         actions: [
           if (_lecture case final lecture?)
-            ListenableBuilder(
-              listenable: lecture,
-              builder: (context, _) => IconButton(
-                tooltip: lecture.recording
-                    ? l10n.lectureRecordStop
-                    : l10n.lectureRecordStart,
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                isSelected: lecture.recording,
-                icon: Icon(
-                  lecture.recording
-                      ? AppIcons.microphone
-                      : AppIcons.microphoneSlash,
-                  color: lecture.recording
-                      ? Theme.of(context).colorScheme.error
-                      : null,
-                ),
-                onPressed: () => unawaited(_toggleLecture()),
-              ),
-            ),
-          if (_isTutor)
-            IconButton(
-              tooltip: l10n.breakTimerOpen,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: const Icon(AppIcons.timer),
-              onPressed: _openBreakTimer,
+            _ClassToolsMenu(
+              lecture: lecture,
+              onToggleLecture: () => unawaited(_toggleLecture()),
+              onOpenBreakTimer: _openBreakTimer,
             ),
           IconButton(
             tooltip: l10n.classroomAiOpen,
@@ -1044,3 +1023,67 @@ class _EndedView extends StatelessWidget {
     );
   }
 }
+
+/// Menu "Công cụ lớp" của gia sư: ghi lời giảng + đồng hồ giải lao (gom lại
+/// cho thanh tiêu đề không chật). Đang ghi ⇒ chấm đỏ trên biểu tượng menu.
+class _ClassToolsMenu extends StatelessWidget {
+  const new({
+    required this.lecture,
+    required this.onToggleLecture,
+    required this.onOpenBreakTimer,
+  });
+
+  final LectureRecorderController lecture;
+  final VoidCallback onToggleLecture;
+  final VoidCallback onOpenBreakTimer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return ListenableBuilder(
+      listenable: lecture,
+      builder: (context, _) {
+        final recording = lecture.recording;
+        return PopupMenuButton<_ClassTool>(
+          tooltip: l10n.classToolsMenu,
+          icon: Badge(
+            isLabelVisible: recording,
+            backgroundColor: scheme.error,
+            smallSize: 8,
+            child: const Icon(AppIcons.slidersHorizontal),
+          ),
+          onSelected: (tool) => switch (tool) {
+            _ClassTool.lecture => onToggleLecture(),
+            _ClassTool.breakTimer => onOpenBreakTimer(),
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: _ClassTool.lecture,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  recording ? AppIcons.microphoneSlash : AppIcons.microphone,
+                  color: recording ? scheme.error : null,
+                ),
+                title: Text(
+                  recording ? l10n.lectureRecordStop : l10n.lectureRecordStart,
+                ),
+              ),
+            ),
+            PopupMenuItem(
+              value: _ClassTool.breakTimer,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(AppIcons.timer),
+                title: Text(l10n.breakTimerOpen),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+enum _ClassTool { lecture, breakTimer }
