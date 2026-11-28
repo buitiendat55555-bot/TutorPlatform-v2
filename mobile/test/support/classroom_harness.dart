@@ -1,9 +1,13 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/permissions/media_permissions.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
+import 'package:tutorplatform/features/classroom/domain/lecture_recorder.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
 
 import 'fake_http.dart';
@@ -75,6 +79,8 @@ class ClassroomHarness {
   /// Thay khung video (ảnh chụp dùng nền màu thay vì chữ).
   final VideoViewBuilder? videoView;
   final FakeBreakAlerts alerts = FakeBreakAlerts();
+  final FakePcmSource mic = FakePcmSource();
+  final FakeLectureUploader uploader = FakeLectureUploader();
   int haptics = 0;
   int wakelockOn = 0;
   int wakelockOff = 0;
@@ -94,6 +100,8 @@ class ClassroomHarness {
     wakelockProvider.overrideWithValue(FakeWakelock(this)),
     breakAlertsFactoryProvider.overrideWithValue((_) => alerts),
     breakHapticProvider.overrideWithValue(() async => haptics++),
+    pcmStreamSourceFactoryProvider.overrideWithValue(() => mic),
+    lectureUploaderProvider.overrideWithValue(uploader),
     nowProvider.overrideWithValue(
       () => now ?? classroomStart.subtract(const Duration(minutes: 5)),
     ),
@@ -127,4 +135,47 @@ class FakeBreakAlerts implements BreakAlerts {
 
   @override
   Future<void> cancelAll() async => cancelled++;
+}
+
+/// Micro giả: test đẩy PCM qua [push].
+class FakePcmSource implements PcmStreamSource {
+  StreamController<Uint8List>? _controller;
+  int starts = 0;
+  int stops = 0;
+
+  /// Ném khi mở (máy không cho thu song song với cuộc gọi).
+  bool failStart = false;
+
+  bool get open => _controller != null;
+
+  @override
+  Future<Stream<Uint8List>> start() async {
+    if (failStart) throw StateError('mic busy');
+    starts++;
+    return (_controller = StreamController<Uint8List>()).stream;
+  }
+
+  void push(Uint8List pcm) => _controller?.add(pcm);
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    final c = _controller;
+    _controller = null;
+    unawaited(c?.close());
+  }
+}
+
+/// Uploader giả: ghi lại khúc; [errors] ném lần lượt trước khi thành công.
+class FakeLectureUploader implements LectureUploader {
+  final List<Uint8List> uploads = [];
+  final List<LectureUploadError> errors = [];
+  int attempts = 0;
+
+  @override
+  Future<void> upload(String sessionId, Uint8List wav) async {
+    attempts++;
+    if (errors.isNotEmpty) throw errors.removeAt(0);
+    uploads.add(wav);
+  }
 }

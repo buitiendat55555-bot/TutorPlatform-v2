@@ -4,11 +4,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/auth/current_user.dart';
+import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
 import 'package:tutorplatform/features/classroom/data/classroom_api.dart';
+import 'package:tutorplatform/features/classroom/data/lecture_adapters.dart';
 import 'package:tutorplatform/features/classroom/data/webrtc_adapters.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
+import 'package:tutorplatform/features/classroom/domain/lecture_recorder.dart';
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
 import 'package:tutorplatform/features/classroom/domain/video_call_controller.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -87,3 +90,13 @@ final breakAlertsFactoryProvider =
 
 /// Rung khi đổi pha đồng hồ giải lao; test thay bằng hàm rỗng.
 final breakHapticProvider = Provider<HapticPulse>((ref) => breakHapticPulse);
+
+/// Micro cho ghi lời giảng (Đợt 2); test thay bằng giả.
+final pcmStreamSourceFactoryProvider = Provider<PcmStreamSource Function()>(
+  (ref) => RecordPcmStreamSource.new,
+);
+
+/// Tải khúc lời giảng lên server; test thay bằng giả.
+final lectureUploaderProvider = Provider<LectureUploader>(
+  (ref) => DioLectureUploader(ref.watch(apiDioProvider)),
+);

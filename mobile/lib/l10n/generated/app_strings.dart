@@ -7304,6 +7304,54 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Tối'**
   String get accountThemeDark;
+
+  /// No description provided for @lectureRecordStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi lời giảng'**
+  String get lectureRecordStart;
+
+  /// No description provided for @lectureRecordStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng ghi lời giảng'**
+  String get lectureRecordStop;
+
+  /// No description provided for @lectureRecordingBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ghi lời giảng — chỉ giọng gia sư, chép thành chữ trên máy chủ của lớp, không lưu âm thanh.'**
+  String get lectureRecordingBanner;
+
+  /// No description provided for @lectureRetrying.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mạng chập chờn, đang gửi lại đoạn lời giảng…'**
+  String get lectureRetrying;
+
+  /// No description provided for @lectureMicFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy này không mở được micro để ghi lời giảng trong lúc gọi video.'**
+  String get lectureMicFailed;
+
+  /// No description provided for @lectureStopped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã dừng ghi lời giảng.'**
+  String get lectureStopped;
+
+  /// No description provided for @notUnderstoodButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em chưa hiểu — nhờ trợ giảng giảng lại'**
+  String get notUnderstoodButton;
+
+  /// No description provided for @notUnderstoodQuestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em chưa hiểu phần thầy/cô vừa giảng. Giải thích lại giúp em từng bước nhé.'**
+  String get notUnderstoodQuestion;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

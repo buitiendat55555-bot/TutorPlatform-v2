@@ -79,6 +79,7 @@ class ClassroomRoomController extends ChangeNotifier {
   Object? _joinError;
   String? _endedCode;
   Participant? _peer;
+  bool _lectureRecording = false;
 
   Stream<RoomNotice> get notices => _notices.stream;
   bool get joined => _joined;
@@ -88,6 +89,9 @@ class ClassroomRoomController extends ChangeNotifier {
   /// Mã lỗi khiến buổi học không còn vào được (nếu có).
   String? get endedCode => _endedCode;
   Participant? get peer => _peer;
+
+  /// Gia sư đang bật ghi lời giảng (hiện dải "Đang ghi" cho cả hai bên).
+  bool get lectureRecording => _lectureRecording;
   HubStatus get hubStatus => _hub.statusOf(HubName.classroom);
 
   void _notify() {
@@ -146,6 +150,13 @@ class ClassroomRoomController extends ChangeNotifier {
       board.clear();
       _emit(RoomNotice(RoomNoticeKind.boardCleared, name: _peer?.fullName));
     });
+    on('LectureRecordingChanged', (e) {
+      final recording = e['recording'];
+      if (recording is bool) {
+        _lectureRecording = recording;
+        _notify();
+      }
+    });
     on('BreakTimerChanged', (e) {
       final config = BreakTimerConfig.tryParse(e, receivedAt: _now());
       if (config != null) _onBreakTimer(config);
@@ -197,6 +208,7 @@ class ClassroomRoomController extends ChangeNotifier {
           .map((p) => Participant.fromJson(p.cast<String, Object?>()))
           .where((p) => p.userId != myId);
       _peer = others.firstOrNull;
+      _lectureRecording = map['lectureRecording'] == true;
       final timer = BreakTimerConfig.tryParse(
         map['breakTimer'],
         receivedAt: _now(),
@@ -307,6 +319,22 @@ class ClassroomRoomController extends ChangeNotifier {
       await _hub.invoke(HubName.classroom, 'StopBreakTimer', [sessionId]);
     } on Object catch (e) {
       _fail(e);
+    }
+  }
+
+  /// Gia sư bật/tắt ghi lời giảng. `true` nếu server nhận.
+  Future<bool> setLectureRecording({required bool recording}) async {
+    try {
+      await _hub.invoke(HubName.classroom, 'SetLectureRecording', [
+        sessionId,
+        recording,
+      ]);
+      _lectureRecording = recording;
+      _notify();
+      return true;
+    } on Object catch (e) {
+      _fail(e);
+      return false;
     }
   }
 

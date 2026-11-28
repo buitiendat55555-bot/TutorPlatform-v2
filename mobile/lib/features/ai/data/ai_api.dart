@@ -270,6 +270,7 @@ class DioAiChatRepository implements AiChatRepository {
     required String question,
     required AiMode mode,
     List<String> documentIds = const [],
+    String? lectureSessionId,
     CancelToken? cancelToken,
   }) async* {
     final Response<ResponseBody> response;
@@ -280,6 +281,7 @@ class DioAiChatRepository implements AiChatRepository {
           'content': question,
           'mode': mode.wire,
           if (documentIds.isNotEmpty) 'documentIds': documentIds,
+          'lectureSessionId': ?lectureSessionId,
         },
         cancelToken: cancelToken,
         options: Options(

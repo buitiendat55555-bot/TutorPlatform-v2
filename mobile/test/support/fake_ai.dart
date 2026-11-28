@@ -17,6 +17,7 @@ class AskCall {
     required this.mode,
     required this.documentIds,
     required this.token,
+    this.lectureSessionId,
   });
 
   final String conversationId;
@@ -24,6 +25,7 @@ class AskCall {
   final AiMode mode;
   final List<String> documentIds;
   final CancelToken? token;
+  final String? lectureSessionId;
 }
 
 /// Kho chat giả: test tự đẩy [AiChunk] qua [emit] và đóng bằng [close].
@@ -45,6 +47,7 @@ class FakeAiChat implements AiChatRepository {
     required String question,
     required AiMode mode,
     List<String> documentIds = const [],
+    String? lectureSessionId,
     CancelToken? cancelToken,
   }) {
     calls.add(
@@ -54,6 +57,7 @@ class FakeAiChat implements AiChatRepository {
         mode: mode,
         documentIds: documentIds,
         token: cancelToken,
+        lectureSessionId: lectureSessionId,
       ),
     );
     if (failuresOnce.isNotEmpty) {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
@@ -15,6 +16,7 @@ import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_room_controller.dart';
+import 'package:tutorplatform/features/classroom/domain/lecture_recorder.dart';
 import 'package:tutorplatform/features/classroom/domain/lobby_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
 import 'package:tutorplatform/features/classroom/domain/reactions.dart';
@@ -66,6 +68,9 @@ class _RoomViewState extends ConsumerState<RoomView>
   late final ClassroomRoomController _room;
   late final BreakTimerController _breakTimer;
   late final ReactionsController _reactions;
+
+  /// Ghi lời giảng (chỉ gia sư, Đợt 2).
+  LectureRecorderController? _lecture;
   BreakAlertTexts? _alertTexts;
   late final ScreenWakelock _wakelock;
   StreamSubscription<RoomNotice>? _notices;
@@ -102,6 +107,13 @@ class _RoomViewState extends ConsumerState<RoomView>
       notifyUntil: widget.info.canJoinUntil,
     );
     _reactions = ReactionsController(now: now);
+    if (widget.info.myRole == 'Tutor') {
+      _lecture = LectureRecorderController(
+        source: ref.read(pcmStreamSourceFactoryProvider)(),
+        uploader: ref.read(lectureUploaderProvider),
+        sessionId: widget.info.sessionId,
+      )..addListener(_onLectureChanged);
+    }
     _room = ClassroomRoomController(
       hub: ref.read(hubManagerProvider),
       sessionId: widget.info.sessionId,
@@ -169,12 +181,63 @@ class _RoomViewState extends ConsumerState<RoomView>
     onStop: _room.stopBreakTimer,
   );
 
-  void _openAssistant() {
+  String? _lectureError;
+
+  void _onLectureChanged() {
+    final lecture = _lecture;
+    if (lecture == null || !mounted) return;
+    // Server từ chối dứt điểm (tắt ghi ở máy khác, hết giờ…) ⇒ báo một lần.
+    final code = lecture.errorCode;
+    if (code != null && code != _lectureError && !lecture.recording) {
+      _lectureError = code;
+      _showNotice(
+        RoomNotice(RoomNoticeKind.error, message: context.l10n.lectureStopped),
+      );
+    }
+  }
+
+  /// Gia sư bật/tắt ghi lời giảng: báo phòng trước (học viên thấy dải "Đang
+  /// ghi"), rồi mới mở micro; không mở được ⇒ tắt lại và báo.
+  Future<void> _toggleLecture() async {
+    final lecture = _lecture;
+    if (lecture == null) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    unawaited(HapticFeedback.selectionClick());
+    if (lecture.recording) {
+      await lecture.stop();
+      await _room.setLectureRecording(recording: false);
+      return;
+    }
+    _lectureError = null;
+    if (!await _room.setLectureRecording(recording: true)) return;
+    if (!await lecture.start()) {
+      await _room.setLectureRecording(recording: false);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(_snack(Text(l10n.lectureMicFailed)));
+    }
+  }
+
+  /// "Em chưa hiểu": gia sư thấy tín hiệu "Chậm lại" (không thấy nội dung),
+  /// học viên nhận lời giải thích riêng dựa trên lời giảng 3 phút gần nhất.
+  Future<void> _notUnderstood() async {
+    unawaited(HapticFeedback.selectionClick());
+    final question = context.l10n.notUnderstoodQuestion;
+    _openAssistant(askNow: question, lectureSessionId: widget.info.sessionId);
+    if (await _room.sendReaction(ReactionKind.slowDown)) {
+      _reactions.sent(ReactionKind.slowDown);
+    }
+  }
+
+  void _openAssistant({String? askNow, String? lectureSessionId}) {
     if (_aiRoute?.isActive ?? false) return;
     final nav = Navigator.of(context);
     final route = classroomAssistantRoute(
       context,
       bookingId: widget.info.bookingId,
+      askNow: askNow,
+      lectureSessionId: lectureSessionId,
     );
     _aiNav = nav;
     _aiRoute = route;
@@ -211,6 +274,9 @@ class _RoomViewState extends ConsumerState<RoomView>
     _call.dispose();
     _breakTimer.dispose();
     _reactions.dispose();
+    _lecture
+      ?..removeListener(_onLectureChanged)
+      ..dispose();
     super.dispose();
   }
 
@@ -255,6 +321,7 @@ class _RoomViewState extends ConsumerState<RoomView>
     }
     _leaving = true;
     _closeAssistant();
+    await _lecture?.stop();
     await _call.close();
     await _room.leave();
     if (mounted) widget.onLeft();
@@ -359,6 +426,26 @@ class _RoomViewState extends ConsumerState<RoomView>
           ],
         ),
         actions: [
+          if (_lecture case final lecture?)
+            ListenableBuilder(
+              listenable: lecture,
+              builder: (context, _) => IconButton(
+                tooltip: lecture.recording
+                    ? l10n.lectureRecordStop
+                    : l10n.lectureRecordStart,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                isSelected: lecture.recording,
+                icon: Icon(
+                  lecture.recording
+                      ? AppIcons.microphone
+                      : AppIcons.microphoneSlash,
+                  color: lecture.recording
+                      ? Theme.of(context).colorScheme.error
+                      : null,
+                ),
+                onPressed: () => unawaited(_toggleLecture()),
+              ),
+            ),
           if (_isTutor)
             IconButton(
               tooltip: l10n.breakTimerOpen,
@@ -386,7 +473,12 @@ class _RoomViewState extends ConsumerState<RoomView>
           children: [
             Column(
               children: [
-                _Banners(room: _room, call: _call, info: info),
+                _Banners(
+                  room: _room,
+                  call: _call,
+                  info: info,
+                  lecture: _lecture,
+                ),
                 _TabSwitcher(
                   index: _tab,
                   onChanged: (i) => setState(() => _tab = i),
@@ -436,9 +528,20 @@ class _RoomViewState extends ConsumerState<RoomView>
                             }
                           },
                         )
-                      : ReactionBar(
-                          reactions: _reactions,
-                          onSend: _room.sendReaction,
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ReactionBar(
+                              reactions: _reactions,
+                              onSend: _room.sendReaction,
+                            ),
+                            TextButton.icon(
+                              onPressed: _notUnderstood,
+                              icon: const Icon(AppIcons.lightbulb, size: 20),
+                              label: Text(l10n.notUnderstoodButton),
+                            ),
+                          ],
                         ),
                 ),
               ],
@@ -592,11 +695,17 @@ class _TabSwitcher extends StatelessWidget {
 }
 
 class _Banners extends ConsumerWidget {
-  const new({required this.room, required this.call, required this.info});
+  const new({
+    required this.room,
+    required this.call,
+    required this.info,
+    this.lecture,
+  });
 
   final ClassroomRoomController room;
   final VideoCallController call;
   final ClassroomSessionInfo info;
+  final LectureRecorderController? lecture;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -667,6 +776,12 @@ class _Banners extends ConsumerWidget {
       );
     }
     if (call.unsupported) items.add(banner(l10n.classroomVideoUnsupported));
+    if (room.lectureRecording) {
+      items.add(banner(l10n.lectureRecordingBanner));
+    }
+    if (lecture?.retrying ?? false) {
+      items.add(banner(l10n.lectureRetrying, warn: true));
+    }
     return Column(children: items);
   }
 }

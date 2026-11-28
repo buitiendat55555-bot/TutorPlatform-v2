@@ -104,6 +104,16 @@ void main() {
       await shot('hoc-vien-man-giai-lao');
     });
 
+    testApp('gia-su-ghi-loi-giang $suffix', (tester) async {
+      final h = await enter(tester, role: 'Tutor');
+      await tester.tap(find.byTooltip('Ghi lời giảng'));
+      await pumpFrames(tester);
+      h.hub.emit('ReactionReceived', [_reaction('slow_down')]);
+      await pumpFrames(tester, 3);
+      await shot('gia-su-ghi-loi-giang');
+      await pumpFrames(tester, 25);
+    });
+
     testApp('gia-su-cai-dong-ho $suffix', (tester) async {
       await enter(tester, role: 'Tutor');
       await tester.tap(find.byTooltip('Đồng hồ giải lao'));

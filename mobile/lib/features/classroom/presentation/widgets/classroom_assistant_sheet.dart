@@ -30,6 +30,8 @@ import 'package:tutorplatform/l10n/l10n.dart';
 ModalBottomSheetRoute<void> classroomAssistantRoute(
   BuildContext context, {
   required String bookingId,
+  String? askNow,
+  String? lectureSessionId,
 }) {
   final navigator = Navigator.of(context);
   return ModalBottomSheetRoute<void>(
@@ -41,16 +43,31 @@ ModalBottomSheetRoute<void> classroomAssistantRoute(
       to: navigator.context,
     ),
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    builder: (_) => ClassroomAssistantPanel(bookingId: bookingId),
+    builder: (_) => ClassroomAssistantPanel(
+      bookingId: bookingId,
+      askNow: askNow,
+      lectureSessionId: lectureSessionId,
+    ),
   );
 }
 
 /// Ngăn trợ giảng của phòng học cho học viên và gia sư (backend cho cả hai;
 /// hội thoại luôn là của riêng người đang mở).
 class ClassroomAssistantPanel extends ConsumerStatefulWidget {
-  const new({required this.bookingId, super.key});
+  const new({
+    required this.bookingId,
+    this.askNow,
+    this.lectureSessionId,
+    super.key,
+  });
 
   final String bookingId;
+
+  /// Câu hỏi gửi ngay khi mở ngăn (nút "Em chưa hiểu"), chế độ Giải thích.
+  final String? askNow;
+
+  /// Buổi học để server kèm lời giảng gần nhất vào câu hỏi [askNow].
+  final String? lectureSessionId;
 
   @override
   ConsumerState<ClassroomAssistantPanel> createState() =>
@@ -73,6 +90,21 @@ class _ClassroomAssistantPanelState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final ask = widget.askNow;
+    if (ask != null) {
+      // Sau khung đầu: provider và context đã sẵn sàng.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(
+            _send(
+              ask,
+              mode: AiMode.explain,
+              lectureSessionId: widget.lectureSessionId,
+            ),
+          );
+        }
+      });
+    }
   }
 
   @override
@@ -99,8 +131,12 @@ class _ClassroomAssistantPanelState
         : AiMode.hint;
   }
 
-  Future<void> _send(String text) async {
-    final mode = _mode ?? _defaultMode();
+  Future<void> _send(
+    String text, {
+    AiMode? mode,
+    String? lectureSessionId,
+  }) async {
+    final useMode = mode ?? _mode ?? _defaultMode();
     final docs = _docs.toList();
     setState(() {
       _createError = null;
@@ -123,7 +159,12 @@ class _ClassroomAssistantPanelState
       });
       await ref
           .read(aiThreadProvider(id).notifier)
-          .send(text, mode: mode, documentIds: docs);
+          .send(
+            text,
+            mode: useMode,
+            documentIds: docs,
+            lectureSessionId: lectureSessionId,
+          );
     } on Object catch (e) {
       if (mounted) {
         setState(() {

@@ -4138,4 +4138,31 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get accountThemeDark => 'Tối';
+
+  @override
+  String get lectureRecordStart => 'Ghi lời giảng';
+
+  @override
+  String get lectureRecordStop => 'Dừng ghi lời giảng';
+
+  @override
+  String get lectureRecordingBanner =>
+      'Đang ghi lời giảng — chỉ giọng gia sư, chép thành chữ trên máy chủ của lớp, không lưu âm thanh.';
+
+  @override
+  String get lectureRetrying => 'Mạng chập chờn, đang gửi lại đoạn lời giảng…';
+
+  @override
+  String get lectureMicFailed =>
+      'Máy này không mở được micro để ghi lời giảng trong lúc gọi video.';
+
+  @override
+  String get lectureStopped => 'Đã dừng ghi lời giảng.';
+
+  @override
+  String get notUnderstoodButton => 'Em chưa hiểu — nhờ trợ giảng giảng lại';
+
+  @override
+  String get notUnderstoodQuestion =>
+      'Em chưa hiểu phần thầy/cô vừa giảng. Giải thích lại giúp em từng bước nhé.';
 }
