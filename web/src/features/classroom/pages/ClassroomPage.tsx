@@ -313,7 +313,8 @@ function Room({
           {room.joined && room.peer === null && (
             <Banner tone="muted">{t.status.peerWaiting}</Banner>
           )}
-          {room.peer && !peer.hungUp && peer.state === 'connecting' && (
+          {peer.displaced && <Banner tone="muted">{t.status.videoElsewhere}</Banner>}
+          {room.peer && !peer.hungUp && !peer.displaced && peer.state === 'connecting' && (
             <Banner tone="muted">{t.status.videoConnecting}</Banner>
           )}
           {peer.videoLost && (

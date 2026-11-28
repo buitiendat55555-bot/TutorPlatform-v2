@@ -49,6 +49,7 @@ class VideoCallController extends ChangeNotifier {
   bool _hungUp = false;
   bool _videoLost = false;
   bool _unsupported = false;
+  bool _displaced = false;
   bool _speakerOn = true;
   bool _disposed = false;
   Timer? _lostTimer;
@@ -60,6 +61,10 @@ class VideoCallController extends ChangeNotifier {
   bool get hungUp => _hungUp;
   bool get videoLost => _videoLost;
   bool get speakerOn => _speakerOn;
+
+  /// Video của mình đang mở ở thiết bị khác (server chuyển video sang máy vào
+  /// sau); máy này chỉ còn bảng trắng tới khi video quay về.
+  bool get displaced => _displaced;
 
   /// Không dựng được WebRTC (thiết bị không hỗ trợ): chỉ còn bảng trắng.
   bool get unsupported => _unsupported;
@@ -168,12 +173,17 @@ class VideoCallController extends ChangeNotifier {
   /// khi gác máy hoặc đối phương rời bị bỏ qua (không dựng "phiên ma").
   Future<void> handleSignal(SignalMessage message) => _enqueue(() async {
     if (message.type == SignalType.hangup) {
+      final payload = message.payload;
+      if (payload is Map && payload['reason'] == 'displaced') {
+        _displaced = true;
+      }
       await _closeSession(notify: false);
       _notify();
       return;
     }
     final live = hasLiveSession ? _session : null;
     if (live == null && message.type != SignalType.offer) return;
+    if (message.type == SignalType.offer && _displaced) _displaced = false;
     if (message.type == SignalType.offer) {
       if (_hungUp) {
         _hungUp = false;

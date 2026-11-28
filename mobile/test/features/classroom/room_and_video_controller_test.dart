@@ -544,6 +544,36 @@ void main() {
       call.dispose();
     });
 
+    test('bị thiết bị khác của mình thay video: hangup displaced ⇒ cờ, '
+        'offer mới ⇒ hết cờ', () async {
+      final call = make();
+      await call.setPeerPresent(present: true);
+      await call.handleSignal(
+        const SignalMessage(
+          type: SignalType.hangup,
+          payload: {'reason': 'displaced'},
+        ),
+      );
+      expect(call.displaced, isTrue);
+      expect(call.hasSession, isFalse);
+      // Đối phương dừng video thường (không lý do) ⇒ không phải bị thay.
+      final other = make();
+      await other.setPeerPresent(present: true);
+      await other.handleSignal(const SignalMessage(type: SignalType.hangup));
+      expect(other.displaced, isFalse);
+      other.dispose();
+      await call.handleSignal(
+        const SignalMessage(
+          type: SignalType.offer,
+          payload: {
+            'description': {'type': 'offer', 'sdp': 's'},
+          },
+        ),
+      );
+      expect(call.displaced, isFalse);
+      call.dispose();
+    });
+
     test('video trả về thiết bị cũ: hangup rồi PeerJoined (vẫn có mặt) '
         '⇒ tự dựng phiên mới để gọi lại', () async {
       final call = make();

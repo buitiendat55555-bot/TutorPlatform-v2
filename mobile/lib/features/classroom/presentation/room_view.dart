@@ -776,6 +776,7 @@ class _Banners extends ConsumerWidget {
       );
     }
     if (call.unsupported) items.add(banner(l10n.classroomVideoUnsupported));
+    if (call.displaced) items.add(banner(l10n.classroomVideoElsewhere));
     if (room.lectureRecording) {
       items.add(banner(l10n.lectureRecordingBanner));
     }
@@ -808,7 +809,9 @@ class _VideoTab extends ConsumerWidget {
     final remote = call.remoteStream;
     final peer = room.peer;
     final String? status;
-    if (call.hungUp) {
+    if (call.displaced) {
+      status = l10n.classroomVideoElsewhere;
+    } else if (call.hungUp) {
       status = l10n.classroomCallEnded;
     } else if (peer == null) {
       status = l10n.classroomPeerWaiting(info.counterpartName);

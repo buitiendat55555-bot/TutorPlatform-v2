@@ -243,3 +243,26 @@ describe('usePeerConnection', () => {
     expect(pcs[0]!.closed).toBe(true)
   })
 })
+
+describe('usePeerConnection — thiết bị bị thay video', () => {
+  it('hangup lý do displaced ⇒ displaced; offer mới ⇒ hết', async () => {
+    const { result } = renderHook(() =>
+      usePeerConnection({
+        sessionId: 's1',
+        active: true,
+        polite: true,
+        iceServers: [],
+        localStream: null,
+        createConnection: () => new FakePc() as unknown as RTCPeerConnection,
+      }),
+    )
+    await act(() => result.current.handleSignal('hangup', { reason: 'displaced' }))
+    expect(result.current.displaced).toBe(true)
+    await act(() => result.current.handleSignal('hangup', null))
+    expect(result.current.displaced).toBe(true)
+    await act(() =>
+      result.current.handleSignal('offer', { description: { type: 'offer', sdp: 'x' } }),
+    )
+    expect(result.current.displaced).toBe(false)
+  })
+})

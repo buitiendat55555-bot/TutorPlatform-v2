@@ -999,6 +999,7 @@
   "classroomCallAgain": "Gọi lại",
   "classroomHangup": "Dừng video",
   "classroomVideoUnsupported": "Thiết bị không hỗ trợ video. Bạn vẫn dùng được bảng trắng.",
+  "classroomVideoElsewhere": "Video đang mở ở thiết bị khác. Máy này vẫn dùng được bảng trắng.",
   "classroomYou": "Bạn",
   "classroomNoVideoFromPeer": "{name} chưa bật camera",
   "@classroomNoVideoFromPeer": {

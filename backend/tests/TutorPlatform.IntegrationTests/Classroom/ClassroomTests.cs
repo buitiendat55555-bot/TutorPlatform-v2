@@ -540,11 +540,14 @@ public class ClassroomTests(ApiFactory factory) : DatabaseTest(factory)
         var reset = await tutor.WaitForAsync(RealtimeEventNames.SignalReceived);
         reset.GetProperty("type").GetString().ShouldBe("hangup");
         reset.GetProperty("fromUserId").GetGuid().ShouldBe(lesson.Student);
+        reset.GetProperty("payload").GetProperty("reason").GetString().ShouldBe("moved");
         await tutor.ShouldNotReceiveAsync(RealtimeEventNames.PeerLeft);
         // Thiết bị cũ nhận hangup "từ" gia sư để đóng phiên cũ.
         var hangup = await phone1.WaitForAsync(RealtimeEventNames.SignalReceived);
         hangup.GetProperty("type").GetString().ShouldBe("hangup");
         hangup.GetProperty("fromUserId").GetGuid().ShouldBe(_s.Tutor.UserId);
+        // Máy cũ biết mình bị thay (hiện "Video đang mở ở thiết bị khác").
+        hangup.GetProperty("payload").GetProperty("reason").GetString().ShouldBe("displaced");
 
         // Tín hiệu của gia sư chỉ tới thiết bị mới; tín hiệu từ thiết bị cũ bị bỏ.
         await tutor.Connection.InvokeAsync(

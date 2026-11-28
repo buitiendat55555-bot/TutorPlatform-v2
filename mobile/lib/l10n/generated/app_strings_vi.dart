@@ -1914,6 +1914,10 @@ class AppStringsVi extends AppStrings {
       'Thiết bị không hỗ trợ video. Bạn vẫn dùng được bảng trắng.';
 
   @override
+  String get classroomVideoElsewhere =>
+      'Video đang mở ở thiết bị khác. Máy này vẫn dùng được bảng trắng.';
+
+  @override
   String get classroomYou => 'Bạn';
 
   @override

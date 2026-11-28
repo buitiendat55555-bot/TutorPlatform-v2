@@ -258,7 +258,14 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         {
             await Clients
                 .Clients(handoff.CounterpartConnectionIds)
-                .SignalReceived(new SignalReceivedDto(peer.SessionId, peer.UserId, "hangup", null));
+                .SignalReceived(
+                    new SignalReceivedDto(
+                        peer.SessionId,
+                        peer.UserId,
+                        "hangup",
+                        HandoffReason("moved")
+                    )
+                );
         }
 
         if (handoff is { DisplacedConnectionId: { } displaced, CounterpartUserId: { } counterpart })
@@ -266,7 +273,14 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
             // Thiết bị cũ đóng phiên WebRTC (như đối phương gác máy) — bảng trắng vẫn dùng được.
             await Clients
                 .Client(displaced)
-                .SignalReceived(new SignalReceivedDto(peer.SessionId, counterpart, "hangup", null));
+                .SignalReceived(
+                    new SignalReceivedDto(
+                        peer.SessionId,
+                        counterpart,
+                        "hangup",
+                        HandoffReason("displaced")
+                    )
+                );
         }
 
         if (handoff.AnnounceRejoin && handoff.CounterpartConnectionIds.Count > 0)
@@ -274,6 +288,13 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
             await Clients.Clients(handoff.CounterpartConnectionIds).PeerJoined(peer);
         }
     }
+
+    /// <summary>
+    /// Lý do của <c>hangup</c> tổng hợp khi đổi thiết bị giữ video: <c>displaced</c> (máy này bị thiết bị khác của chính mình thay
+    /// ⇒ hiện "Video đang mở ở thiết bị khác"), <c>moved</c> (đối phương đổi thiết bị ⇒ chờ offer mới, không báo gì).
+    /// </summary>
+    private static System.Text.Json.JsonElement HandoffReason(string reason) =>
+        System.Text.Json.JsonSerializer.SerializeToElement(new { reason });
 
     private void BindCaller() =>
         currentUser.UsePrincipal(Context.User ?? throw new HubException("unauthorized"));

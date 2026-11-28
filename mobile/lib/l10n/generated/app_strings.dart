@@ -3484,6 +3484,12 @@ abstract class AppStrings {
   /// **'Thiết bị không hỗ trợ video. Bạn vẫn dùng được bảng trắng.'**
   String get classroomVideoUnsupported;
 
+  /// No description provided for @classroomVideoElsewhere.
+  ///
+  /// In vi, this message translates to:
+  /// **'Video đang mở ở thiết bị khác. Máy này vẫn dùng được bảng trắng.'**
+  String get classroomVideoElsewhere;
+
   /// No description provided for @classroomYou.
   ///
   /// In vi, this message translates to:

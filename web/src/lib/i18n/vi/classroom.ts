@@ -41,6 +41,7 @@ export const classroom = {
     peerWaiting: 'Đối phương chưa vào lớp',
     videoConnecting: 'Đang kết nối video…',
     videoLost: 'Mất kết nối video',
+    videoElsewhere: 'Video đang mở ở thiết bị khác. Máy này vẫn dùng được bảng trắng.',
     peerLeft: '{name} đã rời lớp',
     peerJoined: '{name} đã vào lớp',
   },
