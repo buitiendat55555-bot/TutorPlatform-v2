@@ -595,4 +595,52 @@ abstract final class AppIcons {
     fontPackage: _package,
     matchTextDirection: true,
   );
+
+  static const IconData hand = IconData(
+    0xe298,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData handPalm = IconData(
+    0xe57e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData coffee = IconData(
+    0xe1c2,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData moon = IconData(
+    0xe330,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData sun = IconData(
+    0xe472,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData circleHalf = IconData(
+    0xe18c,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData thumbsUp = IconData(
+    0xe48e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData eyes = IconData(
+    0xee5c,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
 }

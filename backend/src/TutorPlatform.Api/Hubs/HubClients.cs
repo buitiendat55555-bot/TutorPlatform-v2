@@ -52,6 +52,12 @@ public interface IClassroomHubClient
 
     /// <summary><see cref="RealtimeEventNames.SignalReceived"/>: tín hiệu WebRTC từ đối phương.</summary>
     Task SignalReceived(SignalReceivedDto signal);
+
+    /// <summary><see cref="RealtimeEventNames.BreakTimerChanged"/>: gia sư đặt/dừng đồng hồ giải lao (tới mọi kết nối trong phòng).</summary>
+    Task BreakTimerChanged(BreakTimerDto timer);
+
+    /// <summary><see cref="RealtimeEventNames.ReactionReceived"/>: cảm xúc nhanh (không gửi lại kết nối đã gửi).</summary>
+    Task ReactionReceived(ReactionDto reaction);
 }
 
 /// <summary>Client của <see cref="QuizBattleHub"/>.</summary>

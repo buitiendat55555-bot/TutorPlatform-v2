@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/permissions/media_permissions.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
+import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
 
 import 'fake_http.dart';
@@ -14,13 +15,16 @@ import 'test_backend.dart';
 final classroomFrom = DateTime.utc(2030, 1, 7, 11, 45);
 final classroomStart = DateTime.utc(2030, 1, 7, 12);
 
-Map<String, Object?> classroomSessionJson({bool canJoinNow = true}) => {
+Map<String, Object?> classroomSessionJson({
+  bool canJoinNow = true,
+  String myRole = 'Student',
+}) => {
   'sessionId': 's-1',
   'bookingId': 'b-1',
   'subjectName': 'Toán',
   'startsAt': classroomStart.toIso8601String(),
   'endsAt': classroomStart.add(const Duration(minutes: 90)).toIso8601String(),
-  'myRole': 'Student',
+  'myRole': myRole,
   'counterpart': {'id': 'peer-1', 'fullName': 'Nguyễn Thị Hoa'},
   'iceServers': [
     {
@@ -56,7 +60,9 @@ class ClassroomHarness {
       ..refreshHandler = ((o) => jsonBody(authJson(roles: [role])))
       ..on(
         'GET /api/classroom/sessions/s-1',
-        (_) => jsonBody(classroomSessionJson(canJoinNow: canJoinNow)),
+        (_) => jsonBody(
+          classroomSessionJson(canJoinNow: canJoinNow, myRole: role),
+        ),
       );
   }
 
@@ -68,6 +74,8 @@ class ClassroomHarness {
 
   /// Thay khung video (ảnh chụp dùng nền màu thay vì chữ).
   final VideoViewBuilder? videoView;
+  final FakeBreakAlerts alerts = FakeBreakAlerts();
+  int haptics = 0;
   int wakelockOn = 0;
   int wakelockOff = 0;
 
@@ -84,6 +92,8 @@ class ClassroomHarness {
               Text('video:${stream?.id ?? '-'}'),
     ),
     wakelockProvider.overrideWithValue(FakeWakelock(this)),
+    breakAlertsFactoryProvider.overrideWithValue((_) => alerts),
+    breakHapticProvider.overrideWithValue(() async => haptics++),
     nowProvider.overrideWithValue(
       () => now ?? classroomStart.subtract(const Duration(minutes: 5)),
     ),
@@ -100,4 +110,21 @@ class FakeWakelock implements ScreenWakelock {
 
   @override
   Future<void> disable() async => h.wakelockOff++;
+}
+
+/// Ghi lại các lần reo / hẹn / huỷ thông báo đồng hồ giải lao.
+class FakeBreakAlerts implements BreakAlerts {
+  final List<BreakPhase> rung = [];
+  final List<List<BreakBoundary>> scheduled = [];
+  int cancelled = 0;
+
+  @override
+  Future<void> ringNow(BreakPhase next) async => rung.add(next);
+
+  @override
+  Future<void> schedule(List<BreakBoundary> boundaries) async =>
+      scheduled.add(boundaries);
+
+  @override
+  Future<void> cancelAll() async => cancelled++;
 }

@@ -138,6 +138,50 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         }
     }
 
+    /// <summary>Gia sư đặt đồng hồ giải lao (chu kỳ học/nghỉ); mọi kết nối trong phòng (kể cả người gọi) nhận <c>BreakTimerChanged</c>.</summary>
+    public async Task<BreakTimerDto> SetBreakTimer(Guid sessionId, BreakTimerRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        BindCaller();
+        var timer = Unwrap(
+            await sender.Send(
+                new SetBreakTimerCommand(sessionId, Context.ConnectionId, request),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients.Group(RealtimeGroups.ClassroomSession(sessionId)).BreakTimerChanged(timer);
+        return timer;
+    }
+
+    /// <summary>Gia sư dừng đồng hồ giải lao; mọi kết nối nhận <c>BreakTimerChanged</c> với <c>running = false</c>.</summary>
+    public async Task<BreakTimerDto> StopBreakTimer(Guid sessionId)
+    {
+        BindCaller();
+        var timer = Unwrap(
+            await sender.Send(
+                new SetBreakTimerCommand(sessionId, Context.ConnectionId, null),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients.Group(RealtimeGroups.ClassroomSession(sessionId)).BreakTimerChanged(timer);
+        return timer;
+    }
+
+    /// <summary>Thả cảm xúc nhanh (<c>understood|slow_down|raise_hand|lower_hand</c>); các kết nối khác nhận <c>ReactionReceived</c>.</summary>
+    public async Task SendReaction(Guid sessionId, string kind)
+    {
+        BindCaller();
+        var reaction = Unwrap(
+            await sender.Send(
+                new SendReactionCommand(sessionId, Context.ConnectionId, kind),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients
+            .OthersInGroup(RealtimeGroups.ClassroomSession(sessionId))
+            .ReactionReceived(reaction);
+    }
+
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         try

@@ -6992,6 +6992,294 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Rời trận'**
   String get battleLeaveConfirm;
+
+  /// No description provided for @breakTimerOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng hồ giải lao'**
+  String get breakTimerOpen;
+
+  /// No description provided for @breakTimerSetupHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả lớp cùng thấy đồng hồ. Hết giờ học, mọi máy reo, rung và hiện bài tập mắt.'**
+  String get breakTimerSetupHint;
+
+  /// No description provided for @breakTimerStudy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học'**
+  String get breakTimerStudy;
+
+  /// No description provided for @breakTimerRest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghỉ'**
+  String get breakTimerRest;
+
+  /// No description provided for @breakTimerMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút'**
+  String breakTimerMinutes(int minutes);
+
+  /// No description provided for @breakTimerPresets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chu kỳ gợi ý'**
+  String get breakTimerPresets;
+
+  /// No description provided for @breakTimerPresetQuick.
+  ///
+  /// In vi, this message translates to:
+  /// **'1 / 1 · thử nhanh'**
+  String get breakTimerPresetQuick;
+
+  /// No description provided for @breakTimerDecrease.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm {label}'**
+  String breakTimerDecrease(String label);
+
+  /// No description provided for @breakTimerIncrease.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tăng {label}'**
+  String breakTimerIncrease(String label);
+
+  /// No description provided for @breakTimerStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu'**
+  String get breakTimerStart;
+
+  /// No description provided for @breakTimerRestart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại từ đầu'**
+  String get breakTimerRestart;
+
+  /// No description provided for @breakTimerStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng đồng hồ'**
+  String get breakTimerStop;
+
+  /// No description provided for @breakTimerPhaseStudy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang học'**
+  String get breakTimerPhaseStudy;
+
+  /// No description provided for @breakTimerPhaseRest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải lao'**
+  String get breakTimerPhaseRest;
+
+  /// No description provided for @breakTimerChipSemantics.
+  ///
+  /// In vi, this message translates to:
+  /// **'{phase}, còn {time}. Chạm để xem, kéo để di chuyển.'**
+  String breakTimerChipSemantics(String phase, String time);
+
+  /// No description provided for @breakTimerStudentInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư đặt {study} phút học, {rest} phút nghỉ. Máy bạn sẽ reo và rung khi đổi giờ, kể cả khi app ở nền.'**
+  String breakTimerStudentInfo(int study, int rest);
+
+  /// No description provided for @breakTimerStarted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bật đồng hồ giải lao cho cả lớp'**
+  String get breakTimerStarted;
+
+  /// No description provided for @breakTimerStopped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã dừng đồng hồ giải lao'**
+  String get breakTimerStopped;
+
+  /// No description provided for @breakNotifChannel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng hồ giải lao'**
+  String get breakNotifChannel;
+
+  /// No description provided for @breakNotifChannelDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo giờ nghỉ và giờ học lại trong phòng học'**
+  String get breakNotifChannelDesc;
+
+  /// No description provided for @breakNotifRestTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến giờ giải lao'**
+  String get breakNotifRestTitle;
+
+  /// No description provided for @breakNotifRestBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời mắt khỏi màn hình và làm vài bài tập mắt nhé.'**
+  String get breakNotifRestBody;
+
+  /// No description provided for @breakNotifStudyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết giờ nghỉ'**
+  String get breakNotifStudyTitle;
+
+  /// No description provided for @breakNotifStudyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại lớp học tiếp nào.'**
+  String get breakNotifStudyBody;
+
+  /// No description provided for @breakScreenTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải lao'**
+  String get breakScreenTitle;
+
+  /// No description provided for @breakScreenRemaining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {time} rồi học tiếp'**
+  String breakScreenRemaining(String time);
+
+  /// No description provided for @breakScreenStep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài {current}/{total}'**
+  String breakScreenStep(int current, int total);
+
+  /// No description provided for @breakScreenBack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại lớp'**
+  String get breakScreenBack;
+
+  /// No description provided for @breakScreenNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài tiếp'**
+  String get breakScreenNext;
+
+  /// No description provided for @eyeFarTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhìn xa'**
+  String get eyeFarTitle;
+
+  /// No description provided for @eyeFarBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhìn một vật cách bạn khoảng 6 mét trong 20 giây.'**
+  String get eyeFarBody;
+
+  /// No description provided for @eyeBlinkTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chớp mắt chậm'**
+  String get eyeBlinkTitle;
+
+  /// No description provided for @eyeBlinkBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chớp mắt thật chậm 10 lần cho mắt đỡ khô.'**
+  String get eyeBlinkBody;
+
+  /// No description provided for @eyeFollowTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dõi theo chấm'**
+  String get eyeFollowTitle;
+
+  /// No description provided for @eyeFollowBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ đầu yên, chỉ đưa mắt theo chấm tròn.'**
+  String get eyeFollowBody;
+
+  /// No description provided for @eyePalmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ủ ấm mắt'**
+  String get eyePalmTitle;
+
+  /// No description provided for @eyePalmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoa hai lòng bàn tay cho ấm rồi áp nhẹ lên mắt đang nhắm.'**
+  String get eyePalmBody;
+
+  /// No description provided for @reactUnderstood.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hiểu'**
+  String get reactUnderstood;
+
+  /// No description provided for @reactSlowDown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chậm lại'**
+  String get reactSlowDown;
+
+  /// No description provided for @reactRaiseHand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giơ tay'**
+  String get reactRaiseHand;
+
+  /// No description provided for @reactLowerHand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạ tay'**
+  String get reactLowerHand;
+
+  /// No description provided for @reactBarLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phản hồi nhanh cho gia sư'**
+  String get reactBarLabel;
+
+  /// No description provided for @meterTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức hiểu bài'**
+  String get meterTitle;
+
+  /// No description provided for @meterNoSignal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tín hiệu'**
+  String get meterNoSignal;
+
+  /// No description provided for @meterValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'{percent}%'**
+  String meterValue(int percent);
+
+  /// No description provided for @meterCounts.
+  ///
+  /// In vi, this message translates to:
+  /// **'{understood} đã hiểu · {slow} chậm lại (5 phút gần nhất)'**
+  String meterCounts(int understood, int slow);
+
+  /// No description provided for @handRaisedBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đang giơ tay'**
+  String handRaisedBanner(String name);
+
+  /// No description provided for @handRaisedMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang giơ tay — gia sư đã thấy.'**
+  String get handRaisedMine;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

@@ -219,7 +219,10 @@ const Map<String, String> errorCodeMessages = {
       'Bạn đang ở trong lớp trên một thiết bị khác.',
   'classroom.too_many_connections':
       'Bạn đang mở quá nhiều kết nối. Đóng bớt tab rồi thử lại.',
-  'classroom.rate_limited': 'Thao tác quá nhanh trên bảng trắng.',
+  'classroom.rate_limited':
+      'Thao tác quá nhanh trong phòng học. Chờ một chút nhé.',
+  'classroom.tutor_only': 'Chỉ gia sư mới đặt được đồng hồ giải lao.',
+  'classroom.reaction_not_allowed': 'Bạn không gửi được cảm xúc này.',
   'classroom.board_full': 'Bảng trắng đã đầy. Xoá bớt nét rồi vẽ tiếp.',
   'classroom.not_joined': 'Bạn chưa vào lớp.',
   'classroom.duplicate_stroke': 'Nét vẽ đã tồn tại.',

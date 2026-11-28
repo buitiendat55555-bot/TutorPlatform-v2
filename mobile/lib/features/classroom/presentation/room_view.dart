@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/permissions/media_permissions.dart';
 import 'package:tutorplatform/core/platform/url_opener.dart';
@@ -10,14 +11,19 @@ import 'package:tutorplatform/core/realtime/hub_providers.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
+import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
+import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_room_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/lobby_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
+import 'package:tutorplatform/features/classroom/domain/reactions.dart';
 import 'package:tutorplatform/features/classroom/domain/video_call_controller.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/break_timer_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/classroom_assistant_sheet.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/reaction_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/whiteboard_view.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
@@ -54,9 +60,13 @@ SnackBar _snack(Widget content, {SnackBarAction? action}) => SnackBar(
   margin: const EdgeInsets.fromLTRB(16, 0, 16, 104),
 );
 
-class _RoomViewState extends ConsumerState<RoomView> {
+class _RoomViewState extends ConsumerState<RoomView>
+    with WidgetsBindingObserver {
   late final VideoCallController _call;
   late final ClassroomRoomController _room;
+  late final BreakTimerController _breakTimer;
+  late final ReactionsController _reactions;
+  BreakAlertTexts? _alertTexts;
   late final ScreenWakelock _wakelock;
   StreamSubscription<RoomNotice>? _notices;
   late int _tab = widget.initialTab;
@@ -82,6 +92,15 @@ class _RoomViewState extends ConsumerState<RoomView> {
       localMedia: widget.media,
       audio: audio,
     );
+    final now = ref.read(nowProvider);
+    _breakTimer = BreakTimerController(
+      alerts: ref.read(breakAlertsFactoryProvider)(
+        () => _alertTexts ?? _fallbackTexts,
+      ),
+      haptic: ref.read(breakHapticProvider),
+      now: now,
+    );
+    _reactions = ReactionsController(now: now);
     _room = ClassroomRoomController(
       hub: ref.read(hubManagerProvider),
       sessionId: widget.info.sessionId,
@@ -89,10 +108,62 @@ class _RoomViewState extends ConsumerState<RoomView> {
       onSignal: (m) => unawaited(_call.handleSignal(m)),
       onPeerChanged: ({required present}) =>
           unawaited(_call.setPeerPresent(present: present)),
+      onBreakTimer: _breakTimer.apply,
+      onReaction: _reactions.receive,
+      now: now,
     );
     _notices = _room.notices.listen(_showNotice);
+    WidgetsBinding.instance.addObserver(this);
     _room.start();
   }
+
+  /// Chỉ dùng nếu thông báo được dựng trước khi có l10n (không xảy ra thực tế).
+  static const _fallbackTexts = BreakAlertTexts(
+    channelName: '',
+    channelDescription: '',
+    restTitle: '',
+    restBody: '',
+    studyTitle: '',
+    studyBody: '',
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final l10n = context.l10n;
+    _alertTexts = BreakAlertTexts(
+      channelName: l10n.breakNotifChannel,
+      channelDescription: l10n.breakNotifChannelDesc,
+      restTitle: l10n.breakNotifRestTitle,
+      restBody: l10n.breakNotifRestBody,
+      studyTitle: l10n.breakNotifStudyTitle,
+      studyBody: l10n.breakNotifStudyBody,
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Ở nền ⇒ hẹn thông báo đổi pha; quay lại ⇒ app tự reo.
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _breakTimer.setForeground(foreground: true);
+      case AppLifecycleState.paused || AppLifecycleState.hidden:
+        _breakTimer.setForeground(foreground: false);
+      case AppLifecycleState.inactive || AppLifecycleState.detached:
+        break;
+    }
+  }
+
+  bool get _isTutor => widget.info.myRole == 'Tutor';
+
+  Future<void> _openBreakTimer() => showBreakTimerSheet(
+    context,
+    isTutor: _isTutor,
+    timer: _breakTimer,
+    onStart: (study, rest) =>
+        _room.setBreakTimer(studyMinutes: study, breakMinutes: rest),
+    onStop: _room.stopBreakTimer,
+  );
 
   void _openAssistant() {
     if (_aiRoute?.isActive ?? false) return;
@@ -131,8 +202,11 @@ class _RoomViewState extends ConsumerState<RoomView> {
     unawaited(_wakelock.disable());
     // Rời trang không qua nút "Rời lớp" (vd. đăng xuất): vẫn dọn sạch.
     if (!_leaving) unawaited(_room.leave());
+    WidgetsBinding.instance.removeObserver(this);
     _room.dispose();
     _call.dispose();
+    _breakTimer.dispose();
+    _reactions.dispose();
     super.dispose();
   }
 
@@ -281,6 +355,13 @@ class _RoomViewState extends ConsumerState<RoomView> {
           ],
         ),
         actions: [
+          if (_isTutor)
+            IconButton(
+              tooltip: l10n.breakTimerOpen,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(AppIcons.timer),
+              onPressed: _openBreakTimer,
+            ),
           IconButton(
             tooltip: l10n.classroomAiOpen,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -297,28 +378,87 @@ class _RoomViewState extends ConsumerState<RoomView> {
         ],
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            _Banners(room: _room, call: _call, info: info),
-            _TabSwitcher(
-              index: _tab,
-              onChanged: (i) => setState(() => _tab = i),
-            ),
-            Expanded(
-              child: IndexedStack(
-                index: _tab,
+        child: ListenableBuilder(
+          listenable: _breakTimer,
+          builder: (context, _) => Stack(
+            children: [
+              Column(
                 children: [
-                  _VideoTab(
-                    room: _room,
-                    call: _call,
-                    info: info,
-                    onEnableDevices: _enableDevices,
+                  _Banners(room: _room, call: _call, info: info),
+                  _TabSwitcher(
+                    index: _tab,
+                    onChanged: (i) => setState(() => _tab = i),
                   ),
-                  SingleChildScrollView(child: WhiteboardView(room: _room)),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: IndexedStack(
+                            index: _tab,
+                            children: [
+                              _VideoTab(
+                                room: _room,
+                                call: _call,
+                                info: info,
+                                onEnableDevices: _enableDevices,
+                              ),
+                              SingleChildScrollView(
+                                child: WhiteboardView(room: _room),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (_isTutor)
+                          Positioned.fill(
+                            child: FloatingReactionsLayer(
+                              reactions: _reactions,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      0,
+                      AppSpacing.lg,
+                      AppSpacing.md,
+                    ),
+                    child: _isTutor
+                        ? UnderstandingPanel(
+                            reactions: _reactions,
+                            studentName: info.counterpartName,
+                            onLowerHand: () async {
+                              if (await _room.sendReaction(
+                                ReactionKind.lowerHand,
+                              )) {
+                                _reactions.sent(ReactionKind.lowerHand);
+                              }
+                            },
+                          )
+                        : ReactionBar(
+                            reactions: _reactions,
+                            onSend: _room.sendReaction,
+                          ),
+                  ),
                 ],
               ),
-            ),
-          ],
+              if (_breakTimer.running)
+                Positioned.fill(
+                  child: FloatingBreakTimer(
+                    timer: _breakTimer,
+                    onTap: _openBreakTimer,
+                  ),
+                ),
+              if (_breakTimer.showBreakScreen)
+                Positioned.fill(
+                  child: BreakScreen(
+                    timer: _breakTimer,
+                    onClose: _breakTimer.dismissBreakScreen,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

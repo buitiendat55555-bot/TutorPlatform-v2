@@ -203,6 +203,7 @@ public sealed class JoinClassroomCommandHandler(
                 break;
         }
 
+        store.RememberTutor(session.SessionId, session.TutorUserId);
         if (joined.NeedsSeed)
         {
             // Phòng được tạo lại mà chưa nạp (vừa bị gỡ giữa HasRoom và Join): nạp ảnh chụp, lần nạp đầu thắng.
@@ -255,7 +256,15 @@ public sealed class GetClassroomStateQueryHandler(
             || membership.UserId != currentUser.UserId
                 ? ClassroomErrors.NotJoined
             : time.GetUtcNow() > membership.JoinUntil ? ClassroomErrors.OutsideWindow
-            : store.GetState(query.SessionId) is { } state ? state
+            : store.GetState(query.SessionId) is { } state
+                ? state with
+                {
+                    BreakTimer = BreakTimerDto.From(
+                        query.SessionId,
+                        store.BreakTimerOf(query.SessionId),
+                        time.GetUtcNow()
+                    ),
+                }
             : ClassroomErrors.NotJoined;
         return ValueTask.FromResult(result);
     }

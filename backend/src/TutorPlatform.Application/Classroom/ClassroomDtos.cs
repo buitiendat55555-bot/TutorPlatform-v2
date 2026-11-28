@@ -41,11 +41,15 @@ public sealed record StrokeDto(
 /// <summary>Người đang trong phòng (mỗi người một dòng dù mở nhiều kết nối).</summary>
 public sealed record ClassroomParticipantDto(Guid UserId, string FullName);
 
-/// <summary>Kết quả <c>JoinSession</c>: trạng thái bảng trắng hiện tại + những ai đang trong phòng (gồm cả mình).</summary>
+/// <summary>
+/// Kết quả <c>JoinSession</c>: trạng thái bảng trắng hiện tại + những ai đang trong phòng (gồm cả mình) + đồng hồ giải lao
+/// (luôn có, <c>running = false</c> nếu chưa đặt).
+/// </summary>
 public sealed record ClassroomJoinedDto(
     Guid SessionId,
     IReadOnlyList<StrokeDto> Strokes,
-    IReadOnlyList<ClassroomParticipantDto> Participants
+    IReadOnlyList<ClassroomParticipantDto> Participants,
+    BreakTimerDto? BreakTimer = null
 );
 
 /// <summary>Sự kiện <c>PeerJoined</c>.</summary>

@@ -1828,5 +1828,135 @@
   "battleLeaveTitle": "Rời trận?",
   "battleLeaveBody": "Rời giữa trận, bạn sẽ bị xử thua nếu không quay lại trong 30 giây.",
   "battleLeaveStay": "Ở lại",
-  "battleLeaveConfirm": "Rời trận"
+  "battleLeaveConfirm": "Rời trận",
+  "breakTimerOpen": "Đồng hồ giải lao",
+  "breakTimerSetupHint": "Cả lớp cùng thấy đồng hồ. Hết giờ học, mọi máy reo, rung và hiện bài tập mắt.",
+  "breakTimerStudy": "Học",
+  "breakTimerRest": "Nghỉ",
+  "breakTimerMinutes": "{minutes} phút",
+  "@breakTimerMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "breakTimerPresets": "Chu kỳ gợi ý",
+  "breakTimerPresetQuick": "1 / 1 · thử nhanh",
+  "breakTimerDecrease": "Giảm {label}",
+  "@breakTimerDecrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "breakTimerIncrease": "Tăng {label}",
+  "@breakTimerIncrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "breakTimerStart": "Bắt đầu",
+  "breakTimerRestart": "Đặt lại từ đầu",
+  "breakTimerStop": "Dừng đồng hồ",
+  "breakTimerPhaseStudy": "Đang học",
+  "breakTimerPhaseRest": "Giải lao",
+  "breakTimerChipSemantics": "{phase}, còn {time}. Chạm để xem, kéo để di chuyển.",
+  "@breakTimerChipSemantics": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "breakTimerStudentInfo": "Gia sư đặt {study} phút học, {rest} phút nghỉ. Máy bạn sẽ reo và rung khi đổi giờ, kể cả khi app ở nền.",
+  "@breakTimerStudentInfo": {
+    "placeholders": {
+      "study": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
+  "breakTimerStarted": "Đã bật đồng hồ giải lao cho cả lớp",
+  "breakTimerStopped": "Đã dừng đồng hồ giải lao",
+  "breakNotifChannel": "Đồng hồ giải lao",
+  "breakNotifChannelDesc": "Báo giờ nghỉ và giờ học lại trong phòng học",
+  "breakNotifRestTitle": "Đến giờ giải lao",
+  "breakNotifRestBody": "Rời mắt khỏi màn hình và làm vài bài tập mắt nhé.",
+  "breakNotifStudyTitle": "Hết giờ nghỉ",
+  "breakNotifStudyBody": "Quay lại lớp học tiếp nào.",
+  "breakScreenTitle": "Giải lao",
+  "breakScreenRemaining": "Còn {time} rồi học tiếp",
+  "@breakScreenRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "breakScreenStep": "Bài {current}/{total}",
+  "@breakScreenStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "breakScreenBack": "Quay lại lớp",
+  "breakScreenNext": "Bài tiếp",
+  "eyeFarTitle": "Nhìn xa",
+  "eyeFarBody": "Nhìn một vật cách bạn khoảng 6 mét trong 20 giây.",
+  "eyeBlinkTitle": "Chớp mắt chậm",
+  "eyeBlinkBody": "Chớp mắt thật chậm 10 lần cho mắt đỡ khô.",
+  "eyeFollowTitle": "Dõi theo chấm",
+  "eyeFollowBody": "Giữ đầu yên, chỉ đưa mắt theo chấm tròn.",
+  "eyePalmTitle": "Ủ ấm mắt",
+  "eyePalmBody": "Xoa hai lòng bàn tay cho ấm rồi áp nhẹ lên mắt đang nhắm.",
+  "reactUnderstood": "Đã hiểu",
+  "reactSlowDown": "Chậm lại",
+  "reactRaiseHand": "Giơ tay",
+  "reactLowerHand": "Hạ tay",
+  "reactBarLabel": "Phản hồi nhanh cho gia sư",
+  "meterTitle": "Mức hiểu bài",
+  "meterNoSignal": "Chưa có tín hiệu",
+  "meterValue": "{percent}%",
+  "@meterValue": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "meterCounts": "{understood} đã hiểu · {slow} chậm lại (5 phút gần nhất)",
+  "@meterCounts": {
+    "placeholders": {
+      "understood": {
+        "type": "int"
+      },
+      "slow": {
+        "type": "int"
+      }
+    }
+  },
+  "handRaisedBanner": "{name} đang giơ tay",
+  "@handRaisedBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handRaisedMine": "Bạn đang giơ tay — gia sư đã thấy."
 }

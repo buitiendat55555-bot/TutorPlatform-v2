@@ -140,6 +140,21 @@ public interface IWhiteboardStore
     /// <summary>Rời phòng; <c>null</c> nếu kết nối không ở phòng nào.</summary>
     LeaveRoomResult? Leave(string connectionId);
 
+    /// <summary>Ghi nhớ gia sư của phòng (gọi khi vào phòng; dùng để kiểm quyền điều khiển lớp mà không truy vấn CSDL).</summary>
+    void RememberTutor(Guid sessionId, Guid tutorUserId);
+
+    /// <summary>Gia sư của phòng đã ghi nhớ; <c>null</c> nếu phòng không còn.</summary>
+    Guid? TutorOf(Guid sessionId);
+
+    /// <summary>
+    /// Đặt (<paramref name="state"/> khác <c>null</c>) hoặc dừng đồng hồ giải lao của phòng. <c>false</c> nếu kết nối không ở phòng này.
+    /// Trạng thái mất khi phòng bị gỡ (mọi người rời) — như bảng trắng chưa lưu.
+    /// </summary>
+    bool SetBreakTimer(string connectionId, Guid sessionId, BreakTimerState? state);
+
+    /// <summary>Đồng hồ giải lao đang chạy của phòng; <c>null</c> nếu chưa đặt/đã dừng.</summary>
+    BreakTimerState? BreakTimerOf(Guid sessionId);
+
     /// <summary>Ghi nhận đã lưu ảnh chụp tới phiên bản <paramref name="version"/>.</summary>
     void MarkSaved(Guid sessionId, long version);
 
@@ -563,6 +578,55 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
         return expired;
     }
 
+    public void RememberTutor(Guid sessionId, Guid tutorUserId)
+    {
+        if (_rooms.TryGetValue(sessionId, out var room))
+        {
+            lock (room.Gate)
+            {
+                room.TutorUserId = tutorUserId;
+            }
+        }
+    }
+
+    public Guid? TutorOf(Guid sessionId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return null;
+        }
+
+        lock (room.Gate)
+        {
+            return room.Closed ? null : room.TutorUserId;
+        }
+    }
+
+    public bool SetBreakTimer(string connectionId, Guid sessionId, BreakTimerState? state) =>
+        WithMember(
+            connectionId,
+            sessionId,
+            room =>
+            {
+                room.BreakTimer = state;
+                return true;
+            },
+            false
+        );
+
+    public BreakTimerState? BreakTimerOf(Guid sessionId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return null;
+        }
+
+        lock (room.Gate)
+        {
+            return room.Closed ? null : room.BreakTimer;
+        }
+    }
+
     private T WithMember<T>(string connectionId, Guid sessionId, Func<Room, T> action, T notJoined)
     {
         if (
@@ -618,6 +682,10 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
         public Dictionary<string, long> JoinOrder { get; } = new(StringComparer.Ordinal);
 
         public long JoinCounter { get; set; }
+
+        public Guid? TutorUserId { get; set; }
+
+        public BreakTimerState? BreakTimer { get; set; }
 
         public int TotalPoints { get; set; }
 

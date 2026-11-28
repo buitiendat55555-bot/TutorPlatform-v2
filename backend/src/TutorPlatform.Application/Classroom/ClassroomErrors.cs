@@ -43,6 +43,14 @@ public static class ClassroomErrors
     public static Error SnapshotTooLarge { get; } =
         Error.Validation("classroom.snapshot_too_large", Messages.ClassroomSnapshotTooLarge);
 
+    /// <summary>Chỉ gia sư của booking được đặt/dừng đồng hồ giải lao.</summary>
+    public static Error TutorOnly { get; } =
+        Error.Forbidden("classroom.tutor_only", Messages.ClassroomTutorOnly);
+
+    /// <summary>Cảm xúc không dành cho vai trò này (gia sư chỉ được hạ tay học viên).</summary>
+    public static Error ReactionNotAllowed { get; } =
+        Error.Forbidden("classroom.reaction_not_allowed", Messages.ClassroomReactionNotAllowed);
+
     /// <summary>Người này đã mở đủ <see cref="ClassroomSettings.MaxConnectionsPerUserInRoom"/> kết nối trong phòng.</summary>
     public static Error TooManyConnections { get; } =
         Error.TooManyRequests(

@@ -4,8 +4,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/auth/current_user.dart';
+import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
 import 'package:tutorplatform/features/classroom/data/classroom_api.dart';
 import 'package:tutorplatform/features/classroom/data/webrtc_adapters.dart';
+import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
 import 'package:tutorplatform/features/classroom/domain/video_call_controller.dart';
@@ -76,3 +78,12 @@ class _PluginWakelock implements ScreenWakelock {
 final wakelockProvider = Provider<ScreenWakelock>(
   (ref) => const _PluginWakelock(),
 );
+
+/// Tạo bộ báo hiệu đồng hồ giải lao (thông báo cục bộ); test thay bằng giả.
+final breakAlertsFactoryProvider =
+    Provider<BreakAlerts Function(BreakAlertTexts Function() texts)>(
+      (ref) => LocalNotificationBreakAlerts.new,
+    );
+
+/// Rung khi đổi pha đồng hồ giải lao; test thay bằng hàm rỗng.
+final breakHapticProvider = Provider<HapticPulse>((ref) => breakHapticPulse);

@@ -3958,4 +3958,172 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get battleLeaveConfirm => 'Rời trận';
+
+  @override
+  String get breakTimerOpen => 'Đồng hồ giải lao';
+
+  @override
+  String get breakTimerSetupHint =>
+      'Cả lớp cùng thấy đồng hồ. Hết giờ học, mọi máy reo, rung và hiện bài tập mắt.';
+
+  @override
+  String get breakTimerStudy => 'Học';
+
+  @override
+  String get breakTimerRest => 'Nghỉ';
+
+  @override
+  String breakTimerMinutes(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get breakTimerPresets => 'Chu kỳ gợi ý';
+
+  @override
+  String get breakTimerPresetQuick => '1 / 1 · thử nhanh';
+
+  @override
+  String breakTimerDecrease(String label) {
+    return 'Giảm $label';
+  }
+
+  @override
+  String breakTimerIncrease(String label) {
+    return 'Tăng $label';
+  }
+
+  @override
+  String get breakTimerStart => 'Bắt đầu';
+
+  @override
+  String get breakTimerRestart => 'Đặt lại từ đầu';
+
+  @override
+  String get breakTimerStop => 'Dừng đồng hồ';
+
+  @override
+  String get breakTimerPhaseStudy => 'Đang học';
+
+  @override
+  String get breakTimerPhaseRest => 'Giải lao';
+
+  @override
+  String breakTimerChipSemantics(String phase, String time) {
+    return '$phase, còn $time. Chạm để xem, kéo để di chuyển.';
+  }
+
+  @override
+  String breakTimerStudentInfo(int study, int rest) {
+    return 'Gia sư đặt $study phút học, $rest phút nghỉ. Máy bạn sẽ reo và rung khi đổi giờ, kể cả khi app ở nền.';
+  }
+
+  @override
+  String get breakTimerStarted => 'Đã bật đồng hồ giải lao cho cả lớp';
+
+  @override
+  String get breakTimerStopped => 'Đã dừng đồng hồ giải lao';
+
+  @override
+  String get breakNotifChannel => 'Đồng hồ giải lao';
+
+  @override
+  String get breakNotifChannelDesc =>
+      'Báo giờ nghỉ và giờ học lại trong phòng học';
+
+  @override
+  String get breakNotifRestTitle => 'Đến giờ giải lao';
+
+  @override
+  String get breakNotifRestBody =>
+      'Rời mắt khỏi màn hình và làm vài bài tập mắt nhé.';
+
+  @override
+  String get breakNotifStudyTitle => 'Hết giờ nghỉ';
+
+  @override
+  String get breakNotifStudyBody => 'Quay lại lớp học tiếp nào.';
+
+  @override
+  String get breakScreenTitle => 'Giải lao';
+
+  @override
+  String breakScreenRemaining(String time) {
+    return 'Còn $time rồi học tiếp';
+  }
+
+  @override
+  String breakScreenStep(int current, int total) {
+    return 'Bài $current/$total';
+  }
+
+  @override
+  String get breakScreenBack => 'Quay lại lớp';
+
+  @override
+  String get breakScreenNext => 'Bài tiếp';
+
+  @override
+  String get eyeFarTitle => 'Nhìn xa';
+
+  @override
+  String get eyeFarBody => 'Nhìn một vật cách bạn khoảng 6 mét trong 20 giây.';
+
+  @override
+  String get eyeBlinkTitle => 'Chớp mắt chậm';
+
+  @override
+  String get eyeBlinkBody => 'Chớp mắt thật chậm 10 lần cho mắt đỡ khô.';
+
+  @override
+  String get eyeFollowTitle => 'Dõi theo chấm';
+
+  @override
+  String get eyeFollowBody => 'Giữ đầu yên, chỉ đưa mắt theo chấm tròn.';
+
+  @override
+  String get eyePalmTitle => 'Ủ ấm mắt';
+
+  @override
+  String get eyePalmBody =>
+      'Xoa hai lòng bàn tay cho ấm rồi áp nhẹ lên mắt đang nhắm.';
+
+  @override
+  String get reactUnderstood => 'Đã hiểu';
+
+  @override
+  String get reactSlowDown => 'Chậm lại';
+
+  @override
+  String get reactRaiseHand => 'Giơ tay';
+
+  @override
+  String get reactLowerHand => 'Hạ tay';
+
+  @override
+  String get reactBarLabel => 'Phản hồi nhanh cho gia sư';
+
+  @override
+  String get meterTitle => 'Mức hiểu bài';
+
+  @override
+  String get meterNoSignal => 'Chưa có tín hiệu';
+
+  @override
+  String meterValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String meterCounts(int understood, int slow) {
+    return '$understood đã hiểu · $slow chậm lại (5 phút gần nhất)';
+  }
+
+  @override
+  String handRaisedBanner(String name) {
+    return '$name đang giơ tay';
+  }
+
+  @override
+  String get handRaisedMine => 'Bạn đang giơ tay — gia sư đã thấy.';
 }

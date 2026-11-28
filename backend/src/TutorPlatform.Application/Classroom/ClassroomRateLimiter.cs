@@ -13,6 +13,12 @@ public enum ClassroomEventKind
 
     /// <summary>Lưu ảnh chụp / xoá bảng (mỗi lần ghi CSDL).</summary>
     Persist = 2,
+
+    /// <summary>Điều khiển lớp (đồng hồ giải lao).</summary>
+    Control = 3,
+
+    /// <summary>Thả cảm xúc nhanh.</summary>
+    Reaction = 4,
 }
 
 /// <summary>
@@ -27,6 +33,12 @@ public sealed class ClassroomRateLimiter(ClassroomSettings settings, TimeProvide
     /// <summary>Số mục được giữ trước khi dọn các cửa sổ đã cũ (chặn rò bộ nhớ).</summary>
     private const int CompactThreshold = 10_000;
 
+    /// <summary>Đặt/dừng đồng hồ giải lao tối đa 2 lần/giây mỗi người mỗi phòng.</summary>
+    public const int ControlEventsPerSecond = 2;
+
+    /// <summary>Thả cảm xúc tối đa 3 lần/giây (chặn spam bay đầy màn hình gia sư).</summary>
+    public const int ReactionEventsPerSecond = 3;
+
     private static readonly TimeSpan OneSecond = TimeSpan.FromSeconds(1);
 
     private readonly ConcurrentDictionary<(Guid, Guid, ClassroomEventKind), Window> _windows =
@@ -39,6 +51,8 @@ public sealed class ClassroomRateLimiter(ClassroomSettings settings, TimeProvide
             ClassroomEventKind.Draw => (settings.DrawEventsPerSecond, OneSecond),
             ClassroomEventKind.Signal => (settings.SignalEventsPerSecond, OneSecond),
             ClassroomEventKind.Persist => (1, settings.PersistInterval),
+            ClassroomEventKind.Control => (ControlEventsPerSecond, OneSecond),
+            ClassroomEventKind.Reaction => (ReactionEventsPerSecond, OneSecond),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
         var now = timeProvider.GetUtcNow();

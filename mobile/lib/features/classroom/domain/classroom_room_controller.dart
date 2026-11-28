@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
 import 'package:tutorplatform/core/realtime/hub_manager.dart';
 import 'package:tutorplatform/core/realtime/realtime_errors.dart';
+import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
+import 'package:tutorplatform/features/classroom/domain/reactions.dart';
 import 'package:tutorplatform/features/classroom/domain/whiteboard_state.dart';
 
 /// Mã lỗi nghĩa là buổi học không còn vào được ⇒ màn "Buổi học đã kết thúc".
@@ -39,7 +41,12 @@ class ClassroomRoomController extends ChangeNotifier {
     required this.myId,
     required this._onSignal,
     required this._onPeerChanged,
-  }) {
+    void Function(BreakTimerConfig config)? onBreakTimer,
+    void Function(ClassReaction reaction)? onReaction,
+    DateTime Function()? now,
+  }) : _onBreakTimer = onBreakTimer ?? _ignore,
+       _onReaction = onReaction ?? _ignore,
+       _now = now ?? DateTime.now {
     board = WhiteboardState(
       userId: myId,
       onStroke: (s) => _queue.push(_Outgoing.draw(s)),
@@ -53,6 +60,11 @@ class ClassroomRoomController extends ChangeNotifier {
   final String myId;
   final void Function(SignalMessage message) _onSignal;
   final void Function({required bool present}) _onPeerChanged;
+  final void Function(BreakTimerConfig config) _onBreakTimer;
+  final void Function(ClassReaction reaction) _onReaction;
+  final DateTime Function() _now;
+
+  static void _ignore(Object? _) {}
 
   late final WhiteboardState board;
   late final RateLimitedQueue<_Outgoing> _queue;
@@ -134,6 +146,15 @@ class ClassroomRoomController extends ChangeNotifier {
       board.clear();
       _emit(RoomNotice(RoomNoticeKind.boardCleared, name: _peer?.fullName));
     });
+    on('BreakTimerChanged', (e) {
+      final config = BreakTimerConfig.tryParse(e, receivedAt: _now());
+      if (config != null) _onBreakTimer(config);
+    });
+    on('ReactionReceived', (e) {
+      if (e['fromUserId'] == myId) return;
+      final r = ClassReaction.tryParse(e, receivedAt: _now());
+      if (r != null) _onReaction(r);
+    });
     on('SignalReceived', (e) {
       if (e['fromUserId'] == myId) return;
       final type = SignalType.parse(e['type']);
@@ -176,6 +197,11 @@ class ClassroomRoomController extends ChangeNotifier {
           .map((p) => Participant.fromJson(p.cast<String, Object?>()))
           .where((p) => p.userId != myId);
       _peer = others.firstOrNull;
+      final timer = BreakTimerConfig.tryParse(
+        map['breakTimer'],
+        receivedAt: _now(),
+      );
+      if (timer != null) _onBreakTimer(timer);
       _joined = true;
       _joinError = null;
       _onPeerChanged(present: _peer != null);
@@ -257,6 +283,44 @@ class ClassroomRoomController extends ChangeNotifier {
       _emit(
         RoomNotice(RoomNoticeKind.error, message: realtimeErrorMessage(error)),
       );
+    }
+  }
+
+  /// Gia sư đặt đồng hồ giải lao (chu kỳ học/nghỉ, phút). Kết quả về qua
+  /// `BreakTimerChanged` (gửi cho mọi thiết bị, kể cả mình).
+  Future<void> setBreakTimer({
+    required int studyMinutes,
+    required int breakMinutes,
+  }) async {
+    try {
+      await _hub.invoke(HubName.classroom, 'SetBreakTimer', [
+        sessionId,
+        {'studyMinutes': studyMinutes, 'breakMinutes': breakMinutes},
+      ]);
+    } on Object catch (e) {
+      _fail(e);
+    }
+  }
+
+  Future<void> stopBreakTimer() async {
+    try {
+      await _hub.invoke(HubName.classroom, 'StopBreakTimer', [sessionId]);
+    } on Object catch (e) {
+      _fail(e);
+    }
+  }
+
+  /// Thả cảm xúc nhanh. `true` nếu server nhận (quá nhanh ⇒ lỗi im lặng).
+  Future<bool> sendReaction(ReactionKind kind) async {
+    try {
+      await _hub.invoke(HubName.classroom, 'SendReaction', [
+        sessionId,
+        kind.wire,
+      ]);
+      return true;
+    } on Object catch (e) {
+      _fail(e, quiet: realtimeErrorCode(e) == 'classroom.rate_limited');
+      return false;
     }
   }
 
