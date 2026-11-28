@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddSingleton<Classroom.IWhiteboardStore, Classroom.WhiteboardStore>();
         services.AddSingleton<Classroom.ClassroomRateLimiter>();
         services.AddSingleton<Classroom.ILectureChunkChannel, Classroom.LectureChunkChannel>();
+        services.AddScoped<Classroom.LectureExcerpts>();
         services.AddSingleton<Classroom.ClassroomAvailabilityCache>();
         services.AddScoped<
             Classroom.IClassroomAvailability,

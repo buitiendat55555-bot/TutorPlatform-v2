@@ -330,3 +330,58 @@ public sealed class GetLectureSegmentsQueryHandler(
         return list;
     }
 }
+
+/// <summary>
+/// Lời giảng gần nhất cho nút "Em chưa hiểu" (Đợt 2 T4): các đoạn kết thúc trong <see cref="Window"/> trở lại, cũ trước, giữ
+/// tối đa <see cref="MaxChars"/> ký tự cuối. Chỉ thành viên của buổi, và (khi có) hội thoại AI phải gắn đúng booking của buổi.
+/// </summary>
+public sealed class LectureExcerpts(
+    ClassroomAccess access,
+    IAppDbContext db,
+    IQueryExecutor query,
+    TimeProvider time
+)
+{
+    public static readonly TimeSpan Window = TimeSpan.FromMinutes(3);
+
+    /// <summary>~3 phút nói tiếng Việt (~450–600 từ); giữ prompt dưới ngân sách ngữ cảnh của model cục bộ.</summary>
+    public const int MaxChars = 2400;
+
+    public async Task<Result<string>> RecentAsync(
+        Guid sessionId,
+        Guid userId,
+        Guid? conversationBookingId,
+        CancellationToken cancellationToken
+    )
+    {
+        var session = await access.FindForMemberAsync(sessionId, userId, cancellationToken);
+        if (session is null || conversationBookingId != session.BookingId)
+        {
+            return ClassroomErrors.SessionNotFound;
+        }
+
+        var from = time.GetUtcNow() - Window;
+        var texts = await query.ToListAsync(
+            db.LectureSegments.Where(s => s.BookingSessionId == sessionId && s.EndedAt >= from)
+                .OrderBy(s => s.StartedAt)
+                .ThenBy(s => s.Id)
+                .Select(s => s.Text),
+            cancellationToken
+        );
+        return Trim(string.Join(' ', texts));
+    }
+
+    /// <summary>Giữ phần cuối (mới nhất), cắt ở ranh giới từ.</summary>
+    public static string Trim(string transcript)
+    {
+        ArgumentNullException.ThrowIfNull(transcript);
+        if (transcript.Length <= MaxChars)
+        {
+            return transcript;
+        }
+
+        var tail = transcript[^MaxChars..];
+        var space = tail.IndexOf(' ', StringComparison.Ordinal);
+        return space is > 0 and < 40 ? tail[(space + 1)..] : tail;
+    }
+}

@@ -35,6 +35,8 @@ Kiểm duyệt: câu hỏi chứa cụm trong danh sách chặn ⇒ `400 ai.cont
 ## 3. Luồng trả lời (SSE)
 Gửi câu hỏi: `POST /api/ai/conversations/{id}/messages`, body `{ "content": "...", "mode": "Hint" | "Explain" | "Answer", "documentIds": ["..."] }` (`documentIds` tuỳ chọn: giới hạn RAG trong các tài liệu này; id không đọc được => `404 ai.document_not_found`) (`mode` bỏ trống: học viên `Hint`, gia sư `Explain`; `content` 1–2000 ký tự). Giới hạn tần suất 6 lượt/phút/người.
 
+"Em chưa hiểu" (Đợt 2, phòng học): thêm `"lectureSessionId": "<id buổi>"` vào body. Hội thoại phải gắn đúng `bookingId` của buổi và người gửi là học viên/gia sư của buổi (khác ⇒ `404 classroom.session_not_found`). Server lấy lời giảng đã chép (Whisper cục bộ) kết thúc trong 3 phút gần nhất (≤ 2 400 ký tự, giữ phần mới nhất), bọc thẻ `<loi_giang>` đã escape trong tin người dùng (dữ liệu, không phải chỉ dẫn) và thêm luật `ai/prompts/lecture-explain.md`; nhãn phiên bản prompt có thêm `+lecture-explain@1`. Tin người dùng lưu vào lịch sử chỉ là câu học viên gõ, không lưu lời giảng.
+
 ### 3.1 Kiểm tra trước khi mở luồng
 Mọi lỗi dưới đây trả **ProblemDetails** với mã HTTP đúng nghĩa (client không phải đọc luồng để biết):
 

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
@@ -207,5 +208,90 @@ public class ClassroomLectureTests(ApiFactory factory) : DatabaseTest(factory)
             HttpStatusCode.BadRequest,
             "classroom.lecture_not_recording"
         );
+    }
+
+    [Fact]
+    public async Task EmChuaHieu_SendsLast3MinutesOfLecture_OnlyForConversationOfSameBooking()
+    {
+        var (session, student) = await LessonAsync();
+        var now = Factory.Time.GetUtcNow();
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.LectureSegments.AddRange(
+                TutorPlatform.Domain.Classroom.LectureSegment.Create(
+                    session.Id,
+                    _s.Tutor.UserId,
+                    now.AddMinutes(-10),
+                    now.AddMinutes(-10).AddSeconds(15),
+                    "Phần cũ về giới hạn dãy số.",
+                    now
+                ),
+                TutorPlatform.Domain.Classroom.LectureSegment.Create(
+                    session.Id,
+                    _s.Tutor.UserId,
+                    now.AddMinutes(-1),
+                    now.AddSeconds(-45),
+                    "Quy tắc luỹ thừa: đạo hàm của x mũ n bằng n nhân x mũ n trừ một.",
+                    now
+                )
+            );
+            await db.SaveChangesAsync(Ct);
+        }
+
+        using var client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            _s.StudentToken(student)
+        );
+        async Task<Guid> ConversationAsync(object body)
+        {
+            using var created = await client.PostAsJsonAsync("/api/ai/conversations", body, Ct);
+            created.EnsureSuccessStatusCode();
+            return (await TutorApi.ReadAsync(created)).GetProperty("id").GetGuid();
+        }
+
+        var conversation = await ConversationAsync(new { bookingId = session.BookingId });
+        using (
+            var response = await client.SendAsync(
+                new HttpRequestMessage(
+                    HttpMethod.Post,
+                    $"/api/ai/conversations/{conversation}/messages"
+                )
+                {
+                    Content = JsonContent.Create(
+                        new
+                        {
+                            content = "Em chưa hiểu phần thầy vừa giảng.",
+                            mode = "Explain",
+                            lectureSessionId = session.Id,
+                        }
+                    ),
+                },
+                HttpCompletionOption.ResponseHeadersRead,
+                Ct
+            )
+        )
+        {
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            await SseReader.ReadAllAsync(response, Ct);
+        }
+
+        var prompt = Factory.FakeAi.LastMessages!;
+        prompt[0].Text.ShouldContain("EM CHƯA HIỂU");
+        var user = prompt[^1].Text!;
+        user.ShouldContain("<loi_giang>");
+        user.ShouldContain("đạo hàm của x mũ n bằng n nhân x mũ n trừ một");
+        user.ShouldNotContain("giới hạn dãy số");
+
+        // Hội thoại không gắn booking của buổi ⇒ không lấy được lời giảng (chống IDOR).
+        var unrelated = await ConversationAsync(new { });
+        using var denied = await client.PostAsJsonAsync(
+            $"/api/ai/conversations/{unrelated}/messages",
+            new { content = "Em chưa hiểu.", lectureSessionId = session.Id },
+            Ct
+        );
+        denied.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await AuthApi.ReadProblemCodeAsync(denied)).ShouldBe("classroom.session_not_found");
     }
 }

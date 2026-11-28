@@ -22,7 +22,8 @@ public sealed record RenameAiConversationRequest(string? Title);
 public sealed record SendAiMessageRequest(
     string? Content,
     AiMode? Mode,
-    IReadOnlyList<Guid>? DocumentIds = null
+    IReadOnlyList<Guid>? DocumentIds = null,
+    Guid? LectureSessionId = null
 );
 
 /// <summary>Body tạo ghi chú học tập.</summary>
@@ -199,7 +200,8 @@ public sealed class AiEndpoints : IEndpointGroup
                             id,
                             request.Content ?? string.Empty,
                             request.Mode,
-                            request.DocumentIds
+                            request.DocumentIds,
+                            request.LectureSessionId
                         ),
                         ct
                     );
