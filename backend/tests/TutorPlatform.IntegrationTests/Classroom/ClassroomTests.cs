@@ -609,6 +609,7 @@ public class ClassroomTests(ApiFactory factory) : DatabaseTest(factory)
             Ct
         );
         set.GetProperty("running").GetBoolean().ShouldBeTrue();
+        set.GetProperty("revision").GetInt64().ShouldBe(1);
         var pushed = await student.WaitForAsync(RealtimeEventNames.BreakTimerChanged);
         pushed.GetProperty("studyMinutes").GetInt32().ShouldBe(25);
         pushed.GetProperty("breakMinutes").GetInt32().ShouldBe(5);
@@ -637,6 +638,12 @@ public class ClassroomTests(ApiFactory factory) : DatabaseTest(factory)
                     new { studyMinutes = 0, breakMinutes = 5 },
                     Ct
                 ),
+            "validation_failed"
+        );
+
+        // Thiếu tham số không được hiểu thành "dừng".
+        await ShouldFailAsync(
+            () => tutor.Connection.InvokeAsync("SetBreakTimer", id, (object?)null, Ct),
             "validation_failed"
         );
 

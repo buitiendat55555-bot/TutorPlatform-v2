@@ -99,6 +99,7 @@ class _RoomViewState extends ConsumerState<RoomView>
       ),
       haptic: ref.read(breakHapticProvider),
       now: now,
+      notifyUntil: widget.info.canJoinUntil,
     );
     _reactions = ReactionsController(now: now);
     _room = ClassroomRoomController(
@@ -106,8 +107,11 @@ class _RoomViewState extends ConsumerState<RoomView>
       sessionId: widget.info.sessionId,
       myId: widget.myId,
       onSignal: (m) => unawaited(_call.handleSignal(m)),
-      onPeerChanged: ({required present}) =>
-          unawaited(_call.setPeerPresent(present: present)),
+      onPeerChanged: ({required present}) {
+        // Học viên rời (mất mạng khi đang giơ tay…) ⇒ không giữ tín hiệu cũ.
+        if (!present) _reactions.reset();
+        unawaited(_call.setPeerPresent(present: present));
+      },
       onBreakTimer: _breakTimer.apply,
       onReaction: _reactions.receive,
       now: now,
@@ -378,87 +382,93 @@ class _RoomViewState extends ConsumerState<RoomView>
         ],
       ),
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: _breakTimer,
-          builder: (context, _) => Stack(
-            children: [
-              Column(
-                children: [
-                  _Banners(room: _room, call: _call, info: info),
-                  _TabSwitcher(
-                    index: _tab,
-                    onChanged: (i) => setState(() => _tab = i),
-                  ),
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: IndexedStack(
-                            index: _tab,
-                            children: [
-                              _VideoTab(
-                                room: _room,
-                                call: _call,
-                                info: info,
-                                onEnableDevices: _enableDevices,
-                              ),
-                              SingleChildScrollView(
-                                child: WhiteboardView(room: _room),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (_isTutor)
-                          Positioned.fill(
-                            child: FloatingReactionsLayer(
-                              reactions: _reactions,
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                _Banners(room: _room, call: _call, info: info),
+                _TabSwitcher(
+                  index: _tab,
+                  onChanged: (i) => setState(() => _tab = i),
+                ),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: IndexedStack(
+                          index: _tab,
+                          children: [
+                            _VideoTab(
+                              room: _room,
+                              call: _call,
+                              info: info,
+                              onEnableDevices: _enableDevices,
                             ),
-                          ),
-                      ],
-                    ),
+                            SingleChildScrollView(
+                              child: WhiteboardView(room: _room),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (_isTutor)
+                        Positioned.fill(
+                          child: FloatingReactionsLayer(reactions: _reactions),
+                        ),
+                    ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      0,
-                      AppSpacing.lg,
-                      AppSpacing.md,
-                    ),
-                    child: _isTutor
-                        ? UnderstandingPanel(
-                            reactions: _reactions,
-                            studentName: info.counterpartName,
-                            onLowerHand: () async {
-                              if (await _room.sendReaction(
-                                ReactionKind.lowerHand,
-                              )) {
-                                _reactions.sent(ReactionKind.lowerHand);
-                              }
-                            },
-                          )
-                        : ReactionBar(
-                            reactions: _reactions,
-                            onSend: _room.sendReaction,
-                          ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.md,
                   ),
-                ],
+                  child: _isTutor
+                      ? UnderstandingPanel(
+                          reactions: _reactions,
+                          studentName: info.counterpartName,
+                          onLowerHand: () async {
+                            if (await _room.sendReaction(
+                              ReactionKind.lowerHand,
+                            )) {
+                              _reactions.sent(ReactionKind.lowerHand);
+                            }
+                          },
+                        )
+                      : ReactionBar(
+                          reactions: _reactions,
+                          onSend: _room.sendReaction,
+                        ),
+                ),
+              ],
+            ),
+            // Chỉ lớp phủ phụ thuộc đồng hồ dựng lại theo nhịp giây; video và
+            // bảng trắng phía dưới không bị dựng lại.
+            Positioned.fill(
+              child: ListenableBuilder(
+                listenable: _breakTimer,
+                builder: (context, _) => Stack(
+                  children: [
+                    if (_breakTimer.running)
+                      Positioned.fill(
+                        child: FloatingBreakTimer(
+                          timer: _breakTimer,
+                          onTap: _openBreakTimer,
+                        ),
+                      ),
+                    if (_breakTimer.showBreakScreen)
+                      Positioned.fill(
+                        child: BreakScreen(
+                          timer: _breakTimer,
+                          onClose: _breakTimer.dismissBreakScreen,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              if (_breakTimer.running)
-                Positioned.fill(
-                  child: FloatingBreakTimer(
-                    timer: _breakTimer,
-                    onTap: _openBreakTimer,
-                  ),
-                ),
-              if (_breakTimer.showBreakScreen)
-                Positioned.fill(
-                  child: BreakScreen(
-                    timer: _breakTimer,
-                    onClose: _breakTimer.dismissBreakScreen,
-                  ),
-                ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

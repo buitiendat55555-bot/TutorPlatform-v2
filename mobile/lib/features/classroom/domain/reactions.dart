@@ -134,6 +134,14 @@ class ReactionsController extends ChangeNotifier {
     _notify();
   }
 
+  /// Đối phương rời phòng: bỏ tín hiệu cũ (giơ tay, mức hiểu).
+  void reset() {
+    if (_recent.isEmpty && !_handRaised) return;
+    _recent.clear();
+    _handRaised = false;
+    _notify();
+  }
+
   @override
   void dispose() {
     _disposed = true;

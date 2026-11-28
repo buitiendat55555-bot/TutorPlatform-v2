@@ -141,8 +141,13 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
     /// <summary>Gia sư đặt đồng hồ giải lao (chu kỳ học/nghỉ); mọi kết nối trong phòng (kể cả người gọi) nhận <c>BreakTimerChanged</c>.</summary>
     public async Task<BreakTimerDto> SetBreakTimer(Guid sessionId, BreakTimerRequest request)
     {
-        ArgumentNullException.ThrowIfNull(request);
         BindCaller();
+        // Thiếu tham số không được hiểu nhầm thành "dừng đồng hồ" (lệnh dùng Request = null để dừng).
+        if (request is null)
+        {
+            throw new HubException("validation_failed");
+        }
+
         var timer = Unwrap(
             await sender.Send(
                 new SetBreakTimerCommand(sessionId, Context.ConnectionId, request),

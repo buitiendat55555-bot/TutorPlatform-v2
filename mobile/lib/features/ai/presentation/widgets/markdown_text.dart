@@ -260,11 +260,15 @@ class InlineMath extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: tex,
     excludeSemantics: true,
-    child: Math.tex(
-      tex,
-      mathStyle: MathStyle.text,
-      textStyle: style,
-      onErrorFallback: (_) => Text('\$$tex\$', style: style),
+    // Công thức dài hơn bề ngang dòng ⇒ cuộn ngang thay vì tràn.
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Math.tex(
+        tex,
+        mathStyle: MathStyle.text,
+        textStyle: style,
+        onErrorFallback: (_) => Text('\$$tex\$', style: style),
+      ),
     ),
   );
 }

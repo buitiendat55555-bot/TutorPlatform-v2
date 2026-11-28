@@ -17,6 +17,7 @@ class BreakTimerConfig {
     required this.breakMinutes,
     this.startedAt,
     this.clockOffset = Duration.zero,
+    this.revision = 0,
   });
 
   /// Đọc DTO; [receivedAt] là giờ máy lúc nhận. Dữ liệu hỏng ⇒ `null`.
@@ -40,6 +41,7 @@ class BreakTimerConfig {
       clockOffset: serverNow == null
           ? Duration.zero
           : serverNow.difference(receivedAt.toUtc()),
+      revision: (raw['revision'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -54,6 +56,9 @@ class BreakTimerConfig {
   final int breakMinutes;
   final DateTime? startedAt;
   final Duration clockOffset;
+
+  /// Số hiệu lần đặt/dừng trên server (tăng dần); gói tới trễ có số nhỏ hơn bị bỏ.
+  final int revision;
 
   Duration get study => Duration(minutes: studyMinutes);
   Duration get rest => Duration(minutes: breakMinutes);
@@ -172,6 +177,7 @@ class BreakTimerController extends ChangeNotifier {
     required this._haptic,
     DateTime Function()? now,
     this.tick = const Duration(seconds: 1),
+    this.notifyUntil,
   }) : _now = now ?? DateTime.now;
 
   final BreakAlerts _alerts;
@@ -179,11 +185,19 @@ class BreakTimerController extends ChangeNotifier {
   final DateTime Function() _now;
   final Duration tick;
 
+  /// Không hẹn thông báo sau mốc này (hết cửa sổ vào lớp): gia sư dừng đồng
+  /// hồ khi app học viên ở nền và mất hub thì máy cũng không reo mãi.
+  final DateTime? notifyUntil;
+
   BreakTimerConfig _config = BreakTimerConfig.stopped;
   BreakStatus _status = const BreakStatus(BreakPhase.idle, Duration.zero, 0);
   Timer? _timer;
   bool _foreground = true;
   bool _breakScreen = false;
+
+  /// Đã từng có đồng hồ chạy ⇒ mới đụng tới thông báo (không xin quyền thông
+  /// báo giữa buổi khi lớp không dùng đồng hồ).
+  bool _used = false;
   bool _disposed = false;
 
   BreakTimerConfig get config => _config;
@@ -200,6 +214,9 @@ class BreakTimerController extends ChangeNotifier {
   /// Nhận trạng thái mới từ hub.
   void apply(BreakTimerConfig config) {
     if (_disposed) return;
+    // Gói tới trễ (hai lệnh đặt/dừng sát nhau) ⇒ bỏ.
+    if (config.revision > 0 && config.revision < _config.revision) return;
+    if (config.running) _used = true;
     final changed = config != _config;
     _config = config;
     _timer?.cancel();
@@ -252,10 +269,15 @@ class BreakTimerController extends ChangeNotifier {
   }
 
   Future<void> _reschedule() async {
+    if (!_used) return;
     try {
       await _alerts.cancelAll();
       if (!_foreground && _config.running) {
-        await _alerts.schedule(_config.upcoming(_now()));
+        final until = notifyUntil;
+        await _alerts.schedule([
+          for (final b in _config.upcoming(_now()))
+            if (until == null || b.at.isBefore(until)) b,
+        ]);
       }
     } on Object {
       // Thiết bị không cho hẹn thông báo: vẫn còn reo khi app đang mở.
@@ -273,7 +295,7 @@ class BreakTimerController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _timer?.cancel();
-    unawaited(_alerts.cancelAll().catchError((Object _) {}));
+    if (_used) unawaited(_alerts.cancelAll().catchError((Object _) {}));
     super.dispose();
   }
 }

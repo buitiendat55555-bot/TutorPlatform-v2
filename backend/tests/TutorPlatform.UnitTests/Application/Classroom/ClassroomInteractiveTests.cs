@@ -65,7 +65,8 @@ public class ClassroomInteractiveTests
                 5,
                 DomainTestData.Now,
                 _tutor.UserId,
-                DomainTestData.Now
+                DomainTestData.Now,
+                Revision: 1
             )
         );
         _store
@@ -75,6 +76,8 @@ public class ClassroomInteractiveTests
         _time.Advance(TimeSpan.FromSeconds(2));
         var stopped = await SetTimer("t1", null);
         stopped.Value.Running.ShouldBeFalse();
+        // Số hiệu tăng dần: client bỏ gói đến trễ có số hiệu nhỏ hơn.
+        stopped.Value.Revision.ShouldBe(2);
         stopped.Value.StartedAt.ShouldBeNull();
         stopped.Value.StudyMinutes.ShouldBe(BreakTimerDto.DefaultStudyMinutes);
         _store.BreakTimerOf(_session).ShouldBeNull();
@@ -191,8 +194,17 @@ public class ClassroomInteractiveTests
                 _session,
                 new BreakTimerState(25, 5, DomainTestData.Now, _tutor.UserId)
             )
-            .ShouldBeTrue();
-        _store.SetBreakTimer("x", _session, null).ShouldBeFalse();
+            .ShouldBe(1);
+        _store.SetBreakTimer("x", _session, null).ShouldBeNull();
+        _store.SetBreakTimer("t1", _session, null).ShouldBe(2);
+        _store.BreakTimerRevisionOf(_session).ShouldBe(2);
+        _store
+            .SetBreakTimer(
+                "t1",
+                _session,
+                new BreakTimerState(25, 5, DomainTestData.Now, _tutor.UserId)
+            )
+            .ShouldBe(3);
         _store.BreakTimerOf(_session).ShouldNotBeNull();
 
         _store.Leave("s1");

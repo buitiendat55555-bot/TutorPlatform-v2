@@ -186,6 +186,23 @@ public class WhiteboardStoreTests
     }
 
     [Fact]
+    public void MediaRoute_ComputedAtomically_OnlyLatestDeviceHandsOff()
+    {
+        Join("a1", _a);
+        Join("b1", _b);
+        // Hai thiết bị mới của học viên vào gần như đồng thời: handoff của a2 tính sau khi a3 đã vào.
+        Join("a2", _a);
+        Join("a3", _a);
+        _store.MediaRouteOf(_session, "a2").ShouldBeNull();
+        var route = _store.MediaRouteOf(_session, "a3")!;
+        route.CounterpartConnections.ShouldBe(["b1"]);
+        route.PreviousConnection.ShouldBe("a2");
+        _store.MediaRouteOf(_session, "x").ShouldBeNull();
+        _store.MediaRouteOfUser(_session, _a.UserId)!.MediaConnection.ShouldBe("a3");
+        _store.MediaRouteOfUser(_session, Guid.NewGuid()).ShouldBeNull();
+    }
+
+    [Fact]
     public void Strokes_AddUndoClear_OnlyForJoinedConnectionOfThatRoom()
     {
         Join("a1", _a);

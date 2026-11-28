@@ -209,6 +209,80 @@ void main() {
     });
   });
 
+  group('BreakTimerController — sau review', () {
+    test('lớp không dùng đồng hồ ⇒ không đụng thông báo (không xin quyền)', () {
+      fakeAsync((async) {
+        final alerts = FakeBreakAlerts();
+        final c =
+            BreakTimerController(
+                alerts: alerts,
+                haptic: () async {},
+                now: () => t0,
+              )
+              ..apply(BreakTimerConfig.stopped)
+              ..setForeground(foreground: false)
+              ..setForeground(foreground: true);
+        async.flushMicrotasks();
+        c.dispose();
+        async.flushMicrotasks();
+        expect(alerts.cancelled, 0);
+        expect(alerts.scheduled, isEmpty);
+      });
+    });
+
+    test('chỉ hẹn mốc trước khi hết cửa sổ lớp', () {
+      fakeAsync((async) {
+        final alerts = FakeBreakAlerts();
+        final c =
+            BreakTimerController(
+                alerts: alerts,
+                haptic: () async {},
+                now: () => t0,
+                notifyUntil: t0.add(const Duration(minutes: 40)),
+              )
+              ..apply(running())
+              ..setForeground(foreground: false);
+        async.flushMicrotasks();
+        // 25 (nghỉ), 30 (học) trước 40 phút; 55 trở đi bị bỏ.
+        expect(alerts.scheduled.last.map((b) => b.at), [
+          t0.add(const Duration(minutes: 25)),
+          t0.add(const Duration(minutes: 30)),
+        ]);
+        c.dispose();
+      });
+    });
+
+    test('gói tới trễ (số hiệu nhỏ hơn) bị bỏ', () {
+      fakeAsync((async) {
+        final c = BreakTimerController(
+          alerts: FakeBreakAlerts(),
+          haptic: () async {},
+          now: () => t0,
+        );
+        final stop = BreakTimerConfig.tryParse({
+          'running': false,
+          'studyMinutes': 25,
+          'breakMinutes': 5,
+          'serverNow': t0.toIso8601String(),
+          'revision': 2,
+        }, receivedAt: t0)!;
+        final lateStart = BreakTimerConfig(
+          running: true,
+          studyMinutes: 25,
+          breakMinutes: 5,
+          startedAt: t0,
+          revision: 1,
+        );
+        c
+          ..apply(stop)
+          ..apply(lateStart);
+        expect(c.running, isFalse);
+        expect(c.config.revision, 2);
+        c.dispose();
+      });
+    });
+  });
+
   group('Cảm xúc + mức hiểu bài', () {
     ClassReaction r(ReactionKind k, DateTime at) =>
         ClassReaction(kind: k, fromUserId: 'u', at: at);

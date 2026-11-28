@@ -117,4 +117,37 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.textContaining(r'\frac{1}{', findRichText: true), findsWidgets);
   });
+
+  testWidgets('văn bản bị thay hẳn (thử lại) ⇒ chạy lại từ đầu', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(const TypewriterMarkdown(text: answer, streaming: true)),
+    );
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(_visible(tester), isNotEmpty);
+    const other =
+        'Một câu trả lời hoàn toàn khác, dài hơn câu trước một chút nhé.';
+    await tester.pumpWidget(
+      _host(const TypewriterMarkdown(text: other, streaming: true)),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    final shown = _visible(tester);
+    expect(other.startsWith(shown), isTrue);
+    expect(shown.length, lessThan(10));
+  });
+
+  testWidgets('công thức trong dòng dài hơn màn hình ⇒ không tràn', (
+    tester,
+  ) async {
+    final long = List.generate(30, (i) => 'x_{$i}').join(' + ');
+    await tester.pumpWidget(
+      _host(
+        SizedBox(width: 300, child: MarkdownText(text: 'Tổng \$$long\$ nhé')),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

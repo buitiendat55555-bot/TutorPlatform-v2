@@ -56,6 +56,16 @@ public sealed record LeaveRoomResult(
 );
 
 /// <summary>
+/// Tuyến video của một kết nối giữ video: kết nối giữ video của các người khác (<see cref="CounterpartConnections"/>) và
+/// kết nối giữ video trước đó của chính người này (<see cref="PreviousConnection"/>, <c>null</c> nếu không có).
+/// </summary>
+public sealed record MediaRoute(
+    string MediaConnection,
+    IReadOnlyList<string> CounterpartConnections,
+    string? PreviousConnection
+);
+
+/// <summary>
 /// Bản sao trạng thái phòng (để lưu ảnh chụp): nét theo thứ tự vẽ + phiên bản; <see cref="SavedVersion"/> = phiên bản đã
 /// lưu gần nhất (bằng <see cref="Version"/> ⇒ không có gì mới để lưu).
 /// </summary>
@@ -137,6 +147,15 @@ public interface IWhiteboardStore
     /// </summary>
     IReadOnlyList<string> SignalRecipients(Guid sessionId, string fromConnectionId);
 
+    /// <summary>
+    /// Tuyến video của kết nối <paramref name="connectionId"/> tính trong MỘT lần giữ khoá phòng: <c>null</c> nếu kết nối không
+    /// (còn) là kết nối giữ video của chủ nó — tránh hai thiết bị vào gần như đồng thời cùng tính handoff trên trạng thái lệch.
+    /// </summary>
+    MediaRoute? MediaRouteOf(Guid sessionId, string connectionId);
+
+    /// <summary>Như <see cref="MediaRouteOf(Guid, string)"/> nhưng cho kết nối giữ video hiện tại của <paramref name="userId"/>.</summary>
+    MediaRoute? MediaRouteOfUser(Guid sessionId, Guid userId);
+
     /// <summary>Rời phòng; <c>null</c> nếu kết nối không ở phòng nào.</summary>
     LeaveRoomResult? Leave(string connectionId);
 
@@ -147,13 +166,17 @@ public interface IWhiteboardStore
     Guid? TutorOf(Guid sessionId);
 
     /// <summary>
-    /// Đặt (<paramref name="state"/> khác <c>null</c>) hoặc dừng đồng hồ giải lao của phòng. <c>false</c> nếu kết nối không ở phòng này.
+    /// Đặt (<paramref name="state"/> khác <c>null</c>) hoặc dừng đồng hồ giải lao của phòng.
     /// Trạng thái mất khi phòng bị gỡ (mọi người rời) — như bảng trắng chưa lưu.
     /// </summary>
-    bool SetBreakTimer(string connectionId, Guid sessionId, BreakTimerState? state);
+    /// Trả số hiệu (revision) tăng dần của lần đặt này để client bỏ sự kiện đến trễ; <c>null</c> nếu kết nối không ở phòng.
+    long? SetBreakTimer(string connectionId, Guid sessionId, BreakTimerState? state);
 
     /// <summary>Đồng hồ giải lao đang chạy của phòng; <c>null</c> nếu chưa đặt/đã dừng.</summary>
     BreakTimerState? BreakTimerOf(Guid sessionId);
+
+    /// <summary>Số hiệu lần đặt/dừng đồng hồ gần nhất của phòng (0 nếu chưa đặt).</summary>
+    long BreakTimerRevisionOf(Guid sessionId);
 
     /// <summary>Ghi nhận đã lưu ảnh chụp tới phiên bản <paramref name="version"/>.</summary>
     void MarkSaved(Guid sessionId, long version);
@@ -463,6 +486,50 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
         }
     }
 
+    public MediaRoute? MediaRouteOf(Guid sessionId, string connectionId) =>
+        WithRoom(
+            sessionId,
+            room =>
+                room.Participants.TryGetValue(connectionId, out var p)
+                    ? RouteOf(room, p.UserId, connectionId)
+                    : null
+        );
+
+    public MediaRoute? MediaRouteOfUser(Guid sessionId, Guid userId) =>
+        WithRoom(
+            sessionId,
+            room => MediaOf(room, userId) is { } media ? RouteOf(room, userId, media) : null
+        );
+
+    private T? WithRoom<T>(Guid sessionId, Func<Room, T?> action)
+        where T : class
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return null;
+        }
+
+        lock (room.Gate)
+        {
+            return room.Closed ? null : action(room);
+        }
+    }
+
+    private static MediaRoute? RouteOf(Room room, Guid userId, string connectionId) =>
+        MediaOf(room, userId) != connectionId
+            ? null
+            : new MediaRoute(
+                connectionId,
+                [
+                    .. room
+                        .Participants.Values.Select(p => p.UserId)
+                        .Where(u => u != userId)
+                        .Distinct()
+                        .Select(u => MediaOf(room, u)!),
+                ],
+                MediaOf(room, userId, connectionId)
+            );
+
     /// <summary>Kết nối vào gần nhất của <paramref name="userId"/> (gọi trong khoá phòng).</summary>
     private static string? MediaOf(Room room, Guid? userId, string? excluding = null) =>
         userId is not { } id
@@ -602,17 +669,30 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
         }
     }
 
-    public bool SetBreakTimer(string connectionId, Guid sessionId, BreakTimerState? state) =>
-        WithMember(
+    public long? SetBreakTimer(string connectionId, Guid sessionId, BreakTimerState? state) =>
+        WithMember<long?>(
             connectionId,
             sessionId,
             room =>
             {
                 room.BreakTimer = state;
-                return true;
+                return ++room.BreakTimerRevision;
             },
-            false
+            null
         );
+
+    public long BreakTimerRevisionOf(Guid sessionId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return 0;
+        }
+
+        lock (room.Gate)
+        {
+            return room.BreakTimerRevision;
+        }
+    }
 
     public BreakTimerState? BreakTimerOf(Guid sessionId)
     {
@@ -686,6 +766,8 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
         public Guid? TutorUserId { get; set; }
 
         public BreakTimerState? BreakTimer { get; set; }
+
+        public long BreakTimerRevision { get; set; }
 
         public int TotalPoints { get; set; }
 

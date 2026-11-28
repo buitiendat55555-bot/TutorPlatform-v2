@@ -219,13 +219,17 @@ public sealed class JoinClassroomCommandHandler(
             return new JoinClassroomResult(peer);
         }
 
-        return joined.Status == JoinRoomStatus.Joined
+        // Tính tuyến trong một lần giữ khoá; kết nối đã bị thiết bị vào sau thay ngay (vào gần như đồng thời) ⇒ không handoff,
+        // thiết bị vào sau tự làm handoff của nó.
+        return
+            joined.Status == JoinRoomStatus.Joined
+            && store.MediaRouteOf(session.SessionId, command.ConnectionId) is { } route
             ? new JoinClassroomResult(
                 null,
                 new MediaHandoff(
                     peer,
-                    store.SignalRecipients(session.SessionId, command.ConnectionId),
-                    store.MediaConnection(session.SessionId, userId, command.ConnectionId),
+                    route.CounterpartConnections,
+                    route.PreviousConnection,
                     session.CounterpartOf(userId)
                 )
             )
@@ -262,7 +266,8 @@ public sealed class GetClassroomStateQueryHandler(
                     BreakTimer = BreakTimerDto.From(
                         query.SessionId,
                         store.BreakTimerOf(query.SessionId),
-                        time.GetUtcNow()
+                        time.GetUtcNow(),
+                        store.BreakTimerRevisionOf(query.SessionId)
                     ),
                 }
             : ClassroomErrors.NotJoined;
@@ -340,10 +345,10 @@ public sealed class LeaveClassroomCommandHandler(
             sessionId,
             left.UserStillPresent ? null : new PeerLeftDto(sessionId, left.Membership.UserId),
             left.MediaMovedFor is { } moved
-            && store.MediaConnection(sessionId, moved.UserId) is { } media
+            && store.MediaRouteOfUser(sessionId, moved.UserId) is { } route
                 ? new MediaHandoff(
                     new PeerJoinedDto(sessionId, moved.UserId, moved.FullName),
-                    store.SignalRecipients(sessionId, media),
+                    route.CounterpartConnections,
                     AnnounceRejoin: true
                 )
                 : null

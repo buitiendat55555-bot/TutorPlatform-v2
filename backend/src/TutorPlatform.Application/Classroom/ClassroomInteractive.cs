@@ -34,15 +34,30 @@ public sealed record BreakTimerDto(
     int BreakMinutes,
     DateTimeOffset? StartedAt,
     Guid? SetByUserId,
-    DateTimeOffset ServerNow
+    DateTimeOffset ServerNow,
+    long Revision = 0
 )
 {
     public const int DefaultStudyMinutes = 25;
     public const int DefaultBreakMinutes = 5;
 
-    public static BreakTimerDto From(Guid sessionId, BreakTimerState? state, DateTimeOffset now) =>
+    public static BreakTimerDto From(
+        Guid sessionId,
+        BreakTimerState? state,
+        DateTimeOffset now,
+        long revision
+    ) =>
         state is null
-            ? new(sessionId, false, DefaultStudyMinutes, DefaultBreakMinutes, null, null, now)
+            ? new(
+                sessionId,
+                false,
+                DefaultStudyMinutes,
+                DefaultBreakMinutes,
+                null,
+                null,
+                now,
+                revision
+            )
             : new(
                 sessionId,
                 true,
@@ -50,7 +65,8 @@ public sealed record BreakTimerDto(
                 state.BreakMinutes,
                 state.StartedAt,
                 state.SetByUserId,
-                now
+                now,
+                revision
             );
 }
 
@@ -134,8 +150,8 @@ public sealed class SetBreakTimerCommandHandler(
         var state = command.Request is { } r
             ? new BreakTimerState(r.StudyMinutes, r.BreakMinutes, now, userId)
             : null;
-        return store.SetBreakTimer(command.ConnectionId, command.SessionId, state)
-            ? BreakTimerDto.From(command.SessionId, state, now)
+        return store.SetBreakTimer(command.ConnectionId, command.SessionId, state) is { } revision
+            ? BreakTimerDto.From(command.SessionId, state, now, revision)
             : ClassroomErrors.NotJoined;
     }
 }

@@ -57,7 +57,13 @@ class _TypewriterMarkdownState extends State<TypewriterMarkdown>
   @override
   void didUpdateWidget(TypewriterMarkdown old) {
     super.didUpdateWidget(old);
-    // Văn bản bị thay (thử lại câu hỏi) ngắn đi ⇒ không giữ vị trí cũ.
+    // Văn bản bị thay hẳn (thử lại câu hỏi) ⇒ chạy lại từ đầu; chỉ nối thêm
+    // (luồng đang tới) ⇒ giữ vị trí.
+    final kept = old.text.substring(
+      0,
+      math.min(_shown.floor(), old.text.length),
+    );
+    if (!widget.text.startsWith(kept)) _shown = 0;
     if (_shown > widget.text.length) _shown = widget.text.length.toDouble();
     if (MediaQuery.disableAnimationsOf(context)) {
       _shown = widget.text.length.toDouble();
