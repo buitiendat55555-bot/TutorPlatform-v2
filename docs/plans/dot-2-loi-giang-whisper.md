@@ -1,6 +1,6 @@
 # Kế hoạch Đợt 2 — Ghi lời giảng (Whisper cục bộ), nút "Em chưa hiểu", tóm tắt buổi học tự động
 
-Lập ngày 2026-11-28, nhánh `feat/lop-hoc-tuong-tac`. Chưa code khi lập; trạng thái từng việc ở mục 8.
+Lập ngày 2026-11-28, nhánh `feat/lop-hoc-tuong-tac`. Lập trước khi code; sau đó đã làm T1–T6 cùng ngày (trạng thái ở mục 8, chênh lệch so với kế hoạch ghi trong ADR 0022).
 
 ## 1. Mục tiêu
 1. **Ghi lời giảng**: trong phòng học, giọng của gia sư được chép thành chữ bằng Whisper chạy trên máy chủ của nền tảng (không gửi ra ngoài), lưu theo buổi học, có mốc thời gian.
@@ -100,10 +100,10 @@ Eval bổ sung (ngưỡng đề xuất, chạy bằng `eval-in-docker.sh`): 10 �
 ## 8. Danh sách việc (thứ tự làm)
 | # | Việc | Kết quả | Trạng thái |
 |---|---|---|---|
-| T0 | Thử nghiệm: `record` thu song song khi đang gọi WebRTC trên 2 máy Android thật; script đo Whisper base/small trên máy dev | Quyết định phương án 4.1, số đo cho ADR | ☐ cần máy thật |
-| T1 | Domain + EF migration (local): `LectureChunk`, `LectureSegment`, cờ `LectureRecording` theo buổi | Migration, không chạy lên Neon | ☐ |
-| T2 | API tải khúc + bật/tắt ghi (chỉ gia sư) + worker chép (STT qua interface, test bằng STT giả) + sự kiện hub | Integration test | ☐ |
-| T3 | Mobile: `LectureRecorder` (cắt khúc, tải lại khi lỗi mạng), nút "Ghi lời giảng", dải đang ghi cho cả hai bên | Widget test | ☐ |
-| T4 | "Em chưa hiểu": query cửa sổ 3 phút + RAG + prompt `ai/prompts/lecture-explain.md` + SSE; mobile mở ngăn trả lời; báo `slow_down` cho gia sư | Integration + widget test, eval | ☐ |
-| T5 | Tóm tắt tự động: job map-reduce khi buổi kết thúc, lưu StudyItem, thông báo | Unit + integration test | ☐ |
-| T6 | Dọn lời giảng quá 30 ngày; ADR 0022; cập nhật hợp đồng realtime/AI; báo cáo | Tài liệu | ☐ |
+| T0 | Thử nghiệm: `record` thu song song khi đang gọi WebRTC trên 2 máy Android thật; script đo Whisper base/small trên máy dev | Quyết định phương án 4.1, số đo cho ADR | ☐ cần anh/chị (máy thật; lệnh tạo mẫu âm thanh để đo bị chặn quyền trong phiên tự động) |
+| T1 | Domain + EF migration (local): `LectureChunk`, `LectureSegment`, cờ `LectureRecording` theo buổi | Migration, không chạy lên Neon | ☑ `0fd91ba` |
+| T2 | API tải khúc + bật/tắt ghi (chỉ gia sư) + worker chép (STT qua interface, test bằng STT giả) + sự kiện hub | Integration test | ☑ `0fd91ba` (hàng đợi trong bộ nhớ thay vì bảng — ADR 0022) |
+| T3 | Mobile: `LectureRecorder` (cắt khúc, tải lại khi lỗi mạng), nút "Ghi lời giảng", dải đang ghi cho cả hai bên | Widget test | ☑ `4973564` (chưa thử máy thật) |
+| T4 | "Em chưa hiểu": query cửa sổ 3 phút + RAG + prompt `ai/prompts/lecture-explain.md` + SSE; mobile mở ngăn trả lời; báo `slow_down` cho gia sư | Integration + widget test, eval | ☑ `232e655` + `4973564` (eval riêng chưa làm) |
+| T5 | Tóm tắt tự động: job map-reduce khi buổi kết thúc, lưu StudyItem, thông báo | Unit + integration test | ☑ `cdeaf03` (lấy mẫu đều thay map-reduce — ADR 0022) |
+| T6 | Dọn lời giảng quá 30 ngày; ADR 0022; cập nhật hợp đồng realtime/AI; báo cáo | Tài liệu | ◐ dọn 30 ngày + ADR 0022 xong; báo cáo ở BAO-CAO-DOT-1.md mục 8 |

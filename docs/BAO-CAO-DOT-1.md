@@ -1,4 +1,4 @@
-# Báo cáo Đợt 0 + Đợt 1 — Lớp học tương tác
+# Báo cáo Đợt 0 + Đợt 1 (+ Đợt 2) — Lớp học tương tác
 
 Ngày 2026-11-28 · nhánh `feat/lop-hoc-tuong-tac` (đã push, **chưa** merge `main`, không chạy Deploy, không đụng Neon, không đọc/in secret).
 
@@ -11,7 +11,8 @@ Ngày 2026-11-28 · nhánh `feat/lop-hoc-tuong-tac` (đã push, **chưa** merge 
 | (3) Làm đẹp app: chuyển màn, skeleton, rung, chế độ tối, AI chạy chữ, công thức toán | ☑ | `99da2cf` (+ `a9ece7e`) |
 | Review code (subagent `code-reviewer`) + sửa 6 mục "nên sửa" | ☑ | `a9ece7e` |
 | APK debug | ☑ `mobile/build/app/outputs/flutter-apk/app-debug.apk` (trỏ `http://10.0.2.2:5081` = stack demo trên máy ảo) | — |
-| Kế hoạch Đợt 2 | ☑ `docs/plans/dot-2-loi-giang-whisper.md` | — |
+| Kế hoạch Đợt 2 | ☑ `docs/plans/dot-2-loi-giang-whisper.md` | `9e0638c` |
+| **Đợt 2 (làm tiếp theo kế hoạch)** — ghi lời giảng Whisper, "Em chưa hiểu", tóm tắt tự động | ☑ code + test (T1–T6); ☐ T0 thử máy thật | `0fd91ba` `232e655` `4973564` `cdeaf03` — xem mục 8 |
 
 (1) và (2) nằm chung một commit vì dùng chung hub, `WhiteboardStore`, `ClassroomRoomController` và `RoomView` — tách ra sẽ có commit trung gian không build được.
 
@@ -47,9 +48,9 @@ Chi tiết + hướng dẫn thử: **`docs/HUONG-DAN-THU-LOP-HOC.md`**.
 | Phần | Lệnh | Kết quả |
 |---|---|---|
 | Backend unit | `dotnet test tests/TutorPlatform.UnitTests` (host) | **1810/1810** đạt |
-| Backend toàn bộ (unit + integration, Docker vì Smart App Control chặn DLL integration trên host) | `bash backend/scripts/test-in-docker.sh` | **1810 unit + 1073 integration + 26 AiEval (không gọi model)** đạt, 0 lỗi |
+| Backend toàn bộ (unit + integration, Docker vì Smart App Control chặn DLL integration trên host) | `bash backend/scripts/test-in-docker.sh` | Sau Đợt 1: **1810 unit + 1073 integration + 26 AiEval (không gọi model)** đạt, 0 lỗi. Sau Đợt 2: **1823 unit + 1077 integration + 26 AiEval** đạt, 0 lỗi (lần chạy trước đó bắt được 2 lỗi thật do Đợt 2 — thiếu đăng ký DI khi dựng riêng tầng Infrastructure, endpoint mới chưa khai vào danh sách OpenAPI đã rà soát — đã sửa ở `82983d9`) |
 | Backend format | `dotnet csharpier check backend` | sạch |
-| Mobile | `flutter analyze` · `flutter test` · `dart format --set-exit-if-changed` | 0 issue · **826 đạt** (22 test ảnh bỏ qua theo tag) · sạch |
+| Mobile | `flutter analyze` · `flutter test` · `dart format --set-exit-if-changed` | 0 issue · sau Đợt 1 **826 đạt**, sau Đợt 2 **838 đạt** (22 test ảnh bỏ qua theo tag; 1 lần chạy có test chat chập chờn do máy tải nặng, chạy lại đạt) · sạch |
 | Web (chỉ sửa lỗi phòng học) | `vitest run` · `eslint` · `tsc -b` | **636 đạt** · sạch · sạch |
 | APK | `flutter build apk --debug` | build được |
 
@@ -75,3 +76,22 @@ Test mới: backend `ClassroomInteractiveTests` (quyền, kiểm hợp lệ, t�
 - Review còn các mục "nhỏ" chưa làm: cache `Math.tex` khi chạy chữ (tốn CPU nếu câu trả lời có rất nhiều công thức), giao diện chớp sáng→tối ở khung đầu khi mở app nếu đã chọn Tối mà máy đang Sáng, đồng bộ trạng thái giơ tay giữa 2 thiết bị của cùng học viên, regex nhận nhầm hiếm gặp kiểu "Mua $5 rồi bán $6$".
 - Đồng hồ giải lao và cảm xúc chỉ lưu trong bộ nhớ phòng (không đổi schema): khởi động lại API thì mất trạng thái đồng hồ (gia sư đặt lại).
 - Đợt 2: đã lập kế hoạch; phần đo thật Whisper (T0) cần anh/chị — lệnh tạo mẫu âm thanh bằng PowerShell trong phiên này bị chặn quyền nên tôi không tự đo.
+
+## 8. Đợt 2 — đã làm tiếp theo kế hoạch (`docs/plans/dot-2-loi-giang-whisper.md`, ADR 0022)
+| Việc | Kết quả |
+|---|---|
+| T1 | Bảng `lecture_segments` + migration `AddLectureSegments` (chỉ thêm bảng/index). **Chưa áp dụng lên CSDL nào; không chạy lên Neon.** Sinh migration trong container SDK vì máy chặn DLL của `dotnet ef`. |
+| T2 | Hub `SetLectureRecording` (chỉ gia sư) + `LectureRecordingChanged`; REST tải khúc WAV (≤ 30 s, ≤ 1 khúc/3 s) và đọc lời giảng; hàng đợi trong bộ nhớ + worker chép bằng Whisper, phát `LectureSegmentAdded`. Âm thanh không lưu. |
+| T3 | App gia sư: nút micro trên thanh tiêu đề phòng học; ghi PCM 16 kHz, cắt khúc 15 s, tải tuần tự, thử lại khi mạng chập chờn; dải "Đang ghi lời giảng" cho cả hai bên. |
+| T4 | Học viên: nút **"Em chưa hiểu — nhờ trợ giảng giảng lại"** ⇒ gia sư thấy "Chậm lại" (không thấy nội dung), ngăn trợ giảng mở và tự hỏi ở chế độ Giải thích; server thêm 3 phút lời giảng gần nhất (thẻ `<loi_giang>` đã escape, prompt `ai/prompts/lecture-explain.md`). |
+| T5 | Tóm tắt tự động khi phòng đóng (`endsAt + 30 phút`): lời giảng (lấy mẫu đều ≤ 3 000 ký tự) + tài liệu + bảng trắng ⇒ thẻ ôn tập "Tóm tắt", thông báo "Đã có tóm tắt buổi học". |
+| T6 | Lời giảng tự xoá sau 30 ngày; ADR 0022; hợp đồng realtime/AI cập nhật. |
+
+**Chênh lệch so với kế hoạch** (ghi trong ADR 0022): hàng đợi khúc nằm trong bộ nhớ thay vì bảng (không lưu âm thanh xuống CSDL; mất ≤ ~5 phút lời giảng chưa chép nếu API khởi động lại); tóm tắt dùng lấy mẫu đều thay vì map-reduce (tiết kiệm 6–8 phút GPU mỗi buổi); phụ đề trực tiếp mới có sự kiện server, chưa có giao diện.
+
+**Đợt 2 cần anh/chị:**
+1. **T0 trên 2 điện thoại thật** (quan trọng nhất): gia sư bấm micro trong lúc đang gọi video ⇒ xem `GET /api/classroom/sessions/{id}/lecture` (hoặc bấm "Em chưa hiểu" ở máy học viên) có chữ không. Nếu máy báo "không mở được micro" hoặc chữ rỗng, Android trên máy đó không cho thu song song ⇒ cần chuyển phương án B (ADR 0022). Model Whisper: `C:\DoAn\TutorPlatform\ai\models\ggml-base.bin` đã có trên máy; chạy API local với `AI__Speech__ModelPath` trỏ tới tệp đó.
+2. Đo độ trễ thật (Whisper base cho khúc 15 s; "Em chưa hiểu" với 3B và 7B) để thay số ước tính trong kế hoạch mục 6 — tôi không tự đo được vì lệnh tạo mẫu âm thanh bị chặn quyền.
+3. Quyết định chính sách: ghi lời giảng có cần học viên đồng ý trước không (hiện: gia sư bật, học viên thấy dải thông báo); thời hạn giữ 30 ngày có phù hợp không.
+4. Thêm bộ eval cho prompt `lecture-explain` (10 đoạn lời giảng mẫu + câu chèn lệnh) rồi chạy `backend/scripts/eval-in-docker.sh` với 7B và 3B trước khi dùng thật.
+5. Thanh tiêu đề phòng học của gia sư giờ có 3 nút (micro, đồng hồ, trợ giảng) nên tên môn/học viên bị rút gọn nhiều; nếu thấy chật, đề xuất gom micro + đồng hồ vào một menu "Công cụ lớp".
