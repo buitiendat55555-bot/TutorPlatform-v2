@@ -178,6 +178,12 @@ public interface IWhiteboardStore
     /// <summary>Số hiệu lần đặt/dừng đồng hồ gần nhất của phòng (0 nếu chưa đặt).</summary>
     long BreakTimerRevisionOf(Guid sessionId);
 
+    /// <summary>Bật/tắt ghi lời giảng của phòng; <c>false</c> nếu kết nối không ở phòng này.</summary>
+    bool SetLectureRecording(string connectionId, Guid sessionId, bool recording);
+
+    /// <summary>Phòng đang bật ghi lời giảng (phòng không còn ⇒ <c>false</c>).</summary>
+    bool LectureRecordingOf(Guid sessionId);
+
     /// <summary>Ghi nhận đã lưu ảnh chụp tới phiên bản <paramref name="version"/>.</summary>
     void MarkSaved(Guid sessionId, long version);
 
@@ -681,6 +687,31 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
             null
         );
 
+    public bool SetLectureRecording(string connectionId, Guid sessionId, bool recording) =>
+        WithMember(
+            connectionId,
+            sessionId,
+            room =>
+            {
+                room.LectureRecording = recording;
+                return true;
+            },
+            false
+        );
+
+    public bool LectureRecordingOf(Guid sessionId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return false;
+        }
+
+        lock (room.Gate)
+        {
+            return !room.Closed && room.LectureRecording;
+        }
+    }
+
     public long BreakTimerRevisionOf(Guid sessionId)
     {
         if (!_rooms.TryGetValue(sessionId, out var room))
@@ -768,6 +799,8 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
         public BreakTimerState? BreakTimer { get; set; }
 
         public long BreakTimerRevision { get; set; }
+
+        public bool LectureRecording { get; set; }
 
         public int TotalPoints { get; set; }
 

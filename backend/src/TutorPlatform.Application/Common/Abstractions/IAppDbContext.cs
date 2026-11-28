@@ -92,6 +92,9 @@ public interface IAppDbContext
 
     IQueryable<WhiteboardSnapshot> WhiteboardSnapshots { get; }
 
+    /// <summary>Lời giảng đã chép thành chữ (Đợt 2).</summary>
+    IQueryable<LectureSegment> LectureSegments { get; }
+
     /// <summary>Cuộc trò chuyện với trợ giảng AI; chỉ chủ sở hữu truy cập (use case luôn lọc theo owner).</summary>
     IQueryable<AiConversation> AiConversations { get; }
 

@@ -1,0 +1,332 @@
+using System.Threading.Channels;
+using Mediator;
+using TutorPlatform.Application.Ai;
+using TutorPlatform.Application.Ai.Speech;
+using TutorPlatform.Application.Auth;
+using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Realtime;
+using TutorPlatform.Application.Common.Results;
+using TutorPlatform.Domain.Classroom;
+
+namespace TutorPlatform.Application.Classroom;
+
+// Ghi lời giảng (Đợt 2, docs/plans/dot-2-loi-giang-whisper.md T2): gia sư bật ghi trong phòng (hub), điện thoại gia sư tải
+// từng khúc WAV ngắn lên REST, khúc vào hàng đợi trong bộ nhớ, worker nền chép bằng Whisper cục bộ thành LectureSegment.
+// Âm thanh KHÔNG được lưu (chỉ nằm trong hàng đợi tới khi chép xong); khởi động lại API thì mất các khúc chưa chép.
+
+/// <summary>Một khúc âm thanh chờ chép: PCM 16-bit 16 kHz mono, mốc thời gian theo giờ server.</summary>
+public sealed record LectureChunk(
+    Guid SessionId,
+    Guid SpeakerUserId,
+    DateTimeOffset StartedAt,
+    DateTimeOffset EndedAt,
+    ReadOnlyMemory<byte> Pcm
+);
+
+/// <summary>Hàng đợi khúc lời giảng chờ chép (singleton).</summary>
+public interface ILectureChunkChannel
+{
+    /// <summary><c>false</c> nếu hàng đợi đầy (máy chép không kịp) — bên gọi trả <c>ai.busy</c> để client gửi lại sau.</summary>
+    bool TryEnqueue(LectureChunk chunk);
+
+    IAsyncEnumerable<LectureChunk> ReadAllAsync(CancellationToken cancellationToken);
+}
+
+/// <inheritdoc />
+public sealed class LectureChunkChannel : ILectureChunkChannel
+{
+    /// <summary>Số khúc chờ tối đa (~5 phút lời giảng với khúc 15 giây).</summary>
+    public const int Capacity = 20;
+
+    private readonly Channel<LectureChunk> _channel = Channel.CreateBounded<LectureChunk>(
+        new BoundedChannelOptions(Capacity)
+        {
+            FullMode = BoundedChannelFullMode.Wait,
+            SingleReader = true,
+        }
+    );
+
+    public bool TryEnqueue(LectureChunk chunk) => _channel.Writer.TryWrite(chunk);
+
+    public IAsyncEnumerable<LectureChunk> ReadAllAsync(CancellationToken cancellationToken) =>
+        _channel.Reader.ReadAllAsync(cancellationToken);
+}
+
+/// <summary>Đoạn lời giảng đã chép (REST + sự kiện <c>LectureSegmentAdded</c>).</summary>
+public sealed record LectureSegmentDto(
+    Guid Id,
+    Guid SessionId,
+    DateTimeOffset StartedAt,
+    DateTimeOffset EndedAt,
+    string Text
+);
+
+/// <summary>Kết quả tải khúc: đã nhận vào hàng đợi (202), mốc thời gian server gán.</summary>
+public sealed record LectureChunkAcceptedDto(DateTimeOffset StartedAt, DateTimeOffset EndedAt);
+
+/// <summary>Sự kiện <c>LectureRecordingChanged</c>: gia sư bật/tắt ghi lời giảng (mọi kết nối trong phòng).</summary>
+public sealed record LectureRecordingDto(Guid SessionId, bool Recording);
+
+public static class LectureLimits
+{
+    /// <summary>Thời lượng tối đa một khúc (giây).</summary>
+    public const int MaxChunkSeconds = 30;
+
+    /// <summary>Dung lượng tối đa một khúc: 30 giây PCM16 16 kHz + tiêu đề WAV.</summary>
+    public const long MaxChunkBytes = MaxChunkSeconds * WavInfo.BytesPerSecond + 4096;
+
+    /// <summary>Khúc ngắn hơn ngưỡng này (vd. chỉ tiếng lạch cạch khi tắt ghi) bỏ qua, không chép.</summary>
+    public const long MinChunkMs = 800;
+}
+
+/// <summary>
+/// <c>SetLectureRecording</c> (hub): chỉ gia sư của booking, đã vào phòng bằng chính kết nối này. Trạng thái nằm trong bộ
+/// nhớ phòng; người vào sau nhận trong <c>JoinSession.lectureRecording</c>.
+/// </summary>
+public sealed record SetLectureRecordingCommand(Guid SessionId, string ConnectionId, bool Recording)
+    : ICommand<Result<LectureRecordingDto>>;
+
+public sealed class SetLectureRecordingCommandHandler(
+    ClassroomRoomGuard guard,
+    IWhiteboardStore store
+) : ICommandHandler<SetLectureRecordingCommand, Result<LectureRecordingDto>>
+{
+    public async ValueTask<Result<LectureRecordingDto>> Handle(
+        SetLectureRecordingCommand command,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var member = await guard.RequireAsync(
+            command.SessionId,
+            command.ConnectionId,
+            ClassroomEventKind.Control,
+            cancellationToken
+        );
+        if (!member.IsSuccess)
+        {
+            return member.Error;
+        }
+
+        if (store.TutorOf(command.SessionId) != member.Value.UserId)
+        {
+            return ClassroomErrors.LectureTutorOnly;
+        }
+
+        return store.SetLectureRecording(command.ConnectionId, command.SessionId, command.Recording)
+            ? new LectureRecordingDto(command.SessionId, command.Recording)
+            : ClassroomErrors.NotJoined;
+    }
+}
+
+/// <summary>
+/// <c>POST /api/classroom/sessions/{id}/lecture/chunks</c>: gia sư của booking (khác ⇒ 404/403), buổi còn hiệu lực và trong
+/// cửa sổ giờ, đang bật ghi, Whisper dùng được; WAV PCM 16 kHz mono ≤ 30 giây; ≤ 1 khúc mỗi 3 giây. Mốc thời gian do
+/// server gán (lúc nhận = lúc kết thúc khúc) — không tin đồng hồ máy khách.
+/// </summary>
+public sealed record UploadLectureChunkCommand(Guid SessionId, ReadOnlyMemory<byte> Audio)
+    : ICommand<Result<LectureChunkAcceptedDto>>;
+
+public sealed class UploadLectureChunkCommandHandler(
+    ClassroomAccess access,
+    IWhiteboardStore store,
+    ClassroomRateLimiter limiter,
+    ISpeechToText speech,
+    ILectureChunkChannel queue,
+    ICurrentUser currentUser,
+    TimeProvider time
+) : ICommandHandler<UploadLectureChunkCommand, Result<LectureChunkAcceptedDto>>
+{
+    public async ValueTask<Result<LectureChunkAcceptedDto>> Handle(
+        UploadLectureChunkCommand command,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        if (currentUser.UserId is not { } userId)
+        {
+            return AuthErrors.Unauthenticated;
+        }
+
+        var session = await access.FindForMemberAsync(command.SessionId, userId, cancellationToken);
+        if (session is null)
+        {
+            return ClassroomErrors.SessionNotFound;
+        }
+
+        if (session.TutorUserId != userId)
+        {
+            return ClassroomErrors.LectureTutorOnly;
+        }
+
+        if (!session.IsAvailable)
+        {
+            return ClassroomErrors.SessionUnavailable;
+        }
+
+        var now = time.GetUtcNow();
+        if (!access.IsWithinWindow(session, now))
+        {
+            return ClassroomErrors.OutsideWindow;
+        }
+
+        if (!store.LectureRecordingOf(command.SessionId))
+        {
+            return ClassroomErrors.LectureNotRecording;
+        }
+
+        if (!speech.IsAvailable)
+        {
+            return AiErrors.SpeechUnavailable;
+        }
+
+        var wav = WavHeader.Parse(
+            command.Audio.Span,
+            LectureLimits.MaxChunkSeconds,
+            LectureLimits.MaxChunkBytes
+        );
+        if (wav.IsFailure)
+        {
+            return wav.Error;
+        }
+
+        if (!limiter.TryAcquire(userId, command.SessionId, ClassroomEventKind.Lecture))
+        {
+            return ClassroomErrors.RateLimited;
+        }
+
+        var started = now - TimeSpan.FromMilliseconds(wav.Value.DurationMs);
+        var accepted = new LectureChunkAcceptedDto(started, now);
+        if (wav.Value.DurationMs < LectureLimits.MinChunkMs)
+        {
+            return accepted;
+        }
+
+        // Sao chép phần PCM: bộ đệm của request không sống tới lúc worker xử lý.
+        var pcm = command.Audio.Slice(wav.Value.DataOffset, wav.Value.DataLength).ToArray();
+        return queue.TryEnqueue(new LectureChunk(command.SessionId, userId, started, now, pcm))
+            ? accepted
+            : AiErrors.Busy;
+    }
+}
+
+/// <summary>
+/// Worker nền gọi cho từng khúc: chép bằng <see cref="ISpeechToText"/>, lưu <see cref="LectureSegment"/> (bỏ khúc im lặng) và
+/// phát <c>LectureSegmentAdded</c> cho phòng (phụ đề trực tiếp) sau khi lưu. Trả đoạn đã lưu hoặc <c>null</c>.
+/// </summary>
+public sealed record TranscribeLectureChunkCommand(LectureChunk Chunk)
+    : ICommand<Result<LectureSegmentDto?>>;
+
+public sealed class TranscribeLectureChunkCommandHandler(
+    ISpeechToText speech,
+    IAppDbContext db,
+    IRealtimePublisher realtime,
+    TimeProvider time
+) : ICommandHandler<TranscribeLectureChunkCommand, Result<LectureSegmentDto?>>
+{
+    public async ValueTask<Result<LectureSegmentDto?>> Handle(
+        TranscribeLectureChunkCommand command,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var chunk = command.Chunk;
+        var text = await speech.TranscribeAsync(chunk.Pcm, cancellationToken);
+        if (text.IsFailure)
+        {
+            return text.Error;
+        }
+
+        var body = text.Value.Trim();
+        if (body.Length == 0)
+        {
+            return (LectureSegmentDto?)null;
+        }
+
+        if (body.Length > LectureSegment.TextMaxLength)
+        {
+            body = body[..LectureSegment.TextMaxLength];
+        }
+
+        var segment = LectureSegment.Create(
+            chunk.SessionId,
+            chunk.SpeakerUserId,
+            chunk.StartedAt,
+            chunk.EndedAt,
+            body,
+            time.GetUtcNow()
+        );
+        db.Add(segment);
+        var dto = new LectureSegmentDto(
+            segment.Id,
+            segment.BookingSessionId,
+            segment.StartedAt,
+            segment.EndedAt,
+            segment.Text
+        );
+        realtime.ToGroup(
+            RealtimeGroups.ClassroomSession(chunk.SessionId),
+            RealtimeEvents.LectureSegmentAdded,
+            dto
+        );
+        await db.SaveChangesAsync(cancellationToken);
+        return dto;
+    }
+}
+
+/// <summary>
+/// <c>GET /api/classroom/sessions/{id}/lecture</c>: các đoạn lời giảng của buổi theo thứ tự nói (cả hai người của booking xem
+/// được; người ngoài ⇒ 404). <see cref="Since"/> để lấy phần mới (phụ đề khi nối lại).
+/// </summary>
+public sealed record GetLectureSegmentsQuery(Guid SessionId, DateTimeOffset? Since = null)
+    : IQuery<Result<IReadOnlyList<LectureSegmentDto>>>;
+
+public sealed class GetLectureSegmentsQueryHandler(
+    ClassroomAccess access,
+    IAppDbContext db,
+    IQueryExecutor query,
+    ICurrentUser currentUser
+) : IQueryHandler<GetLectureSegmentsQuery, Result<IReadOnlyList<LectureSegmentDto>>>
+{
+    /// <summary>Trần số đoạn trả về (~3 giờ lời giảng với khúc 15 giây).</summary>
+    public const int MaxSegments = 800;
+
+    public async ValueTask<Result<IReadOnlyList<LectureSegmentDto>>> Handle(
+        GetLectureSegmentsQuery request,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (currentUser.UserId is not { } userId)
+        {
+            return AuthErrors.Unauthenticated;
+        }
+
+        if (await access.FindForMemberAsync(request.SessionId, userId, cancellationToken) is null)
+        {
+            return ClassroomErrors.SessionNotFound;
+        }
+
+        var segments = db.LectureSegments.Where(s => s.BookingSessionId == request.SessionId);
+        if (request.Since is { } since)
+        {
+            segments = segments.Where(s => s.StartedAt >= since);
+        }
+
+        var list = await query.ToListAsync(
+            segments
+                .OrderBy(s => s.StartedAt)
+                .ThenBy(s => s.Id)
+                .Take(MaxSegments)
+                .Select(s => new LectureSegmentDto(
+                    s.Id,
+                    s.BookingSessionId,
+                    s.StartedAt,
+                    s.EndedAt,
+                    s.Text
+                )),
+            cancellationToken
+        );
+        return list;
+    }
+}

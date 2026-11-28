@@ -186,6 +186,38 @@ public class ClassroomInteractiveTests
             .IsValid.ShouldBe(valid);
 
     [Fact]
+    public void Lecture_RecordingFlag_OnlyForJoinedConnection_GoneWithRoom()
+    {
+        _store.LectureRecordingOf(_session).ShouldBeFalse();
+        _store.SetLectureRecording("x", _session, true).ShouldBeFalse();
+        _store.SetLectureRecording("t1", _session, true).ShouldBeTrue();
+        _store.LectureRecordingOf(_session).ShouldBeTrue();
+        _store.Leave("s1");
+        _store.Leave("t1");
+        _store.TryRemoveIdle(_session).ShouldBeTrue();
+        _store.LectureRecordingOf(_session).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void LectureChannel_Full_RejectsInsteadOfBlocking()
+    {
+        var channel = new LectureChunkChannel();
+        var chunk = new LectureChunk(
+            _session,
+            _tutor.UserId,
+            DomainTestData.Now,
+            DomainTestData.Now.AddSeconds(15),
+            new byte[2]
+        );
+        for (var i = 0; i < LectureChunkChannel.Capacity; i++)
+        {
+            channel.TryEnqueue(chunk).ShouldBeTrue();
+        }
+
+        channel.TryEnqueue(chunk).ShouldBeFalse();
+    }
+
+    [Fact]
     public void Store_TimerGoneWhenRoomRemoved_JoinedStateCarriesTimer()
     {
         _store

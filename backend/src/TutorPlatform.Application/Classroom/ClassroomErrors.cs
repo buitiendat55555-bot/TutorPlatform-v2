@@ -47,6 +47,14 @@ public static class ClassroomErrors
     public static Error TutorOnly { get; } =
         Error.Forbidden("classroom.tutor_only", Messages.ClassroomTutorOnly);
 
+    /// <summary>Chỉ gia sư của booking được bật/tắt và tải lời giảng.</summary>
+    public static Error LectureTutorOnly { get; } =
+        Error.Forbidden("classroom.lecture_tutor_only", Messages.ClassroomLectureTutorOnly);
+
+    /// <summary>Tải khúc lời giảng khi gia sư chưa bật ghi trong phòng (hoặc phòng đã đóng).</summary>
+    public static Error LectureNotRecording { get; } =
+        Error.Validation("classroom.lecture_not_recording", Messages.ClassroomLectureNotRecording);
+
     /// <summary>Cảm xúc không dành cho vai trò này (gia sư chỉ được hạ tay học viên).</summary>
     public static Error ReactionNotAllowed { get; } =
         Error.Forbidden("classroom.reaction_not_allowed", Messages.ClassroomReactionNotAllowed);

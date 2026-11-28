@@ -187,6 +187,22 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
             .ReactionReceived(reaction);
     }
 
+    /// <summary>Gia sư bật/tắt ghi lời giảng; mọi kết nối trong phòng nhận <c>LectureRecordingChanged</c>.</summary>
+    public async Task<LectureRecordingDto> SetLectureRecording(Guid sessionId, bool recording)
+    {
+        BindCaller();
+        var state = Unwrap(
+            await sender.Send(
+                new SetLectureRecordingCommand(sessionId, Context.ConnectionId, recording),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients
+            .Group(RealtimeGroups.ClassroomSession(sessionId))
+            .LectureRecordingChanged(state);
+        return state;
+    }
+
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         try

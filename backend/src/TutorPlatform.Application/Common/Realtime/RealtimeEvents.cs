@@ -36,6 +36,8 @@ public static class RealtimeEventNames
     public const string SignalReceived = nameof(SignalReceived);
     public const string BreakTimerChanged = nameof(BreakTimerChanged);
     public const string ReactionReceived = nameof(ReactionReceived);
+    public const string LectureRecordingChanged = nameof(LectureRecordingChanged);
+    public const string LectureSegmentAdded = nameof(LectureSegmentAdded);
 
     // Quiz Battle (/hubs/quiz-battle)
     public const string OpponentJoined = nameof(OpponentJoined);
@@ -114,6 +116,16 @@ public static class RealtimeEvents
     public static readonly RealtimeEvent ReactionReceived = new(
         RealtimeHub.Classroom,
         RealtimeEventNames.ReactionReceived
+    );
+
+    public static readonly RealtimeEvent LectureRecordingChanged = new(
+        RealtimeHub.Classroom,
+        RealtimeEventNames.LectureRecordingChanged
+    );
+
+    public static readonly RealtimeEvent LectureSegmentAdded = new(
+        RealtimeHub.Classroom,
+        RealtimeEventNames.LectureSegmentAdded
     );
 
     public static readonly RealtimeEvent OpponentJoined = new(

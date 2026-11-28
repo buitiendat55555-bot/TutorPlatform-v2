@@ -212,6 +212,35 @@ internal sealed class WhiteboardSnapshotConfiguration : IEntityTypeConfiguration
     }
 }
 
+internal sealed class LectureSegmentConfiguration : IEntityTypeConfiguration<LectureSegment>
+{
+    public void Configure(EntityTypeBuilder<LectureSegment> builder)
+    {
+        builder.ToTable(
+            "lecture_segments",
+            t => t.HasCheckConstraint("ck_lecture_segments_time", "ended_at > started_at")
+        );
+        builder.HasKey(s => s.Id);
+        builder.Property(s => s.Text).HasMaxLength(LectureSegment.TextMaxLength);
+
+        // "Em chưa hiểu" lấy theo khoảng thời gian; tóm tắt lấy cả buổi theo thứ tự nói.
+        builder.HasIndex(s => new { s.BookingSessionId, s.StartedAt });
+        builder.HasIndex(s => s.SpeakerUserId);
+        builder.HasIndex(s => s.CreatedAt);
+
+        builder
+            .HasOne<BookingSession>()
+            .WithMany()
+            .HasForeignKey(s => s.BookingSessionId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder
+            .HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(s => s.SpeakerUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class DeviceTokenConfiguration : IEntityTypeConfiguration<DeviceToken>
 {
     public void Configure(EntityTypeBuilder<DeviceToken> builder)

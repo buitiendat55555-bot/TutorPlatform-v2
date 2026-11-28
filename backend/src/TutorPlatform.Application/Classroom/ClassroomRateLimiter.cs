@@ -19,6 +19,9 @@ public enum ClassroomEventKind
 
     /// <summary>Thả cảm xúc nhanh.</summary>
     Reaction = 4,
+
+    /// <summary>Tải khúc lời giảng.</summary>
+    Lecture = 5,
 }
 
 /// <summary>
@@ -39,6 +42,9 @@ public sealed class ClassroomRateLimiter(ClassroomSettings settings, TimeProvide
     /// <summary>Thả cảm xúc tối đa 3 lần/giây (chặn spam bay đầy màn hình gia sư).</summary>
     public const int ReactionEventsPerSecond = 3;
 
+    /// <summary>Khoảng tối thiểu giữa hai khúc lời giảng (client cắt khúc 15 giây).</summary>
+    public static readonly TimeSpan LectureChunkInterval = TimeSpan.FromSeconds(3);
+
     private static readonly TimeSpan OneSecond = TimeSpan.FromSeconds(1);
 
     private readonly ConcurrentDictionary<(Guid, Guid, ClassroomEventKind), Window> _windows =
@@ -53,6 +59,7 @@ public sealed class ClassroomRateLimiter(ClassroomSettings settings, TimeProvide
             ClassroomEventKind.Persist => (1, settings.PersistInterval),
             ClassroomEventKind.Control => (ControlEventsPerSecond, OneSecond),
             ClassroomEventKind.Reaction => (ReactionEventsPerSecond, OneSecond),
+            ClassroomEventKind.Lecture => (1, LectureChunkInterval),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
         var now = timeProvider.GetUtcNow();

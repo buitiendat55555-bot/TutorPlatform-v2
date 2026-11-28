@@ -125,6 +125,7 @@ public static class DependencyInjection
             )
             .ValidateOnStart();
         services.AddHostedService<BookingMaintenanceWorker>();
+        services.AddHostedService<LectureTranscriptionWorker>();
 
         services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);
         services.AddStorage();

@@ -269,6 +269,7 @@ public sealed class GetClassroomStateQueryHandler(
                         time.GetUtcNow(),
                         store.BreakTimerRevisionOf(query.SessionId)
                     ),
+                    LectureRecording = store.LectureRecordingOf(query.SessionId),
                 }
             : ClassroomErrors.NotJoined;
         return ValueTask.FromResult(result);

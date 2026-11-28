@@ -1360,6 +1360,56 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Classroom.LectureSegment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BookingSessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_session_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<Guid>("SpeakerUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("speaker_user_id");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_lecture_segments");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_lecture_segments_created_at");
+
+                    b.HasIndex("SpeakerUserId")
+                        .HasDatabaseName("ix_lecture_segments_speaker_user_id");
+
+                    b.HasIndex("BookingSessionId", "StartedAt")
+                        .HasDatabaseName("ix_lecture_segments_booking_session_id_started_at");
+
+                    b.ToTable("lecture_segments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_lecture_segments_time", "ended_at > started_at");
+                        });
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Classroom.WhiteboardSnapshot", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3274,6 +3324,23 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_messages_users_sender_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Classroom.LectureSegment", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Bookings.BookingSession", null)
+                        .WithMany()
+                        .HasForeignKey("BookingSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_lecture_segments_booking_sessions_booking_session_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("SpeakerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_lecture_segments_users_speaker_user_id");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Classroom.WhiteboardSnapshot", b =>

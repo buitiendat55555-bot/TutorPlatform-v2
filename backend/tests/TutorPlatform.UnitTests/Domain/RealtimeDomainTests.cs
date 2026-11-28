@@ -468,3 +468,61 @@ public class WhiteboardSnapshotTests
             .Code.ShouldBe("classroom.invalid_snapshot");
     }
 }
+
+public class LectureSegmentTests
+{
+    [Fact]
+    public void Create_TrimsText_StoresUtcTimes()
+    {
+        var start = Now.ToOffset(TimeSpan.FromHours(7));
+        var segment = LectureSegment.Create(
+            Guid.CreateVersion7(),
+            Guid.CreateVersion7(),
+            start,
+            start.AddSeconds(15),
+            "  Đạo hàm của x bình phương là hai x.  ",
+            Now
+        );
+
+        segment.Text.ShouldBe("Đạo hàm của x bình phương là hai x.");
+        segment.StartedAt.Offset.ShouldBe(TimeSpan.Zero);
+        (segment.EndedAt - segment.StartedAt).ShouldBe(TimeSpan.FromSeconds(15));
+    }
+
+    [Theory]
+    [InlineData("", 15)]
+    [InlineData("   ", 15)]
+    [InlineData("chữ", 0)]
+    [InlineData("chữ", -5)]
+    [InlineData("chữ", 61)]
+    public void Create_Invalid_Throws(string text, int seconds)
+    {
+        Should
+            .Throw<DomainException>(() =>
+                LectureSegment.Create(
+                    Guid.CreateVersion7(),
+                    Guid.CreateVersion7(),
+                    Now,
+                    Now.AddSeconds(seconds),
+                    text,
+                    Now
+                )
+            )
+            .Code.ShouldBe("classroom.invalid_lecture_segment");
+    }
+
+    [Fact]
+    public void Create_TextTooLong_Throws() =>
+        Should
+            .Throw<DomainException>(() =>
+                LectureSegment.Create(
+                    Guid.CreateVersion7(),
+                    Guid.CreateVersion7(),
+                    Now,
+                    Now.AddSeconds(10),
+                    new string('a', LectureSegment.TextMaxLength + 1),
+                    Now
+                )
+            )
+            .Code.ShouldBe("classroom.invalid_lecture_segment");
+}

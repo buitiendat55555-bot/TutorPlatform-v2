@@ -33,5 +33,73 @@ public sealed class ClassroomEndpoints : IEndpointGroup
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        MapLecture(group);
+    }
+
+    /// <summary>Lời giảng (Đợt 2): gia sư tải khúc WAV, cả hai người xem các đoạn đã chép.</summary>
+    private static void MapLecture(RouteGroupBuilder group)
+    {
+        group
+            .MapPost(
+                "/sessions/{sessionId:guid}/lecture/chunks",
+                async (Guid sessionId, IFormFile? file, ISender sender, CancellationToken ct) =>
+                {
+                    var audio = ReadOnlyMemory<byte>.Empty;
+                    if (file is { Length: > 0 })
+                    {
+                        // Âm thanh chỉ nằm trong bộ nhớ (thân yêu cầu đã giới hạn), không ghi tệp tạm.
+                        var buffer = new byte[file.Length];
+                        await using var content = file.OpenReadStream();
+                        await content.ReadExactlyAsync(buffer, ct);
+                        audio = buffer;
+                    }
+
+                    return (
+                        await sender.Send(new UploadLectureChunkCommand(sessionId, audio), ct)
+                    ).ToHttpResult();
+                }
+            )
+            // Xác thực bằng Bearer header, không cookie ⇒ không có CSRF.
+            .DisableAntiforgery()
+            .WithMaxRequestBodySize(LectureLimits.MaxChunkBytes + 16 * 1024)
+            .WithName("UploadLectureChunk")
+            .WithSummary(
+                "Gia sư tải một khúc lời giảng (multipart: file WAV PCM 16-bit, 16 kHz, mono, ≤ 30 giây) khi đã bật ghi"
+                    + " trong phòng. Khúc vào hàng đợi chép bằng Whisper cục bộ, âm thanh không được lưu. Trả { startedAt,"
+                    + " endedAt } theo giờ server. Học viên → 403 classroom.lecture_tutor_only; chưa bật ghi → 400"
+                    + " classroom.lecture_not_recording; quá nhanh → 429 classroom.rate_limited; hàng đợi đầy → 503 ai.busy."
+            )
+            .Accepts<IFormFile>("multipart/form-data")
+            .Produces<LectureChunkAcceptedDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        group
+            .MapGet(
+                "/sessions/{sessionId:guid}/lecture",
+                async (
+                    Guid sessionId,
+                    DateTimeOffset? since,
+                    ISender sender,
+                    CancellationToken ct
+                ) =>
+                    (
+                        await sender.Send(new GetLectureSegmentsQuery(sessionId, since), ct)
+                    ).ToHttpResult()
+            )
+            .WithName("GetLectureSegments")
+            .WithSummary(
+                "Các đoạn lời giảng đã chép của buổi (theo thứ tự nói, tối đa 800); since để lấy phần mới. Chỉ học viên/gia sư"
+                    + " của booking, khác → 404 classroom.session_not_found."
+            )
+            .Produces<IReadOnlyList<LectureSegmentDto>>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }

@@ -128,6 +128,8 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
 
         public IQueryable<WhiteboardSnapshot> WhiteboardSnapshots => inner.WhiteboardSnapshots;
 
+        public IQueryable<LectureSegment> LectureSegments => inner.LectureSegments;
+
         public IQueryable<TutorPlatform.Domain.Ai.AiConversation> AiConversations =>
             inner.AiConversations;
 

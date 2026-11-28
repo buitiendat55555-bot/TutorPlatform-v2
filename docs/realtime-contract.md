@@ -145,6 +145,7 @@ ghi nhớ **kết nối này** đang ở phòng nào; mọi phương thức khá
 | `SetBreakTimer` | `sessionId: Guid`, `{ studyMinutes: 1..120, breakMinutes: 1..60 }` | `BreakTimerDto` | **Chỉ gia sư** (`classroom.tutor_only`). Đặt/đặt lại đồng hồ giải lao, chu kỳ bắt đầu lại từ "học" ngay lúc gọi; mọi kết nối nhận `BreakTimerChanged`. Trạng thái chỉ trong bộ nhớ, `JoinSession` trả trong `breakTimer`. ≤ 2 lần/giây |
 | `StopBreakTimer` | `sessionId: Guid` | `BreakTimerDto` (`running = false`) | Chỉ gia sư; dừng đồng hồ, mọi kết nối nhận `BreakTimerChanged` |
 | `SendReaction` | `sessionId: Guid`, `kind: string` | — | Thả cảm xúc nhanh; học viên gửi mọi loại, gia sư chỉ `lower_hand` (`classroom.reaction_not_allowed`). ≤ 3 lần/giây (`classroom.rate_limited`); kết nối khác nhận `ReactionReceived` |
+| `SetLectureRecording` | `sessionId: Guid`, `recording: bool` | `{ sessionId, recording }` | **Chỉ gia sư** (`classroom.lecture_tutor_only`). Bật/tắt ghi lời giảng; mọi kết nối nhận `LectureRecordingChanged`. Khúc âm thanh tải qua REST `POST /api/classroom/sessions/{id}/lecture/chunks` (WAV 16 kHz mono ≤ 30 s, ≤ 1 khúc/3 s), đọc lại qua `GET …/lecture` |
 | `SendSignal` | `sessionId: Guid`, `signal: SignalRequest` | — | Chuyển tín hiệu WebRTC **chỉ giữa các kết nối giữ video**: mỗi người một kết nối giữ video = kết nối vào phòng gần nhất. Tín hiệu từ thiết bị cũ của cùng người bị bỏ (không lỗi); đối phương chưa vào ⇒ không gửi tới ai. Đổi thiết bị giữ video (vào thêm máy, hoặc máy giữ video rời khi còn máy khác) ⇒ server gửi `SignalReceived(hangup)` "từ" người đổi tới đối phương, `hangup` "từ" đối phương tới máy bị thay, và khi video trả về máy cũ thì gửi thêm `PeerJoined` cho đối phương để họ gọi lại (2026-11-28) |
 
 ```ts
@@ -183,6 +184,8 @@ theo `stroke.id`.
 | `SignalReceived` | `{ sessionId: Guid, fromUserId: Guid, type: "offer" \| "answer" \| "ice" \| "hangup", payload: unknown \| null }` |
 | `BreakTimerChanged` | `BreakTimerDto { sessionId, running: bool, studyMinutes: int, breakMinutes: int, startedAt: DateTimeOffset \| null, setByUserId: Guid \| null, serverNow: DateTimeOffset }` — tới **mọi** kết nối trong phòng (kể cả người gọi). Client tự tính pha: `elapsed = (giờ máy + (serverNow − giờ máy lúc nhận)) − startedAt`; chu kỳ = học + nghỉ, bắt đầu bằng học (2026-11-28) |
 | `ReactionReceived` | `{ sessionId, fromUserId, kind: "understood" \| "slow_down" \| "raise_hand" \| "lower_hand", at }` — tới các kết nối khác trong phòng (2026-11-28) |
+| `LectureRecordingChanged` | `{ sessionId, recording: bool }` — gia sư bật/tắt ghi lời giảng, tới mọi kết nối; `JoinSession` trả `lectureRecording` (Đợt 2) |
+| `LectureSegmentAdded` | `{ id, sessionId, startedAt, endedAt, text }` — đoạn lời giảng vừa chép xong bằng Whisper cục bộ (phát sau khi lưu CSDL) |
 
 ### Mã lỗi
 

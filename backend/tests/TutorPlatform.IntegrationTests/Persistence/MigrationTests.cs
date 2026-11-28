@@ -108,6 +108,7 @@ public class MigrationTests(ApiFactory factory)
                 "document_chunks",
                 "grade_levels",
                 "learning_documents",
+                "lecture_segments",
                 "ledger_accounts",
                 "ledger_entries",
                 "ledger_journals",

@@ -49,7 +49,8 @@ public sealed record ClassroomJoinedDto(
     Guid SessionId,
     IReadOnlyList<StrokeDto> Strokes,
     IReadOnlyList<ClassroomParticipantDto> Participants,
-    BreakTimerDto? BreakTimer = null
+    BreakTimerDto? BreakTimer = null,
+    bool LectureRecording = false
 );
 
 /// <summary>Sự kiện <c>PeerJoined</c>.</summary>

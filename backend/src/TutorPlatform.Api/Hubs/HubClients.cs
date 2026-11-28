@@ -58,6 +58,12 @@ public interface IClassroomHubClient
 
     /// <summary><see cref="RealtimeEventNames.ReactionReceived"/>: cảm xúc nhanh (không gửi lại kết nối đã gửi).</summary>
     Task ReactionReceived(ReactionDto reaction);
+
+    /// <summary><see cref="RealtimeEventNames.LectureRecordingChanged"/>: gia sư bật/tắt ghi lời giảng.</summary>
+    Task LectureRecordingChanged(LectureRecordingDto recording);
+
+    /// <summary><see cref="RealtimeEventNames.LectureSegmentAdded"/>: đoạn lời giảng vừa chép xong (phụ đề).</summary>
+    Task LectureSegmentAdded(LectureSegmentDto segment);
 }
 
 /// <summary>Client của <see cref="QuizBattleHub"/>.</summary>

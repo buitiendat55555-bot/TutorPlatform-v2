@@ -89,6 +89,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<WhiteboardSnapshot> WhiteboardSnapshots => Set<WhiteboardSnapshot>();
 
+    public DbSet<LectureSegment> LectureSegments => Set<LectureSegment>();
+
     public DbSet<AiConversation> AiConversations => Set<AiConversation>();
 
     public DbSet<AiMessage> AiMessages => Set<AiMessage>();
@@ -179,6 +181,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<DeviceToken> IAppDbContext.DeviceTokens => DeviceTokens;
 
     IQueryable<WhiteboardSnapshot> IAppDbContext.WhiteboardSnapshots => WhiteboardSnapshots;
+
+    IQueryable<LectureSegment> IAppDbContext.LectureSegments => LectureSegments;
 
     IQueryable<AiConversation> IAppDbContext.AiConversations => AiConversations;
 

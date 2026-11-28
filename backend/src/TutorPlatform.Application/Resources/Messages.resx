@@ -758,6 +758,12 @@
   <data name="NotificationNotFound" xml:space="preserve">
     <value>Không tìm thấy thông báo.</value>
   </data>
+  <data name="ClassroomLectureTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư của buổi học mới ghi được lời giảng.</value>
+  </data>
+  <data name="ClassroomLectureNotRecording" xml:space="preserve">
+    <value>Gia sư chưa bật ghi lời giảng trong phòng học.</value>
+  </data>
   <data name="ClassroomTutorOnly" xml:space="preserve">
     <value>Chỉ gia sư của buổi học mới được đặt đồng hồ giải lao.</value>
   </data>

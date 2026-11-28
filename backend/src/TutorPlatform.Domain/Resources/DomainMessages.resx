@@ -336,6 +336,9 @@
   <data name="NotificationAlreadyRead" xml:space="preserve">
     <value>Thông báo đã đọc, không thể gộp thêm nội dung.</value>
   </data>
+  <data name="ClassroomInvalidLectureSegment" xml:space="preserve">
+    <value>Đoạn lời giảng không hợp lệ.</value>
+  </data>
   <data name="ClassroomInvalidSnapshot" xml:space="preserve">
     <value>Ảnh chụp bảng trắng không hợp lệ.</value>
   </data>
