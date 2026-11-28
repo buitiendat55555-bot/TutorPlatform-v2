@@ -156,6 +156,36 @@ public class WhiteboardStoreTests
     }
 
     [Fact]
+    public void Signals_RouteOnlyBetweenLatestConnectionOfEachUser()
+    {
+        Join("a1", _a);
+        Join("b1", _b);
+        _store.SignalRecipients(_session, "a1").ShouldBe(["b1"]);
+        _store.SignalRecipients(_session, "b1").ShouldBe(["a1"]);
+
+        // Học viên mở thêm thiết bị: thiết bị mới giữ video, thiết bị cũ không gửi/nhận tín hiệu nữa.
+        Join("a2", _a);
+        _store.MediaConnection(_session, _a.UserId).ShouldBe("a2");
+        _store.MediaConnection(_session, _a.UserId, "a2").ShouldBe("a1");
+        _store.SignalRecipients(_session, "b1").ShouldBe(["a2"]);
+        _store.SignalRecipients(_session, "a2").ShouldBe(["b1"]);
+        _store.SignalRecipients(_session, "a1").ShouldBeEmpty();
+        _store.SignalRecipients(_session, "x").ShouldBeEmpty();
+
+        // Thiết bị cũ rời: video không đổi chủ.
+        _store.Leave("a1")!.MediaMovedFor.ShouldBeNull();
+        Join("a3", _a);
+        // Thiết bị giữ video rời mà còn thiết bị khác ⇒ video chuyển về thiết bị vào gần nhất còn lại.
+        var left = _store.Leave("a3")!;
+        left.UserStillPresent.ShouldBeTrue();
+        left.MediaMovedFor.ShouldBe(_a);
+        _store.SignalRecipients(_session, "b1").ShouldBe(["a2"]);
+        // Rời hẳn ⇒ không có chuyển video.
+        _store.Leave("a2")!.MediaMovedFor.ShouldBeNull();
+        _store.SignalRecipients(_session, "b1").ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Strokes_AddUndoClear_OnlyForJoinedConnectionOfThatRoom()
     {
         Join("a1", _a);

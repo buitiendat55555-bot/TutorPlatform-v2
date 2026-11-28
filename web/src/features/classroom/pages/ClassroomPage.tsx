@@ -117,6 +117,7 @@ function Room({
   const peer = usePeerConnection({
     sessionId: info.sessionId,
     active: room.joined && room.peer !== null,
+    epoch: room.peerEpoch,
     polite: info.myRole !== 'Tutor',
     iceServers: info.iceServers.map((s) => ({
       urls: s.urls,

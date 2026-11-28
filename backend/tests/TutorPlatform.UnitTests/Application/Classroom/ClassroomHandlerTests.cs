@@ -133,7 +133,7 @@ public class ClassroomHandlerTests
     }
 
     [Fact]
-    public async Task SendSignal_RecipientsAreOnlyCounterpartConnections()
+    public async Task SendSignal_RecipientsAreOnlyCounterpartMediaConnection()
     {
         Join("s1", _student);
         Join("s2", _student);
@@ -147,7 +147,7 @@ public class ClassroomHandlerTests
         var fromStudent = await handler.Handle(
             new SendSignalCommand(
                 _session,
-                "s1",
+                "s2",
                 "offer",
                 JsonSerializer.SerializeToElement(new { sdp = "o" })
             ),
@@ -162,7 +162,15 @@ public class ClassroomHandlerTests
             new SendSignalCommand(_session, "t1", "hangup", default),
             Ct
         );
-        fromTutor.Value.RecipientConnectionIds.ShouldBe(["s1", "s2"], ignoreOrder: true);
+        // Hai thiết bị của học viên: chỉ thiết bị vào sau (s2) giữ video.
+        fromTutor.Value.RecipientConnectionIds.ShouldBe(["s2"]);
+
+        As(_student);
+        var fromOldDevice = await handler.Handle(
+            new SendSignalCommand(_session, "s1", "answer", default),
+            Ct
+        );
+        fromOldDevice.Value.RecipientConnectionIds.ShouldBeEmpty();
         fromTutor.Value.Signal.Payload.ShouldBeNull();
     }
 

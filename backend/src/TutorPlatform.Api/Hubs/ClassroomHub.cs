@@ -40,6 +40,10 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         {
             await Clients.OthersInGroup(group).PeerJoined(peer);
         }
+        else if (joined.Handoff is { } handoff)
+        {
+            await HandOffMediaAsync(handoff);
+        }
 
         return Unwrap(
             await sender.Send(
@@ -171,6 +175,38 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         if (left.PeerLeft is { } peer)
         {
             await Clients.OthersInGroup(group).PeerLeft(peer);
+        }
+        else if (left.MediaMoved is { } moved)
+        {
+            await HandOffMediaAsync(moved);
+        }
+    }
+
+    /// <summary>
+    /// Video chuyển sang kết nối khác của cùng một người (xem <see cref="MediaHandoff"/>): đối phương bỏ phiên WebRTC cũ (nhận
+    /// <c>hangup</c>), thiết bị bị thay đóng phiên của nó; khi cần, đối phương nhận <c>PeerJoined</c> để chủ động gọi lại.
+    /// </summary>
+    private async Task HandOffMediaAsync(MediaHandoff handoff)
+    {
+        var peer = handoff.Peer;
+        if (handoff.CounterpartConnectionIds.Count > 0)
+        {
+            await Clients
+                .Clients(handoff.CounterpartConnectionIds)
+                .SignalReceived(new SignalReceivedDto(peer.SessionId, peer.UserId, "hangup", null));
+        }
+
+        if (handoff is { DisplacedConnectionId: { } displaced, CounterpartUserId: { } counterpart })
+        {
+            // Thiết bị cũ đóng phiên WebRTC (như đối phương gác máy) — bảng trắng vẫn dùng được.
+            await Clients
+                .Client(displaced)
+                .SignalReceived(new SignalReceivedDto(peer.SessionId, counterpart, "hangup", null));
+        }
+
+        if (handoff.AnnounceRejoin && handoff.CounterpartConnectionIds.Count > 0)
+        {
+            await Clients.Clients(handoff.CounterpartConnectionIds).PeerJoined(peer);
         }
     }
 

@@ -46,6 +46,8 @@ export function useClassroomRoom({ sessionId, myId, onSignal }: RoomOptions) {
   const [joinError, setJoinError] = useState<unknown>(null)
   const [ended, setEnded] = useState<string | null>(null)
   const [peer, setPeer] = useState<{ userId: string; fullName: string } | null>(null)
+  // Tăng mỗi lần nhận PeerJoined: đối phương có thể "vào lại" khi đổi thiết bị giữ video mà vẫn đang trong phòng.
+  const [peerEpoch, setPeerEpoch] = useState(0)
   const [joinRound, setJoinRound] = useState(0)
   const [saving, setSaving] = useState(false)
   const signalRef = useRef(onSignal)
@@ -96,6 +98,7 @@ export function useClassroomRoom({ sessionId, myId, onSignal }: RoomOptions) {
   useHubEvent<[PeerEvent]>('classroom', 'PeerJoined', (e) => {
     if (!mine(e) || e.userId === myId) return
     setPeer({ userId: e.userId, fullName: e.fullName ?? '' })
+    setPeerEpoch((n) => n + 1)
     toast(format(strings.classroom.status.peerJoined, { name: e.fullName ?? '' }), {
       id: 'classroom-peer',
     })
@@ -178,5 +181,19 @@ export function useClassroomRoom({ sessionId, myId, onSignal }: RoomOptions) {
     await hubManager.invoke('classroom', 'LeaveSession', sessionId).catch(() => {})
   }, [sessionId])
 
-  return { status, joined, joinError, ended, peer, strokes, saving, draw, undo, clear, save, leave }
+  return {
+    status,
+    joined,
+    joinError,
+    ended,
+    peer,
+    peerEpoch,
+    strokes,
+    saving,
+    draw,
+    undo,
+    clear,
+    save,
+    leave,
+  }
 }

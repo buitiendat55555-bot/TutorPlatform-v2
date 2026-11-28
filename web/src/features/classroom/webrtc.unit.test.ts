@@ -187,10 +187,11 @@ describe('usePeerConnection', () => {
   function setup(active: boolean) {
     const pcs: FakePc[] = []
     const hook = renderHook(
-      (props: { active: boolean }) =>
+      (props: { active: boolean; epoch?: number }) =>
         usePeerConnection({
           sessionId: 's1',
           active: props.active,
+          epoch: props.epoch,
           polite: true,
           iceServers: [],
           localStream: null,
@@ -200,7 +201,7 @@ describe('usePeerConnection', () => {
             return pc as unknown as RTCPeerConnection
           },
         }),
-      { initialProps: { active } },
+      { initialProps: { active } as { active: boolean; epoch?: number } },
     )
     return { ...hook, pcs }
   }
@@ -221,6 +222,15 @@ describe('usePeerConnection', () => {
     await act(() => result.current.handleSignal('ice', { candidate: { candidate: 'late' } }))
     expect(pcs).toHaveLength(1)
     expect(pcs[0]!.closed).toBe(true)
+  })
+
+  it('epoch đổi khi đang active (đối phương đổi thiết bị giữ video) ⇒ đóng phiên cũ, dựng phiên mới', () => {
+    const { pcs, rerender } = setup(true)
+    expect(pcs).toHaveLength(1)
+    rerender({ active: true, epoch: 1 })
+    expect(pcs).toHaveLength(2)
+    expect(pcs[0]!.closed).toBe(true)
+    expect(pcs[1]!.closed).toBe(false)
   })
 
   it('offer mở phiên; unmount ⇒ đóng cả phiên tạo từ offer khi chưa "active"', async () => {

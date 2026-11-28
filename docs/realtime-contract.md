@@ -142,7 +142,7 @@ ghi nhớ **kết nối này** đang ở phòng nào; mọi phương thức khá
 | `UndoStroke` | `sessionId: Guid`, `strokeId: string` | — | Gỡ nét (của bất kỳ ai — bảng dùng chung); kết nối khác nhận `StrokeUndone` |
 | `ClearBoard` | `sessionId: Guid` | — | Lưu ảnh chụp `Cleared` (nếu bảng có nét) rồi xoá sạch; kết nối khác nhận `BoardCleared` |
 | `SaveSnapshot` | `sessionId: Guid` | `WhiteboardSnapshotDto` | Lưu ảnh chụp `Manual` trạng thái hiện tại; bảng chưa đổi từ lần lưu gần nhất ⇒ trả ảnh chụp gần nhất, không ghi CSDL |
-| `SendSignal` | `sessionId: Guid`, `signal: SignalRequest` | — | Chuyển tín hiệu WebRTC **chỉ tới các kết nối của đối phương** đang trong phòng (đối phương chưa vào ⇒ không gửi tới ai) |
+| `SendSignal` | `sessionId: Guid`, `signal: SignalRequest` | — | Chuyển tín hiệu WebRTC **chỉ giữa các kết nối giữ video**: mỗi người một kết nối giữ video = kết nối vào phòng gần nhất. Tín hiệu từ thiết bị cũ của cùng người bị bỏ (không lỗi); đối phương chưa vào ⇒ không gửi tới ai. Đổi thiết bị giữ video (vào thêm máy, hoặc máy giữ video rời khi còn máy khác) ⇒ server gửi `SignalReceived(hangup)` "từ" người đổi tới đối phương, `hangup` "từ" đối phương tới máy bị thay, và khi video trả về máy cũ thì gửi thêm `PeerJoined` cho đối phương để họ gọi lại (2026-11-28) |
 
 ```ts
 type StrokeDto = {

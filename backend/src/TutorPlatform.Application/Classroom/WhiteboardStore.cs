@@ -41,6 +41,8 @@ public enum AddStrokeStatus
 
 /// <summary>
 /// Kết quả rời phòng: <see cref="UserStillPresent"/> (người này còn kết nối khác trong phòng ⇒ không báo <c>PeerLeft</c>),
+/// <see cref="MediaMovedFor"/> khác <c>null</c> ⇒ kết nối rời là kết nối giữ video của người này và họ còn kết nối khác (video
+/// chuyển sang kết nối vào gần nhất còn lại — đối phương cần dựng lại phiên WebRTC);
 /// <see cref="RoomEmpty"/>; phòng trống mà có thay đổi chưa lưu thì <see cref="UnsavedStrokes"/> khác <c>null</c> (cần lưu
 /// ảnh chụp ở phiên bản <see cref="Version"/> rồi gọi <see cref="IWhiteboardStore.MarkSaved"/> + <see cref="IWhiteboardStore.TryRemoveIdle"/>).
 /// </summary>
@@ -49,7 +51,8 @@ public sealed record LeaveRoomResult(
     bool UserStillPresent,
     bool RoomEmpty,
     IReadOnlyList<StrokeDto>? UnsavedStrokes,
-    long Version
+    long Version,
+    ClassroomParticipantDto? MediaMovedFor = null
 );
 
 /// <summary>
@@ -121,6 +124,18 @@ public interface IWhiteboardStore
 
     /// <summary>Kết nối đối phương (người dùng khác <paramref name="exceptUserId"/>) trong phòng.</summary>
     IReadOnlyList<string> PeerConnections(Guid sessionId, Guid exceptUserId);
+
+    /// <summary>
+    /// Kết nối "giữ video" của <paramref name="userId"/>: kết nối vào phòng gần nhất (bỏ qua <paramref name="excludingConnectionId"/>);
+    /// <c>null</c> nếu người đó không có kết nối nào khác trong phòng.
+    /// </summary>
+    string? MediaConnection(Guid sessionId, Guid userId, string? excludingConnectionId = null);
+
+    /// <summary>
+    /// Người nhận tín hiệu WebRTC gửi từ <paramref name="fromConnectionId"/>: rỗng nếu kết nối gửi không phải kết nối giữ video của
+    /// người gửi (thiết bị cũ đã bị thiết bị vào sau thay thế); ngược lại là kết nối giữ video của từng người khác trong phòng.
+    /// </summary>
+    IReadOnlyList<string> SignalRecipients(Guid sessionId, string fromConnectionId);
 
     /// <summary>Rời phòng; <c>null</c> nếu kết nối không ở phòng nào.</summary>
     LeaveRoomResult? Leave(string connectionId);
@@ -210,6 +225,7 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
                 }
 
                 room.Participants[connectionId] = participant;
+                room.JoinOrder[connectionId] = ++room.JoinCounter;
                 room.LastUserId = participant.UserId;
                 return new JoinRoomResult(JoinRoomStatus.Joined, ofUser == 0, room.NeedsSeed);
             }
@@ -386,6 +402,62 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
         }
     }
 
+    public string? MediaConnection(
+        Guid sessionId,
+        Guid userId,
+        string? excludingConnectionId = null
+    )
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return null;
+        }
+
+        lock (room.Gate)
+        {
+            return room.Closed ? null : MediaOf(room, userId, excludingConnectionId);
+        }
+    }
+
+    public IReadOnlyList<string> SignalRecipients(Guid sessionId, string fromConnectionId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return [];
+        }
+
+        lock (room.Gate)
+        {
+            if (
+                room.Closed
+                || !room.Participants.TryGetValue(fromConnectionId, out var sender)
+                || MediaOf(room, sender.UserId) != fromConnectionId
+            )
+            {
+                return [];
+            }
+
+            return
+            [
+                .. room
+                    .Participants.Values.Select(p => p.UserId)
+                    .Where(u => u != sender.UserId)
+                    .Distinct()
+                    .Select(u => MediaOf(room, u)!),
+            ];
+        }
+    }
+
+    /// <summary>Kết nối vào gần nhất của <paramref name="userId"/> (gọi trong khoá phòng).</summary>
+    private static string? MediaOf(Room room, Guid? userId, string? excluding = null) =>
+        userId is not { } id
+            ? null
+            : room
+                .Participants.Where(p => p.Value.UserId == id && p.Key != excluding)
+                .OrderByDescending(p => room.JoinOrder.GetValueOrDefault(p.Key))
+                .Select(p => p.Key)
+                .FirstOrDefault();
+
     public LeaveRoomResult? Leave(string connectionId)
     {
         if (
@@ -398,10 +470,15 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
 
         lock (room.Gate)
         {
+            var wasMedia =
+                MediaOf(room, room.Participants.GetValueOrDefault(connectionId)?.UserId)
+                == connectionId;
             if (!room.Participants.Remove(connectionId, out var participant))
             {
                 return null;
             }
+
+            room.JoinOrder.Remove(connectionId);
 
             var membership = new ClassroomMembership(sessionId, participant.UserId, room.JoinUntil);
             var stillPresent = room.Participants.Values.Any(p => p.UserId == participant.UserId);
@@ -410,7 +487,14 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
                 empty && room.Version != room.SavedVersion
                     ? (IReadOnlyList<StrokeDto>)[.. room.Strokes.Values]
                     : null;
-            return new LeaveRoomResult(membership, stillPresent, empty, unsaved, room.Version);
+            return new LeaveRoomResult(
+                membership,
+                stillPresent,
+                empty,
+                unsaved,
+                room.Version,
+                wasMedia && stillPresent ? participant : null
+            );
         }
     }
 
@@ -529,6 +613,11 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
 
         public Dictionary<string, ClassroomParticipantDto> Participants { get; } =
             new(StringComparer.Ordinal);
+
+        /// <summary>Thứ tự vào phòng của từng kết nối (tăng dần) — kết nối lớn nhất của một người giữ video.</summary>
+        public Dictionary<string, long> JoinOrder { get; } = new(StringComparer.Ordinal);
+
+        public long JoinCounter { get; set; }
 
         public int TotalPoints { get; set; }
 

@@ -521,6 +521,76 @@ public class ClassroomTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task SecondDevice_TakesOverVideo_OldDeviceHungUp_TutorResets()
+    {
+        var lesson = await LessonAsync();
+        MoveTo(lesson.Session, TimeSpan.FromMinutes(1));
+        var id = lesson.Session.Id;
+        var studentToken = _s.StudentToken(lesson.Student);
+        await using var tutor = await HubAsync(_s.TutorToken());
+        await using var phone1 = await HubAsync(studentToken);
+        await JoinAsync(tutor, id);
+        await JoinAsync(phone1, id);
+        await tutor.WaitForAsync(RealtimeEventNames.PeerJoined);
+
+        await using var phone2 = await HubAsync(studentToken);
+        await JoinAsync(phone2, id);
+
+        // Gia sư bỏ phiên WebRTC cũ (hangup "từ" học viên) để nhận offer của thiết bị mới; không báo rời/vào.
+        var reset = await tutor.WaitForAsync(RealtimeEventNames.SignalReceived);
+        reset.GetProperty("type").GetString().ShouldBe("hangup");
+        reset.GetProperty("fromUserId").GetGuid().ShouldBe(lesson.Student);
+        await tutor.ShouldNotReceiveAsync(RealtimeEventNames.PeerLeft);
+        // Thiết bị cũ nhận hangup "từ" gia sư để đóng phiên cũ.
+        var hangup = await phone1.WaitForAsync(RealtimeEventNames.SignalReceived);
+        hangup.GetProperty("type").GetString().ShouldBe("hangup");
+        hangup.GetProperty("fromUserId").GetGuid().ShouldBe(_s.Tutor.UserId);
+
+        // Tín hiệu của gia sư chỉ tới thiết bị mới; tín hiệu từ thiết bị cũ bị bỏ.
+        await tutor.Connection.InvokeAsync(
+            "SendSignal",
+            id,
+            new { type = "offer", payload = new { sdp = "v=0 offer" } },
+            Ct
+        );
+        (await phone2.WaitForAsync(RealtimeEventNames.SignalReceived))
+            .GetProperty("type")
+            .GetString()
+            .ShouldBe("offer");
+        await phone1.ShouldNotReceiveAsync(RealtimeEventNames.SignalReceived);
+        await phone1.Connection.InvokeAsync(
+            "SendSignal",
+            id,
+            new { type = "answer", payload = new { sdp = "v=0 stale" } },
+            Ct
+        );
+        await tutor.ShouldNotReceiveAsync(RealtimeEventNames.SignalReceived);
+
+        // Thiết bị mới rời ⇒ video trả về thiết bị cũ: gia sư bỏ phiên cũ rồi được báo PeerJoined để gọi lại.
+        await phone2.Connection.InvokeAsync("LeaveSession", id, Ct);
+        (await tutor.WaitForAsync(RealtimeEventNames.SignalReceived))
+            .GetProperty("type")
+            .GetString()
+            .ShouldBe("hangup");
+        (await tutor.WaitForAsync(RealtimeEventNames.PeerJoined))
+            .GetProperty("userId")
+            .GetGuid()
+            .ShouldBe(lesson.Student);
+        await tutor.ShouldNotReceiveAsync(RealtimeEventNames.PeerLeft);
+        await tutor.Connection.InvokeAsync(
+            "SendSignal",
+            id,
+            new { type = "offer", payload = new { sdp = "v=0 again" } },
+            Ct
+        );
+        (await phone1.WaitForAsync(RealtimeEventNames.SignalReceived))
+            .GetProperty("payload")
+            .GetProperty("sdp")
+            .GetString()
+            .ShouldBe("v=0 again");
+    }
+
+    [Fact]
     public async Task InvalidStrokesAndSignals_Rejected_RateLimited()
     {
         var lesson = await LessonAsync();

@@ -15,6 +15,8 @@ interface UsePeerConnectionOptions {
   polite: boolean
   iceServers: RTCIceServer[]
   localStream: MediaStream | null
+  /** Đổi giá trị ⇒ dựng lại phiên (đối phương chuyển thiết bị giữ video). */
+  epoch?: number
   createConnection?: (config: RTCConfiguration) => RTCPeerConnection
 }
 
@@ -24,6 +26,7 @@ export function usePeerConnection({
   polite,
   iceServers,
   localStream,
+  epoch = 0,
   createConnection,
 }: UsePeerConnectionOptions) {
   const session = useRef<PeerSession | null>(null)
@@ -67,7 +70,7 @@ export function usePeerConnection({
       session.current?.hangup(false)
       session.current = null
     }
-  }, [active, hungUp, ensure])
+  }, [active, hungUp, ensure, epoch])
 
   // Rời phòng/unmount: đóng mọi phiên còn lại — kể cả phiên tạo từ offer đến khi hiệu ứng trên
   // không chạy (đối phương gọi lại sau khi gác máy).
