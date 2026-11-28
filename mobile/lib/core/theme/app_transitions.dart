@@ -48,3 +48,55 @@ const PageTransitionsTheme appPageTransitions = PageTransitionsTheme(
     TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
   },
 );
+
+/// Đổi tab dưới: nội dung tab mới mờ dần vào + trượt lên 8px trong 200ms
+/// (giữ nguyên trạng thái các tab vì chỉ animate lớp hiển thị). Giảm chuyển
+/// động ⇒ đổi ngay.
+class TabFadeThrough extends StatefulWidget {
+  const new({required this.index, required this.child, super.key});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<TabFadeThrough> createState() => _TabFadeThroughState();
+}
+
+class _TabFadeThroughState extends State<TabFadeThrough>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 200),
+    value: 1,
+  );
+  late final Animation<double> _curve = CurvedAnimation(
+    parent: _c,
+    curve: SoftPageTransitionsBuilder.easing,
+  );
+
+  @override
+  void didUpdateWidget(TabFadeThrough old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index && !MediaQuery.disableAnimationsOf(context)) {
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: _curve,
+    child: SlideTransition(
+      position: Tween<Offset>(
+        begin: const Offset(0, 0.01),
+        end: Offset.zero,
+      ).animate(_curve),
+      child: widget.child,
+    ),
+  );
+}

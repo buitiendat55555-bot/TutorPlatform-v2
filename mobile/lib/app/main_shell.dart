@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/core/auth/app_role.dart';
@@ -7,6 +10,7 @@ import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
 import 'package:tutorplatform/core/realtime/hub_providers.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
+import 'package:tutorplatform/core/theme/app_transitions.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Thứ tự nhánh của `StatefulShellRoute` trong router.
@@ -85,7 +89,10 @@ class MainShell extends ConsumerWidget {
 
     final selected = branches.indexOf(navigationShell.currentIndex);
     return Scaffold(
-      body: navigationShell,
+      body: TabFadeThrough(
+        index: navigationShell.currentIndex,
+        child: navigationShell,
+      ),
       bottomNavigationBar: MediaQuery.withClampedTextScaling(
         // Nhãn tab dài "Khám phá"/"Tài khoản" vỡ ở 360 dp với chữ 1.3x.
         maxScaleFactor: 1.1,
@@ -93,10 +100,13 @@ class MainShell extends ConsumerWidget {
           height: 64,
           selectedIndex: selected < 0 ? 0 : selected,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          onDestinationSelected: (i) => navigationShell.goBranch(
-            branches[i],
-            initialLocation: branches[i] == navigationShell.currentIndex,
-          ),
+          onDestinationSelected: (i) {
+            unawaited(HapticFeedback.selectionClick());
+            navigationShell.goBranch(
+              branches[i],
+              initialLocation: branches[i] == navigationShell.currentIndex,
+            );
+          },
           destinations: [
             for (var i = 0; i < branches.length; i++)
               NavigationDestination(

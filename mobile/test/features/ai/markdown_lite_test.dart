@@ -33,4 +33,51 @@ void main() {
     expect(p.spans.every((s) => s is MdText), isTrue);
     expect((p.spans.single as MdText).text, contains('<b>'));
   });
+
+  group('công thức toán', () {
+    List<MdInline> spans(String s) =>
+        (parseMarkdown(s).single as MdParagraph).spans;
+
+    test(r'$…$ và \(…\) trong dòng', () {
+      final s = spans(r"Đạo hàm $(x^n)' = nx^{n-1}$ và \(\frac{a}{b}\).");
+      final maths = s.whereType<MdMath>().map((m) => m.tex).toList();
+      expect(maths, ["(x^n)' = nx^{n-1}", r'\frac{a}{b}']);
+      expect((s.first as MdText).text, 'Đạo hàm ');
+    });
+
+    test(r'tiền "$5 và $10" và dấu $ đơn lẻ không bị hiểu là công thức', () {
+      expect(spans(r'Giá $5 và $10 nhé').whereType<MdMath>(), isEmpty);
+      expect(spans(r'Chỉ có một dấu $ ở đây').whereType<MdMath>(), isEmpty);
+    });
+
+    test(r'$$…$$ và \[…\] một dòng thành khối', () {
+      final blocks = parseMarkdown(
+        'Ta có:\n'
+        r'$$x = \frac{-b}{2a}$$'
+        '\nVậy',
+      );
+      expect(blocks, hasLength(3));
+      expect((blocks[1] as MdMathBlock).tex, r'x = \frac{-b}{2a}');
+      expect(
+        (parseMarkdown(r'\[ a^2 + b^2 = c^2 \]').single as MdMathBlock).tex,
+        'a^2 + b^2 = c^2',
+      );
+    });
+
+    test('khối nhiều dòng; chưa đóng (đang stream) hiện như chữ', () {
+      final done = parseMarkdown(
+        [r'$$', r'\int_0^1 x\,dx', r'= \frac12', r'$$'].join('\n'),
+      );
+      expect(
+        (done.single as MdMathBlock).tex,
+        [r'\int_0^1 x\,dx', r'= \frac12'].join('\n'),
+      );
+      final open = parseMarkdown([r'$$', r'\int_0^1 x'].join('\n'));
+      expect(open.single, isA<MdParagraph>());
+    });
+
+    test(r'$ chưa đóng khi đang stream giữ là chữ', () {
+      expect(spans(r'Ta có $x^2 + ').whereType<MdMath>(), isEmpty);
+    });
+  });
 }

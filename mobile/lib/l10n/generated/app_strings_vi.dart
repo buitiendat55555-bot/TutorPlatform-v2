@@ -4126,4 +4126,16 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get handRaisedMine => 'Bạn đang giơ tay — gia sư đã thấy.';
+
+  @override
+  String get accountThemeTitle => 'Giao diện';
+
+  @override
+  String get accountThemeSystem => 'Theo máy';
+
+  @override
+  String get accountThemeLight => 'Sáng';
+
+  @override
+  String get accountThemeDark => 'Tối';
 }

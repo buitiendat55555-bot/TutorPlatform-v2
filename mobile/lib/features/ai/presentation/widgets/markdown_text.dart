@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/ai/domain/markdown_lite.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
@@ -69,6 +70,7 @@ class MarkdownText extends StatelessWidget {
           ],
         ),
         MdCodeBlock(:final code) => _CodeBlock(code: code, caret: tail),
+        MdMathBlock(:final tex) => MathBlock(tex: tex, style: base),
       };
       children.add(
         Padding(
@@ -111,6 +113,10 @@ class MarkdownText extends StatelessWidget {
               fontSize: (base.fontSize ?? 16) - 1,
               backgroundColor: theme.colorScheme.outline.withValues(alpha: .35),
             ),
+          ),
+          MdMath(:final tex) => WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: InlineMath(tex: tex, style: base),
           ),
           MdCite(:final index) =>
             (hasCitation?.call(index) ?? false)
@@ -237,6 +243,50 @@ class _CaretState extends State<_Caret> with SingleTickerProviderStateMixin {
       child: Text(
         '▍',
         style: TextStyle(color: Theme.of(context).colorScheme.primary),
+      ),
+    ),
+  );
+}
+
+/// Công thức LaTeX trong dòng; lỗi cú pháp (hoặc model viết dở) ⇒ hiện nguyên
+/// văn bản để không mất nội dung.
+class InlineMath extends StatelessWidget {
+  const new({required this.tex, required this.style, super.key});
+
+  final String tex;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: tex,
+    excludeSemantics: true,
+    child: Math.tex(
+      tex,
+      mathStyle: MathStyle.text,
+      textStyle: style,
+      onErrorFallback: (_) => Text('\$$tex\$', style: style),
+    ),
+  );
+}
+
+/// Công thức LaTeX dạng khối: căn trái, cuộn ngang khi dài hơn màn hình.
+class MathBlock extends StatelessWidget {
+  const new({required this.tex, required this.style, super.key});
+
+  final String tex;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: tex,
+    excludeSemantics: true,
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Math.tex(
+        tex,
+        textStyle: style.copyWith(fontSize: (style.fontSize ?? 16) + 2),
+        onErrorFallback: (_) => Text('\$\$$tex\$\$', style: style),
       ),
     ),
   );

@@ -7280,6 +7280,30 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Bạn đang giơ tay — gia sư đã thấy.'**
   String get handRaisedMine;
+
+  /// No description provided for @accountThemeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao diện'**
+  String get accountThemeTitle;
+
+  /// No description provided for @accountThemeSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo máy'**
+  String get accountThemeSystem;
+
+  /// No description provided for @accountThemeLight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get accountThemeLight;
+
+  /// No description provided for @accountThemeDark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get accountThemeDark;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

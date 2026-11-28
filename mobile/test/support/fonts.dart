@@ -24,4 +24,25 @@ Future<void> loadAppFonts() async {
   await load('packages/phosphor_flutter/PhosphorFill', [
     'packages/phosphor_flutter/lib/fonts/Phosphor-Fill.ttf',
   ]);
+  // Font KaTeX của flutter_math_fork (công thức toán trong câu trả lời AI).
+  const katex = 'packages/flutter_math_fork/lib/katex_fonts/fonts';
+  const families = {
+    'KaTeX_AMS': ['Regular'],
+    'KaTeX_Caligraphic': ['Regular', 'Bold'],
+    'KaTeX_Fraktur': ['Regular', 'Bold'],
+    'KaTeX_Main': ['Regular', 'Italic', 'Bold', 'BoldItalic'],
+    'KaTeX_Math': ['Italic', 'BoldItalic'],
+    'KaTeX_SansSerif': ['Regular', 'Italic', 'Bold'],
+    'KaTeX_Script': ['Regular'],
+    'KaTeX_Size1': ['Regular'],
+    'KaTeX_Size2': ['Regular'],
+    'KaTeX_Size3': ['Regular'],
+    'KaTeX_Size4': ['Regular'],
+    'KaTeX_Typewriter': ['Regular'],
+  };
+  for (final MapEntry(key: family, value: styles) in families.entries) {
+    await load('packages/flutter_math_fork/$family', [
+      for (final s in styles) '$katex/$family-$s.ttf',
+    ]);
+  }
 }

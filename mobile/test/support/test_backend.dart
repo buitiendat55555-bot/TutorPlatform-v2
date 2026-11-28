@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:tutorplatform/core/auth/token_store.dart';
 import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/core/network/auth_interceptor.dart';
 import 'package:tutorplatform/core/realtime/hub_providers.dart';
+import 'package:tutorplatform/core/theme/theme_mode_controller.dart';
 
 import 'fake_http.dart';
 import 'fake_hub.dart';
@@ -43,9 +45,13 @@ class TestBackend {
   FutureOr<ResponseBody> _routeRefresh(RequestOptions o) =>
       (refreshHandler ?? (_) => problemBody(401))(o);
 
+  /// Lựa chọn sáng/tối trong bộ nhớ (thay flutter_secure_storage).
+  final MemoryThemeStore themeStore = MemoryThemeStore();
+
   List<Override> get overrides => [
     hubFactoryProvider.overrideWithValue(hubs.call),
     tokenStoreProvider.overrideWithValue(store as TokenStore),
+    themePreferenceStoreProvider.overrideWithValue(themeStore),
     refreshDioProvider.overrideWithValue(
       Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = refresh,
     ),
@@ -58,4 +64,14 @@ class TestBackend {
       return dio;
     }),
   ];
+}
+
+class MemoryThemeStore implements ThemePreferenceStore {
+  ThemeMode? value;
+
+  @override
+  Future<ThemeMode?> read() async => value;
+
+  @override
+  Future<void> write(ThemeMode mode) async => value = mode;
 }

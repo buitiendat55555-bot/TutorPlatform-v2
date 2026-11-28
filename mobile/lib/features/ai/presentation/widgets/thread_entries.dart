@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/application/ai_thread_controller.dart';
 import 'package:tutorplatform/features/ai/domain/ai_chat_repository.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/answer_block.dart';
@@ -38,14 +39,20 @@ class ThreadEntries extends StatelessWidget {
       itemCount: reversed.length + (state.hasMore ? 1 : 0),
       itemBuilder: (context, i) {
         if (i >= reversed.length) {
+          // Đang tải hỏi-đáp cũ hơn: khung xương một câu hỏi + đoạn trả lời.
           return const Padding(
-            padding: EdgeInsets.all(AppSpacing.lg),
-            child: Center(
-              child: SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Skeleton(width: 200, height: 18),
+                SizedBox(height: AppSpacing.md),
+                Skeleton(height: 14),
+                SizedBox(height: AppSpacing.sm),
+                Skeleton(height: 14),
+                SizedBox(height: AppSpacing.sm),
+                Skeleton(width: 160, height: 14),
+              ],
             ),
           );
         }

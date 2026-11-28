@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/app/realtime_gate.dart';
 import 'package:tutorplatform/app/router.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/theme/theme_mode_controller.dart';
 import 'package:tutorplatform/l10n/generated/app_strings.dart';
 
 class TutorPlatformApp extends ConsumerWidget {
@@ -19,8 +20,8 @@ class TutorPlatformApp extends ConsumerWidget {
           RealtimeGate(child: child ?? const SizedBox.shrink()),
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
-      // themeMode mặc định là ThemeMode.system (theo cài đặt máy); không ghi
-      // tường minh vì lint avoid_redundant_argument_values.
+      // Mặc định theo hệ thống; người dùng chọn sáng/tối ở trang Tài khoản.
+      themeMode: ref.watch(themeModeProvider),
       locale: const Locale('vi'),
       supportedLocales: AppStrings.supportedLocales,
       localizationsDelegates: const [

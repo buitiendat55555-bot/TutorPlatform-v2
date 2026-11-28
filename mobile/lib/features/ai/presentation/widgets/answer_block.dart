@@ -8,8 +8,8 @@ import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/application/ai_thread_controller.dart';
 import 'package:tutorplatform/features/ai/domain/ai_chat_repository.dart';
 import 'package:tutorplatform/features/ai/domain/ai_error_text.dart';
-import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/mode_selector.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/typewriter_markdown.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Câu hỏi của người dùng: dòng đề mục (chữ đậm, vạch trái 2px `primary`).
@@ -109,9 +109,9 @@ class AnswerBlock extends StatelessWidget {
               if (streaming && e.text.isEmpty)
                 const _Waiting()
               else if (e.text.isNotEmpty)
-                MarkdownText(
+                TypewriterMarkdown(
                   text: e.text,
-                  caret: streaming,
+                  streaming: streaming,
                   hasCitation: (i) => _citation(i) != null,
                   onCitation: (i) {
                     final c = _citation(i);

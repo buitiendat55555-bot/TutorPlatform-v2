@@ -14,6 +14,7 @@ import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/app_avatar.dart';
 import 'package:tutorplatform/features/account/domain/avatar_rules.dart';
 import 'package:tutorplatform/features/account/presentation/widgets/role_switcher.dart';
+import 'package:tutorplatform/features/account/presentation/widgets/theme_mode_picker.dart';
 import 'package:tutorplatform/features/assignments/presentation/widgets/assignments_entry.dart';
 import 'package:tutorplatform/features/blog/presentation/widgets/blog_entry.dart';
 import 'package:tutorplatform/features/chat/data/attachment_services.dart';
@@ -219,6 +220,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.lg),
+            const ThemeModePicker(),
             const SizedBox(height: AppSpacing.md),
             const LevelChip(),
             const SizedBox(height: AppSpacing.md),

@@ -1958,5 +1958,9 @@
       }
     }
   },
-  "handRaisedMine": "Bạn đang giơ tay — gia sư đã thấy."
+  "handRaisedMine": "Bạn đang giơ tay — gia sư đã thấy.",
+  "accountThemeTitle": "Giao diện",
+  "accountThemeSystem": "Theo máy",
+  "accountThemeLight": "Sáng",
+  "accountThemeDark": "Tối"
 }

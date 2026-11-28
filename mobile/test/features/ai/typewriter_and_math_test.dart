@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_math_fork/flutter_math.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/typewriter_markdown.dart';
+
+Widget _host(Widget child, {bool reduceMotion = false}) => MaterialApp(
+  theme: buildLightTheme(),
+  home: Builder(
+    builder: (context) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
+      child: Scaffold(body: SingleChildScrollView(child: child)),
+    ),
+  ),
+);
+
+/// Văn bản đang hiện (gộp mọi đoạn RichText của câu trả lời).
+String _visible(WidgetTester tester) => tester
+    .widgetList<RichText>(find.byType(RichText))
+    .map((r) => r.text.toPlainText())
+    .join()
+    .replaceAll('▍', '')
+    // Con trỏ là WidgetSpan ⇒ ký tự giữ chỗ U+FFFC trong văn bản thuần.
+    .replaceAll('￼', '');
+
+void main() {
+  const answer = 'Đạo hàm cho biết tốc độ thay đổi của hàm số tại một điểm.';
+
+  testWidgets('đang stream: chữ hiện dần đều, chạy nốt khi luồng kết thúc', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(const TypewriterMarkdown(text: answer, streaming: true)),
+    );
+    expect(_visible(tester), isEmpty);
+
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 100));
+    final partial = _visible(tester);
+    expect(partial, isNotEmpty);
+    expect(partial.length, lessThan(answer.length));
+    expect(answer.startsWith(partial), isTrue);
+
+    // Luồng xong nhưng chữ vẫn chạy nốt, rồi hết.
+    await tester.pumpWidget(
+      _host(const TypewriterMarkdown(text: answer, streaming: false)),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(_visible(tester).length, lessThan(answer.length));
+    await tester.pumpAndSettle();
+    expect(_visible(tester), answer);
+  });
+
+  testWidgets('tụt lại xa ⇒ tăng tốc theo khoảng cách rồi đuổi kịp', (
+    tester,
+  ) async {
+    final long = List.filled(40, answer).join(' ');
+    await tester.pumpWidget(
+      _host(TypewriterMarkdown(text: long, streaming: true)),
+    );
+    for (var i = 0; i < 50; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    // 0,8 giây ở tốc độ nền chỉ ~72 ký tự; đuổi theo phải nhanh hơn nhiều lần.
+    expect(_visible(tester).length, greaterThan(long.length * 0.6));
+    await tester.pumpWidget(
+      _host(TypewriterMarkdown(text: long, streaming: false)),
+    );
+    await tester.pumpAndSettle();
+    expect(_visible(tester), long);
+  });
+
+  testWidgets('mở lại lịch sử (đã xong) ⇒ hiện ngay toàn bộ', (tester) async {
+    await tester.pumpWidget(
+      _host(const TypewriterMarkdown(text: answer, streaming: false)),
+    );
+    expect(_visible(tester), answer);
+  });
+
+  testWidgets('giảm chuyển động ⇒ hiện ngay phần đã nhận', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const TypewriterMarkdown(text: answer, streaming: true),
+        reduceMotion: true,
+      ),
+    );
+    await tester.pump();
+    expect(_visible(tester), answer);
+  });
+
+  testWidgets('công thức trong dòng và khối được dựng bằng Math', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const MarkdownText(
+          text:
+              r'Nghiệm là $x = \frac{-b}{2a}$ khi $\Delta = 0$.'
+              '\n\n'
+              r'$$\int_0^1 x^2\,dx = \frac13$$',
+        ),
+      ),
+    );
+    expect(find.byType(InlineMath), findsNWidgets(2));
+    expect(find.byType(MathBlock), findsOneWidget);
+    expect(find.byType(Math), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('công thức sai cú pháp ⇒ hiện nguyên văn, không vỡ màn hình', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(const MarkdownText(text: r'Sai: $\frac{1}{$ rồi')),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining(r'\frac{1}{', findRichText: true), findsWidgets);
+  });
+}
