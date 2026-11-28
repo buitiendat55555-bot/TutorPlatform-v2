@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Application.Bookings.Actions;
 using TutorPlatform.Application.Common.Behaviors;
@@ -47,7 +48,7 @@ public static class DependencyInjection
         services.AddScoped<Classroom.ClassroomRoomGuard>();
         services.AddSingleton<Classroom.IWhiteboardStore, Classroom.WhiteboardStore>();
         services.AddSingleton<Classroom.ClassroomRateLimiter>();
-        services.AddSingleton<Classroom.ILectureChunkChannel, Classroom.LectureChunkChannel>();
+        services.TryAddSingleton<Classroom.ILectureChunkChannel, Classroom.LectureChunkChannel>();
         services.AddScoped<Classroom.LectureExcerpts>();
         services.AddSingleton<Classroom.ClassroomAvailabilityCache>();
         services.AddScoped<

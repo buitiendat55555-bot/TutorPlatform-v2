@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Admin.Finance;
 using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Chat.Abstractions;
+using TutorPlatform.Application.Classroom;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Realtime;
 using TutorPlatform.Application.Ledger;
@@ -125,6 +126,8 @@ public static class DependencyInjection
             )
             .ValidateOnStart();
         services.AddHostedService<BookingMaintenanceWorker>();
+        // Hàng đợi khúc lời giảng dùng chung với Application (TryAdd: dựng riêng tầng Infrastructure vẫn đủ phụ thuộc).
+        services.TryAddSingleton<ILectureChunkChannel, LectureChunkChannel>();
         services.AddHostedService<LectureTranscriptionWorker>();
 
         services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);

@@ -124,6 +124,8 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/assignments/{id}/ai-grade",
         "POST /api/assignments/{id}/grade",
         "GET /api/classroom/sessions/{sessionId}",
+        "POST /api/classroom/sessions/{sessionId}/lecture/chunks",
+        "GET /api/classroom/sessions/{sessionId}/lecture",
         "GET /api/quiz-battle/subjects",
         "POST /api/quiz-battle/matches",
         "POST /api/quiz-battle/matches/join",
