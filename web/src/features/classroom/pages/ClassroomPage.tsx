@@ -33,6 +33,7 @@ import {
   type LocalMedia,
   type MediaProblem,
 } from '../webrtc/media'
+import { ClassTools } from '../tools/ClassTools'
 import { usePeerConnection } from '../webrtc/usePeerConnection'
 import { Whiteboard } from '../whiteboard/Whiteboard'
 
@@ -249,6 +250,16 @@ function Room({
     />
   )
 
+  const tools = (
+    <ClassTools
+      sessionId={info.sessionId}
+      myId={myId}
+      isTutor={info.myRole === 'Tutor'}
+      timer={room.breakTimer}
+      nameOf={(id) => (room.peer?.userId === id ? room.peer.fullName : info.counterpart.fullName)}
+    />
+  )
+
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b border-border bg-background px-2 sm:px-4">
@@ -336,6 +347,7 @@ function Room({
           )}
           {peer.hungUp && <Banner tone="muted">{t.video.callEnded}</Banner>}
           {(!wide || aiOpen) && video}
+          {(!wide || aiOpen) && tools}
           <Whiteboard
             strokes={room.strokes}
             userId={myId}
@@ -348,7 +360,12 @@ function Room({
           />
           <p className="text-xs text-muted-foreground sm:hidden">{t.board.rotateHint}</p>
         </div>
-        {wide && !aiOpen && <aside className="flex flex-col gap-4">{video}</aside>}
+        {wide && !aiOpen && (
+          <aside className="flex flex-col gap-4">
+            {video}
+            {tools}
+          </aside>
+        )}
         {(aiOpen || !wide) && (
           <ClassroomAssistant
             id="classroom-ai"

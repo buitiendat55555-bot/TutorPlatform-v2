@@ -19,6 +19,7 @@ import type {
   StrokeDrawnEvent,
   StrokeUndoneEvent,
 } from './types'
+import { type BreakTimerDto, isStale, receiveTimer, type TimerState } from './tools/classToolsLogic'
 import { boardReducer } from './whiteboard/boardState'
 import { createRateLimitedQueue } from './whiteboard/strokeBatcher'
 import type { Stroke } from './whiteboard/tools'
@@ -48,6 +49,8 @@ export function useClassroomRoom({ sessionId, myId, onSignal }: RoomOptions) {
   const [peer, setPeer] = useState<{ userId: string; fullName: string } | null>(null)
   // Tăng mỗi lần nhận PeerJoined: đối phương có thể "vào lại" khi đổi thiết bị giữ video mà vẫn đang trong phòng.
   const [peerEpoch, setPeerEpoch] = useState(0)
+  // Đồng hồ giải lao của lớp (JoinSession + BreakTimerChanged).
+  const [breakTimer, setBreakTimer] = useState<TimerState | null>(null)
   const [joinRound, setJoinRound] = useState(0)
   const [saving, setSaving] = useState(false)
   const signalRef = useRef(onSignal)
@@ -74,6 +77,7 @@ export function useClassroomRoom({ sessionId, myId, onSignal }: RoomOptions) {
         if (!alive) return
         dispatch({ type: 'reset', strokes: res.strokes })
         setPeer(res.participants.find((p) => p.userId !== myId) ?? null)
+        if (res.breakTimer) setBreakTimer(receiveTimer(res.breakTimer, Date.now()))
         setJoined(true)
         setJoinError(null)
       })
@@ -125,6 +129,10 @@ export function useClassroomRoom({ sessionId, myId, onSignal }: RoomOptions) {
     toast(format(strings.classroom.board.cleared, { name: peer?.fullName ?? '' }), {
       id: 'classroom-cleared',
     })
+  })
+  useHubEvent<[BreakTimerDto]>('classroom', 'BreakTimerChanged', (e) => {
+    if (!mine(e)) return
+    setBreakTimer((current) => (isStale(current, e) ? current : receiveTimer(e, Date.now())))
   })
   useHubEvent<[SignalEvent]>('classroom', 'SignalReceived', (e) => {
     if (mine(e) && e.fromUserId !== myId) signalRef.current(e)
@@ -188,6 +196,7 @@ export function useClassroomRoom({ sessionId, myId, onSignal }: RoomOptions) {
     ended,
     peer,
     peerEpoch,
+    breakTimer,
     strokes,
     saving,
     draw,

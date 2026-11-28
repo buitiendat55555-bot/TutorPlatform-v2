@@ -7,8 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { components } from '@/api/generated/schema'
 import { fakeHub, hubException } from '@/lib/realtime/FakeHub'
 import { hubManager } from '@/lib/realtime/hubManager'
-import { studentUser, tutorUser } from '@/test/fixtures/auth'
+import { authResponse, meResponse, studentUser, tutorUser } from '@/test/fixtures/auth'
 import { signInStudent } from '@/test/fixtures/booking'
+import { authStore } from '@/features/auth'
 import { recordingCtx } from '@/test/canvas'
 import { apiUrl, problem, server } from '@/test/msw'
 import { renderRoute } from '@/test/render'
@@ -374,6 +375,108 @@ describe('Phòng học', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Lưu ảnh' })).toBeEnabled())
     await userEvent.click(screen.getByRole('button', { name: 'Lưu ảnh' }))
     expect(await screen.findByRole('heading', { name: 'Buổi học đã kết thúc' })).toBeInTheDocument()
+  })
+})
+
+function signInTutor() {
+  authStore.setSession(authResponse(tutorUser))
+  server.use(
+    http.get(apiUrl('/api/users/me'), () => HttpResponse.json(meResponse(tutorUser))),
+    http.post(apiUrl('/api/auth/refresh'), () => HttpResponse.json(authResponse(tutorUser))),
+  )
+}
+
+describe('Công cụ lớp trên web (gia sư)', () => {
+  it('đặt đồng hồ giải lao, thấy cảm xúc + mức hiểu bài, hạ tay học viên', async () => {
+    signInTutor()
+    mockSession(
+      classroom({
+        myRole: 'Tutor',
+        counterpart: { id: studentUser.id, fullName: studentUser.fullName },
+      }),
+    )
+    renderRoute(PATH)
+    const hub = await enterRoom()
+    expect(await screen.findByRole('heading', { name: 'Công cụ lớp' })).toBeInTheDocument()
+    expect(screen.getByText(/Chưa bật đồng hồ/)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: '25 / 5 phút' }))
+    await waitFor(() => expect(hub.calls('SetBreakTimer')).toHaveLength(1))
+    expect(hub.calls('SetBreakTimer')[0]!.args).toEqual([
+      SESSION_ID,
+      { studyMinutes: 25, breakMinutes: 5 },
+    ])
+
+    const now = new Date().toISOString()
+    act(() =>
+      hub.emit('BreakTimerChanged', {
+        sessionId: SESSION_ID,
+        running: true,
+        studyMinutes: 25,
+        breakMinutes: 5,
+        startedAt: now,
+        setByUserId: tutorUser.id,
+        serverNow: now,
+        revision: 1,
+      }),
+    )
+    expect(await screen.findByText('Đang học')).toBeInTheDocument()
+    expect(screen.getByText(/^(25:00|24:5\d)$/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Dừng đồng hồ' })).toBeInTheDocument()
+
+    expect(screen.getByText('Chưa có tín hiệu')).toBeInTheDocument()
+    act(() => {
+      hub.emit('ReactionReceived', {
+        sessionId: SESSION_ID,
+        fromUserId: studentUser.id,
+        kind: 'understood',
+        at: now,
+      })
+      hub.emit('ReactionReceived', {
+        sessionId: SESSION_ID,
+        fromUserId: studentUser.id,
+        kind: 'raise_hand',
+        at: now,
+      })
+    })
+    expect(await screen.findByText('67%')).toBeInTheDocument()
+    expect(screen.getByRole('meter', { name: 'Mức hiểu bài' })).toHaveAttribute(
+      'aria-valuenow',
+      '67',
+    )
+    expect(screen.getByText(`${studentUser.fullName} đang giơ tay`)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hạ tay' }))
+    await waitFor(() =>
+      expect(hub.calls('SendReaction').at(-1)!.args).toEqual([SESSION_ID, 'lower_hand']),
+    )
+    await waitFor(() =>
+      expect(screen.queryByText(`${studentUser.fullName} đang giơ tay`)).not.toBeInTheDocument(),
+    )
+  })
+
+  it('học viên: chỉ thấy đồng hồ khi đang chạy, không có nút đặt', async () => {
+    signInStudent()
+    mockSession(classroom())
+    renderRoute(PATH)
+    const hub = await enterRoom()
+    await waitFor(() => expect(hub.calls('JoinSession').length).toBeGreaterThan(0))
+    expect(screen.queryByRole('heading', { name: 'Công cụ lớp' })).not.toBeInTheDocument()
+    const now = new Date().toISOString()
+    act(() =>
+      hub.emit('BreakTimerChanged', {
+        sessionId: SESSION_ID,
+        running: true,
+        studyMinutes: 1,
+        breakMinutes: 1,
+        startedAt: now,
+        setByUserId: tutorUser.id,
+        serverNow: now,
+        revision: 1,
+      }),
+    )
+    expect(await screen.findByRole('heading', { name: 'Đồng hồ của lớp' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '25 / 5 phút' })).not.toBeInTheDocument()
   })
 })
 

@@ -10,6 +10,7 @@ export interface ClassroomJoined {
   sessionId: string
   strokes: Stroke[]
   participants: Participant[]
+  breakTimer?: import('./tools/classToolsLogic').BreakTimerDto | null
 }
 
 export interface PeerEvent {
