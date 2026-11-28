@@ -128,7 +128,13 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         BindCaller();
         var delivery = Unwrap(
             await sender.Send(
-                new SendSignalCommand(sessionId, Context.ConnectionId, signal.Type, signal.Payload),
+                new SendSignalCommand(
+                    sessionId,
+                    Context.ConnectionId,
+                    signal.Type,
+                    signal.Payload,
+                    signal.ToUserId
+                ),
                 Context.ConnectionAborted
             )
         );
@@ -179,6 +185,29 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         var reaction = Unwrap(
             await sender.Send(
                 new SendReactionCommand(sessionId, Context.ConnectionId, kind),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients
+            .OthersInGroup(RealtimeGroups.ClassroomSession(sessionId))
+            .ReactionReceived(reaction);
+    }
+
+    /// <summary>
+    /// Lớp nhóm: gia sư hạ tay một học viên (<c>ReactionReceived</c> kind <c>lower_hand</c>, <c>targetUserId</c> = học
+    /// viên). Học viên gọi ⇒ <c>classroom.reaction_not_allowed</c>.
+    /// </summary>
+    public async Task LowerHandOf(Guid sessionId, Guid studentId)
+    {
+        BindCaller();
+        var reaction = Unwrap(
+            await sender.Send(
+                new SendReactionCommand(
+                    sessionId,
+                    Context.ConnectionId,
+                    ClassroomReactionKinds.LowerHand,
+                    studentId
+                ),
                 Context.ConnectionAborted
             )
         );
@@ -268,19 +297,23 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
                 );
         }
 
-        if (handoff is { DisplacedConnectionId: { } displaced, CounterpartUserId: { } counterpart })
+        if (handoff is { DisplacedConnectionId: { } displaced, DisplacedPeerIds: { } peers })
         {
-            // Thiết bị cũ đóng phiên WebRTC (như đối phương gác máy) — bảng trắng vẫn dùng được.
-            await Clients
-                .Client(displaced)
-                .SignalReceived(
-                    new SignalReceivedDto(
-                        peer.SessionId,
-                        counterpart,
-                        "hangup",
-                        HandoffReason("displaced")
-                    )
-                );
+            // Thiết bị cũ đóng phiên WebRTC với từng người trong phòng (lớp nhóm: mỗi người một phiên mesh) — bảng trắng
+            // vẫn dùng được.
+            foreach (var counterpart in peers)
+            {
+                await Clients
+                    .Client(displaced)
+                    .SignalReceived(
+                        new SignalReceivedDto(
+                            peer.SessionId,
+                            counterpart,
+                            "hangup",
+                            HandoffReason("displaced")
+                        )
+                    );
+            }
         }
 
         if (handoff.AnnounceRejoin && handoff.CounterpartConnectionIds.Count > 0)

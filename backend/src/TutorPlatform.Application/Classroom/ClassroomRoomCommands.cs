@@ -113,14 +113,14 @@ public sealed record JoinClassroomResult(PeerJoinedDto? PeerJoined, MediaHandoff
 /// Video của một người (<see cref="Peer"/>) chuyển sang kết nối khác của chính họ — vào thêm thiết bị, hoặc thiết bị giữ video
 /// rời phòng trong khi còn thiết bị khác. Hub gửi <c>hangup</c> "từ" người này tới kết nối giữ video của đối phương
 /// (<see cref="CounterpartConnectionIds"/>) để họ bỏ phiên WebRTC cũ; kết nối bị thay (<see cref="DisplacedConnectionId"/>)
-/// nhận <c>hangup</c> "từ" <see cref="CounterpartUserId"/>. <see cref="AnnounceRejoin"/> ⇒ gửi thêm <c>PeerJoined</c> cho đối
+/// nhận <c>hangup</c> "từ" từng người trong <see cref="DisplacedPeerIds"/> (lớp nhóm: mỗi người một phiên mesh). <see cref="AnnounceRejoin"/> ⇒ gửi thêm <c>PeerJoined</c> cho đối
 /// phương để họ chủ động gọi lại (thiết bị nhận lại video đang không có phiên nên không tự gọi).
 /// </summary>
 public sealed record MediaHandoff(
     PeerJoinedDto Peer,
     IReadOnlyList<string> CounterpartConnectionIds,
     string? DisplacedConnectionId = null,
-    Guid? CounterpartUserId = null,
+    IReadOnlyList<Guid>? DisplacedPeerIds = null,
     bool AnnounceRejoin = false
 );
 
@@ -230,7 +230,7 @@ public sealed class JoinClassroomCommandHandler(
                     peer,
                     route.CounterpartConnections,
                     route.PreviousConnection,
-                    session.CounterpartOf(userId)
+                    route.CounterpartUserIds
                 )
             )
             : new JoinClassroomResult(null);
@@ -594,7 +594,8 @@ public sealed record SendSignalCommand(
     Guid SessionId,
     string ConnectionId,
     string? Type,
-    JsonElement Payload
+    JsonElement Payload,
+    Guid? ToUserId = null
 ) : ICommand<Result<SignalDelivery>>;
 
 public sealed class SendSignalCommandValidator : AbstractValidator<SendSignalCommand>
@@ -623,7 +624,9 @@ public sealed class SendSignalCommandHandler(ClassroomRoomGuard guard, IWhiteboa
         );
         return member.IsSuccess
             ? new SignalDelivery(
-                store.SignalRecipients(command.SessionId, command.ConnectionId),
+                command.ToUserId is { } to
+                    ? store.SignalRecipientsTo(command.SessionId, command.ConnectionId, to)
+                    : store.SignalRecipients(command.SessionId, command.ConnectionId),
                 new SignalReceivedDto(
                     command.SessionId,
                     member.Value.UserId,

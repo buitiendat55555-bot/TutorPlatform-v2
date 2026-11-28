@@ -62,7 +62,8 @@ public sealed record LeaveRoomResult(
 public sealed record MediaRoute(
     string MediaConnection,
     IReadOnlyList<string> CounterpartConnections,
-    string? PreviousConnection
+    string? PreviousConnection,
+    IReadOnlyList<Guid>? CounterpartUserIds = null
 );
 
 /// <summary>
@@ -146,6 +147,16 @@ public interface IWhiteboardStore
     /// người gửi (thiết bị cũ đã bị thiết bị vào sau thay thế); ngược lại là kết nối giữ video của từng người khác trong phòng.
     /// </summary>
     IReadOnlyList<string> SignalRecipients(Guid sessionId, string fromConnectionId);
+
+    /// <summary>
+    /// Như <see cref="SignalRecipients"/> nhưng chỉ tới kết nối giữ video của <paramref name="toUserId"/> (WebRTC mesh của lớp
+    /// nhóm: mỗi cặp người một phiên). Người nhận không trong phòng hoặc là chính người gửi ⇒ rỗng.
+    /// </summary>
+    IReadOnlyList<string> SignalRecipientsTo(
+        Guid sessionId,
+        string fromConnectionId,
+        Guid toUserId
+    );
 
     /// <summary>
     /// Tuyến video của kết nối <paramref name="connectionId"/> tính trong MỘT lần giữ khoá phòng: <c>null</c> nếu kết nối không
@@ -522,19 +533,49 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
     }
 
     private static MediaRoute? RouteOf(Room room, Guid userId, string connectionId) =>
-        MediaOf(room, userId) != connectionId
-            ? null
-            : new MediaRoute(
-                connectionId,
-                [
-                    .. room
-                        .Participants.Values.Select(p => p.UserId)
-                        .Where(u => u != userId)
-                        .Distinct()
-                        .Select(u => MediaOf(room, u)!),
-                ],
-                MediaOf(room, userId, connectionId)
-            );
+        MediaOf(room, userId) != connectionId ? null : RouteFor(room, userId, connectionId);
+
+    private static MediaRoute RouteFor(Room room, Guid userId, string connectionId)
+    {
+        var others = room
+            .Participants.Values.Select(p => p.UserId)
+            .Where(u => u != userId)
+            .Distinct()
+            .ToList();
+        return new MediaRoute(
+            connectionId,
+            [.. others.Select(u => MediaOf(room, u)!)],
+            MediaOf(room, userId, connectionId),
+            others
+        );
+    }
+
+    public IReadOnlyList<string> SignalRecipientsTo(
+        Guid sessionId,
+        string fromConnectionId,
+        Guid toUserId
+    )
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return [];
+        }
+
+        lock (room.Gate)
+        {
+            if (
+                room.Closed
+                || !room.Participants.TryGetValue(fromConnectionId, out var sender)
+                || sender.UserId == toUserId
+                || MediaOf(room, sender.UserId) != fromConnectionId
+            )
+            {
+                return [];
+            }
+
+            return MediaOf(room, toUserId) is { } target ? [target] : [];
+        }
+    }
 
     /// <summary>Kết nối vào gần nhất của <paramref name="userId"/> (gọi trong khoá phòng).</summary>
     private static string? MediaOf(Room room, Guid? userId, string? excluding = null) =>

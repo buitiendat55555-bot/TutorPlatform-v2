@@ -8,6 +8,7 @@ using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Coupons;
 using TutorPlatform.Domain.Disputes;
 using TutorPlatform.Domain.Gamification;
+using TutorPlatform.Domain.GroupClasses;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
@@ -91,6 +92,9 @@ public interface IAppDbContext
     IQueryable<DeviceToken> DeviceTokens { get; }
 
     IQueryable<WhiteboardSnapshot> WhiteboardSnapshots { get; }
+
+    /// <summary>Buổi học nhóm (Đợt 3).</summary>
+    IQueryable<GroupClass> GroupClasses { get; }
 
     /// <summary>Lời giảng đã chép thành chữ (Đợt 2).</summary>
     IQueryable<LectureSegment> LectureSegments { get; }

@@ -109,6 +109,10 @@ public static class NotificationContent
                     Text(args.DocumentTitle, string.Empty)
                 )
             ),
+            NotificationType.GroupClassCancelled => (
+                Messages.NotificationGroupClassCancelledTitle,
+                F(Messages.NotificationGroupClassCancelledBody, subject, time)
+            ),
             NotificationType.LectureSummaryReady => (
                 Messages.NotificationLectureSummaryTitle,
                 F(Messages.NotificationLectureSummaryBody, Text(args.SubjectName, string.Empty))

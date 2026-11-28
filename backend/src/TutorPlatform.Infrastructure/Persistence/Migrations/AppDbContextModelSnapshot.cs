@@ -1366,7 +1366,7 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Guid>("BookingSessionId")
+                    b.Property<Guid?>("BookingSessionId")
                         .HasColumnType("uuid")
                         .HasColumnName("booking_session_id");
 
@@ -1377,6 +1377,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("EndedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
+
+                    b.Property<Guid?>("GroupClassId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_class_id");
 
                     b.Property<Guid>("SpeakerUserId")
                         .HasColumnType("uuid")
@@ -1404,8 +1408,13 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.HasIndex("BookingSessionId", "StartedAt")
                         .HasDatabaseName("ix_lecture_segments_booking_session_id_started_at");
 
+                    b.HasIndex("GroupClassId", "StartedAt")
+                        .HasDatabaseName("ix_lecture_segments_group_class_id_started_at");
+
                     b.ToTable("lecture_segments", null, t =>
                         {
+                            t.HasCheckConstraint("ck_lecture_segments_room", "num_nonnulls(booking_session_id, group_class_id) = 1");
+
                             t.HasCheckConstraint("ck_lecture_segments_time", "ended_at > started_at");
                         });
                 });
@@ -1416,7 +1425,7 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Guid>("BookingSessionId")
+                    b.Property<Guid?>("BookingSessionId")
                         .HasColumnType("uuid")
                         .HasColumnName("booking_session_id");
 
@@ -1432,6 +1441,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("data");
+
+                    b.Property<Guid?>("GroupClassId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_class_id");
 
                     b.Property<string>("Reason")
                         .IsRequired()
@@ -1452,8 +1465,13 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.HasIndex("BookingSessionId", "CreatedAt")
                         .HasDatabaseName("ix_whiteboard_snapshots_booking_session_id_created_at");
 
+                    b.HasIndex("GroupClassId", "CreatedAt")
+                        .HasDatabaseName("ix_whiteboard_snapshots_group_class_id_created_at");
+
                     b.ToTable("whiteboard_snapshots", null, t =>
                         {
+                            t.HasCheckConstraint("ck_whiteboard_snapshots_room", "num_nonnulls(booking_session_id, group_class_id) = 1");
+
                             t.HasCheckConstraint("ck_whiteboard_snapshots_stroke_count", "stroke_count BETWEEN 0 AND 5000");
                         });
                 });
@@ -1760,6 +1778,142 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_xp_events_points", "points > 0");
                         });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.GroupClasses.GroupClass", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("integer")
+                        .HasColumnName("capacity");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<decimal>("PricePerStudent")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("price_per_student");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("title");
+
+                    b.Property<Guid>("TutorProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_profile_id");
+
+                    b.Property<Guid>("TutorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tutor_user_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_group_classes");
+
+                    b.HasIndex("SubjectId")
+                        .HasDatabaseName("ix_group_classes_subject_id");
+
+                    b.HasIndex("TutorUserId")
+                        .HasDatabaseName("ix_group_classes_tutor_user_id");
+
+                    b.HasIndex("Status", "StartsAt")
+                        .HasDatabaseName("ix_group_classes_status_starts_at");
+
+                    b.HasIndex("TutorProfileId", "StartsAt")
+                        .HasDatabaseName("ix_group_classes_tutor_profile_id_starts_at");
+
+                    b.ToTable("group_classes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_group_classes_capacity", "capacity BETWEEN 2 AND 4");
+
+                            t.HasCheckConstraint("ck_group_classes_price", "price_per_student >= 0 AND price_per_student <= 5000000");
+
+                            t.HasCheckConstraint("ck_group_classes_time", "ends_at > starts_at");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.GroupClasses.GroupClassEnrollment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("GroupClassId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_class_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_group_class_enrollments");
+
+                    b.HasIndex("StudentId")
+                        .HasDatabaseName("ix_group_class_enrollments_student_id");
+
+                    b.HasIndex("GroupClassId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_group_class_enrollments_group_class_id_student_id");
+
+                    b.ToTable("group_class_enrollments", (string)null);
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Ledger.Journal", b =>
@@ -3332,8 +3486,13 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("BookingSessionId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
                         .HasConstraintName("fk_lecture_segments_booking_sessions_booking_session_id");
+
+                    b.HasOne("TutorPlatform.Domain.GroupClasses.GroupClass", null)
+                        .WithMany()
+                        .HasForeignKey("GroupClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_lecture_segments_group_classes_group_class_id");
 
                     b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
                         .WithMany()
@@ -3349,7 +3508,6 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("BookingSessionId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_whiteboard_snapshots_booking_sessions_booking_session_id");
 
                     b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
@@ -3358,6 +3516,12 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_whiteboard_snapshots_users_created_by");
+
+                    b.HasOne("TutorPlatform.Domain.GroupClasses.GroupClass", null)
+                        .WithMany()
+                        .HasForeignKey("GroupClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_whiteboard_snapshots_group_classes_group_class_id");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Coupons.CouponRedemption", b =>
@@ -3432,6 +3596,47 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_xp_events_users_user_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.GroupClasses.GroupClass", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Catalog.Subject", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_group_classes_subjects_subject_id");
+
+                    b.HasOne("TutorPlatform.Domain.Tutors.TutorProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TutorProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_group_classes_tutor_profiles_tutor_profile_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("TutorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_group_classes_users_tutor_user_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.GroupClasses.GroupClassEnrollment", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.GroupClasses.GroupClass", null)
+                        .WithMany("Enrollments")
+                        .HasForeignKey("GroupClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_group_class_enrollments_group_classes_group_class_id");
+
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_group_class_enrollments_users_student_id");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Ledger.Journal", b =>
@@ -3697,6 +3902,11 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("TutorPlatform.Domain.Chat.Conversation", b =>
                 {
                     b.Navigation("Participants");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.GroupClasses.GroupClass", b =>
+                {
+                    b.Navigation("Enrollments");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Ledger.Journal", b =>

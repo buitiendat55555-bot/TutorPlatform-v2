@@ -19,7 +19,7 @@ public sealed class LectureSegment : Entity
     private LectureSegment() { }
 
     private LectureSegment(
-        Guid bookingSessionId,
+        ClassroomRoomRef room,
         Guid speakerUserId,
         DateTimeOffset startedAt,
         DateTimeOffset endedAt,
@@ -27,7 +27,8 @@ public sealed class LectureSegment : Entity
         DateTimeOffset createdAt
     )
     {
-        BookingSessionId = bookingSessionId;
+        BookingSessionId = room.BookingSessionId;
+        GroupClassId = room.GroupClassId;
         SpeakerUserId = speakerUserId;
         StartedAt = startedAt;
         EndedAt = endedAt;
@@ -35,7 +36,14 @@ public sealed class LectureSegment : Entity
         CreatedAt = createdAt;
     }
 
-    public Guid BookingSessionId { get; private set; }
+    /// <summary>Buổi 1-1 của phòng (<c>null</c> nếu là lớp nhóm).</summary>
+    public Guid? BookingSessionId { get; private set; }
+
+    /// <summary>Buổi học nhóm của phòng (<c>null</c> nếu là buổi 1-1).</summary>
+    public Guid? GroupClassId { get; private set; }
+
+    /// <summary>Id phòng học (buổi 1-1 hoặc lớp nhóm).</summary>
+    public Guid RoomId => BookingSessionId ?? GroupClassId ?? Guid.Empty;
 
     /// <summary>Người nói (gia sư của buổi, <c>users.id</c>).</summary>
     public Guid SpeakerUserId { get; private set; }
@@ -48,8 +56,26 @@ public sealed class LectureSegment : Entity
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    /// <summary>Đoạn lời giảng của buổi 1-1.</summary>
     public static LectureSegment Create(
         Guid bookingSessionId,
+        Guid speakerUserId,
+        DateTimeOffset startedAt,
+        DateTimeOffset endedAt,
+        string? text,
+        DateTimeOffset now
+    ) =>
+        Create(
+            ClassroomRoomRef.Session(bookingSessionId),
+            speakerUserId,
+            startedAt,
+            endedAt,
+            text,
+            now
+        );
+
+    public static LectureSegment Create(
+        ClassroomRoomRef room,
         Guid speakerUserId,
         DateTimeOffset startedAt,
         DateTimeOffset endedAt,
@@ -58,7 +84,7 @@ public sealed class LectureSegment : Entity
     )
     {
         const string code = "classroom.invalid_lecture_segment";
-        DomainGuard.NotEmpty(bookingSessionId, code, DomainMessages.ClassroomInvalidLectureSegment);
+        DomainGuard.NotEmpty(room.Id, code, DomainMessages.ClassroomInvalidLectureSegment);
         DomainGuard.NotEmpty(speakerUserId, code, DomainMessages.ClassroomInvalidLectureSegment);
         var body = DomainGuard.RequiredText(
             text,
@@ -72,7 +98,7 @@ public sealed class LectureSegment : Entity
         }
 
         return new LectureSegment(
-            bookingSessionId,
+            room,
             speakerUserId,
             startedAt.ToUniversalTime(),
             endedAt.ToUniversalTime(),

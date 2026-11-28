@@ -12,6 +12,7 @@ using TutorPlatform.Application.Tutors.Common;
 using TutorPlatform.Application.Tutors.Public;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Common;
+using TutorPlatform.Domain.GroupClasses;
 
 namespace TutorPlatform.Application.Bookings.Create;
 
@@ -265,6 +266,19 @@ public sealed class CreateBookingCommandHandler(
                 .Select(s => new Interval(s.StartsAt, s.EndsAt)),
             cancellationToken
         );
+        // Lớp học nhóm còn mở của gia sư cũng chiếm lịch (Đợt 3, cùng khoá lịch gia sư).
+        tutorBusy.AddRange(
+            await executor.ToListAsync(
+                db.GroupClasses.Where(g =>
+                        g.TutorProfileId == tutorId
+                        && g.Status == GroupClassStatus.Open
+                        && g.StartsAt < rangeEnd
+                        && g.EndsAt > rangeStart
+                    )
+                    .Select(g => new Interval(g.StartsAt, g.EndsAt)),
+                cancellationToken
+            )
+        );
         if (Overlaps(sessions, tutorBusy))
         {
             return BookingErrors.SlotTaken;
@@ -280,6 +294,20 @@ public sealed class CreateBookingCommandHandler(
                 && s.EndsAt > rangeStart
             select new Interval(s.StartsAt, s.EndsAt),
             cancellationToken
+        );
+        studentBusy.AddRange(
+            await executor.ToListAsync(
+                db.GroupClasses.Where(g =>
+                        g.Status == GroupClassStatus.Open
+                        && g.StartsAt < rangeEnd
+                        && g.EndsAt > rangeStart
+                        && g.Enrollments.Any(e =>
+                            e.StudentId == studentId && e.Status == GroupEnrollmentStatus.Active
+                        )
+                    )
+                    .Select(g => new Interval(g.StartsAt, g.EndsAt)),
+                cancellationToken
+            )
         );
         return Overlaps(sessions, studentBusy) ? BookingErrors.StudentConflict : null;
     }

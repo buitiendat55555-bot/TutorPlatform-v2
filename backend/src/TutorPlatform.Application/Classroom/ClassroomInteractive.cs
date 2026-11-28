@@ -83,7 +83,14 @@ public static class ClassroomReactionKinds
 }
 
 /// <summary>Sự kiện <c>ReactionReceived</c> (tới các kết nối khác trong phòng, kể cả thiết bị khác của người gửi).</summary>
-public sealed record ReactionDto(Guid SessionId, Guid FromUserId, string Kind, DateTimeOffset At);
+/// <c>TargetUserId</c>: học viên bị hạ tay (gia sư lớp nhóm hạ tay một người; buổi 1-1 và học viên tự hạ ⇒ <c>null</c>).
+public sealed record ReactionDto(
+    Guid SessionId,
+    Guid FromUserId,
+    string Kind,
+    DateTimeOffset At,
+    Guid? TargetUserId = null
+);
 
 /// <summary>
 /// <c>SetBreakTimer</c> / <c>StopBreakTimer</c> (<paramref name="Request"/> <c>null</c>): chỉ gia sư của booking, đã vào phòng
@@ -157,8 +164,12 @@ public sealed class SetBreakTimerCommandHandler(
 }
 
 /// <summary><c>SendReaction</c>: thả cảm xúc nhanh (≤ 3 lần/giây mỗi người mỗi phòng).</summary>
-public sealed record SendReactionCommand(Guid SessionId, string ConnectionId, string? Kind)
-    : ICommand<Result<ReactionDto>>;
+public sealed record SendReactionCommand(
+    Guid SessionId,
+    string ConnectionId,
+    string? Kind,
+    Guid? TargetUserId = null
+) : ICommand<Result<ReactionDto>>;
 
 public sealed class SendReactionCommandValidator : AbstractValidator<SendReactionCommand>
 {
@@ -201,6 +212,21 @@ public sealed class SendReactionCommandHandler(
             return ClassroomErrors.ReactionNotAllowed;
         }
 
-        return new ReactionDto(command.SessionId, userId, command.Kind!, time.GetUtcNow());
+        // Chỉ định người bị hạ tay: chỉ gia sư, chỉ với lower_hand, và không phải chính mình.
+        if (
+            command.TargetUserId is { } target
+            && (!isTutor || target == userId || command.Kind != ClassroomReactionKinds.LowerHand)
+        )
+        {
+            return ClassroomErrors.ReactionNotAllowed;
+        }
+
+        return new ReactionDto(
+            command.SessionId,
+            userId,
+            command.Kind!,
+            time.GetUtcNow(),
+            command.TargetUserId
+        );
     }
 }

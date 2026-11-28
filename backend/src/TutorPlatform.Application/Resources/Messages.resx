@@ -779,6 +779,66 @@
   <data name="ClassroomBreakTimerBreakRange" xml:space="preserve">
     <value>Thời gian nghỉ mỗi chu kỳ phải từ 1 đến 60 phút.</value>
   </data>
+  <data name="GroupClassNotFound" xml:space="preserve">
+    <value>Không tìm thấy lớp học nhóm.</value>
+  </data>
+  <data name="GroupClassTutorNotApproved" xml:space="preserve">
+    <value>Chỉ gia sư có hồ sơ đã duyệt mới mở được lớp học nhóm.</value>
+  </data>
+  <data name="GroupClassSlotTaken" xml:space="preserve">
+    <value>Giờ này bạn đã có buổi dạy khác.</value>
+  </data>
+  <data name="GroupClassFull" xml:space="preserve">
+    <value>Lớp đã đủ học viên.</value>
+  </data>
+  <data name="GroupClassClosed" xml:space="preserve">
+    <value>Lớp đã huỷ hoặc đã kết thúc.</value>
+  </data>
+  <data name="GroupClassStarted" xml:space="preserve">
+    <value>Lớp đã bắt đầu, không thể đặt hoặc huỷ chỗ nữa.</value>
+  </data>
+  <data name="GroupClassAlreadyEnrolled" xml:space="preserve">
+    <value>Bạn đã có chỗ trong lớp này.</value>
+  </data>
+  <data name="GroupClassNotEnrolled" xml:space="preserve">
+    <value>Bạn chưa đặt chỗ trong lớp này.</value>
+  </data>
+  <data name="GroupClassOwnClass" xml:space="preserve">
+    <value>Bạn là gia sư của lớp này.</value>
+  </data>
+  <data name="GroupClassStudentConflict" xml:space="preserve">
+    <value>Giờ này bạn đã có buổi học khác.</value>
+  </data>
+  <data name="GroupClassTitleInvalid" xml:space="preserve">
+    <value>Tên lớp không được trống và tối đa 120 ký tự.</value>
+  </data>
+  <data name="GroupClassDescriptionTooLong" xml:space="preserve">
+    <value>Mô tả tối đa 1000 ký tự.</value>
+  </data>
+  <data name="GroupClassSubjectRequired" xml:space="preserve">
+    <value>Chọn môn học của lớp.</value>
+  </data>
+  <data name="GroupClassDurationInvalid" xml:space="preserve">
+    <value>Thời lượng lớp từ 30 đến 180 phút.</value>
+  </data>
+  <data name="GroupClassCapacityInvalid" xml:space="preserve">
+    <value>Lớp nhóm có từ 2 đến 4 học viên.</value>
+  </data>
+  <data name="GroupClassPriceInvalid" xml:space="preserve">
+    <value>Học phí là số nguyên đồng, từ 0 đến 5.000.000.</value>
+  </data>
+  <data name="GroupClassSubjectNotTaught" xml:space="preserve">
+    <value>Bạn chưa đăng ký dạy môn này trong hồ sơ.</value>
+  </data>
+  <data name="GroupClassStartInPast" xml:space="preserve">
+    <value>Giờ bắt đầu phải ở tương lai.</value>
+  </data>
+  <data name="NotificationGroupClassCancelledTitle" xml:space="preserve">
+    <value>Lớp học nhóm bị huỷ</value>
+  </data>
+  <data name="NotificationGroupClassCancelledBody" xml:space="preserve">
+    <value>Gia sư đã huỷ lớp {0} lúc {1}.</value>
+  </data>
   <data name="ClassroomSessionNotFound" xml:space="preserve">
     <value>Không tìm thấy buổi học.</value>
   </data>

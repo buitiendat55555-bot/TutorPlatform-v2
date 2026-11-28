@@ -107,6 +107,8 @@ public class MigrationTests(ApiFactory factory)
                 "device_tokens",
                 "document_chunks",
                 "grade_levels",
+                "group_class_enrollments",
+                "group_classes",
                 "learning_documents",
                 "lecture_segments",
                 "ledger_accounts",

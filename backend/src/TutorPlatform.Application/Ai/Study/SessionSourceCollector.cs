@@ -183,6 +183,64 @@ public sealed class SessionSourceCollector(
         return new StudySources([.. blocks.Select((b, i) => b with { Index = i + 1 })]);
     }
 
+    /// <summary>
+    /// Nguồn của buổi học nhóm (Đợt 3): chữ trên bảng trắng mới nhất + lời giảng đã chép. Lớp nhóm chưa có tài liệu buổi
+    /// học. Người gọi đã kiểm quyền thành viên.
+    /// </summary>
+    public async Task<StudySources> CollectGroupClassAsync(
+        Guid groupClassId,
+        CancellationToken cancellationToken
+    )
+    {
+        var blocks = new List<StudySourceBlock>();
+        var board = await executor.FirstOrDefaultAsync(
+            db.WhiteboardSnapshots.Where(s => s.GroupClassId == groupClassId)
+                .OrderByDescending(s => s.CreatedAt)
+                .ThenByDescending(s => s.Id)
+                .Select(s => s.Data),
+            cancellationToken
+        );
+        var text = board is null ? string.Empty : ExtractText(board);
+        if (text.Length > 0)
+        {
+            blocks.Add(
+                new StudySourceBlock(
+                    0,
+                    null,
+                    Messages.AiWhiteboardSourceTitle,
+                    null,
+                    text,
+                    InjectionHeuristics.IsSuspicious(text)
+                )
+            );
+        }
+
+        var lecture = SampleLecture(
+            await executor.ToListAsync(
+                db.LectureSegments.Where(l => l.GroupClassId == groupClassId)
+                    .OrderBy(l => l.StartedAt)
+                    .ThenBy(l => l.Id)
+                    .Select(l => l.Text),
+                cancellationToken
+            )
+        );
+        if (lecture.Length > 0)
+        {
+            blocks.Add(
+                new StudySourceBlock(
+                    0,
+                    null,
+                    Messages.AiLectureSourceTitle,
+                    null,
+                    lecture,
+                    InjectionHeuristics.IsSuspicious(lecture)
+                )
+            );
+        }
+
+        return new StudySources([.. blocks.Select((b, i) => b with { Index = i + 1 })]);
+    }
+
     private async Task<List<StudySourceBlock>> LoadDocumentBlocksAsync(
         IQueryable<LearningDocument> scope,
         string? topic,

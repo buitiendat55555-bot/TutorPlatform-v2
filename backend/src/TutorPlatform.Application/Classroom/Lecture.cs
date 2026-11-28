@@ -20,7 +20,8 @@ public sealed record LectureChunk(
     Guid SpeakerUserId,
     DateTimeOffset StartedAt,
     DateTimeOffset EndedAt,
-    ReadOnlyMemory<byte> Pcm
+    ReadOnlyMemory<byte> Pcm,
+    bool IsGroup = false
 );
 
 /// <summary>Hàng đợi khúc lời giảng chờ chép (singleton).</summary>
@@ -204,7 +205,9 @@ public sealed class UploadLectureChunkCommandHandler(
 
         // Sao chép phần PCM: bộ đệm của request không sống tới lúc worker xử lý.
         var pcm = command.Audio.Slice(wav.Value.DataOffset, wav.Value.DataLength).ToArray();
-        return queue.TryEnqueue(new LectureChunk(command.SessionId, userId, started, now, pcm))
+        return queue.TryEnqueue(
+            new LectureChunk(command.SessionId, userId, started, now, pcm, session.IsGroup)
+        )
             ? accepted
             : AiErrors.Busy;
     }
@@ -249,7 +252,7 @@ public sealed class TranscribeLectureChunkCommandHandler(
         }
 
         var segment = LectureSegment.Create(
-            chunk.SessionId,
+            new ClassroomRoomRef(chunk.SessionId, chunk.IsGroup),
             chunk.SpeakerUserId,
             chunk.StartedAt,
             chunk.EndedAt,
@@ -259,7 +262,7 @@ public sealed class TranscribeLectureChunkCommandHandler(
         db.Add(segment);
         var dto = new LectureSegmentDto(
             segment.Id,
-            segment.BookingSessionId,
+            segment.RoomId,
             segment.StartedAt,
             segment.EndedAt,
             segment.Text
@@ -307,7 +310,9 @@ public sealed class GetLectureSegmentsQueryHandler(
             return ClassroomErrors.SessionNotFound;
         }
 
-        var segments = db.LectureSegments.Where(s => s.BookingSessionId == request.SessionId);
+        var segments = db.LectureSegments.Where(s =>
+            s.BookingSessionId == request.SessionId || s.GroupClassId == request.SessionId
+        );
         if (request.Since is { } since)
         {
             segments = segments.Where(s => s.StartedAt >= since);
@@ -320,7 +325,7 @@ public sealed class GetLectureSegmentsQueryHandler(
                 .Take(MaxSegments)
                 .Select(s => new LectureSegmentDto(
                     s.Id,
-                    s.BookingSessionId,
+                    request.SessionId,
                     s.StartedAt,
                     s.EndedAt,
                     s.Text
@@ -355,14 +360,25 @@ public sealed class LectureExcerpts(
     )
     {
         var session = await access.FindForMemberAsync(sessionId, userId, cancellationToken);
-        if (session is null || conversationBookingId != session.BookingId)
+        // Buổi 1-1: hội thoại phải gắn đúng booking. Lớp nhóm (không có booking): hội thoại riêng không gắn booking.
+        if (
+            session is null
+            || (
+                session.IsGroup
+                    ? conversationBookingId is not null
+                    : conversationBookingId != session.BookingId
+            )
+        )
         {
             return ClassroomErrors.SessionNotFound;
         }
 
         var from = time.GetUtcNow() - Window;
         var texts = await query.ToListAsync(
-            db.LectureSegments.Where(s => s.BookingSessionId == sessionId && s.EndedAt >= from)
+            db.LectureSegments.Where(s =>
+                    (s.BookingSessionId == sessionId || s.GroupClassId == sessionId)
+                    && s.EndedAt >= from
+                )
                 .OrderBy(s => s.StartedAt)
                 .ThenBy(s => s.Id)
                 .Select(s => s.Text),

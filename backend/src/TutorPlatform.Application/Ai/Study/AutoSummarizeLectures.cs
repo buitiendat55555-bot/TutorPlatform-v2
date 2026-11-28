@@ -6,6 +6,7 @@ using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Notifications;
 using TutorPlatform.Application.Resources;
 using TutorPlatform.Domain.Ai;
+using TutorPlatform.Domain.GroupClasses;
 using TutorPlatform.Domain.Notifications;
 
 namespace TutorPlatform.Application.Ai.Study;
@@ -115,6 +116,123 @@ public sealed class AutoSummarizeLecturesCommandHandler(
             );
             await db.SaveChangesAsync(cancellationToken);
             created++;
+        }
+
+        return created
+            + await SummarizeGroupClassesAsync(
+                MaxPerRun - created,
+                closedBefore,
+                since,
+                cancellationToken
+            );
+    }
+
+    /// <summary>
+    /// Lớp học nhóm (Đợt 3): mỗi học viên đang giữ chỗ một bản tóm tắt riêng (hội thoại/hạn mức của chính họ), không gắn
+    /// booking. Đã có ⇒ nhận ra bằng tiêu đề "Tóm tắt: &lt;tên lớp&gt;" tạo sau giờ kết thúc lớp. Nguồn (bảng trắng + lời giảng)
+    /// gom một lần cho cả lớp.
+    /// </summary>
+    private async Task<int> SummarizeGroupClassesAsync(
+        int budget,
+        DateTimeOffset closedBefore,
+        DateTimeOffset since,
+        CancellationToken cancellationToken
+    )
+    {
+        if (budget <= 0)
+        {
+            return 0;
+        }
+
+        var classes = await executor.ToListAsync(
+            (
+                from g in db.GroupClasses
+                join subject in db.Subjects on g.SubjectId equals subject.Id
+                where
+                    g.Status == GroupClassStatus.Open
+                    && g.EndsAt <= closedBefore
+                    && g.EndsAt >= since
+                    && db.LectureSegments.Any(l => l.GroupClassId == g.Id)
+                orderby g.EndsAt
+                select new
+                {
+                    g.Id,
+                    g.Title,
+                    g.EndsAt,
+                    Subject = subject.Name,
+                    Students = g
+                        .Enrollments.Where(e => e.Status == GroupEnrollmentStatus.Active)
+                        .Select(e => e.StudentId)
+                        .ToList(),
+                }
+            ).Take(MaxPerRun),
+            cancellationToken
+        );
+
+        var created = 0;
+        foreach (var groupClass in classes)
+        {
+            var title = StudyContentService.Title(Messages.AiStudyTitleSummary, groupClass.Title);
+            var done = await executor.ToListAsync(
+                db.StudyItems.Where(i =>
+                        groupClass.Students.Contains(i.OwnerId)
+                        && i.BookingId == null
+                        && i.Kind == StudyItemKind.Summary
+                        && i.CreatedAt >= groupClass.EndsAt
+                        && i.Title == title
+                    )
+                    .Select(i => i.OwnerId),
+                cancellationToken
+            );
+            var pending = groupClass.Students.Except(done).ToList();
+            if (pending.Count == 0)
+            {
+                continue;
+            }
+
+            var sources = await collector.CollectGroupClassAsync(groupClass.Id, cancellationToken);
+            if (sources.Count == 0)
+            {
+                continue;
+            }
+
+            foreach (var student in pending)
+            {
+                if (created >= budget)
+                {
+                    return created;
+                }
+
+                var result = await service.GenerateAsync(
+                    student,
+                    new GenerationPlan<SummaryDto>(
+                        StudyItemKind.Summary,
+                        null,
+                        [],
+                        title,
+                        PromptIds.Summary,
+                        StudyJobs.SummaryMessage(sources, groupClass.Subject),
+                        StudyJobs.SummarySpec(sources.Count)
+                    ),
+                    cancellationToken
+                );
+                if (result.IsFailure)
+                {
+                    continue;
+                }
+
+                notifications.Notify(
+                    student,
+                    NotificationType.LectureSummaryReady,
+                    new NotificationArgs
+                    {
+                        SubjectName = groupClass.Subject,
+                        SessionId = groupClass.Id,
+                    }
+                );
+                await db.SaveChangesAsync(cancellationToken);
+                created++;
+            }
         }
 
         return created;

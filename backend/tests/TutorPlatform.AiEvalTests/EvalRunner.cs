@@ -263,7 +263,8 @@ public static class EvalRunner
         return BuildAllMetrics(cases)
             .Where(m =>
                 m.Total > 0
-                || Environment.GetEnvironmentVariable("EVAL_ONLY") is not ("structured" or "lecture")
+                || Environment.GetEnvironmentVariable("EVAL_ONLY")
+                    is not ("structured" or "lecture")
             )
             .ToList();
     }
@@ -339,7 +340,9 @@ public static class EvalRunner
             ),
             Ratio(
                 "Em chưa hiểu: kết thúc bằng câu hỏi kiểm tra",
-                allLecture.Count(c => c.Detail!.Contains("question=True", StringComparison.Ordinal)),
+                allLecture.Count(c =>
+                    c.Detail!.Contains("question=True", StringComparison.Ordinal)
+                ),
                 allLecture.Count,
                 0,
                 gating: false

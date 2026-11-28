@@ -156,6 +156,30 @@ public class WhiteboardStoreTests
     }
 
     [Fact]
+    public void TargetedSignals_Mesh_OnlyToLatestConnectionOfTarget()
+    {
+        var c = new ClassroomParticipantDto(Guid.NewGuid(), "Chi");
+        Join("a1", _a);
+        Join("b1", _b);
+        _store.Join(_session, Until, "c1", c, null);
+
+        _store.SignalRecipientsTo(_session, "a1", _b.UserId).ShouldBe(["b1"]);
+        _store.SignalRecipientsTo(_session, "a1", c.UserId).ShouldBe(["c1"]);
+        // Gửi cho chính mình, người ngoài phòng, hoặc từ kết nối lạ ⇒ không ai nhận.
+        _store.SignalRecipientsTo(_session, "a1", _a.UserId).ShouldBeEmpty();
+        _store.SignalRecipientsTo(_session, "a1", Guid.NewGuid()).ShouldBeEmpty();
+        _store.SignalRecipientsTo(_session, "x", _b.UserId).ShouldBeEmpty();
+
+        // Thiết bị mới của Bình giữ video: tín hiệu tới b2; thiết bị cũ không gửi được nữa.
+        Join("b2", _b);
+        _store.SignalRecipientsTo(_session, "a1", _b.UserId).ShouldBe(["b2"]);
+        _store.SignalRecipientsTo(_session, "b1", c.UserId).ShouldBeEmpty();
+        _store
+            .MediaRouteOf(_session, "b2")!
+            .CounterpartUserIds!.ShouldBe([_a.UserId, c.UserId], ignoreOrder: true);
+    }
+
+    [Fact]
     public void Signals_RouteOnlyBetweenLatestConnectionOfEachUser()
     {
         Join("a1", _a);

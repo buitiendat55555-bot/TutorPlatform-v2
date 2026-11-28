@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Classroom;
+using TutorPlatform.Domain.GroupClasses;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Infrastructure.Identity;
 
@@ -187,22 +188,36 @@ internal sealed class WhiteboardSnapshotConfiguration : IEntityTypeConfiguration
         builder.ToTable(
             "whiteboard_snapshots",
             t =>
+            {
                 t.HasCheckConstraint(
                     "ck_whiteboard_snapshots_stroke_count",
                     $"stroke_count BETWEEN 0 AND {WhiteboardSnapshot.MaxStrokes}"
-                )
+                );
+                // Thuộc đúng một phòng: buổi 1-1 hoặc lớp nhóm (Đợt 3).
+                t.HasCheckConstraint(
+                    "ck_whiteboard_snapshots_room",
+                    "num_nonnulls(booking_session_id, group_class_id) = 1"
+                );
+            }
         );
         builder.HasKey(s => s.Id);
         builder.Property(s => s.Reason).HasConversion<string>().HasMaxLength(EnumColumn.MaxLength);
         builder.Property(s => s.Data).HasColumnType("jsonb");
 
         builder.HasIndex(s => new { s.BookingSessionId, s.CreatedAt });
+        builder.HasIndex(s => new { s.GroupClassId, s.CreatedAt });
+        builder.Ignore(s => s.RoomId);
         builder.HasIndex(s => s.CreatedBy);
 
         builder
             .HasOne<BookingSession>()
             .WithMany()
             .HasForeignKey(s => s.BookingSessionId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder
+            .HasOne<GroupClass>()
+            .WithMany()
+            .HasForeignKey(s => s.GroupClassId)
             .OnDelete(DeleteBehavior.Restrict);
         builder
             .HasOne<AppUser>()
@@ -218,13 +233,22 @@ internal sealed class LectureSegmentConfiguration : IEntityTypeConfiguration<Lec
     {
         builder.ToTable(
             "lecture_segments",
-            t => t.HasCheckConstraint("ck_lecture_segments_time", "ended_at > started_at")
+            t =>
+            {
+                t.HasCheckConstraint("ck_lecture_segments_time", "ended_at > started_at");
+                t.HasCheckConstraint(
+                    "ck_lecture_segments_room",
+                    "num_nonnulls(booking_session_id, group_class_id) = 1"
+                );
+            }
         );
         builder.HasKey(s => s.Id);
         builder.Property(s => s.Text).HasMaxLength(LectureSegment.TextMaxLength);
 
         // "Em chưa hiểu" lấy theo khoảng thời gian; tóm tắt lấy cả buổi theo thứ tự nói.
         builder.HasIndex(s => new { s.BookingSessionId, s.StartedAt });
+        builder.HasIndex(s => new { s.GroupClassId, s.StartedAt });
+        builder.Ignore(s => s.RoomId);
         builder.HasIndex(s => s.SpeakerUserId);
         builder.HasIndex(s => s.CreatedAt);
 
@@ -232,6 +256,11 @@ internal sealed class LectureSegmentConfiguration : IEntityTypeConfiguration<Lec
             .HasOne<BookingSession>()
             .WithMany()
             .HasForeignKey(s => s.BookingSessionId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder
+            .HasOne<GroupClass>()
+            .WithMany()
+            .HasForeignKey(s => s.GroupClassId)
             .OnDelete(DeleteBehavior.Cascade);
         builder
             .HasOne<AppUser>()

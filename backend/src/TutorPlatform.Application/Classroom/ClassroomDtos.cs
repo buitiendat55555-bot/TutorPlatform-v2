@@ -7,7 +7,9 @@ public sealed record ClassroomCounterpartDto(Guid Id, string FullName);
 
 /// <summary>
 /// Thông tin vào phòng học (<c>GET /api/classroom/sessions/{sessionId}</c>): buổi, đối phương, ICE servers cho WebRTC,
-/// link dự phòng (ổn định giữa các lần gọi; <c>null</c> nếu không cấu hình) và cửa sổ vào lớp (UTC).
+/// link dự phòng (ổn định giữa các lần gọi; <c>null</c> nếu không cấu hình) và cửa sổ vào lớp (UTC). Lớp nhóm (Đợt 3):
+/// <c>isGroup</c> = true, <c>bookingId</c> rỗng, <c>members</c> = gia sư + học viên đang giữ chỗ (lưới video WebRTC mesh ≤ 5
+/// người), <c>counterpart</c> = gia sư (với học viên) hoặc học viên đầu tiên (với gia sư).
 /// </summary>
 public sealed record ClassroomSessionDto(
     Guid SessionId,
@@ -21,7 +23,11 @@ public sealed record ClassroomSessionDto(
     string? FallbackMeetingUrl,
     DateTimeOffset CanJoinFrom,
     DateTimeOffset CanJoinUntil,
-    bool CanJoinNow
+    bool CanJoinNow,
+    bool IsGroup = false,
+    string? GroupTitle = null,
+    int Capacity = 1,
+    IReadOnlyList<ClassroomParticipantDto>? Members = null
 );
 
 /// <summary>
@@ -71,8 +77,11 @@ public sealed record BoardClearedDto(Guid SessionId, Guid UserId);
 /// <summary>Ảnh chụp bảng trắng vừa lưu (kết quả <c>SaveSnapshot</c>).</summary>
 public sealed record WhiteboardSnapshotDto(Guid Id, int StrokeCount, DateTimeOffset CreatedAt);
 
-/// <summary>Tín hiệu WebRTC client gửi lên: <c>type</c> ∈ <c>offer|answer|ice|hangup</c>, <c>payload</c> JSON tuỳ ý ≤ 16 KB.</summary>
-public sealed record SignalRequest(string? Type, JsonElement Payload);
+/// <summary>
+/// Tín hiệu WebRTC client gửi lên: <c>type</c> ∈ <c>offer|answer|ice|hangup</c>, <c>payload</c> JSON tuỳ ý ≤ 16 KB;
+/// <c>toUserId</c> (lớp nhóm, WebRTC mesh) = gửi riêng cho một người, bỏ trống = mọi người khác (buổi 1-1).
+/// </summary>
+public sealed record SignalRequest(string? Type, JsonElement Payload, Guid? ToUserId = null);
 
 /// <summary>Sự kiện <c>SignalReceived</c> (chỉ tới kết nối của đối phương trong phòng).</summary>
 public sealed record SignalReceivedDto(

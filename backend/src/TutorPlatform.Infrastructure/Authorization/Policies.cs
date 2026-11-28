@@ -20,4 +20,7 @@ public static class Policies
 
     /// <summary>Xem bài tập của mình (học viên hoặc gia sư); admin không xem bài tập của người dùng.</summary>
     public const string AssignmentUser = "AssignmentUser";
+
+    /// <summary>Xem/tham gia lớp học nhóm (học viên hoặc gia sư, Đợt 3).</summary>
+    public const string GroupClassUser = "GroupClassUser";
 }

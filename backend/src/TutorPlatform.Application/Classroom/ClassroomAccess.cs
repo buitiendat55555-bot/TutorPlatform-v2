@@ -6,10 +6,15 @@ using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Classroom;
+using TutorPlatform.Domain.GroupClasses;
 
 namespace TutorPlatform.Application.Classroom;
 
-/// <summary>Buổi học nhìn từ một thành viên của booking (học viên hoặc gia sư).</summary>
+/// <summary>
+/// Phòng học nhìn từ một thành viên: buổi 1-1 của booking (học viên hoặc gia sư) hoặc buổi học nhóm (Đợt 3 — gia sư + học
+/// viên đang giữ chỗ, <see cref="GroupStudentIds"/> khác <c>null</c>; khi đó <see cref="BookingId"/>/<see cref="StudentId"/> là
+/// <see cref="Guid.Empty"/>).
+/// </summary>
 public sealed record ClassroomSessionInfo(
     Guid SessionId,
     Guid BookingId,
@@ -21,16 +26,34 @@ public sealed record ClassroomSessionInfo(
     DateTimeOffset EndsAt,
     string? MeetingUrl,
     string SubjectName,
-    BookingMode Mode = BookingMode.Online
+    BookingMode Mode = BookingMode.Online,
+    IReadOnlyList<Guid>? GroupStudentIds = null,
+    int Capacity = 1,
+    string? GroupTitle = null
 )
 {
+    public bool IsGroup => GroupStudentIds is not null;
+
+    public ClassroomRoomRef Room => new(SessionId, IsGroup);
+
+    /// <summary>Học viên của phòng (1-1: một người; nhóm: những người đang giữ chỗ).</summary>
+    public IReadOnlyList<Guid> StudentIds => GroupStudentIds ?? [StudentId];
+
+    /// <summary>Gia sư trước, rồi học viên.</summary>
+    public IReadOnlyList<Guid> Members => [TutorUserId, .. StudentIds];
+
+    /// <summary>Những người còn lại của phòng (trừ <paramref name="userId"/>).</summary>
+    public IReadOnlyList<Guid> OthersOf(Guid userId) => [.. Members.Where(m => m != userId)];
+
     /// <summary>Booking <c>Online</c>, <c>Confirmed</c> và buổi <c>Scheduled</c> (R9, L3 — lịch Offline không có phòng).</summary>
     public bool IsAvailable =>
         Mode == BookingMode.Online
         && BookingStatus == BookingStatus.Confirmed
         && SessionStatus == SessionStatus.Scheduled;
 
-    public Guid CounterpartOf(Guid userId) => userId == StudentId ? TutorUserId : StudentId;
+    /// <summary>Người còn lại của buổi 1-1 (lớp nhóm: gia sư với học viên, học viên đầu tiên với gia sư).</summary>
+    public Guid CounterpartOf(Guid userId) =>
+        userId == TutorUserId ? (StudentIds.Count > 0 ? StudentIds[0] : Guid.Empty) : TutorUserId;
 }
 
 /// <summary>
@@ -44,7 +67,15 @@ public sealed class ClassroomAccess(
     ClassroomSettings settings
 )
 {
-    public Task<ClassroomSessionInfo?> FindForMemberAsync(
+    public async Task<ClassroomSessionInfo?> FindForMemberAsync(
+        Guid sessionId,
+        Guid userId,
+        CancellationToken cancellationToken
+    ) =>
+        await FindBookingSessionAsync(sessionId, userId, cancellationToken)
+        ?? await FindGroupClassAsync(sessionId, userId, cancellationToken);
+
+    private Task<ClassroomSessionInfo?> FindBookingSessionAsync(
         Guid sessionId,
         Guid userId,
         CancellationToken cancellationToken
@@ -72,6 +103,62 @@ public sealed class ClassroomAccess(
             cancellationToken
         );
 
+    /// <summary>
+    /// Lớp học nhóm mà người gọi là gia sư hoặc học viên đang giữ chỗ (khác ⇒ <c>null</c>, như không tồn tại). Lớp còn mở
+    /// ⇒ coi như booking <c>Confirmed</c>, buổi <c>Scheduled</c>; lớp đã huỷ ⇒ <c>Cancelled</c> (phòng không mở).
+    /// </summary>
+    private async Task<ClassroomSessionInfo?> FindGroupClassAsync(
+        Guid groupClassId,
+        Guid userId,
+        CancellationToken cancellationToken
+    )
+    {
+        var row = await executor.FirstOrDefaultAsync(
+            from g in db.GroupClasses
+            where g.Id == groupClassId
+            join sub in db.Subjects on g.SubjectId equals sub.Id
+            select new
+            {
+                g.Id,
+                g.TutorUserId,
+                g.Status,
+                g.StartsAt,
+                g.EndsAt,
+                g.Capacity,
+                g.Title,
+                Subject = sub.Name,
+                Students = g
+                    .Enrollments.Where(e => e.Status == GroupEnrollmentStatus.Active)
+                    .OrderBy(e => e.CreatedAt)
+                    .Select(e => e.StudentId)
+                    .ToList(),
+            },
+            cancellationToken
+        );
+        if (row is null || (row.TutorUserId != userId && !row.Students.Contains(userId)))
+        {
+            return null;
+        }
+
+        var open = row.Status == GroupClassStatus.Open;
+        return new ClassroomSessionInfo(
+            row.Id,
+            Guid.Empty,
+            Guid.Empty,
+            row.TutorUserId,
+            open ? BookingStatus.Confirmed : BookingStatus.Cancelled,
+            open ? SessionStatus.Scheduled : SessionStatus.Cancelled,
+            row.StartsAt,
+            row.EndsAt,
+            null,
+            row.Subject,
+            BookingMode.Online,
+            row.Students,
+            row.Capacity,
+            row.Title
+        );
+    }
+
     public bool IsWithinWindow(ClassroomSessionInfo session, DateTimeOffset now) =>
         now >= settings.JoinFrom(session.StartsAt) && now <= settings.JoinUntil(session.EndsAt);
 
@@ -80,10 +167,7 @@ public sealed class ClassroomAccess(
         CancellationToken cancellationToken
     )
     {
-        var found = await users.GetByIdsAsync(
-            [session.StudentId, session.TutorUserId],
-            cancellationToken
-        );
+        var found = await users.GetByIdsAsync(session.Members, cancellationToken);
         return found.ToDictionary(p => p.Key, p => p.Value.FullName);
     }
 }
@@ -121,8 +205,13 @@ public sealed partial class WhiteboardSnapshots(
             return ClassroomErrors.SnapshotTooLarge;
         }
 
+        // Phòng của lớp nhóm (Đợt 3) hay buổi 1-1: id không trùng nhau giữa hai bảng.
+        var isGroup = await executor.AnyAsync(
+            db.GroupClasses.Where(g => g.Id == sessionId),
+            cancellationToken
+        );
         var snapshot = WhiteboardSnapshot.Create(
-            sessionId,
+            new ClassroomRoomRef(sessionId, isGroup),
             createdBy,
             reason,
             data,
@@ -131,14 +220,18 @@ public sealed partial class WhiteboardSnapshots(
         );
 
         var existing = await executor.CountAsync(
-            db.WhiteboardSnapshots.Where(s => s.BookingSessionId == sessionId),
+            db.WhiteboardSnapshots.Where(s =>
+                s.BookingSessionId == sessionId || s.GroupClassId == sessionId
+            ),
             cancellationToken
         );
         var excess = existing - _settings.MaxSnapshotsPerSession + 1;
         if (excess > 0)
         {
             var oldest = await executor.ToListAsync(
-                db.WhiteboardSnapshots.Where(s => s.BookingSessionId == sessionId)
+                db.WhiteboardSnapshots.Where(s =>
+                        s.BookingSessionId == sessionId || s.GroupClassId == sessionId
+                    )
                     .OrderBy(s => s.Reason == WhiteboardSnapshotReason.Manual ? 0 : 1)
                     .ThenBy(s => s.CreatedAt)
                     .ThenBy(s => s.Id)
@@ -198,7 +291,9 @@ public sealed partial class WhiteboardSnapshots(
         CancellationToken cancellationToken
     ) =>
         executor.FirstOrDefaultAsync(
-            db.WhiteboardSnapshots.Where(s => s.BookingSessionId == sessionId)
+            db.WhiteboardSnapshots.Where(s =>
+                    s.BookingSessionId == sessionId || s.GroupClassId == sessionId
+                )
                 .OrderByDescending(s => s.CreatedAt)
                 .ThenByDescending(s => s.Id)
                 .Select(s => new LatestSnapshotInfo(s.Id, s.StrokeCount, s.CreatedAt, s.Reason)),
@@ -211,7 +306,9 @@ public sealed partial class WhiteboardSnapshots(
     )
     {
         var latest = await executor.FirstOrDefaultAsync(
-            db.WhiteboardSnapshots.Where(s => s.BookingSessionId == sessionId)
+            db.WhiteboardSnapshots.Where(s =>
+                    s.BookingSessionId == sessionId || s.GroupClassId == sessionId
+                )
                 .OrderByDescending(s => s.CreatedAt)
                 .ThenByDescending(s => s.Id)
                 .Select(s => new { s.Reason, s.Data }),
@@ -336,14 +433,20 @@ public sealed class CachedClassroomAvailability(
             return cached;
         }
 
-        var available = await executor.AnyAsync(
-            from s in db.BookingSessions
-            where s.Id == sessionId && s.Status == SessionStatus.Scheduled
-            join b in db.Bookings on s.BookingId equals b.Id
-            where b.Status == BookingStatus.Confirmed && b.Mode == BookingMode.Online
-            select s.Id,
-            cancellationToken
-        );
+        var available =
+            await executor.AnyAsync(
+                from s in db.BookingSessions
+                where s.Id == sessionId && s.Status == SessionStatus.Scheduled
+                join b in db.Bookings on s.BookingId equals b.Id
+                where b.Status == BookingStatus.Confirmed && b.Mode == BookingMode.Online
+                select s.Id,
+                cancellationToken
+            )
+            // Lớp học nhóm còn mở (gia sư huỷ giữa giờ ⇒ phòng đóng sau tối đa AvailabilityRecheck).
+            || await executor.AnyAsync(
+                db.GroupClasses.Where(g => g.Id == sessionId && g.Status == GroupClassStatus.Open),
+                cancellationToken
+            );
         cache.Set(sessionId, available);
         return available;
     }
