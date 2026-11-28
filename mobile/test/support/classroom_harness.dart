@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/permissions/media_permissions.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
+import 'package:tutorplatform/features/classroom/data/lecture_consent_store.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/lecture_recorder.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
@@ -83,6 +84,7 @@ class ClassroomHarness {
   final FakeBreakAlerts alerts = FakeBreakAlerts();
   final FakePcmSource mic = FakePcmSource();
   final FakeLectureUploader uploader = FakeLectureUploader();
+  final MemoryLectureConsent consent = MemoryLectureConsent();
   int haptics = 0;
   int wakelockOn = 0;
   int wakelockOff = 0;
@@ -104,6 +106,7 @@ class ClassroomHarness {
     breakHapticProvider.overrideWithValue(() async => haptics++),
     pcmStreamSourceFactoryProvider.overrideWithValue(() => mic),
     lectureUploaderProvider.overrideWithValue(uploader),
+    lectureConsentStoreProvider.overrideWithValue(consent),
     nowProvider.overrideWithValue(
       () => now ?? classroomStart.subtract(const Duration(minutes: 5)),
     ),
@@ -188,4 +191,15 @@ Future<void> openClassTool(WidgetTester tester, String item) async {
   await pumpFrames(tester);
   await tester.tap(find.text(item));
   await pumpFrames(tester);
+}
+
+/// Lưu xác nhận ghi lời giảng trong bộ nhớ.
+class MemoryLectureConsent implements LectureConsentStore {
+  final Set<String> ids = {};
+
+  @override
+  Future<bool> acknowledged(String sessionId) async => ids.contains(sessionId);
+
+  @override
+  Future<void> acknowledge(String sessionId) async => ids.add(sessionId);
 }

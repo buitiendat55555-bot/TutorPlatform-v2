@@ -7317,6 +7317,30 @@ abstract class AppStrings {
   /// **'Công cụ lớp'**
   String get classToolsMenu;
 
+  /// No description provided for @lectureConsentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư đang ghi lời giảng'**
+  String get lectureConsentTitle;
+
+  /// No description provided for @lectureConsentBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giọng của gia sư được chép thành chữ trên máy chủ của lớp để bạn bấm \"Em chưa hiểu\" và nhận tóm tắt buổi học. Giọng của bạn không được ghi, âm thanh không được lưu; phần chữ được giữ 30 ngày rồi tự xoá.'**
+  String get lectureConsentBody;
+
+  /// No description provided for @lectureConsentAccept.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hiểu, vào học'**
+  String get lectureConsentAccept;
+
+  /// No description provided for @lectureConsentLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời lớp'**
+  String get lectureConsentLeave;
+
   /// No description provided for @lectureRecordStart.
   ///
   /// In vi, this message translates to:

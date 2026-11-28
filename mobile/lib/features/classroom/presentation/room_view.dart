@@ -129,6 +129,7 @@ class _RoomViewState extends ConsumerState<RoomView>
       now: now,
     );
     _notices = _room.notices.listen(_showNotice);
+    if (!_isTutor) _room.addListener(_checkLectureConsent);
     WidgetsBinding.instance.addObserver(this);
     _room.start();
   }
@@ -180,6 +181,48 @@ class _RoomViewState extends ConsumerState<RoomView>
         _room.setBreakTimer(studyMinutes: study, breakMinutes: rest),
     onStop: _room.stopBreakTimer,
   );
+
+  bool _consentAsked = false;
+
+  /// Học viên: lần đầu thấy lớp đang ghi lời giảng (theo buổi, nhớ trên máy)
+  /// ⇒ hộp xác nhận; chọn "Rời lớp" thì rời ngay.
+  void _checkLectureConsent() {
+    if (_consentAsked || !_room.lectureRecording || !mounted) return;
+    _consentAsked = true;
+    unawaited(_askLectureConsent());
+  }
+
+  Future<void> _askLectureConsent() async {
+    final store = ref.read(lectureConsentStoreProvider);
+    final sessionId = widget.info.sessionId;
+    if (await store.acknowledged(sessionId) || !mounted) return;
+    final l10n = context.l10n;
+    final stay = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(AppIcons.microphone),
+        title: Text(l10n.lectureConsentTitle),
+        content: Text(l10n.lectureConsentBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.lectureConsentLeave),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.lectureConsentAccept),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (stay ?? false) {
+      await store.acknowledge(sessionId);
+    } else {
+      await _leave(confirm: false);
+    }
+  }
 
   String? _lectureError;
 
@@ -270,7 +313,9 @@ class _RoomViewState extends ConsumerState<RoomView>
     // Rời trang không qua nút "Rời lớp" (vd. đăng xuất): vẫn dọn sạch.
     if (!_leaving) unawaited(_room.leave());
     WidgetsBinding.instance.removeObserver(this);
-    _room.dispose();
+    _room
+      ..removeListener(_checkLectureConsent)
+      ..dispose();
     _call.dispose();
     _breakTimer.dispose();
     _reactions.dispose();

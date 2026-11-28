@@ -4147,6 +4147,19 @@ class AppStringsVi extends AppStrings {
   String get classToolsMenu => 'Công cụ lớp';
 
   @override
+  String get lectureConsentTitle => 'Gia sư đang ghi lời giảng';
+
+  @override
+  String get lectureConsentBody =>
+      'Giọng của gia sư được chép thành chữ trên máy chủ của lớp để bạn bấm \"Em chưa hiểu\" và nhận tóm tắt buổi học. Giọng của bạn không được ghi, âm thanh không được lưu; phần chữ được giữ 30 ngày rồi tự xoá.';
+
+  @override
+  String get lectureConsentAccept => 'Đã hiểu, vào học';
+
+  @override
+  String get lectureConsentLeave => 'Rời lớp';
+
+  @override
   String get lectureRecordStart => 'Ghi lời giảng';
 
   @override

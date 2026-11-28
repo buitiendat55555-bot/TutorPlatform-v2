@@ -8,6 +8,7 @@ import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
 import 'package:tutorplatform/features/classroom/data/classroom_api.dart';
 import 'package:tutorplatform/features/classroom/data/lecture_adapters.dart';
+import 'package:tutorplatform/features/classroom/data/lecture_consent_store.dart';
 import 'package:tutorplatform/features/classroom/data/webrtc_adapters.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
@@ -99,4 +100,9 @@ final pcmStreamSourceFactoryProvider = Provider<PcmStreamSource Function()>(
 /// Tải khúc lời giảng lên server; test thay bằng giả.
 final lectureUploaderProvider = Provider<LectureUploader>(
   (ref) => DioLectureUploader(ref.watch(apiDioProvider)),
+);
+
+/// Ghi nhớ học viên đã xác nhận việc ghi lời giảng; test thay bằng bản nhớ.
+final lectureConsentStoreProvider = Provider<LectureConsentStore>(
+  (ref) => SecureLectureConsentStore(),
 );

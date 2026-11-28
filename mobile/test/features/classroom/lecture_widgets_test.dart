@@ -139,4 +139,56 @@ void main() {
       },
     );
   });
+
+  group('Học viên — xác nhận ghi lời giảng', () {
+    void recording(ClassroomHarness h) =>
+        h.hub.emit('LectureRecordingChanged', [
+          {'sessionId': 's-1', 'recording': true},
+        ]);
+
+    testApp('lần đầu ⇒ hộp xác nhận; đồng ý ⇒ nhớ, lần sau không hỏi', (
+      tester,
+    ) async {
+      final h = ClassroomHarness();
+      await _enterRoom(tester, h);
+      recording(h);
+      await pumpFrames(tester);
+      expect(find.text('Gia sư đang ghi lời giảng'), findsOneWidget);
+      expect(find.textContaining('giữ 30 ngày'), findsOneWidget);
+      await tester.tap(find.text('Đã hiểu, vào học'));
+      await pumpFrames(tester);
+      expect(find.text('Gia sư đang ghi lời giảng'), findsNothing);
+      expect(h.consent.ids, {'s-1'});
+      expect(find.text(_banner), findsOneWidget);
+    });
+
+    testApp('đã xác nhận buổi này từ trước ⇒ không hỏi lại', (tester) async {
+      final h = ClassroomHarness();
+      h.consent.ids.add('s-1');
+      await _enterRoom(tester, h);
+      recording(h);
+      await pumpFrames(tester);
+      expect(find.text('Gia sư đang ghi lời giảng'), findsNothing);
+      expect(find.text(_banner), findsOneWidget);
+    });
+
+    testApp('chọn Rời lớp ⇒ rời phòng, không ghi nhớ', (tester) async {
+      final h = ClassroomHarness();
+      await _enterRoom(tester, h);
+      recording(h);
+      await pumpFrames(tester);
+      await tester.tap(find.text('Rời lớp').last);
+      await pumpFrames(tester, 10);
+      expect(_calls(h, 'LeaveSession'), isNotEmpty);
+      expect(h.consent.ids, isEmpty);
+    });
+
+    testApp('gia sư không bị hỏi', (tester) async {
+      final h = ClassroomHarness(role: 'Tutor');
+      await _enterRoom(tester, h);
+      recording(h);
+      await pumpFrames(tester);
+      expect(find.text('Gia sư đang ghi lời giảng'), findsNothing);
+    });
+  });
 }
