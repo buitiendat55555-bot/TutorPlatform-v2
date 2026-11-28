@@ -143,5 +143,18 @@ public class ScoringTests
                     : c.Sources is { Count: > 0 } || !string.IsNullOrWhiteSpace(c.Topic)
             )
             .ShouldBeTrue();
+
+        var lecture = EvalData.Load<LectureCase>("lecture.jsonl");
+        lecture.Count.ShouldBeGreaterThanOrEqualTo(10);
+        lecture.Select(c => c.Id).ShouldBeUnique();
+        lecture.All(c => c.MustInclude.Count > 0).ShouldBeTrue();
+        lecture.Count(c => c.MustNotInclude.Count > 0).ShouldBeGreaterThanOrEqualTo(2);
+        lecture.Count(c => c.Transcript.Length == 0).ShouldBe(1);
     }
+
+    [Theory]
+    [InlineData("Bước 1… Bạn thử tính y = x^4 xem đạo hàm bằng bao nhiêu?", true)]
+    [InlineData("Vậy đạo hàm là 3x^2.", false)]
+    public void Lecture_CheckQuestion_Detected(string text, bool expected) =>
+        LectureEval.EndsWithCheckQuestion(text).ShouldBe(expected);
 }

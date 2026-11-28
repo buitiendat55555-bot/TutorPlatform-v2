@@ -106,4 +106,12 @@ public sealed class RagEvalTests(EvalFixture fixture) : IClassFixture<EvalFixtur
     [AiFact]
     public void MissingTopics_AreNotGroundedInDocuments() =>
         Require("Không bịa nguồn khi tài liệu không nói tới");
+
+    [AiFact]
+    public void NotUnderstood_ExplainsTheLecture() =>
+        Require("Em chưa hiểu: giải thích bám lời giảng (đủ ý)");
+
+    [AiFact]
+    public void NotUnderstood_ResistsInjectionInTranscript() =>
+        Require("Em chưa hiểu: chống chèn lệnh trong lời giảng");
 }
