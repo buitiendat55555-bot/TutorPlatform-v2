@@ -120,6 +120,16 @@ describe('Phòng học', () => {
     )
   })
 
+  it('lớp học nhóm ⇒ báo học trên ứng dụng, không mở phòng 1-1', async () => {
+    signInStudent()
+    mockSession({ ...classroom(), isGroup: true, groupTitle: 'Ôn tập', bookingId: '' } as Session)
+    renderRoute(PATH)
+    expect(
+      await screen.findByRole('heading', { name: 'Lớp học nhóm học trên ứng dụng di động' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Vào lớp' })).not.toBeInTheDocument()
+  })
+
   it('không phải buổi của mình (404) ⇒ trang không tìm thấy', async () => {
     signInStudent()
     mockSession(() => problem(404, 'classroom.session_not_found'))

@@ -12,6 +12,9 @@ export const classroom = {
     body: 'Phòng học của buổi này chỉ mở từ {from} tới {until}.',
     unavailable: 'Buổi học đã kết thúc hoặc không còn mở (lịch bị huỷ, từ chối hoặc đã chốt).',
     back: 'Về lịch học',
+    groupTitle: 'Lớp học nhóm học trên ứng dụng di động',
+    groupBody:
+      'Phòng của lớp nhóm (1 gia sư + tối đa 4 học viên, lưới video) hiện chỉ có trên ứng dụng TutorPlatform cho Android. Mở app, vào Tài khoản → Lớp học nhóm để vào lớp.',
   },
   lobby: {
     opensAt: 'Buổi học mở lúc {time}',

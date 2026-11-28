@@ -3,7 +3,11 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '@/api/client'
 import type { components } from '@/api/generated/schema'
 
-export type ClassroomSession = components['schemas']['ClassroomSessionDto']
+/** Lớp nhóm (Đợt 3): `isGroup` — kiểu sinh từ OpenAPI chưa được sinh lại nên khai báo bổ sung tại đây. */
+export type ClassroomSession = components['schemas']['ClassroomSessionDto'] & {
+  isGroup?: boolean
+  groupTitle?: string | null
+}
 
 export const classroomKeys = {
   session: (id: string) => ['classroom', id] as const,
@@ -19,7 +23,7 @@ export function useClassroomSession(sessionId: string) {
           params: { path: { sessionId } },
           signal,
         })
-      ).data!,
+      ).data! as ClassroomSession,
     staleTime: 60_000,
   })
 }

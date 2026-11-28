@@ -51,11 +51,19 @@ function homeFor(role: string | null) {
   return role === 'Tutor' ? '/gia-su-cua-toi/lich-day' : '/hoc-vien/lich-hoc'
 }
 
-function EndedScreen({ body, role }: { body: string; role: string | null }) {
+function EndedScreen({
+  body,
+  role,
+  title = t.ended.title,
+}: {
+  body: string
+  role: string | null
+  title?: string
+}) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-start justify-center gap-4 px-6">
       <FlagCheckeredIcon size={40} aria-hidden="true" className="text-primary" />
-      <h1 className="text-3xl font-semibold">{t.ended.title}</h1>
+      <h1 className="text-3xl font-semibold">{title}</h1>
       <p className="text-muted-foreground">{body}</p>
       <Button asChild>
         <Link to={homeFor(role)}>{t.ended.back}</Link>
@@ -463,6 +471,9 @@ export function ClassroomPage() {
   }
 
   const info = query.data
+  // Lớp nhóm (WebRTC mesh, lưới video) chỉ làm trên app; web là bản tối giản (ADR 0023).
+  if (info.isGroup)
+    return <EndedScreen role={activeRole} title={t.ended.groupTitle} body={t.ended.groupBody} />
   if (now > Date.parse(info.canJoinUntil))
     return <EndedScreen role={activeRole} body={windowText(info)} />
 
