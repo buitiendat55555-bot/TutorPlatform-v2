@@ -18,11 +18,35 @@ abstract class AudioRouter {
   Future<void> setSpeakerOn({required bool on});
 }
 
+/// Phần điều khiển cuộc gọi mà giao diện phòng học dùng chung cho buổi 1-1
+/// ([VideoCallController]) và lớp nhóm (`GroupCallController`, mesh).
+abstract interface class ClassCall implements Listenable {
+  MediaStreamHandle? get localStream;
+  bool get hungUp;
+  bool get videoLost;
+  bool get displaced;
+  bool get unsupported;
+  bool get speakerOn;
+  bool get micOn;
+  bool get camOn;
+  bool get hasLocalAudio;
+  bool get hasLocalVideo;
+  void toggleMic();
+  void toggleCamera();
+  Future<bool> switchCamera();
+  Future<void> toggleSpeaker();
+  Future<void> hangup();
+  Future<void> callAgain();
+  Future<void> adoptLocalMedia(MediaStreamHandle stream);
+  Future<void> close();
+  void dispose();
+}
+
 /// Cuộc gọi video 1-1: giữ một [PeerSession] khi đối phương có mặt, nhận tín
 /// hiệu, mic/cam cục bộ, mất video quá lâu. Mọi thay đổi trạng thái phiên đi
 /// qua một hàng đợi tuần tự nên không có hai thao tác chồng nhau (tạo phiên là
 /// bất đồng bộ).
-class VideoCallController extends ChangeNotifier {
+class VideoCallController extends ChangeNotifier implements ClassCall {
   new({
     required this.polite,
     required this.iceServers,
@@ -31,6 +55,7 @@ class VideoCallController extends ChangeNotifier {
     MediaStreamHandle? localMedia,
     this._audio,
     this.lostAfter = videoLostAfter,
+    this.ownsLocalMedia = true,
   }) : _send = sendSignal,
        _local = localMedia;
 
@@ -40,6 +65,10 @@ class VideoCallController extends ChangeNotifier {
   final void Function(OutgoingSignal signal) _send;
   final AudioRouter? _audio;
   final Duration lostAfter;
+
+  /// `false` khi luồng cục bộ dùng chung cho nhiều phiên (lớp nhóm): đóng/huỷ
+  /// phiên này không tắt camera/micro — chủ luồng (`GroupCallController`) tắt.
+  final bool ownsLocalMedia;
 
   MediaStreamHandle? _local;
   MediaStreamHandle? _remote;
@@ -55,23 +84,33 @@ class VideoCallController extends ChangeNotifier {
   Timer? _lostTimer;
   Future<void> _queue = Future<void>.value();
 
+  @override
   MediaStreamHandle? get localStream => _local;
   MediaStreamHandle? get remoteStream => _remote;
   PeerState get state => _state;
+  @override
   bool get hungUp => _hungUp;
+  @override
   bool get videoLost => _videoLost;
+  @override
   bool get speakerOn => _speakerOn;
 
   /// Video của mình đang mở ở thiết bị khác (server chuyển video sang máy vào
   /// sau); máy này chỉ còn bảng trắng tới khi video quay về.
+  @override
   bool get displaced => _displaced;
 
   /// Không dựng được WebRTC (thiết bị không hỗ trợ): chỉ còn bảng trắng.
+  @override
   bool get unsupported => _unsupported;
   bool get hasSession => _session != null && !_session!.isClosed;
+  @override
   bool get micOn => _local?.firstTrack(MediaKind.audio)?.enabled ?? false;
+  @override
   bool get camOn => _local?.firstTrack(MediaKind.video)?.enabled ?? false;
+  @override
   bool get hasLocalAudio => _local?.hasAudio ?? false;
+  @override
   bool get hasLocalVideo => _local?.hasVideo ?? false;
 
   /// Đang kết nối (đối phương có mặt, chưa lên hình).
@@ -214,6 +253,7 @@ class VideoCallController extends ChangeNotifier {
   }
 
   /// Gác máy: gửi `hangup`, ngừng nhận video (bảng trắng vẫn dùng được).
+  @override
   Future<void> hangup() => _enqueue(() async {
     _hungUp = true;
     await _closeSession(notify: true);
@@ -221,6 +261,7 @@ class VideoCallController extends ChangeNotifier {
   });
 
   /// Gọi lại sau khi đã gác máy.
+  @override
   Future<void> callAgain() => _enqueue(() async {
     _hungUp = false;
     if (_peerPresent) await _ensure();
@@ -229,6 +270,7 @@ class VideoCallController extends ChangeNotifier {
 
   // ---- Media cục bộ ----
 
+  @override
   void toggleMic() {
     final t = _local?.firstTrack(MediaKind.audio);
     if (t == null) return;
@@ -236,6 +278,7 @@ class VideoCallController extends ChangeNotifier {
     _notify();
   }
 
+  @override
   void toggleCamera() {
     final t = _local?.firstTrack(MediaKind.video);
     if (t == null) return;
@@ -243,9 +286,11 @@ class VideoCallController extends ChangeNotifier {
     _notify();
   }
 
+  @override
   Future<bool> switchCamera() async =>
       await _local?.firstTrack(MediaKind.video)?.switchCamera() ?? false;
 
+  @override
   Future<void> toggleSpeaker() async {
     _speakerOn = !_speakerOn;
     _notify();
@@ -255,6 +300,7 @@ class VideoCallController extends ChangeNotifier {
   /// Nhận media cấp muộn (vào lớp không media, sau đó cấp quyền). Thay track
   /// theo `kind` trong phiên đang chạy (gây đàm phán lại, perfect negotiation
   /// lo). Lỗi ném cho bên gọi để báo.
+  @override
   Future<void> adoptLocalMedia(MediaStreamHandle stream) => _enqueue(() async {
     final old = _local;
     _local = stream;
@@ -265,16 +311,19 @@ class VideoCallController extends ChangeNotifier {
         if (track != null) await session.replaceTrack(kind, track, stream);
       }
     }
-    if (old != null && old != stream) unawaited(old.stop());
+    if (ownsLocalMedia && old != null && old != stream) {
+      unawaited(old.stop());
+    }
     _notify();
   });
 
   /// Rời lớp: gửi hangup (nếu còn phiên), tắt mọi track, bỏ phiên.
+  @override
   Future<void> close() => _enqueue(() async {
     await _closeSession(notify: true);
     final s = _local;
     _local = null;
-    if (s != null) await s.stop();
+    if (ownsLocalMedia && s != null) await s.stop();
   });
 
   @override
@@ -286,7 +335,7 @@ class VideoCallController extends ChangeNotifier {
     if (s != null && !s.isClosed) unawaited(s.hangup(notify: false));
     final l = _local;
     _local = null;
-    if (l != null) unawaited(l.stop());
+    if (ownsLocalMedia && l != null) unawaited(l.stop());
     super.dispose();
   }
 }

@@ -602,6 +602,19 @@ abstract final class AppIcons {
     fontPackage: _package,
   );
 
+  static const IconData caretDown = IconData(
+    0xe136,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  /// Lớp học nhóm (Đợt 3).
+  static const IconData usersThree = IconData(
+    0xe68e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
   static const IconData handPalm = IconData(
     0xe57e,
     fontFamily: _family,

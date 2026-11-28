@@ -86,6 +86,9 @@ class _ClassroomAssistantPanelState
 
   String get _booking => widget.bookingId;
 
+  /// Lớp nhóm: không có tài liệu buổi học (ADR 0023).
+  bool get _group => _booking.startsWith(classroomAssistantGroupPrefix);
+
   @override
   void initState() {
     super.initState();
@@ -195,9 +198,12 @@ class _ClassroomAssistantPanelState
     final id = convo.value;
     final thread = id == null ? null : ref.watch(aiThreadProvider(id));
     final streaming = thread?.value?.streaming ?? false;
-    final docs = (ref.watch(aiDocumentsProvider(_booking)).value?.items ?? [])
-        .where((d) => d.status == DocumentStatus.ready)
-        .toList();
+    final docs =
+        (_group
+                ? const <LearningDocument>[]
+                : ref.watch(aiDocumentsProvider(_booking)).value?.items ?? [])
+            .where((d) => d.status == DocumentStatus.ready)
+            .toList();
     // Không cao quá phần còn lại khi bàn phím mở.
     final height = (media.size.height * .9).clamp(
       0.0,

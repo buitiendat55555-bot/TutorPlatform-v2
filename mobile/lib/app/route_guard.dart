@@ -39,6 +39,7 @@ abstract final class AppRoutes {
   static const account = '/tai-khoan';
   static const achievements = '/thanh-tich';
   static const assignments = '/bai-tap';
+  static const groupClasses = '/lop-nhom';
   static const blog = '/blog';
   static const quizBattle = '/dau-tri';
 

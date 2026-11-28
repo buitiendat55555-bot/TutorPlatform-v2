@@ -1,0 +1,244 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
+import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
+import 'package:tutorplatform/features/classroom/domain/peer_session.dart';
+import 'package:tutorplatform/features/classroom/domain/video_call_controller.dart';
+
+/// Mesh tối đa 5 người (1 gia sư + 4 học viên) ⇒ mỗi máy ≤ 4 phiên.
+const int maxMeshPeers = 4;
+
+/// Gửi tín hiệu tới đúng một người (`SendSignal` có `toUserId`).
+typedef TargetedSignalSender = void Function(
+  String toUserId,
+  OutgoingSignal signal,
+);
+
+/// Bên nhường khi va chạm offer trong một cặp: gia sư không bao giờ nhường;
+/// học viên nhường gia sư; giữa hai học viên, người có id lớn hơn nhường (hai
+/// bên tính ra cùng kết quả mà không cần trao đổi).
+bool meshPolite({
+  required String myId,
+  required String peerId,
+  required String tutorId,
+}) {
+  if (myId == tutorId) return false;
+  if (peerId == tutorId) return true;
+  return myId.compareTo(peerId) > 0;
+}
+
+/// Cuộc gọi của lớp nhóm (ADR 0023): WebRTC **mesh**, mỗi người khác trong
+/// phòng một [VideoCallController] riêng (tái dùng nguyên logic perfect
+/// negotiation của buổi 1-1) cùng chia sẻ một luồng camera/micro cục bộ. Tín
+/// hiệu có đích (`toUserId`) và được phân theo `fromUserId`.
+class GroupCallController extends ChangeNotifier implements ClassCall {
+  new({
+    required this.myId,
+    required this.tutorId,
+    required this.iceServers,
+    required this._portFactory,
+    required TargetedSignalSender sendSignal,
+    MediaStreamHandle? localMedia,
+    this._audio,
+    this.lostAfter = videoLostAfter,
+  }) : _send = sendSignal,
+       _local = localMedia;
+
+  final String myId;
+  final String tutorId;
+  final List<IceServer> iceServers;
+  final PeerPortFactory _portFactory;
+  final TargetedSignalSender _send;
+  final AudioRouter? _audio;
+  final Duration lostAfter;
+
+  final Map<String, VideoCallController> _peers = {};
+  MediaStreamHandle? _local;
+  bool _hungUp = false;
+  bool _speakerOn = true;
+  bool _disposed = false;
+
+  /// Id những người đang có phiên (theo thứ tự vào).
+  List<String> get peerIds => List.unmodifiable(_peers.keys);
+
+  /// Video của [userId] (`null` nếu chưa lên hình / không có phiên).
+  MediaStreamHandle? remoteOf(String userId) => _peers[userId]?.remoteStream;
+
+  /// Đang kết nối tới [userId] (có mặt, chưa lên hình).
+  bool connectingTo(String userId) => _peers[userId]?.connecting ?? false;
+
+  @override
+  MediaStreamHandle? get localStream => _local;
+
+  @override
+  bool get hungUp => _hungUp;
+
+  @override
+  bool get speakerOn => _speakerOn;
+
+  /// Mất hình với ít nhất một người quá lâu.
+  @override
+  bool get videoLost => _peers.values.any((c) => c.videoLost);
+
+  /// Video của mình đang mở ở thiết bị khác (server thay video sang máy kia).
+  @override
+  bool get displaced => _peers.values.any((c) => c.displaced);
+
+  @override
+  bool get unsupported => _peers.values.any((c) => c.unsupported);
+
+  @override
+  bool get micOn => _local?.firstTrack(MediaKind.audio)?.enabled ?? false;
+
+  @override
+  bool get camOn => _local?.firstTrack(MediaKind.video)?.enabled ?? false;
+
+  @override
+  bool get hasLocalAudio => _local?.hasAudio ?? false;
+
+  @override
+  bool get hasLocalVideo => _local?.hasVideo ?? false;
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  VideoCallController? _create(String peerId) {
+    if (_disposed || peerId == myId) return null;
+    final existing = _peers[peerId];
+    if (existing != null) return existing;
+    if (_peers.length >= maxMeshPeers) return null;
+    final call = VideoCallController(
+      polite: meshPolite(myId: myId, peerId: peerId, tutorId: tutorId),
+      iceServers: iceServers,
+      portFactory: _portFactory,
+      sendSignal: (s) => _send(peerId, s),
+      localMedia: _local,
+      lostAfter: lostAfter,
+      ownsLocalMedia: false,
+    )..addListener(_notify);
+    _peers[peerId] = call;
+    return call;
+  }
+
+  /// Danh sách người khác trong phòng đổi: người mới ⇒ mở phiên (trừ khi đã
+  /// gác máy), người rời ⇒ đóng phiên (không gửi hangup).
+  Future<void> setPeers(Iterable<String> ids) async {
+    final wanted = ids.where((id) => id != myId).toSet();
+    final gone = _peers.keys.where((id) => !wanted.contains(id)).toList();
+    for (final id in gone) {
+      final call = _peers.remove(id)!..removeListener(_notify);
+      await call.setPeerPresent(present: false);
+      call.dispose();
+    }
+    for (final id in wanted) {
+      final known = _peers.containsKey(id);
+      final call = _create(id);
+      if (call != null && !known) {
+        if (_hungUp) {
+          // Đã gác máy: phiên mới cũng ở trạng thái gác, chờ "Gọi lại".
+          await call.hangup();
+        }
+        await call.setPeerPresent(present: true);
+      }
+    }
+    _notify();
+  }
+
+  /// Tín hiệu từ một người trong phòng. Offer từ người chưa có phiên
+  /// (PeerJoined tới sau tín hiệu) ⇒ tạo phiên để không mất offer.
+  Future<void> handleSignal(SignalMessage message) async {
+    final from = message.fromUserId;
+    if (from == null || from == myId) return;
+    var call = _peers[from];
+    if (call == null && message.type == SignalType.offer) {
+      call = _create(from);
+      if (call == null) return;
+      await call.setPeerPresent(present: true);
+      _notify();
+    }
+    if (call == null) return;
+    await call.handleSignal(message);
+  }
+
+  @override
+  void toggleMic() {
+    final t = _local?.firstTrack(MediaKind.audio);
+    if (t == null) return;
+    t.enabled = !t.enabled;
+    _notify();
+  }
+
+  @override
+  void toggleCamera() {
+    final t = _local?.firstTrack(MediaKind.video);
+    if (t == null) return;
+    t.enabled = !t.enabled;
+    _notify();
+  }
+
+  @override
+  Future<bool> switchCamera() async =>
+      await _local?.firstTrack(MediaKind.video)?.switchCamera() ?? false;
+
+  @override
+  Future<void> toggleSpeaker() async {
+    _speakerOn = !_speakerOn;
+    _notify();
+    await _audio?.setSpeakerOn(on: _speakerOn);
+  }
+
+  /// Gác máy với cả lớp (bảng trắng vẫn dùng được).
+  @override
+  Future<void> hangup() async {
+    _hungUp = true;
+    _notify();
+    await Future.wait(_peers.values.map((c) => c.hangup()));
+    _notify();
+  }
+
+  @override
+  Future<void> callAgain() async {
+    _hungUp = false;
+    _notify();
+    await Future.wait(_peers.values.map((c) => c.callAgain()));
+    _notify();
+  }
+
+  /// Nhận media cấp muộn: thay track trong mọi phiên, tắt luồng cũ.
+  @override
+  Future<void> adoptLocalMedia(MediaStreamHandle stream) async {
+    final old = _local;
+    _local = stream;
+    for (final call in _peers.values.toList()) {
+      await call.adoptLocalMedia(stream);
+    }
+    if (old != null && old != stream) unawaited(old.stop());
+    _notify();
+  }
+
+  /// Rời lớp: hangup với từng người, tắt camera/micro.
+  @override
+  Future<void> close() async {
+    await Future.wait(_peers.values.toList().map((c) => c.close()));
+    final s = _local;
+    _local = null;
+    if (s != null) await s.stop();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    for (final call in _peers.values) {
+      call
+        ..removeListener(_notify)
+        ..dispose();
+    }
+    _peers.clear();
+    final l = _local;
+    _local = null;
+    if (l != null) unawaited(l.stop());
+    super.dispose();
+  }
+}

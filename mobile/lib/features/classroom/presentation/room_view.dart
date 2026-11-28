@@ -14,8 +14,10 @@ import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
+import 'package:tutorplatform/features/classroom/domain/classroom_assistant_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_room_controller.dart';
+import 'package:tutorplatform/features/classroom/domain/group_call_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/lecture_recorder.dart';
 import 'package:tutorplatform/features/classroom/domain/lobby_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
@@ -24,6 +26,7 @@ import 'package:tutorplatform/features/classroom/domain/video_call_controller.da
 import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/break_timer_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/classroom_assistant_sheet.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/group_video_grid.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/reaction_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/whiteboard_view.dart';
@@ -64,7 +67,10 @@ SnackBar _snack(Widget content, {SnackBarAction? action}) => SnackBar(
 
 class _RoomViewState extends ConsumerState<RoomView>
     with WidgetsBindingObserver {
-  late final VideoCallController _call;
+  /// Buổi 1-1: [VideoCallController]; lớp nhóm: [GroupCallController] (mesh).
+  late final ClassCall _call;
+  VideoCallController? _oneToOne;
+  GroupCallController? _group;
   late final ClassroomRoomController _room;
   late final BreakTimerController _breakTimer;
   late final ReactionsController _reactions;
@@ -86,17 +92,34 @@ class _RoomViewState extends ConsumerState<RoomView>
     unawaited(_wakelock.enable());
     final audio = ref.read(audioRouterProvider);
     unawaited(audio.setSpeakerOn(on: true));
-    _call = VideoCallController(
-      polite: widget.info.polite,
-      iceServers: widget.info.iceServers,
-      portFactory: ref.read(peerPortFactoryProvider),
-      sendSignal: (s) => _room.sendSignal({
-        'type': s.type.name,
-        if (s.payload != null) 'payload': s.payload,
-      }),
-      localMedia: widget.media,
-      audio: audio,
-    );
+    final info = widget.info;
+    if (info.isGroup) {
+      _call = _group = GroupCallController(
+        myId: widget.myId,
+        tutorId: info.isTutor ? widget.myId : info.counterpartId,
+        iceServers: info.iceServers,
+        portFactory: ref.read(peerPortFactoryProvider),
+        sendSignal: (to, s) => _room.sendSignal({
+          'type': s.type.name,
+          if (s.payload != null) 'payload': s.payload,
+          'toUserId': to,
+        }),
+        localMedia: widget.media,
+        audio: audio,
+      );
+    } else {
+      _call = _oneToOne = VideoCallController(
+        polite: info.polite,
+        iceServers: info.iceServers,
+        portFactory: ref.read(peerPortFactoryProvider),
+        sendSignal: (s) => _room.sendSignal({
+          'type': s.type.name,
+          if (s.payload != null) 'payload': s.payload,
+        }),
+        localMedia: widget.media,
+        audio: audio,
+      );
+    }
     final now = ref.read(nowProvider);
     _breakTimer = BreakTimerController(
       alerts: ref.read(breakAlertsFactoryProvider)(
@@ -106,7 +129,11 @@ class _RoomViewState extends ConsumerState<RoomView>
       now: now,
       notifyUntil: widget.info.canJoinUntil,
     );
-    _reactions = ReactionsController(now: now);
+    _reactions = ReactionsController(
+      now: now,
+      asTutor: info.isTutor,
+      selfId: widget.myId,
+    );
     if (widget.info.myRole == 'Tutor') {
       _lecture = LectureRecorderController(
         source: ref.read(pcmStreamSourceFactoryProvider)(),
@@ -118,11 +145,21 @@ class _RoomViewState extends ConsumerState<RoomView>
       hub: ref.read(hubManagerProvider),
       sessionId: widget.info.sessionId,
       myId: widget.myId,
-      onSignal: (m) => unawaited(_call.handleSignal(m)),
+      onSignal: (m) =>
+          unawaited(_group?.handleSignal(m) ?? _oneToOne!.handleSignal(m)),
       onPeerChanged: ({required present}) {
         // Học viên rời (mất mạng khi đang giơ tay…) ⇒ không giữ tín hiệu cũ.
         if (!present) _reactions.reset();
-        unawaited(_call.setPeerPresent(present: present));
+        unawaited(_oneToOne?.setPeerPresent(present: present));
+      },
+      onPeersChanged: (peers) {
+        final group = _group;
+        if (group == null) return;
+        final ids = {for (final p in peers) p.userId};
+        for (final id in _reactions.raisedBy) {
+          if (!ids.contains(id)) _reactions.forget(id);
+        }
+        unawaited(group.setPeers(ids));
       },
       onBreakTimer: _breakTimer.apply,
       onReaction: _reactions.receive,
@@ -171,7 +208,16 @@ class _RoomViewState extends ConsumerState<RoomView>
     }
   }
 
-  bool get _isTutor => widget.info.myRole == 'Tutor';
+  bool get _isTutor => widget.info.isTutor;
+
+  /// Tên một người trong phòng (lớp nhóm): danh sách thành viên hoặc người
+  /// đang có mặt.
+  String _nameOf(String userId) {
+    for (final p in [...widget.info.members, ..._room.peers]) {
+      if (p.userId == userId && p.fullName.isNotEmpty) return p.fullName;
+    }
+    return context.l10n.groupMemberUnknown;
+  }
 
   Future<void> _openBreakTimer() => showBreakTimerSheet(
     context,
@@ -278,7 +324,13 @@ class _RoomViewState extends ConsumerState<RoomView>
     final nav = Navigator.of(context);
     final route = classroomAssistantRoute(
       context,
-      bookingId: widget.info.bookingId,
+      bookingId: widget.info.isGroup
+          ? classroomAssistantGroupKey(
+              context.l10n.groupAssistantTitle(
+                widget.info.groupTitle ?? widget.info.subjectName,
+              ),
+            )
+          : widget.info.bookingId,
       askNow: askNow,
       lectureSessionId: lectureSessionId,
     );
@@ -449,7 +501,15 @@ class _RoomViewState extends ConsumerState<RoomView>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.classroomTitleLine(info.subjectName, info.counterpartName),
+              info.isGroup
+                  ? l10n.groupRoomTitle(
+                      info.groupTitle ?? info.subjectName,
+                      _room.peers.length + 1,
+                    )
+                  : l10n.classroomTitleLine(
+                      info.subjectName,
+                      info.counterpartName,
+                    ),
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.titleMedium,
             ),
@@ -514,12 +574,26 @@ class _RoomViewState extends ConsumerState<RoomView>
                         child: IndexedStack(
                           index: _tab,
                           children: [
-                            _VideoTab(
-                              room: _room,
-                              call: _call,
-                              info: info,
-                              onEnableDevices: _enableDevices,
-                            ),
+                            if (_group case final group?)
+                              GroupVideoGrid(
+                                room: _room,
+                                call: group,
+                                info: info,
+                                myId: widget.myId,
+                                reactions: _reactions,
+                                nameOf: _nameOf,
+                                controls: _CallControls(
+                                  call: group,
+                                  onEnableDevices: _enableDevices,
+                                ),
+                              )
+                            else
+                              _VideoTab(
+                                room: _room,
+                                call: _oneToOne!,
+                                info: info,
+                                onEnableDevices: _enableDevices,
+                              ),
                             SingleChildScrollView(
                               child: WhiteboardView(room: _room),
                             ),
@@ -544,6 +618,14 @@ class _RoomViewState extends ConsumerState<RoomView>
                       ? UnderstandingPanel(
                           reactions: _reactions,
                           studentName: info.counterpartName,
+                          nameOf: info.isGroup ? _nameOf : null,
+                          onLowerHandOf: info.isGroup
+                              ? (id) async {
+                                  if (await _room.lowerHandOf(id)) {
+                                    _reactions.lowered(id);
+                                  }
+                                }
+                              : null,
                           onLowerHand: () async {
                             if (await _room.sendReaction(
                               ReactionKind.lowerHand,
@@ -727,7 +809,7 @@ class _Banners extends ConsumerWidget {
   });
 
   final ClassroomRoomController room;
-  final VideoCallController call;
+  final ClassCall call;
   final ClassroomSessionInfo info;
   final LectureRecorderController? lecture;
 
@@ -847,8 +929,6 @@ class _VideoTab extends ConsumerWidget {
       status = null;
     }
     final showRemote = remote != null && remote.hasVideo && !call.hungUp;
-    final hasAudio = call.hasLocalAudio;
-    final hasVideo = call.hasLocalVideo;
 
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -913,59 +993,69 @@ class _VideoTab extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.md,
-            children: [
-              RoundControl(
-                icon: call.micOn
-                    ? AppIcons.microphone
-                    : AppIcons.microphoneSlash,
-                label: call.micOn
-                    ? l10n.classroomMicMute
-                    : l10n.classroomMicUnmute,
-                off: !call.micOn,
-                onPressed: hasAudio ? call.toggleMic : onEnableDevices,
-              ),
-              RoundControl(
-                icon: call.camOn
-                    ? AppIcons.videoCamera
-                    : AppIcons.videoCameraSlash,
-                label: call.camOn ? l10n.classroomCamOff : l10n.classroomCamOn,
-                off: !call.camOn,
-                onPressed: hasVideo ? call.toggleCamera : onEnableDevices,
-              ),
-              RoundControl(
-                icon: AppIcons.cameraRotate,
-                label: l10n.classroomSwitchCamera,
-                onPressed: hasVideo ? () => call.switchCamera().ignore() : null,
-              ),
-              RoundControl(
-                icon: AppIcons.speakerHigh,
-                label: call.speakerOn
-                    ? l10n.classroomSpeakerOff
-                    : l10n.classroomSpeakerOn,
-                off: !call.speakerOn,
-                onPressed: () => call.toggleSpeaker().ignore(),
-              ),
-              if (call.hungUp)
-                RoundControl(
-                  icon: AppIcons.videoCamera,
-                  label: l10n.classroomCallAgain,
-                  onPressed: () => call.callAgain().ignore(),
-                )
-              else
-                RoundControl(
-                  icon: AppIcons.phoneDisconnect,
-                  label: l10n.classroomHangup,
-                  danger: true,
-                  onPressed: () => call.hangup().ignore(),
-                ),
-            ],
-          ),
+          _CallControls(call: call, onEnableDevices: onEnableDevices),
         ],
       ),
+    );
+  }
+}
+
+/// Hàng nút mic/camera/loa/gác máy (dùng chung buổi 1-1 và lớp nhóm).
+class _CallControls extends StatelessWidget {
+  const new({required this.call, required this.onEnableDevices});
+
+  final ClassCall call;
+  final VoidCallback onEnableDevices;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final hasAudio = call.hasLocalAudio;
+    final hasVideo = call.hasLocalVideo;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.md,
+      children: [
+        RoundControl(
+          icon: call.micOn ? AppIcons.microphone : AppIcons.microphoneSlash,
+          label: call.micOn ? l10n.classroomMicMute : l10n.classroomMicUnmute,
+          off: !call.micOn,
+          onPressed: hasAudio ? call.toggleMic : onEnableDevices,
+        ),
+        RoundControl(
+          icon: call.camOn ? AppIcons.videoCamera : AppIcons.videoCameraSlash,
+          label: call.camOn ? l10n.classroomCamOff : l10n.classroomCamOn,
+          off: !call.camOn,
+          onPressed: hasVideo ? call.toggleCamera : onEnableDevices,
+        ),
+        RoundControl(
+          icon: AppIcons.cameraRotate,
+          label: l10n.classroomSwitchCamera,
+          onPressed: hasVideo ? () => call.switchCamera().ignore() : null,
+        ),
+        RoundControl(
+          icon: AppIcons.speakerHigh,
+          label: call.speakerOn
+              ? l10n.classroomSpeakerOff
+              : l10n.classroomSpeakerOn,
+          off: !call.speakerOn,
+          onPressed: () => call.toggleSpeaker().ignore(),
+        ),
+        if (call.hungUp)
+          RoundControl(
+            icon: AppIcons.videoCamera,
+            label: l10n.classroomCallAgain,
+            onPressed: () => call.callAgain().ignore(),
+          )
+        else
+          RoundControl(
+            icon: AppIcons.phoneDisconnect,
+            label: l10n.classroomHangup,
+            danger: true,
+            onPressed: () => call.hangup().ignore(),
+          ),
+      ],
     );
   }
 }
@@ -973,7 +1063,7 @@ class _VideoTab extends ConsumerWidget {
 class _SelfView extends StatelessWidget {
   const new({required this.call, required this.view});
 
-  final VideoCallController call;
+  final ClassCall call;
   final VideoViewBuilder view;
 
   @override

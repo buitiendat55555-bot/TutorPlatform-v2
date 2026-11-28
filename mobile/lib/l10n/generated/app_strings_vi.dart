@@ -4185,4 +4185,162 @@ class AppStringsVi extends AppStrings {
   @override
   String get notUnderstoodQuestion =>
       'Em chưa hiểu phần thầy/cô vừa giảng. Giải thích lại giúp em từng bước nhé.';
+
+  @override
+  String get groupMemberUnknown => 'Thành viên lớp';
+
+  @override
+  String groupRoomTitle(String title, int count) {
+    return '$title · $count người';
+  }
+
+  @override
+  String get groupTileCameraOff => 'Chưa bật camera';
+
+  @override
+  String get groupTileAbsent => 'Chưa vào lớp';
+
+  @override
+  String get groupTileTutor => 'Gia sư';
+
+  @override
+  String get groupTileHand => 'đang giơ tay';
+
+  @override
+  String get groupClassesTitle => 'Lớp học nhóm';
+
+  @override
+  String get groupClassesIntroStudent =>
+      'Học cùng 2–4 bạn với một gia sư. Đặt chỗ trước giờ học, đến giờ vào phòng như buổi 1-1.';
+
+  @override
+  String get groupClassesIntroTutor =>
+      'Mở lớp cho 2–4 học viên cùng lúc. Học viên đặt chỗ, bạn dạy tất cả trong một phòng chung.';
+
+  @override
+  String get groupClassesTabOpen => 'Đang mở';
+
+  @override
+  String get groupClassesTabMine => 'Lớp của tôi';
+
+  @override
+  String get groupClassesEmptyOpen => 'Chưa có lớp nhóm nào sắp diễn ra.';
+
+  @override
+  String get groupClassesEmptyMine => 'Bạn chưa có lớp nhóm nào.';
+
+  @override
+  String groupClassSeats(int left, int capacity) {
+    return 'Còn $left/$capacity chỗ';
+  }
+
+  @override
+  String get groupClassFull => 'Đã đủ chỗ';
+
+  @override
+  String groupClassPrice(String price) {
+    return '$price / học viên';
+  }
+
+  @override
+  String get groupClassFree => 'Miễn phí';
+
+  @override
+  String groupClassBy(String name) {
+    return 'Gia sư $name';
+  }
+
+  @override
+  String get groupClassEnroll => 'Đặt chỗ';
+
+  @override
+  String get groupClassLeave => 'Huỷ chỗ';
+
+  @override
+  String get groupClassJoin => 'Vào lớp';
+
+  @override
+  String get groupClassCancel => 'Huỷ lớp';
+
+  @override
+  String get groupClassCancelled => 'Đã huỷ';
+
+  @override
+  String get groupClassEnrolled =>
+      'Đã đặt chỗ. Bạn vào lớp được từ 15 phút trước giờ học.';
+
+  @override
+  String get groupClassLeft => 'Đã huỷ chỗ.';
+
+  @override
+  String get groupClassCancelTitle => 'Huỷ lớp nhóm?';
+
+  @override
+  String get groupClassCancelBody =>
+      'Học viên đã đặt chỗ sẽ nhận thông báo lớp bị huỷ.';
+
+  @override
+  String get groupClassKeep => 'Giữ lớp';
+
+  @override
+  String groupClassStudents(String names) {
+    return 'Học viên: $names';
+  }
+
+  @override
+  String get groupClassNoStudents => 'Chưa có học viên đặt chỗ.';
+
+  @override
+  String get groupClassCreate => 'Mở lớp';
+
+  @override
+  String get groupClassCreateTitle => 'Mở lớp học nhóm';
+
+  @override
+  String get groupClassFieldTitle => 'Tên lớp';
+
+  @override
+  String get groupClassFieldDescription => 'Mô tả (không bắt buộc)';
+
+  @override
+  String get groupClassFieldSubject => 'Môn học';
+
+  @override
+  String get groupClassFieldDate => 'Ngày học';
+
+  @override
+  String get groupClassFieldTime => 'Giờ bắt đầu';
+
+  @override
+  String get groupClassFieldDuration => 'Thời lượng';
+
+  @override
+  String groupClassMinutes(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get groupClassFieldCapacity => 'Số học viên tối đa';
+
+  @override
+  String get groupClassFieldPrice => 'Học phí mỗi học viên (đồng)';
+
+  @override
+  String get groupClassPriceNote =>
+      'Đợt này ứng dụng chỉ hiển thị học phí, chưa thu tiền lớp nhóm.';
+
+  @override
+  String get groupClassTitleRequired => 'Nhập tên lớp (tối đa 120 ký tự).';
+
+  @override
+  String get groupClassPriceInvalid =>
+      'Học phí là số nguyên từ 0 đến 5.000.000 đồng.';
+
+  @override
+  String get groupClassCreated => 'Đã mở lớp.';
+
+  @override
+  String groupAssistantTitle(String title) {
+    return 'Lớp nhóm: $title';
+  }
 }

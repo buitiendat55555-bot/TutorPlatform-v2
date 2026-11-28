@@ -7388,6 +7388,282 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Em chưa hiểu phần thầy/cô vừa giảng. Giải thích lại giúp em từng bước nhé.'**
   String get notUnderstoodQuestion;
+
+  /// No description provided for @groupMemberUnknown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên lớp'**
+  String get groupMemberUnknown;
+
+  /// No description provided for @groupRoomTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'{title} · {count} người'**
+  String groupRoomTitle(String title, int count);
+
+  /// No description provided for @groupTileCameraOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa bật camera'**
+  String get groupTileCameraOff;
+
+  /// No description provided for @groupTileAbsent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa vào lớp'**
+  String get groupTileAbsent;
+
+  /// No description provided for @groupTileTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư'**
+  String get groupTileTutor;
+
+  /// No description provided for @groupTileHand.
+  ///
+  /// In vi, this message translates to:
+  /// **'đang giơ tay'**
+  String get groupTileHand;
+
+  /// No description provided for @groupClassesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp học nhóm'**
+  String get groupClassesTitle;
+
+  /// No description provided for @groupClassesIntroStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học cùng 2–4 bạn với một gia sư. Đặt chỗ trước giờ học, đến giờ vào phòng như buổi 1-1.'**
+  String get groupClassesIntroStudent;
+
+  /// No description provided for @groupClassesIntroTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lớp cho 2–4 học viên cùng lúc. Học viên đặt chỗ, bạn dạy tất cả trong một phòng chung.'**
+  String get groupClassesIntroTutor;
+
+  /// No description provided for @groupClassesTabOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mở'**
+  String get groupClassesTabOpen;
+
+  /// No description provided for @groupClassesTabMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp của tôi'**
+  String get groupClassesTabMine;
+
+  /// No description provided for @groupClassesEmptyOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lớp nhóm nào sắp diễn ra.'**
+  String get groupClassesEmptyOpen;
+
+  /// No description provided for @groupClassesEmptyMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa có lớp nhóm nào.'**
+  String get groupClassesEmptyMine;
+
+  /// No description provided for @groupClassSeats.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {left}/{capacity} chỗ'**
+  String groupClassSeats(int left, int capacity);
+
+  /// No description provided for @groupClassFull.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đủ chỗ'**
+  String get groupClassFull;
+
+  /// No description provided for @groupClassPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'{price} / học viên'**
+  String groupClassPrice(String price);
+
+  /// No description provided for @groupClassFree.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miễn phí'**
+  String get groupClassFree;
+
+  /// No description provided for @groupClassBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư {name}'**
+  String groupClassBy(String name);
+
+  /// No description provided for @groupClassEnroll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt chỗ'**
+  String get groupClassEnroll;
+
+  /// No description provided for @groupClassLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ chỗ'**
+  String get groupClassLeave;
+
+  /// No description provided for @groupClassJoin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào lớp'**
+  String get groupClassJoin;
+
+  /// No description provided for @groupClassCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ lớp'**
+  String get groupClassCancel;
+
+  /// No description provided for @groupClassCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get groupClassCancelled;
+
+  /// No description provided for @groupClassEnrolled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đặt chỗ. Bạn vào lớp được từ 15 phút trước giờ học.'**
+  String get groupClassEnrolled;
+
+  /// No description provided for @groupClassLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ chỗ.'**
+  String get groupClassLeft;
+
+  /// No description provided for @groupClassCancelTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ lớp nhóm?'**
+  String get groupClassCancelTitle;
+
+  /// No description provided for @groupClassCancelBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên đã đặt chỗ sẽ nhận thông báo lớp bị huỷ.'**
+  String get groupClassCancelBody;
+
+  /// No description provided for @groupClassKeep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ lớp'**
+  String get groupClassKeep;
+
+  /// No description provided for @groupClassStudents.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên: {names}'**
+  String groupClassStudents(String names);
+
+  /// No description provided for @groupClassNoStudents.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có học viên đặt chỗ.'**
+  String get groupClassNoStudents;
+
+  /// No description provided for @groupClassCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lớp'**
+  String get groupClassCreate;
+
+  /// No description provided for @groupClassCreateTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lớp học nhóm'**
+  String get groupClassCreateTitle;
+
+  /// No description provided for @groupClassFieldTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên lớp'**
+  String get groupClassFieldTitle;
+
+  /// No description provided for @groupClassFieldDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả (không bắt buộc)'**
+  String get groupClassFieldDescription;
+
+  /// No description provided for @groupClassFieldSubject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Môn học'**
+  String get groupClassFieldSubject;
+
+  /// No description provided for @groupClassFieldDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày học'**
+  String get groupClassFieldDate;
+
+  /// No description provided for @groupClassFieldTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ bắt đầu'**
+  String get groupClassFieldTime;
+
+  /// No description provided for @groupClassFieldDuration.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời lượng'**
+  String get groupClassFieldDuration;
+
+  /// No description provided for @groupClassMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút'**
+  String groupClassMinutes(int minutes);
+
+  /// No description provided for @groupClassFieldCapacity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số học viên tối đa'**
+  String get groupClassFieldCapacity;
+
+  /// No description provided for @groupClassFieldPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học phí mỗi học viên (đồng)'**
+  String get groupClassFieldPrice;
+
+  /// No description provided for @groupClassPriceNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đợt này ứng dụng chỉ hiển thị học phí, chưa thu tiền lớp nhóm.'**
+  String get groupClassPriceNote;
+
+  /// No description provided for @groupClassTitleRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên lớp (tối đa 120 ký tự).'**
+  String get groupClassTitleRequired;
+
+  /// No description provided for @groupClassPriceInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học phí là số nguyên từ 0 đến 5.000.000 đồng.'**
+  String get groupClassPriceInvalid;
+
+  /// No description provided for @groupClassCreated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã mở lớp.'**
+  String get groupClassCreated;
+
+  /// No description provided for @groupAssistantTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp nhóm: {title}'**
+  String groupAssistantTitle(String title);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

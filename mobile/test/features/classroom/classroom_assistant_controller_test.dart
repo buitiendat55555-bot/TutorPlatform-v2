@@ -9,12 +9,13 @@ import 'package:tutorplatform/features/classroom/domain/classroom_assistant_cont
 
 class _MockRepo extends Mock implements AiRepository;
 
-AiConversation _conv(String id, {String? bookingId}) => AiConversation(
-  id: id,
-  title: id,
-  lastMessageAt: DateTime.utc(2030),
-  bookingId: bookingId,
-);
+AiConversation _conv(String id, {String? bookingId, String? title}) =>
+    AiConversation(
+      id: id,
+      title: title ?? id,
+      lastMessageAt: DateTime.utc(2030),
+      bookingId: bookingId,
+    );
 
 PagedResult<AiConversation> _page(
   List<AiConversation> items, {
@@ -75,4 +76,36 @@ void main() {
     final c = _container(repo);
     expect(await c.read(classroomAssistantProvider('bk').future), isNull);
   });
+
+  test(
+    'lớp nhóm: hội thoại riêng không gắn booking, nhận lại theo tên',
+    () async {
+      final key = classroomAssistantGroupKey('Lớp nhóm: Ôn tập');
+      final repo = _MockRepo();
+      when(() => repo.conversations(page: 1, pageSize: 20)).thenAnswer(
+        (_) async => _page([
+          // Cùng tên nhưng gắn booking ⇒ không phải của lớp nhóm.
+          _conv('b', bookingId: 'bk', title: 'Lớp nhóm: Ôn tập'),
+        ]),
+      );
+      when(() => repo.createConversation(title: 'Lớp nhóm: Ôn tập'))
+          .thenAnswer((_) async => _conv('g', title: 'Lớp nhóm: Ôn tập'));
+      final c = _container(repo);
+      final sub = c.listen(classroomAssistantProvider(key), (_, _) {});
+      addTearDown(sub.close);
+      expect(await c.read(classroomAssistantProvider(key).future), isNull);
+      expect(
+        await c.read(classroomAssistantProvider(key).notifier).ensure(),
+        'g',
+      );
+      verify(() => repo.createConversation(title: 'Lớp nhóm: Ôn tập'))
+          .called(1);
+
+      when(
+        () => repo.conversations(page: 1, pageSize: 20),
+      ).thenAnswer((_) async => _page([_conv('g', title: 'Lớp nhóm: Ôn tập')]));
+      final again = _container(repo);
+      expect(await again.read(classroomAssistantProvider(key).future), 'g');
+    },
+  );
 }

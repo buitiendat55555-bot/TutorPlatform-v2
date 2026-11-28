@@ -40,6 +40,10 @@ class ClassroomSessionInfo {
     required this.canJoinUntil,
     required this.canJoinNow,
     this.fallbackMeetingUrl,
+    this.isGroup = false,
+    this.groupTitle,
+    this.capacity = 1,
+    this.members = const [],
   });
 
   factory fromJson(Map<String, Object?> json) {
@@ -60,6 +64,13 @@ class ClassroomSessionInfo {
       canJoinFrom: DateTime.parse(json['canJoinFrom']! as String).toUtc(),
       canJoinUntil: DateTime.parse(json['canJoinUntil']! as String).toUtc(),
       canJoinNow: json['canJoinNow'] as bool? ?? false,
+      isGroup: json['isGroup'] as bool? ?? false,
+      groupTitle: json['groupTitle'] as String?,
+      capacity: (json['capacity'] as num?)?.toInt() ?? 1,
+      members: ((json['members'] as List?) ?? const [])
+          .whereType<Map<Object?, Object?>>()
+          .map((m) => Participant.fromJson(m.cast<String, Object?>()))
+          .toList(),
     );
   }
 
@@ -78,6 +89,16 @@ class ClassroomSessionInfo {
   final DateTime canJoinFrom;
   final DateTime canJoinUntil;
   final bool canJoinNow;
+
+  /// Buổi học nhóm (Đợt 3): phòng WebRTC mesh, `bookingId` rỗng.
+  final bool isGroup;
+  final String? groupTitle;
+  final int capacity;
+
+  /// Gia sư + học viên đang giữ chỗ (lớp nhóm); buổi 1-1 có thể rỗng.
+  final List<Participant> members;
+
+  bool get isTutor => myRole == 'Tutor';
 
   /// Học viên nhường khi va chạm offer (perfect negotiation), gia sư không.
   bool get polite => myRole != 'Tutor';
@@ -115,8 +136,11 @@ enum SignalType {
 /// Tín hiệu nhận từ đối phương.
 @immutable
 class SignalMessage {
-  const new({required this.type, this.payload});
+  const new({required this.type, this.payload, this.fromUserId});
 
   final SignalType type;
   final Object? payload;
+
+  /// Người gửi (lớp nhóm: mỗi người một phiên mesh).
+  final String? fromUserId;
 }

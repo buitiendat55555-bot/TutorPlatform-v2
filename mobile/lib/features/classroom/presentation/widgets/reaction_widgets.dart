@@ -137,12 +137,20 @@ class UnderstandingPanel extends StatelessWidget {
     required this.reactions,
     required this.studentName,
     required this.onLowerHand,
+    this.nameOf,
+    this.onLowerHandOf,
     super.key,
   });
 
   final ReactionsController reactions;
   final String studentName;
   final VoidCallback onLowerHand;
+
+  /// Lớp nhóm: tên học viên theo id (dòng "… đang giơ tay" cho từng người).
+  final String Function(String userId)? nameOf;
+
+  /// Lớp nhóm: hạ tay đúng một học viên. Có giá trị ⇒ mỗi người một dòng.
+  final void Function(String userId)? onLowerHandOf;
 
   @override
   Widget build(BuildContext context) {
@@ -176,45 +184,79 @@ class UnderstandingPanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (reactions.handRaised)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: Material(
-              color: colors.accent.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(AppRadius.control),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.control),
-                onTap: () {
-                  unawaited(HapticFeedback.selectionClick());
-                  onLowerHand();
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.sm,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(AppIcons.hand, color: colors.accent),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          l10n.handRaisedBanner(studentName),
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                      ),
-                      Text(
-                        l10n.reactLowerHand,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: scheme.primary,
-                        ),
-                      ),
-                    ],
+        if (onLowerHandOf case final lowerOf?)
+          for (final id in reactions.raisedBy)
+            _handRow(
+              context,
+              nameOf?.call(id) ?? studentName,
+              () => lowerOf(id),
+            )
+        else if (reactions.handRaised)
+          _handRow(context, studentName, onLowerHand),
+        _meter(context, level, color, valueText, reduce),
+      ],
+    );
+  }
+
+  Widget _handRow(BuildContext context, String name, VoidCallback onLower) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = context.appColors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Material(
+        color: colors.accent.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          onTap: () {
+            unawaited(HapticFeedback.selectionClick());
+            onLower();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                Icon(AppIcons.hand, color: colors.accent),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    l10n.handRaisedBanner(name),
+                    style: theme.textTheme.bodyMedium,
                   ),
                 ),
-              ),
+                Text(
+                  l10n.reactLowerHand,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: scheme.primary,
+                  ),
+                ),
+              ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _meter(
+    BuildContext context,
+    double? level,
+    Color color,
+    String valueText,
+    bool reduce,
+  ) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = context.appColors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         Semantics(
           label: '${l10n.meterTitle}: $valueText',
           excludeSemantics: true,

@@ -19,6 +19,7 @@ import 'package:tutorplatform/features/assignments/presentation/widgets/assignme
 import 'package:tutorplatform/features/blog/presentation/widgets/blog_entry.dart';
 import 'package:tutorplatform/features/chat/data/attachment_services.dart';
 import 'package:tutorplatform/features/gamification/presentation/widgets/level_chip.dart';
+import 'package:tutorplatform/features/group_classes/presentation/widgets/group_classes_entry.dart';
 import 'package:tutorplatform/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
@@ -226,6 +227,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             const LevelChip(),
             const SizedBox(height: AppSpacing.md),
             AssignmentsEntry(forTutor: auth.activeRole == AppRole.tutor),
+            const SizedBox(height: AppSpacing.md),
+            const GroupClassesEntry(),
             const SizedBox(height: AppSpacing.md),
             const BlogEntry(),
             const SizedBox(height: AppSpacing.xl),

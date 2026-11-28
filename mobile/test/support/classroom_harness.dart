@@ -22,10 +22,29 @@ import 'test_backend.dart';
 final classroomFrom = DateTime.utc(2030, 1, 7, 11, 45);
 final classroomStart = DateTime.utc(2030, 1, 7, 12);
 
+/// Id người đăng nhập trong harness (`authJson`).
+const String classroomMeId = '11111111-1111-1111-1111-111111111111';
+
 Map<String, Object?> classroomSessionJson({
   bool canJoinNow = true,
   String myRole = 'Student',
+  bool group = false,
 }) => {
+  if (group) ...{
+    'isGroup': true,
+    'groupTitle': 'Ôn tập phương trình',
+    'capacity': 4,
+    'members': [
+      {
+        'userId': myRole == 'Tutor' ? classroomMeId : 'peer-1',
+        'fullName': myRole == 'Tutor' ? 'Nguyễn Minh Anh' : 'Nguyễn Thị Hoa',
+      },
+      {'userId': 'lan', 'fullName': 'Trần Lan'},
+      {'userId': 'minh', 'fullName': 'Lê Minh'},
+      if (myRole != 'Tutor')
+        {'userId': classroomMeId, 'fullName': 'Nguyễn Minh Anh'},
+    ],
+  },
   'sessionId': 's-1',
   'bookingId': 'b-1',
   'subjectName': 'Toán',
@@ -54,6 +73,7 @@ class ClassroomHarness {
     PermissionResult? microphoneAfter,
     bool canJoinNow = true,
     String role = 'Student',
+    bool group = false,
     this.now,
     this.videoView,
   }) : gateway = FakePermissionGateway(
@@ -68,7 +88,11 @@ class ClassroomHarness {
       ..on(
         'GET /api/classroom/sessions/s-1',
         (_) => jsonBody(
-          classroomSessionJson(canJoinNow: canJoinNow, myRole: role),
+          classroomSessionJson(
+            canJoinNow: canJoinNow,
+            myRole: role,
+            group: group,
+          ),
         ),
       );
   }
@@ -77,6 +101,10 @@ class ClassroomHarness {
   final FakeMediaSource source = FakeMediaSource();
   final TestBackend backend;
   final FakePeerPort port = FakePeerPort();
+
+  /// `true`: mỗi phiên WebRTC một cổng riêng (lớp nhóm, mesh) — lưu ở [ports].
+  bool multiPort = false;
+  final List<FakePeerPort> ports = [];
   final DateTime? now;
 
   /// Thay khung video (ảnh chụp dùng nền màu thay vì chữ).
@@ -94,7 +122,12 @@ class ClassroomHarness {
   List<Override> get overrides => [
     permissionGatewayProvider.overrideWithValue(gateway),
     localMediaSourceProvider.overrideWithValue(source),
-    peerPortFactoryProvider.overrideWithValue((_) async => port),
+    peerPortFactoryProvider.overrideWithValue((_) async {
+      if (!multiPort) return port;
+      final p = FakePeerPort();
+      ports.add(p);
+      return p;
+    }),
     audioRouterProvider.overrideWithValue(FakeAudioRouter()),
     videoViewBuilderProvider.overrideWithValue(
       videoView ??

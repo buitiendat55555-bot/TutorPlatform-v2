@@ -32,6 +32,7 @@ import 'package:tutorplatform/features/chat/presentation/chat_screen.dart';
 import 'package:tutorplatform/features/chat/presentation/conversations_screen.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_screen.dart';
 import 'package:tutorplatform/features/gamification/presentation/achievements_screen.dart';
+import 'package:tutorplatform/features/group_classes/presentation/group_classes_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
 import 'package:tutorplatform/features/notifications/presentation/notifications_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_result_screen.dart';
@@ -200,6 +201,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/dau-tri/tran/:matchId',
         builder: (context, state) =>
             BattleScreen(matchId: state.pathParameters['matchId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.groupClasses,
+        builder: (context, state) => const GroupClassesScreen(),
       ),
       GoRoute(
         path: AppRoutes.assignments,

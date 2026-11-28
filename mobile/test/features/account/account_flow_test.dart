@@ -67,6 +67,9 @@ void main() {
       final backend = _signedIn(['Student']);
       final c = await pumpApp(tester, backend: backend, location: '/tai-khoan');
 
+      // Trang tài khoản dài hơn màn hình (thêm mục Lớp học nhóm): cuộn tới nút.
+      await tester.ensureVisible(find.text('Đăng xuất'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Đăng xuất'));
       await tester.pumpAndSettle();
 

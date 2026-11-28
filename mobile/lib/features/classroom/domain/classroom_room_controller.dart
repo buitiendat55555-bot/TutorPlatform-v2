@@ -43,8 +43,10 @@ class ClassroomRoomController extends ChangeNotifier {
     required this._onPeerChanged,
     void Function(BreakTimerConfig config)? onBreakTimer,
     void Function(ClassReaction reaction)? onReaction,
+    void Function(List<Participant> peers)? onPeersChanged,
     DateTime Function()? now,
   }) : _onBreakTimer = onBreakTimer ?? _ignore,
+       _onPeersChanged = onPeersChanged ?? _ignore,
        _onReaction = onReaction ?? _ignore,
        _now = now ?? DateTime.now {
     board = WhiteboardState(
@@ -62,6 +64,7 @@ class ClassroomRoomController extends ChangeNotifier {
   final void Function({required bool present}) _onPeerChanged;
   final void Function(BreakTimerConfig config) _onBreakTimer;
   final void Function(ClassReaction reaction) _onReaction;
+  final void Function(List<Participant> peers) _onPeersChanged;
   final DateTime Function() _now;
 
   static void _ignore(Object? _) {}
@@ -78,7 +81,7 @@ class ClassroomRoomController extends ChangeNotifier {
   bool _saving = false;
   Object? _joinError;
   String? _endedCode;
-  Participant? _peer;
+  final Map<String, Participant> _peers = {};
   bool _lectureRecording = false;
 
   Stream<RoomNotice> get notices => _notices.stream;
@@ -88,7 +91,17 @@ class ClassroomRoomController extends ChangeNotifier {
 
   /// Mã lỗi khiến buổi học không còn vào được (nếu có).
   String? get endedCode => _endedCode;
-  Participant? get peer => _peer;
+
+  /// Người khác đầu tiên trong phòng (buổi 1-1: đối phương).
+  Participant? get peer => _peers.values.firstOrNull;
+
+  /// Mọi người khác đang trong phòng, theo thứ tự vào (lớp nhóm).
+  List<Participant> get peers => List.unmodifiable(_peers.values);
+
+  void _peersChanged() {
+    _onPeerChanged(present: _peers.isNotEmpty);
+    _onPeersChanged(peers);
+  }
 
   /// Gia sư đang bật ghi lời giảng (hiện dải "Đang ghi" cho cả hai bên).
   bool get lectureRecording => _lectureRecording;
@@ -121,21 +134,22 @@ class ClassroomRoomController extends ChangeNotifier {
     on('PeerJoined', (e) {
       final id = e['userId'];
       if (id is! String || id == myId) return;
-      _peer = Participant(
+      final p = Participant(
         userId: id,
         fullName: (e['fullName'] as String?) ?? '',
       );
-      _emit(RoomNotice(RoomNoticeKind.peerJoined, name: _peer!.fullName));
-      _onPeerChanged(present: true);
+      _peers[id] = p;
+      _emit(RoomNotice(RoomNoticeKind.peerJoined, name: p.fullName));
+      _peersChanged();
       _notify();
     });
     on('PeerLeft', (e) {
-      if (e['userId'] == myId) return;
-      final p = _peer;
+      final id = e['userId'];
+      if (id == myId) return;
+      final p = _peers.remove(id);
       if (p == null) return;
-      _peer = null;
       _emit(RoomNotice(RoomNoticeKind.peerLeft, name: p.fullName));
-      _onPeerChanged(present: false);
+      _peersChanged();
       _notify();
     });
     on('StrokeDrawn', (e) {
@@ -148,7 +162,7 @@ class ClassroomRoomController extends ChangeNotifier {
     });
     on('BoardCleared', (e) {
       board.clear();
-      _emit(RoomNotice(RoomNoticeKind.boardCleared, name: _peer?.fullName));
+      _emit(RoomNotice(RoomNoticeKind.boardCleared, name: peer?.fullName));
     });
     on('LectureRecordingChanged', (e) {
       final recording = e['recording'];
@@ -170,7 +184,14 @@ class ClassroomRoomController extends ChangeNotifier {
       if (e['fromUserId'] == myId) return;
       final type = SignalType.parse(e['type']);
       if (type != null) {
-        _onSignal(SignalMessage(type: type, payload: e['payload']));
+        final from = e['fromUserId'];
+        _onSignal(
+          SignalMessage(
+            type: type,
+            payload: e['payload'],
+            fromUserId: from is String ? from : null,
+          ),
+        );
       }
     });
 
@@ -207,7 +228,9 @@ class ClassroomRoomController extends ChangeNotifier {
           .whereType<Map<Object?, Object?>>()
           .map((p) => Participant.fromJson(p.cast<String, Object?>()))
           .where((p) => p.userId != myId);
-      _peer = others.firstOrNull;
+      _peers
+        ..clear()
+        ..addEntries(others.map((p) => MapEntry(p.userId, p)));
       _lectureRecording = map['lectureRecording'] == true;
       final timer = BreakTimerConfig.tryParse(
         map['breakTimer'],
@@ -216,7 +239,7 @@ class ClassroomRoomController extends ChangeNotifier {
       if (timer != null) _onBreakTimer(timer);
       _joined = true;
       _joinError = null;
-      _onPeerChanged(present: _peer != null);
+      _peersChanged();
     } on Object catch (e) {
       if (_disposed) return;
       final code = realtimeErrorCode(e);
@@ -344,6 +367,20 @@ class ClassroomRoomController extends ChangeNotifier {
       await _hub.invoke(HubName.classroom, 'SendReaction', [
         sessionId,
         kind.wire,
+      ]);
+      return true;
+    } on Object catch (e) {
+      _fail(e, quiet: realtimeErrorCode(e) == 'classroom.rate_limited');
+      return false;
+    }
+  }
+
+  /// Lớp nhóm: gia sư hạ tay một học viên.
+  Future<bool> lowerHandOf(String studentId) async {
+    try {
+      await _hub.invoke(HubName.classroom, 'LowerHandOf', [
+        sessionId,
+        studentId,
       ]);
       return true;
     } on Object catch (e) {
