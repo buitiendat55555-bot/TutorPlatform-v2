@@ -3,8 +3,10 @@
  * **đậm**, `code`, khối ``` cuộn ngang, `[n]` thành nút trích dẫn. URL trong câu trả lời
  * hiện thành CHỮ THƯỜNG, không bấm được (review M1): model có thể bịa hoặc bị tài liệu chèn link lừa đảo
  * (prompt injection); URL vẫn được nhận diện để `[n]`/`**` bên trong nó không bị hiểu nhầm.
- * Dựng thẳng React element — KHÔNG `dangerouslySetInnerHTML`, không thư viện HTML: mọi ký tự
- * (`<img onerror=…>`) đều hiện thành chữ. Công thức hiện nguyên văn (KaTeX là backlog).
+ * Dựng thẳng React element, không thư viện HTML: mọi ký tự (`<img onerror=…>`) đều hiện thành chữ.
+ * Công thức (Đợt 3, prompt `system-tutor` v3) nhận giống app: `$…$`, `\(…\)` trong câu; `$$…$$`, `\[…\]` một dòng
+ * hoặc nhiều dòng. Chỉ chuỗi công thức đi qua KaTeX (`trust: false`, xem `MathTex.tsx`); dấu chưa đóng (đang
+ * stream) giữ nguyên là chữ.
  */
 
 export type Block =
@@ -12,10 +14,15 @@ export type Block =
   | { kind: 'ul'; items: string[] }
   | { kind: 'ol'; items: string[]; start: number }
   | { kind: 'code'; text: string }
+  | { kind: 'math'; tex: string }
 
 const UL = /^\s*[-*•]\s+(.*)$/
 const OL = /^\s*(\d{1,3})[.)]\s+(.*)$/
 const FENCE = /^\s*```/
+/** Một dòng là công thức khối: `$$…$$` hoặc `\[…\]`. */
+const MATH_LINE = /^\s*(?:\$\$(.+)\$\$|\\\[(.+)\\\])\s*$/
+/** Dòng mở/đóng công thức khối nhiều dòng. */
+const isMathFence = (line: string) => ['$$', '\\[', '\\]'].includes(line.trim())
 
 export function parseBlocks(source: string): Block[] {
   const lines = source.replace(/\r\n?/g, '\n').split('\n')
@@ -29,6 +36,27 @@ export function parseBlocks(source: string): Block[] {
       while (i < lines.length && !FENCE.test(lines[i]!)) body.push(lines[i++]!)
       i++ // bỏ dòng ``` đóng (hoặc hết chuỗi khi đang stream dở)
       blocks.push({ kind: 'code', text: body.join('\n') })
+      continue
+    }
+    const single = MATH_LINE.exec(line)
+    if (single) {
+      blocks.push({ kind: 'math', tex: (single[1] ?? single[2]!).trim() })
+      i++
+      continue
+    }
+    // `\]` đứng một mình khi không có khối đang mở: coi là chữ thường.
+    if (isMathFence(line) && line.trim() !== '\\]') {
+      const body: string[] = []
+      let j = i + 1
+      while (j < lines.length && !isMathFence(lines[j]!)) body.push(lines[j++]!)
+      if (j < lines.length) {
+        blocks.push({ kind: 'math', tex: body.join('\n').trim() })
+        i = j + 1
+      } else {
+        // Chưa đóng (đang stream): hiện như chữ, chờ dấu đóng.
+        if (body.length > 0) blocks.push({ kind: 'p', lines: body })
+        i = lines.length
+      }
       continue
     }
     if (line.trim() === '') {
@@ -53,6 +81,8 @@ export function parseBlocks(source: string): Block[] {
       i < lines.length &&
       lines[i]!.trim() !== '' &&
       !FENCE.test(lines[i]!) &&
+      !MATH_LINE.test(lines[i]!) &&
+      !isMathFence(lines[i]!) &&
       !UL.test(lines[i]!) &&
       !OL.test(lines[i]!)
     )
@@ -67,10 +97,14 @@ export type Inline =
   | { kind: 'strong'; children: Inline[] }
   | { kind: 'code'; text: string }
   | { kind: 'cite'; index: number }
+  | { kind: 'math'; tex: string }
 
-/** Nhóm 5 bắt URL chỉ để giữ nguyên nó thành chữ (không link, không tách `[n]` bên trong). */
+/**
+ * Nhóm 5 bắt URL chỉ để giữ nguyên nó thành chữ (không link, không tách `[n]` bên trong). Nhóm 6 `\(…\)`, nhóm 7
+ * `$…$`: không mở bằng khoảng trắng, không đóng sau khoảng trắng, không có chữ số ngay sau `$` đóng (tránh "$5 và $10").
+ */
 const TOKEN =
-  /(`[^`\n]+`)|(\*\*[^*\n]+?\*\*)|(\[(\d{1,2})\])|((?:https?|ftp|javascript|data):[^\s<>"']+)/gi
+  /(`[^`\n]+`)|(\*\*[^*\n]+?\*\*)|(\[(\d{1,2})\])|((?:https?|ftp|javascript|data):[^\s<>"']+)|\\\((.+?)\\\)|(?<![\\$])\$(?![\s$])([^$\n]+?)(?<!\s)\$(?!\d)/gi
 
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = []
@@ -82,6 +116,7 @@ export function parseInline(text: string): Inline[] {
     else if (m[2]) out.push({ kind: 'strong', children: parseInline(m[2].slice(2, -2)) })
     else if (m[3]) out.push({ kind: 'cite', index: Number(m[4]) })
     else if (m[5]) pushText(out, m[5])
+    else out.push({ kind: 'math', tex: (m[6] ?? m[7]!).trim() })
     last = at + m[0].length
   }
   if (last < text.length) pushText(out, text.slice(last))

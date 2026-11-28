@@ -78,3 +78,8 @@
     }
   }
 }
+
+/* Công thức lỗi cú pháp (KaTeX đặt màu cứng #cc0000 inline): theo token để đủ tương phản ở cả sáng/tối. */
+.katex-error {
+  color: var(--danger) !important;
+}
