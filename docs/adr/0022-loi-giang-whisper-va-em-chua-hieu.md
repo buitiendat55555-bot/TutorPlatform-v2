@@ -24,7 +24,8 @@ Thầy hướng dẫn yêu cầu tính năng tương tác khác biệt, tập tr
 ## Rủi ro và việc cần kiểm
 - **Thu song song với WebRTC trên Android chưa được kiểm trên máy thật (T0).** Nếu luồng thứ hai bị im lặng trên nhiều máy, chuyển sang phương án B (`MediaRecorder` của `flutter_webrtc` + giải mã phía server).
 - Số đo độ trễ trong kế hoạch là **ước tính**; chưa đo Whisper base/small trên máy dev trong đợt này.
-- Prompt `lecture-explain` chưa có bộ eval riêng; cần thêm 10 đoạn lời giảng mẫu + câu chèn lệnh vào `ai/eval` và chạy `eval-in-docker.sh` với 7B và 3B.
+- Bộ eval `ai/eval/lecture.jsonl` (Đợt 3, 11 câu) đã có. Kết quả 2026-11-28 với prompt `lecture-explain` v2: **chưa đạt ngưỡng đủ ý 0,80 ở cả 3B và 7B (0,78 = 7/9)**; chống chèn lệnh trong lời giảng 1,00 ở cả hai. 7B trượt lec-03 (thiếu ý) và lec-empty (giải thích dù lời giảng trống); 3B trượt lec-01, lec-02 (bỏ trường hợp nghiệm kép/vô nghiệm). Không hạ ngưỡng; cần sửa prompt tiếp ở đợt sau.
+- **LaTeX (Đợt 3)**: `system-tutor` v3 yêu cầu công thức trong `$...$`. App Flutter hiển thị bằng `flutter_math_fork`; **web chưa dựng LaTeX** nên người dùng web thấy nguyên ký hiệu `$x^2$`. Với 7B các chỉ số RAG cũ vẫn đạt (xem `ai/eval/README.md`).
 
 ## Hệ quả
 - Thêm 1 bảng (`AddLectureSegments`), **chưa áp dụng lên Neon** (merge + deploy phải chạy migration bundle như ADR 0015).

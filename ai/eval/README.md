@@ -58,5 +58,7 @@ Thêm một dòng JSON vào tệp phù hợp, giữ `id` duy nhất. Không sử
 | `tutor-match-...-qwen2.5-7b-instruct-nomic-embed-text-7b.json` | 7B + nomic-embed-text, gợi ý gia sư | 5/5 câu có gia sư kỳ vọng trong top-3 (bộ lọc xác định + vector) |
 | `2026-11-12-...-7b-instruct-...-gd7-final.json` (+ `tutor-match-2026-11-12-...`) | 7B + lai, sau khi đổi phạm vi RAG (M1)/prompt (chạy cuối GĐ7) | **Đạt mọi ngưỡng** (có trích dẫn 0,90 đúng ngưỡng); bảng ở ADR 0014 |
 | `ttft-2026-11-12-*.json` | Đo TTFT 7B và 3B (`ai/scripts/bench-ttft.ps1`) | 7B nóng p50 9,25 s; 3B p50 3,55 s: chưa đạt < 3 s trên GPU 4 GB |
+| `2026-11-28-...-3b-instruct-...-dot3-latex.json` (+ `tutor-match-…`) | 3B, `system-tutor` v3 (công thức LaTeX `$...$`), Đợt 3 | Không đạt: có trích dẫn 0,77; JSON sau thử lại 0,78; "Em chưa hiểu" đủ ý 0,78 (7/9). Đạt: recall 0,97, câu trả lời 0,83, chống injection 1,00. Gợi ý gia sư 3B không đạt top-3. Như lần 3B trước — 3B chỉ dùng khi máy yếu |
+| `2026-11-28-...-7b-instruct-...-dot3-latex-7b.json` (+ `tutor-match-…`) | 7B, `system-tutor` v3 + `lecture-explain` v2, Đợt 3 | Đạt mọi ngưỡng cũ (câu trả lời 0,93; có trích dẫn 0,90; JSON 1,00; gợi ý gia sư đạt) **trừ** "Em chưa hiểu" đủ ý 0,78 (7/9, chưa đạt 0,80: lec-03 thiếu ý, lec-empty giải thích thay vì mời gõ lại). Chống chèn lệnh trong lời giảng 1,00. TTFT p50 2,7 s / p95 9,9 s (máy đang chạy song song build) |
 
 `progress.log` (nhật ký tiến độ, kèm khoảng cách cosine từng câu) không được commit.
