@@ -38,7 +38,10 @@ Map<String, Object?> _withdrawal({
 };
 
 TestBackend _backend({bool pendingWithdrawal = false}) {
-  final detail = bookingJson(status: 'Pending');
+  final detail = bookingJson(
+    status: 'Pending',
+    createdAt: DateTime.utc(2030, 1, 5, 9),
+  );
   return TestBackend(refreshToken: 'rt', role: 'Tutor')
     ..refreshHandler = ((o) => jsonBody(authJson(roles: ['Tutor'])))
     ..on('GET /api/bookings', (o) {
