@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 
+import '../support/fake_ai.dart';
 import '../support/fake_http.dart';
 import '../support/fixtures.dart';
 import '../support/fonts.dart';
@@ -71,6 +72,12 @@ TestBackend _backend({bool pendingWithdrawal = false}) {
         }),
       );
     })
+    // Tab Trợ giảng AI (gia sư cũng dùng được).
+    ..on('GET /api/ai/status', (_) => jsonBody(aiStatusJson()))
+    ..on(
+      'GET /api/ai/conversations',
+      (_) => jsonBody(paged([aiConversationJson()])),
+    )
     ..on(
       'GET /api/tutors/me/profile',
       (_) => jsonBody({

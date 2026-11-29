@@ -201,6 +201,10 @@ void main() {
         extra: [aiChatRepositoryProvider.overrideWithValue(FakeAiChat())],
         backend: _backend()
           ..on(
+            'GET /api/ai/documents/d-1',
+            (_) => jsonBody(aiDocumentJson()),
+          )
+          ..on(
             'GET /api/ai/documents/d-1/chunks/k-1',
             (_) => jsonBody({
               'id': 'k-1',
