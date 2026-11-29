@@ -17,7 +17,7 @@ của booking 1-1 (đúng 2 người). Hạ tầng miễn phí, không có máy 
    gia sư (và của học viên). Dùng chung khoá `pg_advisory_xact_lock("booking:tutor:{id}")` nên hai luồng không chen nhau.
    Đặt chỗ kiểm học viên không trùng buổi khác của mình.
 3. **Học phí chỉ hiển thị** (`pricePerStudent`, VND nguyên). Thanh toán/escrow lớp nhóm **chưa làm** — ghi rõ trên app và báo
-   cáo; làm thật cần chia escrow theo học viên và chính sách hoàn tiền khi lớp không đủ người (việc cần anh/chị quyết).
+   cáo. **Đã chốt 2026-11-29: hướng phát triển** — làm thật cần chia escrow theo học viên và chính sách hoàn tiền khi lớp không đủ người.
 4. **Phòng học dùng id lớp làm id phòng**, đi qua đúng REST `/api/classroom/sessions/{id}` và hub `/hubs/classroom` của buổi 1-1
    (`ClassroomAccess` thử buổi 1-1 trước, rồi lớp nhóm). Thành viên = gia sư + học viên đang giữ chỗ; người khác ⇒ 404.
    `whiteboard_snapshots` và `lecture_segments` thêm cột `group_class_id` (nullable, FK) và ràng buộc
