@@ -70,7 +70,7 @@ Chi tiết thiết kế: **`docs/adr/0023-lop-hoc-nhom-webrtc-mesh.md`**. Cách 
 
 ## 6. Việc còn lại cho anh/chị
 1. **Thử thật 3 điện thoại** theo `docs/HUONG-DAN-THU-LOP-HOC.md` mục 4 rồi mới merge (anh/chị đã chốt: chưa merge, chờ thử).
-2. **82 ảnh golden lệch thật** (mục 7): nếu đồng ý giao diện hiện tại thì chạy `flutter test --run-skipped --tags screenshots --update-goldens`; riêng 2 ảnh kịch bản hỏng nên sửa dữ liệu giả trước.
+2. ~~82 ảnh golden lệch thật~~ — **đã cập nhật 2026-11-29** (mục 7): bộ ảnh 206/206 xanh, chạy lại 2 lần liền vẫn xanh.
 3. Khi merge + deploy: migration `AddLectureSegments` và `AddGroupClasses` **chưa áp dụng lên Neon**; client web nên `npm run gen:api` lại khi chạy API (đã bổ sung kiểu tạm trong `web/src/features/classroom/queries.ts`).
 
 ## 7. Cập nhật 2026-11-29 (theo trả lời của anh/chị)
@@ -83,7 +83,7 @@ Chi tiết thiết kế: **`docs/adr/0023-lop-hoc-nhom-webrtc-mesh.md`**. Cách 
 | 6. 128 (thực tế 130) ảnh golden lệch | Đo từng cặp gốc/hiện tại (tỉ lệ điểm ảnh chênh mạnh > 100/255) + soi bằng mắt từng nhóm. **48 ảnh chỉ khác render** (viền chữ, bo góc, ≤ 0,065% điểm chênh mạnh) ⇒ đã cập nhật. **82 ảnh lệch thật**, giữ nguyên, liệt kê dưới đây | `ba05625` |
 | 7. Merge | Chưa merge, chờ anh/chị thử | — |
 
-**82 ảnh golden lệch do giao diện thay đổi thật** (41 màn × sáng/tối; ảnh trong `docs/screenshots/`):
+**82 ảnh golden lệch do giao diện thay đổi thật — đã cập nhật 2026-11-29** (41 màn × sáng/tối; ảnh trong `docs/screenshots/`):
 - **Đổi tên thương hiệu** "TutorPlatform" → "Gia Sư Việt" (chữ đăng nhập/đăng ký, tên ví): `phase-6/dang-nhap`, `phase-6/dang-ky`, `phase-6/thanh-toan`, `nang-cap-ui/mobile-dang-nhap-sau`, `nang-cap-ui/mobile-thanh-toan-sau`.
 - **Tài khoản** thêm ảnh đại diện, chọn sáng/tối, Thành tích, Bài tập, Blog và (Đợt 3) **Lớp học nhóm**: `phase-6/tai-khoan`, `nang-cap-ui/mobile-tai-khoan-sau`, `lop-hoc-tuong-tac/tai-khoan-giao-dien`.
 - **Khám phá** thêm thẻ Trợ giảng AI + nút Đấu trí: `phase-6/kham-pha`, `phase-6/khung-chinh`, `nang-cap-ui/mobile-kham-pha-sau`.
@@ -93,4 +93,5 @@ Chi tiết thiết kế: **`docs/adr/0023-lop-hoc-nhom-webrtc-mesh.md`**. Cách 
 - **Thẻ/hồ sơ gia sư** thêm dòng giới thiệu, đổi bố cục: `phase-6/tim-gia-su`, `phase-6/ho-so-gia-su`, `phase-7/mobile-goi-y-gia-su`.
 - **Đặt lịch**: ô mã giảm giá ở bước xem lại, dáng công tắc "Lặp lại hằng tuần": `phase-6/dat-lich-3-xem-lai`, `phase-6/dat-lich-2-gio`.
 - **Trợ giảng** đổi dòng chân trang ("Trợ giảng AI · tự động lọc nội dung…" thay "Chạy trên máy…") và chi tiết danh sách: `phase-7/mobile-tro-giang-thread`, `phase-7/mobile-tro-giang-dang-stream`, `phase-7/mobile-tro-giang-danh-sach`, `phase-7/mobile-tro-giang-ai-tat`, `nang-cap-ui/mobile-tro-giang-thread-sau`, `mobile-ai/phong-hoc-ngan-tro-giang`, `mobile-ai/phong-hoc-ngan-tro-giang-offline`.
-- **Kịch bản ảnh hỏng dữ liệu giả** (màn hiện "Không tải được dữ liệu"/"Không tìm thấy dữ liệu" vì test chưa giả endpoint mới — không phải thiết kế mới, nên sửa test trước khi cập nhật): `phase-6/tro-giang`, `phase-7/mobile-tro-giang-trich-dan`.
+- **Kịch bản ảnh hỏng dữ liệu giả** (màn hiện "Không tải được dữ liệu"/"Không tìm thấy dữ liệu" vì test chưa giả endpoint mới — không phải thiết kế mới, đã sửa test: giả thêm `GET /api/ai/status`, `/api/ai/conversations` cho tab Trợ giảng của gia sư và `GET /api/ai/documents/d-1` cho màn xem trích dẫn): `phase-6/tro-giang`, `phase-7/mobile-tro-giang-trich-dan`.
+- **Ảnh không ổn định** phát hiện khi cập nhật: `phase-6/chi-tiet-lich-cuon` và `phase-6/gia-su-chi-tiet` in "Đặt lúc" theo giờ máy (fixture `createdAt` mặc định là giờ hiện tại) ⇒ đã cố định `createdAt` trong kịch bản ảnh.
