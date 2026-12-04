@@ -36,6 +36,7 @@ abstract final class AppRoutes {
 
   static const aiStudy = '/tro-giang/on-tap';
   static const aiHomework = '/tro-giang/chup-bai';
+  static const aiVoice = '/tro-giang/hoi-bang-giong';
   static const aiTutorMatch = '/tim-gia-su/goi-y';
   static const account = '/tai-khoan';
   static const achievements = '/thanh-tich';

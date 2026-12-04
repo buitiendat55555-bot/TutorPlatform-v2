@@ -8054,6 +8054,234 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Bài khác'**
   String get hwAnother;
+
+  /// No description provided for @aiEntryVoice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bằng giọng nói'**
+  String get aiEntryVoice;
+
+  /// No description provided for @aiEntryVoiceHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nút, nói câu hỏi; trợ giảng trả lời và đọc to'**
+  String get aiEntryVoiceHint;
+
+  /// No description provided for @voiceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bằng giọng nói'**
+  String get voiceTitle;
+
+  /// No description provided for @voiceHeadline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cứ nói, trợ giảng nghe'**
+  String get voiceHeadline;
+
+  /// No description provided for @voiceIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nút micro và nói câu hỏi bằng tiếng Việt, thả tay để gửi. Trợ giảng trả lời bằng chữ và đọc to từng câu. Lời nói được chép trên máy chủ của lớp, không gửi ra ngoài.'**
+  String get voiceIntro;
+
+  /// No description provided for @voiceModeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách trả lời'**
+  String get voiceModeLabel;
+
+  /// No description provided for @voiceModeExplain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải thích'**
+  String get voiceModeExplain;
+
+  /// No description provided for @voiceModeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ gợi ý'**
+  String get voiceModeHint;
+
+  /// No description provided for @voiceTryLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử hỏi'**
+  String get voiceTryLabel;
+
+  /// No description provided for @voiceExample1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đạo hàm của x bình phương là gì, giải thích giúp em'**
+  String get voiceExample1;
+
+  /// No description provided for @voiceExample2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi nào dùng thì hiện tại hoàn thành'**
+  String get voiceExample2;
+
+  /// No description provided for @voiceMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa có giọng đọc tiếng Việt nên chỉ hiện chữ. Cài thêm trong Cài đặt › Chuyển văn bản thành giọng nói.'**
+  String get voiceMissing;
+
+  /// No description provided for @voiceMute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt đọc to'**
+  String get voiceMute;
+
+  /// No description provided for @voiceUnmute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật đọc to'**
+  String get voiceUnmute;
+
+  /// No description provided for @voiceYouAsked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn hỏi'**
+  String get voiceYouAsked;
+
+  /// No description provided for @voiceThinking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang nghĩ…'**
+  String get voiceThinking;
+
+  /// No description provided for @voiceAnswering.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang trả lời · giữ nút để hỏi chen'**
+  String get voiceAnswering;
+
+  /// No description provided for @voiceTranscribing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chép lời bạn nói…'**
+  String get voiceTranscribing;
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang nghe {time} · thả tay để gửi'**
+  String voiceListening(String time);
+
+  /// No description provided for @voiceReleaseToCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thả tay để huỷ'**
+  String get voiceReleaseToCancel;
+
+  /// No description provided for @voiceHold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nút để nói'**
+  String get voiceHold;
+
+  /// No description provided for @voiceHoldButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ để nói câu hỏi'**
+  String get voiceHoldButton;
+
+  /// No description provided for @voiceTooShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nút trong lúc nói nhé, thả tay khi nói xong.'**
+  String get voiceTooShort;
+
+  /// No description provided for @voiceNotHeard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nghe rõ. Bạn nói gần micro hơn rồi thử lại nhé.'**
+  String get voiceNotHeard;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng'**
+  String get voiceStop;
+
+  /// No description provided for @voiceStopped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã dừng.'**
+  String get voiceStopped;
+
+  /// No description provided for @voiceStopReading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng đọc'**
+  String get voiceStopReading;
+
+  /// No description provided for @voiceReadAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc lại'**
+  String get voiceReadAgain;
+
+  /// No description provided for @voiceHeard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nói {seconds} giây'**
+  String voiceHeard(String seconds);
+
+  /// No description provided for @voiceTranscribed.
+  ///
+  /// In vi, this message translates to:
+  /// **'chép {seconds} giây'**
+  String voiceTranscribed(String seconds);
+
+  /// No description provided for @voiceFirstWord.
+  ///
+  /// In vi, this message translates to:
+  /// **'chữ đầu sau {seconds} giây'**
+  String voiceFirstWord(String seconds);
+
+  /// No description provided for @voiceMicWhy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng cần micro để nghe câu hỏi. Lời nói chỉ được chép thành chữ trên máy chủ của lớp và không lưu lại.'**
+  String get voiceMicWhy;
+
+  /// No description provided for @voiceMicBlocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Micro đang bị chặn. Bật lại trong cài đặt của ứng dụng để hỏi bằng giọng nói.'**
+  String get voiceMicBlocked;
+
+  /// No description provided for @voiceAllowMic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép micro'**
+  String get voiceAllowMic;
+
+  /// No description provided for @voiceOpenSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở cài đặt'**
+  String get voiceOpenSettings;
+
+  /// No description provided for @voiceLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get voiceLater;
+
+  /// No description provided for @voiceConversationTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bằng giọng nói'**
+  String get voiceConversationTitle;
+
+  /// Cách đọc ký hiệu toán cho giọng đọc (khoá=cách đọc;...). %a %b %n %e là chỗ điền.
+  ///
+  /// In vi, this message translates to:
+  /// **'Delta=đen ta;delta=đen ta;alpha=an pha;beta=bê ta;gamma=gam ma;lambda=lam đa;theta=tê ta;pi=pi;pm=cộng trừ;mp=trừ cộng;cdot=nhân;times=nhân;mul=nhân;div=chia;leq=nhỏ hơn hoặc bằng;le=nhỏ hơn hoặc bằng;geq=lớn hơn hoặc bằng;ge=lớn hơn hoặc bằng;neq=khác;ne=khác;approx=xấp xỉ;infty=vô cùng;Rightarrow=suy ra;rightarrow=tiến tới;to=tiến tới;Leftrightarrow=tương đương;in=thuộc;sin=sin;cos=cos;tan=tang;cot=cotang;log=lốc;ln=lốc nê pe;lim=giới hạn;int=tích phân;sum=tổng;circ=độ;angle=góc;perp=vuông góc;parallel=song song;eq=bằng;plus=cộng;minus=trừ;lt=nhỏ hơn;gt=lớn hơn;frac=%a phần %b;sqrt=căn của %a;root=căn bậc %n của %a;pow=mũ %e;pow2=bình phương;pow3=lập phương'**
+  String get speechLexicon;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

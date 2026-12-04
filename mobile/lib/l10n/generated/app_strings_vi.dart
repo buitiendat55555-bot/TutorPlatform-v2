@@ -4575,4 +4575,135 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get hwAnother => 'Bài khác';
+
+  @override
+  String get aiEntryVoice => 'Hỏi bằng giọng nói';
+
+  @override
+  String get aiEntryVoiceHint =>
+      'Giữ nút, nói câu hỏi; trợ giảng trả lời và đọc to';
+
+  @override
+  String get voiceTitle => 'Hỏi bằng giọng nói';
+
+  @override
+  String get voiceHeadline => 'Cứ nói, trợ giảng nghe';
+
+  @override
+  String get voiceIntro =>
+      'Giữ nút micro và nói câu hỏi bằng tiếng Việt, thả tay để gửi. Trợ giảng trả lời bằng chữ và đọc to từng câu. Lời nói được chép trên máy chủ của lớp, không gửi ra ngoài.';
+
+  @override
+  String get voiceModeLabel => 'Cách trả lời';
+
+  @override
+  String get voiceModeExplain => 'Giải thích';
+
+  @override
+  String get voiceModeHint => 'Chỉ gợi ý';
+
+  @override
+  String get voiceTryLabel => 'Thử hỏi';
+
+  @override
+  String get voiceExample1 =>
+      'Đạo hàm của x bình phương là gì, giải thích giúp em';
+
+  @override
+  String get voiceExample2 => 'Khi nào dùng thì hiện tại hoàn thành';
+
+  @override
+  String get voiceMissing =>
+      'Máy chưa có giọng đọc tiếng Việt nên chỉ hiện chữ. Cài thêm trong Cài đặt › Chuyển văn bản thành giọng nói.';
+
+  @override
+  String get voiceMute => 'Tắt đọc to';
+
+  @override
+  String get voiceUnmute => 'Bật đọc to';
+
+  @override
+  String get voiceYouAsked => 'Bạn hỏi';
+
+  @override
+  String get voiceThinking => 'Trợ giảng đang nghĩ…';
+
+  @override
+  String get voiceAnswering => 'Đang trả lời · giữ nút để hỏi chen';
+
+  @override
+  String get voiceTranscribing => 'Đang chép lời bạn nói…';
+
+  @override
+  String voiceListening(String time) {
+    return 'Đang nghe $time · thả tay để gửi';
+  }
+
+  @override
+  String get voiceReleaseToCancel => 'Thả tay để huỷ';
+
+  @override
+  String get voiceHold => 'Giữ nút để nói';
+
+  @override
+  String get voiceHoldButton => 'Giữ để nói câu hỏi';
+
+  @override
+  String get voiceTooShort =>
+      'Giữ nút trong lúc nói nhé, thả tay khi nói xong.';
+
+  @override
+  String get voiceNotHeard =>
+      'Chưa nghe rõ. Bạn nói gần micro hơn rồi thử lại nhé.';
+
+  @override
+  String get voiceStop => 'Dừng';
+
+  @override
+  String get voiceStopped => 'Đã dừng.';
+
+  @override
+  String get voiceStopReading => 'Dừng đọc';
+
+  @override
+  String get voiceReadAgain => 'Đọc lại';
+
+  @override
+  String voiceHeard(String seconds) {
+    return 'Nói $seconds giây';
+  }
+
+  @override
+  String voiceTranscribed(String seconds) {
+    return 'chép $seconds giây';
+  }
+
+  @override
+  String voiceFirstWord(String seconds) {
+    return 'chữ đầu sau $seconds giây';
+  }
+
+  @override
+  String get voiceMicWhy =>
+      'Trợ giảng cần micro để nghe câu hỏi. Lời nói chỉ được chép thành chữ trên máy chủ của lớp và không lưu lại.';
+
+  @override
+  String get voiceMicBlocked =>
+      'Micro đang bị chặn. Bật lại trong cài đặt của ứng dụng để hỏi bằng giọng nói.';
+
+  @override
+  String get voiceAllowMic => 'Cho phép micro';
+
+  @override
+  String get voiceOpenSettings => 'Mở cài đặt';
+
+  @override
+  String get voiceLater => 'Để sau';
+
+  @override
+  String get voiceConversationTitle => 'Hỏi bằng giọng nói';
+
+  @override
+  String get speechLexicon =>
+      'Delta=đen ta;delta=đen ta;alpha=an pha;beta=bê ta;gamma=gam ma;lambda=lam đa;theta=tê ta;pi=pi;pm=cộng trừ;mp=trừ cộng;cdot=nhân;times=nhân;mul=nhân;div=chia;leq=nhỏ hơn hoặc bằng;le=nhỏ hơn hoặc bằng;geq=lớn hơn hoặc bằng;ge=lớn hơn hoặc bằng;neq=khác;ne=khác;approx=xấp xỉ;infty=vô cùng;Rightarrow=suy ra;rightarrow=tiến tới;to=tiến tới;Leftrightarrow=tương đương;in=thuộc;sin=sin;cos=cos;tan=tang;cot=cotang;log=lốc;ln=lốc nê pe;lim=giới hạn;int=tích phân;sum=tổng;circ=độ;angle=góc;perp=vuông góc;parallel=song song;eq=bằng;plus=cộng;minus=trừ;lt=nhỏ hơn;gt=lớn hơn;frac=%a phần %b;sqrt=căn của %a;root=căn bậc %n của %a;pow=mũ %e;pow2=bình phương;pow3=lập phương';
 }

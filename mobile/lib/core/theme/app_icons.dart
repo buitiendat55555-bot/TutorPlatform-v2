@@ -379,6 +379,20 @@ abstract final class AppIcons {
     matchTextDirection: true,
   );
 
+  static const IconData speakerSlash = IconData(
+    0xe45a,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData waveform = IconData(
+    0xe802,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
   static const IconData pencilSimple = IconData(
     0xe3b4,
     fontFamily: _family,

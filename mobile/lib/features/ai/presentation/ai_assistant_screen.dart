@@ -164,6 +164,12 @@ class _Body extends ConsumerWidget {
           onTap: () => context.push(AppRoutes.aiDocuments),
         ),
         _EntryTile(
+          icon: AppIcons.microphone,
+          title: l10n.aiEntryVoice,
+          hint: l10n.aiEntryVoiceHint,
+          onTap: () => context.push(AppRoutes.aiVoice),
+        ),
+        _EntryTile(
           icon: AppIcons.camera,
           title: l10n.aiEntryHomework,
           hint: l10n.aiEntryHomeworkHint,
