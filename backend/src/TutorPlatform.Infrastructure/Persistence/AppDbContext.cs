@@ -13,6 +13,7 @@ using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Domain.Coupons;
 using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Focus;
 using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.GroupClasses;
 using TutorPlatform.Domain.Ledger;
@@ -112,6 +113,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
 
+    public DbSet<FocusSession> FocusSessions => Set<FocusSession>();
+
     public DbSet<QuizBattleQuestion> QuizBattleQuestions => Set<QuizBattleQuestion>();
 
     public DbSet<QuizBattleMatch> QuizBattleMatches => Set<QuizBattleMatch>();
@@ -204,6 +207,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<XpEvent> IAppDbContext.XpEvents => XpEvents;
 
     IQueryable<UserBadge> IAppDbContext.UserBadges => UserBadges;
+
+    IQueryable<FocusSession> IAppDbContext.FocusSessions => FocusSessions;
 
     IQueryable<QuizBattleQuestion> IAppDbContext.QuizBattleQuestions => QuizBattleQuestions;
 

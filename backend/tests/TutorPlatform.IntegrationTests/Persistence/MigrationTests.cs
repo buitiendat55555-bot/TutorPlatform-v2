@@ -106,6 +106,7 @@ public class MigrationTests(ApiFactory factory)
                 "conversations",
                 "device_tokens",
                 "document_chunks",
+                "focus_sessions",
                 "grade_levels",
                 "group_class_enrollments",
                 "group_classes",

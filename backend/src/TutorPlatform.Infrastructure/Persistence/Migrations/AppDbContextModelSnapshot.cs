@@ -1700,6 +1700,63 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("session_disputes", (string)null);
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Focus.FocusSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("DurationSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_seconds");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("XpAwarded")
+                        .HasColumnType("integer")
+                        .HasColumnName("xp_awarded");
+
+                    b.HasKey("Id")
+                        .HasName("pk_focus_sessions");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_focus_sessions_running_user")
+                        .HasFilter("status = 'Running'");
+
+                    b.HasIndex("UserId", "StartedAt")
+                        .HasDatabaseName("ix_focus_sessions_user_id_started_at");
+
+                    b.ToTable("focus_sessions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_focus_sessions_duration", "duration_seconds > 0");
+
+                            t.HasCheckConstraint("ck_focus_sessions_xp", "xp_awarded >= 0");
+                        });
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Gamification.UserBadge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3576,6 +3633,16 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_session_disputes_users_student_id");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Focus.FocusSession", b =>
+                {
+                    b.HasOne("TutorPlatform.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_focus_sessions_users_user_id");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.Gamification.UserBadge", b =>

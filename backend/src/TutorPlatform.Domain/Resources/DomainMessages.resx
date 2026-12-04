@@ -489,4 +489,16 @@
   <data name="QuizBattleInvalidResult" xml:space="preserve">
     <value>Kết quả trận đấu không hợp lệ.</value>
   </data>
+  <data name="FocusInvalidUser" xml:space="preserve">
+    <value>Người dùng của phiên tập trung không hợp lệ.</value>
+  </data>
+  <data name="FocusNotRunning" xml:space="preserve">
+    <value>Phiên tập trung đã kết thúc.</value>
+  </data>
+  <data name="FocusTooEarly" xml:space="preserve">
+    <value>Chưa đủ 25 phút tập trung.</value>
+  </data>
+  <data name="FocusExpired" xml:space="preserve">
+    <value>Phiên tập trung đã quá hạn xác nhận nên cây đã héo.</value>
+  </data>
 </root>

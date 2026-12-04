@@ -1410,6 +1410,21 @@
   <data name="QuizBattleOptionsInvalid" xml:space="preserve">
     <value>Cần đúng 4 lựa chọn.</value>
   </data>
+  <data name="FocusNotFound" xml:space="preserve">
+    <value>Không tìm thấy phiên tập trung.</value>
+  </data>
+  <data name="FocusNotRunning" xml:space="preserve">
+    <value>Phiên tập trung đã kết thúc.</value>
+  </data>
+  <data name="FocusTooEarly" xml:space="preserve">
+    <value>Chưa đủ 25 phút tập trung.</value>
+  </data>
+  <data name="FocusExpired" xml:space="preserve">
+    <value>Phiên tập trung đã quá hạn xác nhận nên cây đã héo.</value>
+  </data>
+  <data name="FocusAlreadyRunning" xml:space="preserve">
+    <value>Bạn đang có một phiên tập trung khác.</value>
+  </data>
   <data name="EmailTestSubject" xml:space="preserve">
     <value>[Gia Sư Việt] Email kiểm tra cấu hình</value>
   </data>

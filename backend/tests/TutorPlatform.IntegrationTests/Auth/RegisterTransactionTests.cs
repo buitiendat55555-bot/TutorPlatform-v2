@@ -152,6 +152,9 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
         public IQueryable<TutorPlatform.Domain.Gamification.UserBadge> UserBadges =>
             inner.UserBadges;
 
+        public IQueryable<TutorPlatform.Domain.Focus.FocusSession> FocusSessions =>
+            inner.FocusSessions;
+
         public IQueryable<TutorPlatform.Domain.QuizBattle.QuizBattleQuestion> QuizBattleQuestions =>
             inner.QuizBattleQuestions;
 

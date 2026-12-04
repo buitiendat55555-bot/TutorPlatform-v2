@@ -20,4 +20,7 @@ public enum XpKind
 
     /// <summary>Học viên thắng một trận Quiz Battle (ref = id trận; hoà không tính).</summary>
     QuizBattleWon = 5,
+
+    /// <summary>Học viên hoàn thành một phiên tập trung 25 phút (ref = id phiên; tối đa 4 phiên mỗi ngày).</summary>
+    FocusCompleted = 6,
 }
