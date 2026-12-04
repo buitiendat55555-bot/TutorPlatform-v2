@@ -137,6 +137,7 @@ class ClassroomHarness {
     wakelockProvider.overrideWithValue(FakeWakelock(this)),
     breakAlertsFactoryProvider.overrideWithValue((_) => alerts),
     breakHapticProvider.overrideWithValue(() async => haptics++),
+    liveQuizHapticProvider.overrideWithValue((_) async => haptics++),
     pcmStreamSourceFactoryProvider.overrideWithValue(() => mic),
     lectureUploaderProvider.overrideWithValue(uploader),
     lectureConsentStoreProvider.overrideWithValue(consent),

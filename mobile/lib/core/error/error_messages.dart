@@ -225,6 +225,19 @@ const Map<String, String> errorCodeMessages = {
   'classroom.reaction_not_allowed': 'Bạn không gửi được cảm xúc này.',
   'classroom.board_full': 'Bảng trắng đã đầy. Xoá bớt nét rồi vẽ tiếp.',
   'classroom.not_joined': 'Bạn chưa vào lớp.',
+  'classroom.live_quiz_tutor_only':
+      'Chỉ gia sư mới bắt đầu hoặc dừng kiểm tra nhanh.',
+  'classroom.live_quiz_students_only': 'Gia sư không trả lời kiểm tra nhanh.',
+  'classroom.live_quiz_active':
+      'Lớp đang có một bài kiểm tra nhanh, chờ bài này kết thúc nhé.',
+  'classroom.live_quiz_no_source':
+      'Chưa có lời giảng 10 phút gần đây hay tài liệu buổi học để soạn '
+      'câu hỏi. Hãy bật ghi lời giảng hoặc tải tài liệu lên.',
+  'classroom.live_quiz_not_found':
+      'Không có bài kiểm tra nhanh nào đang diễn ra.',
+  'classroom.live_quiz_not_open': 'Câu này đã hết giờ.',
+  'classroom.live_quiz_already_answered': 'Bạn đã trả lời câu này rồi.',
+  'classroom.live_quiz_invalid_choice': 'Lựa chọn không hợp lệ.',
   'classroom.duplicate_stroke': 'Nét vẽ đã tồn tại.',
   'classroom.stroke_not_found': 'Không tìm thấy nét vẽ.',
   'classroom.invalid_snapshot': 'Ảnh bảng trắng không hợp lệ.',

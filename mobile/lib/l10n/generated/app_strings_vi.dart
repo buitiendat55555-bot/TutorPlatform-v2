@@ -4343,4 +4343,122 @@ class AppStringsVi extends AppStrings {
   String groupAssistantTitle(String title) {
     return 'Lớp nhóm: $title';
   }
+
+  @override
+  String get liveQuizMenu => 'Kiểm tra nhanh';
+
+  @override
+  String get liveQuizTitle => 'Kiểm tra nhanh';
+
+  @override
+  String get liveQuizGenerating => 'Trợ giảng đang soạn 3 câu hỏi…';
+
+  @override
+  String get liveQuizGeneratingHint =>
+      'Lấy từ khoảng 10 phút lời giảng gần nhất (chưa ghi thì từ tài liệu buổi học). Thường mất 20–60 giây.';
+
+  @override
+  String get liveQuizGetReady => 'Chuẩn bị!';
+
+  @override
+  String get liveQuizGetReadyHint =>
+      '3 câu, mỗi câu 20 giây. Trả lời nhanh được thêm điểm.';
+
+  @override
+  String liveQuizQuestionOf(int current, int total) {
+    return 'Câu $current/$total';
+  }
+
+  @override
+  String get liveQuizSourceLecture => 'Từ lời giảng vừa rồi';
+
+  @override
+  String get liveQuizSourceMaterials => 'Từ tài liệu buổi học';
+
+  @override
+  String liveQuizAnswered(int count, int total) {
+    return '$count/$total bạn đã trả lời';
+  }
+
+  @override
+  String get liveQuizWaiting => 'Đã chọn. Chờ hết giờ để xem đáp án…';
+
+  @override
+  String liveQuizCorrect(int points) {
+    return 'Chính xác! +$points điểm';
+  }
+
+  @override
+  String get liveQuizWrong => 'Chưa đúng — xem giải thích nhé';
+
+  @override
+  String get liveQuizMissed => 'Bạn chưa kịp trả lời câu này';
+
+  @override
+  String liveQuizNextIn(int seconds) {
+    return 'Câu tiếp theo sau $seconds giây';
+  }
+
+  @override
+  String liveQuizResultIn(int seconds) {
+    return 'Xem kết quả sau $seconds giây';
+  }
+
+  @override
+  String liveQuizSecondsLeft(int seconds) {
+    return '$seconds giây';
+  }
+
+  @override
+  String get liveQuizLeaderboard => 'Bảng xếp hạng';
+
+  @override
+  String get liveQuizFinished => 'Kết quả kiểm tra nhanh';
+
+  @override
+  String get liveQuizWinnerYou => 'Bạn đứng đầu lớp!';
+
+  @override
+  String liveQuizWinner(String name) {
+    return '$name đứng đầu lớp!';
+  }
+
+  @override
+  String get liveQuizNoWinner => 'Chưa ai ghi điểm lần này.';
+
+  @override
+  String liveQuizPoints(int points) {
+    return '$points điểm';
+  }
+
+  @override
+  String liveQuizCorrectCount(int count) {
+    return '$count câu đúng';
+  }
+
+  @override
+  String get liveQuizYou => 'Bạn';
+
+  @override
+  String get liveQuizClose => 'Quay lại lớp';
+
+  @override
+  String get liveQuizStop => 'Dừng';
+
+  @override
+  String get liveQuizStopped => 'Gia sư đã dừng bài kiểm tra.';
+
+  @override
+  String get liveQuizAnswerKey => 'Đáp án đúng';
+
+  @override
+  String get liveQuizErrorTitle => 'Chưa soạn được câu hỏi';
+
+  @override
+  String get liveQuizRetry => 'Thử lại';
+
+  @override
+  String liveQuizOptionLabel(String letter, String text) {
+    return 'Đáp án $letter: $text';
+  }
 }

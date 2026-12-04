@@ -44,9 +44,13 @@ class ClassroomRoomController extends ChangeNotifier {
     void Function(BreakTimerConfig config)? onBreakTimer,
     void Function(ClassReaction reaction)? onReaction,
     void Function(List<Participant> peers)? onPeersChanged,
+    void Function(String event, Map<Object?, Object?> payload)? onLiveQuiz,
+    void Function()? onJoined,
     DateTime Function()? now,
   }) : _onBreakTimer = onBreakTimer ?? _ignore,
        _onPeersChanged = onPeersChanged ?? _ignore,
+       _onLiveQuiz = onLiveQuiz ?? _ignore2,
+       _onJoined = onJoined ?? _ignore0,
        _onReaction = onReaction ?? _ignore,
        _now = now ?? DateTime.now {
     board = WhiteboardState(
@@ -65,9 +69,13 @@ class ClassroomRoomController extends ChangeNotifier {
   final void Function(BreakTimerConfig config) _onBreakTimer;
   final void Function(ClassReaction reaction) _onReaction;
   final void Function(List<Participant> peers) _onPeersChanged;
+  final void Function(String event, Map<Object?, Object?> payload) _onLiveQuiz;
+  final void Function() _onJoined;
   final DateTime Function() _now;
 
   static void _ignore(Object? _) {}
+  static void _ignore2(Object? _, Object? _) {}
+  static void _ignore0() {}
 
   late final WhiteboardState board;
   late final RateLimitedQueue<_Outgoing> _queue;
@@ -180,6 +188,13 @@ class ClassroomRoomController extends ChangeNotifier {
       final r = ClassReaction.tryParse(e, receivedAt: _now());
       if (r != null) _onReaction(r);
     });
+    for (final event in const [
+      'LiveQuizStarted',
+      'LiveQuizScoresChanged',
+      'LiveQuizEnded',
+    ]) {
+      on(event, (e) => _onLiveQuiz(event, e));
+    }
     on('SignalReceived', (e) {
       if (e['fromUserId'] == myId) return;
       final type = SignalType.parse(e['type']);
@@ -240,6 +255,7 @@ class ClassroomRoomController extends ChangeNotifier {
       _joined = true;
       _joinError = null;
       _peersChanged();
+      _onJoined();
     } on Object catch (e) {
       if (_disposed) return;
       final code = realtimeErrorCode(e);
@@ -373,6 +389,27 @@ class ClassroomRoomController extends ChangeNotifier {
       _fail(e, quiet: realtimeErrorCode(e) == 'classroom.rate_limited');
       return false;
     }
+  }
+
+  /// Kiểm tra nhanh: học viên trả lời (ném lỗi hub để controller hiện).
+  Future<Object?> answerLiveQuiz(
+    String quizId,
+    int questionIndex,
+    int choice,
+  ) => _hub.invoke(HubName.classroom, 'AnswerLiveQuiz', [
+    sessionId,
+    quizId,
+    questionIndex,
+    choice,
+  ]);
+
+  /// Kiểm tra nhanh gần nhất của phòng (`null` nếu không có).
+  Future<Object?> getLiveQuiz() =>
+      _hub.invoke(HubName.classroom, 'GetLiveQuiz', [sessionId]);
+
+  /// Gia sư dừng kiểm tra nhanh.
+  Future<void> stopLiveQuiz() async {
+    await _hub.invoke(HubName.classroom, 'StopLiveQuiz', [sessionId]);
   }
 
   /// Lớp nhóm: gia sư hạ tay một học viên.

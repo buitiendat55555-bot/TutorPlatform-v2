@@ -7664,6 +7664,198 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Lớp nhóm: {title}'**
   String groupAssistantTitle(String title);
+
+  /// No description provided for @liveQuizMenu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra nhanh'**
+  String get liveQuizMenu;
+
+  /// No description provided for @liveQuizTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra nhanh'**
+  String get liveQuizTitle;
+
+  /// No description provided for @liveQuizGenerating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang soạn 3 câu hỏi…'**
+  String get liveQuizGenerating;
+
+  /// No description provided for @liveQuizGeneratingHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lấy từ khoảng 10 phút lời giảng gần nhất (chưa ghi thì từ tài liệu buổi học). Thường mất 20–60 giây.'**
+  String get liveQuizGeneratingHint;
+
+  /// No description provided for @liveQuizGetReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuẩn bị!'**
+  String get liveQuizGetReady;
+
+  /// No description provided for @liveQuizGetReadyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'3 câu, mỗi câu 20 giây. Trả lời nhanh được thêm điểm.'**
+  String get liveQuizGetReadyHint;
+
+  /// No description provided for @liveQuizQuestionOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {current}/{total}'**
+  String liveQuizQuestionOf(int current, int total);
+
+  /// No description provided for @liveQuizSourceLecture.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ lời giảng vừa rồi'**
+  String get liveQuizSourceLecture;
+
+  /// No description provided for @liveQuizSourceMaterials.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ tài liệu buổi học'**
+  String get liveQuizSourceMaterials;
+
+  /// No description provided for @liveQuizAnswered.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count}/{total} bạn đã trả lời'**
+  String liveQuizAnswered(int count, int total);
+
+  /// No description provided for @liveQuizWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn. Chờ hết giờ để xem đáp án…'**
+  String get liveQuizWaiting;
+
+  /// No description provided for @liveQuizCorrect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính xác! +{points} điểm'**
+  String liveQuizCorrect(int points);
+
+  /// No description provided for @liveQuizWrong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đúng — xem giải thích nhé'**
+  String get liveQuizWrong;
+
+  /// No description provided for @liveQuizMissed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa kịp trả lời câu này'**
+  String get liveQuizMissed;
+
+  /// No description provided for @liveQuizNextIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu tiếp theo sau {seconds} giây'**
+  String liveQuizNextIn(int seconds);
+
+  /// No description provided for @liveQuizResultIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem kết quả sau {seconds} giây'**
+  String liveQuizResultIn(int seconds);
+
+  /// No description provided for @liveQuizSecondsLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'{seconds} giây'**
+  String liveQuizSecondsLeft(int seconds);
+
+  /// No description provided for @liveQuizLeaderboard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng xếp hạng'**
+  String get liveQuizLeaderboard;
+
+  /// No description provided for @liveQuizFinished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả kiểm tra nhanh'**
+  String get liveQuizFinished;
+
+  /// No description provided for @liveQuizWinnerYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đứng đầu lớp!'**
+  String get liveQuizWinnerYou;
+
+  /// No description provided for @liveQuizWinner.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đứng đầu lớp!'**
+  String liveQuizWinner(String name);
+
+  /// No description provided for @liveQuizNoWinner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ai ghi điểm lần này.'**
+  String get liveQuizNoWinner;
+
+  /// No description provided for @liveQuizPoints.
+  ///
+  /// In vi, this message translates to:
+  /// **'{points} điểm'**
+  String liveQuizPoints(int points);
+
+  /// No description provided for @liveQuizCorrectCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu đúng'**
+  String liveQuizCorrectCount(int count);
+
+  /// No description provided for @liveQuizYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn'**
+  String get liveQuizYou;
+
+  /// No description provided for @liveQuizClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại lớp'**
+  String get liveQuizClose;
+
+  /// No description provided for @liveQuizStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng'**
+  String get liveQuizStop;
+
+  /// No description provided for @liveQuizStopped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư đã dừng bài kiểm tra.'**
+  String get liveQuizStopped;
+
+  /// No description provided for @liveQuizAnswerKey.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án đúng'**
+  String get liveQuizAnswerKey;
+
+  /// No description provided for @liveQuizErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa soạn được câu hỏi'**
+  String get liveQuizErrorTitle;
+
+  /// No description provided for @liveQuizRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get liveQuizRetry;
+
+  /// No description provided for @liveQuizOptionLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án {letter}: {text}'**
+  String liveQuizOptionLabel(String letter, String text);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

@@ -9,10 +9,12 @@ import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
 import 'package:tutorplatform/features/classroom/data/classroom_api.dart';
 import 'package:tutorplatform/features/classroom/data/lecture_adapters.dart';
 import 'package:tutorplatform/features/classroom/data/lecture_consent_store.dart';
+import 'package:tutorplatform/features/classroom/data/live_quiz_port.dart';
 import 'package:tutorplatform/features/classroom/data/webrtc_adapters.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/lecture_recorder.dart';
+import 'package:tutorplatform/features/classroom/domain/live_quiz.dart';
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
 import 'package:tutorplatform/features/classroom/domain/video_call_controller.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -106,3 +108,9 @@ final lectureUploaderProvider = Provider<LectureUploader>(
 final lectureConsentStoreProvider = Provider<LectureConsentStore>(
   (ref) => SecureLectureConsentStore(),
 );
+
+/// Rung của kiểm tra nhanh (Đợt 4); test thay bằng hàm rỗng.
+final liveQuizHapticProvider =
+    Provider<Future<void> Function(LiveQuizHaptic kind)>(
+      (ref) => liveQuizHaptic,
+    );

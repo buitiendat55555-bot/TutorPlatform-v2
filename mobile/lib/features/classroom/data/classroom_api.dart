@@ -22,6 +22,20 @@ class ClassroomApi implements ClassroomRepository {
       throw AppException.from(e);
     }
   }
+
+  @override
+  Future<Object?> startLiveQuiz(String sessionId) async {
+    try {
+      final res = await _dio.post<Object?>(
+        '/api/classroom/sessions/$sessionId/live-quiz',
+        // AI cục bộ soạn câu hỏi có thể mất vài chục giây.
+        options: Options(receiveTimeout: const Duration(seconds: 150)),
+      );
+      return res.data;
+    } on DioException catch (e) {
+      throw AppException.from(e);
+    }
+  }
 }
 
 final classroomRepositoryProvider = Provider<ClassroomRepository>(

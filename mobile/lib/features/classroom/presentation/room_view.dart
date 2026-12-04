@@ -13,12 +13,15 @@ import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
+import 'package:tutorplatform/features/classroom/data/classroom_api.dart';
+import 'package:tutorplatform/features/classroom/data/live_quiz_port.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_assistant_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_room_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/group_call_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/lecture_recorder.dart';
+import 'package:tutorplatform/features/classroom/domain/live_quiz.dart';
 import 'package:tutorplatform/features/classroom/domain/lobby_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
 import 'package:tutorplatform/features/classroom/domain/reactions.dart';
@@ -27,6 +30,7 @@ import 'package:tutorplatform/features/classroom/presentation/classroom_provider
 import 'package:tutorplatform/features/classroom/presentation/widgets/break_timer_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/classroom_assistant_sheet.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/group_video_grid.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/live_quiz_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/reaction_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/whiteboard_view.dart';
@@ -74,6 +78,7 @@ class _RoomViewState extends ConsumerState<RoomView>
   late final ClassroomRoomController _room;
   late final BreakTimerController _breakTimer;
   late final ReactionsController _reactions;
+  late final LiveQuizController _liveQuiz;
 
   /// Ghi lời giảng (chỉ gia sư, Đợt 2).
   LectureRecorderController? _lecture;
@@ -134,6 +139,17 @@ class _RoomViewState extends ConsumerState<RoomView>
       asTutor: info.isTutor,
       selfId: widget.myId,
     );
+    _liveQuiz = LiveQuizController(
+      port: RoomLiveQuizPort(
+        repository: ref.read(classroomRepositoryProvider),
+        room: () => _room,
+        sessionId: info.sessionId,
+      ),
+      asTutor: info.isTutor,
+      myId: widget.myId,
+      now: now,
+      haptic: ref.read(liveQuizHapticProvider),
+    );
     if (widget.info.myRole == 'Tutor') {
       _lecture = LectureRecorderController(
         source: ref.read(pcmStreamSourceFactoryProvider)(),
@@ -163,6 +179,13 @@ class _RoomViewState extends ConsumerState<RoomView>
       },
       onBreakTimer: _breakTimer.apply,
       onReaction: _reactions.receive,
+      onLiveQuiz: (event, payload) => switch (event) {
+        'LiveQuizStarted' => _liveQuiz.applyStarted(payload),
+        'LiveQuizScoresChanged' => _liveQuiz.applyScores(payload),
+        _ => _liveQuiz.applyEnded(payload),
+      },
+      // Vào muộn / nối lại: lấy bài kiểm tra đang chạy (nếu có).
+      onJoined: () => unawaited(_liveQuiz.refresh()),
       now: now,
     );
     _notices = _room.notices.listen(_showNotice);
@@ -209,6 +232,14 @@ class _RoomViewState extends ConsumerState<RoomView>
   }
 
   bool get _isTutor => widget.info.isTutor;
+
+  /// Số học viên của buổi (lớp nhóm: theo danh sách thành viên).
+  int get _studentCount {
+    final info = widget.info;
+    if (!info.isGroup) return 1;
+    final tutorId = info.isTutor ? widget.myId : info.counterpartId;
+    return info.members.where((m) => m.userId != tutorId).length;
+  }
 
   /// Tên một người trong phòng (lớp nhóm): danh sách thành viên hoặc người
   /// đang có mặt.
@@ -371,6 +402,7 @@ class _RoomViewState extends ConsumerState<RoomView>
     _call.dispose();
     _breakTimer.dispose();
     _reactions.dispose();
+    _liveQuiz.dispose();
     _lecture
       ?..removeListener(_onLectureChanged)
       ..dispose();
@@ -536,6 +568,7 @@ class _RoomViewState extends ConsumerState<RoomView>
               lecture: lecture,
               onToggleLecture: () => unawaited(_toggleLecture()),
               onOpenBreakTimer: _openBreakTimer,
+              onStartQuiz: () => unawaited(_liveQuiz.start()),
             ),
           IconButton(
             tooltip: l10n.classroomAiOpen,
@@ -675,6 +708,18 @@ class _RoomViewState extends ConsumerState<RoomView>
                       ),
                   ],
                 ),
+              ),
+            ),
+            // Kiểm tra nhanh phủ lên mọi thứ (kể cả màn giải lao).
+            Positioned.fill(
+              child: ListenableBuilder(
+                listenable: _liveQuiz,
+                builder: (context, _) => _liveQuiz.visible
+                    ? LiveQuizOverlay(
+                        quiz: _liveQuiz,
+                        studentCount: _studentCount,
+                      )
+                    : const SizedBox.shrink(),
               ),
             ),
           ],
@@ -1166,11 +1211,13 @@ class _ClassToolsMenu extends StatelessWidget {
     required this.lecture,
     required this.onToggleLecture,
     required this.onOpenBreakTimer,
+    required this.onStartQuiz,
   });
 
   final LectureRecorderController lecture;
   final VoidCallback onToggleLecture;
   final VoidCallback onOpenBreakTimer;
+  final VoidCallback onStartQuiz;
 
   @override
   Widget build(BuildContext context) {
@@ -1191,6 +1238,7 @@ class _ClassToolsMenu extends StatelessWidget {
           onSelected: (tool) => switch (tool) {
             _ClassTool.lecture => onToggleLecture(),
             _ClassTool.breakTimer => onOpenBreakTimer(),
+            _ClassTool.quiz => onStartQuiz(),
           },
           itemBuilder: (context) => [
             PopupMenuItem(
@@ -1214,6 +1262,14 @@ class _ClassToolsMenu extends StatelessWidget {
                 title: Text(l10n.breakTimerOpen),
               ),
             ),
+            PopupMenuItem(
+              value: _ClassTool.quiz,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(AppIcons.lightning),
+                title: Text(l10n.liveQuizMenu),
+              ),
+            ),
           ],
         );
       },
@@ -1221,4 +1277,4 @@ class _ClassToolsMenu extends StatelessWidget {
   }
 }
 
-enum _ClassTool { lecture, breakTimer }
+enum _ClassTool { lecture, breakTimer, quiz }
