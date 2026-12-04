@@ -15,7 +15,8 @@ public sealed record StructuredSpec<T>(
     string Name,
     string Description,
     JsonElement Schema,
-    Func<T, IReadOnlyList<string>> Validate
+    Func<T, IReadOnlyList<string>> Validate,
+    int? MaxOutputTokens = null
 )
     where T : class { }
 
@@ -52,7 +53,7 @@ public sealed record StructuredResult<T>(
 /// <summary>
 /// Sinh JSON có schema: gọi model (không stream) → bóc JSON → parse → kiểm tra. Lỗi parse/kiểm ⇒ thử lại tối đa
 /// <see cref="MaxRetries"/> lần, mỗi lần kèm lỗi cụ thể trong tin bổ sung; vẫn lỗi ⇒ 502 <c>ai.invalid_output</c>. Trường thừa
-/// trong JSON bị bỏ qua. Mất kết nối ⇒ báo ngắt mạch + 503; quá hạn ⇒ 503 <c>ai.timeout</c>; client huỷ ⇒ ném
+/// trong JSON bị bỏ qua. <see cref="StructuredSpec{T}.MaxOutputTokens"/> (nếu có) hạ trần token của riêng spec đó. Mất kết nối ⇒ báo ngắt mạch + 503; quá hạn ⇒ 503 <c>ai.timeout</c>; client huỷ ⇒ ném
 /// <see cref="OperationCanceledException"/>. Không bao giờ log nội dung (chỉ số lần thử, mã lỗi, token).
 /// </summary>
 public sealed partial class StructuredGenerator(
@@ -93,7 +94,11 @@ public sealed partial class StructuredGenerator(
         var options = new ChatOptions
         {
             Temperature = (float)Math.Min(settings.Temperature, 0.2),
-            MaxOutputTokens = settings.StructuredMaxOutputTokens,
+            // Trần riêng của spec (vd. gợi ý bài tập 1200): một lượt model lặp vô hạn không ăn hết thời gian của các lượt thử lại.
+            MaxOutputTokens = Math.Min(
+                spec.MaxOutputTokens ?? settings.StructuredMaxOutputTokens,
+                settings.StructuredMaxOutputTokens
+            ),
             ResponseFormat = ChatResponseFormat.ForJsonSchema(
                 spec.Schema,
                 spec.Name,
@@ -213,7 +218,8 @@ public sealed partial class StructuredGenerator(
 
         var start = text.IndexOf('{', StringComparison.Ordinal);
         var end = text.LastIndexOf('}');
-        return start >= 0 && end > start ? text[start..(end + 1)] : null;
+        // Sửa LaTeX quên nhân đôi dấu gạch chéo ngược (frac thành form-feed, Delta làm parse lỗi) trước khi parse.
+        return start >= 0 && end > start ? JsonLatexRepair.Repair(text[start..(end + 1)]) : null;
     }
 
     private static partial class Log

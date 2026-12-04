@@ -29,6 +29,8 @@ public static class PromptIds
     public const string StudyPlan = "study-plan";
     public const string TutorMatch = "tutor-match";
     public const string LectureExplain = "lecture-explain";
+    public const string HomeworkRead = "homework-read";
+    public const string HomeworkHints = "homework-hints";
 
     public static IReadOnlyList<string> Required { get; } =
     [
@@ -44,5 +46,7 @@ public static class PromptIds
         StudyPlan,
         TutorMatch,
         LectureExplain,
+        HomeworkRead,
+        HomeworkHints,
     ];
 }

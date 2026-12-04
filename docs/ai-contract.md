@@ -173,3 +173,16 @@ Chỉ vai trò **Admin** (policy `Admin`; Student/Tutor 403, chưa đăng nhập
   "documents": { "pending": 0, "processing": 0, "ready": 12, "failed": 1 } }
 ```
 `ttft.p50Ms/p95Ms` là `null` khi chưa có mẫu (nearest-rank trên các tin có TTFT > 0). `documents` đếm toàn hệ thống theo trạng thái xử lý.
+
+## 11. Chụp bài tập — gợi ý từng bước (Đợt 4)
+Chỉ `Student`. Không lưu CSDL: ảnh và đề chỉ nằm trong bộ nhớ khi xử lý.
+
+**`POST /api/ai/homework/read`** (multipart, trường `image`; JPG/PNG/WebP, nhận dạng theo byte đầu; ≤ `AI:Vision:MaxBytes` = 6 MB; chính sách `AiTranscribe`, dùng chung hạn mức với Whisper)
+→ `200 { problem, durationMs }`. Model thị giác cục bộ `AI:Vision:Model` (mặc định `qwen2.5vl:3b` qua Ollama, nhiệt độ 0, prompt `ai/prompts/homework-read.md`) chép lại đề, công thức viết LaTeX, **không giải**.
+
+**`POST /api/ai/homework/hints`** `{ problem }` (8–2000 ký tự, qua bộ lọc nội dung; chính sách `AiGenerate`)
+→ `200 { problem, requirements[], steps[{title, hint}], answer, durationMs }`. Sinh bằng model chat (7B) theo JSON schema `homework_hints` (prompt `ai/prompts/homework-hints.md`), tối đa 1200 token ra. Gợi ý không chứa kết quả cuối; app mở từng bước, chỉ hiện `answer` sau khi đã mở hết.
+
+Mã lỗi: `400 ai.image_invalid`, `400 ai.homework_no_problem` (ảnh không có đề), `400 ai.homework_problem_invalid`, `503 ai.vision_unavailable` (thiếu model thị giác → app chuyển sang gõ đề), `503 ai.unavailable`/`ai.busy`/`ai.timeout`, `429`, `413`.
+
+Sửa chung cho mọi đầu ra JSON có LaTeX: `JsonLatexRepair` nhân đôi dấu `\` của lệnh LaTeX mà model quên thoát (ví dụ `\frac` bị đọc thành ký tự form-feed).

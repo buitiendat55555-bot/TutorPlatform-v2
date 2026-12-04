@@ -73,6 +73,31 @@ internal static partial class FakeStructuredReplies
                     citations = Array.Empty<int>(),
                 }
             ),
+            "homework_hints" => Serialize(
+                new
+                {
+                    requirements = new[] { "Giải phương trình", "Tính tổng hai nghiệm" },
+                    steps = new[]
+                    {
+                        new
+                        {
+                            title = "Xác định hệ số",
+                            hint = @"Phương trình có dạng $ax^2 + bx + c = 0$. Bạn thử chỉ ra $a$, $b$, $c$ nhé?",
+                        },
+                        new
+                        {
+                            title = "Tính biệt thức",
+                            hint = @"Dùng $\Delta = b^2 - 4ac$. Bạn được $\Delta$ bằng bao nhiêu?",
+                        },
+                        new
+                        {
+                            title = "Tìm nghiệm",
+                            hint = @"Áp dụng $x = \frac{-b \pm \sqrt{\Delta}}{2a}$ cho từng dấu.",
+                        },
+                    },
+                    answer = @"$x_1 = 3$, $x_2 = \frac{1}{2}$. Thay lại: $2 \cdot 9 - 21 + 3 = 0$.",
+                }
+            ),
             "study_plan" => Serialize(
                 new
                 {

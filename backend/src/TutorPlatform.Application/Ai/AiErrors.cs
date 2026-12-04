@@ -112,6 +112,22 @@ public static class AiErrors
     public static Error AudioTooLong(int maxSeconds) =>
         Error.Validation("ai.audio_too_long", AiText.Format(Messages.AiAudioTooLong, maxSeconds));
 
+    public static Error ImageInvalid(int maxMb) =>
+        Error.Validation("ai.image_invalid", AiText.Format(Messages.AiImageInvalid, maxMb));
+
+    /// <summary>Không có model đọc ảnh (vd. chưa <c>ollama pull</c>): client chuyển sang cho người dùng gõ đề.</summary>
+    public static Error VisionUnavailable { get; } =
+        Error.ServiceUnavailable("ai.vision_unavailable", Messages.AiVisionUnavailable);
+
+    public static Error HomeworkNoProblem { get; } =
+        Error.Validation("ai.homework_no_problem", Messages.AiHomeworkNoProblem);
+
+    public static Error HomeworkProblemInvalid(int min, int max) =>
+        Error.Validation(
+            "ai.homework_problem_invalid",
+            AiText.Format(Messages.AiHomeworkProblemInvalid, min, max)
+        );
+
     /// <summary>
     /// Lỗi do máy chạy mô hình (mất kết nối, quá hạn, bận, thiếu model giọng nói): người dùng không có lỗi nên được hoàn lượt
     /// hạn mức. Client tự huỷ hoặc dữ liệu sai thì KHÔNG hoàn (tài nguyên đã tiêu tốn).
@@ -123,6 +139,7 @@ public static class AiErrors
             is "ai.unavailable"
                 or "ai.timeout"
                 or "ai.busy"
-                or "ai.speech_unavailable";
+                or "ai.speech_unavailable"
+                or "ai.vision_unavailable";
     }
 }

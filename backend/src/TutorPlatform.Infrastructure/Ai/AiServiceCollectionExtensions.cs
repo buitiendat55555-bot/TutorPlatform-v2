@@ -73,6 +73,10 @@ public static class AiServiceCollectionExtensions
                 ));
                 services.TryAddSingleton<IAiProbe, FakeAiProbe>();
                 services.TryAddSingleton<Application.Ai.Speech.ISpeechToText, FakeSpeechToText>();
+                services.TryAddSingleton<
+                    Application.Ai.Homework.IImageTextReader,
+                    FakeImageTextReader
+                >();
                 break;
             default:
                 services.TryAddSingleton<
@@ -86,6 +90,7 @@ public static class AiServiceCollectionExtensions
         }
 
         services.TryAddSingleton<IAiAvailability, AiAvailability>();
+        services.TryAddSingleton<Application.Ai.Homework.IImageTextReader, ChatImageTextReader>();
         services.TryAddSingleton<IAiConcurrencyGate, AiConcurrencyGate>();
         services.TryAddSingleton<IPromptLibrary, FileSystemPromptLibrary>();
         services.TryAddSingleton<

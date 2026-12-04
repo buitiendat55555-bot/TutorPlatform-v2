@@ -72,6 +72,19 @@ public sealed record AiSettings
     public AiRagSettings Rag { get; init; } = new();
 
     public AiSpeechSettings Speech { get; init; } = new();
+
+    public AiVisionSettings Vision { get; init; } = new();
+}
+
+/// <summary>Đọc ảnh đề bài bằng model thị giác cục bộ (Đợt 4: chụp bài tập → gợi ý từng bước).</summary>
+public sealed record AiVisionSettings
+{
+    /// <summary>Model thị giác của Ollama (mặc định <c>qwen2.5vl:3b</c>, ~3,2 GB).</summary>
+    public string Model { get; init; } = "qwen2.5vl:3b";
+
+    public int MaxBytes { get; init; } = 6 * 1024 * 1024;
+
+    public int MaxOutputTokens { get; init; } = 600;
 }
 
 /// <summary>Hạn mức mỗi ngày (giờ Việt Nam) cho mỗi người dùng.</summary>

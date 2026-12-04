@@ -100,6 +100,8 @@ public sealed class AiOptions
 
     public AiSpeechOptions Speech { get; set; } = new();
 
+    public AiVisionOptions Vision { get; set; } = new();
+
     public AiFakeOptions Fake { get; set; } = new();
 
     public AiGeminiOptions Gemini { get; set; } = new();
@@ -141,6 +143,12 @@ public sealed class AiOptions
             {
                 MaxSeconds = Speech.MaxSeconds,
                 MaxBytes = Speech.MaxBytes,
+            },
+            Vision = new AiVisionSettings
+            {
+                Model = Vision.Model,
+                MaxBytes = Vision.MaxBytes,
+                MaxOutputTokens = Vision.MaxOutputTokens,
             },
             Rag = new AiRagSettings
             {
@@ -362,6 +370,19 @@ public sealed class AiTutorEmbeddingOptions
 /// Chuyển giọng nói thành chữ cục bộ bằng Whisper.net (<c>AI:Speech</c>, A16). Thiếu model hoặc không nạp được thư viện native
 /// thì tính năng tự tắt (503 <c>ai.speech_unavailable</c>), trợ giảng vẫn chạy.
 /// </summary>
+/// <summary>Đọc ảnh đề bài (<c>AI:Vision</c>): model thị giác của Ollama, trần kích thước ảnh và token đầu ra.</summary>
+public sealed class AiVisionOptions
+{
+    [Required]
+    public string Model { get; set; } = "qwen2.5vl:3b";
+
+    [Range(64 * 1024, 10 * 1024 * 1024)]
+    public int MaxBytes { get; set; } = 6 * 1024 * 1024;
+
+    [Range(64, 4096)]
+    public int MaxOutputTokens { get; set; } = 600;
+}
+
 public sealed class AiSpeechOptions
 {
     public bool Enabled { get; set; } = true;

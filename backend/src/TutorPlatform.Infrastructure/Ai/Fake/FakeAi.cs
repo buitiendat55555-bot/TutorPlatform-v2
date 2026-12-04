@@ -58,6 +58,16 @@ public sealed class FakeAiBehavior
 
     public int LastSpeechBytes { get; set; }
 
+    /// <summary>Chữ đọc được từ ảnh đề bài (bộ đọc ảnh giả).</summary>
+    public string ImageText { get; set; } = DefaultImageText;
+
+    /// <summary>Lỗi trả về khi đọc ảnh (vd. <c>ai.vision_unavailable</c>); <c>null</c> = đọc được.</summary>
+    public TutorPlatform.Application.Common.Results.Error? ImageError { get; set; }
+
+    public int ImageCalls { get; set; }
+
+    public const string DefaultImageText = "Bài 3. Giải phương trình: $2x^2 - 7x + 3 = 0$";
+
     /// <summary>Kết quả thăm dò giả lập.</summary>
     public bool Reachable { get; set; } = true;
 
@@ -88,6 +98,9 @@ public sealed class FakeAiBehavior
         SpeechText = "Đạo hàm của x bình phương bằng bao nhiêu?";
         SpeechCalls = 0;
         LastSpeechBytes = 0;
+        ImageText = DefaultImageText;
+        ImageError = null;
+        ImageCalls = 0;
         Reachable = true;
         ChatModelReady = true;
         EmbeddingModelReady = true;
@@ -332,6 +345,26 @@ public sealed class FakeSpeechToText(FakeAiBehavior behavior)
         behavior.LastSpeechBytes = pcm16.Length;
         return Task.FromResult<TutorPlatform.Application.Common.Results.Result<string>>(
             behavior.SpeechText
+        );
+    }
+}
+
+/// <summary>Bộ đọc ảnh giả: trả <see cref="FakeAiBehavior.ImageText"/> hoặc <see cref="FakeAiBehavior.ImageError"/>.</summary>
+public sealed class FakeImageTextReader(FakeAiBehavior behavior)
+    : TutorPlatform.Application.Ai.Homework.IImageTextReader
+{
+    public Task<TutorPlatform.Application.Common.Results.Result<string>> ReadAsync(
+        ReadOnlyMemory<byte> image,
+        string mediaType,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        behavior.ImageCalls++;
+        return Task.FromResult(
+            behavior.ImageError is { } error
+                ? (TutorPlatform.Application.Common.Results.Result<string>)error
+                : behavior.ImageText
         );
     }
 }

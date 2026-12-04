@@ -1,0 +1,204 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using TutorPlatform.Application.Ai;
+using TutorPlatform.Application.Ai.Usage;
+using TutorPlatform.IntegrationTests.Infrastructure;
+
+namespace TutorPlatform.IntegrationTests.Ai;
+
+/// <summary>
+/// Chụp bài tập → gợi ý từng bước (Đợt 4) với bộ đọc ảnh và model giả: đọc ảnh JPG/PNG (nhận dạng theo byte, không tin
+/// Content-Type), không lưu file, 503 khi thiếu model thị giác (hoàn lượt), ảnh không có đề, gợi ý dạng bước + đáp án riêng,
+/// kiểm duyệt, phân quyền.
+/// </summary>
+public class AiHomeworkTests(ApiFactory factory) : AiTestBase(factory)
+{
+    private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, (byte)'J', (byte)'F'];
+    private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0];
+
+    private static Task<HttpResponseMessage> ReadPhotoAsync(
+        HttpClient client,
+        byte[]? bytes,
+        string contentType = "image/jpeg"
+    )
+    {
+        // Trường phụ để form không rỗng (form rỗng bị framework từ chối trước handler).
+        var form = new MultipartFormDataContent { { new StringContent("x"), "ghiChu" } };
+        if (bytes is not null)
+        {
+            var file = new ByteArrayContent(bytes);
+            file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+            form.Add(file, "image", "bai-tap.jpg");
+        }
+
+        return client.PostAsync("/api/ai/homework/read", form, Ct);
+    }
+
+    private static Task<HttpResponseMessage> HintsAsync(HttpClient client, string? problem) =>
+        client.PostAsJsonAsync("/api/ai/homework/hints", new { problem }, Ct);
+
+    private static async Task<JsonElement> JsonAsync(HttpResponseMessage response)
+    {
+        var text = await response.Content.ReadAsStringAsync(Ct);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, text);
+        using var json = JsonDocument.Parse(text);
+        return json.RootElement.Clone();
+    }
+
+    private static async Task ShouldBeProblemAsync(
+        HttpResponseMessage response,
+        HttpStatusCode status,
+        string code
+    )
+    {
+        var text = await response.Content.ReadAsStringAsync(Ct);
+        response.StatusCode.ShouldBe(status, text);
+        using var json = JsonDocument.Parse(text);
+        json.RootElement.GetProperty("code").GetString().ShouldBe(code, text);
+    }
+
+    private async Task<AiQuotaDto> QuotaAsync(Guid userId)
+    {
+        await using var scope = Factory.CreateScope();
+        return await scope
+            .ServiceProvider.GetRequiredService<AiQuotaService>()
+            .GetAsync(userId, Ct);
+    }
+
+    [Fact]
+    public async Task ReadPhoto_Jpeg_ReturnsCleanedProblem_ChargesTranscribe_WritesNoFile()
+    {
+        Factory.FakeAi.ImageText = "```\nBài 3. Giải phương trình:\n\n$2x^2 - 7x + 3 = 0$\n```";
+        using var student = await NewUserAsync();
+        var before = Directory.Exists(Factory.UploadRoot)
+            ? Directory.GetFiles(Factory.UploadRoot, "*", SearchOption.AllDirectories).Length
+            : 0;
+
+        using var response = await ReadPhotoAsync(student.Client, Jpeg);
+
+        var json = await JsonAsync(response);
+        json.GetProperty("problem")
+            .GetString()
+            .ShouldBe("Bài 3. Giải phương trình:\n$2x^2 - 7x + 3 = 0$");
+        json.GetProperty("durationMs").GetInt64().ShouldBeGreaterThanOrEqualTo(0);
+        Factory.FakeAi.ImageCalls.ShouldBe(1);
+        var quota = await QuotaAsync(student.Id);
+        quota.TranscribeRemaining.ShouldBe(quota.TranscribeLimit - 1);
+        var after = Directory.Exists(Factory.UploadRoot)
+            ? Directory.GetFiles(Factory.UploadRoot, "*", SearchOption.AllDirectories).Length
+            : 0;
+        after.ShouldBe(before);
+    }
+
+    [Fact]
+    public async Task ReadPhoto_SniffsBytes_NotContentType()
+    {
+        using var student = await NewUserAsync();
+
+        using var png = await ReadPhotoAsync(student.Client, Png, "application/octet-stream");
+        using var fakeJpeg = await ReadPhotoAsync(
+            student.Client,
+            "<svg onload=alert(1)>"u8.ToArray(),
+            "image/jpeg"
+        );
+        using var empty = await ReadPhotoAsync(student.Client, null);
+
+        png.StatusCode.ShouldBe(HttpStatusCode.OK);
+        await ShouldBeProblemAsync(fakeJpeg, HttpStatusCode.BadRequest, "ai.image_invalid");
+        await ShouldBeProblemAsync(empty, HttpStatusCode.BadRequest, "ai.image_invalid");
+        Factory.FakeAi.ImageCalls.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task ReadPhoto_VisionModelMissing_Returns503_AndRefundsQuota()
+    {
+        Factory.FakeAi.ImageError = AiErrors.VisionUnavailable;
+        using var student = await NewUserAsync();
+
+        using var response = await ReadPhotoAsync(student.Client, Jpeg);
+
+        await ShouldBeProblemAsync(
+            response,
+            HttpStatusCode.ServiceUnavailable,
+            "ai.vision_unavailable"
+        );
+        var quota = await QuotaAsync(student.Id);
+        quota.TranscribeRemaining.ShouldBe(quota.TranscribeLimit);
+    }
+
+    [Fact]
+    public async Task ReadPhoto_NoProblemInImage_Returns400()
+    {
+        Factory.FakeAi.ImageText = "KHONG_CO_DE";
+        using var student = await NewUserAsync();
+
+        using var response = await ReadPhotoAsync(student.Client, Jpeg);
+
+        await ShouldBeProblemAsync(response, HttpStatusCode.BadRequest, "ai.homework_no_problem");
+    }
+
+    [Fact]
+    public async Task Hints_ReturnsOrderedSteps_AndSeparateAnswer_ProblemSentAsData()
+    {
+        using var student = await NewUserAsync();
+
+        using var response = await HintsAsync(
+            student.Client,
+            "Giải phương trình $2x^2 - 7x + 3 = 0$"
+        );
+
+        var json = await JsonAsync(response);
+        var steps = json.GetProperty("steps");
+        steps.GetArrayLength().ShouldBe(3);
+        json.GetProperty("requirements").GetArrayLength().ShouldBe(2);
+        steps[0].GetProperty("title").GetString().ShouldBe("Xác định hệ số");
+        steps[1].GetProperty("hint").GetString()!.ShouldContain(@"\Delta");
+        json.GetProperty("answer").GetString()!.ShouldContain("x_1 = 3");
+        json.GetProperty("problem").GetString().ShouldBe("Giải phương trình $2x^2 - 7x + 3 = 0$");
+        var messages = Factory.FakeAi.LastMessages!;
+        messages[0].Text.ShouldContain("Gợi ý tiếp");
+        messages[1].Text.ShouldContain("<de_bai>");
+        var quota = await QuotaAsync(student.Id);
+        quota.GenerateRemaining.ShouldBe(quota.GenerateLimit - 1);
+    }
+
+    [Fact]
+    public async Task Hints_ValidatesLength_AndModeration_BeforeCallingModel()
+    {
+        using var student = await NewUserAsync();
+
+        using var shortProblem = await HintsAsync(student.Client, "  x=1 ");
+        using var longProblem = await HintsAsync(student.Client, new string('a', 2001));
+
+        await ShouldBeProblemAsync(
+            shortProblem,
+            HttpStatusCode.BadRequest,
+            "ai.homework_problem_invalid"
+        );
+        await ShouldBeProblemAsync(
+            longProblem,
+            HttpStatusCode.BadRequest,
+            "ai.homework_problem_invalid"
+        );
+        Factory.FakeAi.CallCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Homework_TutorAllowed_AdminForbidden_AnonymousUnauthorized()
+    {
+        using var tutor = await NewUserAsync("Tutor");
+        using var admin = await NewUserAsync("Admin");
+        using var anonymous = Factory.CreateClient();
+
+        using var ok = await HintsAsync(tutor.Client, "Tính đạo hàm của $y = 3x^4$");
+        using var forbidden = await ReadPhotoAsync(admin.Client, Jpeg);
+        using var unauthorized = await HintsAsync(anonymous, "Tính đạo hàm của $y = 3x^4$");
+
+        ok.StatusCode.ShouldBe(HttpStatusCode.OK);
+        forbidden.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        unauthorized.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+}
