@@ -8,6 +8,8 @@ import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/core/network/auth_interceptor.dart';
 import 'package:tutorplatform/core/realtime/hub_providers.dart';
 import 'package:tutorplatform/core/theme/theme_mode_controller.dart';
+import 'package:tutorplatform/features/ai/data/flashcard_memory_store.dart';
+import 'package:tutorplatform/features/ai/domain/spaced_repetition.dart';
 
 import 'fake_http.dart';
 import 'fake_hub.dart';
@@ -47,11 +49,13 @@ class TestBackend {
 
   /// Lựa chọn sáng/tối trong bộ nhớ (thay flutter_secure_storage).
   final MemoryThemeStore themeStore = MemoryThemeStore();
+  final MemoryFlashcardStore flashcardStore = MemoryFlashcardStore();
 
   List<Override> get overrides => [
     hubFactoryProvider.overrideWithValue(hubs.call),
     tokenStoreProvider.overrideWithValue(store as TokenStore),
     themePreferenceStoreProvider.overrideWithValue(themeStore),
+    flashcardMemoryStoreProvider.overrideWithValue(flashcardStore),
     refreshDioProvider.overrideWithValue(
       Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = refresh,
     ),
@@ -74,4 +78,18 @@ class MemoryThemeStore implements ThemePreferenceStore {
 
   @override
   Future<void> write(ThemeMode mode) async => value = mode;
+}
+
+/// Tiến độ ôn thẻ trong bộ nhớ (thay `flutter_secure_storage` khi test).
+class MemoryFlashcardStore implements FlashcardMemoryStore {
+  final decks = <String, Map<String, CardMemory>>{};
+
+  @override
+  Future<Map<String, CardMemory>> read(String deckId) async => {
+    ...?decks[deckId],
+  };
+
+  @override
+  Future<void> write(String deckId, Map<String, CardMemory> memory) async =>
+      decks[deckId] = {...memory};
 }

@@ -8492,6 +8492,72 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Thử lại'**
   String get focusRetry;
+
+  /// No description provided for @aiCardSwipeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vuốt phải: nhớ · trái: chưa'**
+  String get aiCardSwipeHint;
+
+  /// No description provided for @aiCardStampKnown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhớ rồi'**
+  String get aiCardStampKnown;
+
+  /// No description provided for @aiCardStampAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn lại'**
+  String get aiCardStampAgain;
+
+  /// No description provided for @aiCardLevel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức nhớ {level}/{max}'**
+  String aiCardLevel(int level, int max);
+
+  /// No description provided for @aiCardLevelNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ mới'**
+  String get aiCardLevelNew;
+
+  /// No description provided for @aiCardNothingDue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ thẻ này chưa đến hạn ôn'**
+  String get aiCardNothingDue;
+
+  /// No description provided for @aiCardNextToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các thẻ chưa nhớ sẽ chờ bạn ở lần mở sau.'**
+  String get aiCardNextToday;
+
+  /// No description provided for @aiCardNextTomorrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần ôn tới: ngày mai.'**
+  String get aiCardNextTomorrow;
+
+  /// No description provided for @aiCardNextIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần ôn tới: sau {days} ngày ({date}).'**
+  String aiCardNextIn(int days, String date);
+
+  /// No description provided for @aiCardReviewAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn tất cả {count} thẻ'**
+  String aiCardReviewAll(int count);
+
+  /// No description provided for @aiCardRetryMissed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn lại {count} thẻ chưa nhớ'**
+  String aiCardRetryMissed(int count);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

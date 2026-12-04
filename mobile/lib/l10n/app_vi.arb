@@ -2193,5 +2193,20 @@
   "@focusDoneToday": {"placeholders": {"count": {"type": "int"}}},
   "focusAgain": "Trồng cây mới",
   "focusLoadFailed": "Không tải được khu vườn.",
-  "focusRetry": "Thử lại"
+  "focusRetry": "Thử lại",
+  "aiCardSwipeHint": "Vuốt phải: nhớ · trái: chưa",
+  "aiCardStampKnown": "Nhớ rồi",
+  "aiCardStampAgain": "Ôn lại",
+  "aiCardLevel": "Mức nhớ {level}/{max}",
+  "@aiCardLevel": {"placeholders": {"level": {"type": "int"}, "max": {"type": "int"}}},
+  "aiCardLevelNew": "Thẻ mới",
+  "aiCardNothingDue": "Bộ thẻ này chưa đến hạn ôn",
+  "aiCardNextToday": "Các thẻ chưa nhớ sẽ chờ bạn ở lần mở sau.",
+  "aiCardNextTomorrow": "Lần ôn tới: ngày mai.",
+  "aiCardNextIn": "Lần ôn tới: sau {days} ngày ({date}).",
+  "@aiCardNextIn": {"placeholders": {"days": {"type": "int"}, "date": {"type": "String"}}},
+  "aiCardReviewAll": "Ôn tất cả {count} thẻ",
+  "@aiCardReviewAll": {"placeholders": {"count": {"type": "int"}}},
+  "aiCardRetryMissed": "Ôn lại {count} thẻ chưa nhớ",
+  "@aiCardRetryMissed": {"placeholders": {"count": {"type": "int"}}}
 }

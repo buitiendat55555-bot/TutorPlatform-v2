@@ -4831,4 +4831,45 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get focusRetry => 'Thử lại';
+
+  @override
+  String get aiCardSwipeHint => 'Vuốt phải: nhớ · trái: chưa';
+
+  @override
+  String get aiCardStampKnown => 'Nhớ rồi';
+
+  @override
+  String get aiCardStampAgain => 'Ôn lại';
+
+  @override
+  String aiCardLevel(int level, int max) {
+    return 'Mức nhớ $level/$max';
+  }
+
+  @override
+  String get aiCardLevelNew => 'Thẻ mới';
+
+  @override
+  String get aiCardNothingDue => 'Bộ thẻ này chưa đến hạn ôn';
+
+  @override
+  String get aiCardNextToday => 'Các thẻ chưa nhớ sẽ chờ bạn ở lần mở sau.';
+
+  @override
+  String get aiCardNextTomorrow => 'Lần ôn tới: ngày mai.';
+
+  @override
+  String aiCardNextIn(int days, String date) {
+    return 'Lần ôn tới: sau $days ngày ($date).';
+  }
+
+  @override
+  String aiCardReviewAll(int count) {
+    return 'Ôn tất cả $count thẻ';
+  }
+
+  @override
+  String aiCardRetryMissed(int count) {
+    return 'Ôn lại $count thẻ chưa nhớ';
+  }
 }
