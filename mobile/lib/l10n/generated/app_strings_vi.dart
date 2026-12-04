@@ -4872,4 +4872,44 @@ class AppStringsVi extends AppStrings {
   String aiCardRetryMissed(int count) {
     return 'Ôn lại $count thẻ chưa nhớ';
   }
+
+  @override
+  String get widgetHeading => 'Buổi học tới';
+
+  @override
+  String widgetTitle(String subject, String counterpart) {
+    return '$subject · $counterpart';
+  }
+
+  @override
+  String widgetLiveUntil(String time) {
+    return 'Đang diễn ra · đến $time';
+  }
+
+  @override
+  String widgetToday(String time) {
+    return 'Hôm nay · $time';
+  }
+
+  @override
+  String widgetTomorrow(String time) {
+    return 'Ngày mai · $time';
+  }
+
+  @override
+  String widgetOnDay(String day, String time) {
+    return '$day · $time';
+  }
+
+  @override
+  String get widgetNoneTitle => 'Chưa có buổi nào sắp tới';
+
+  @override
+  String get widgetNoneDetail => 'Chạm để xem lịch học';
+
+  @override
+  String get widgetSignedOutTitle => 'Đăng nhập để xem lịch học';
+
+  @override
+  String get widgetSignedOutDetail => 'Gia Sư Việt';
 }

@@ -10,6 +10,8 @@ import 'package:tutorplatform/core/realtime/hub_providers.dart';
 import 'package:tutorplatform/core/theme/theme_mode_controller.dart';
 import 'package:tutorplatform/features/ai/data/flashcard_memory_store.dart';
 import 'package:tutorplatform/features/ai/domain/spaced_repetition.dart';
+import 'package:tutorplatform/features/home_widget/data/plugin_home_widget_gateway.dart';
+import 'package:tutorplatform/features/home_widget/domain/next_session_widget.dart';
 
 import 'fake_http.dart';
 import 'fake_hub.dart';
@@ -51,11 +53,16 @@ class TestBackend {
   final MemoryThemeStore themeStore = MemoryThemeStore();
   final MemoryFlashcardStore flashcardStore = MemoryFlashcardStore();
 
+  /// Widget màn hình chính; `null` (mặc định) ⇒ không đồng bộ.
+  HomeWidgetGateway? homeWidget;
+
   List<Override> get overrides => [
     hubFactoryProvider.overrideWithValue(hubs.call),
     tokenStoreProvider.overrideWithValue(store as TokenStore),
     themePreferenceStoreProvider.overrideWithValue(themeStore),
     flashcardMemoryStoreProvider.overrideWithValue(flashcardStore),
+    // Widget màn hình chính: tắt mặc định, test riêng bật bằng bản giả.
+    homeWidgetGatewayProvider.overrideWithValue(homeWidget),
     refreshDioProvider.overrideWithValue(
       Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = refresh,
     ),

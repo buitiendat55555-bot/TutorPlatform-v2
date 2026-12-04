@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Token màu khớp lib/core/theme (tối). -->
+    <color name="tp_surface">#1C2024</color>
+    <color name="tp_border">#2C3238</color>
+    <color name="tp_foreground">#ECE7DF</color>
+    <color name="tp_muted">#A8A29A</color>
+    <color name="tp_primary">#3FB59A</color>
+</resources>

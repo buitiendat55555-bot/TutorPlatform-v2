@@ -2208,5 +2208,20 @@
   "aiCardReviewAll": "Ôn tất cả {count} thẻ",
   "@aiCardReviewAll": {"placeholders": {"count": {"type": "int"}}},
   "aiCardRetryMissed": "Ôn lại {count} thẻ chưa nhớ",
-  "@aiCardRetryMissed": {"placeholders": {"count": {"type": "int"}}}
+  "@aiCardRetryMissed": {"placeholders": {"count": {"type": "int"}}},
+  "widgetHeading": "Buổi học tới",
+  "widgetTitle": "{subject} · {counterpart}",
+  "@widgetTitle": {"placeholders": {"subject": {"type": "String"}, "counterpart": {"type": "String"}}},
+  "widgetLiveUntil": "Đang diễn ra · đến {time}",
+  "@widgetLiveUntil": {"placeholders": {"time": {"type": "String"}}},
+  "widgetToday": "Hôm nay · {time}",
+  "@widgetToday": {"placeholders": {"time": {"type": "String"}}},
+  "widgetTomorrow": "Ngày mai · {time}",
+  "@widgetTomorrow": {"placeholders": {"time": {"type": "String"}}},
+  "widgetOnDay": "{day} · {time}",
+  "@widgetOnDay": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "widgetNoneTitle": "Chưa có buổi nào sắp tới",
+  "widgetNoneDetail": "Chạm để xem lịch học",
+  "widgetSignedOutTitle": "Đăng nhập để xem lịch học",
+  "widgetSignedOutDetail": "Gia Sư Việt"
 }

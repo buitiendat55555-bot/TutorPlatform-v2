@@ -8558,6 +8558,66 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Ôn lại {count} thẻ chưa nhớ'**
   String aiCardRetryMissed(int count);
+
+  /// No description provided for @widgetHeading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi học tới'**
+  String get widgetHeading;
+
+  /// No description provided for @widgetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'{subject} · {counterpart}'**
+  String widgetTitle(String subject, String counterpart);
+
+  /// No description provided for @widgetLiveUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang diễn ra · đến {time}'**
+  String widgetLiveUntil(String time);
+
+  /// No description provided for @widgetToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay · {time}'**
+  String widgetToday(String time);
+
+  /// No description provided for @widgetTomorrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày mai · {time}'**
+  String widgetTomorrow(String time);
+
+  /// No description provided for @widgetOnDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day} · {time}'**
+  String widgetOnDay(String day, String time);
+
+  /// No description provided for @widgetNoneTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có buổi nào sắp tới'**
+  String get widgetNoneTitle;
+
+  /// No description provided for @widgetNoneDetail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm để xem lịch học'**
+  String get widgetNoneDetail;
+
+  /// No description provided for @widgetSignedOutTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để xem lịch học'**
+  String get widgetSignedOutTitle;
+
+  /// No description provided for @widgetSignedOutDetail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia Sư Việt'**
+  String get widgetSignedOutDetail;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
