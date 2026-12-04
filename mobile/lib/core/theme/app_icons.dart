@@ -358,6 +358,13 @@ abstract final class AppIcons {
     matchTextDirection: true,
   );
 
+  static const IconData camera = IconData(
+    0xe10e,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
   static const IconData cameraRotate = IconData(
     0xe7a4,
     fontFamily: _family,

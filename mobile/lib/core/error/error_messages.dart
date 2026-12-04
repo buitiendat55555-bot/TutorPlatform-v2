@@ -282,6 +282,13 @@ const Map<String, String> errorCodeMessages = {
   'ai.quiz_answers_invalid': 'Câu trả lời chưa hợp lệ.',
   'ai.audio_invalid_format': 'Bản ghi âm không đúng định dạng.',
   'ai.audio_too_long': 'Bản ghi âm dài quá 60 giây.',
+  'ai.image_invalid':
+      'Ảnh không hợp lệ. Hãy chụp lại (JPG, PNG hoặc WebP, tối đa 6 MB).',
+  'ai.vision_unavailable':
+      'Máy chủ chưa đọc được ảnh. Bạn gõ đề bài để nhận gợi ý nhé.',
+  'ai.homework_no_problem':
+      'Không thấy đề bài trong ảnh. Hãy chụp rõ hơn, đủ sáng, hoặc gõ đề bài.',
+  'ai.homework_problem_invalid': 'Đề bài cần từ 8 đến 2000 ký tự.',
   'ai.speech_unavailable':
       'Chức năng chuyển giọng nói thành chữ chưa sẵn sàng. Bạn gõ câu hỏi nhé.',
   'quiz_battle.match_not_found': 'Không tìm thấy phòng với mã này.',

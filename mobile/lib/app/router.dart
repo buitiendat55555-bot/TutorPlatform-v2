@@ -13,6 +13,7 @@ import 'package:tutorplatform/features/ai/presentation/ai_assistant_screen.dart'
 import 'package:tutorplatform/features/ai/presentation/ai_thread_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/document_viewer_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/documents_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/homework_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_item_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_items_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/tutor_match_screen.dart';
@@ -147,6 +148,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             focusChunkId: state.uri.queryParameters['focus'],
           ),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.aiHomework,
+        builder: (context, state) => const HomeworkScreen(),
       ),
       GoRoute(
         path: AppRoutes.aiStudy,

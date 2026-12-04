@@ -7856,6 +7856,204 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Đáp án {letter}: {text}'**
   String liveQuizOptionLabel(String letter, String text);
+
+  /// No description provided for @aiEntryHomework.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp bài tập'**
+  String get aiEntryHomework;
+
+  /// No description provided for @aiEntryHomeworkHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp đề bài, nhận gợi ý từng bước — không đưa đáp án ngay'**
+  String get aiEntryHomeworkHint;
+
+  /// No description provided for @hwTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp bài tập'**
+  String get hwTitle;
+
+  /// No description provided for @hwHeadline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bí bài nào, chụp lên đây'**
+  String get hwHeadline;
+
+  /// No description provided for @hwIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đọc đề trong ảnh rồi gợi ý từng bước để bạn tự giải. Đáp án chỉ hiện khi bạn đã xem hết gợi ý.'**
+  String get hwIntro;
+
+  /// No description provided for @hwHow1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp rõ đề bài, đủ sáng, không bị nghiêng nhiều.'**
+  String get hwHow1;
+
+  /// No description provided for @hwHow2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại đề máy đọc được, sửa chỗ sai.'**
+  String get hwHow2;
+
+  /// No description provided for @hwHow3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở từng gợi ý, thử làm trước khi xem bước tiếp.'**
+  String get hwHow3;
+
+  /// No description provided for @hwCamera.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh đề bài'**
+  String get hwCamera;
+
+  /// No description provided for @hwGallery.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh có sẵn'**
+  String get hwGallery;
+
+  /// No description provided for @hwTypeInstead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoặc gõ đề bài'**
+  String get hwTypeInstead;
+
+  /// No description provided for @hwPhotoLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh đề bài vừa chụp'**
+  String get hwPhotoLabel;
+
+  /// No description provided for @hwReading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc đề trong ảnh…'**
+  String get hwReading;
+
+  /// No description provided for @hwReadingHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc ảnh chạy trên máy chủ của lớp, không gửi ra ngoài. Lần đầu có thể mất 20–30 giây.'**
+  String get hwReadingHint;
+
+  /// No description provided for @hwVisionUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chủ chưa đọc được ảnh. Bạn gõ đề bài vào ô dưới đây để nhận gợi ý nhé.'**
+  String get hwVisionUnavailable;
+
+  /// No description provided for @hwProblemLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề bài'**
+  String get hwProblemLabel;
+
+  /// No description provided for @hwProblemCheck.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy đọc trong {seconds} giây. Kiểm tra lại và sửa chỗ sai trước khi xin gợi ý.'**
+  String hwProblemCheck(String seconds);
+
+  /// No description provided for @hwProblemTypeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ đề bài, công thức có thể viết thường (x^2) hoặc trong dấu \$…\$.'**
+  String get hwProblemTypeHint;
+
+  /// No description provided for @hwProblemPlaceholder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Giải phương trình 2x^2 - 7x + 3 = 0'**
+  String get hwProblemPlaceholder;
+
+  /// No description provided for @hwPreview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước công thức'**
+  String get hwPreview;
+
+  /// No description provided for @hwSolve.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xin gợi ý từng bước'**
+  String get hwSolve;
+
+  /// No description provided for @hwRetake.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp lại'**
+  String get hwRetake;
+
+  /// No description provided for @hwSolving.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang nghĩ các bước…'**
+  String get hwSolving;
+
+  /// No description provided for @hwSolvingHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thường mất 30–80 giây trên máy chủ của lớp.'**
+  String get hwSolvingHint;
+
+  /// No description provided for @hwRequirements.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề yêu cầu'**
+  String get hwRequirements;
+
+  /// No description provided for @hwLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước {number} · mở khi bạn cần'**
+  String hwLocked(int number);
+
+  /// No description provided for @hwNextHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý tiếp ({current}/{total})'**
+  String hwNextHint(int current, int total);
+
+  /// No description provided for @hwTryFirst.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã xem hết gợi ý. Thử tự làm ra kết quả rồi hãy đối chiếu nhé.'**
+  String get hwTryFirst;
+
+  /// No description provided for @hwShowAnswer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem đáp án'**
+  String get hwShowAnswer;
+
+  /// No description provided for @hwAnswer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án'**
+  String get hwAnswer;
+
+  /// No description provided for @hwTook.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng soạn trong {seconds} giây · chạy trên máy'**
+  String hwTook(String seconds);
+
+  /// No description provided for @hwEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa đề'**
+  String get hwEdit;
+
+  /// No description provided for @hwAnother.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài khác'**
+  String get hwAnother;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

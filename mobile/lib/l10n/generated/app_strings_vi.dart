@@ -4461,4 +4461,118 @@ class AppStringsVi extends AppStrings {
   String liveQuizOptionLabel(String letter, String text) {
     return 'Đáp án $letter: $text';
   }
+
+  @override
+  String get aiEntryHomework => 'Chụp bài tập';
+
+  @override
+  String get aiEntryHomeworkHint =>
+      'Chụp đề bài, nhận gợi ý từng bước — không đưa đáp án ngay';
+
+  @override
+  String get hwTitle => 'Chụp bài tập';
+
+  @override
+  String get hwHeadline => 'Bí bài nào, chụp lên đây';
+
+  @override
+  String get hwIntro =>
+      'Trợ giảng đọc đề trong ảnh rồi gợi ý từng bước để bạn tự giải. Đáp án chỉ hiện khi bạn đã xem hết gợi ý.';
+
+  @override
+  String get hwHow1 => 'Chụp rõ đề bài, đủ sáng, không bị nghiêng nhiều.';
+
+  @override
+  String get hwHow2 => 'Kiểm tra lại đề máy đọc được, sửa chỗ sai.';
+
+  @override
+  String get hwHow3 => 'Mở từng gợi ý, thử làm trước khi xem bước tiếp.';
+
+  @override
+  String get hwCamera => 'Chụp ảnh đề bài';
+
+  @override
+  String get hwGallery => 'Chọn ảnh có sẵn';
+
+  @override
+  String get hwTypeInstead => 'Hoặc gõ đề bài';
+
+  @override
+  String get hwPhotoLabel => 'Ảnh đề bài vừa chụp';
+
+  @override
+  String get hwReading => 'Đang đọc đề trong ảnh…';
+
+  @override
+  String get hwReadingHint =>
+      'Đọc ảnh chạy trên máy chủ của lớp, không gửi ra ngoài. Lần đầu có thể mất 20–30 giây.';
+
+  @override
+  String get hwVisionUnavailable =>
+      'Máy chủ chưa đọc được ảnh. Bạn gõ đề bài vào ô dưới đây để nhận gợi ý nhé.';
+
+  @override
+  String get hwProblemLabel => 'Đề bài';
+
+  @override
+  String hwProblemCheck(String seconds) {
+    return 'Máy đọc trong $seconds giây. Kiểm tra lại và sửa chỗ sai trước khi xin gợi ý.';
+  }
+
+  @override
+  String get hwProblemTypeHint =>
+      'Gõ đề bài, công thức có thể viết thường (x^2) hoặc trong dấu \$…\$.';
+
+  @override
+  String get hwProblemPlaceholder =>
+      'Ví dụ: Giải phương trình 2x^2 - 7x + 3 = 0';
+
+  @override
+  String get hwPreview => 'Xem trước công thức';
+
+  @override
+  String get hwSolve => 'Xin gợi ý từng bước';
+
+  @override
+  String get hwRetake => 'Chụp lại';
+
+  @override
+  String get hwSolving => 'Trợ giảng đang nghĩ các bước…';
+
+  @override
+  String get hwSolvingHint => 'Thường mất 30–80 giây trên máy chủ của lớp.';
+
+  @override
+  String get hwRequirements => 'Đề yêu cầu';
+
+  @override
+  String hwLocked(int number) {
+    return 'Bước $number · mở khi bạn cần';
+  }
+
+  @override
+  String hwNextHint(int current, int total) {
+    return 'Gợi ý tiếp ($current/$total)';
+  }
+
+  @override
+  String get hwTryFirst =>
+      'Bạn đã xem hết gợi ý. Thử tự làm ra kết quả rồi hãy đối chiếu nhé.';
+
+  @override
+  String get hwShowAnswer => 'Xem đáp án';
+
+  @override
+  String get hwAnswer => 'Đáp án';
+
+  @override
+  String hwTook(String seconds) {
+    return 'Trợ giảng soạn trong $seconds giây · chạy trên máy';
+  }
+
+  @override
+  String get hwEdit => 'Sửa đề';
+
+  @override
+  String get hwAnother => 'Bài khác';
 }

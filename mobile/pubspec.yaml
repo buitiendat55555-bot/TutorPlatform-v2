@@ -30,6 +30,7 @@ dependencies:
   # Flutter 3.44+ (IconData là final class), nên không import code của nó.
   # IconData tự tạo ở lib/core/theme/app_icons.dart.
   google_sign_in: ^7.2.0
+  image_picker: ^1.2.4
   intl: ^0.20.3
   json_annotation: ^4.12.0
   markdown: ^7.3.1

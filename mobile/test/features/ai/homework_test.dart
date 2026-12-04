@@ -1,0 +1,305 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tutorplatform/core/network/api_exception.dart';
+import 'package:tutorplatform/features/ai/data/homework_api.dart';
+import 'package:tutorplatform/features/ai/domain/homework.dart';
+
+import '../../support/fake_http.dart';
+import '../../support/homework_fixtures.dart';
+import '../../support/pump_app.dart';
+
+class _Repo implements HomeworkRepository {
+  AppException? readError;
+  AppException? hintsError;
+  Completer<HomeworkHints>? hold;
+  final problems = <String>[];
+
+  @override
+  Future<HomeworkPhoto> readPhoto(Uint8List image) async {
+    if (readError case final e?) throw e;
+    return const HomeworkPhoto(problem: homeworkProblem, durationMs: 1200);
+  }
+
+  @override
+  Future<HomeworkHints> hints(String problem) async {
+    problems.add(problem);
+    if (hintsError case final e?) throw e;
+    if (hold case final h?) return await h.future;
+    return HomeworkHints.fromJson(homeworkHintsJson(problem: problem));
+  }
+}
+
+void main() {
+  group('HomeworkController', () {
+    late _Repo repo;
+    late List<HomeworkHaptic> haptics;
+    HomeworkController make() => HomeworkController(
+      repository: repo,
+      haptic: (k) async => haptics.add(k),
+    );
+
+    setUp(() {
+      repo = _Repo();
+      haptics = [];
+    });
+
+    test('ảnh → đề để sửa → gợi ý mở dần → đáp án chỉ sau bước cuối', () async {
+      final c = make();
+      await c.readPhoto(fakeJpeg);
+      expect(c.state.stage, HomeworkStage.review);
+      expect(c.state.problem, homeworkProblem);
+      expect(c.state.readMs, 1200);
+
+      c.editProblem('  Giải phương trình x^2 - 4 = 0  ');
+      await c.solve();
+      expect(repo.problems.single, 'Giải phương trình x^2 - 4 = 0');
+      expect(c.state.stage, HomeworkStage.hints);
+      expect(c.state.revealed, 1);
+
+      c.showAnswer(); // chưa xem hết gợi ý ⇒ bỏ qua
+      expect(c.state.answerShown, isFalse);
+      for (var i = 0; i < 5; i++) {
+        c.revealNext();
+      }
+      expect(c.state.revealed, 4);
+      expect(c.state.allRevealed, isTrue);
+      c.showAnswer();
+      expect(c.state.answerShown, isTrue);
+      expect(haptics, [
+        HomeworkHaptic.picked,
+        HomeworkHaptic.reveal,
+        HomeworkHaptic.reveal,
+        HomeworkHaptic.reveal,
+        HomeworkHaptic.reveal,
+        HomeworkHaptic.answer,
+      ]);
+
+      c.backToProblem();
+      expect(c.state.stage, HomeworkStage.review);
+      expect(c.state.hints, isNull);
+      expect(c.state.image, isNotNull);
+      c.dispose();
+    });
+
+    test('máy chủ chưa có model đọc ảnh ⇒ chuyển sang gõ đề', () async {
+      repo.readError = const AppException(
+        status: 503,
+        code: 'ai.vision_unavailable',
+      );
+      final c = make();
+      await c.readPhoto(fakeJpeg);
+      expect(c.state.stage, HomeworkStage.review);
+      expect(c.state.visionUnavailable, isTrue);
+      expect(c.state.problem, isEmpty);
+      expect(c.state.problemValid, isFalse);
+      await c.solve(); // đề rỗng ⇒ không gọi
+      expect(repo.problems, isEmpty);
+      c.dispose();
+    });
+
+    test('lỗi xin gợi ý ⇒ quay về đề kèm lỗi, sửa đề thì xoá lỗi', () async {
+      repo.hintsError = const AppException(status: 503, code: 'ai.timeout');
+      final c = make()
+        ..typeProblem()
+        ..editProblem('Tính đạo hàm của y = 3x^4');
+      await c.solve();
+      expect(c.state.stage, HomeworkStage.review);
+      expect(c.state.error, isA<AppException>());
+      c.editProblem('Tính đạo hàm của y = 3x^5');
+      expect(c.state.error, isNull);
+      c.dispose();
+    });
+
+    test('đang soạn thì không gửi lần hai; huỷ màn không làm hỏng', () async {
+      repo.hold = Completer();
+      final c = make()
+        ..typeProblem()
+        ..editProblem('Tính đạo hàm của y = 3x^4');
+      unawaited(c.solve());
+      await c.solve();
+      expect(repo.problems, hasLength(1));
+      c.dispose();
+      repo.hold!.complete(HomeworkHints.fromJson(homeworkHintsJson()));
+      await Future<void>.delayed(Duration.zero);
+    });
+
+    test('fromJson bỏ qua phần tử hỏng', () {
+      final h = HomeworkHints.fromJson(const {
+        'problem': 'x',
+        'requirements': ['a', 1],
+        'steps': [
+          {'title': 'T', 'hint': 'H'},
+          'hỏng',
+        ],
+      });
+      expect(h.requirements, ['a']);
+      expect(h.steps.single.title, 'T');
+      expect(h.answer, isEmpty);
+    });
+  });
+
+  group('Màn Chụp bài tập', () {
+    testApp('chụp ảnh → gửi multipart → sửa đề → gợi ý từng bước → đáp án', (
+      tester,
+    ) async {
+      final picker = FakeHomeworkPicker(fakeJpeg);
+      var haptics = 0;
+      final b = homeworkBackend();
+      await pumpApp(
+        tester,
+        backend: b,
+        location: '/tro-giang/chup-bai',
+        extra: homeworkOverrides(picker, onHaptic: () => haptics++),
+      );
+      expect(find.text('Bí bài nào, chụp lên đây'), findsOneWidget);
+
+      await tester.tap(find.text('Chụp ảnh đề bài'));
+      await tester.pumpAndSettle();
+      expect(picker.sources, [HomeworkImageSource.camera]);
+      final upload = b.api.requests.singleWhere(
+        (r) => r.path == '/api/ai/homework/read',
+      );
+      expect(upload.data, isA<Object>());
+      expect(find.text('Đề bài'), findsOneWidget);
+      expect(find.textContaining('Máy đọc trong 18 giây'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        homeworkProblem,
+      );
+
+      await tester.tap(find.text('Xin gợi ý từng bước'));
+      await tester.pumpAndSettle();
+      final ask = b.api.requests.singleWhere(
+        (r) => r.path == '/api/ai/homework/hints',
+      );
+      expect(
+        (ask.data is String ? jsonDecode(ask.data as String) : ask.data) as Map,
+        {'problem': homeworkProblem},
+      );
+      expect(find.text('Xác định hệ số'), findsOneWidget);
+      expect(find.text('Tính biệt thức'), findsNothing);
+      expect(find.text('Bước 2 · mở khi bạn cần'), findsOneWidget);
+      expect(find.text('Xem đáp án'), findsNothing);
+
+      for (var i = 2; i <= 4; i++) {
+        await tester.tap(find.text('Gợi ý tiếp ($i/4)'));
+        await tester.pumpAndSettle();
+      }
+      await tester.scrollUntilVisible(
+        find.text('Tính tổng hai nghiệm'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Tính tổng hai nghiệm'), findsOneWidget);
+      expect(find.text('Đáp án'), findsNothing);
+      await tester.tap(find.text('Xem đáp án'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Đáp án'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Đáp án'), findsOneWidget);
+      expect(haptics, greaterThanOrEqualTo(6));
+      await tester.scrollUntilVisible(
+        find.textContaining('soạn trong 31 giây'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.textContaining('soạn trong 31 giây'), findsOneWidget);
+    });
+
+    testApp('chưa có model đọc ảnh: báo nhẹ, cho gõ đề và vẫn xin được gợi ý', (
+      tester,
+    ) async {
+      final picker = FakeHomeworkPicker(fakeJpeg);
+      final b = homeworkBackend(
+        read: () => problemBody(503, code: 'ai.vision_unavailable'),
+      );
+      await pumpApp(
+        tester,
+        backend: b,
+        location: '/tro-giang/chup-bai',
+        extra: homeworkOverrides(picker),
+      );
+      await tester.tap(find.text('Chọn ảnh có sẵn'));
+      await tester.pumpAndSettle();
+      expect(picker.sources, [HomeworkImageSource.gallery]);
+      expect(find.textContaining('Máy chủ chưa đọc được ảnh'), findsOneWidget);
+      final solve = find.widgetWithText(FilledButton, 'Xin gợi ý từng bước');
+      expect(tester.widget<FilledButton>(solve).onPressed, isNull);
+
+      await tester.enterText(find.byType(TextField), 'Giải x^2 - 4 = 0 nhé');
+      await tester.pump();
+      expect(tester.widget<FilledButton>(solve).onPressed, isNotNull);
+      await tester.tap(solve);
+      await tester.pumpAndSettle();
+      expect(find.text('Xác định hệ số'), findsOneWidget);
+    });
+
+    testApp('huỷ chọn ảnh: ở lại màn đầu, không gọi API', (tester) async {
+      final picker = FakeHomeworkPicker();
+      final b = homeworkBackend();
+      await pumpApp(
+        tester,
+        backend: b,
+        location: '/tro-giang/chup-bai',
+        extra: homeworkOverrides(picker),
+      );
+      await tester.tap(find.text('Chụp ảnh đề bài'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bí bài nào, chụp lên đây'), findsOneWidget);
+      expect(
+        b.api.requests.where((r) => r.path.startsWith('/api/ai/homework')),
+        isEmpty,
+      );
+    });
+
+    testApp('gợi ý quá hạn: báo lỗi tiếng Việt ở màn đề, thử lại được', (
+      tester,
+    ) async {
+      var fail = true;
+      final b = homeworkBackend(
+        hints: () => fail
+            ? problemBody(503, code: 'ai.timeout')
+            : jsonBody(homeworkHintsJson()),
+      );
+      await pumpApp(
+        tester,
+        backend: b,
+        location: '/tro-giang/chup-bai',
+        extra: homeworkOverrides(FakeHomeworkPicker()),
+      );
+      await tester.tap(find.text('Hoặc gõ đề bài'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Tính đạo hàm y = 3x^4');
+      await tester.pump();
+      await tester.tap(find.text('Xin gợi ý từng bước'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.error_outline), findsNothing);
+      expect(find.text('Đề bài'), findsOneWidget);
+      expect(find.textContaining('quá lâu'), findsOneWidget);
+
+      fail = false;
+      await tester.tap(find.text('Xin gợi ý từng bước'));
+      await tester.pumpAndSettle();
+      expect(find.text('Xác định hệ số'), findsOneWidget);
+    });
+
+    testApp('màn Trợ giảng có lối vào Chụp bài tập', (tester) async {
+      await pumpApp(
+        tester,
+        backend: homeworkBackend(),
+        location: '/tro-giang',
+        extra: homeworkOverrides(FakeHomeworkPicker()),
+      );
+      await tester.tap(find.text('Chụp bài tập'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bí bài nào, chụp lên đây'), findsOneWidget);
+    });
+  });
+}
