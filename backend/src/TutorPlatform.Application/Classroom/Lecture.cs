@@ -387,16 +387,43 @@ public sealed class LectureExcerpts(
         return Trim(string.Join(' ', texts));
     }
 
+    /// <summary>
+    /// Lời giảng của phòng kết thúc trong <paramref name="window"/> trở lại (cũ trước), giữ tối đa <paramref name="maxChars"/>
+    /// ký tự cuối. Không kiểm quyền: người gọi đã kiểm (kiểm tra nhanh trong lớp, Đợt 4).
+    /// </summary>
+    public async Task<string> SinceAsync(
+        Guid roomId,
+        TimeSpan window,
+        int maxChars,
+        CancellationToken cancellationToken
+    )
+    {
+        var from = time.GetUtcNow() - window;
+        var texts = await query.ToListAsync(
+            db.LectureSegments.Where(s =>
+                    (s.BookingSessionId == roomId || s.GroupClassId == roomId) && s.EndedAt >= from
+                )
+                .OrderBy(s => s.StartedAt)
+                .ThenBy(s => s.Id)
+                .Select(s => s.Text),
+            cancellationToken
+        );
+        return Trim(string.Join(' ', texts), maxChars);
+    }
+
     /// <summary>Giữ phần cuối (mới nhất), cắt ở ranh giới từ.</summary>
-    public static string Trim(string transcript)
+    public static string Trim(string transcript) => Trim(transcript, MaxChars);
+
+    /// <summary>Như <see cref="Trim(string)"/> với trần <paramref name="maxChars"/>.</summary>
+    public static string Trim(string transcript, int maxChars)
     {
         ArgumentNullException.ThrowIfNull(transcript);
-        if (transcript.Length <= MaxChars)
+        if (transcript.Length <= maxChars)
         {
             return transcript;
         }
 
-        var tail = transcript[^MaxChars..];
+        var tail = transcript[^maxChars..];
         var space = tail.IndexOf(' ', StringComparison.Ordinal);
         return space is > 0 and < 40 ? tail[(space + 1)..] : tail;
     }

@@ -764,6 +764,33 @@
   <data name="ClassroomLectureNotRecording" xml:space="preserve">
     <value>Gia sư chưa bật ghi lời giảng trong phòng học.</value>
   </data>
+  <data name="ClassroomLiveQuizTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư của buổi học mới được bắt đầu hoặc dừng kiểm tra nhanh.</value>
+  </data>
+  <data name="ClassroomLiveQuizStudentsOnly" xml:space="preserve">
+    <value>Chỉ học viên trả lời kiểm tra nhanh.</value>
+  </data>
+  <data name="ClassroomLiveQuizActive" xml:space="preserve">
+    <value>Lớp đang có một bài kiểm tra nhanh, chờ bài này kết thúc nhé.</value>
+  </data>
+  <data name="ClassroomLiveQuizNoSource" xml:space="preserve">
+    <value>Chưa có lời giảng 10 phút gần đây, tài liệu buổi học hay chữ trên bảng trắng để soạn câu hỏi. Hãy bật ghi lời giảng hoặc tải tài liệu lên.</value>
+  </data>
+  <data name="ClassroomLiveQuizNotFound" xml:space="preserve">
+    <value>Không có bài kiểm tra nhanh nào đang diễn ra.</value>
+  </data>
+  <data name="ClassroomLiveQuizNotOpen" xml:space="preserve">
+    <value>Câu hỏi này chưa mở hoặc đã hết giờ.</value>
+  </data>
+  <data name="ClassroomLiveQuizAlreadyAnswered" xml:space="preserve">
+    <value>Bạn đã trả lời câu này rồi.</value>
+  </data>
+  <data name="ClassroomLiveQuizInvalidChoice" xml:space="preserve">
+    <value>Lựa chọn không hợp lệ.</value>
+  </data>
+  <data name="ClassroomLiveQuizTitle" xml:space="preserve">
+    <value>Kiểm tra nhanh trong lớp</value>
+  </data>
   <data name="ClassroomTutorOnly" xml:space="preserve">
     <value>Chỉ gia sư của buổi học mới được đặt đồng hồ giải lao.</value>
   </data>

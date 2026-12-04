@@ -38,6 +38,9 @@ public static class RealtimeEventNames
     public const string ReactionReceived = nameof(ReactionReceived);
     public const string LectureRecordingChanged = nameof(LectureRecordingChanged);
     public const string LectureSegmentAdded = nameof(LectureSegmentAdded);
+    public const string LiveQuizStarted = nameof(LiveQuizStarted);
+    public const string LiveQuizScoresChanged = nameof(LiveQuizScoresChanged);
+    public const string LiveQuizEnded = nameof(LiveQuizEnded);
 
     // Quiz Battle (/hubs/quiz-battle)
     public const string OpponentJoined = nameof(OpponentJoined);
@@ -126,6 +129,21 @@ public static class RealtimeEvents
     public static readonly RealtimeEvent LectureSegmentAdded = new(
         RealtimeHub.Classroom,
         RealtimeEventNames.LectureSegmentAdded
+    );
+
+    public static readonly RealtimeEvent LiveQuizStarted = new(
+        RealtimeHub.Classroom,
+        RealtimeEventNames.LiveQuizStarted
+    );
+
+    public static readonly RealtimeEvent LiveQuizScoresChanged = new(
+        RealtimeHub.Classroom,
+        RealtimeEventNames.LiveQuizScoresChanged
+    );
+
+    public static readonly RealtimeEvent LiveQuizEnded = new(
+        RealtimeHub.Classroom,
+        RealtimeEventNames.LiveQuizEnded
     );
 
     public static readonly RealtimeEvent OpponentJoined = new(

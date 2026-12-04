@@ -232,6 +232,62 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         return state;
     }
 
+    /// <summary>
+    /// Học viên trả lời câu đang mở của kiểm tra nhanh (bắt đầu qua REST <c>POST .../live-quiz</c>); trả kết quả cho người gọi,
+    /// mọi kết nối trong phòng nhận <c>LiveQuizScoresChanged</c>.
+    /// </summary>
+    public async Task<LiveQuizAnswerResultDto> AnswerLiveQuiz(
+        Guid sessionId,
+        Guid quizId,
+        int questionIndex,
+        int choice
+    )
+    {
+        BindCaller();
+        var outcome = Unwrap(
+            await sender.Send(
+                new AnswerLiveQuizCommand(
+                    sessionId,
+                    Context.ConnectionId,
+                    quizId,
+                    questionIndex,
+                    choice
+                ),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients
+            .Group(RealtimeGroups.ClassroomSession(sessionId))
+            .LiveQuizScoresChanged(outcome.Scores!);
+        return outcome.Result!;
+    }
+
+    /// <summary>Trạng thái kiểm tra nhanh gần nhất của phòng (đáp án chỉ lộ cho câu đã đóng); không có ⇒ <c>null</c>.</summary>
+    public async Task<LiveQuizDto?> GetLiveQuiz(Guid sessionId)
+    {
+        BindCaller();
+        return Unwrap(
+            await sender.Send(
+                new GetLiveQuizQuery(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+    }
+
+    /// <summary>Gia sư dừng kiểm tra nhanh sớm; mọi kết nối nhận <c>LiveQuizEnded</c>.</summary>
+    public async Task<LiveQuizEndedDto> StopLiveQuiz(Guid sessionId)
+    {
+        BindCaller();
+        var ended = Unwrap(
+            await sender.Send(
+                new StopLiveQuizCommand(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients.Group(RealtimeGroups.ClassroomSession(sessionId)).LiveQuizEnded(ended);
+        return ended;
+    }
+
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         try

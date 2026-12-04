@@ -225,6 +225,22 @@ payload. Web dùng *perfect negotiation* (học viên `polite`, gia sư `impolit
 (không chỉ người vào sau); tín hiệu được xử lý tuần tự theo thứ tự nhận. Bên không có camera/micro vẫn thêm
 transceiver `recvonly` để nhận video đối phương.
 
+### Kiểm tra nhanh trong lớp (Đợt 4)
+
+- **Bắt đầu (REST):** `POST /api/classroom/sessions/{id}/live-quiz` — chỉ gia sư, trong cửa sổ giờ. AI cục bộ soạn **3 câu** từ
+  lời giảng 10 phút gần nhất (`source: "lecture"`), chưa có thì từ tài liệu + bảng trắng + lời giảng cả buổi (`"materials"`);
+  không có gì ⇒ 400 `classroom.live_quiz_no_source`; đang soạn/đang chạy ⇒ 409 `classroom.live_quiz_active`. Trả `LiveQuizDto`
+  **kèm đáp án** (chỉ gia sư); cả phòng nhận `LiveQuizStarted` **không** kèm đáp án. Quiz được lưu thành học liệu của gia sư.
+- **Lịch cố định** (client tự tính từ `startsAt` + `serverNow`): đếm ngược 5 s ⇒ mỗi câu 20 s trả lời + 6 s xem đáp án;
+  `questions[i].opensAt/closesAt` có sẵn. `endsAt` sớm hơn nếu gia sư dừng.
+- **Hub:** `AnswerLiveQuiz(sessionId, quizId, questionIndex, choice)` (học viên, 1 lần/câu, trong `[opensAt, closesAt)`) ⇒
+  `{ correct, points, totalScore }` — điểm theo luật Quiz Battle (đúng 100 + thưởng tốc độ ≤ 50); cả phòng nhận
+  `LiveQuizScoresChanged { leaderboard[{userId,name,score,correctCount,rank}], answeredCounts[] }`.
+  `GetLiveQuiz(sessionId)` ⇒ trạng thái gần nhất (giữ 30 phút) hoặc `null`; đáp án + giải thích chỉ có ở câu **đã đóng**.
+  `StopLiveQuiz(sessionId)` (gia sư) ⇒ cả phòng nhận `LiveQuizEnded { quizId, endedAt }`.
+- Mã lỗi: `classroom.live_quiz_tutor_only`, `live_quiz_students_only`, `live_quiz_not_found`, `live_quiz_not_open`,
+  `live_quiz_already_answered`, `live_quiz_invalid_choice`. Trạng thái chỉ trong bộ nhớ (khởi động lại API thì mất).
+
 ---
 
 ## 4. Quiz Battle — `/hubs/quiz-battle`

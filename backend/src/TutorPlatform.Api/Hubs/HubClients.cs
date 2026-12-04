@@ -64,6 +64,15 @@ public interface IClassroomHubClient
 
     /// <summary><see cref="RealtimeEventNames.LectureSegmentAdded"/>: đoạn lời giảng vừa chép xong (phụ đề).</summary>
     Task LectureSegmentAdded(LectureSegmentDto segment);
+
+    /// <summary><see cref="RealtimeEventNames.LiveQuizStarted"/>: gia sư bắt đầu kiểm tra nhanh (câu hỏi không kèm đáp án).</summary>
+    Task LiveQuizStarted(LiveQuizDto quiz);
+
+    /// <summary><see cref="RealtimeEventNames.LiveQuizScoresChanged"/>: bảng xếp hạng sau mỗi câu trả lời.</summary>
+    Task LiveQuizScoresChanged(LiveQuizScoresDto scores);
+
+    /// <summary><see cref="RealtimeEventNames.LiveQuizEnded"/>: gia sư dừng kiểm tra nhanh sớm.</summary>
+    Task LiveQuizEnded(LiveQuizEndedDto ended);
 }
 
 /// <summary>Client của <see cref="QuizBattleHub"/>.</summary>

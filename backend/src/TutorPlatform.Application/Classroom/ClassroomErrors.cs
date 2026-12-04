@@ -59,6 +59,44 @@ public static class ClassroomErrors
     public static Error ReactionNotAllowed { get; } =
         Error.Forbidden("classroom.reaction_not_allowed", Messages.ClassroomReactionNotAllowed);
 
+    /// <summary>Chỉ gia sư của buổi được bắt đầu/dừng kiểm tra nhanh.</summary>
+    public static Error LiveQuizTutorOnly { get; } =
+        Error.Forbidden("classroom.live_quiz_tutor_only", Messages.ClassroomLiveQuizTutorOnly);
+
+    /// <summary>Gia sư không trả lời kiểm tra nhanh.</summary>
+    public static Error LiveQuizStudentsOnly { get; } =
+        Error.Forbidden(
+            "classroom.live_quiz_students_only",
+            Messages.ClassroomLiveQuizStudentsOnly
+        );
+
+    /// <summary>Đang soạn hoặc đang chạy một lần kiểm tra nhanh khác trong phòng.</summary>
+    public static Error LiveQuizActive { get; } =
+        Error.Conflict("classroom.live_quiz_active", Messages.ClassroomLiveQuizActive);
+
+    /// <summary>Chưa có lời giảng 10 phút gần đây, tài liệu hay chữ trên bảng trắng để soạn câu hỏi.</summary>
+    public static Error LiveQuizNoSource { get; } =
+        Error.Validation("classroom.live_quiz_no_source", Messages.ClassroomLiveQuizNoSource);
+
+    public static Error LiveQuizNotFound { get; } =
+        Error.NotFound("classroom.live_quiz_not_found", Messages.ClassroomLiveQuizNotFound);
+
+    /// <summary>Câu chưa mở hoặc đã hết giờ.</summary>
+    public static Error LiveQuizNotOpen { get; } =
+        Error.Validation("classroom.live_quiz_not_open", Messages.ClassroomLiveQuizNotOpen);
+
+    public static Error LiveQuizAlreadyAnswered { get; } =
+        Error.Conflict(
+            "classroom.live_quiz_already_answered",
+            Messages.ClassroomLiveQuizAlreadyAnswered
+        );
+
+    public static Error LiveQuizInvalidChoice { get; } =
+        Error.Validation(
+            "classroom.live_quiz_invalid_choice",
+            Messages.ClassroomLiveQuizInvalidChoice
+        );
+
     /// <summary>Người này đã mở đủ <see cref="ClassroomSettings.MaxConnectionsPerUserInRoom"/> kết nối trong phòng.</summary>
     public static Error TooManyConnections { get; } =
         Error.TooManyRequests(

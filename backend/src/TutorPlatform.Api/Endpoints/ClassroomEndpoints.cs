@@ -35,6 +35,29 @@ public sealed class ClassroomEndpoints : IEndpointGroup
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         MapLecture(group);
+
+        group
+            .MapPost(
+                "/sessions/{sessionId:guid}/live-quiz",
+                async (Guid sessionId, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(new StartLiveQuizCommand(sessionId), ct)).ToHttpResult()
+            )
+            .WithName("StartLiveQuiz")
+            .WithSummary(
+                "Gia sư bắt đầu kiểm tra nhanh 3 câu trong lớp: AI cục bộ soạn từ ~10 phút lời giảng gần nhất (chưa có thì tài"
+                    + " liệu + bảng trắng của buổi), lưu thành học liệu của gia sư, phát LiveQuizStarted cho cả phòng. Trả quiz"
+                    + " kèm đáp án (chỉ gia sư). Học viên → 403 classroom.live_quiz_tutor_only; đang có kiểm tra khác → 409"
+                    + " classroom.live_quiz_active; không có nguồn → 400 classroom.live_quiz_no_source; AI bận/tắt → 503."
+            )
+            .Produces<LiveQuizDto>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status502BadGateway)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
     }
 
     /// <summary>Lời giảng (Đợt 2): gia sư tải khúc WAV, cả hai người xem các đoạn đã chép.</summary>
