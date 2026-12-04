@@ -118,6 +118,59 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Demo_SoonStartOverride_GroupClassExactMinutes_OneToOneOnNextHalfHour()
+    {
+        await Factory.SeedReferenceDataAsync();
+        var options = FullDemo;
+        options.SoonStartInMinutes = 16;
+        await RunDemoAsync(options);
+
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var now = Factory.Time.GetUtcNow();
+        var group = await db.GroupClasses.SingleAsync(
+            g => g.Title == DemoSeeder.DemoGroupClassTitle,
+            Ct
+        );
+        group.StartsAt.ShouldBe(DemoSeeder.DemoGroupClassStart(now, 16));
+        group.StartsAt.ShouldBeGreaterThanOrEqualTo(now.AddMinutes(16));
+        group.StartsAt.ShouldBeLessThan(now.AddMinutes(17));
+
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(BookingPolicy.TimeZoneId);
+        var soon = await db
+            .Bookings.Include(b => b.Sessions)
+            .Where(b => b.Status == BookingStatus.Confirmed && b.Sessions.Count == 1)
+            .SelectMany(b => b.Sessions)
+            .ToListAsync(Ct);
+        var expectedSkip =
+            TimeZoneInfo
+                .ConvertTime(
+                    new DateTimeOffset(
+                        (now.AddMinutes(16).UtcTicks + TimeSpan.FromMinutes(30).Ticks - 1)
+                            / TimeSpan.FromMinutes(30).Ticks
+                            * TimeSpan.FromMinutes(30).Ticks,
+                        TimeSpan.Zero
+                    ),
+                    zone
+                )
+                .TimeOfDay > new TimeSpan(22, 30, 0);
+        soon.Count.ShouldBe(expectedSkip ? 0 : 1);
+        soon.ShouldAllBe(s => s.StartsAt >= now.AddMinutes(16) && s.StartsAt < now.AddMinutes(46));
+    }
+
+    [Fact]
+    public void DemoGroupClassStart_DefaultRoundsToHalfHour_OverrideRoundsToMinute()
+    {
+        var now = new DateTimeOffset(2026, 12, 4, 13, 7, 30, TimeSpan.Zero);
+        DemoSeeder
+            .DemoGroupClassStart(now, null)
+            .ShouldBe(new DateTimeOffset(2026, 12, 4, 14, 30, 0, TimeSpan.Zero));
+        DemoSeeder
+            .DemoGroupClassStart(now, 16)
+            .ShouldBe(new DateTimeOffset(2026, 12, 4, 13, 24, 0, TimeSpan.Zero));
+    }
+
+    [Fact]
     public async Task Demo_CreatesConfirmedAccounts_AndApprovedTutorsWithSubjects()
     {
         await Factory.SeedReferenceDataAsync();

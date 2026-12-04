@@ -8,6 +8,12 @@
 #   infra/scripts/demo-local.sh --show-passwords# in thông tin đăng nhập admin/demo (mặc định KHÔNG in)
 #   infra/scripts/demo-local.sh --no-build      # dùng image cũ, không build lại
 #   infra/scripts/demo-local.sh --down          # dừng và gỡ container app (giữ dữ liệu)
+#   infra/scripts/demo-local.sh --start-in 16   # (kèm --reset) lớp nhóm demo bắt đầu đúng 16 phút nữa, buổi 1-1 ở mốc
+#                                               # :00/:30 đầu tiên sau >= 16 phút (quy tắc đặt lịch bội 30 phút)
+#   infra/scripts/demo-local.sh --lan           # mở API cho điện thoại cùng Wi-Fi (0.0.0.0:5081), in IP LAN
+#
+# Whisper: gắn thư mục model WHISPER_MODELS_DIR (mặc định C:/DoAn/TutorPlatform/ai/models nếu có ggml-base.bin,
+# không thì ai/models của repo). Chat AI dùng AI_CHAT_MODEL (mặc định qwen2.5:7b-instruct).
 #
 # Bí mật sinh ngẫu nhiên MỘT LẦN và lưu NGOÀI repo ở DEMO_ENV_FILE (mặc định C:/DoAn/keys/demo-local.env; tự tạo
 # thư mục). Script không đọc .env của repo và không ghi gì vào repo.
@@ -25,15 +31,23 @@ web_port="$WEB_PORT"
 ollama_url="${OLLAMA_URL:-http://localhost:11434}"
 tags_file="$(mktemp)"
 
-do_reset=false; do_pull=false; show_secrets=false; do_build=true; do_down=false
-for arg in "$@"; do
+do_reset=false; do_pull=false; show_secrets=false; do_build=true; do_down=false; do_lan=false; start_in=""
+while [[ $# -gt 0 ]]; do
+  arg="$1"; shift
   case "$arg" in
+    --start-in)
+      start_in="${1:-}"; shift || true
+      if ! [[ "$start_in" =~ ^[0-9]+$ ]] || (( start_in < 1 || start_in > 1440 )); then
+        echo "--start-in cần số phút 1-1440 (ví dụ --start-in 16)." >&2; exit 2
+      fi
+      do_reset=true ;;
+    --lan) do_lan=true ;;
     --reset) do_reset=true ;;
     --pull-models) do_pull=true ;;
     --show-passwords) show_secrets=true ;;
     --no-build) do_build=false ;;
     --down) do_down=true ;;
-    -h|--help) sed -n '2,13p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) sed -n '2,20p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Tham số không hợp lệ: $arg" >&2; exit 2 ;;
   esac
 done
@@ -112,6 +126,44 @@ if [[ "$do_reset" == true ]]; then
   echo "Đã xoá volume của project $project (CSDL dev tutorplatform ở cổng 5432 KHÔNG bị đụng)."
 fi
 
+say "4b. Cấu hình buổi thử"
+# Whisper: ưu tiên model ở bản checkout chính (C:/DoAn/TutorPlatform), không có thì ai/models của repo này.
+if [[ -z "${WHISPER_MODELS_DIR:-}" ]]; then
+  if [[ -f "C:/DoAn/TutorPlatform/ai/models/ggml-base.bin" ]]; then
+    WHISPER_MODELS_DIR="C:/DoAn/TutorPlatform/ai/models"
+  else
+    WHISPER_MODELS_DIR="$repo_root/ai/models"
+  fi
+fi
+export APP_WHISPER_MODELS_DIR="$WHISPER_MODELS_DIR"
+export APP_AI_CHAT_MODEL="${AI_CHAT_MODEL:-qwen2.5:7b-instruct}"
+if [[ -f "$WHISPER_MODELS_DIR/${APP_WHISPER_MODEL_FILE:-ggml-base.bin}" ]]; then
+  echo "Whisper: có model ở $WHISPER_MODELS_DIR (ghi lời giảng, hỏi bằng giọng nói)."
+else
+  echo "Whisper: KHÔNG thấy $WHISPER_MODELS_DIR/${APP_WHISPER_MODEL_FILE:-ggml-base.bin} — ghi lời giảng sẽ báo chưa sẵn sàng."
+fi
+echo "Model chat: $APP_AI_CHAT_MODEL."
+
+export APP_SEED_SOON_MINUTES="$start_in"
+if [[ -n "$start_in" ]]; then
+  echo "Lớp nhóm demo bắt đầu sau $start_in phút; buổi 1-1 ở mốc :00/:30 đầu tiên sau >= $start_in phút."
+  echo "Phòng học mở 15 phút trước giờ bắt đầu."
+fi
+
+lan_ip=""
+if [[ "$do_lan" == true ]]; then
+  lan_ip="${LAN_IP:-}"
+  if [[ -z "$lan_ip" ]] && command -v ipconfig >/dev/null 2>&1; then
+    # IPv4 của card Wi-Fi (bỏ các card ảo "Local Area Connection*").
+    lan_ip="$(ipconfig | tr -d '\r' | awk '/adapter Wi-Fi:/{w=1;next} /adapter/{w=0} w && /IPv4/{sub(/.*: /,"");print;exit}')"
+  fi
+  if [[ -z "$lan_ip" ]]; then
+    echo "Không tự tìm được IP LAN; đặt LAN_IP=192.168.x.y rồi chạy lại." >&2; exit 1
+  fi
+  export API_BIND=0.0.0.0 APP_PUBLIC_HOST="$lan_ip"
+  echo "API mở cho mạng LAN: http://$lan_ip:$api_port (cần mở cổng $api_port trên Windows Firewall, mạng Private)."
+fi
+
 say "5. Dựng postgres, mailpit, api, web"
 build_args=()
 [[ "$do_build" == true ]] && build_args+=(--build)
@@ -134,6 +186,7 @@ say "SẴN SÀNG"
 echo "Web:      http://localhost:$web_port"
 echo "API:      http://localhost:$api_port   (health: /health)"
 echo "Mailpit:  http://localhost:$MAILPIT_UI_PORT        (email xác nhận/quên mật khẩu)"
+if [[ -n "$lan_ip" ]]; then echo "Điện thoại: APK trỏ http://$lan_ip:$api_port (cùng Wi-Fi với máy này)"; fi
 echo "Admin:    admin@tutorplatform.local"
 echo "Học viên: minhanh.nguyen@demo.tutorplatform.local, giabao.tran@demo.tutorplatform.local, khanhlinh.le@demo.tutorplatform.local"
 echo "Gia sư:   lan.nguyen@demo.tutorplatform.local, quan.tran@demo.tutorplatform.local, phuc.le@demo.tutorplatform.local ..."

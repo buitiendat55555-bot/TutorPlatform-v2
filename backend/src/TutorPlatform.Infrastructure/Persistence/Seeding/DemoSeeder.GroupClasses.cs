@@ -51,9 +51,7 @@ public sealed partial class DemoSeeder
             return;
         }
 
-        var step = TimeSpan.FromMinutes(30).Ticks;
-        var raw = now.AddMinutes(60).UtcTicks;
-        var start = new DateTimeOffset((raw + step - 1) / step * step, TimeSpan.Zero);
+        var start = DemoGroupClassStart(now, options.Value.SoonStartInMinutes);
         var groupClass = GroupClass.Create(
             tutor.Id,
             tutorUserId,
@@ -77,6 +75,17 @@ public sealed partial class DemoSeeder
         db.GroupClasses.Add(groupClass);
         await db.SaveChangesAsync(cancellationToken);
         LogGroupClassSeeded(groupClass.ActiveCount);
+    }
+
+    /// <summary>
+    /// Giờ bắt đầu lớp nhóm demo: mặc định 60 phút sau lúc seed, làm tròn lên mốc 30 phút (cùng mốc với buổi 1-1);
+    /// có <paramref name="overrideMinutes"/> (<c>Seed:SoonStartInMinutes</c>) thì đúng ngần ấy phút, làm tròn lên phút.
+    /// </summary>
+    public static DateTimeOffset DemoGroupClassStart(DateTimeOffset now, int? overrideMinutes)
+    {
+        var step = TimeSpan.FromMinutes(overrideMinutes is null ? 30 : 1).Ticks;
+        var raw = now.AddMinutes(overrideMinutes ?? 60).UtcTicks;
+        return new DateTimeOffset((raw + step - 1) / step * step, TimeSpan.Zero);
     }
 
     [LoggerMessage(

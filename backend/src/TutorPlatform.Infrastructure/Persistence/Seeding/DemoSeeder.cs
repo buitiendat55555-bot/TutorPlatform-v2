@@ -445,8 +445,9 @@ public sealed partial class DemoSeeder(
             }
 
             DateTimeOffset firstStart;
-            if (seed.StartInMinutes is { } soon)
+            if (seed.StartInMinutes is { } seedSoon)
             {
+                var soon = options.Value.SoonStartInMinutes ?? seedSoon;
                 var step = TimeSpan.FromMinutes(30).Ticks;
                 var raw = now.AddMinutes(soon).UtcTicks;
                 firstStart = new DateTimeOffset((raw + step - 1) / step * step, TimeSpan.Zero);

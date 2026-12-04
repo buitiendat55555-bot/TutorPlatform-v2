@@ -79,18 +79,25 @@ services:
       Seed__Demo: "true"
       Seed__AdminPassword: ${APP_ADMIN_PASSWORD:-}
       Seed__DemoPassword: ${APP_DEMO_PASSWORD:-}
+      # demo-local.sh --start-in <phút>: buổi 1-1 + lớp nhóm demo bắt đầu sớm (trống = mặc định 60 phút).
+      Seed__SoonStartInMinutes: ${APP_SEED_SOON_MINUTES:-}
       AI__Provider: Ollama
       AI__Endpoint: ${APP_AI_ENDPOINT:-http://host.docker.internal:11434}
+      AI__ChatModel: ${APP_AI_CHAT_MODEL:-qwen2.5:7b-instruct}
+      # Whisper (lời giảng, hỏi bằng giọng nói): thư mục model gắn chỉ-đọc bên dưới; thiếu tệp thì tính năng tự tắt.
+      AI__Speech__ModelPath: /app/ai/models/${APP_WHISPER_MODEL_FILE:-ggml-base.bin}
       AI__WarmupOnStartup: "false"
       Smtp__Host: mailpit
       Smtp__Port: "1025"
       App__WebBaseUrl: http://localhost:${WEB_PORT:-5173}
       Cors__AllowedOrigins__0: http://localhost:${WEB_PORT:-5173}
-      Payments__Simulator__BaseUrl: http://localhost:${API_PORT:-5080}
+      Payments__Simulator__BaseUrl: http://${APP_PUBLIC_HOST:-localhost}:${API_PORT:-5080}
     volumes:
       - api_uploads:/app/uploads
+      - ${APP_WHISPER_MODELS_DIR:-../ai/models}:/app/ai/models:ro
     ports:
-      - "127.0.0.1:${API_PORT:-5080}:8080"
+      # Mặc định chỉ máy này; demo-local.sh --lan đặt API_BIND=0.0.0.0 để điện thoại cùng Wi-Fi gọi được.
+      - "${API_BIND:-127.0.0.1}:${API_PORT:-5080}:8080"
 
   web:
     profiles: ["app"]
