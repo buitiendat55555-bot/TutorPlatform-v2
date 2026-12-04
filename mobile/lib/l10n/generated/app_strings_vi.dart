@@ -4706,4 +4706,129 @@ class AppStringsVi extends AppStrings {
   @override
   String get speechLexicon =>
       'Delta=đen ta;delta=đen ta;alpha=an pha;beta=bê ta;gamma=gam ma;lambda=lam đa;theta=tê ta;pi=pi;pm=cộng trừ;mp=trừ cộng;cdot=nhân;times=nhân;mul=nhân;div=chia;leq=nhỏ hơn hoặc bằng;le=nhỏ hơn hoặc bằng;geq=lớn hơn hoặc bằng;ge=lớn hơn hoặc bằng;neq=khác;ne=khác;approx=xấp xỉ;infty=vô cùng;Rightarrow=suy ra;rightarrow=tiến tới;to=tiến tới;Leftrightarrow=tương đương;in=thuộc;sin=sin;cos=cos;tan=tang;cot=cotang;log=lốc;ln=lốc nê pe;lim=giới hạn;int=tích phân;sum=tổng;circ=độ;angle=góc;perp=vuông góc;parallel=song song;eq=bằng;plus=cộng;minus=trừ;lt=nhỏ hơn;gt=lớn hơn;frac=%a phần %b;sqrt=căn của %a;root=căn bậc %n của %a;pow=mũ %e;pow2=bình phương;pow3=lập phương';
+
+  @override
+  String get aiEntryFocus => 'Học tập trung';
+
+  @override
+  String get aiEntryFocusHint =>
+      '25 phút, cây lớn dần — rời ứng dụng là cây héo';
+
+  @override
+  String get gamificationKindFocusCompleted => 'Hoàn thành phiên tập trung';
+
+  @override
+  String get focusTitle => 'Học tập trung';
+
+  @override
+  String get focusHeadline => 'Trồng một cây trong 25 phút';
+
+  @override
+  String get focusIntro =>
+      'Bấm bắt đầu rồi học. Cây lớn dần theo thời gian. Rời ứng dụng quá 10 giây thì cây sẽ héo; màn hình được giữ sáng suốt phiên.';
+
+  @override
+  String get focusStatToday => 'phiên hôm nay';
+
+  @override
+  String get focusStatMinutes => 'phút tập trung';
+
+  @override
+  String get focusStatXp => 'XP từ tập trung';
+
+  @override
+  String focusXpLeft(int count) {
+    return 'Hôm nay còn $count phiên được cộng XP.';
+  }
+
+  @override
+  String get focusXpNone =>
+      'Hôm nay đã đủ phiên tính XP; bạn vẫn trồng cây được.';
+
+  @override
+  String get focusStart => 'Bắt đầu 25 phút';
+
+  @override
+  String get focusGarden => 'Khu vườn của bạn';
+
+  @override
+  String get focusGardenEmpty => 'Chưa có cây nào. Phiên đầu tiên sẽ ở đây.';
+
+  @override
+  String focusTreeCompleted(String time) {
+    return 'Cây đã lớn, $time';
+  }
+
+  @override
+  String focusTreeWilted(String time) {
+    return 'Cây héo, $time';
+  }
+
+  @override
+  String focusTimeLeft(String time) {
+    return 'Còn $time';
+  }
+
+  @override
+  String get focusGrowing => 'Cây đang lớn · đừng rời ứng dụng nhé';
+
+  @override
+  String get focusSaving => 'Đang ghi nhận…';
+
+  @override
+  String get focusGiveUp => 'Bỏ cuộc';
+
+  @override
+  String get focusGiveUpTitle => 'Bỏ cuộc?';
+
+  @override
+  String get focusGiveUpBody => 'Cây đang trồng sẽ héo và không được cộng XP.';
+
+  @override
+  String get focusGiveUpConfirm => 'Bỏ cuộc';
+
+  @override
+  String get focusKeepGoing => 'Học tiếp';
+
+  @override
+  String get focusWiltedTitle => 'Cây đã héo';
+
+  @override
+  String focusWiltedLeft(int seconds) {
+    return 'Bạn rời ứng dụng $seconds giây nên cây không chịu nổi.';
+  }
+
+  @override
+  String get focusWiltedGaveUp =>
+      'Bạn đã dừng giữa chừng. Lần sau cố thêm chút nữa nhé.';
+
+  @override
+  String get focusWiltedInterrupted =>
+      'Phiên bị gián đoạn nên cây không lớn tiếp được.';
+
+  @override
+  String get focusDoneTitle => 'Một cây mới trong vườn';
+
+  @override
+  String focusDoneXp(int xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String get focusDoneCapped =>
+      'Hôm nay đã đủ 4 phiên tính XP, nhưng cây vẫn được trồng.';
+
+  @override
+  String focusDoneToday(int count) {
+    return 'Phiên thứ $count hôm nay. Nghỉ 5 phút rồi học tiếp nhé.';
+  }
+
+  @override
+  String get focusAgain => 'Trồng cây mới';
+
+  @override
+  String get focusLoadFailed => 'Không tải được khu vườn.';
+
+  @override
+  String get focusRetry => 'Thử lại';
 }

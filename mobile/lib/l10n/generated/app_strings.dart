@@ -8282,6 +8282,216 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Delta=đen ta;delta=đen ta;alpha=an pha;beta=bê ta;gamma=gam ma;lambda=lam đa;theta=tê ta;pi=pi;pm=cộng trừ;mp=trừ cộng;cdot=nhân;times=nhân;mul=nhân;div=chia;leq=nhỏ hơn hoặc bằng;le=nhỏ hơn hoặc bằng;geq=lớn hơn hoặc bằng;ge=lớn hơn hoặc bằng;neq=khác;ne=khác;approx=xấp xỉ;infty=vô cùng;Rightarrow=suy ra;rightarrow=tiến tới;to=tiến tới;Leftrightarrow=tương đương;in=thuộc;sin=sin;cos=cos;tan=tang;cot=cotang;log=lốc;ln=lốc nê pe;lim=giới hạn;int=tích phân;sum=tổng;circ=độ;angle=góc;perp=vuông góc;parallel=song song;eq=bằng;plus=cộng;minus=trừ;lt=nhỏ hơn;gt=lớn hơn;frac=%a phần %b;sqrt=căn của %a;root=căn bậc %n của %a;pow=mũ %e;pow2=bình phương;pow3=lập phương'**
   String get speechLexicon;
+
+  /// No description provided for @aiEntryFocus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học tập trung'**
+  String get aiEntryFocus;
+
+  /// No description provided for @aiEntryFocusHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'25 phút, cây lớn dần — rời ứng dụng là cây héo'**
+  String get aiEntryFocusHint;
+
+  /// No description provided for @gamificationKindFocusCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn thành phiên tập trung'**
+  String get gamificationKindFocusCompleted;
+
+  /// No description provided for @focusTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học tập trung'**
+  String get focusTitle;
+
+  /// No description provided for @focusHeadline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trồng một cây trong 25 phút'**
+  String get focusHeadline;
+
+  /// No description provided for @focusIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm bắt đầu rồi học. Cây lớn dần theo thời gian. Rời ứng dụng quá 10 giây thì cây sẽ héo; màn hình được giữ sáng suốt phiên.'**
+  String get focusIntro;
+
+  /// No description provided for @focusStatToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'phiên hôm nay'**
+  String get focusStatToday;
+
+  /// No description provided for @focusStatMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'phút tập trung'**
+  String get focusStatMinutes;
+
+  /// No description provided for @focusStatXp.
+  ///
+  /// In vi, this message translates to:
+  /// **'XP từ tập trung'**
+  String get focusStatXp;
+
+  /// No description provided for @focusXpLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay còn {count} phiên được cộng XP.'**
+  String focusXpLeft(int count);
+
+  /// No description provided for @focusXpNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay đã đủ phiên tính XP; bạn vẫn trồng cây được.'**
+  String get focusXpNone;
+
+  /// No description provided for @focusStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu 25 phút'**
+  String get focusStart;
+
+  /// No description provided for @focusGarden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu vườn của bạn'**
+  String get focusGarden;
+
+  /// No description provided for @focusGardenEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có cây nào. Phiên đầu tiên sẽ ở đây.'**
+  String get focusGardenEmpty;
+
+  /// No description provided for @focusTreeCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây đã lớn, {time}'**
+  String focusTreeCompleted(String time);
+
+  /// No description provided for @focusTreeWilted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây héo, {time}'**
+  String focusTreeWilted(String time);
+
+  /// No description provided for @focusTimeLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {time}'**
+  String focusTimeLeft(String time);
+
+  /// No description provided for @focusGrowing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây đang lớn · đừng rời ứng dụng nhé'**
+  String get focusGrowing;
+
+  /// No description provided for @focusSaving.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ghi nhận…'**
+  String get focusSaving;
+
+  /// No description provided for @focusGiveUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ cuộc'**
+  String get focusGiveUp;
+
+  /// No description provided for @focusGiveUpTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ cuộc?'**
+  String get focusGiveUpTitle;
+
+  /// No description provided for @focusGiveUpBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây đang trồng sẽ héo và không được cộng XP.'**
+  String get focusGiveUpBody;
+
+  /// No description provided for @focusGiveUpConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ cuộc'**
+  String get focusGiveUpConfirm;
+
+  /// No description provided for @focusKeepGoing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học tiếp'**
+  String get focusKeepGoing;
+
+  /// No description provided for @focusWiltedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây đã héo'**
+  String get focusWiltedTitle;
+
+  /// No description provided for @focusWiltedLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn rời ứng dụng {seconds} giây nên cây không chịu nổi.'**
+  String focusWiltedLeft(int seconds);
+
+  /// No description provided for @focusWiltedGaveUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã dừng giữa chừng. Lần sau cố thêm chút nữa nhé.'**
+  String get focusWiltedGaveUp;
+
+  /// No description provided for @focusWiltedInterrupted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bị gián đoạn nên cây không lớn tiếp được.'**
+  String get focusWiltedInterrupted;
+
+  /// No description provided for @focusDoneTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một cây mới trong vườn'**
+  String get focusDoneTitle;
+
+  /// No description provided for @focusDoneXp.
+  ///
+  /// In vi, this message translates to:
+  /// **'+{xp} XP'**
+  String focusDoneXp(int xp);
+
+  /// No description provided for @focusDoneCapped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay đã đủ 4 phiên tính XP, nhưng cây vẫn được trồng.'**
+  String get focusDoneCapped;
+
+  /// No description provided for @focusDoneToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên thứ {count} hôm nay. Nghỉ 5 phút rồi học tiếp nhé.'**
+  String focusDoneToday(int count);
+
+  /// No description provided for @focusAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trồng cây mới'**
+  String get focusAgain;
+
+  /// No description provided for @focusLoadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được khu vườn.'**
+  String get focusLoadFailed;
+
+  /// No description provided for @focusRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get focusRetry;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

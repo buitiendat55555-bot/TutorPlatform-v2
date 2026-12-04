@@ -188,6 +188,13 @@ class _Body extends ConsumerWidget {
             hint: l10n.aiEntryMatchHint,
             onTap: () => context.push(AppRoutes.aiTutorMatch),
           ),
+        if (isStudent)
+          _EntryTile(
+            icon: AppIcons.timer,
+            title: l10n.aiEntryFocus,
+            hint: l10n.aiEntryFocusHint,
+            onTap: () => context.push(AppRoutes.focus),
+          ),
         const Divider(height: 1),
         Expanded(
           child: list.when(

@@ -3875,7 +3875,7 @@ export interface components {
         /** @enum {unknown} */
         WithdrawalStatus: "Requested" | "Paid" | "Rejected" | "Cancelled";
         /** @enum {unknown} */
-        XpKind: "SessionCompleted" | "ReviewGiven" | "AssignmentSubmitted" | "AssignmentGraded" | "QuizBattlePlayed" | "QuizBattleWon";
+        XpKind: "SessionCompleted" | "ReviewGiven" | "AssignmentSubmitted" | "AssignmentGraded" | "QuizBattlePlayed" | "QuizBattleWon" | "FocusCompleted";
     };
     responses: never;
     parameters: never;

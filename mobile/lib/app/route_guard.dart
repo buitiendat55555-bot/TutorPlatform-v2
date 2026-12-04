@@ -40,6 +40,7 @@ abstract final class AppRoutes {
   static const aiTutorMatch = '/tim-gia-su/goi-y';
   static const account = '/tai-khoan';
   static const achievements = '/thanh-tich';
+  static const focus = '/tap-trung';
   static const assignments = '/bai-tap';
   static const groupClasses = '/lop-nhom';
   static const blog = '/blog';
@@ -70,7 +71,8 @@ AppRole? _requiredRole(String path) {
       path.startsWith('/dat-lich/') ||
       path == AppRoutes.quizBattle ||
       path.startsWith('${AppRoutes.quizBattle}/') ||
-      path == AppRoutes.aiTutorMatch) {
+      path == AppRoutes.aiTutorMatch ||
+      path == AppRoutes.focus) {
     return AppRole.student;
   }
   if (path == AppRoutes.tutorHome ||

@@ -282,6 +282,11 @@ const Map<String, String> errorCodeMessages = {
   'ai.quiz_answers_invalid': 'Câu trả lời chưa hợp lệ.',
   'ai.audio_invalid_format': 'Bản ghi âm không đúng định dạng.',
   'ai.audio_too_long': 'Bản ghi âm dài quá 60 giây.',
+  'focus.not_found': 'Không tìm thấy phiên tập trung.',
+  'focus.not_running': 'Phiên tập trung đã kết thúc.',
+  'focus.too_early': 'Chưa đủ 25 phút tập trung.',
+  'focus.expired': 'Phiên đã quá hạn xác nhận nên cây đã héo.',
+  'focus.already_running': 'Bạn đang có một phiên tập trung khác.',
   'ai.image_invalid':
       'Ảnh không hợp lệ. Hãy chụp lại (JPG, PNG hoặc WebP, tối đa 6 MB).',
   'ai.vision_unavailable':

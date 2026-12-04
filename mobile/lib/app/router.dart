@@ -33,6 +33,7 @@ import 'package:tutorplatform/features/bookings/presentation/my_bookings_screen.
 import 'package:tutorplatform/features/chat/presentation/chat_screen.dart';
 import 'package:tutorplatform/features/chat/presentation/conversations_screen.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_screen.dart';
+import 'package:tutorplatform/features/focus/presentation/focus_screen.dart';
 import 'package:tutorplatform/features/gamification/presentation/achievements_screen.dart';
 import 'package:tutorplatform/features/group_classes/presentation/group_classes_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
@@ -149,6 +150,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             focusChunkId: state.uri.queryParameters['focus'],
           ),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.focus,
+        builder: (context, state) => const FocusScreen(),
       ),
       GoRoute(
         path: AppRoutes.aiVoice,
