@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/data/flashcard_memory_store.dart';
 import 'package:tutorplatform/features/ai/domain/spaced_repetition.dart';
 
@@ -107,6 +110,25 @@ void main() {
       await tester.drag(find.text(front), Offset(dx, 0));
       await tester.pumpAndSettle();
     }
+
+    testApp('Đợt 5: đang đọc tiến độ ⇒ khung thẻ, nghe "Đang tải…"', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final b = aiBackend()
+        ..on('GET /api/ai/study-items/f-1', (_) => jsonBody(deckJson()));
+      final gate = b.flashcardStore.readGate = Completer<void>();
+      await open(tester, backend: b);
+      expect(find.byType(Skeleton), findsWidgets);
+      expect(find.bySemanticsLabel('Đang tải…'), findsOneWidget);
+      expect(find.text('Thẻ 1/3'), findsNothing);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(Skeleton), findsNothing);
+      expect(find.text('Thẻ 1/3'), findsOneWidget);
+      semantics.dispose();
+    });
 
     testApp('vuốt phải = nhớ, vuốt trái = chưa nhớ; rung; lưu tiến độ', (
       tester,

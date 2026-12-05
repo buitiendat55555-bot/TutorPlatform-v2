@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/features/focus/data/focus_api.dart';
@@ -25,10 +27,14 @@ class FakeFocusRepository implements FocusRepository {
   /// Lỗi ném cho lần `complete` kế tiếp (rồi xoá).
   AppException? completeError;
   AppException? meError;
+
+  /// Có ⇒ `me` chờ tới khi hoàn tất (giữ màn ở trạng thái đang tải).
+  Completer<void>? meGate;
   DateTime now = DateTime.utc(2026, 12, 5, 2);
 
   @override
   Future<FocusSummary> me() async {
+    if (meGate case final gate?) await gate.future;
     if (meError case final e?) throw e;
     return FocusSummary(
       completedToday: completedToday,

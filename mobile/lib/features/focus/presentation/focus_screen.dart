@@ -466,8 +466,9 @@ class _Loading extends StatelessWidget {
         ],
       ),
     );
+    // Trình đọc màn hình nghe "Đang tải…" (khung xương tự ẩn khỏi ngữ nghĩa).
     return Semantics(
-      label: context.l10n.focusTitle,
+      label: context.l10n.commonLoading,
       liveRegion: true,
       child: ListView(
         physics: const NeverScrollableScrollPhysics(),

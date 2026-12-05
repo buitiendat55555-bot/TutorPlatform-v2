@@ -91,10 +91,14 @@ class MemoryThemeStore implements ThemePreferenceStore {
 class MemoryFlashcardStore implements FlashcardMemoryStore {
   final decks = <String, Map<String, CardMemory>>{};
 
+  /// Có ⇒ `read` chờ tới khi hoàn tất (giữ màn ở trạng thái đang tải).
+  Completer<void>? readGate;
+
   @override
-  Future<Map<String, CardMemory>> read(String deckId) async => {
-    ...?decks[deckId],
-  };
+  Future<Map<String, CardMemory>> read(String deckId) async {
+    if (readGate case final gate?) await gate.future;
+    return {...?decks[deckId]};
+  }
 
   @override
   Future<void> write(String deckId, Map<String, CardMemory> memory) async =>

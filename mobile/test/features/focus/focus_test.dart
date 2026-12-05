@@ -251,6 +251,25 @@ void main() {
       expect(rig.repository.wilted, hasLength(1));
     });
 
+    testApp(
+      'Đợt 5: đang tải ⇒ khung xương, trình đọc màn hình nghe "Đang tải…"',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        final rig = FocusRig();
+        final gate = rig.repository.meGate = Completer<void>();
+        await open(tester, rig);
+        await tester.pump();
+        expect(find.byType(Skeleton), findsWidgets);
+        expect(find.bySemanticsLabel('Đang tải…'), findsOneWidget);
+
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(find.byType(Skeleton), findsNothing);
+        expect(find.text('Trồng một cây trong 25 phút'), findsOneWidget);
+        semantics.dispose();
+      },
+    );
+
     testApp('Đợt 5: lỗi tải ⇒ trạng thái lỗi chung có Thử lại; thử lại được', (
       tester,
     ) async {

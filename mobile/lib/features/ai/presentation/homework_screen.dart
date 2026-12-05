@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
@@ -352,18 +353,26 @@ class _Paper extends StatelessWidget {
   }
 }
 
-class _Solving extends StatefulWidget {
+class _Solving extends ConsumerStatefulWidget {
   const new({required this.problem});
 
   final String problem;
 
   @override
-  State<_Solving> createState() => _SolvingState();
+  ConsumerState<_Solving> createState() => _SolvingState();
 }
 
 /// Gợi ý 7B mất 30–80 giây: đồng hồ chờ cho người dùng thấy máy vẫn đang làm.
-class _SolvingState extends State<_Solving> {
-  final _started = Stopwatch()..start();
+/// Đo bằng `nowProvider` (cùng đồng hồ với [TickingNow]) để test điều khiển
+/// được.
+class _SolvingState extends ConsumerState<_Solving> {
+  late final DateTime _startedAt;
+
+  @override
+  void initState() {
+    super.initState();
+    _startedAt = ref.read(nowProvider)().toUtc();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -385,8 +394,12 @@ class _SolvingState extends State<_Solving> {
         const SizedBox(height: AppSpacing.xs),
         TickingNow(
           interval: const Duration(seconds: 1),
-          builder: (context, _) => Text(
-            context.l10n.hwSolvingElapsed(_started.elapsed.inSeconds),
+          builder: (context, now) => Text(
+            context.l10n.hwSolvingElapsed(
+              now.isBefore(_startedAt)
+                  ? 0
+                  : now.difference(_startedAt).inSeconds,
+            ),
             style: theme.textTheme.bodySmall?.copyWith(
               color: context.appColors.muted,
               fontFeatures: const [FontFeature.tabularFigures()],

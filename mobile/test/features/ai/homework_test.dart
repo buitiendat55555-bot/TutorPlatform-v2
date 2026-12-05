@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/features/ai/data/homework_api.dart';
 import 'package:tutorplatform/features/ai/domain/homework.dart';
@@ -246,11 +247,15 @@ void main() {
       tester,
     ) async {
       final reply = Completer<ResponseBody>();
+      var now = DateTime.utc(2026, 12, 5, 6);
       await pumpApp(
         tester,
         backend: homeworkBackend(hints: () => reply.future),
         location: '/tro-giang/chup-bai',
-        extra: homeworkOverrides(FakeHomeworkPicker(fakeJpeg)),
+        extra: [
+          ...homeworkOverrides(FakeHomeworkPicker(fakeJpeg)),
+          nowProvider.overrideWithValue(() => now),
+        ],
       );
       await tester.tap(find.text('Chụp ảnh đề bài'));
       await tester.pumpAndSettle();
@@ -258,6 +263,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Trợ giảng đang nghĩ các bước…'), findsOneWidget);
       expect(find.text('Đã chờ 0 giây'), findsOneWidget);
+
+      now = now.add(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Đã chờ 3 giây'), findsOneWidget);
 
       reply.complete(jsonBody(homeworkHintsJson()));
       await tester.pumpAndSettle();

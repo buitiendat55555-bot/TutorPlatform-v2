@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/theme/app_transitions.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/data/dto/study_item.dart';
 import 'package:tutorplatform/features/ai/data/flashcard_memory_store.dart';
@@ -576,50 +577,56 @@ class _CardSkeleton extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.all(AppSpacing.lg),
-    child: Column(
-      children: [
-        Skeleton(height: 6, radius: 3),
-        SizedBox(height: AppSpacing.lg),
-        Expanded(
-          child: Skeleton(height: double.infinity, radius: AppRadius.card),
-        ),
-        SizedBox(height: AppSpacing.lg),
-        Row(
-          children: [
-            Expanded(child: Skeleton(height: 48, radius: AppRadius.control)),
-            SizedBox(width: AppSpacing.md),
-            Expanded(child: Skeleton(height: 48, radius: AppRadius.control)),
-          ],
-        ),
-      ],
+  Widget build(BuildContext context) => Semantics(
+    label: context.l10n.commonLoading,
+    liveRegion: true,
+    child: const Padding(
+      padding: EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        children: [
+          Skeleton(height: 6, radius: 3),
+          SizedBox(height: AppSpacing.lg),
+          Expanded(
+            child: Skeleton(height: double.infinity, radius: AppRadius.card),
+          ),
+          SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              Expanded(child: Skeleton(height: 48, radius: AppRadius.control)),
+              SizedBox(width: AppSpacing.md),
+              Expanded(child: Skeleton(height: 48, radius: AppRadius.control)),
+            ],
+          ),
+        ],
+      ),
     ),
   );
 }
 
 /// Vòng "đã nhớ x/y" ở màn tổng kết: cung `primary` chạy từ 0 tới tỉ lệ nhớ
-/// trong 400ms (đứng yên nếu "giảm chuyển động"), số ở giữa dùng chữ số đều.
+/// trong 250ms với easing thương hiệu (đứng yên nếu "giảm chuyển động"), số ở
+/// giữa dùng chữ số đều. Ẩn khỏi trình đọc màn hình: tiêu đề ngay dưới đã đọc
+/// "nhớ x/y".
 class _KnownRing extends StatelessWidget {
   const new({required this.known, required this.total});
 
   final int known;
   final int total;
 
+  static const duration = Duration(milliseconds: 250);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ratio = (known / total).clamp(0.0, 1.0);
     final reduce = MediaQuery.disableAnimationsOf(context);
-    return Semantics(
-      label: '$known/$total',
-      excludeSemantics: true,
+    return ExcludeSemantics(
       child: SizedBox.square(
         dimension: 112,
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: reduce ? ratio : 0, end: ratio),
-          duration: const Duration(milliseconds: 400),
-          curve: const Cubic(0.2, 0.8, 0.2, 1),
+          duration: duration,
+          curve: SoftPageTransitionsBuilder.easing,
           builder: (context, value, _) => Stack(
             fit: StackFit.expand,
             children: [
