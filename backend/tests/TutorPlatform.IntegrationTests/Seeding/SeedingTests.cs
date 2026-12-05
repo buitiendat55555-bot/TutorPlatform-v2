@@ -495,8 +495,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         first.Messages.ShouldBe(SeedData.Conversations.Sum(c => c.Messages.Count));
         // Lịch chờ xác nhận 2 (BookingPaid chưa đọc) + đã xác nhận 2 (BookingPaid + BookingConfirmed, đã đọc) + 4 buổi
         // đã giải ngân (đã đọc) + 3 buổi hoàn thành mới (đã đọc) + 2 thông báo của buổi sắp diễn ra (đã đọc, nếu không bị bỏ qua) + 1 khiếu nại đang mở (chưa đọc) + 1 tin nhắn gia sư chưa đọc.
-        first.Notifications.ShouldBe(13 + (2 * (1 - SoonSkipped())));
-        first.Unread.ShouldBe(4);
+        // Đợt 8: + 1 thông báo "đã có tóm tắt" của buổi Toán đã xong (chưa đọc).
+        first.Notifications.ShouldBe(14 + (2 * (1 - SoonSkipped())));
+        first.Unread.ShouldBe(5);
 
         await using (var scope = Factory.CreateScope())
         {
@@ -620,8 +621,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
 
         second.ShouldBe(first);
         first.Notes.ShouldBe(AiDemoData.PerStudent.Sum(s => s.Notes.Count));
-        first.Quizzes.ShouldBe(SeedData.Students.Count);
-        first.Decks.ShouldBe(SeedData.Students.Count);
+        // +1: bài ôn mẫu của buổi Toán đã xong (Đợt 8, DemoSeeder.Lessons).
+        first.Quizzes.ShouldBe(SeedData.Students.Count + 1);
+        first.Decks.ShouldBe(SeedData.Students.Count + 1);
         await using var scope = Factory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         (
@@ -633,6 +635,76 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
                 q.Options.Count == 4 && q.CorrectIndex >= 0 && q.CorrectIndex < 4
             );
         }
+    }
+
+    [Fact]
+    public async Task Demo_Dot8_FinishedMathLesson_HasLectureAndSummary_ReviewJobRunsRightAway()
+    {
+        await Factory.SeedReferenceDataAsync();
+        await RunDemoAsync(FullDemo);
+        await RunDemoAsync(FullDemo); // idempotent
+
+        Guid sessionId;
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var segments = await db.LectureSegments.ToListAsync(Ct);
+            segments.Count.ShouldBe(DemoSeeder.DemoLecture.Count);
+            sessionId = segments
+                .Select(s => s.BookingSessionId!.Value)
+                .Distinct()
+                .ShouldHaveSingleItem();
+            // Lưu như Whisper + chuẩn hoá thuật ngữ: không còn "đen ta", có Δ và ≥.
+            var text = string.Join(' ', segments.Select(s => s.Text));
+            text.ShouldNotContain("đen ta", Case.Insensitive);
+            text.ShouldContain("Δ ≥");
+
+            var session = await db.BookingSessions.SingleAsync(s => s.Id == sessionId, Ct);
+            session.Status.ShouldBe(SessionStatus.Completed);
+            var summaries = await db
+                .StudyItems.Where(i =>
+                    i.Kind == StudyItemKind.Summary && i.BookingId == session.BookingId
+                )
+                .ToListAsync(Ct);
+            summaries.ShouldHaveSingleItem().CreatedAt.ShouldBeGreaterThan(session.EndsAt);
+            (await db.FocusSessions.CountAsync(Ct)).ShouldBe(4);
+        }
+
+        // Minh Anh đăng nhập bằng mật khẩu demo và bấm "Tạo bài ôn từ buổi này": chạy được ngay, không cần chuẩn bị.
+        Factory.FakeAi.Reset();
+        var api = new AuthApi(Factory, Factory.CreateClient());
+        using var login = await api.LoginAsync(SeedData.Students[0].Email, DemoPassword);
+        using var loginJson = await AuthApi.ReadJsonAsync(login);
+        var token = loginJson.RootElement.GetProperty("accessToken").GetString()!;
+        using var start = new HttpRequestMessage(HttpMethod.Post, "/api/ai/session-reviews/jobs")
+        {
+            Content = JsonContent.Create(new { sessionId }),
+        };
+        start.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var started = await api.Client.SendAsync(start, Ct);
+        started.StatusCode.ShouldBe(
+            HttpStatusCode.Accepted,
+            await started.Content.ReadAsStringAsync(Ct)
+        );
+        var jobId = (await started.Content.ReadFromJsonAsync<JsonElement>(Ct))
+            .GetProperty("id")
+            .GetGuid();
+
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        string? step;
+        do
+        {
+            await Task.Delay(50, Ct);
+            var job = await GetJsonAsync(
+                api.Client,
+                $"/api/ai/session-reviews/jobs/{jobId}",
+                token
+            );
+            step = job.GetProperty("step").GetString();
+        } while (step is not ("Done" or "Failed") && DateTime.UtcNow < deadline);
+        step.ShouldBe("Done");
+        // Prompt gửi model có lời giảng đã chuẩn hoá và tóm tắt của buổi.
+        Factory.FakeAi.LastMessages![^1].Text.ShouldContain("Vi-ét");
     }
 
     private async Task<(int Notes, int Quizzes, int Decks)> AiCountsAsync()

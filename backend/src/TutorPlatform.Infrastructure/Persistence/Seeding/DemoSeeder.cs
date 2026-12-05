@@ -206,6 +206,7 @@ public sealed partial class DemoSeeder(
         await SeedGroupClassesAsync(userIds, cancellationToken);
         await SeedGamificationAsync(userIds, cancellationToken);
         await SeedAiAsync(userIds, cancellationToken);
+        await SeedLessonDataAsync(userIds, cancellationToken);
     }
 
     /// <summary>
