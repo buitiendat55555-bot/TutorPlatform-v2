@@ -119,7 +119,7 @@ public static class DependencyInjection
         services.TryAddSingleton(sp =>
             FocusSettingsFactory.Create(
                 sp.GetRequiredService<IConfiguration>(),
-                sp.GetRequiredService<Microsoft.Extensions.Hosting.IHostEnvironment>()
+                sp.GetService<Microsoft.Extensions.Hosting.IHostEnvironment>()
             )
         );
         services.AddPayments();

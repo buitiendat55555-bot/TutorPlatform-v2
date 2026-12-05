@@ -12,12 +12,12 @@ public static class FocusSettingsFactory
 {
     public const string Section = "Focus";
 
-    public static FocusSettings Create(IConfiguration configuration, IHostEnvironment environment)
+    /// <param name="environment">Không có (container dựng tay trong test) thì coi như Production: cờ demo bị chặn.</param>
+    public static FocusSettings Create(IConfiguration configuration, IHostEnvironment? environment)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        ArgumentNullException.ThrowIfNull(environment);
         var demo = configuration.GetSection(Section).GetValue("DemoMode", false);
-        if (demo && environment.IsProduction())
+        if (demo && (environment is null || environment.IsProduction()))
         {
             throw new InvalidOperationException(
                 "Focus:DemoMode chỉ dùng cho stack demo local, không được bật ở Production."

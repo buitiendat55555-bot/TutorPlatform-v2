@@ -53,4 +53,13 @@ public class FocusSettingsFactoryTests
                 FocusSettingsFactory.Create(Config("true"), new Env("Production"))
             )
             .Message.ShouldContain("Focus:DemoMode");
+
+    [Fact]
+    public void NoEnvironment_DemoMode_Throws_Default_Ok()
+    {
+        Should.Throw<InvalidOperationException>(() =>
+            FocusSettingsFactory.Create(Config("true"), null)
+        );
+        FocusSettingsFactory.Create(Config(null), null).DemoMode.ShouldBeFalse();
+    }
 }
