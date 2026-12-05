@@ -108,6 +108,9 @@ public static class ReviewEval
         if (quiz.IsFailure)
         {
             log($"{c.Id}: quiz rejected: {string.Join(" | ", generator.LastErrors ?? [])}");
+            log(
+                $"{c.Id}: quiz last output: {generator.LastRejectedText[..Math.Min(1500, generator.LastRejectedText.Length)]}"
+            );
         }
 
         // Như production: nội dung soạn ra cũng qua MathTerms trước khi lưu.

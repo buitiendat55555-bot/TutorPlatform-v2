@@ -13,7 +13,7 @@
       "expected": [
         "hinh-hoc"
       ],
-      "filters": "{\"subjectId\":null,\"subject\":null,\"gradeLevelId\":\"01a24735-d7e3-7127-a65e-f81dbadc9ac3\",\"gradeLevel\":\"THPT\",\"mode\":\"Online\",\"maxHourlyRate\":200,\"area\":null}"
+      "filters": "{\"subjectId\":null,\"subject\":null,\"gradeLevelId\":\"01a24746-1bc0-730a-acec-583ef920c1f7\",\"gradeLevel\":\"THPT\",\"mode\":\"Online\",\"maxHourlyRate\":200,\"area\":null}"
     },
     {
       "id": "nd-luyen-thi-toan",
@@ -25,7 +25,7 @@
       "expected": [
         "dai-so"
       ],
-      "filters": "{\"subjectId\":\"01a24735-d7ce-75dd-b028-ed2974bf3426\",\"subject\":\"Toán\",\"gradeLevelId\":\"01a24735-d7e3-744d-98f5-9f5b5fd7b216\",\"gradeLevel\":\"Luyện thi đại học\",\"mode\":null,\"maxHourlyRate\":null,\"area\":\"Cầu Giấy\"}"
+      "filters": "{\"subjectId\":\"01a24746-1bab-7fd9-b9e9-e86122bbf937\",\"subject\":\"Toán\",\"gradeLevelId\":\"01a24746-1bc0-7481-9e30-f0d0442ad192\",\"gradeLevel\":\"Luyện thi đại học\",\"mode\":null,\"maxHourlyRate\":null,\"area\":\"Cầu Giấy\"}"
     },
     {
       "id": "nd-ielts-nguoi-di-lam",
@@ -35,7 +35,7 @@
       "expected": [
         "ielts"
       ],
-      "filters": "{\"subjectId\":\"01a24735-d7ce-710d-a82a-05486b1e8d3b\",\"subject\":\"Tiếng Anh\",\"gradeLevelId\":\"01a24735-d7e3-744d-98f5-9f5b5fd7b216\",\"gradeLevel\":\"Luyện thi đại học\",\"mode\":\"Online\",\"maxHourlyRate\":null,\"area\":null}"
+      "filters": "{\"subjectId\":\"01a24746-1bab-75d0-8377-5528844b22ca\",\"subject\":\"Tiếng Anh\",\"gradeLevelId\":\"01a24746-1bc0-7481-9e30-f0d0442ad192\",\"gradeLevel\":\"Luyện thi đại học\",\"mode\":\"Online\",\"maxHourlyRate\":null,\"area\":null}"
     },
     {
       "id": "nd-toan-lop8-tai-nha",
@@ -47,7 +47,7 @@
       "expected": [
         "toan-thcs"
       ],
-      "filters": "{\"subjectId\":null,\"subject\":null,\"gradeLevelId\":\"01a24735-d7e3-7569-9399-9aa8491147f8\",\"gradeLevel\":\"THCS\",\"mode\":null,\"maxHourlyRate\":null,\"area\":\"quận 1\"}"
+      "filters": "{\"subjectId\":null,\"subject\":null,\"gradeLevelId\":\"01a24746-1bc0-7509-8224-bcbd58db32da\",\"gradeLevel\":\"THCS\",\"mode\":null,\"maxHourlyRate\":null,\"area\":\"quận 1\"}"
     },
     {
       "id": "nd-python-sinh-vien",
@@ -59,7 +59,7 @@
       "expected": [
         "lap-trinh"
       ],
-      "filters": "{\"subjectId\":null,\"subject\":null,\"gradeLevelId\":\"01a24735-d7e3-7127-a65e-f81dbadc9ac3\",\"gradeLevel\":\"THPT\",\"mode\":\"Both\",\"maxHourlyRate\":null,\"area\":null}"
+      "filters": "{\"subjectId\":null,\"subject\":null,\"gradeLevelId\":\"01a24746-1bc0-730a-acec-583ef920c1f7\",\"gradeLevel\":\"THPT\",\"mode\":\"Both\",\"maxHourlyRate\":null,\"area\":null}"
     }
   ]
 }

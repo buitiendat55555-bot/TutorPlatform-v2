@@ -76,6 +76,9 @@ public sealed partial class StructuredGenerator(
     /// <summary>Lỗi kiểm tra của lần thử gần nhất bị từ chối (đường dẫn trường + thông điệp cố định, không có nội dung do model sinh) — chẩn đoán cho eval và log.</summary>
     public IReadOnlyList<string> LastErrors { get; private set; } = [];
 
+    /// <summary>Văn bản model trả ở lần bị loại gần nhất (chẩn đoán/eval; không ghi log vì có thể chứa nội dung học viên).</summary>
+    public string LastRejectedText { get; private set; } = string.Empty;
+
     private const int MaxEchoChars = 2500;
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -166,6 +169,7 @@ public sealed partial class StructuredGenerator(
             }
 
             LastErrors = errors;
+            LastRejectedText = text;
             Log.Rejected(logger, spec.Name, attempt, errors.Count);
             if (attempt > maxRetries)
             {
