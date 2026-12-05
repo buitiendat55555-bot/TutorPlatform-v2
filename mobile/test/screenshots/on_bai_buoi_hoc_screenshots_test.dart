@@ -13,8 +13,9 @@ import '../support/fake_http.dart';
 import '../support/fonts.dart';
 import '../support/pump_app.dart';
 
-/// Ảnh Đợt 7 — "Ôn lại buổi học" (390x844, sáng + tối): giới thiệu, đang soạn,
-/// bài ôn đã sẵn sàng, mở bộ thẻ, và khi buổi chưa có lời giảng.
+/// Ảnh Đợt 7 (Đợt 8: soạn nền, hiện bước thật) — "Ôn lại buổi học"
+/// (390x844, sáng + tối): giới thiệu, đang soạn, bài ôn đã sẵn sàng, mở bộ
+/// thẻ, và khi buổi chưa có lời giảng.
 /// Chạy: flutter test --run-skipped --tags screenshots --update-goldens
 ///   test/screenshots/on_bai_buoi_hoc_screenshots_test.dart
 const _out = '../../../docs/screenshots/dot-7-on-bai-buoi-hoc';
@@ -83,6 +84,18 @@ Map<String, Object?> _review() => {
   'durationMs': 96400,
 };
 
+/// Trạng thái việc soạn nền (Đợt 8).
+Map<String, Object?> _job(String step, {bool done = false}) => {
+  'id': 'j-1',
+  'sessionId': 's-42',
+  'step': step,
+  'queuePosition': 0,
+  'review': done ? _review() : null,
+  'model': 'qwen2.5:7b-instruct',
+  'createdAt': '2026-12-05T13:00:00Z',
+  'updatedAt': '2026-12-05T13:00:00Z',
+};
+
 const _path = '/on-buoi-hoc/s-42?title=To%C3%A1n%20%C2%B7%2005%2F12%2F2026';
 
 void main() {
@@ -101,10 +114,15 @@ void main() {
       WidgetTester tester,
       FutureOr<ResponseBody> Function() reply, {
       DateTime Function()? now,
+      FutureOr<ResponseBody> Function()? poll,
     }) => pumpApp(
       tester,
       backend: aiBackend()
-        ..on('POST /api/ai/session-reviews', (_) => reply())
+        ..on('POST /api/ai/session-reviews/jobs', (_) => reply())
+        ..on(
+          'GET /api/ai/session-reviews/jobs/j-1',
+          (_) => poll?.call() ?? jsonBody(_job('Done', done: true)),
+        )
         ..on(
           'GET /api/ai/study-items/f-buoi',
           (_) => jsonBody(
@@ -117,25 +135,32 @@ void main() {
     ).then((_) {});
 
     testApp('gioi-thieu $suffix', (tester) async {
-      await open(tester, () => jsonBody(_review()));
+      await open(tester, () => jsonBody(_job('Done', done: true)));
       await shot('gioi-thieu');
     });
 
     testApp('dang-soan $suffix', (tester) async {
       final wait = Completer<ResponseBody>();
       var now = DateTime.utc(2026, 12, 5, 13);
-      await open(tester, () => wait.future, now: () => now);
+      // Máy chủ đã đọc xong lời giảng, đang soạn thẻ.
+      await open(
+        tester,
+        () => jsonBody(_job('Flashcards')),
+        poll: () => wait.future,
+        now: () => now,
+      );
       await tester.tap(find.text('Tạo bài ôn từ buổi này'));
       await tester.pump(const Duration(milliseconds: 300));
       now = now.add(const Duration(seconds: 47));
       await tester.pump(const Duration(seconds: 1));
       await shot('dang-soan');
-      wait.complete(jsonBody(_review()));
+      wait.complete(jsonBody(_job('Done', done: true)));
+      await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
     });
 
     testApp('da-san-sang $suffix', (tester) async {
-      await open(tester, () => jsonBody(_review()));
+      await open(tester, () => jsonBody(_job('Done', done: true)));
       await tester.tap(find.text('Tạo bài ôn từ buổi này'));
       await tester.pumpAndSettle();
       await shot('da-san-sang');

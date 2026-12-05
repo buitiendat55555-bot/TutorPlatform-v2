@@ -4965,7 +4965,12 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get lessonReviewGeneratingHint =>
-      'Thường mất 1–3 phút: soạn thẻ ghi nhớ trước, rồi đến câu hỏi.';
+      'Thường mất 1–3 phút. Bạn có thể rời màn này — trợ giảng vẫn soạn và sẽ báo khi xong.';
+
+  @override
+  String lessonReviewQueued(int count) {
+    return 'Đang chờ lượt: còn $count bài ôn trước bạn';
+  }
 
   @override
   String get lessonReviewStepRead => 'Đọc lời giảng và tóm tắt buổi học';

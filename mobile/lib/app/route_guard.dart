@@ -44,7 +44,8 @@ abstract final class AppRoutes {
 
   static String sessionReviewOf(String sessionId, {String? title}) => Uri(
     path: '$sessionReview/$sessionId',
-    queryParameters: {'title': ?title},
+    // Không có tiêu đề ⇒ không để đuôi '?' rỗng (đường dẫn từ thông báo).
+    queryParameters: title == null ? null : {'title': title},
   ).toString();
   static const aiTutorMatch = '/tim-gia-su/goi-y';
   static const account = '/tai-khoan';

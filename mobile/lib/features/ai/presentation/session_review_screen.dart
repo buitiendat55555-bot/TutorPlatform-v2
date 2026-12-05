@@ -42,6 +42,13 @@ class _SessionReviewScreenState extends ConsumerState<SessionReviewScreen> {
 
   SessionReviewStage _lastStage = SessionReviewStage.intro;
 
+  @override
+  void initState() {
+    super.initState();
+    // Rời màn rồi quay lại (hoặc bấm thông báo): nối tiếp việc đang soạn/đã xong.
+    unawaited(_controller.resume());
+  }
+
   void _onChange() {
     final stage = _controller.state.stage;
     if (stage == SessionReviewStage.done && _lastStage != stage) {
@@ -87,6 +94,8 @@ class _SessionReviewScreenState extends ConsumerState<SessionReviewScreen> {
                 ),
                 SessionReviewStage.generating => _Generating(
                   startedAt: s.startedAt,
+                  step: s.step,
+                  queuePosition: s.queuePosition,
                 ),
                 SessionReviewStage.done => _Done(review: s.review!),
               },
@@ -233,12 +242,19 @@ class _ErrorNotice extends StatelessWidget {
   }
 }
 
-/// Đang soạn: liệt kê việc trợ giảng làm (không giả lập tiến độ — máy chủ trả
-/// một lần) + đồng hồ "Đã chờ … giây" để thấy máy vẫn chạy.
+/// Đang soạn: các bước THẬT của máy chủ (đọc lời giảng → soạn thẻ → soạn quiz;
+/// bước đang làm có vòng quay, bước xong có dấu tích) + đồng hồ "Đã chờ …".
+/// Việc chạy nền nên rời màn vẫn được — có thông báo khi xong.
 class _Generating extends StatelessWidget {
-  const new({required this.startedAt});
+  const new({
+    required this.startedAt,
+    required this.step,
+    required this.queuePosition,
+  });
 
   final DateTime? startedAt;
+  final ReviewStep step;
+  final int queuePosition;
 
   @override
   Widget build(BuildContext context) {
@@ -282,22 +298,95 @@ class _Generating extends StatelessWidget {
           },
         ),
         const SizedBox(height: AppSpacing.xl),
-        for (final (icon, text) in [
-          (AppIcons.waveform, l10n.lessonReviewStepRead),
-          (AppIcons.cards, l10n.lessonReviewStepCards),
-          (AppIcons.listChecks, l10n.lessonReviewStepQuiz),
+        if (step == ReviewStep.queued && queuePosition > 0) ...[
+          Text(
+            l10n.lessonReviewQueued(queuePosition),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        for (final (index, icon, text) in [
+          (1, AppIcons.waveform, l10n.lessonReviewStepRead),
+          (2, AppIcons.cards, l10n.lessonReviewStepCards),
+          (3, AppIcons.listChecks, l10n.lessonReviewStepQuiz),
         ])
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Row(
-              children: [
-                Icon(icon, size: 20, color: theme.colorScheme.primary),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
-              ],
-            ),
+          _StepRow(
+            icon: icon,
+            text: text,
+            state: _stepState(index),
+            reduceMotion: reduce,
           ),
       ],
+    );
+  }
+
+  /// Vị trí của bước hiện tại: chờ lượt = 0, đọc = 1, thẻ = 2, quiz = 3.
+  _RowState _stepState(int index) {
+    final current = switch (step) {
+      ReviewStep.queued => 0,
+      ReviewStep.reading => 1,
+      ReviewStep.flashcards => 2,
+      ReviewStep.quiz => 3,
+      ReviewStep.done || ReviewStep.failed => 4,
+    };
+    if (index < current) return _RowState.done;
+    return index == current ? _RowState.active : _RowState.pending;
+  }
+}
+
+enum _RowState { pending, active, done }
+
+class _StepRow extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.text,
+    required this.state,
+    required this.reduceMotion,
+  });
+
+  final IconData icon;
+  final String text;
+  final _RowState state;
+  final bool reduceMotion;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final muted = context.appColors.muted;
+    final lead = switch (state) {
+      _RowState.done => Icon(AppIcons.checkCircle, size: 20, color: primary),
+      _RowState.active when !reduceMotion => SizedBox.square(
+        dimension: 20,
+        child: CircularProgressIndicator(strokeWidth: 2.5, color: primary),
+      ),
+      _RowState.active => Icon(icon, size: 20, color: primary),
+      _RowState.pending => Icon(icon, size: 20, color: muted),
+    };
+    return Semantics(
+      selected: state == _RowState.active,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        child: Row(
+          children: [
+            lead,
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                text,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: state == _RowState.pending ? muted : null,
+                  fontWeight: state == _RowState.active
+                      ? FontWeight.w600
+                      : null,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -8700,8 +8700,14 @@ abstract class AppStrings {
   /// No description provided for @lessonReviewGeneratingHint.
   ///
   /// In vi, this message translates to:
-  /// **'Thường mất 1–3 phút: soạn thẻ ghi nhớ trước, rồi đến câu hỏi.'**
+  /// **'Thường mất 1–3 phút. Bạn có thể rời màn này — trợ giảng vẫn soạn và sẽ báo khi xong.'**
   String get lessonReviewGeneratingHint;
+
+  /// No description provided for @lessonReviewQueued.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ lượt: còn {count} bài ôn trước bạn'**
+  String lessonReviewQueued(int count);
 
   /// No description provided for @lessonReviewStepRead.
   ///

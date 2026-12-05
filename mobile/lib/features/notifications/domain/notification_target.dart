@@ -23,6 +23,12 @@ String? notificationTarget(NotificationDto n, AppRole? role) {
     NotificationType.tutorProfileRejected => AppRoutes.account,
     NotificationType.badgeEarned => AppRoutes.achievements,
     NotificationType.lectureSummaryReady => AppRoutes.aiStudy,
+    // Mở đúng màn bài ôn của buổi: màn tự nối tiếp kết quả/lỗi để thử lại.
+    NotificationType.sessionReviewReady ||
+    NotificationType.sessionReviewFailed =>
+      d.sessionId == null
+          ? AppRoutes.aiStudy
+          : AppRoutes.sessionReviewOf(d.sessionId!),
     NotificationType.assignmentAssigned ||
     NotificationType.assignmentSubmitted ||
     NotificationType.assignmentGraded =>
@@ -71,5 +77,7 @@ Set<Refresh> refreshFor(NotificationType type) => switch (type) {
   NotificationType.tutorProfileApproved ||
   NotificationType.tutorProfileRejected ||
   NotificationType.lectureSummaryReady ||
+  NotificationType.sessionReviewReady ||
+  NotificationType.sessionReviewFailed ||
   NotificationType.unknown => const {},
 };
