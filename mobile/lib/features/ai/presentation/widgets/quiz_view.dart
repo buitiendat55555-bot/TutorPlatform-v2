@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
+import 'package:tutorplatform/core/format/pretty_math.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/ai/data/ai_api.dart';
@@ -91,14 +92,14 @@ class _QuizViewState extends ConsumerState<QuizView> {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(q.question, style: theme.textTheme.titleLarge),
+              Text(prettyMath(q.question), style: theme.textTheme.titleLarge),
               const SizedBox(height: AppSpacing.lg),
               for (var i = 0; i < q.options.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: _OptionTile(
                     letter: String.fromCharCode(65 + i),
-                    text: q.options[i],
+                    text: prettyMath(q.options[i]),
                     selected: _answers[_index] == i,
                     onTap: () => setState(() => _answers[_index] = i),
                   ),
@@ -294,17 +295,17 @@ class _ResultCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                '$index. ${question.question}',
+                '$index. ${prettyMath(question.question)}',
                 style: theme.textTheme.titleSmall,
               ),
               if (!result.correct && answer.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xs),
-                Text(l10n.aiQuizCorrectAnswer(answer)),
+                Text(l10n.aiQuizCorrectAnswer(prettyMath(answer))),
               ],
               if (result.explanation.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  result.explanation,
+                  prettyMath(result.explanation),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: context.appColors.muted,
                   ),

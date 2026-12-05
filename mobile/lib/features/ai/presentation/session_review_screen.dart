@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
+import 'package:tutorplatform/core/format/pretty_math.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/stage_switcher.dart';
@@ -407,7 +408,7 @@ class _Done extends StatelessWidget {
         _ResultCard(
           icon: AppIcons.cards,
           title: l10n.lessonReviewCards(review.cardCount),
-          preview: firstCard?.front,
+          preview: firstCard == null ? null : prettyMath(firstCard.front),
           action: l10n.lessonReviewCardsAction,
           onTap: () =>
               context.push('${AppRoutes.aiStudy}/${review.flashcards.id}'),
@@ -417,7 +418,9 @@ class _Done extends StatelessWidget {
           _ResultCard(
             icon: AppIcons.listChecks,
             title: l10n.lessonReviewQuiz(review.questionCount),
-            preview: firstQuestion?.question,
+            preview: firstQuestion == null
+                ? null
+                : prettyMath(firstQuestion.question),
             action: l10n.lessonReviewQuizAction,
             onTap: () => context.push('${AppRoutes.aiStudy}/${quiz.id}'),
           )

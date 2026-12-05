@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:tutorplatform/core/format/pretty_math.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/theme/app_transitions.dart';
@@ -428,7 +429,7 @@ class _Face extends StatelessWidget {
             child: Center(
               child: SingleChildScrollView(
                 child: Text(
-                  back ? card.back : card.front,
+                  prettyMath(back ? card.back : card.front),
                   textAlign: TextAlign.center,
                   style: back
                       ? theme.textTheme.titleMedium

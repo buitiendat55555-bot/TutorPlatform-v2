@@ -122,7 +122,8 @@ void main() {
       expect(find.text('2 thẻ ghi nhớ'), findsOneWidget);
       expect(find.text('Đạo hàm là gì?'), findsOneWidget);
       expect(find.text('2 câu trắc nghiệm'), findsOneWidget);
-      expect(find.text('Đạo hàm của x^2 là?'), findsOneWidget);
+      // Ký hiệu mũ trơn của model hiển thị thành chữ số trên (prettyMath).
+      expect(find.text('Đạo hàm của x² là?'), findsOneWidget);
 
       await tester.tap(find.text('Lật thẻ ôn ngay'));
       await tester.pumpAndSettle();
