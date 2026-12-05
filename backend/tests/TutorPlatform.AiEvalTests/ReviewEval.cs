@@ -78,6 +78,11 @@ public static class ReviewEval
             CancellationToken.None,
             modelId
         );
+        if (cards.IsFailure)
+        {
+            log($"{c.Id}: cards rejected: {string.Join(" | ", generator.LastErrors ?? [])}");
+        }
+
         var quiz = await generator.GenerateAsync(
             Chat(
                 prompts,
@@ -100,6 +105,11 @@ public static class ReviewEval
         var questionCount = quiz.IsSuccess
             ? Math.Min(quiz.Value.Value.Questions.Count, GenerateSessionReviewCommand.Questions)
             : 0;
+        if (quiz.IsFailure)
+        {
+            log($"{c.Id}: quiz rejected: {string.Join(" | ", generator.LastErrors ?? [])}");
+        }
+
         // Như production: nội dung soạn ra cũng qua MathTerms trước khi lưu.
         var deck = cards.IsSuccess ? MathTerms.Normalize(cards.Value.Value) : null;
         var questions = quiz.IsSuccess ? MathTerms.Normalize(quiz.Value.Value) : null;

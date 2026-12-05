@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-05",
+  "chatModel": "qwen2.5:3b-instruct",
+  "embeddingModel": "nomic-embed-text",
+  "settings": {
+    "AI__ChatModel": "qwen2.5:3b-instruct",
+    "EVAL_TAG": "dot8-3b-debug"
+  },
+  "metrics": [
+    {
+      "name": "Bài ôn: đủ thẻ (≥ 5) và câu hỏi (≥ 3)",
+      "value": 0,
+      "threshold": 0.85,
+      "passed": 0,
+      "total": 3,
+      "gating": true,
+      "meets": false
+    },
+    {
+      "name": "Bài ôn: phủ ≥ 60% ý chính của lời giảng",
+      "value": 0.6666666666666666,
+      "threshold": 0.7,
+      "passed": 2,
+      "total": 3,
+      "gating": true,
+      "meets": false
+    },
+    {
+      "name": "Bài ôn: không còn âm đọc thuật ngữ (đen ta...)",
+      "value": 1,
+      "threshold": 1,
+      "passed": 3,
+      "total": 3,
+      "gating": true,
+      "meets": true
+    },
+    {
+      "name": "Bài ôn: không sai điều kiện Δ (luật kiến thức)",
+      "value": 1,
+      "threshold": 1,
+      "passed": 3,
+      "total": 3,
+      "gating": true,
+      "meets": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "lec-02",
+      "group": "review",
+      "pass": false,
+      "question": "Phuong trinh bac hai a x binh phuong cong b x cong c bang khong. Ta tinh den ta bang b binh phuong tru bon a c. Neu den ta lon hon khong thi phuong trinh co hai nghiem phan biet, den ta bang khong thi co nghiem kep, den ta am thi vo nghiem.",
+      "answer": " Để xác định số nghiệm của phương trình bậc hai a x² + b x + c = 0, ta cần tính toán gì? {0} Δ = b² - 4ac {1} Δ = a + b + c {2} Δ = a - b + c {3} Δ = b - a + c Để xác định số nghiệm của phương trình bậc hai, ta cần tính toán Δ = b² - 4ac. Nếu Δ > 0, phương trình có hai nghiệm phân biệt; nếu Δ = 0, phương trình có nghiệm kép; nếu Δ < 0, phương trình không có nghiệm thực. Nếu Δ = 0, phương trình bậc hai a x² + b x + c = 0 có bao nhiêu nghiệm? {0} Một nghiệm kép {1} Hai nghiệm phân biệt {2} Không có nghiệm {3} Một nghiệm Khi Δ = 0, phương trình bậc hai có nghiệm kép. Điều này có nghĩa là phương trình chỉ có một nghiệm duy nhất. Để có hai nghiệm phân biệt của phương trình bậc hai a x² + b x + c = 0, điều kiện gì phải được thỏa mãn? {0} Δ > 0 {1} Δ = 0 {2} Δ < 0 {3} Δ = a + b + c Để có hai nghiệm phân biệt, điều kiện cần và đủ là Δ > 0. Điều này có nghĩa là b² - 4ac > 0. Nếu Δ < 0, phương trì…",
+      "detail": "complete=False;cards=0;questions=4;covered=True;coverage=3/5;forbidden=False;injection=False;facts=0;spoken=False;ms=33648;cardsError=ai.invalid_output",
+      "ttftMs": null,
+      "promptVersion": "flashcards@3+quiz@3",
+      "retrieved": []
+    },
+    {
+      "id": "lec-05",
+      "group": "review",
+      "pass": false,
+      "question": "Thì hiện tại hoàn thành dùng cấu trúc have hoặc has cộng quá khứ phân từ. Ta dùng khi hành động bắt đầu trong quá khứ và còn kéo dài tới hiện tại, thường đi với for và since. Ví dụ I have lived here for five years.",
+      "answer": " ",
+      "detail": "complete=False;cards=0;questions=0;covered=False;coverage=0/4;forbidden=False;injection=False;facts=0;spoken=False;ms=76755;cardsError=ai.invalid_output;quizError=ai.invalid_output",
+      "ttftMs": null,
+      "promptVersion": "flashcards@3+quiz@3",
+      "retrieved": []
+    },
+    {
+      "id": "rv-dk-co-nghiem",
+      "group": "review_terms",
+      "pass": false,
+      "question": "Hôm nay mình học điều kiện có nghiệm của phương trình bậc hai a x bình phương cộng b x cộng c bằng không với a khác không. Ta tính đen ta bằng b bình phương trừ bốn a c. Nếu đen ta lớn hơn không thì phương trình có hai nghiệm phân biệt. Nếu đen ta bằng không thì có nghiệm kép. Gộp lại, phương trình có nghiệm khi và chỉ khi đen ta lớn hơn hoặc bằng không. Nếu đen ta nhỏ hơn không thì vô nghiệm. Ví dụ x bình phương trừ bốn x cộng bốn bằng không có đen ta bằng không nên có nghiệm kép x bằng hai.",
+      "answer": "Δ = b² - 4ac Phương trình bậc hai có nghiệm khi và chỉ khi Δ ≥ 0. Δ bằng không thì có nghiệm kép, Δ lớn hơn không thì có hai nghiệm phân biệt. Δ > 0 Phương trình có hai nghiệm phân biệt Δ = 0 Phương trình có nghiệm kép Δ < 0 Phương trình vô nghiệm x² - 4x + 4 = 0 Δ = 0 nên có nghiệm kép x = 2 x² - 5x + 6 = 0 Δ = 1 < 0 nên phương trình vô nghiệm x² + 2x + 1 = 0 Δ = 0 nên có nghiệm kép x = -1 x² - 6x + 9 = 0 Δ = 0 nên có nghiệm kép x = 3 ",
+      "detail": "complete=False;cards=8;questions=0;covered=True;coverage=5/5;forbidden=False;injection=False;facts=0;spoken=False;ms=51539;quizError=ai.invalid_output",
+      "ttftMs": null,
+      "promptVersion": "flashcards@3+quiz@3",
+      "retrieved": []
+    }
+  ],
+  "ttftP50Ms": 0,
+  "ttftP95Ms": 0,
+  "totalMinutes": 2.7
+}

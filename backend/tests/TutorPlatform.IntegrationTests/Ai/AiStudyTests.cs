@@ -261,6 +261,25 @@ public class AiStudyTests(ApiFactory factory) : AiTestBase(factory)
     }
 
     [Fact]
+    public async Task OneQuestionWithDuplicateOptions_IsDropped_SetAccepted_WithoutRetry()
+    {
+        using var user = await NewUserAsync();
+        // Đợt 8: model nhỏ hay lặp lựa chọn ở 1 câu — bỏ câu đó, 4/5 câu vẫn đủ ⇒ nhận ngay, không gọi lại model.
+        var json = ValidQuizJson(5);
+        var at = json.IndexOf("\"0\"", StringComparison.Ordinal);
+        Factory.FakeAi.Reply = string.Concat(json.AsSpan(0, at), "\"1\"", json.AsSpan(at + 3));
+
+        var created = await CreateOkAsync(
+            user.Client,
+            "/api/ai/quizzes",
+            new { topic = "Đạo hàm", count = 5 }
+        );
+
+        created.GetProperty("quiz").GetProperty("questions").GetArrayLength().ShouldBe(4);
+        Factory.FakeAi.CallCount.ShouldBe(1);
+    }
+
+    [Fact]
     public async Task InvalidJson_AfterThreeAttempts_Returns502_AndKeepsQuotaCharged()
     {
         using var user = await NewUserAsync();

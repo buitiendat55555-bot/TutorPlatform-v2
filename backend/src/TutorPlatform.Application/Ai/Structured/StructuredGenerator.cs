@@ -19,7 +19,8 @@ public sealed record StructuredSpec<T>(
     JsonElement Schema,
     Func<T, IReadOnlyList<string>> Validate,
     int? MaxOutputTokens = null,
-    int? MaxRetries = null
+    int? MaxRetries = null,
+    Func<T, T>? Repair = null
 )
     where T : class { }
 
@@ -207,7 +208,19 @@ public sealed partial class StructuredGenerator(
             return (null, ["JSON rỗng."]);
         }
 
-        return (value, [.. spec.Validate(value)]);
+        var errors = spec.Validate(value);
+        // Sửa nhẹ (vd. bỏ thẻ trùng): model nhỏ hay lặp; bỏ phần lặp mà vẫn qua kiểm thì nhận, khỏi gọi lại model.
+        // Bản sửa không qua kiểm thì giữ lỗi của bản gốc — phản hồi cụ thể hơn cho lần soạn lại.
+        if (errors.Count > 0 && spec.Repair is not null)
+        {
+            var repaired = spec.Repair(value);
+            if (spec.Validate(repaired).Count == 0)
+            {
+                return (repaired, []);
+            }
+        }
+
+        return (value, [.. errors]);
     }
 
     private static string Feedback(List<string> errors) =>

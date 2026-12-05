@@ -41,7 +41,8 @@ public static class StudyJobs
                     )
                 ),
                 MathFacts.Quiz
-            )
+            ),
+            Repair: StudyRepair.Quiz
         );
 
     public static string FlashcardsMessage(StudySources sources, string topic, int count)
@@ -65,7 +66,8 @@ public static class StudyJobs
                     )
                 ),
                 MathFacts.Flashcards
-            )
+            ),
+            Repair: StudyRepair.Flashcards
         );
 
     public static string SummaryMessage(StudySources sources, string? subject)
