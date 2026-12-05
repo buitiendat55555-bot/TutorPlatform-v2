@@ -486,6 +486,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/session-reviews/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bắt đầu soạn bài ôn sau buổi học CHẠY NỀN (học viên): kiểm quyền + gom lời giảng/tóm tắt ngay rồi xếp hàng, trả 202 kèm trạng thái (step Queued/Reading/Flashcards/Quiz/Done/Failed). Đang có việc cho buổi này => trả lại việc đó. Lỗi như POST /session-reviews (404/409/400); máy AI không sẵn sàng => 503; quá 2 việc/người => 409; hàng đợi đầy => 503 ai.busy. Trạng thái giữ trong bộ nhớ 6 giờ, mất khi API khởi động lại. */
+        post: operations["StartAiSessionReviewJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/session-reviews/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trạng thái một việc soạn bài ôn của tôi (review có khi step = Done). Của người khác/hết hạn => 404 ai.review_job_not_found. */
+        get: operations["GetAiSessionReviewJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/session-reviews/jobs/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Việc soạn bài ôn mới nhất của tôi cho buổi ?sessionId= (mở lại màn thì nối tiếp tiến trình/kết quả). Chưa có => 404. */
+        get: operations["GetLatestAiSessionReviewJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/tutor-recommendations": {
         parameters: {
             query?: never;
@@ -3630,7 +3681,7 @@ export interface components {
             isRead?: boolean;
         };
         /** @enum {unknown} */
-        NotificationType: "BookingPaid" | "BookingConfirmed" | "BookingRejected" | "BookingCancelled" | "BookingExpired" | "SessionReminder" | "SessionAutoCompleted" | "PayoutReleased" | "DisputeOpened" | "DisputeResolved" | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage" | "DocumentProcessed" | "DocumentFailed" | "BadgeEarned" | "AssignmentAssigned" | "AssignmentSubmitted" | "AssignmentGraded" | "LectureSummaryReady" | "GroupClassCancelled";
+        NotificationType: "BookingPaid" | "BookingConfirmed" | "BookingRejected" | "BookingCancelled" | "BookingExpired" | "SessionReminder" | "SessionAutoCompleted" | "PayoutReleased" | "DisputeOpened" | "DisputeResolved" | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage" | "DocumentProcessed" | "DocumentFailed" | "BadgeEarned" | "AssignmentAssigned" | "AssignmentSubmitted" | "AssignmentGraded" | "LectureSummaryReady" | "GroupClassCancelled" | "SessionReviewReady" | "SessionReviewFailed";
         OpenDisputeRequest: {
             reason: null | string;
         };
@@ -4134,6 +4185,25 @@ export interface components {
             /** Format: int64 */
             durationMs: number | string;
         };
+        SessionReviewJobDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            sessionId: string;
+            step: components["schemas"]["SessionReviewStep"];
+            /** Format: int32 */
+            queuePosition: number | string;
+            review: null | components["schemas"]["SessionReviewDto"];
+            errorCode: null | string;
+            errorMessage: null | string;
+            model: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @enum {unknown} */
+        SessionReviewStep: "Queued" | "Reading" | "Flashcards" | "Quiz" | "Done" | "Failed";
         /** @enum {unknown} */
         SessionStatus: "Scheduled" | "Completed" | "Cancelled" | "NoShow";
         SetMyTutorSubjectsCommand: {
@@ -6511,6 +6581,191 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    StartAiSessionReviewJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAiSessionReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReviewJobDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAiSessionReviewJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReviewJobDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetLatestAiSessionReviewJob: {
+        parameters: {
+            query: {
+                sessionId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReviewJobDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
