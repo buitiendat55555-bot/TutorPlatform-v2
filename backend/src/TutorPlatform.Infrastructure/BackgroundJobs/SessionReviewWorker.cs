@@ -32,6 +32,7 @@ public sealed partial class SessionReviewWorker(
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     LogJobCrashed(logger, jobId, ex.GetType().Name);
+                    await NotifyCrashedAsync(jobId);
                 }
             }
         }
@@ -40,6 +41,28 @@ public sealed partial class SessionReviewWorker(
             // Dừng ứng dụng: việc đang chờ bị bỏ (trạng thái chỉ nằm trong bộ nhớ).
         }
     }
+
+    /// <summary>Scope mới: DbContext của việc vừa sập có thể còn giữ thực thể lưu hỏng.</summary>
+    private async Task NotifyCrashedAsync(Guid jobId)
+    {
+        try
+        {
+            await using var scope = scopeFactory.CreateAsyncScope();
+            await scope
+                .ServiceProvider.GetRequiredService<SessionReviewJobRunner>()
+                .NotifyCrashedAsync(jobId);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            LogNotifyFailed(logger, jobId, ex.GetType().Name);
+        }
+    }
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message = "Không lưu được thông báo lỗi của bài ôn {JobId}: {ExceptionType}"
+    )]
+    private static partial void LogNotifyFailed(ILogger logger, Guid jobId, string exceptionType);
 
     [LoggerMessage(
         Level = LogLevel.Error,

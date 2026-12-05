@@ -202,6 +202,15 @@ public sealed class SessionReviewJobs(TimeProvider time)
         }
     }
 
+    /// <summary>Kế hoạch của việc (để báo lỗi trong scope mới khi việc sập).</summary>
+    public SessionReviewPlan? PlanOf(Guid jobId)
+    {
+        lock (_gate)
+        {
+            return _jobs.TryGetValue(jobId, out var job) ? job.Plan : null;
+        }
+    }
+
     public void Fail(Guid jobId, Error error)
     {
         lock (_gate)
@@ -389,9 +398,9 @@ public sealed class SessionReviewJobRunner(
         }
         catch (Exception)
         {
+            // Chỉ đánh dấu lỗi rồi ném lại: lỗi có thể đến từ SaveChanges của chính DbContext này (còn giữ thực thể hỏng) nên
+            // không lưu thông báo ở đây — worker gọi NotifyCrashedAsync trong scope DI mới (Đợt 9, code-review).
             jobs.Fail(jobId, AiErrors.Unavailable);
-            Notify(plan, ok: false, AiErrors.Unavailable);
-            await db.SaveChangesAsync(CancellationToken.None);
             throw;
         }
 
@@ -406,6 +415,18 @@ public sealed class SessionReviewJobRunner(
             Notify(plan, ok: false, result.Error);
         }
 
+        await db.SaveChangesAsync(CancellationToken.None);
+    }
+
+    /// <summary>Báo "chưa soạn được" cho việc vừa sập — gọi trên runner của một scope DI mới (DbContext sạch).</summary>
+    public async Task NotifyCrashedAsync(Guid jobId)
+    {
+        if (jobs.PlanOf(jobId) is not { } plan)
+        {
+            return;
+        }
+
+        Notify(plan, ok: false, AiErrors.Unavailable);
         await db.SaveChangesAsync(CancellationToken.None);
     }
 

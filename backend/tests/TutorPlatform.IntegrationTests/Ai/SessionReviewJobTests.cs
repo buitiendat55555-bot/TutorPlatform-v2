@@ -187,6 +187,36 @@ public class SessionReviewJobTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task UnexpectedCrash_JobFailed_AndFailureNotificationSavedFromFreshScope()
+    {
+        // Đợt 9: ngoại lệ bất ngờ (không phải lỗi mạng) lọt khỏi bộ sinh ⇒ worker báo lỗi trong scope DI mới.
+        var (session, student) = await EndedLessonWithLectureAsync();
+        var token = _s.StudentToken(student);
+        Factory.FakeAi.ThrowOnStart = new InvalidOperationException("lỗi bất ngờ");
+
+        var started = await _s.SendOkAsync(
+            HttpMethod.Post,
+            Jobs,
+            token,
+            new { sessionId = session.Id },
+            HttpStatusCode.Accepted
+        );
+        var failed = await WaitFinishedAsync(started.GetProperty("id").GetGuid(), token);
+        failed.GetProperty("step").GetString().ShouldBe("Failed");
+
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (
+            !(await NotificationsAsync(student)).Any(n =>
+                n.Type == NotificationType.SessionReviewFailed
+            )
+        )
+        {
+            DateTime.UtcNow.ShouldBeLessThan(deadline, "chưa có thông báo lỗi");
+            await Task.Delay(50, Ct);
+        }
+    }
+
+    [Fact]
     public async Task Rules_CheckedImmediately_NotEnded409_Outsider404_Tutor403_AiDown503()
     {
         var student = await _s.StudentAsync("Học viên Hoa");
