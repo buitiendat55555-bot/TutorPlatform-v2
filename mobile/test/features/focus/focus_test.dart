@@ -196,7 +196,10 @@ void main() {
       await tester.tap(find.text('Bắt đầu 25 phút'));
       await tester.pumpAndSettle();
       expect(find.text('25:00'), findsOneWidget);
-      // Đợt 5: đồng hồ phải nằm giữa màn (lỗi lệch trái thấy trên máy ảo).
+      // Đợt 5: đồng hồ nằm giữa màn. Chỉ là kiểm tra phụ: font thử của
+      // flutter_test rộng nên dòng chữ dưới đồng hồ luôn kéo cột ra đầy màn và
+      // không tái hiện lỗi lệch trái. Ảnh golden tap_trung_screenshots_test
+      // (font thật) mới bắt được lỗi đó.
       final width =
           tester.view.physicalSize.width / tester.view.devicePixelRatio;
       expect(tester.getCenter(find.text('25:00')).dx, closeTo(width / 2, 1));
