@@ -364,6 +364,8 @@ public sealed class EnrollGroupClassCommandHandler(
     IQueryExecutor executor,
     IUserDirectory users,
     IGroupClassRepository repository,
+    IBookingRepository bookings,
+    IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
     TimeProvider time
 ) : ICommandHandler<EnrollGroupClassCommand, Result<GroupClassDto>>
@@ -385,30 +387,45 @@ public sealed class EnrollGroupClassCommandHandler(
             return GroupClassErrors.NotFound;
         }
 
-        if (
-            !groupClass.IsActiveStudent(userId)
-            && await StudentBusyAsync(userId, groupClass, cancellationToken)
-        )
+        // Khoá lịch gia sư → học viên (cùng khoá với đặt lịch 1-1): hai lần đặt chỗ ở hai lớp trùng giờ, hoặc đặt chỗ chạy đua
+        // với một lịch 1-1, không cùng lọt qua bước kiểm trùng (Đợt 9, code-review). xmin vẫn giữ sức chứa của lớp.
+        var saved = await unitOfWork.ExecuteInTransactionAsync<Result>(
+            async ct =>
+            {
+                await bookings.LockSchedulesAsync(groupClass.TutorProfileId, userId, ct);
+                if (
+                    !groupClass.IsActiveStudent(userId)
+                    && await StudentBusyAsync(userId, groupClass, ct)
+                )
+                {
+                    return GroupClassErrors.StudentConflict;
+                }
+
+                var outcome = groupClass.Enroll(userId, time.GetUtcNow());
+                Error? error = outcome switch
+                {
+                    EnrollOutcome.Enrolled => null,
+                    EnrollOutcome.AlreadyEnrolled => GroupClassErrors.AlreadyEnrolled,
+                    EnrollOutcome.Full => GroupClassErrors.Full,
+                    EnrollOutcome.Closed => GroupClassErrors.Closed,
+                    EnrollOutcome.Started => GroupClassErrors.Started,
+                    _ => GroupClassErrors.OwnClass,
+                };
+                if (error is not null)
+                {
+                    return error;
+                }
+
+                await db.SaveChangesAsync(ct);
+                return Result.Success();
+            },
+            cancellationToken
+        );
+        if (saved.IsFailure)
         {
-            return GroupClassErrors.StudentConflict;
+            return saved.Error;
         }
 
-        var outcome = groupClass.Enroll(userId, time.GetUtcNow());
-        Error? error = outcome switch
-        {
-            EnrollOutcome.Enrolled => null,
-            EnrollOutcome.AlreadyEnrolled => GroupClassErrors.AlreadyEnrolled,
-            EnrollOutcome.Full => GroupClassErrors.Full,
-            EnrollOutcome.Closed => GroupClassErrors.Closed,
-            EnrollOutcome.Started => GroupClassErrors.Started,
-            _ => GroupClassErrors.OwnClass,
-        };
-        if (error is not null)
-        {
-            return error;
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
         return (
             await GroupClassReader.LoadAsync(
                 db.GroupClasses.Where(g => g.Id == groupClass.Id),

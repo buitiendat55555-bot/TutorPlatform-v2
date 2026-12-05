@@ -237,6 +237,57 @@ public class GroupClassTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Enroll_TwoOverlappingClasses_Concurrently_OnlyOneSucceeds()
+    {
+        // Đợt 9 (code-review): kiểm trùng lịch học viên không khoá ⇒ hai lần đặt chỗ song song ở hai lớp trùng giờ (hai gia
+        // sư khác nhau, xmin khác dòng) cùng lọt. Giờ khoá lịch học viên như đặt lịch 1-1.
+        var start = _s.Start();
+        var first = (await CreateAsync(start, capacity: 3)).GetProperty("id").GetGuid();
+        var otherTutor = await _s.TutorAsync(150_000m);
+        var second = (
+            await _s.SendOkAsync(
+                HttpMethod.Post,
+                Api,
+                _s.TutorToken(otherTutor),
+                Body(start.AddMinutes(30), capacity: 3, title: "Lớp trùng giờ"),
+                HttpStatusCode.Created
+            )
+        )
+            .GetProperty("id")
+            .GetGuid();
+        var student = await _s.StudentAsync("Đặt hai nơi");
+
+        for (var round = 0; round < 5; round++)
+        {
+            var responses = await Task.WhenAll(
+                EnrollRawAsync(first, student),
+                EnrollRawAsync(second, student)
+            );
+            try
+            {
+                responses.Count(r => r.IsSuccessStatusCode).ShouldBeLessThanOrEqualTo(1);
+            }
+            finally
+            {
+                foreach (var response in responses)
+                {
+                    response.Dispose();
+                }
+            }
+
+            await using var scope = Factory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (
+                await db.Set<GroupClassEnrollment>()
+                    .CountAsync(
+                        e => e.StudentId == student && e.Status == GroupEnrollmentStatus.Active,
+                        Ct
+                    )
+            ).ShouldBe(1);
+        }
+    }
+
+    [Fact]
     public async Task Enroll_LastSeat_Concurrently_NeverOverbooks()
     {
         var id = (await CreateAsync(capacity: 2)).GetProperty("id").GetGuid();
