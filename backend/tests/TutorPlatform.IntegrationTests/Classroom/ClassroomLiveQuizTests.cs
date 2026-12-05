@@ -156,7 +156,7 @@ public class ClassroomLiveQuizTests(ApiFactory factory) : DatabaseTest(factory)
         started.GetProperty("questions").GetArrayLength().ShouldBe(3);
         started.GetProperty("questions")[0].GetProperty("correctIndex").GetInt32().ShouldBe(2);
         var prompt = string.Join("\n", Factory.FakeAi.LastMessages!.Select(m => m.Text));
-        prompt.ShouldContain("Biệt thức delta");
+        prompt.ShouldContain("Biệt thức Δ bằng b² trừ bốn a c"); // chuẩn hoá thuật ngữ (Đợt 8)
         prompt.ShouldNotContain("hình học không gian");
 
         // Học viên nhận sự kiện KHÔNG kèm đáp án.

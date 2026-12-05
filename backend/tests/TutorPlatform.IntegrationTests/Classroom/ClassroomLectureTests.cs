@@ -137,7 +137,8 @@ public class ClassroomLectureTests(ApiFactory factory) : DatabaseTest(factory)
         }
 
         var added = await learner.WaitForAsync(RealtimeEventNames.LectureSegmentAdded);
-        added.GetProperty("text").GetString().ShouldBe("Đạo hàm của x bình phương bằng hai x.");
+        // Đợt 8: thuật ngữ toán chép theo âm đọc được chuẩn hoá trước khi lưu (MathTerms).
+        added.GetProperty("text").GetString().ShouldBe("Đạo hàm của x² bằng hai x.");
         added.GetProperty("sessionId").GetGuid().ShouldBe(id);
         Factory.FakeAi.LastSpeechBytes.ShouldBe(5 * 16_000 * 2);
 
@@ -281,7 +282,8 @@ public class ClassroomLectureTests(ApiFactory factory) : DatabaseTest(factory)
         prompt[0].Text.ShouldContain("EM CHƯA HIỂU");
         var user = prompt[^1].Text!;
         user.ShouldContain("<loi_giang>");
-        user.ShouldContain("đạo hàm của x mũ n bằng n nhân x mũ n trừ một");
+        // Lời giảng đọc ra đã chuẩn hoá thuật ngữ (Đợt 8): "x mũ n" → "x^n".
+        user.ShouldContain("đạo hàm của x^n bằng n nhân x^n trừ một");
         user.ShouldNotContain("giới hạn dãy số");
 
         // Hội thoại không gắn booking của buổi ⇒ không lấy được lời giảng (chống IDOR).

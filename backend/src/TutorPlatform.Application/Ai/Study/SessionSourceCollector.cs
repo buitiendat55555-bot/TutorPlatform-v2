@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using TutorPlatform.Application.Ai.Documents;
 using TutorPlatform.Application.Ai.Rag;
+using TutorPlatform.Application.Ai.Text;
 using TutorPlatform.Application.Bookings;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
@@ -376,6 +377,8 @@ public sealed class SessionSourceCollector(
     public static string SampleLecture(IReadOnlyList<string> segments)
     {
         ArgumentNullException.ThrowIfNull(segments);
+        // Đoạn cũ (lưu trước Đợt 8) chưa chuẩn hoá thuật ngữ toán ⇒ chuẩn hoá lúc đọc (idempotent).
+        segments = [.. segments.Select(MathTerms.Normalize)];
         var joined = string.Join(' ', segments);
         if (joined.Length <= MaxLectureChars || segments.Count == 0)
         {

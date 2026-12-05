@@ -6,6 +6,7 @@ using Mediator;
 using TutorPlatform.Application.Ai.Abstractions;
 using TutorPlatform.Application.Ai.Rag;
 using TutorPlatform.Application.Ai.Study.Schemas;
+using TutorPlatform.Application.Ai.Text;
 using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Classroom;
 using TutorPlatform.Application.Common.Abstractions;
@@ -146,7 +147,10 @@ public sealed class GenerateSessionReviewCommandHandler(
                     GenerateSessionReviewCommand.Cards
                 ),
                 StudyJobs.FlashcardsSpec(sources.Count, GenerateSessionReviewCommand.Cards),
-                d => new FlashcardDeckDto([.. d.Cards.Take(GenerateSessionReviewCommand.Cards)])
+                d =>
+                    MathTerms.Normalize(
+                        new FlashcardDeckDto([.. d.Cards.Take(GenerateSessionReviewCommand.Cards)])
+                    )
             ),
             cancellationToken
         );
@@ -171,7 +175,10 @@ public sealed class GenerateSessionReviewCommandHandler(
                     StudyDifficulty.Medium
                 ),
                 StudyJobs.QuizSpec(sources.Count, GenerateSessionReviewCommand.Questions),
-                q => new QuizDto([.. q.Questions.Take(GenerateSessionReviewCommand.Questions)])
+                q =>
+                    MathTerms.Normalize(
+                        new QuizDto([.. q.Questions.Take(GenerateSessionReviewCommand.Questions)])
+                    )
             ),
             cancellationToken
         );

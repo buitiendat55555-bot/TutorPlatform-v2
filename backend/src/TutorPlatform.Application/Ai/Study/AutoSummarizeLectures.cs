@@ -1,6 +1,7 @@
 using Mediator;
 using TutorPlatform.Application.Ai.Abstractions;
 using TutorPlatform.Application.Ai.Study.Schemas;
+using TutorPlatform.Application.Ai.Text;
 using TutorPlatform.Application.Classroom;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Notifications;
@@ -95,7 +96,8 @@ public sealed class AutoSummarizeLecturesCommandHandler(
                     StudyContentService.Title(Messages.AiStudyTitleSummary, session.Subject),
                     PromptIds.Summary,
                     StudyJobs.SummaryMessage(sources.Value, session.Subject),
-                    StudyJobs.SummarySpec(sources.Value.Count)
+                    StudyJobs.SummarySpec(sources.Value.Count),
+                    MathTerms.Normalize
                 ),
                 cancellationToken
             );
@@ -212,7 +214,8 @@ public sealed class AutoSummarizeLecturesCommandHandler(
                         title,
                         PromptIds.Summary,
                         StudyJobs.SummaryMessage(sources, groupClass.Subject),
-                        StudyJobs.SummarySpec(sources.Count)
+                        StudyJobs.SummarySpec(sources.Count),
+                        MathTerms.Normalize
                     ),
                     cancellationToken
                 );

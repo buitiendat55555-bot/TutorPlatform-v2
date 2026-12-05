@@ -2,6 +2,7 @@ using System.Threading.Channels;
 using Mediator;
 using TutorPlatform.Application.Ai;
 using TutorPlatform.Application.Ai.Speech;
+using TutorPlatform.Application.Ai.Text;
 using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Realtime;
@@ -240,7 +241,8 @@ public sealed class TranscribeLectureChunkCommandHandler(
             return text.Error;
         }
 
-        var body = text.Value.Trim();
+        // Đợt 8: "đen ta" → Δ, "x bình phương" → x²... trước khi lưu (lời giảng, tóm tắt, bài ôn dùng chung bản chuẩn hoá).
+        var body = MathTerms.Normalize(text.Value.Trim());
         if (body.Length == 0)
         {
             return (LectureSegmentDto?)null;
@@ -384,7 +386,7 @@ public sealed class LectureExcerpts(
                 .Select(s => s.Text),
             cancellationToken
         );
-        return Trim(string.Join(' ', texts));
+        return Trim(MathTerms.Normalize(string.Join(' ', texts)));
     }
 
     /// <summary>
@@ -408,7 +410,7 @@ public sealed class LectureExcerpts(
                 .Select(s => s.Text),
             cancellationToken
         );
-        return Trim(string.Join(' ', texts), maxChars);
+        return Trim(MathTerms.Normalize(string.Join(' ', texts)), maxChars);
     }
 
     /// <summary>Giữ phần cuối (mới nhất), cắt ở ranh giới từ.</summary>

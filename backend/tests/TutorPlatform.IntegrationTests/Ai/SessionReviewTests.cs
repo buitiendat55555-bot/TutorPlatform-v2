@@ -130,7 +130,7 @@ public class SessionReviewTests(ApiFactory factory) : DatabaseTest(factory)
 
         // Lượt cuối (quiz) đọc lời giảng + tóm tắt; bài tập về nhà không phải kiến thức để ôn.
         var prompt = Factory.FakeAi.LastMessages![^1].Text;
-        prompt.ShouldContain("biệt thức delta");
+        prompt.ShouldContain("biệt thức Δ bằng b² trừ bốn ac"); // chuẩn hoá thuật ngữ (Đợt 8)
         prompt.ShouldContain("Vi-ét: tổng hai nghiệm");
         prompt.ShouldContain("Nghiệm kép: Hai nghiệm trùng nhau");
         prompt.ShouldNotContain("Làm bài 5 trang 40");
