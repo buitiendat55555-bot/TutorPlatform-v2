@@ -164,6 +164,11 @@ public class HomeworkPlanningTests
     private const string PlanJson =
         """{"kind":"equations","unknowns":[{"name":"x","meaning":"chiều rộng (cm)","condition":"positive"}],"equations":["2*(x + x + 3) = 30"],"results":[{"label":"Diện tích hình chữ nhật","expression":"x*(x + 3)","unit":"cm²"}]}""";
 
+    private static string Verify(string check, bool asked = true) =>
+        $$"""{"checks":[{"fact":"chu vi 30 cm","check":"{{check}}"}],"asked_matches":{{(asked ? "true" : "false")}}}""";
+
+    private static readonly string VerifyOk = Verify("2*(6 + 9) = 30");
+
     private static string HintsJson(string answer) =>
         $$"""{"requirements":["Tính diện tích"],"steps":[{"title":"Đặt ẩn","hint":"Gọi chiều rộng là $x$."},{"title":"Lập phương trình","hint":"Chu vi bằng bao nhiêu?"}],"answer":"{{answer}}"}""";
 
@@ -195,6 +200,9 @@ public class HomeworkPlanningTests
             .Get(PromptIds.HomeworkPlan)
             .Returns(new AiPrompt("homework-plan", 1, "LẬP MÔ HÌNH"));
         prompts.Get(PromptIds.HomeworkHints).Returns(new AiPrompt("homework-hints", 4, "GỢI Ý"));
+        prompts
+            .Get(PromptIds.HomeworkVerify)
+            .Returns(new AiPrompt("homework-verify", 1, "ĐỐI CHIẾU"));
         return (new HomeworkHintsGenerator(structured, prompts, settings), behavior);
     }
 
@@ -202,15 +210,15 @@ public class HomeworkPlanningTests
     public async Task Generator_ModelAnswerRight_KeptAndChecked()
     {
         var (generator, behavior) = Create("qwen2.5:3b-instruct");
-        behavior.EnqueueReplies(PlanJson, HintsJson("Diện tích là 54 cm²."));
+        behavior.EnqueueReplies(PlanJson, VerifyOk, HintsJson("Diện tích là 54 cm²."));
 
         var result = await generator.GenerateAsync("Hình chữ nhật chu vi 30...", Ct);
 
         result.Value.AnswerChecked.ShouldBeTrue();
         result.Value.AnswerReplaced.ShouldBeFalse();
         result.Value.Output.Answer.ShouldBe("Diện tích là 54 cm².");
-        behavior.CallCount.ShouldBe(2);
-        // Lượt 2 nhận lời giải máy đã kiểm; cả hai lượt cùng model gợi ý.
+        behavior.CallCount.ShouldBe(3);
+        // Lượt cuối nhận lời giải máy đã kiểm; mọi lượt cùng model gợi ý.
         behavior.LastMessages![0].Text.ShouldBe("GỢI Ý");
         behavior.LastMessages[1].Text!.ShouldContain("<ket_qua_may_tinh>");
         behavior.LastMessages[1].Text!.ShouldContain("= 54 cm²");
@@ -221,7 +229,7 @@ public class HomeworkPlanningTests
     public async Task Generator_ModelAnswerWrong_ReplacedByComputedAnswer()
     {
         var (generator, behavior) = Create();
-        behavior.EnqueueReplies(PlanJson, HintsJson("Diện tích là 40 cm²."));
+        behavior.EnqueueReplies(PlanJson, VerifyOk, HintsJson("Diện tích là 40 cm²."));
 
         var result = await generator.GenerateAsync("Hình chữ nhật chu vi 30...", Ct);
 
@@ -251,11 +259,11 @@ public class HomeworkPlanningTests
     {
         var (generator, behavior) = Create();
         var bad = PlanJson.Replace("2*(x + x + 3) = 30", "x + 10 = 4", StringComparison.Ordinal);
-        behavior.EnqueueReplies(bad, PlanJson, HintsJson("Diện tích là 54 cm²."));
+        behavior.EnqueueReplies(bad, PlanJson, VerifyOk, HintsJson("Diện tích là 54 cm²."));
 
         var result = await generator.GenerateAsync("Hình chữ nhật chu vi 30...", Ct);
 
-        behavior.CallCount.ShouldBe(3);
+        behavior.CallCount.ShouldBe(4);
         result.Value.AnswerChecked.ShouldBeTrue();
     }
 
@@ -288,19 +296,221 @@ public class HomeworkPlanningTests
     }
 
     [Fact]
-    public async Task Generator_OutputTokens_SumBothCalls()
+    public async Task Generator_OutputTokens_SumAllCalls()
     {
         var (generator, behavior) = Create();
-        behavior.EnqueueReplies(PlanJson, HintsJson("Diện tích là 54 cm²."));
+        behavior.EnqueueReplies(PlanJson, VerifyOk, HintsJson("Diện tích là 54 cm²."));
 
         var result = await generator.GenerateAsync("Hình chữ nhật chu vi 30...", Ct);
 
         // Bản giả không báo usage khi gọi không stream ⇒ StructuredGenerator ước lượng theo độ dài từng câu trả lời.
         var expected =
             TutorPlatform.Application.Ai.Chat.AssistantGenerator.EstimateTokens(PlanJson)
+            + TutorPlatform.Application.Ai.Chat.AssistantGenerator.EstimateTokens(VerifyOk)
             + TutorPlatform.Application.Ai.Chat.AssistantGenerator.EstimateTokens(
                 HintsJson("Diện tích là 54 cm².")
             );
         result.Value.OutputTokens.ShouldBe(expected);
+    }
+
+    // ===== Đợt 7: lượt đối chiếu đề =====
+
+    [Fact]
+    public async Task Generator_VerifyFails_AnswerNotMarkedChecked()
+    {
+        // Phép thế đúng dạng, dùng đủ số liệu nhưng SAI với đề ⇒ máy chấm sai (không gửi lại model).
+        var (generator, behavior) = Create();
+        behavior.EnqueueReplies(
+            PlanJson,
+            Verify("2*(6 + 8) = 30"),
+            HintsJson("Diện tích là 54 cm².")
+        );
+
+        var result = await generator.GenerateAsync("Hình chữ nhật chu vi 30 cm...", Ct);
+
+        behavior.CallCount.ShouldBe(3);
+        result.Value.AnswerChecked.ShouldBeFalse();
+        result.Value.VerifyNote.ShouldNotBeNull();
+        // Vẫn có số máy tính để viết gợi ý; chỉ không gắn nhãn "đã kiểm".
+        behavior.LastMessages![1].Text!.ShouldContain("<ket_qua_may_tinh>");
+    }
+
+    [Fact]
+    public async Task Generator_VerifySkipsAFact_AskedToAddIt_ThenChecked()
+    {
+        // Bỏ số liệu 30 ⇒ lỗi gửi lại model (chỉ nói THIẾU số nào, không nói đúng/sai); lần sau đủ ⇒ đã kiểm.
+        var (generator, behavior) = Create();
+        behavior.EnqueueReplies(
+            PlanJson,
+            Verify("6 + 9 = 15"),
+            VerifyOk,
+            HintsJson("Diện tích là 54 cm².")
+        );
+
+        var result = await generator.GenerateAsync("Hình chữ nhật chu vi 30 cm...", Ct);
+
+        behavior.CallCount.ShouldBe(4);
+        result.Value.AnswerChecked.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Generator_VerifyAlwaysSkipsAFact_NotChecked()
+    {
+        var (generator, behavior) = Create();
+        var partial = Verify("6 + 9 = 15");
+        behavior.EnqueueReplies(
+            PlanJson,
+            partial,
+            partial,
+            partial,
+            HintsJson("Diện tích là 54 cm².")
+        );
+
+        var result = await generator.GenerateAsync("Hình chữ nhật chu vi 30 cm...", Ct);
+
+        behavior.CallCount.ShouldBe(5);
+        result.Value.AnswerChecked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void VerifyValidate_WithProblem_ReportsOnlyMissingNumbers()
+    {
+        var errors = HomeworkVerification.Validate(
+            Checks("6 + 9 = 15"),
+            "Chu vi 30 cm, dài hơn rộng 3 cm."
+        );
+
+        errors.ShouldHaveSingleItem().ShouldContain("30, 3");
+        // Phép thế SAI nhưng đủ số liệu: không báo gì (đúng/sai để máy chấm, không lộ cho model).
+        HomeworkVerification
+            .Validate(Checks("2*(6 + 8) = 30", "9 - 6 = 3"), "Chu vi 30 cm, dài hơn rộng 3 cm.")
+            .ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Generator_VerifySaysWrongQuantity_NotChecked()
+    {
+        var (generator, behavior) = Create();
+        behavior.EnqueueReplies(
+            PlanJson,
+            Verify("2*(6 + 9) = 30", asked: false),
+            HintsJson("Diện tích là 54 cm².")
+        );
+
+        var result = await generator.GenerateAsync("Hình chữ nhật chu vi 30 cm...", Ct);
+
+        result.Value.AnswerChecked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Generator_VerifyInvalidThreeTimes_NotChecked_HintsStillWritten()
+    {
+        var (generator, behavior) = Create();
+        var letters = Verify("2*(x + 9) = 30");
+        behavior.EnqueueReplies(
+            PlanJson,
+            letters,
+            letters,
+            letters,
+            HintsJson("Diện tích là 54 cm².")
+        );
+
+        var result = await generator.GenerateAsync("Hình chữ nhật chu vi 30 cm...", Ct);
+
+        behavior.CallCount.ShouldBe(5);
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.AnswerChecked.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void VerifyMessage_HasMeaningsAndValues_ButNotEquations()
+    {
+        var check = HomeworkPlanning.Build(Rectangle()).Value!;
+
+        var message = HomeworkVerification.Message("Đề A", check);
+
+        message.ShouldContain("<de_bai>\nĐề A\n</de_bai>");
+        message.ShouldContain("chiều rộng (cm) = 6");
+        message.ShouldContain("Diện tích hình chữ nhật = 54 cm²");
+        message.ShouldNotContain("2*(x + x + 3)");
+    }
+
+    private static HomeworkVerifyOutput Checks(params string[] checks) =>
+        new([.. checks.Select(c => new HomeworkVerifyCheck("câu của đề", c))], true);
+
+    [Fact]
+    public void Judge_RealProblems_CorrectChecksPass()
+    {
+        HomeworkVerification
+            .Judge(
+                "Một chiếc áo giá 250 000 đồng được giảm giá 20%, sau đó giảm tiếp 10% trên giá đã giảm. Hỏi giá cuối cùng?",
+                Checks("250000*0.8 = 200000", "200000*(100 - 10)/100 = 180000")
+            )
+            .Verified.ShouldBeTrue();
+        HomeworkVerification
+            .Judge(
+                "Hai vòi nước cùng chảy thì sau 6 giờ đầy bể. Vòi thứ nhất chảy một mình thì sau 10 giờ đầy bể.",
+                Checks("1/10 + 1/15 = 1/6")
+            )
+            .Verified.ShouldBeTrue();
+        HomeworkVerification
+            .Judge(
+                "Bài 3. Một lớp có 40 học sinh, số học sinh nữ bằng 3/5 số học sinh nam.",
+                Checks("25 + 15 = 40", "15 = 3/5*25")
+            )
+            .Verified.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Judge_WrongReadingOfStatement_Caught()
+    {
+        // Đọc ngược "đội thứ nhất nhanh hơn 10 ngày": máy chấm phép thế theo đúng câu đề ⇒ sai.
+        var verdict = HomeworkVerification.Judge(
+            "Hai đội cùng làm thì xong trong 12 ngày. Đội thứ nhất làm xong nhanh hơn đội thứ hai 10 ngày.",
+            Checks("1/20 + 1/30 = 1/12", "20 - 30 = 10")
+        );
+
+        verdict.Verified.ShouldBeFalse();
+        verdict.Reason.ShouldContain("sai với đề");
+    }
+
+    [Fact]
+    public void Judge_MissingFact_Or_AskedMismatch_Unsure()
+    {
+        HomeworkVerification
+            .Judge(
+                "Năm ngoái hai đơn vị thu 720 tấn. Năm nay vượt 15% và 12% nên thu 819 tấn.",
+                Checks("420 + 300 = 720")
+            )
+            .Reason.ShouldContain("15%");
+        HomeworkVerification
+            .Judge(
+                "Chu vi 30 cm.",
+                new HomeworkVerifyOutput([new("chu vi", "2*(6 + 9) = 30")], false)
+            )
+            .Verified.ShouldBeFalse();
+        HomeworkVerification
+            .Judge("Chu vi 30 cm.", new HomeworkVerifyOutput([], true))
+            .Verified.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ProblemNumbers_JoinsThousands_SkipsExerciseLabel_ReadsFractionsAndPercent()
+    {
+        var numbers = HomeworkVerification.ProblemNumbers(
+            "Câu 2: Giá 250 000 đồng, giảm 20%, bằng 3/5 số cũ."
+        );
+
+        numbers.Select(n => n.Text).ShouldBe(["250000", "20%", "3/5"]);
+        numbers[1].Percent.ShouldBeTrue();
+        numbers[2].Value.ShouldBe(0.6, 1e-12);
+    }
+
+    [Fact]
+    public void VerifyValidate_RejectsLettersAndEmpty()
+    {
+        HomeworkVerification.Validate(Checks("2*(x + 9) = 30")).ShouldHaveSingleItem();
+        HomeworkVerification.Validate(new HomeworkVerifyOutput([], true)).ShouldHaveSingleItem();
+        HomeworkVerification.Validate(Checks("2*(6 + 9) = 30")).ShouldBeEmpty();
     }
 }

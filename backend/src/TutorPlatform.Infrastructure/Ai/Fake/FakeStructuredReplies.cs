@@ -99,6 +99,22 @@ internal static partial class FakeStructuredReplies
                     },
                 }
             ),
+            // Lượt đối chiếu đề (Đợt 7): thế hai nghiệm của đề mẫu vào phương trình (máy chấm đúng).
+            "homework_verify" => Serialize(
+                new
+                {
+                    checks = new[]
+                    {
+                        new { fact = "2x^2 - 7x + 3 = 0 với x = 3", check = "2*3^2 - 7*3 + 3 = 0" },
+                        new
+                        {
+                            fact = "2x^2 - 7x + 3 = 0 với x = 1/2",
+                            check = "2*(1/2)^2 - 7*(1/2) + 3 = 0",
+                        },
+                    },
+                    asked_matches = true,
+                }
+            ),
             "homework_hints" => Serialize(
                 new
                 {

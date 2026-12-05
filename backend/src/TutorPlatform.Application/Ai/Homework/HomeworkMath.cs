@@ -697,7 +697,7 @@ public static class HomeworkMath
     }
 
     /// <summary>Bỏ dấu phân cách hàng nghìn (". ", khoảng trắng, khoảng trắng hẹp) giữa các nhóm 3 chữ số.</summary>
-    private static string JoinThousands(string text)
+    internal static string JoinThousands(string text)
     {
         var sb = new StringBuilder(text.Length);
         for (var i = 0; i < text.Length; i++)

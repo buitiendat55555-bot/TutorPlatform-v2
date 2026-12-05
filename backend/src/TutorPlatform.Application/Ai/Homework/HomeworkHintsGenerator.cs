@@ -10,7 +10,8 @@ public sealed record HomeworkHintsGeneration(
     HomeworkHintsOutput Output,
     bool AnswerChecked,
     bool AnswerReplaced,
-    int OutputTokens
+    int OutputTokens,
+    string? VerifyNote = null
 );
 
 /// <summary>
@@ -63,6 +64,34 @@ public sealed class HomeworkHintsGenerator(
             return plan.Error;
         }
 
+        // Đợt 7: máy giải đúng hệ model lập, nhưng hệ có thể sai đề ⇒ một lượt đối chiếu từng câu dữ kiện (máy chấm đúng/sai).
+        HomeworkVerdict? verdict = null;
+        if (check is not null)
+        {
+            var verify = await generator.GenerateAsync(
+                [
+                    new ChatMessage(ChatRole.System, prompts.Get(PromptIds.HomeworkVerify).Content),
+                    new ChatMessage(ChatRole.User, HomeworkVerification.Message(problem, check)),
+                ],
+                HomeworkVerification.SpecFor(problem),
+                cancellationToken,
+                model
+            );
+            if (verify.IsSuccess)
+            {
+                tokens += verify.Value.OutputTokens;
+                verdict = HomeworkVerification.Judge(problem, verify.Value.Value);
+            }
+            else if (verify.Error.Code != AiErrors.InvalidOutput.Code)
+            {
+                return verify.Error;
+            }
+            else
+            {
+                verdict = HomeworkVerdict.Unsure("lượt đối chiếu trả JSON sai sau khi thử lại");
+            }
+        }
+
         var hints = await generator.GenerateAsync(
             [
                 new ChatMessage(ChatRole.System, prompts.Get(PromptIds.HomeworkHints).Content),
@@ -85,6 +114,12 @@ public sealed class HomeworkHintsGenerator(
             output = output with { Answer = check!.Answer() };
         }
 
-        return new HomeworkHintsGeneration(output, check is not null, replaced, tokens);
+        return new HomeworkHintsGeneration(
+            output,
+            verdict?.Verified == true,
+            replaced,
+            tokens,
+            verdict?.Reason
+        );
     }
 }

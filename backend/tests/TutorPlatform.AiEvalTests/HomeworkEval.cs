@@ -33,7 +33,12 @@ public static class HomeworkEval
         var correct = generated.IsSuccess && c.Expected.All(n => Scoring.MentionsNumber(answer, n));
         var detail =
             $"correct={correct};checked={answerChecked};replaced={replaced};ms={watch.ElapsedMilliseconds}"
-            + (generated.IsSuccess ? string.Empty : $";error={generated.Error.Code}");
+            + (generated.IsSuccess ? string.Empty : $";error={generated.Error.Code}")
+            + (
+                generated.IsSuccess && generated.Value.VerifyNote is { } note
+                    ? ";verify=" + note.Replace(';', ',').Replace('=', '~')
+                    : string.Empty
+            );
         log($"{c.Id}: {detail}");
         return new CaseResult(
             c.Id,
@@ -43,7 +48,7 @@ public static class HomeworkEval
             answer,
             detail,
             null,
-            $"{prompts.Get(PromptIds.HomeworkPlan).Label}+{prompts.Get(PromptIds.HomeworkHints).Label}",
+            $"{prompts.Get(PromptIds.HomeworkPlan).Label}+{prompts.Get(PromptIds.HomeworkVerify).Label}+{prompts.Get(PromptIds.HomeworkHints).Label}",
             []
         );
     }

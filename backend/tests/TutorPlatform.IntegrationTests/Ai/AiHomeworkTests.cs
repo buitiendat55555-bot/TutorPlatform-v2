@@ -166,9 +166,9 @@ public class AiHomeworkTests(ApiFactory factory) : AiTestBase(factory)
         var messages = Factory.FakeAi.LastMessages!;
         messages[0].Text.ShouldContain("Gợi ý tiếp");
         messages[1].Text.ShouldContain("<de_bai>");
-        // Đợt 6: hai lượt (lập mô hình → máy giải → viết gợi ý); đáp án của bản giả có đủ nghiệm 3 và 1/2 nên giữ nguyên.
+        // Đợt 6–7: ba lượt (lập mô hình → máy giải → đối chiếu đề → viết gợi ý); đáp án của bản giả có đủ nghiệm 3 và 1/2 nên giữ nguyên.
         json.GetProperty("answerChecked").GetBoolean().ShouldBeTrue();
-        Factory.FakeAi.CallCount.ShouldBe(2);
+        Factory.FakeAi.CallCount.ShouldBe(3);
         messages[1].Text.ShouldContain("<ket_qua_may_tinh>");
         messages[1].Text.ShouldContain("x = 1/2 hoặc x = 3");
         // Mặc định (AI:Homework:FastDemo tắt): không đổi model, client dùng AI:ChatModel.
@@ -224,6 +224,7 @@ public class AiHomeworkTests(ApiFactory factory) : AiTestBase(factory)
         using var student = await NewUserAsync();
         Factory.FakeAi.EnqueueReplies(
             """{"kind":"equations","unknowns":[{"name":"x","meaning":"chiều rộng (cm)","condition":"positive"}],"equations":["2*(x + x + 3) = 30"],"results":[{"label":"Diện tích hình chữ nhật","expression":"x*(x + 3)","unit":"cm²"}]}""",
+            """{"checks":[{"fact":"chu vi 30 cm","check":"2*(6 + 9) = 30"},{"fact":"chiều dài hơn chiều rộng 3 cm","check":"9 - 6 = 3"}],"asked_matches":true}""",
             """{"requirements":["Tính diện tích"],"steps":[{"title":"Đặt ẩn","hint":"Gọi chiều rộng là $x$ (cm)."},{"title":"Lập phương trình","hint":"Chu vi viết theo $x$ thế nào?"}],"answer":"Diện tích là 40 cm²."}"""
         );
 
@@ -239,6 +240,30 @@ public class AiHomeworkTests(ApiFactory factory) : AiTestBase(factory)
         answer.ShouldNotContain("40");
         var quota = await QuotaAsync(student.Id);
         quota.GenerateRemaining.ShouldBe(quota.GenerateLimit - 1);
+    }
+
+    /// <summary>
+    /// Đợt 7 — lỗ hổng "lập sai phương trình mà vẫn báo đã kiểm": model đọc ngược "dài hơn rộng 3" thành rộng hơn dài; máy giải
+    /// đúng hệ sai. Lượt đối chiếu thế số theo đúng câu đề ⇒ máy chấm sai ⇒ answerChecked=false (app: "Em hãy tự kiểm tra lại").
+    /// </summary>
+    [Fact]
+    public async Task Hints_EquationContradictsStatement_NotMarkedChecked()
+    {
+        using var student = await NewUserAsync();
+        Factory.FakeAi.EnqueueReplies(
+            """{"kind":"equations","unknowns":[{"name":"x","meaning":"chiều dài (cm)","condition":"positive"}],"equations":["2*(x + x + 3) = 30"],"results":[{"label":"Chiều dài","expression":"x","unit":"cm"}]}""",
+            """{"checks":[{"fact":"chu vi 30 cm","check":"2*(6 + 9) = 30"},{"fact":"chiều dài hơn chiều rộng 3 cm","check":"6 - 9 = 3"}],"asked_matches":true}""",
+            """{"requirements":["Tính chiều dài"],"steps":[{"title":"Đặt ẩn","hint":"Gọi chiều dài là $x$ (cm)."},{"title":"Lập phương trình","hint":"Chu vi viết theo $x$ thế nào?"}],"answer":"Chiều dài là 6 cm."}"""
+        );
+
+        using var response = await HintsAsync(
+            student.Client,
+            "Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính chiều dài."
+        );
+
+        var json = await JsonAsync(response);
+        json.GetProperty("answerChecked").GetBoolean().ShouldBeFalse();
+        Factory.FakeAi.CallCount.ShouldBe(3);
     }
 
     /// <summary>Đề không ra số (lập mô hình trả "other") ⇒ vẫn có gợi ý nhưng answerChecked=false để app nhắc tự kiểm tra.</summary>
