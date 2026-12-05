@@ -187,8 +187,12 @@ void main() {
       final rig = await open(tester);
       expect(find.text('Trồng một cây trong 25 phút'), findsOneWidget);
       await tester.tap(find.text('Bắt đầu 25 phút'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text('25:00'), findsOneWidget);
+      // Đợt 5: chuyển bước không được làm nội dung lệch trái (lỗi thấy trên máy ảo).
+      final width =
+          tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      expect(tester.getCenter(find.text('25:00')).dx, closeTo(width / 2, 1));
 
       rig.clock.advance(const Duration(minutes: 7, seconds: 30));
       await tester.pump(const Duration(seconds: 1));

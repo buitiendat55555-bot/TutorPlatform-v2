@@ -296,51 +296,56 @@ class _Growing extends StatelessWidget {
         final ring = (box.maxWidth - AppSpacing.xl * 2).clamp(200.0, 300.0);
         return SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            children: [
-              const SizedBox(height: AppSpacing.md),
-              FocusRing(
-                progress: state.progress,
-                size: ring,
-                child: Sapling(progress: state.progress, size: ring * 0.72),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Semantics(
-                label: l10n.focusTimeLeft(time),
-                excludeSemantics: true,
-                child: Text(
-                  time,
-                  style: theme.textTheme.displayMedium?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
+          // Cột rộng hết màn: nếu không, cột co theo vòng tròn và dồn sang
+          // trái trên máy thật (thấy ở ảnh máy ảo Đợt 5).
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              children: [
+                const SizedBox(height: AppSpacing.md),
+                FocusRing(
+                  progress: state.progress,
+                  size: ring,
+                  child: Sapling(progress: state.progress, size: ring * 0.72),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Semantics(
+                  label: l10n.focusTimeLeft(time),
+                  excludeSemantics: true,
+                  child: Text(
+                    time,
+                    style: theme.textTheme.displayMedium?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                state.remaining == Duration.zero
-                    ? l10n.focusSaving
-                    : l10n.focusGrowing,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.muted,
-                ),
-              ),
-              if (state.error != null) ...[
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
-                  errorMessage(state.error!),
+                  state.remaining == Duration.zero
+                      ? l10n.focusSaving
+                      : l10n.focusGrowing,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.warning,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.muted,
                   ),
+                ),
+                if (state.error != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    errorMessage(state.error!),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.warning,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.xl),
+                OutlinedButton(
+                  onPressed: onGiveUp,
+                  child: Text(l10n.focusGiveUp),
                 ),
               ],
-              const SizedBox(height: AppSpacing.xl),
-              OutlinedButton(
-                onPressed: onGiveUp,
-                child: Text(l10n.focusGiveUp),
-              ),
-            ],
+            ),
           ),
         );
       },
