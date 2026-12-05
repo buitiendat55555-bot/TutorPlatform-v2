@@ -73,6 +73,23 @@ void main() {
       call.dispose();
     });
 
+    // Đợt 9: hai người rời gần như cùng lúc ⇒ hai lần gọi chồng nhau.
+    test('đổi danh sách chồng nhau: không ném lỗi, theo lần gọi sau', () async {
+      const hoa = 'hoa';
+      final call = build(me: tutor);
+      await call.setPeers([tutor, lan, minh, hoa]);
+      expect(call.peerIds, [lan, minh, hoa]);
+
+      // Không await lần đầu, như room_view (unawaited mỗi lần đổi).
+      final first = call.setPeers([tutor, minh, hoa]);
+      final second = call.setPeers([tutor, hoa]);
+      await Future.wait([first, second]);
+
+      expect(call.peerIds, [hoa]);
+      expect(ports.where((p) => p.closed), hasLength(2));
+      call.dispose();
+    });
+
     test(
       'tín hiệu phân theo người gửi; offer từ người chưa có phiên ⇒ mở',
       () async {

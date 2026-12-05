@@ -193,4 +193,23 @@ void main() {
       expect(w.shown, isEmpty);
     });
   });
+
+  test('Đợt 9: bấm widget chỉ mở route lịch học, bỏ route lạ từ intent', () {
+    Uri link(String route) => Uri(
+      scheme: 'tutorplatform',
+      host: 'widget',
+      queryParameters: {'route': route},
+    );
+    expect(
+      widgetRouteOf(link(AppRoutes.studentSchedule)),
+      AppRoutes.studentSchedule,
+    );
+    expect(
+      widgetRouteOf(link(AppRoutes.tutorSchedule)),
+      AppRoutes.tutorSchedule,
+    );
+    expect(widgetRouteOf(link('/quan-tri/nguoi-dung')), isNull);
+    expect(widgetRouteOf(link('//evil.example')), isNull);
+    expect(widgetRouteOf(null), isNull);
+  });
 }

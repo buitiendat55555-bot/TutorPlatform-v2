@@ -64,8 +64,8 @@ class _HomeWidgetSyncState extends ConsumerState<HomeWidgetSync>
   }
 
   void _open(Uri? uri) {
-    final route = uri?.queryParameters['route'];
-    if (!mounted || route == null || !route.startsWith('/')) return;
+    final route = widgetRouteOf(uri);
+    if (!mounted || route == null) return;
     ref.read(routerProvider).go(route);
   }
 

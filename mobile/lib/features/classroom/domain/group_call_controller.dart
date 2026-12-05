@@ -122,17 +122,34 @@ class GroupCallController extends ChangeNotifier implements ClassCall {
     return call;
   }
 
+  /// Lần đổi danh sách trước còn đang chạy (có await) — các lần sau xếp hàng
+  /// sau nó (Đợt 9: hai người rời gần như cùng lúc ⇒ hai lần gọi chồng nhau,
+  /// `_peers.remove(id)!` ném lỗi và bỏ dở phiên của người khác).
+  Future<void> _peersOp = Future<void>.value();
+
   /// Danh sách người khác trong phòng đổi: người mới ⇒ mở phiên (trừ khi đã
-  /// gác máy), người rời ⇒ đóng phiên (không gửi hangup).
-  Future<void> setPeers(Iterable<String> ids) async {
+  /// gác máy), người rời ⇒ đóng phiên (không gửi hangup). Các lần gọi chạy
+  /// tuần tự theo thứ tự gọi.
+  Future<void> setPeers(Iterable<String> ids) {
+    final snapshot = ids.toList();
+    final next = _peersOp.then((_) => _applyPeers(snapshot));
+    _peersOp = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
+  }
+
+  Future<void> _applyPeers(List<String> ids) async {
+    if (_disposed) return;
     final wanted = ids.where((id) => id != myId).toSet();
     final gone = _peers.keys.where((id) => !wanted.contains(id)).toList();
     for (final id in gone) {
-      final call = _peers.remove(id)!..removeListener(_notify);
+      final call = _peers.remove(id);
+      if (call == null) continue;
+      call.removeListener(_notify);
       await call.setPeerPresent(present: false);
       call.dispose();
     }
     for (final id in wanted) {
+      if (_disposed) return;
       final known = _peers.containsKey(id);
       final call = _create(id);
       if (call != null && !known) {

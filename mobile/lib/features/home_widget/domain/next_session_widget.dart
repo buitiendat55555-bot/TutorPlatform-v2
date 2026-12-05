@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/features/bookings/data/dto/booking_summary.dart';
 import 'package:tutorplatform/l10n/generated/app_strings.dart';
@@ -95,3 +96,17 @@ NextSessionCard signedOutCard(AppStrings s) => NextSessionCard(
   title: s.widgetSignedOutTitle,
   detail: s.widgetSignedOutDetail,
 );
+
+/// Route mà một lần bấm widget được phép mở (Đợt 9): MainActivity nhận intent
+/// từ app khác, nên chỉ nhận đúng các route widget tự ghi — không mở route bất
+/// kỳ do intent ngoài truyền vào.
+const Set<String> widgetRoutes = {
+  AppRoutes.studentSchedule,
+  AppRoutes.tutorSchedule,
+};
+
+/// Route trong liên kết bấm widget, hoặc `null` nếu không thuộc [widgetRoutes].
+String? widgetRouteOf(Uri? uri) {
+  final route = uri?.queryParameters['route'];
+  return widgetRoutes.contains(route) ? route : null;
+}
