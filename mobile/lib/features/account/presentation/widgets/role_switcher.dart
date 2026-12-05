@@ -5,6 +5,7 @@ import 'package:tutorplatform/core/auth/app_role.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/segment_label.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 extension AppRoleLabel on AppRole {
@@ -40,7 +41,7 @@ class RoleSwitcher extends ConsumerWidget {
           showSelectedIcon: false,
           segments: [
             for (final role in auth.roles)
-              ButtonSegment(value: role, label: Text(role.label(l10n))),
+              ButtonSegment(value: role, label: SegmentLabel(role.label(l10n))),
           ],
           selected: {auth.activeRole},
           onSelectionChanged: (selection) async {

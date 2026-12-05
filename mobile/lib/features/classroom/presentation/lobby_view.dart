@@ -369,6 +369,15 @@ class _EntryStatus extends StatelessWidget {
               : l10n.classroomLobbyOpenTitle,
           style: theme.textTheme.titleMedium,
         ),
+        if (!waiting) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.classroomLobbyOpenBody,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: context.appColors.muted,
+            ),
+          ),
+        ],
         if (waiting) ...[
           const SizedBox(height: AppSpacing.xs),
           Text(

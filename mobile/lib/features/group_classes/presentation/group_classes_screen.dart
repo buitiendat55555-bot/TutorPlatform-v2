@@ -305,6 +305,8 @@ class _GroupClassCardState extends ConsumerState<GroupClassCard> {
               Expanded(
                 child: Text(g.title, style: theme.textTheme.titleMedium),
               ),
+              // Khoảng cách tối thiểu: tiêu đề dài từng dính sát "Còn 1/4 chỗ" (ảnh Đợt 5).
+              const SizedBox(width: AppSpacing.md),
               if (g.cancelled)
                 Text(
                   l10n.groupClassCancelled,

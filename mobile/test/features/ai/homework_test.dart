@@ -141,6 +141,12 @@ void main() {
       expect(h.requirements, ['a']);
       expect(h.steps.single.title, 'T');
       expect(h.answer, isEmpty);
+      // Máy chủ cũ (Đợt 5) không có answerChecked ⇒ coi như chưa kiểm.
+      expect(h.answerChecked, isFalse);
+      expect(
+        HomeworkHints.fromJson(const {'answerChecked': true}).answerChecked,
+        isTrue,
+      );
     });
   });
 
@@ -207,6 +213,13 @@ void main() {
       );
       expect(find.text('Đáp án'), findsOneWidget);
       expect(haptics, greaterThanOrEqualTo(6));
+      // Đợt 6: đáp số đã được máy thế lại kiểm tra.
+      await tester.scrollUntilVisible(
+        find.text('Máy đã giải lại và thế số kiểm tra đáp số này.'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.textContaining('chưa được máy kiểm tra'), findsNothing);
       await tester.scrollUntilVisible(
         find.textContaining('soạn trong 31 giây'),
         200,
@@ -321,6 +334,57 @@ void main() {
       await tester.tap(find.text('Xin gợi ý từng bước'));
       await tester.pumpAndSettle();
       expect(find.text('Xác định hệ số'), findsOneWidget);
+    });
+
+    testApp('Đợt 6: đáp án chưa kiểm ⇒ nhắc tự thế lại; gõ đề thì mời chụp', (
+      tester,
+    ) async {
+      final b = homeworkBackend(
+        hints: () => jsonBody(homeworkHintsJson(answerChecked: false)),
+      );
+      await pumpApp(
+        tester,
+        backend: b,
+        location: '/tro-giang/chup-bai',
+        extra: homeworkOverrides(FakeHomeworkPicker()),
+      );
+      await tester.tap(find.text('Hoặc gõ đề bài'));
+      await tester.pumpAndSettle();
+      // Không có ảnh: không hiện "Chụp lại" (Đợt 5 còn hiện).
+      expect(find.text('Chụp lại'), findsNothing);
+      expect(find.text('Chụp ảnh đề thay vì gõ'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Chứng minh tam giác cân');
+      await tester.pump();
+      await tester.tap(find.text('Xin gợi ý từng bước'));
+      await tester.pumpAndSettle();
+      for (var i = 2; i <= 4; i++) {
+        await tester.tap(find.text('Gợi ý tiếp ($i/4)'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Xem đáp án'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.textContaining('chưa được máy kiểm tra'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.text('Máy đã giải lại và thế số kiểm tra đáp số này.'),
+        findsNothing,
+      );
+    });
+
+    testApp('Đợt 5: có ảnh thì vẫn là "Chụp lại"', (tester) async {
+      await pumpApp(
+        tester,
+        backend: homeworkBackend(),
+        location: '/tro-giang/chup-bai',
+        extra: homeworkOverrides(FakeHomeworkPicker(fakeJpeg)),
+      );
+      await tester.tap(find.text('Chụp ảnh đề bài'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chụp lại'), findsOneWidget);
+      expect(find.text('Chụp ảnh đề thay vì gõ'), findsNothing);
     });
 
     testApp('màn Trợ giảng có lối vào Chụp bài tập', (tester) async {

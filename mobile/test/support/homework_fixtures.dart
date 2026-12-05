@@ -16,7 +16,10 @@ const homeworkProblem =
     'Bài 3. Giải phương trình:\n\$\$2x^2 - 7x + 3 = 0\$\$\n'
     r'b) Tính tổng hai nghiệm $x_1 + x_2$';
 
-Map<String, Object?> homeworkHintsJson({String problem = homeworkProblem}) => {
+Map<String, Object?> homeworkHintsJson({
+  String problem = homeworkProblem,
+  bool answerChecked = true,
+}) => {
   'problem': problem,
   'requirements': [
     r'Giải phương trình $2x^2 - 7x + 3 = 0$',
@@ -48,6 +51,7 @@ Map<String, Object?> homeworkHintsJson({String problem = homeworkProblem}) => {
       r'$x_1 = 3$, $x_2 = \frac{1}{2}$; tổng $x_1 + x_2 = \frac{7}{2}$. '
       r'Thử lại: $2 \cdot 9 - 21 + 3 = 0$.',
   'durationMs': 31484,
+  'answerChecked': answerChecked,
 };
 
 /// Ảnh đề mẫu thật (`ai/samples/homework`), dùng cho ảnh chụp màn hình.

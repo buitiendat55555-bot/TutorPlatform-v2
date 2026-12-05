@@ -1744,6 +1744,10 @@ class AppStringsVi extends AppStrings {
   String get classroomLobbyOpenTitle => 'Phòng học đã mở';
 
   @override
+  String get classroomLobbyOpenBody =>
+      'Đã đến giờ học. Bấm Vào lớp khi bạn sẵn sàng.';
+
+  @override
   String classroomOpensAt(String time) {
     return 'Mở lúc $time';
   }
@@ -4537,10 +4541,14 @@ class AppStringsVi extends AppStrings {
   String get hwRetake => 'Chụp lại';
 
   @override
+  String get hwPhotoInstead => 'Chụp ảnh đề thay vì gõ';
+
+  @override
   String get hwSolving => 'Trợ giảng đang nghĩ các bước…';
 
   @override
-  String get hwSolvingHint => 'Thường mất 30–80 giây trên máy chủ của lớp.';
+  String get hwSolvingHint =>
+      'Thường mất 40–90 giây: trợ giảng lập phương trình, máy giải và thế lại kiểm tra.';
 
   @override
   String hwSolvingElapsed(int seconds) {
@@ -4569,6 +4577,14 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get hwAnswer => 'Đáp án';
+
+  @override
+  String get hwAnswerChecked =>
+      'Máy đã giải lại và thế số kiểm tra đáp số này.';
+
+  @override
+  String get hwAnswerUnchecked =>
+      'Đáp án do trợ giảng soạn, chưa được máy kiểm tra: bạn thử thế lại nhé.';
 
   @override
   String hwTook(String seconds) {
@@ -4716,8 +4732,7 @@ class AppStringsVi extends AppStrings {
   String get aiEntryFocus => 'Học tập trung';
 
   @override
-  String get aiEntryFocusHint =>
-      '25 phút, cây lớn dần — rời ứng dụng là cây héo';
+  String get aiEntryFocusHint => 'Học là cây lớn dần — rời ứng dụng là cây héo';
 
   @override
   String get gamificationKindFocusCompleted => 'Hoàn thành phiên tập trung';

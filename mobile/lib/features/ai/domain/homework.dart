@@ -34,6 +34,7 @@ class HomeworkHints {
     required this.steps,
     required this.answer,
     required this.durationMs,
+    this.answerChecked = false,
   });
 
   factory fromJson(Map<String, Object?> json) {
@@ -50,6 +51,7 @@ class HomeworkHints {
       ],
       answer: (json['answer'] as String?) ?? '',
       durationMs: (json['durationMs'] as num?)?.toInt() ?? 0,
+      answerChecked: json['answerChecked'] == true,
     );
   }
 
@@ -58,6 +60,10 @@ class HomeworkHints {
   final List<HomeworkStep> steps;
   final String answer;
   final int durationMs;
+
+  /// Đợt 6: máy chủ đã giải lại bằng máy tính và thế số kiểm tra đáp số. Máy
+  /// chủ cũ (thiếu trường) ⇒ `false` (chưa kiểm).
+  final bool answerChecked;
 }
 
 abstract class HomeworkRepository {

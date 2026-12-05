@@ -39,6 +39,11 @@ void main() {
       expect(find.text('Sảnh phòng học'), findsOneWidget);
       expect(find.text('Toán · Nguyễn Thị Hoa'), findsOneWidget);
       expect(find.text('Phòng học đã mở'), findsOneWidget);
+      // Đợt 6: tiêu đề không còn đứng trơ trọi, có một dòng hướng dẫn.
+      expect(
+        find.textContaining('Bấm Vào lớp khi bạn sẵn sàng'),
+        findsOneWidget,
+      );
       expect(find.textContaining('video:local'), findsOneWidget);
       expect(h.gateway.requests, 0);
       expect(find.text('Cho phép'), findsNothing);

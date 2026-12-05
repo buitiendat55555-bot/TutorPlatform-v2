@@ -47,7 +47,7 @@ class GroupClassesEntry extends StatelessWidget {
                     child: Text(label, style: theme.textTheme.titleSmall),
                   ),
                   Icon(
-                    Icons.chevron_right,
+                    AppIcons.caretRight,
                     size: 20,
                     color: context.appColors.muted,
                   ),

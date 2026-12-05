@@ -321,7 +321,13 @@ class _Review extends StatelessWidget {
           label: Text(l10n.hwSolve),
         ),
         const SizedBox(height: AppSpacing.sm),
-        TextButton(onPressed: onRetake, child: Text(l10n.hwRetake)),
+        TextButton(
+          onPressed: onRetake,
+          // Tự gõ đề (không có ảnh) thì "Chụp lại" vô nghĩa: mời chụp ảnh thay.
+          child: Text(
+            state.image == null ? l10n.hwPhotoInstead : l10n.hwRetake,
+          ),
+        ),
       ],
     );
   }
@@ -362,7 +368,8 @@ class _Solving extends ConsumerStatefulWidget {
   ConsumerState<_Solving> createState() => _SolvingState();
 }
 
-/// Gợi ý 7B mất 30–80 giây: đồng hồ chờ cho người dùng thấy máy vẫn đang làm.
+/// Gợi ý 7B mất 40–90 giây (hai lượt từ Đợt 6): đồng hồ chờ cho người dùng
+/// thấy máy vẫn đang làm.
 /// Đo bằng `nowProvider` (cùng đồng hồ với [TickingNow]) để test điều khiển
 /// được.
 class _SolvingState extends ConsumerState<_Solving> {
@@ -531,6 +538,8 @@ class _Hints extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       MarkdownText(text: hints.answer),
+                      const SizedBox(height: AppSpacing.sm),
+                      _AnswerCheck(checked: hints.answerChecked),
                     ],
                   ),
                 ),
@@ -540,11 +549,24 @@ class _Hints extends StatelessWidget {
                 l10n.hwTook(_seconds(hints.durationMs)),
                 style: theme.textTheme.bodySmall?.copyWith(color: muted),
               ),
-              Row(
-                children: [
-                  TextButton(onPressed: onEdit, child: Text(l10n.hwEdit)),
-                  TextButton(onPressed: onAnother, child: Text(l10n.hwAnother)),
-                ],
+              // Kéo hàng nút sang trái bằng lề trong của nút: chữ "Sửa đề"
+              // thẳng lề với nội dung phía trên (ảnh Đợt 5 lệch vào ~12px).
+              Transform.translate(
+                offset: const Offset(-AppSpacing.sm, 0),
+                child: Row(
+                  children: [
+                    TextButton(
+                      style: _flushButton,
+                      onPressed: onEdit,
+                      child: Text(l10n.hwEdit),
+                    ),
+                    TextButton(
+                      style: _flushButton,
+                      onPressed: onAnother,
+                      child: Text(l10n.hwAnother),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -690,4 +712,36 @@ class _Reveal extends StatelessWidget {
           child: child,
         )
       : child;
+}
+
+final ButtonStyle _flushButton = TextButton.styleFrom(
+  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+);
+
+/// Dòng nhỏ dưới đáp án (Đợt 6): máy đã thế số kiểm tra, hay chỉ là đáp án AI
+/// soạn (đề không ra số / không lập được mô hình) để học sinh tự kiểm.
+class _AnswerCheck extends StatelessWidget {
+  const new({required this.checked});
+
+  final bool checked;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final color = checked ? theme.colorScheme.primary : context.appColors.muted;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(checked ? AppIcons.checks : AppIcons.info, size: 16, color: color),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            checked ? l10n.hwAnswerChecked : l10n.hwAnswerUnchecked,
+            style: theme.textTheme.bodySmall?.copyWith(color: color),
+          ),
+        ),
+      ],
+    );
+  }
 }

@@ -3184,6 +3184,12 @@ abstract class AppStrings {
   /// **'Phòng học đã mở'**
   String get classroomLobbyOpenTitle;
 
+  /// No description provided for @classroomLobbyOpenBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đến giờ học. Bấm Vào lớp khi bạn sẵn sàng.'**
+  String get classroomLobbyOpenBody;
+
   /// No description provided for @classroomOpensAt.
   ///
   /// In vi, this message translates to:
@@ -7989,6 +7995,12 @@ abstract class AppStrings {
   /// **'Chụp lại'**
   String get hwRetake;
 
+  /// No description provided for @hwPhotoInstead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh đề thay vì gõ'**
+  String get hwPhotoInstead;
+
   /// No description provided for @hwSolving.
   ///
   /// In vi, this message translates to:
@@ -7998,7 +8010,7 @@ abstract class AppStrings {
   /// No description provided for @hwSolvingHint.
   ///
   /// In vi, this message translates to:
-  /// **'Thường mất 30–80 giây trên máy chủ của lớp.'**
+  /// **'Thường mất 40–90 giây: trợ giảng lập phương trình, máy giải và thế lại kiểm tra.'**
   String get hwSolvingHint;
 
   /// No description provided for @hwSolvingElapsed.
@@ -8042,6 +8054,18 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Đáp án'**
   String get hwAnswer;
+
+  /// No description provided for @hwAnswerChecked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy đã giải lại và thế số kiểm tra đáp số này.'**
+  String get hwAnswerChecked;
+
+  /// No description provided for @hwAnswerUnchecked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án do trợ giảng soạn, chưa được máy kiểm tra: bạn thử thế lại nhé.'**
+  String get hwAnswerUnchecked;
 
   /// No description provided for @hwTook.
   ///
@@ -8298,7 +8322,7 @@ abstract class AppStrings {
   /// No description provided for @aiEntryFocusHint.
   ///
   /// In vi, this message translates to:
-  /// **'25 phút, cây lớn dần — rời ứng dụng là cây héo'**
+  /// **'Học là cây lớn dần — rời ứng dụng là cây héo'**
   String get aiEntryFocusHint;
 
   /// No description provided for @gamificationKindFocusCompleted.

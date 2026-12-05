@@ -78,7 +78,7 @@ class LevelChip extends ConsumerWidget {
                       ),
                     ),
                   const SizedBox(width: AppSpacing.sm),
-                  Icon(Icons.chevron_right, size: 20, color: colors.muted),
+                  Icon(AppIcons.caretRight, size: 20, color: colors.muted),
                 ],
               ),
             ),

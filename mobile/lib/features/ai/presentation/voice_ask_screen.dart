@@ -9,6 +9,7 @@ import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/core/permissions/media_permissions.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/segment_label.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/data/voice_ask_api.dart';
 import 'package:tutorplatform/features/ai/domain/ai_chat_repository.dart';
@@ -179,9 +180,12 @@ class _Intro extends StatelessWidget {
           segments: [
             ButtonSegment(
               value: AiMode.explain,
-              label: Text(l10n.voiceModeExplain),
+              label: SegmentLabel(l10n.voiceModeExplain),
             ),
-            ButtonSegment(value: AiMode.hint, label: Text(l10n.voiceModeHint)),
+            ButtonSegment(
+              value: AiMode.hint,
+              label: SegmentLabel(l10n.voiceModeHint),
+            ),
           ],
           selected: {mode},
           onSelectionChanged: (v) => onMode(v.first),
