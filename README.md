@@ -10,6 +10,29 @@ Nền tảng kết nối gia sư trực tuyến, kèm ứng dụng di động v�
 - Hướng dẫn chạy chi tiết (dev, Docker, offline, APK, sự cố): [docs/HUONG-DAN-CHAY.md](docs/HUONG-DAN-CHAY.md)
 - Việc cần tài khoản/khoá để triển khai bản demo công khai: [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md); việc còn lại của người dùng: [docs/VIEC-CUA-TOI.md](docs/VIEC-CUA-TOI.md)
 
+## Tính năng chính
+
+| Nhóm | Tính năng | Web | App | Ghi chú / tài liệu |
+|---|---|---|---|---|
+| Tài khoản | Đăng ký, xác nhận email, đăng nhập (mật khẩu, Google), JWT + refresh token xoay vòng, 3 vai trò | ☑ | ☑ | |
+| Gia sư | Hồ sơ, bằng cấp, admin duyệt, tìm kiếm/lọc, lịch rảnh | ☑ | ☑ | |
+| Đặt lịch | Buổi lẻ và định kỳ, xác nhận/huỷ theo chính sách, nhắc lịch, đánh giá | ☑ | ☑ | |
+| Thanh toán | VNPay sandbox, ví escrow, giải ngân, hoàn tiền, rút tiền, mã giảm giá | ☑ | ☑ (WebView) | |
+| Realtime | Chat 1-1, thông báo, bảng trắng (SignalR) | ☑ | ☑ | |
+| Lớp học | Phòng học video 1-1, **lớp nhóm 1 gia sư + 4 học viên** (WebRTC mesh), giải lao đồng bộ, thả cảm xúc, kiểm tra nhanh xếp hạng realtime | cơ bản | ☑ | ADR 0023 |
+| Trợ giảng AI (Ollama, chạy trên máy) | Hỏi đáp streaming, chế độ gợi ý, RAG có trích dẫn, quiz/flashcard/tóm tắt/kế hoạch học, gợi ý gia sư bằng embedding | ☑ | ☑ | ADR 0012–0014 |
+| AI + lớp học | Lời giảng chép bằng Whisper, nút "Em chưa hiểu", tóm tắt tự động sau buổi | | ☑ | ADR 0022 |
+| AI + lớp học | **Tạo bài ôn từ buổi này**: 8 thẻ + 4 câu trắc nghiệm từ lời giảng và tóm tắt (Đợt 7) | | ☑ | [Báo cáo Đợt 7](docs/BAO-CAO-DOT-7.md) |
+| Bài tập | Chụp/gõ đề, gợi ý từng bước; bài lời văn: model lập phương trình, **máy giải và đối chiếu lại đề** trước khi ghi "đã kiểm" | | ☑ | ADR 0024, 0025 |
+| Học tập | Hỏi bằng giọng nói (đọc to), học tập trung 25 phút, thẻ ôn vuốt + Leitner, XP/huy hiệu, widget "Buổi học tới" | | ☑ | |
+| Quản trị | Duyệt gia sư, người dùng, giao dịch, khiếu nại, doanh thu, tổng quan AI | ☑ | | |
+
+Ảnh chụp trên máy ảo Android sau Đợt 7 ([đủ 24 ảnh](docs/screenshots/dot-7/)):
+
+| Tạo bài ôn từ buổi này | Bài ôn đã sẵn sàng (7B, 181 giây) | Quiz ôn buổi học | Gợi ý bài tập đã đối chiếu đề | Giao diện tối |
+|---|---|---|---|---|
+| <img src="docs/screenshots/dot-7/04-on-gioi-thieu.png" width="160"> | <img src="docs/screenshots/dot-7/06-on-da-san-sang-truoc-sua.png" width="160"> | <img src="docs/screenshots/dot-7/09-quiz-sau-sua.png" width="160"> | <img src="docs/screenshots/dot-7/15-chup-bai-dap-an-da-kiem.png" width="160"> | <img src="docs/screenshots/dot-7/20-toi-on-gioi-thieu.png" width="160"> |
+
 ## Bản demo công khai (đã triển khai, miễn phí)
 
 | Thành phần | Địa chỉ / dịch vụ | Ghi chú |
