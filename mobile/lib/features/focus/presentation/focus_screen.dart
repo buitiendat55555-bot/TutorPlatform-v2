@@ -6,6 +6,10 @@ import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/empty_state.dart';
+import 'package:tutorplatform/core/widgets/error_state.dart';
+import 'package:tutorplatform/core/widgets/skeleton.dart';
+import 'package:tutorplatform/core/widgets/stage_switcher.dart';
 import 'package:tutorplatform/features/focus/data/focus_api.dart';
 import 'package:tutorplatform/features/focus/domain/focus.dart';
 import 'package:tutorplatform/features/focus/presentation/widgets/sapling.dart';
@@ -94,27 +98,29 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
           child: Scaffold(
             appBar: AppBar(title: Text(l10n.focusTitle)),
             body: SafeArea(
-              child: switch (s.stage) {
-                FocusStage.loading => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-                FocusStage.failed => _Failed(
-                  error: s.error,
-                  onRetry: () => unawaited(_controller.load()),
-                ),
-                FocusStage.idle => _Idle(
-                  state: s,
-                  onStart: () => unawaited(_controller.start()),
-                ),
-                FocusStage.growing => _Growing(
-                  state: s,
-                  onGiveUp: () => unawaited(_confirmGiveUp()),
-                ),
-                FocusStage.wilted || FocusStage.done => _Result(
-                  state: s,
-                  onAgain: _controller.again,
-                ),
-              },
+              child: StageSwitcher(
+                // Héo và xong dùng chung màn kết quả: vẫn chuyển mượt.
+                stageKey: s.stage,
+                child: switch (s.stage) {
+                  FocusStage.loading => const _Loading(),
+                  FocusStage.failed => _Failed(
+                    error: s.error,
+                    onRetry: () => unawaited(_controller.load()),
+                  ),
+                  FocusStage.idle => _Idle(
+                    state: s,
+                    onStart: () => unawaited(_controller.start()),
+                  ),
+                  FocusStage.growing => _Growing(
+                    state: s,
+                    onGiveUp: () => unawaited(_confirmGiveUp()),
+                  ),
+                  FocusStage.wilted || FocusStage.done => _Result(
+                    state: s,
+                    onAgain: _controller.again,
+                  ),
+                },
+              ),
             ),
           ),
         );
@@ -422,20 +428,55 @@ class _Failed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Center(
-      child: Padding(
+    final error = this.error;
+    return error == null
+        ? EmptyState(
+            icon: AppIcons.warningCircle,
+            title: l10n.focusLoadFailed,
+            actionLabel: l10n.focusRetry,
+            onAction: onRetry,
+            isError: true,
+          )
+        : ErrorState(error: error, onRetry: onRetry);
+  }
+}
+
+/// Khung đúng hình màn bắt đầu (tiêu đề, lời dẫn, cây, 3 con số, nút) trong
+/// lúc tải tóm tắt — không dùng vòng xoay.
+class _Loading extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget stat() => const Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Skeleton(width: 36, height: 22),
+          SizedBox(height: AppSpacing.xs),
+          Skeleton(width: 72, height: 12),
+        ],
+      ),
+    );
+    return Semantics(
+      label: context.l10n.focusTitle,
+      liveRegion: true,
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              error == null ? l10n.focusLoadFailed : errorMessage(error!),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            OutlinedButton(onPressed: onRetry, child: Text(l10n.focusRetry)),
-          ],
-        ),
+        children: [
+          const Skeleton(width: 240, height: 26),
+          const SizedBox(height: AppSpacing.sm),
+          const Skeleton(),
+          const SizedBox(height: AppSpacing.xs),
+          const Skeleton(width: 200),
+          const SizedBox(height: AppSpacing.lg),
+          const Center(child: Skeleton.circle(size: 160)),
+          const SizedBox(height: AppSpacing.md),
+          Row(children: [stat(), stat(), stat()]),
+          const SizedBox(height: AppSpacing.lg),
+          const Skeleton(height: 48, radius: AppRadius.control),
+        ],
       ),
     );
   }

@@ -8001,6 +8001,12 @@ abstract class AppStrings {
   /// **'Thường mất 30–80 giây trên máy chủ của lớp.'**
   String get hwSolvingHint;
 
+  /// No description provided for @hwSolvingElapsed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chờ {seconds} giây'**
+  String hwSolvingElapsed(int seconds);
+
   /// No description provided for @hwRequirements.
   ///
   /// In vi, this message translates to:

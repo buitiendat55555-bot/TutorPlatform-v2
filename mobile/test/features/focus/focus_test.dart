@@ -4,6 +4,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
+import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/focus/domain/focus.dart';
 import 'package:tutorplatform/features/focus/presentation/widgets/sapling.dart';
 
@@ -237,6 +238,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Cây đã héo'), findsOneWidget);
       expect(rig.repository.wilted, hasLength(1));
+    });
+
+    testApp('Đợt 5: lỗi tải ⇒ trạng thái lỗi chung có Thử lại; thử lại được', (
+      tester,
+    ) async {
+      final rig = FocusRig();
+      rig.repository.meError = const AppException.network();
+      await open(tester, rig);
+      await tester.pumpAndSettle();
+      expect(find.text('Không tải được dữ liệu'), findsOneWidget);
+      expect(find.byType(Skeleton), findsNothing);
+
+      rig.repository.meError = null;
+      await tester.tap(find.text('Thử lại'));
+      await tester.pumpAndSettle();
+      expect(find.text('Trồng một cây trong 25 phút'), findsOneWidget);
     });
 
     testApp('khu vườn hiện cây cũ, số liệu hôm nay', (tester) async {

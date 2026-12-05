@@ -2097,6 +2097,8 @@
   "hwRetake": "Chụp lại",
   "hwSolving": "Trợ giảng đang nghĩ các bước…",
   "hwSolvingHint": "Thường mất 30–80 giây trên máy chủ của lớp.",
+  "hwSolvingElapsed": "Đã chờ {seconds} giây",
+  "@hwSolvingElapsed": {"placeholders": {"seconds": {"type": "int"}}},
   "hwRequirements": "Đề yêu cầu",
   "hwLocked": "Bước {number} · mở khi bạn cần",
   "@hwLocked": {"placeholders": {"number": {"type": "int"}}},

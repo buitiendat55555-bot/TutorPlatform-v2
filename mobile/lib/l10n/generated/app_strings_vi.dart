@@ -4543,6 +4543,11 @@ class AppStringsVi extends AppStrings {
   String get hwSolvingHint => 'Thường mất 30–80 giây trên máy chủ của lớp.';
 
   @override
+  String hwSolvingElapsed(int seconds) {
+    return 'Đã chờ $seconds giây';
+  }
+
+  @override
   String get hwRequirements => 'Đề yêu cầu';
 
   @override

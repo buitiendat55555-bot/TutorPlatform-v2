@@ -7,6 +7,8 @@ import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
+import 'package:tutorplatform/core/widgets/stage_switcher.dart';
+import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/ai/data/homework_api.dart';
 import 'package:tutorplatform/features/ai/domain/homework.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/local_badge.dart';
@@ -67,29 +69,32 @@ class _HomeworkScreenState extends ConsumerState<HomeworkScreen> {
           listenable: _controller,
           builder: (context, _) {
             final s = _controller.state;
-            return switch (s.stage) {
-              HomeworkStage.start => _Start(
-                onCamera: () => _pick(HomeworkImageSource.camera),
-                onGallery: () => _pick(HomeworkImageSource.gallery),
-                onType: _controller.typeProblem,
-              ),
-              HomeworkStage.reading => _Reading(image: s.image),
-              HomeworkStage.review => _Review(
-                state: s,
-                controller: _problem,
-                onChanged: _controller.editProblem,
-                onSolve: () => unawaited(_controller.solve()),
-                onRetake: _controller.reset,
-              ),
-              HomeworkStage.solving => _Solving(problem: s.problem),
-              HomeworkStage.hints => _Hints(
-                state: s,
-                onNext: _controller.revealNext,
-                onAnswer: _controller.showAnswer,
-                onEdit: _controller.backToProblem,
-                onAnother: _controller.reset,
-              ),
-            };
+            return StageSwitcher(
+              stageKey: s.stage,
+              child: switch (s.stage) {
+                HomeworkStage.start => _Start(
+                  onCamera: () => _pick(HomeworkImageSource.camera),
+                  onGallery: () => _pick(HomeworkImageSource.gallery),
+                  onType: _controller.typeProblem,
+                ),
+                HomeworkStage.reading => _Reading(image: s.image),
+                HomeworkStage.review => _Review(
+                  state: s,
+                  controller: _problem,
+                  onChanged: _controller.editProblem,
+                  onSolve: () => unawaited(_controller.solve()),
+                  onRetake: _controller.reset,
+                ),
+                HomeworkStage.solving => _Solving(problem: s.problem),
+                HomeworkStage.hints => _Hints(
+                  state: s,
+                  onNext: _controller.revealNext,
+                  onAnswer: _controller.showAnswer,
+                  onEdit: _controller.backToProblem,
+                  onAnother: _controller.reset,
+                ),
+              },
+            );
           },
         ),
       ),
@@ -347,14 +352,23 @@ class _Paper extends StatelessWidget {
   }
 }
 
-class _Solving extends StatelessWidget {
+class _Solving extends StatefulWidget {
   const new({required this.problem});
 
   final String problem;
 
   @override
+  State<_Solving> createState() => _SolvingState();
+}
+
+/// Gợi ý 7B mất 30–80 giây: đồng hồ chờ cho người dùng thấy máy vẫn đang làm.
+class _SolvingState extends State<_Solving> {
+  final _started = Stopwatch()..start();
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final problem = widget.problem;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
@@ -366,6 +380,17 @@ class _Solving extends StatelessWidget {
           context.l10n.hwSolvingHint,
           style: theme.textTheme.bodySmall?.copyWith(
             color: context.appColors.muted,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        TickingNow(
+          interval: const Duration(seconds: 1),
+          builder: (context, _) => Text(
+            context.l10n.hwSolvingElapsed(_started.elapsed.inSeconds),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: context.appColors.muted,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),

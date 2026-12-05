@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
@@ -239,6 +240,29 @@ void main() {
       await tester.tap(solve);
       await tester.pumpAndSettle();
       expect(find.text('Xác định hệ số'), findsOneWidget);
+    });
+
+    testApp('Đợt 5: chờ gợi ý hiện đồng hồ "Đã chờ … giây" chạy từng giây', (
+      tester,
+    ) async {
+      final reply = Completer<ResponseBody>();
+      await pumpApp(
+        tester,
+        backend: homeworkBackend(hints: () => reply.future),
+        location: '/tro-giang/chup-bai',
+        extra: homeworkOverrides(FakeHomeworkPicker(fakeJpeg)),
+      );
+      await tester.tap(find.text('Chụp ảnh đề bài'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xin gợi ý từng bước'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Trợ giảng đang nghĩ các bước…'), findsOneWidget);
+      expect(find.text('Đã chờ 0 giây'), findsOneWidget);
+
+      reply.complete(jsonBody(homeworkHintsJson()));
+      await tester.pumpAndSettle();
+      expect(find.text('Xác định hệ số'), findsOneWidget);
+      expect(find.textContaining('Đã chờ'), findsNothing);
     });
 
     testApp('huỷ chọn ảnh: ở lại màn đầu, không gọi API', (tester) async {

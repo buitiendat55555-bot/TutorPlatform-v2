@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/data/dto/study_item.dart';
 import 'package:tutorplatform/features/ai/data/flashcard_memory_store.dart';
 import 'package:tutorplatform/features/ai/domain/spaced_repetition.dart';
@@ -175,7 +176,7 @@ class _FlashcardViewState extends ConsumerState<FlashcardView>
 
   @override
   Widget build(BuildContext context) => switch (_mode) {
-    _Mode.loading => const Center(child: CircularProgressIndicator()),
+    _Mode.loading => const _CardSkeleton(),
     _Mode.nothingDue => _Rest(
       title: context.l10n.aiCardNothingDue,
       body: _nextDueText(context),
@@ -554,4 +555,32 @@ class _Rest extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Khung đúng hình thẻ ôn (thanh tiến độ, thẻ, hai nút) trong lúc đọc lịch ôn
+/// đã lưu trên máy.
+class _CardSkeleton extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.all(AppSpacing.lg),
+    child: Column(
+      children: [
+        Skeleton(height: 6, radius: 3),
+        SizedBox(height: AppSpacing.lg),
+        Expanded(
+          child: Skeleton(height: double.infinity, radius: AppRadius.card),
+        ),
+        SizedBox(height: AppSpacing.lg),
+        Row(
+          children: [
+            Expanded(child: Skeleton(height: 48, radius: AppRadius.control)),
+            SizedBox(width: AppSpacing.md),
+            Expanded(child: Skeleton(height: 48, radius: AppRadius.control)),
+          ],
+        ),
+      ],
+    ),
+  );
 }
