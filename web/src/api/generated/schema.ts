@@ -3223,6 +3223,8 @@ export interface components {
             totalXp: number | string;
             running: null | components["schemas"]["FocusSessionDto"];
             garden: components["schemas"]["FocusGardenItemDto"][];
+            /** Format: int32 */
+            sessionSeconds: number | string;
         };
         ForgotPasswordCommand: {
             email: string;
