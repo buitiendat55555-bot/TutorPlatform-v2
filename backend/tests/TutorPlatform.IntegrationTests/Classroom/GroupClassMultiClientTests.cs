@@ -182,6 +182,8 @@ public class GroupClassMultiClientTests(ApiFactory factory) : DatabaseTest(facto
                 await hub.WaitForAsync(RealtimeEventNames.ReactionReceived, From(users[^1]));
             }
 
+            await last.ShouldNotReceiveAsync(RealtimeEventNames.ReactionReceived);
+
             // Học viên 1 rời phòng ⇒ mọi người còn lại nhận PeerLeft; vào lại ⇒ PeerJoined và thấy đủ người.
             await hubs[1].Connection.InvokeAsync("LeaveSession", id, Ct);
             foreach (var (hub, k) in hubs.Select((h, k) => (h, k)).Where(x => x.k != 1))
@@ -191,7 +193,10 @@ public class GroupClassMultiClientTests(ApiFactory factory) : DatabaseTest(facto
 
             var rejoined = await JoinAsync(hubs[1], id);
             rejoined.GetProperty("participants").GetArrayLength().ShouldBe(users.Count);
-            await hubs[0].WaitForAsync(RealtimeEventNames.PeerJoined, Peer(users[1]));
+            foreach (var (hub, _) in hubs.Select((h, k) => (h, k)).Where(x => x.k != 1))
+            {
+                await hub.WaitForAsync(RealtimeEventNames.PeerJoined, Peer(users[1]));
+            }
 
             // Mất kết nối đột ngột (tắt app, rớt Wi-Fi) ⇒ người còn lại nhận PeerLeft.
             var dropped = hubs[^1];
@@ -298,7 +303,6 @@ public class GroupClassMultiClientTests(ApiFactory factory) : DatabaseTest(facto
             Factory.Time.Advance(LiveQuizRules.Countdown + TimeSpan.FromSeconds(1));
 
             // 4 học viên chạm đáp án cùng lúc: học viên 1 và 3 đúng (B), 2 và 4 sai.
-
             var results = await Task.WhenAll(
                 learners.Select(
                     (l, k) =>
