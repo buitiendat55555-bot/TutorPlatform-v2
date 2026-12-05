@@ -15,10 +15,12 @@ public sealed record HomeworkHintsGeneration(
 );
 
 /// <summary>
-/// Sinh gợi ý bài tập hai lượt (Đợt 6), cùng model (<see cref="AiSettings.HomeworkHintsModel"/> hoặc model chat):
+/// Sinh gợi ý bài tập (Đợt 6–7), cùng model (<see cref="AiSettings.HomeworkHintsModel"/> hoặc model chat):
 /// <list type="number">
 /// <item><b>Lập mô hình</b> (prompt <c>homework-plan</c>): model đặt ẩn, lập phương trình, nêu đại lượng đề hỏi — KHÔNG tự tính.
 /// Máy giải (<see cref="HomeworkMath"/>) và thế lại kiểm tra; hệ sai/vô nghiệm ⇒ model sửa 1 lần.</item>
+/// <item><b>Đối chiếu đề</b> (prompt <c>homework-verify</c>, Đợt 7, ADR 0025): model viết phép thế bằng số cho từng câu dữ kiện,
+/// máy chấm đúng/sai và đòi đủ số liệu của đề. Chỉ qua bước này mới <c>AnswerChecked=true</c>.</item>
 /// <item><b>Viết gợi ý</b> (prompt <c>homework-hints</c>): đề + lời giải máy đã kiểm (nếu có). Đáp án model viết thiếu/sai số
 /// ⇒ thay bằng đáp án dựng từ số máy tính.</item>
 /// </list>
