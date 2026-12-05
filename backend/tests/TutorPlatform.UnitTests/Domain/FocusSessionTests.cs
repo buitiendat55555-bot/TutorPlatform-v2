@@ -99,4 +99,24 @@ public class FocusSessionTests
     [Fact]
     public void Gamification_FocusCompleted_Is15Xp() =>
         GamificationRules.Points(XpKind.FocusCompleted, isTutor: false, score: null).ShouldBe(15);
+
+    [Fact]
+    public void Start_ShortDemoDuration_CompletesAfter60Seconds()
+    {
+        var s = FocusSession.Start(Guid.NewGuid(), T0, TimeSpan.FromSeconds(60));
+
+        s.DurationSeconds.ShouldBe(60);
+        Should.Throw<DomainException>(() => s.Complete(T0.AddSeconds(30)));
+        s.Complete(T0.AddSeconds(60));
+        s.Status.ShouldBe(FocusStatus.Completed);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(29)]
+    [InlineData(25 * 60 + 1)]
+    public void Start_DurationOutOfRange_Throws(int seconds) =>
+        Should.Throw<ArgumentOutOfRangeException>(() =>
+            FocusSession.Start(Guid.NewGuid(), T0, TimeSpan.FromSeconds(seconds))
+        );
 }

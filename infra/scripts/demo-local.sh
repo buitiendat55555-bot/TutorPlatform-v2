@@ -11,6 +11,9 @@
 #   infra/scripts/demo-local.sh --start-in 16   # (kèm --reset) lớp nhóm demo bắt đầu đúng 16 phút nữa, buổi 1-1 ở mốc
 #                                               # :00/:30 đầu tiên sau >= 16 phút (quy tắc đặt lịch bội 30 phút)
 #   infra/scripts/demo-local.sh --lan           # mở API cho điện thoại cùng Wi-Fi (0.0.0.0:5081), in IP LAN
+#   infra/scripts/demo-local.sh --fast-hints    # gợi ý bài tập chụp ảnh dùng qwen2.5:3b-instruct (nhanh, dễ sai bước hơn)
+#   infra/scripts/demo-local.sh --short-focus   # chế độ tập trung 60 giây thay vì 25 phút (chỉ để quay demo)
+#   infra/scripts/demo-local.sh --fast          # bật cả --fast-hints và --short-focus
 #
 # Whisper: gắn thư mục model WHISPER_MODELS_DIR (mặc định C:/DoAn/TutorPlatform/ai/models nếu có ggml-base.bin,
 # không thì ai/models của repo). Chat AI dùng AI_CHAT_MODEL (mặc định qwen2.5:7b-instruct).
@@ -31,7 +34,7 @@ web_port="$WEB_PORT"
 ollama_url="${OLLAMA_URL:-http://localhost:11434}"
 tags_file="$(mktemp)"
 
-do_reset=false; do_pull=false; show_secrets=false; do_build=true; do_down=false; do_lan=false; start_in=""
+do_reset=false; do_pull=false; show_secrets=false; do_build=true; do_down=false; do_lan=false; start_in=""; fast_hints=false; short_focus=false
 while [[ $# -gt 0 ]]; do
   arg="$1"; shift
   case "$arg" in
@@ -42,12 +45,15 @@ while [[ $# -gt 0 ]]; do
       fi
       do_reset=true ;;
     --lan) do_lan=true ;;
+    --fast-hints) fast_hints=true ;;
+    --short-focus) short_focus=true ;;
+    --fast) fast_hints=true; short_focus=true ;;
     --reset) do_reset=true ;;
     --pull-models) do_pull=true ;;
     --show-passwords) show_secrets=true ;;
     --no-build) do_build=false ;;
     --down) do_down=true ;;
-    -h|--help) sed -n '2,20p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) sed -n '2,23p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Tham số không hợp lệ: $arg" >&2; exit 2 ;;
   esac
 done
@@ -104,7 +110,9 @@ fi
 ai_ok=true
 if [[ -s "$tags_file" ]]; then
   echo "Ollama đang chạy ở $ollama_url."
-  for model in qwen2.5:7b-instruct nomic-embed-text; do
+  models=(qwen2.5:7b-instruct nomic-embed-text)
+  [[ "$fast_hints" == true ]] && models+=(qwen2.5:3b-instruct)
+  for model in "${models[@]}"; do
     if grep -q "\"$model" "$tags_file"; then
       echo "Model $model: có."
     elif [[ "$do_pull" == true ]]; then
@@ -143,6 +151,15 @@ else
   echo "Whisper: KHÔNG thấy $WHISPER_MODELS_DIR/${APP_WHISPER_MODEL_FILE:-ggml-base.bin} — ghi lời giảng sẽ báo chưa sẵn sàng."
 fi
 echo "Model chat: $APP_AI_CHAT_MODEL."
+export APP_AI_HOMEWORK_FAST="$fast_hints" APP_FOCUS_DEMO="$short_focus"
+if [[ "$fast_hints" == true ]]; then
+  echo "Gợi ý bài tập: DEMO NHANH (qwen2.5:3b-instruct). Tắt: chạy lại không có --fast-hints."
+else
+  echo "Gợi ý bài tập: qwen2.5:7b-instruct (mặc định, chậm trên GPU 4 GB)."
+fi
+if [[ "$short_focus" == true ]]; then
+  echo "Chế độ tập trung: DEMO 60 giây (nhãn trên app vẫn ghi 25 phút)."
+fi
 
 export APP_SEED_SOON_MINUTES="$start_in"
 if [[ -n "$start_in" ]]; then

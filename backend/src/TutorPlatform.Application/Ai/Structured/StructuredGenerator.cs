@@ -82,7 +82,8 @@ public sealed partial class StructuredGenerator(
     public async Task<Result<StructuredResult<T>>> GenerateAsync<T>(
         IReadOnlyList<ChatMessage> messages,
         StructuredSpec<T> spec,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        string? modelId = null
     )
         where T : class
     {
@@ -93,6 +94,8 @@ public sealed partial class StructuredGenerator(
         var conversation = new List<ChatMessage>(messages);
         var options = new ChatOptions
         {
+            // null = model mặc định của client (AI:ChatModel); gợi ý bài tập ở chế độ demo nhanh đặt model 3B.
+            ModelId = modelId,
             Temperature = (float)Math.Min(settings.Temperature, 0.2),
             // Trần riêng của spec (vd. gợi ý bài tập 1200): một lượt model lặp vô hạn không ăn hết thời gian của các lượt thử lại.
             MaxOutputTokens = Math.Min(

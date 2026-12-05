@@ -22,6 +22,9 @@ public static class FocusRules
     /// <summary>Một phiên Pomodoro.</summary>
     public static readonly TimeSpan Duration = TimeSpan.FromMinutes(25);
 
+    /// <summary>Phiên ngắn nhất được phép (cờ demo <c>Focus:DemoMode</c> của stack local dùng 60 giây).</summary>
+    public static readonly TimeSpan MinDuration = TimeSpan.FromSeconds(30);
+
     /// <summary>Cho phép xác nhận sớm chừng này (lệch đồng hồ/độ trễ mạng).</summary>
     public static readonly TimeSpan EarlyTolerance = TimeSpan.FromSeconds(5);
 
@@ -66,14 +69,22 @@ public sealed class FocusSession : Entity
 
     public DateTimeOffset EndsAt => StartedAt.AddSeconds(DurationSeconds);
 
-    public static FocusSession Start(Guid userId, DateTimeOffset now)
+    public static FocusSession Start(Guid userId, DateTimeOffset now) =>
+        Start(userId, now, FocusRules.Duration);
+
+    /// <summary>
+    /// Mở phiên với độ dài cho trước — chỉ rút ngắn được, trong [<see cref="FocusRules.MinDuration"/>,
+    /// <see cref="FocusRules.Duration"/>] (cờ demo của stack local).
+    /// </summary>
+    public static FocusSession Start(Guid userId, DateTimeOffset now, TimeSpan duration)
     {
         DomainGuard.NotEmpty(userId, "focus.invalid_user", DomainMessages.FocusInvalidUser);
-        return new FocusSession(
-            userId,
-            now.ToUniversalTime(),
-            (int)FocusRules.Duration.TotalSeconds
-        );
+        if (duration < FocusRules.MinDuration || duration > FocusRules.Duration)
+        {
+            throw new ArgumentOutOfRangeException(nameof(duration));
+        }
+
+        return new FocusSession(userId, now.ToUniversalTime(), (int)duration.TotalSeconds);
     }
 
     /// <summary>Quá hạn xác nhận (app bị tắt giữa chừng) ⇒ không thể hoàn thành nữa.</summary>

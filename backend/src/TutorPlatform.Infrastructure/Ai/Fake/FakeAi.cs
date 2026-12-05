@@ -78,6 +78,9 @@ public sealed class FakeAiBehavior
     /// <summary>Các tin của lần gọi chat gần nhất (để test kiểm prompt, che PII…).</summary>
     public IReadOnlyList<ChatMessage>? LastMessages { get; set; }
 
+    /// <summary>Tuỳ chọn của lần gọi chat gần nhất (để test kiểm model được chọn, định dạng JSON…).</summary>
+    public ChatOptions? LastOptions { get; set; }
+
     /// <summary>Số lần stream bị huỷ giữa chừng.</summary>
     public int CancelledCount => Volatile.Read(ref _cancelled);
 
@@ -105,6 +108,7 @@ public sealed class FakeAiBehavior
         ChatModelReady = true;
         EmbeddingModelReady = true;
         LastMessages = null;
+        LastOptions = null;
         Interlocked.Exchange(ref _cancelled, 0);
         Interlocked.Exchange(ref _calls, 0);
     }
@@ -139,6 +143,7 @@ public sealed class FakeChatClient(FakeAiBehavior behavior) : IChatClient
         ArgumentNullException.ThrowIfNull(messages);
         var list = messages.ToList();
         behavior.LastMessages = list;
+        behavior.LastOptions = options;
         behavior.NoteCall();
         if (behavior.ThrowOnStart is { } failure)
         {

@@ -74,6 +74,9 @@ public sealed record AiSettings
     public AiSpeechSettings Speech { get; init; } = new();
 
     public AiVisionSettings Vision { get; init; } = new();
+
+    /// <summary>Model riêng cho gợi ý bài tập chụp ảnh; <c>null</c> = dùng <see cref="ChatModel"/>.</summary>
+    public string? HomeworkHintsModel { get; init; }
 }
 
 /// <summary>Đọc ảnh đề bài bằng model thị giác cục bộ (Đợt 4: chụp bài tập → gợi ý từng bước).</summary>

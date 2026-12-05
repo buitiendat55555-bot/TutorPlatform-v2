@@ -115,6 +115,13 @@ public static class DependencyInjection
             QuizBattleSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );
         services.AddHostedService<ClassroomSettingsCheck>();
+        services.AddHostedService<FocusSettingsCheck>();
+        services.TryAddSingleton(sp =>
+            FocusSettingsFactory.Create(
+                sp.GetRequiredService<IConfiguration>(),
+                sp.GetRequiredService<Microsoft.Extensions.Hosting.IHostEnvironment>()
+            )
+        );
         services.AddPayments();
         services.TryAddSingleton(sp =>
             BookingSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())

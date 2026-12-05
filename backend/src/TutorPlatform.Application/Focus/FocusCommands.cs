@@ -95,6 +95,7 @@ public sealed class StartFocusSessionCommandHandler(
     IQueryExecutor executor,
     IUnitOfWork unitOfWork,
     ICurrentUser currentUser,
+    FocusSettings settings,
     TimeProvider time
 ) : ICommandHandler<StartFocusSessionCommand, Result<FocusSessionDto>>
 {
@@ -128,7 +129,7 @@ public sealed class StartFocusSessionCommandHandler(
 
                     // Ghi phần héo trước: unique một phần (user_id) WHERE status = 'Running'.
                     await db.SaveChangesAsync(ct);
-                    var session = FocusSession.Start(userId, now);
+                    var session = FocusSession.Start(userId, now, settings.SessionDuration);
                     db.Add(session);
                     await db.SaveChangesAsync(ct);
                     return FocusMapping.ToDto(session);

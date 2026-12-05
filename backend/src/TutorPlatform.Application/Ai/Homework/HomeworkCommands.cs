@@ -106,6 +106,7 @@ public sealed class GetHomeworkHintsCommandHandler(
     IAiConcurrencyGate gate,
     StructuredGenerator generator,
     IPromptLibrary prompts,
+    AiSettings settings,
     TimeProvider time
 ) : ICommandHandler<GetHomeworkHintsCommand, Result<HomeworkHintsDto>>
 {
@@ -160,7 +161,8 @@ public sealed class GetHomeworkHintsCommandHandler(
                 new ChatMessage(ChatRole.User, HomeworkSchemas.HintsMessage(guarded.Value)),
             ],
             HomeworkSchemas.HintsSpec,
-            cancellationToken
+            cancellationToken,
+            settings.HomeworkHintsModel
         );
         if (generated.IsFailure)
         {

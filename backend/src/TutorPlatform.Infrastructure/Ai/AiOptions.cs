@@ -102,6 +102,8 @@ public sealed class AiOptions
 
     public AiVisionOptions Vision { get; set; } = new();
 
+    public AiHomeworkOptions Homework { get; set; } = new();
+
     public AiFakeOptions Fake { get; set; } = new();
 
     public AiGeminiOptions Gemini { get; set; } = new();
@@ -129,6 +131,10 @@ public sealed class AiOptions
             QueueLimit = QueueLimit,
             RetentionDays = RetentionDays,
             EmbeddingDimensions = EmbeddingDimensions,
+            HomeworkHintsModel =
+                Homework.FastDemo && GetProviderKind() == AiProviderKind.Ollama
+                    ? Homework.FastModel
+                    : null,
             Documents = new AiDocumentSettings
             {
                 MaxBytes = Documents.MaxBytes,
@@ -425,4 +431,16 @@ public sealed class AiGeminiOptions
     /// <summary>Model chat dự phòng, thử lần lượt khi model chính quá tải/hết hạn mức (<c>AI__Gemini__FallbackChatModels__0</c>...).</summary>
     public List<string> FallbackChatModels { get; set; } =
     ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"];
+}
+
+/// <summary>
+/// Gợi ý bài tập chụp ảnh (<c>AI:Homework</c>). <see cref="FastDemo"/> = true ⇒ gợi ý dùng <see cref="FastModel"/> (3B, nhanh
+/// hơn nhiều trên GPU 4 GB nhưng dễ sai bước hơn) thay cho <c>AI:ChatModel</c> (7B). Mặc định tắt; chỉ có tác dụng với Ollama.
+/// </summary>
+public sealed class AiHomeworkOptions
+{
+    public bool FastDemo { get; set; }
+
+    [Required]
+    public string FastModel { get; set; } = "qwen2.5:3b-instruct";
 }

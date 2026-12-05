@@ -87,6 +87,10 @@ services:
       # Whisper (lời giảng, hỏi bằng giọng nói): thư mục model gắn chỉ-đọc bên dưới; thiếu tệp thì tính năng tự tắt.
       AI__Speech__ModelPath: /app/ai/models/${APP_WHISPER_MODEL_FILE:-ggml-base.bin}
       AI__WarmupOnStartup: "false"
+      # demo-local.sh --fast-hints: gợi ý bài tập chụp ảnh dùng 3B (nhanh, dễ sai bước hơn); mặc định 7B.
+      AI__Homework__FastDemo: ${APP_AI_HOMEWORK_FAST:-false}
+      # demo-local.sh --short-focus: phiên tập trung 60 giây thay vì 25 phút (chỉ stack local; Production bật thì API dừng).
+      Focus__DemoMode: ${APP_FOCUS_DEMO:-false}
       Smtp__Host: mailpit
       Smtp__Port: "1025"
       App__WebBaseUrl: http://localhost:${WEB_PORT:-5173}
