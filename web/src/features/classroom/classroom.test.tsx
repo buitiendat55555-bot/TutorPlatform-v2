@@ -37,6 +37,8 @@ function classroom(over: Partial<Session> = {}): Session {
     canJoinFrom: new Date(now - 10 * 60_000).toISOString(),
     canJoinUntil: new Date(now + 125 * 60_000).toISOString(),
     canJoinNow: true,
+    isGroup: false,
+    capacity: 1,
     ...over,
   }
 }
