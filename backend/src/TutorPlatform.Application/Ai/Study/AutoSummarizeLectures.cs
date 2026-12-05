@@ -28,10 +28,17 @@ public sealed class AutoSummarizeLecturesCommandHandler(
     SessionSourceCollector collector,
     StudyContentService service,
     INotificationService notifications,
+    AutoSummaryBackoff backoff,
     TimeProvider time
 ) : ICommandHandler<AutoSummarizeLecturesCommand, int>
 {
     public const int MaxPerRun = 2;
+
+    /// <summary>
+    /// Số lần thử tối đa mỗi lượt (thành công hay lỗi): ca lỗi không được chiếm hết lượt; cùng <see cref="AutoSummaryBackoff"/>
+    /// (ca vừa lỗi lùi lại một lúc) để ca lỗi mãi không chặn các buổi khác (Đợt 9).
+    /// </summary>
+    public const int MaxAttemptsPerRun = 4;
 
     public static readonly TimeSpan Lookback = TimeSpan.FromDays(1);
 
@@ -41,6 +48,7 @@ public sealed class AutoSummarizeLecturesCommandHandler(
     )
     {
         var now = time.GetUtcNow();
+        var attempts = 0;
         var closedBefore = now - classroom.JoinAfter;
         var since = now - Lookback;
         var due = await executor.ToListAsync(
@@ -66,13 +74,24 @@ public sealed class AutoSummarizeLecturesCommandHandler(
                     b.StudentId,
                     Subject = subject.Name,
                 }
-            ).Take(MaxPerRun),
+            ),
             cancellationToken
         );
 
         var created = 0;
         foreach (var session in due)
         {
+            if (created >= MaxPerRun || attempts >= MaxAttemptsPerRun)
+            {
+                break;
+            }
+
+            if (backoff.IsCoolingDown(session.StudentId, session.SessionId, now))
+            {
+                continue;
+            }
+
+            attempts++;
             var sources = await collector.CollectAsync(
                 session.StudentId,
                 session.BookingId,
@@ -84,6 +103,7 @@ public sealed class AutoSummarizeLecturesCommandHandler(
             );
             if (sources.IsFailure || sources.Value.Count == 0)
             {
+                backoff.Failed(session.StudentId, session.SessionId, now);
                 continue;
             }
 
@@ -103,6 +123,7 @@ public sealed class AutoSummarizeLecturesCommandHandler(
             );
             if (result.IsFailure)
             {
+                backoff.Failed(session.StudentId, session.SessionId, now);
                 continue;
             }
 
@@ -123,6 +144,8 @@ public sealed class AutoSummarizeLecturesCommandHandler(
         return created
             + await SummarizeGroupClassesAsync(
                 MaxPerRun - created,
+                MaxAttemptsPerRun - attempts,
+                now,
                 closedBefore,
                 since,
                 cancellationToken
@@ -136,6 +159,8 @@ public sealed class AutoSummarizeLecturesCommandHandler(
     /// </summary>
     private async Task<int> SummarizeGroupClassesAsync(
         int budget,
+        int attemptBudget,
+        DateTimeOffset now,
         DateTimeOffset closedBefore,
         DateTimeOffset since,
         CancellationToken cancellationToken
@@ -167,11 +192,12 @@ public sealed class AutoSummarizeLecturesCommandHandler(
                         .Select(e => e.StudentId)
                         .ToList(),
                 }
-            ).Take(MaxPerRun),
+            ),
             cancellationToken
         );
 
         var created = 0;
+        var attempts = 0;
         foreach (var groupClass in classes)
         {
             var title = StudyContentService.Title(Messages.AiStudyTitleSummary, groupClass.Title);
@@ -186,7 +212,10 @@ public sealed class AutoSummarizeLecturesCommandHandler(
                     .Select(i => i.OwnerId),
                 cancellationToken
             );
-            var pending = groupClass.Students.Except(done).ToList();
+            var pending = groupClass
+                .Students.Except(done)
+                .Where(student => !backoff.IsCoolingDown(student, groupClass.Id, now))
+                .ToList();
             if (pending.Count == 0)
             {
                 continue;
@@ -200,10 +229,12 @@ public sealed class AutoSummarizeLecturesCommandHandler(
 
             foreach (var student in pending)
             {
-                if (created >= budget)
+                if (created >= budget || attempts >= attemptBudget)
                 {
                     return created;
                 }
+
+                attempts++;
 
                 var result = await service.GenerateAsync(
                     student,
@@ -221,6 +252,7 @@ public sealed class AutoSummarizeLecturesCommandHandler(
                 );
                 if (result.IsFailure)
                 {
+                    backoff.Failed(student, groupClass.Id, now);
                     continue;
                 }
 
@@ -239,5 +271,35 @@ public sealed class AutoSummarizeLecturesCommandHandler(
         }
 
         return created;
+    }
+}
+
+/// <summary>
+/// Ghi nhớ (trong bộ nhớ, singleton) các ca tự tóm tắt vừa lỗi (hết hạn mức, model trả sai, không có nguồn…) để lượt sau
+/// thử ca khác trước — không thì ca cũ nhất lỗi mãi chiếm hết lượt tới khi rời cửa sổ 1 ngày (Đợt 9, code-review).
+/// </summary>
+public sealed class AutoSummaryBackoff
+{
+    public static readonly TimeSpan CoolDown = TimeSpan.FromMinutes(30);
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<
+        (Guid Student, Guid Room),
+        DateTimeOffset
+    > _retryAt = new();
+
+    public bool IsCoolingDown(Guid student, Guid room, DateTimeOffset now) =>
+        _retryAt.TryGetValue((student, room), out var at) && at > now;
+
+    public void Failed(Guid student, Guid room, DateTimeOffset now)
+    {
+        _retryAt[(student, room)] = now + CoolDown;
+        // Dọn mục quá hạn để bộ nhớ không lớn dần.
+        foreach (var (key, at) in _retryAt)
+        {
+            if (at <= now)
+            {
+                _retryAt.TryRemove(key, out _);
+            }
+        }
     }
 }

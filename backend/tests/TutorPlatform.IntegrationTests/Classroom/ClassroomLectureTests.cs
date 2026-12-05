@@ -377,4 +377,65 @@ public class ClassroomLectureTests(ApiFactory factory) : DatabaseTest(factory)
 
         (await SegmentCountAsync(session.Id)).ShouldBe(0);
     }
+
+    [Fact]
+    public async Task AutoSummary_FailingEarlierSessions_DoNotBlockLaterOnes_AndBackOff()
+    {
+        // Đợt 9 (code-review): trước đây lấy 2 buổi cũ nhất rồi mới sinh; 2 buổi đó lỗi mãi ⇒ buổi sau không bao giờ tới lượt.
+        var start = _s.Start();
+        var sessions = new List<BookingSession>();
+        foreach (var hours in new[] { -6, -3, 0 })
+        {
+            var student = await _s.StudentAsync("Học viên " + hours);
+            var booking = await _s.BookPaidAsync(student, start.AddHours(hours));
+            await _s.ConfirmAsync(booking);
+            sessions.Add((await _s.BookingAsync(booking)).Sessions.Single());
+        }
+
+        foreach (var session in sessions)
+        {
+            var at = session.StartsAt.AddMinutes(5);
+            if (at > Factory.Time.GetUtcNow())
+            {
+                Factory.Time.Advance(at - Factory.Time.GetUtcNow());
+            }
+
+            await using var scope = Factory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.LectureSegments.Add(
+                TutorPlatform.Domain.Classroom.LectureSegment.Create(
+                    session.Id,
+                    _s.Tutor.UserId,
+                    at,
+                    at.AddSeconds(15),
+                    "Hôm nay ta học quy tắc luỹ thừa của đạo hàm.",
+                    at
+                )
+            );
+            await db.SaveChangesAsync(Ct);
+        }
+
+        async Task<int> RunAsync()
+        {
+            await using var scope = Factory.CreateScope();
+            return await scope
+                .ServiceProvider.GetRequiredService<Mediator.ISender>()
+                .Send(new TutorPlatform.Application.Ai.Study.AutoSummarizeLecturesCommand(), Ct);
+        }
+
+        Factory.Time.Advance(sessions[^1].EndsAt.AddMinutes(31) - Factory.Time.GetUtcNow());
+        // Hai buổi sớm nhất: model trả sai cả 3 lần thử (MaxRetries = 2) ⇒ lỗi; buổi thứ ba vẫn được tóm tắt trong lượt này.
+        var attempts = TutorPlatform.Application.Ai.Structured.StructuredGenerator.MaxRetries + 1;
+        Factory.FakeAi.EnqueueReplies([.. Enumerable.Repeat("không phải JSON", attempts * 2)]);
+        (await RunAsync()).ShouldBe(1);
+
+        // Lượt kế ngay sau: hai buổi lỗi đang "lùi lại" ⇒ không gọi model.
+        var calls = Factory.FakeAi.CallCount;
+        (await RunAsync()).ShouldBe(0);
+        Factory.FakeAi.CallCount.ShouldBe(calls);
+
+        // Hết thời gian lùi ⇒ thử lại, lần này thành công cả hai.
+        Factory.Time.Advance(TutorPlatform.Application.Ai.Study.AutoSummaryBackoff.CoolDown);
+        (await RunAsync()).ShouldBe(2);
+    }
 }

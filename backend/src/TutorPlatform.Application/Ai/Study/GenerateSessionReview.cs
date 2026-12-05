@@ -243,7 +243,11 @@ public sealed class SessionReviewBuilder(
         );
     }
 
-    /// <summary>Bản tóm tắt tự động mới nhất của buổi (tạo sau giờ học) thuộc người gọi, dạng chữ thường.</summary>
+    /// <summary>
+    /// Bản tóm tắt của buổi thuộc người gọi, dạng chữ thường: bản <b>sớm nhất</b> tạo trong cửa sổ tự tóm tắt
+    /// [giờ kết thúc, giờ kết thúc + <see cref="AutoSummarizeLecturesCommandHandler.Lookback"/>]. Trước đây lấy bản mới nhất
+    /// tạo sau giờ kết thúc ⇒ lịch định kỳ (cùng booking) hay lớp nhóm trùng tên tuần sau bị lấy nhầm tóm tắt (Đợt 9).
+    /// </summary>
     private async Task<string> SummaryTextAsync(
         Guid userId,
         ClassroomSessionInfo session,
@@ -251,7 +255,10 @@ public sealed class SessionReviewBuilder(
     )
     {
         var items = db.StudyItems.Where(i =>
-            i.OwnerId == userId && i.Kind == StudyItemKind.Summary && i.CreatedAt >= session.EndsAt
+            i.OwnerId == userId
+            && i.Kind == StudyItemKind.Summary
+            && i.CreatedAt >= session.EndsAt
+            && i.CreatedAt <= session.EndsAt + AutoSummarizeLecturesCommandHandler.Lookback
         );
         if (session.IsGroup)
         {
@@ -264,7 +271,7 @@ public sealed class SessionReviewBuilder(
         }
 
         var payload = await executor.FirstOrDefaultAsync(
-            items.OrderByDescending(i => i.CreatedAt).Select(i => i.Payload),
+            items.OrderBy(i => i.CreatedAt).Select(i => i.Payload),
             cancellationToken
         );
         return payload is null ? string.Empty : RenderSummary(payload);

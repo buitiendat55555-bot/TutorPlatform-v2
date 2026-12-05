@@ -147,6 +147,58 @@ public class SessionReviewTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Recurring_ReviewOfWeek1_UsesWeek1Summary_NotTheNewerWeek2One()
+    {
+        // Đợt 9 (code-review): trước đây lấy tóm tắt MỚI NHẤT của booking tạo sau giờ kết thúc ⇒ ôn tuần 1 lấy nhầm tuần 2.
+        var student = await _s.StudentAsync("Học viên định kỳ");
+        var booking = await _s.BookPaidAsync(student, weeks: 2);
+        await _s.ConfirmAsync(booking);
+        var sessions = (await _s.BookingAsync(booking)).Sessions.OrderBy(x => x.StartsAt).ToList();
+        sessions.Count.ShouldBe(2);
+
+        async Task SummaryAsync(BookingSession session, string point)
+        {
+            MoveTo(session.EndsAt.AddMinutes(5));
+            await using var scope = Factory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.StudyItems.Add(
+                StudyItem.Create(
+                    student,
+                    StudyItemKind.Summary,
+                    booking,
+                    [],
+                    "Tóm tắt: Toán",
+                    $$"""{"keyPoints":["{{point}}"],"terms":[],"homework":[],"citations":[1]}""",
+                    "summary@3",
+                    "fake",
+                    Factory.Time.GetUtcNow()
+                )
+            );
+            await db.SaveChangesAsync(Ct);
+        }
+
+        MoveTo(sessions[0].StartsAt.AddMinutes(2));
+        await AddLectureAsync(
+            ClassroomRoomRef.Session(sessions[0].Id),
+            "Hôm nay học hệ thức Vi-ét."
+        );
+        await SummaryAsync(sessions[0], "Tuần 1: hệ thức Vi-ét");
+        await SummaryAsync(sessions[1], "Tuần 2: hệ phương trình bậc nhất");
+
+        await _s.SendOkAsync(
+            HttpMethod.Post,
+            Api,
+            _s.StudentToken(student),
+            new { sessionId = sessions[0].Id },
+            HttpStatusCode.Created
+        );
+
+        var prompt = Factory.FakeAi.LastMessages![^1].Text;
+        prompt.ShouldContain("Tuần 1: hệ thức Vi-ét");
+        prompt.ShouldNotContain("Tuần 2");
+    }
+
+    [Fact]
     public async Task Rules_NotEnded409_NoLecture400_TutorAndOutsider_NotFoundOrForbidden()
     {
         var (session, student) = await LessonAsync();
