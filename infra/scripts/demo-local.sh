@@ -4,7 +4,7 @@
 #
 #   infra/scripts/demo-local.sh                 # dựng (build lại image nếu mã đổi) rồi chờ sẵn sàng
 #   infra/scripts/demo-local.sh --reset         # XOÁ dữ liệu của stack demo (project tpdemo), seed lại dữ liệu mới
-#   infra/scripts/demo-local.sh --pull-models   # tải model Ollama còn thiếu (qwen2.5:7b-instruct, nomic-embed-text)
+#   infra/scripts/demo-local.sh --pull-models   # tải model Ollama còn thiếu (qwen2.5:7b-instruct, nomic-embed-text; kèm 3B nếu --fast-hints)
 #   infra/scripts/demo-local.sh --show-passwords# in thông tin đăng nhập admin/demo (mặc định KHÔNG in)
 #   infra/scripts/demo-local.sh --no-build      # dùng image cũ, không build lại
 #   infra/scripts/demo-local.sh --down          # dừng và gỡ container app (giữ dữ liệu)
@@ -53,7 +53,7 @@ while [[ $# -gt 0 ]]; do
     --show-passwords) show_secrets=true ;;
     --no-build) do_build=false ;;
     --down) do_down=true ;;
-    -h|--help) sed -n '2,23p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) awk 'NR == 1 { next } /^#/ { print; next } { exit }' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Tham số không hợp lệ: $arg" >&2; exit 2 ;;
   esac
 done
@@ -158,7 +158,7 @@ else
   echo "Gợi ý bài tập: qwen2.5:7b-instruct (mặc định, chậm trên GPU 4 GB)."
 fi
 if [[ "$short_focus" == true ]]; then
-  echo "Chế độ tập trung: DEMO 60 giây (nhãn trên app vẫn ghi 25 phút)."
+  echo "Chế độ tập trung: DEMO 60 giây (app ghi \"Bắt đầu 1 phút\"). Tắt: chạy lại không có --short-focus."
 fi
 
 export APP_SEED_SOON_MINUTES="$start_in"
