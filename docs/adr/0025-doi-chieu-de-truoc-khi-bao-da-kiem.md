@@ -33,17 +33,18 @@ mất giá trị.
 | Bản | Model | Đáp số đúng | Gắn "đã kiểm" | Đã kiểm mà SAI | Trung vị / bài |
 |---|---|---|---|---|---|
 | Đợt 6 (hai lượt) | 7B | 14/15 | 14 | 0 | 71,1 s |
-| Đợt 6 (hai lượt) | 3B | 10/15 | 9 | **1** () | 11,7 s |
+| Đợt 6 (hai lượt) | 3B | 10/15 | 9 | **1** (`hw-lam-chung`) | 11,7 s |
 | Đối chiếu v1 (prompt v1, không gửi lại khi thiếu số) | 7B | 14/15 | 11 | 0 | 81,3 s |
 | Đối chiếu v1 | 3B | 10/15 | 4 | 0 | 13,3 s |
 | **Đối chiếu v2** (prompt v2 + gửi lại khi thiếu số) | 7B | 14/15 | 13 | 0 | 81,1 s |
 | **Đối chiếu v2** | 3B | 10/15 | 5 | 0 | 14,4 s |
 
-Tệp: . 3B v2:  lập sai hệ, máy chấm phép thế theo câu đề ra sai (`12 ~ 1/7 + 1/17`) ⇒ không gắn nhãn.
+Tệp: `ai/eval/results/2026-12-05-*-dot7-{truoc-7b,truoc-3b-mot-minh,sau-7b,sau-3b,sau-v2-7b,sau-v2-3b}.json`. 3B v2:
+`hw-lam-chung` lập sai hệ, máy chấm phép thế theo câu đề ra sai (`12 ~ 1/7 + 1/17`) ⇒ không gắn nhãn.
 
 ## Hệ quả
 - Mục tiêu đo bằng chỉ số chặn mới của eval: **"bài báo 'đã kiểm' thì đáp số đúng" = 1.00**. Số đo trước/sau ở báo cáo Đợt 7.
-- Đổi lại: thêm một lượt model (~15–40 s với 7B trên GPU 4 GB, ~5 s với 3B) và một số bài **đúng nhưng không được gắn nhãn**
+- Đổi lại: thêm một lượt model (trung vị +10 s với 7B, +2,7 s với 3B trên GPU 4 GB) và một số bài **đúng nhưng không được gắn nhãn**
   (model chấm lại bỏ sót số liệu / báo nhầm đại lượng). Chấp nhận: nhãn ít hơn nhưng đáng tin hơn.
 - Giới hạn trung thực: model chấm lại có thể lặp lại đúng cái hiểu sai của chính nó (cùng model, cùng cách đọc đề) và viết
   phép thế "đúng" cho hệ sai. Bước này **giảm** chứ không **xoá** được rủi ro; đề bộ eval nhỏ (15 bài) nên tỉ lệ 1.00 chưa
