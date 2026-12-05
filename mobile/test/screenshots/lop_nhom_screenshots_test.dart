@@ -179,6 +179,15 @@ void main() {
       await shot('hoc-vien-luoi-video');
     });
 
+    // Đợt 6: tắt camera ⇒ ô "Bạn" hiện chữ đầu của TÊN (Nguyễn Minh Anh ⇒ "A"),
+    // trước đây là "B" (chữ đầu của nhãn "Bạn").
+    testApp('hoc-vien-tat-camera $suffix', (tester) async {
+      await enterRoom(tester, role: 'Student');
+      await tester.tap(find.bySemanticsLabel('Tắt camera'));
+      await pumpFrames(tester);
+      await shot('hoc-vien-tat-camera');
+    });
+
     final clock = <Override>[nowProvider.overrideWithValue(() => _listNow)];
 
     testApp('danh-sach-lop-nhom $suffix', (tester) async {

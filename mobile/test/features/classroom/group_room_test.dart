@@ -50,6 +50,15 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Trần Lan')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Lê Minh')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Bạn')), findsOneWidget);
+    // Đợt 6: ảnh đại diện lấy chữ đầu của TÊN (Nguyễn Minh Anh ⇒ "A"), không
+    // phải chữ "B" của nhãn "Bạn"; người khác cũng theo tên (Trần Lan ⇒ "L").
+    // Ô của mình chỉ hiện chữ khi tắt camera.
+    await tester.tap(find.bySemanticsLabel('Tắt camera'));
+    await pumpFrames(tester);
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('B'), findsNothing);
+    expect(find.text('L'), findsOneWidget);
+    expect(find.text('M'), findsOneWidget);
 
     h.hub
       ..emit('ReactionReceived', [_reaction('lan', 'raise_hand')])

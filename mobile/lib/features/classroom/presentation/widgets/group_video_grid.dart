@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tutorplatform/core/auth/auth_controller.dart';
+import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/core/format/name_initial.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
@@ -35,6 +38,16 @@ class GroupVideoGrid extends ConsumerWidget {
 
   String get _tutorId => info.isTutor ? myId : info.counterpartId;
 
+  /// Tên thật của mình cho chữ trên ảnh đại diện (nhãn ô vẫn là "Bạn"): theo
+  /// danh sách lớp như mọi người thấy; thiếu thì lấy tên tài khoản đăng nhập.
+  String _myName(WidgetRef ref) {
+    for (final m in info.members) {
+      if (m.userId == myId && m.fullName.trim().isNotEmpty) return m.fullName;
+    }
+    final auth = ref.watch(authControllerProvider);
+    return auth is AuthAuthenticated ? auth.user.fullName : '';
+  }
+
   /// Thứ tự ô: gia sư, rồi học viên theo danh sách lớp, rồi người có mặt mà
   /// danh sách chưa có (vừa đặt chỗ sau khi mở phòng).
   List<String> _others() {
@@ -53,6 +66,7 @@ class GroupVideoGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(videoViewBuilderProvider);
+    final myInitial = nameInitial(_myName(ref));
     return ListenableBuilder(
       listenable: Listenable.merge([room, call, reactions]),
       builder: (context, _) {
@@ -61,6 +75,7 @@ class GroupVideoGrid extends ConsumerWidget {
         final tiles = <Widget>[
           _Tile(
             name: context.l10n.classroomYou,
+            initial: myInitial,
             stream: call.camOn ? call.localStream : null,
             view: view,
             mirror: true,
@@ -73,6 +88,7 @@ class GroupVideoGrid extends ConsumerWidget {
           for (final id in _others())
             _Tile(
               name: nameOf(id),
+              initial: nameInitial(nameOf(id)),
               stream: call.hungUp ? null : call.remoteOf(id),
               view: view,
               isTutor: id == _tutorId,
@@ -131,6 +147,7 @@ class GroupVideoGrid extends ConsumerWidget {
 class _Tile extends StatelessWidget {
   const new({
     required this.name,
+    required this.initial,
     required this.stream,
     required this.view,
     required this.isTutor,
@@ -141,6 +158,9 @@ class _Tile extends StatelessWidget {
   });
 
   final String name;
+
+  /// Chữ trên ảnh đại diện khi không có hình (chữ đầu của tên).
+  final String initial;
   final MediaStreamHandle? stream;
   final VideoViewBuilder view;
   final bool isTutor;
@@ -197,7 +217,7 @@ class _Tile extends StatelessWidget {
                               alpha: 0.12,
                             ),
                             child: Text(
-                              name.isEmpty ? '?' : name.characters.first,
+                              initial,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 color: scheme.primary,
                               ),
