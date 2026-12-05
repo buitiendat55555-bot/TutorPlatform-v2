@@ -344,6 +344,9 @@ public interface ILiveQuizStore
     /// <summary>Đặt lần kiểm tra mới cho phòng (thay lần cũ đã xong) và bỏ giữ chỗ.</summary>
     void Start(LiveQuizRun run);
 
+    /// <summary>Gỡ lượt vừa bắt đầu (lưu CSDL lỗi ⇒ học viên chưa hề nhận sự kiện bắt đầu) — chỉ khi đúng lượt đó.</summary>
+    void Abort(LiveQuizRun run);
+
     /// <summary>Lần gần nhất của phòng (đang chạy hoặc xong chưa quá <see cref="LiveQuizRules.Retention"/>).</summary>
     LiveQuizRun? Get(Guid sessionId, DateTimeOffset now);
 }
@@ -388,6 +391,18 @@ public sealed class LiveQuizStore : ILiveQuizStore
         {
             _runs[run.SessionId] = run;
             _generating.Remove(run.SessionId);
+        }
+    }
+
+    public void Abort(LiveQuizRun run)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        lock (_gate)
+        {
+            if (_runs.TryGetValue(run.SessionId, out var current) && ReferenceEquals(current, run))
+            {
+                _runs.Remove(run.SessionId);
+            }
         }
     }
 

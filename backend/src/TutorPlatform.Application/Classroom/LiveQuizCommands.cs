@@ -198,7 +198,19 @@ public sealed class StartLiveQuizCommandHandler(
             RealtimeEvents.LiveQuizStarted,
             run.Snapshot(Guid.Empty, viewerIsTutor: false, now)
         );
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            // Lưu lỗi ⇒ sự kiện bắt đầu không được phát (R2): gỡ lượt ẩn (không thì gia sư bị 409 "đang có quiz" ~83 giây
+            // trong khi học viên không thấy gì) và hoàn hạn mức (Đợt 9, code-review).
+            store.Abort(run);
+            await quota.RefundGenerateAsync(userId, CancellationToken.None);
+            throw;
+        }
+
         await quota.AddOutputTokensAsync(
             userId,
             generated.Value.OutputTokens,
@@ -279,7 +291,7 @@ public sealed class AnswerLiveQuizCommandHandler(
         var member = await guard.RequireAsync(
             command.SessionId,
             command.ConnectionId,
-            ClassroomEventKind.Reaction,
+            ClassroomEventKind.LiveQuiz,
             cancellationToken
         );
         if (!member.IsSuccess)
@@ -335,7 +347,7 @@ public sealed class GetLiveQuizQueryHandler(
         var member = await guard.RequireAsync(
             query.SessionId,
             query.ConnectionId,
-            ClassroomEventKind.Reaction,
+            ClassroomEventKind.LiveQuiz,
             cancellationToken
         );
         if (!member.IsSuccess)

@@ -102,6 +102,23 @@ public class LiveQuizTests
     }
 
     [Fact]
+    public void Store_Abort_RemovesOnlyThatRun_SoTutorCanRetryAtOnce()
+    {
+        // Đợt 9: lưu CSDL lỗi sau khi Start ⇒ gỡ lượt ẩn, không để gia sư bị 409 tới khi quiz "hết giờ".
+        var store = new LiveQuizStore();
+        store.TryBeginGenerating(Session, T0).ShouldBeTrue();
+        var run = Run();
+        store.Start(run);
+
+        store.Abort(Run()); // lượt khác cùng phòng: không động tới
+        store.Get(Session, At(0, 1)).ShouldBeSameAs(run);
+
+        store.Abort(run);
+        store.Get(Session, At(0, 1)).ShouldBeNull();
+        store.TryBeginGenerating(Session, At(0, 1)).ShouldBeTrue();
+    }
+
+    [Fact]
     public void Store_OneAtATime_GeneratingThenRunning_ThenFreeAfterEnd_PrunedAfterRetention()
     {
         var store = new LiveQuizStore();

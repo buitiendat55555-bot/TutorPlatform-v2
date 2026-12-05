@@ -66,6 +66,20 @@ public class ClassroomHandlerTests
         new(_db, new EfQueryExecutor(), _time, NullLogger<WhiteboardSnapshots>.Instance, settings);
 
     [Fact]
+    public void RateLimit_ReactionsDoNotConsumeLiveQuizAnswers()
+    {
+        // Đợt 9: trả lời kiểm tra nhanh từng chung giới hạn với thả cảm xúc ⇒ bấm cảm xúc xong trả lời bị 429.
+        var user = _student.UserId;
+        for (var i = 0; i < ClassroomRateLimiter.ReactionEventsPerSecond; i++)
+        {
+            _limiter.TryAcquire(user, _session, ClassroomEventKind.Reaction).ShouldBeTrue();
+        }
+
+        _limiter.TryAcquire(user, _session, ClassroomEventKind.Reaction).ShouldBeFalse();
+        _limiter.TryAcquire(user, _session, ClassroomEventKind.LiveQuiz).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Guard_RequiresSameConnectionSameSessionSameUser()
     {
         Join("s1", _student);
