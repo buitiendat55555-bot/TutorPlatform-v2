@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/theme/app_transitions.dart';
 
 /// Chuyển giữa các bước của một màn (đang tải → sẵn sàng → đang chạy → kết
-/// quả) theo skill `ui-design-system` mục 7: mờ dần + trượt lên 8px, 220ms,
-/// easing thương hiệu. Bước mới phải có [stageKey] khác bước cũ. Khi hệ điều
-/// hành bật "giảm chuyển động" thì đổi ngay, không hiệu ứng.
+/// quả) theo skill `ui-design-system` mục 7: mờ dần + nâng lên [rise] px,
+/// [duration], easing thương hiệu. Bước mới phải có [stageKey] khác bước cũ.
+/// Bước đang rời đi không nhận chạm. Khi hệ điều hành bật "giảm chuyển động"
+/// thì đổi ngay, không hiệu ứng.
 class StageSwitcher extends StatelessWidget {
   const new({required this.stageKey, required this.child, super.key});
 
@@ -13,6 +14,9 @@ class StageSwitcher extends StatelessWidget {
   final Widget child;
 
   static const duration = Duration(milliseconds: 220);
+
+  /// Khoảng nâng lên (px) của bước mới.
+  static const rise = 8.0;
 
   @override
   Widget build(BuildContext context) {
@@ -31,15 +35,30 @@ class StageSwitcher extends StatelessWidget {
       ),
       transitionBuilder: (child, animation) => FadeTransition(
         opacity: animation,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.015),
-            end: Offset.zero,
-          ).animate(animation),
-          child: child,
-        ),
+        child: _Rise(animation: animation, child: child),
       ),
       child: keyed,
+    );
+  }
+}
+
+/// Nâng bước mới từ [StageSwitcher.rise] px về 0 (đúng số px, không theo tỉ
+/// lệ chiều cao); bước đang chạy ngược (rời đi) bỏ qua chạm.
+class _Rise extends AnimatedWidget {
+  const new({required Animation<double> animation, required this.child})
+    : super(listenable: animation);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final animation = listenable as Animation<double>;
+    return IgnorePointer(
+      ignoring: animation.status == AnimationStatus.reverse,
+      child: Transform.translate(
+        offset: Offset(0, StageSwitcher.rise * (1 - animation.value)),
+        child: child,
+      ),
     );
   }
 }

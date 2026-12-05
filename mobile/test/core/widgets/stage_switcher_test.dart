@@ -24,6 +24,12 @@ void main() {
     ),
   );
 
+  /// Bước đang bị chặn chạm (bước rời đi). Scrollable có IgnorePointer riêng
+  /// nhưng không bật khi không kéo.
+  final ignoring = find.byWidgetPredicate(
+    (w) => w is IgnorePointer && w.ignoring,
+  );
+
   testWidgets('chuyển mượt: hai bước chồng nhau rồi chỉ còn bước mới', (
     tester,
   ) async {
@@ -32,13 +38,28 @@ void main() {
 
     await tester.pumpWidget(host('a'));
     await tester.pumpWidget(host('b'));
+    // Khung đầu: bước mới thấp hơn đúng 8px rồi nâng dần lên.
+    expect(
+      tester.getCenter(find.text('b')),
+      still + const Offset(0, StageSwitcher.rise),
+    );
     await tester.pump(StageSwitcher.duration ~/ 2);
     expect(find.text('a'), findsOneWidget);
     expect(find.text('b'), findsOneWidget);
+    final mid = tester.getCenter(find.text('b')).dy - still.dy;
+    expect(mid, inExclusiveRange(0, StageSwitcher.rise));
+    // Bước cũ (đang rời đi) không nhận chạm; bước mới nhận.
+    expect(find.descendant(of: ignoring, matching: find.text('a')), findsOne);
+    expect(
+      find.descendant(of: ignoring, matching: find.text('b')),
+      findsNothing,
+    );
+
     await tester.pumpAndSettle();
     expect(find.text('a'), findsNothing);
     // Cùng chỗ với khi không có chuyển động (không lệch do Stack).
     expect(tester.getCenter(find.text('b')), still);
+    expect(ignoring, findsNothing);
   });
 
   testWidgets('giảm chuyển động: đổi ngay, không chồng hai bước', (
