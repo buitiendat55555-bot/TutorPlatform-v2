@@ -30,6 +30,25 @@ public class HomeworkFastDemoTests
     }
 
     [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void FastDemo_BlankFastModel_FailsAtStartup(string model)
+    {
+        var options = new AiOptions { Homework = { FastDemo = true, FastModel = model } };
+
+        var result = new AiOptionsValidator().Validate(null, options);
+
+        result.Failed.ShouldBeTrue();
+        result.FailureMessage.ShouldContain("AI:Homework:FastModel");
+    }
+
+    [Fact]
+    public void FastDemo_Off_BlankFastModel_Ignored() =>
+        new AiOptionsValidator()
+            .Validate(null, new AiOptions { Homework = { FastModel = "" } })
+            .Succeeded.ShouldBeTrue();
+
+    [Theory]
     [InlineData("Fake")]
     [InlineData("Disabled")]
     public void FastDemo_OtherProvider_Ignored(string provider)

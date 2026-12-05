@@ -2,9 +2,14 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using TutorPlatform.Application.Ai;
 using TutorPlatform.Application.Ai.Usage;
+using TutorPlatform.Infrastructure.Ai;
+using TutorPlatform.Infrastructure.Ai.Fake;
 using TutorPlatform.IntegrationTests.Infrastructure;
 
 namespace TutorPlatform.IntegrationTests.Ai;
@@ -161,8 +166,50 @@ public class AiHomeworkTests(ApiFactory factory) : AiTestBase(factory)
         var messages = Factory.FakeAi.LastMessages!;
         messages[0].Text.ShouldContain("Gợi ý tiếp");
         messages[1].Text.ShouldContain("<de_bai>");
+        // Mặc định (AI:Homework:FastDemo tắt): không đổi model, client dùng AI:ChatModel.
+        Factory.FakeAi.LastOptions.ShouldNotBeNull().ModelId.ShouldBeNull();
         var quota = await QuotaAsync(student.Id);
         quota.GenerateRemaining.ShouldBe(quota.GenerateLimit - 1);
+    }
+
+    /// <summary>
+    /// Đợt 5 — chế độ demo nhanh: <c>AI:Homework:FastDemo</c> (chỉ Ollama) đặt <see cref="AiSettings.HomeworkHintsModel"/>.
+    /// Provider Fake bỏ qua cờ, nên host riêng đặt thẳng giá trị đó để kiểm đường nối endpoint → handler → client:
+    /// gợi ý dùng model nhanh, chat vẫn dùng model mặc định.
+    /// </summary>
+    [Fact]
+    public async Task Hints_FastDemoModel_UsedForHintsOnly()
+    {
+        using var host = Factory.WithWebHostBuilder(b =>
+            b.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<AiSettings>();
+                services.AddSingleton(sp =>
+                    sp.GetRequiredService<IOptions<AiOptions>>().Value.ToSettings() with
+                    {
+                        HomeworkHintsModel = "qwen2.5:3b-instruct",
+                    }
+                );
+            })
+        );
+        var fake = host.Services.GetRequiredService<FakeAiBehavior>();
+        using var student = await NewUserAsync();
+        using var client = host.CreateClient();
+        client.DefaultRequestHeaders.Authorization = student
+            .Client
+            .DefaultRequestHeaders
+            .Authorization;
+
+        using var hints = await HintsAsync(client, "Giải phương trình $2x^2 - 7x + 3 = 0$");
+
+        (await JsonAsync(hints)).GetProperty("steps").GetArrayLength().ShouldBe(3);
+        fake.LastOptions.ShouldNotBeNull().ModelId.ShouldBe("qwen2.5:3b-instruct");
+
+        var conversation = await CreateConversationAsync(client);
+        var events = await AskAsync(client, conversation, "Xin chào");
+        events[^1].Name.ShouldBe("done");
+        await WaitForMessagesAsync(conversation, 2);
+        fake.LastOptions.ShouldNotBeNull().ModelId.ShouldBeNull();
     }
 
     [Fact]

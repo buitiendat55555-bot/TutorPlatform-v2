@@ -239,6 +239,14 @@ public sealed class AiOptionsValidator : IValidateOptions<AiOptions>
             return ValidateOptionsResult.Success;
         }
 
+        // [Required] của lớp lồng nhau không được ValidateDataAnnotations duyệt tới: tên model rỗng sẽ tới Ollama lúc gọi.
+        if (options.Homework.FastDemo && string.IsNullOrWhiteSpace(options.Homework.FastModel))
+        {
+            return ValidateOptionsResult.Fail(
+                "AI:Homework:FastModel là bắt buộc khi AI:Homework:FastDemo=true."
+            );
+        }
+
         if (
             !Uri.TryCreate(options.Endpoint, UriKind.Absolute, out var uri)
             || uri.Scheme is not ("http" or "https")
