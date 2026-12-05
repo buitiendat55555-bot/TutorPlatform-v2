@@ -101,6 +101,10 @@ public static class AiErrors
     public static Error ReviewNoLecture { get; } =
         Error.Validation("ai.review_no_lecture", Messages.AiReviewNoLecture);
 
+    /// <summary>Đợt 8: việc soạn bài ôn không có (của người khác hoặc đã hết hạn giữ).</summary>
+    public static Error ReviewJobNotFound { get; } =
+        Error.NotFound("ai.review_job_not_found", Messages.AiReviewJobNotFound);
+
     public static Error StudyShareNotAllowed { get; } =
         Error.Forbidden("ai.study_share_not_allowed", Messages.AiStudyShareNotAllowed);
 

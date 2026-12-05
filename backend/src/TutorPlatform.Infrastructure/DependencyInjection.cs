@@ -140,6 +140,8 @@ public static class DependencyInjection
         // Hàng đợi khúc lời giảng dùng chung với Application (TryAdd: dựng riêng tầng Infrastructure vẫn đủ phụ thuộc).
         services.TryAddSingleton<ILectureChunkChannel, LectureChunkChannel>();
         services.AddHostedService<LectureTranscriptionWorker>();
+        services.TryAddSingleton<Application.Ai.Study.SessionReviewJobs>();
+        services.AddHostedService<SessionReviewWorker>();
 
         services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);
         services.AddStorage();

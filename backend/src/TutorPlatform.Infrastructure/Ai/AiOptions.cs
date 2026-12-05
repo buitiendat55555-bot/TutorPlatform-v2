@@ -104,6 +104,8 @@ public sealed class AiOptions
 
     public AiHomeworkOptions Homework { get; set; } = new();
 
+    public AiReviewOptions Review { get; set; } = new();
+
     public AiFakeOptions Fake { get; set; } = new();
 
     public AiGeminiOptions Gemini { get; set; } = new();
@@ -134,6 +136,10 @@ public sealed class AiOptions
             HomeworkHintsModel =
                 Homework.FastDemo && GetProviderKind() == AiProviderKind.Ollama
                     ? Homework.FastModel
+                    : null,
+            SessionReviewModel =
+                Review.FastDemo && GetProviderKind() == AiProviderKind.Ollama
+                    ? Review.FastModel
                     : null,
             Documents = new AiDocumentSettings
             {
@@ -244,6 +250,13 @@ public sealed class AiOptionsValidator : IValidateOptions<AiOptions>
         {
             return ValidateOptionsResult.Fail(
                 "AI:Homework:FastModel là bắt buộc khi AI:Homework:FastDemo=true."
+            );
+        }
+
+        if (options.Review.FastDemo && string.IsNullOrWhiteSpace(options.Review.FastModel))
+        {
+            return ValidateOptionsResult.Fail(
+                "AI:Review:FastModel là bắt buộc khi AI:Review:FastDemo=true."
             );
         }
 
@@ -446,6 +459,18 @@ public sealed class AiGeminiOptions
 /// hơn nhiều trên GPU 4 GB nhưng dễ sai bước hơn) thay cho <c>AI:ChatModel</c> (7B). Mặc định tắt; chỉ có tác dụng với Ollama.
 /// </summary>
 public sealed class AiHomeworkOptions
+{
+    public bool FastDemo { get; set; }
+
+    [Required]
+    public string FastModel { get; set; } = "qwen2.5:3b-instruct";
+}
+
+/// <summary>
+/// "Tạo bài ôn từ buổi này" (<c>AI:Review</c>, Đợt 8). <see cref="FastDemo"/> = true ⇒ soạn bằng <see cref="FastModel"/>
+/// (3B) thay cho <c>AI:ChatModel</c> (7B): nhanh hơn nhiều trên GPU 4 GB, đổi lại thẻ/câu hỏi kém hơn. Chỉ có tác dụng với Ollama.
+/// </summary>
+public sealed class AiReviewOptions
 {
     public bool FastDemo { get; set; }
 

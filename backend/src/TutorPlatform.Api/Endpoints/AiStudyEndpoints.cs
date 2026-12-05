@@ -183,6 +183,74 @@ public sealed class AiStudyEndpoints : IEndpointGroup
                     + " Không phải học viên của buổi => 404; buổi chưa hết giờ => 409 ai.review_not_ended; chưa có lời giảng/tóm tắt => 400 ai.review_no_lecture. Chậm (1-3 phút)."
             )
             .WithGenerateResponses<SessionReviewDto>();
+
+        // Đợt 8: bài ôn chạy nền — trả 202 ngay, app hỏi trạng thái từng bước; xong/lỗi có thông báo.
+        group
+            .MapPost(
+                "/session-reviews/jobs",
+                async (
+                    CreateAiSessionReviewRequest request,
+                    ISender sender,
+                    CancellationToken ct
+                ) =>
+                    (
+                        await sender.Send(new StartSessionReviewJobCommand(request.SessionId), ct)
+                    ).ToHttpResult(dto =>
+                        TypedResults.Accepted($"{GroupPath}/session-reviews/jobs/{dto.Id}", dto)
+                    )
+            )
+            .RequireAuthorization(Policies.Student)
+            .WithMaxRequestBodySize(1024)
+            .RequireRateLimiting(RateLimiting.AiGeneratePolicy)
+            .WithName("StartAiSessionReviewJob")
+            .WithSummary(
+                "Bắt đầu soạn bài ôn sau buổi học CHẠY NỀN (học viên): kiểm quyền + gom lời giảng/tóm tắt ngay rồi xếp hàng, trả 202 kèm trạng thái"
+                    + " (step Queued/Reading/Flashcards/Quiz/Done/Failed). Đang có việc cho buổi này => trả lại việc đó."
+                    + " Lỗi như POST /session-reviews (404/409/400); máy AI không sẵn sàng => 503; quá 2 việc/người => 409; hàng đợi đầy => 503 ai.busy."
+                    + " Trạng thái giữ trong bộ nhớ 6 giờ, mất khi API khởi động lại."
+            )
+            .Produces<SessionReviewJobDto>(StatusCodes.Status202Accepted)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        group
+            .MapGet(
+                "/session-reviews/jobs/{id:guid}",
+                async (Guid id, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(new GetSessionReviewJobQuery(id), ct)).ToHttpResult()
+            )
+            .RequireAuthorization(Policies.Student)
+            .WithName("GetAiSessionReviewJob")
+            .WithSummary(
+                "Trạng thái một việc soạn bài ôn của tôi (review có khi step = Done). Của người khác/hết hạn => 404 ai.review_job_not_found."
+            )
+            .Produces<SessionReviewJobDto>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group
+            .MapGet(
+                "/session-reviews/jobs/latest",
+                async (Guid sessionId, ISender sender, CancellationToken ct) =>
+                    (
+                        await sender.Send(new GetLatestSessionReviewJobQuery(sessionId), ct)
+                    ).ToHttpResult()
+            )
+            .RequireAuthorization(Policies.Student)
+            .WithName("GetLatestAiSessionReviewJob")
+            .WithSummary(
+                "Việc soạn bài ôn mới nhất của tôi cho buổi ?sessionId= (mở lại màn thì nối tiếp tiến trình/kết quả). Chưa có => 404."
+            )
+            .Produces<SessionReviewJobDto>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     private static void MapTutorRecommendations(RouteGroupBuilder group) =>

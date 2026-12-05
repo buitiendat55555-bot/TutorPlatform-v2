@@ -8,7 +8,7 @@ public class SessionReviewTests
     [Fact]
     public void RenderSummary_KeyPointsAndTerms_WithoutHomework()
     {
-        var text = GenerateSessionReviewCommandHandler.RenderSummary(
+        var text = SessionReviewBuilder.RenderSummary(
             """{"keyPoints":[" Δ = b² − 4ac ","Vi-ét"],"terms":[{"term":"Nghiệm kép","meaning":"Δ = 0"}],"homework":["Bài 5"],"citations":[1]}"""
         );
 
@@ -21,16 +21,16 @@ public class SessionReviewTests
     [InlineData("null")]
     [InlineData("{}")]
     public void RenderSummary_BadOrEmpty_IsEmpty(string payload) =>
-        GenerateSessionReviewCommandHandler.RenderSummary(payload).ShouldBeEmpty();
+        SessionReviewBuilder.RenderSummary(payload).ShouldBeEmpty();
 
     [Fact]
     public void RenderSummary_IsCapped()
     {
         var points = string.Join(',', Enumerable.Repeat("\"" + new string('a', 300) + "\"", 20));
-        GenerateSessionReviewCommandHandler
+        SessionReviewBuilder
             .RenderSummary(
                 $$"""{"keyPoints":[{{points}}],"terms":[],"homework":[],"citations":[]}"""
             )
-            .Length.ShouldBe(GenerateSessionReviewCommandHandler.MaxSummaryChars);
+            .Length.ShouldBe(SessionReviewBuilder.MaxSummaryChars);
     }
 }

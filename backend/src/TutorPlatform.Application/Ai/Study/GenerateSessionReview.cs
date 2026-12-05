@@ -43,17 +43,9 @@ public sealed class GenerateSessionReviewCommandValidator
 
 public sealed class GenerateSessionReviewCommandHandler(
     ICurrentUser currentUser,
-    IAppDbContext db,
-    IQueryExecutor executor,
-    ClassroomAccess access,
-    SessionSourceCollector collector,
-    StudyContentService service,
-    TimeProvider time
+    SessionReviewBuilder builder
 ) : ICommandHandler<GenerateSessionReviewCommand, Result<SessionReviewDto>>
 {
-    /// <summary>Trần chữ của bản tóm tắt đưa vào nguồn (lời giảng đã có trần riêng).</summary>
-    public const int MaxSummaryChars = 1500;
-
     public async ValueTask<Result<SessionReviewDto>> Handle(
         GenerateSessionReviewCommand command,
         CancellationToken cancellationToken
@@ -65,7 +57,47 @@ public sealed class GenerateSessionReviewCommandHandler(
             return AuthErrors.Unauthenticated;
         }
 
-        var session = await access.FindForMemberAsync(command.SessionId, userId, cancellationToken);
+        var plan = await builder.PrepareAsync(userId, command.SessionId, cancellationToken);
+        return plan.IsFailure
+            ? plan.Error
+            : await builder.GenerateAsync(plan.Value, null, cancellationToken);
+    }
+}
+
+/// <summary>Nguồn đã gom cho một bài ôn (người học, buổi, chủ đề) — chuẩn bị lúc nhận yêu cầu, soạn sau (Đợt 8: chạy nền).</summary>
+public sealed record SessionReviewPlan(
+    Guid UserId,
+    Guid SessionId,
+    Guid? BookingId,
+    string Topic,
+    StudySources Sources
+);
+
+/// <summary>
+/// Lõi bài ôn dùng chung cho yêu cầu chờ trực tiếp (Đợt 7) và việc chạy nền có tiến trình (Đợt 8):
+/// <see cref="PrepareAsync"/> kiểm quyền + gom lời giảng/tóm tắt (nhanh, lỗi trả ngay cho người bấm);
+/// <see cref="GenerateAsync"/> soạn thẻ rồi quiz, báo từng bước qua <c>progress</c>.
+/// </summary>
+public sealed class SessionReviewBuilder(
+    IAppDbContext db,
+    IQueryExecutor executor,
+    ClassroomAccess access,
+    SessionSourceCollector collector,
+    StudyContentService service,
+    AiSettings settings,
+    TimeProvider time
+)
+{
+    /// <summary>Trần chữ của bản tóm tắt đưa vào nguồn (lời giảng đã có trần riêng).</summary>
+    public const int MaxSummaryChars = 1500;
+
+    public async Task<Result<SessionReviewPlan>> PrepareAsync(
+        Guid userId,
+        Guid sessionId,
+        CancellationToken cancellationToken
+    )
+    {
+        var session = await access.FindForMemberAsync(sessionId, userId, cancellationToken);
         if (session is null || !session.StudentIds.Contains(userId))
         {
             return ClassroomErrors.SessionNotFound;
@@ -129,17 +161,35 @@ public sealed class GenerateSessionReviewCommandHandler(
             blocks.AddRange(raw.Blocks);
         }
 
-        var sources = new StudySources([.. blocks.Select((b, i) => b with { Index = i + 1 })]);
-        var topic = session.GroupTitle ?? session.SubjectName;
-        var started = Stopwatch.GetTimestamp();
-
-        var cards = await service.GenerateAsync(
+        return new SessionReviewPlan(
             userId,
+            session.SessionId,
+            bookingId,
+            session.GroupTitle ?? session.SubjectName,
+            new StudySources([.. blocks.Select((b, i) => b with { Index = i + 1 })])
+        );
+    }
+
+    public async Task<Result<SessionReviewDto>> GenerateAsync(
+        SessionReviewPlan plan,
+        Action<SessionReviewStep>? progress,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        var sources = plan.Sources;
+        var started = Stopwatch.GetTimestamp();
+        // Chế độ demo nhanh (AI:Review:FastDemo): model 3B; null = model chat mặc định.
+        var model = settings.SessionReviewModel;
+
+        progress?.Invoke(SessionReviewStep.Flashcards);
+        var cards = await service.GenerateAsync(
+            plan.UserId,
             new GenerationPlan<FlashcardDeckDto>(
                 StudyItemKind.Flashcards,
-                bookingId,
+                plan.BookingId,
                 sources.DocumentIds,
-                StudyContentService.Title(Messages.AiReviewTitleFlashcards, topic),
+                StudyContentService.Title(Messages.AiReviewTitleFlashcards, plan.Topic),
                 PromptIds.Flashcards,
                 StudyJobs.FlashcardsMessage(
                     sources,
@@ -150,7 +200,8 @@ public sealed class GenerateSessionReviewCommandHandler(
                 d =>
                     MathTerms.Normalize(
                         new FlashcardDeckDto([.. d.Cards.Take(GenerateSessionReviewCommand.Cards)])
-                    )
+                    ),
+                model
             ),
             cancellationToken
         );
@@ -160,13 +211,14 @@ public sealed class GenerateSessionReviewCommandHandler(
         }
 
         // Quiz là phần thêm: hết lượt, model bận hay soạn sai vẫn trả bộ thẻ đã lưu.
+        progress?.Invoke(SessionReviewStep.Quiz);
         var quiz = await service.GenerateAsync(
-            userId,
+            plan.UserId,
             new GenerationPlan<QuizDto>(
                 StudyItemKind.Quiz,
-                bookingId,
+                plan.BookingId,
                 sources.DocumentIds,
-                StudyContentService.Title(Messages.AiReviewTitleQuiz, topic),
+                StudyContentService.Title(Messages.AiReviewTitleQuiz, plan.Topic),
                 PromptIds.Quiz,
                 StudyJobs.QuizMessage(
                     sources,
@@ -178,7 +230,8 @@ public sealed class GenerateSessionReviewCommandHandler(
                 q =>
                     MathTerms.Normalize(
                         new QuizDto([.. q.Questions.Take(GenerateSessionReviewCommand.Questions)])
-                    )
+                    ),
+                model
             ),
             cancellationToken
         );

@@ -1458,4 +1458,22 @@
   <data name="PushPlatformInvalid" xml:space="preserve">
     <value>Nền tảng phải là android hoặc ios.</value>
   </data>
+  <data name="AiReviewJobNotFound" xml:space="preserve">
+    <value>Không tìm thấy việc soạn bài ôn này (có thể đã hết hạn).</value>
+    <comment>ai.review_job_not_found</comment>
+  </data>
+  <data name="NotificationSessionReviewReadyTitle" xml:space="preserve">
+    <value>Bài ôn đã sẵn sàng</value>
+  </data>
+  <data name="NotificationSessionReviewReadyBody" xml:space="preserve">
+    <value>Thẻ ghi nhớ và câu hỏi ôn buổi {0} đã soạn xong. Bấm để ôn ngay.</value>
+    <comment>{0}: môn/tên lớp</comment>
+  </data>
+  <data name="NotificationSessionReviewFailedTitle" xml:space="preserve">
+    <value>Chưa soạn được bài ôn</value>
+  </data>
+  <data name="NotificationSessionReviewFailedBody" xml:space="preserve">
+    <value>Bài ôn buổi {0} chưa soạn được: {1} Bạn có thể thử lại.</value>
+    <comment>{0}: môn/tên lớp; {1}: lý do</comment>
+  </data>
 </root>
