@@ -54,6 +54,7 @@ class FocusSummary {
     this.totalXp = 0,
     this.running,
     this.garden = const [],
+    this.sessionSeconds = 1500,
   });
 
   factory fromJson(Map<String, Object?> j) => FocusSummary(
@@ -76,6 +77,7 @@ class FocusSummary {
             startedAt: DateTime.parse(m['startedAt']! as String),
           ),
     ],
+    sessionSeconds: (j['sessionSeconds'] as num?)?.toInt() ?? 1500,
   );
 
   final int completedToday;
@@ -85,6 +87,14 @@ class FocusSummary {
   final int totalXp;
   final FocusSession? running;
   final List<FocusTree> garden;
+
+  /// Độ dài một phiên mới theo máy chủ: 1500 giây; 60 khi stack local bật cờ
+  /// demo (`demo-local.sh --short-focus`).
+  final int sessionSeconds;
+
+  /// Số phút ghi trên nhãn ("Bắt đầu 25 phút"), làm tròn lên, ít nhất 1.
+  int get sessionMinutes =>
+      sessionSeconds <= 60 ? 1 : (sessionSeconds + 59) ~/ 60;
 }
 
 class FocusCompletion {

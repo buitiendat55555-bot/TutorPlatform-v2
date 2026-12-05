@@ -168,6 +168,13 @@ void main() {
         FocusStatus.wilted,
         FocusStatus.completed,
       ]);
+      // Máy chủ cũ không gửi sessionSeconds ⇒ 25 phút.
+      expect(s.sessionSeconds, 1500);
+      expect(s.sessionMinutes, 25);
+      expect(
+        FocusSummary.fromJson(const {'sessionSeconds': 60}).sessionMinutes,
+        1,
+      );
     });
   });
 
@@ -258,6 +265,23 @@ void main() {
       await tester.tap(find.text('Thử lại'));
       await tester.pumpAndSettle();
       expect(find.text('Trồng một cây trong 25 phút'), findsOneWidget);
+    });
+
+    testApp('Đợt 5: máy chủ bật cờ demo 60 giây ⇒ nhãn và đồng hồ 1 phút', (
+      tester,
+    ) async {
+      final rig = FocusRig()..repository.sessionSeconds = 60;
+      await open(tester, rig);
+      await tester.pumpAndSettle();
+      expect(find.text('Trồng một cây trong 1 phút'), findsOneWidget);
+      await tester.tap(find.text('Bắt đầu 1 phút'));
+      await tester.pumpAndSettle();
+      expect(find.text('01:00'), findsOneWidget);
+
+      rig.clock.advance(const Duration(seconds: 60));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('+15 XP'), findsOneWidget);
     });
 
     testApp('khu vườn hiện cây cũ, số liệu hôm nay', (tester) async {

@@ -30,6 +30,11 @@ public sealed record FocusCompletionDto(
 /// <summary>Một cây trong "khu vườn" (phiên đã kết thúc).</summary>
 public sealed record FocusGardenItemDto(FocusStatus Status, DateTimeOffset StartedAt);
 
+/// <summary>Tổng quan "khu vườn" của học viên.</summary>
+/// <param name="SessionSeconds">
+/// Độ dài một phiên mới theo cấu hình máy chủ: 1500 (25 phút); 60 khi stack local bật cờ demo <c>Focus:DemoMode</c>.
+/// App ghi nhãn ("Bắt đầu N phút") theo số này thay vì cố định 25.
+/// </param>
 public sealed record FocusSummaryDto(
     int CompletedToday,
     int XpSessionsLeftToday,
@@ -37,7 +42,8 @@ public sealed record FocusSummaryDto(
     int TotalMinutes,
     int TotalXp,
     FocusSessionDto? Running,
-    IReadOnlyList<FocusGardenItemDto> Garden
+    IReadOnlyList<FocusGardenItemDto> Garden,
+    int SessionSeconds
 );
 
 /// <summary>Lỗi của chế độ tập trung (<c>focus.*</c>).</summary>
@@ -85,8 +91,9 @@ internal static class FocusMapping
 // ---------- Bắt đầu ----------
 
 /// <summary>
-/// <c>POST /api/focus/sessions</c>: mở phiên 25 phút. Phiên đang chạy trước đó (app bị tắt, mở lại) bị coi là héo — mỗi
-/// người chỉ một phiên chạy (unique một phần ở CSDL chặn hai request song song).
+/// <c>POST /api/focus/sessions</c>: mở phiên 25 phút (60 giây khi stack local bật cờ demo, xem <see cref="FocusSettings"/>).
+/// Phiên đang chạy trước đó (app bị tắt, mở lại) bị coi là héo — mỗi người chỉ một phiên chạy (unique một phần ở CSDL chặn
+/// hai request song song).
 /// </summary>
 public sealed record StartFocusSessionCommand : ICommand<Result<FocusSessionDto>>;
 
@@ -326,6 +333,7 @@ public sealed class GetMyFocusQueryHandler(
     IAppDbContext db,
     IQueryExecutor executor,
     ICurrentUser currentUser,
+    FocusSettings settings,
     TimeProvider time
 ) : IQueryHandler<GetMyFocusQuery, Result<FocusSummaryDto>>
 {
@@ -383,7 +391,8 @@ public sealed class GetMyFocusQueryHandler(
             (int)(totalSeconds / 60),
             (int)totalXp,
             running is null || running.IsExpired(now) ? null : FocusMapping.ToDto(running),
-            garden
+            garden,
+            (int)settings.SessionDuration.TotalSeconds
         );
     }
 }

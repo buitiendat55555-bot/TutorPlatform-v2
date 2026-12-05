@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using TutorPlatform.Application.Focus;
+using TutorPlatform.Infrastructure;
 using TutorPlatform.Infrastructure.Persistence;
 
 namespace TutorPlatform.UnitTests.Infrastructure;
@@ -61,5 +63,50 @@ public class FocusSettingsFactoryTests
             FocusSettingsFactory.Create(Config("true"), null)
         );
         FocusSettingsFactory.Create(Config(null), null).DemoMode.ShouldBeFalse();
+    }
+
+    /// <summary>
+    /// Nối dây thật (AddInfrastructure): hosted service dựng <see cref="FocusSettings"/> lúc khởi động, nên Production bật
+    /// cờ thì host không chạy được; ngoài Production thì handler nhận phiên 60 giây.
+    /// </summary>
+    [Theory]
+    [InlineData("Production", true)]
+    [InlineData("Development", false)]
+    public void AddInfrastructure_StartupCheck_RejectsDemoModeOnlyInProduction(
+        string env,
+        bool rejected
+    )
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["ConnectionStrings:Default"] = "Host=unused",
+                    ["Focus:DemoMode"] = "true",
+                }
+            )
+            .Build();
+        var services = new ServiceCollection()
+            .AddLogging()
+            .AddSingleton<IConfiguration>(configuration)
+            .AddSingleton<IHostEnvironment>(new Env(env));
+        services.AddInfrastructure(configuration);
+        using var provider = services.BuildServiceProvider();
+
+        if (rejected)
+        {
+            Should
+                .Throw<InvalidOperationException>(() =>
+                    provider.GetServices<IHostedService>().ToList()
+                )
+                .Message.ShouldContain("Focus:DemoMode");
+        }
+        else
+        {
+            provider.GetServices<IHostedService>().ShouldNotBeEmpty();
+            provider
+                .GetRequiredService<FocusSettings>()
+                .SessionDuration.ShouldBe(TimeSpan.FromSeconds(60));
+        }
     }
 }

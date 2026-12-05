@@ -146,6 +146,7 @@ public class FocusTests(ApiFactory factory) : DatabaseTest(factory)
         var me = await MeAsync(client);
         me.GetProperty("totalCompleted").GetInt32().ShouldBe(1);
         me.GetProperty("totalMinutes").GetInt32().ShouldBe(25);
+        me.GetProperty("sessionSeconds").GetInt32().ShouldBe(1500);
         me.GetProperty("totalXp").GetInt32().ShouldBe(15);
         me.GetProperty("xpSessionsLeftToday").GetInt32().ShouldBeInRange(0, 3);
         me.GetProperty("running").ValueKind.ShouldBe(JsonValueKind.Null);
@@ -314,5 +315,37 @@ public class FocusTests(ApiFactory factory) : DatabaseTest(factory)
         s.GetProperty("endsAt").GetDateTimeOffset().ShouldBe(started.AddMinutes(25));
         s.GetProperty("durationSeconds").GetInt32().ShouldBe(1500);
         _ = await client.GetFromJsonAsync<JsonElement>("/api/focus/me", Ct);
+    }
+
+    /// <summary>
+    /// Đợt 5 — cờ demo của stack local (<c>Focus:DemoMode</c>, demo-local.sh <c>--short-focus</c>): phiên 60 giây, cùng
+    /// quy tắc (sớm ⇒ 409, đủ giờ ⇒ +15 XP). Môi trường test là "Testing" nên cờ được phép; Production bị chặn (unit test).
+    /// </summary>
+    [Fact]
+    public async Task DemoMode_SessionLasts60Seconds_SameRules()
+    {
+        using var demo = Factory.WithWebHostBuilder(b => b.UseSetting("Focus:DemoMode", "true"));
+        using var student = await StudentClientAsync();
+        using var client = demo.CreateClient();
+        client.DefaultRequestHeaders.Authorization = student.DefaultRequestHeaders.Authorization;
+        // App đọc độ dài phiên từ /api/focus/me để ghi nhãn "Bắt đầu 1 phút".
+        var me = await client.GetFromJsonAsync<JsonElement>("/api/focus/me", Ct);
+        me.GetProperty("sessionSeconds").GetInt32().ShouldBe(60);
+
+        using var r = await client.PostAsync("/api/focus/sessions", null, Ct);
+        var s = await OkAsync(r);
+        s.GetProperty("durationSeconds").GetInt32().ShouldBe(60);
+        var started = s.GetProperty("startedAt").GetDateTimeOffset();
+        s.GetProperty("endsAt").GetDateTimeOffset().ShouldBe(started.AddSeconds(60));
+        var id = s.GetProperty("id").GetGuid();
+
+        Advance(TimeSpan.FromSeconds(30));
+        using var early = await CompleteAsync(client, id);
+        await ProblemAsync(early, HttpStatusCode.Conflict, "focus.too_early");
+
+        Advance(TimeSpan.FromSeconds(30));
+        using var done = await CompleteAsync(client, id);
+        (await OkAsync(done)).GetProperty("xpAwarded").GetInt32().ShouldBe(15);
+        (await XpRowsAsync()).ShouldBe(1);
     }
 }

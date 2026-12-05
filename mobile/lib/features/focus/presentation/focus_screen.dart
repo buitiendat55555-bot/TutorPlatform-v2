@@ -150,7 +150,10 @@ class _Idle extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        Text(l10n.focusHeadline, style: theme.textTheme.headlineSmall),
+        Text(
+          l10n.focusHeadline(sum.sessionMinutes),
+          style: theme.textTheme.headlineSmall,
+        ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           l10n.focusIntro,
@@ -164,7 +167,7 @@ class _Idle extends StatelessWidget {
         FilledButton.icon(
           onPressed: state.busy ? null : onStart,
           icon: const Icon(AppIcons.timer, size: 20),
-          label: Text(l10n.focusStart),
+          label: Text(l10n.focusStart(sum.sessionMinutes)),
         ),
         if (state.error != null) ...[
           const SizedBox(height: AppSpacing.sm),

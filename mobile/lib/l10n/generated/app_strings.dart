@@ -8313,11 +8313,11 @@ abstract class AppStrings {
   /// **'Học tập trung'**
   String get focusTitle;
 
-  /// No description provided for @focusHeadline.
+  /// Số phút lấy từ máy chủ (25; 1 khi stack demo bật --short-focus).
   ///
   /// In vi, this message translates to:
-  /// **'Trồng một cây trong 25 phút'**
-  String get focusHeadline;
+  /// **'Trồng một cây trong {minutes} phút'**
+  String focusHeadline(int minutes);
 
   /// No description provided for @focusIntro.
   ///
@@ -8358,8 +8358,8 @@ abstract class AppStrings {
   /// No description provided for @focusStart.
   ///
   /// In vi, this message translates to:
-  /// **'Bắt đầu 25 phút'**
-  String get focusStart;
+  /// **'Bắt đầu {minutes} phút'**
+  String focusStart(int minutes);
 
   /// No description provided for @focusGarden.
   ///

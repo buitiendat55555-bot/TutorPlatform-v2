@@ -14,6 +14,9 @@ class FakeFocusRepository implements FocusRepository {
   int xpLeft;
   int totalMinutes = 0;
   int totalXp = 0;
+
+  /// Độ dài phiên theo "máy chủ" (60 = cờ demo của stack local).
+  int sessionSeconds = 1500;
   FocusSession? running;
   final wilted = <String>[];
   final completed = <String>[];
@@ -37,6 +40,7 @@ class FakeFocusRepository implements FocusRepository {
       totalXp: totalXp,
       running: running,
       garden: garden,
+      sessionSeconds: sessionSeconds,
     );
   }
 
@@ -47,7 +51,7 @@ class FakeFocusRepository implements FocusRepository {
       id: 'f-${++_seq}',
       status: FocusStatus.running,
       startedAt: now,
-      durationSeconds: 1500,
+      durationSeconds: sessionSeconds,
     );
   }
 

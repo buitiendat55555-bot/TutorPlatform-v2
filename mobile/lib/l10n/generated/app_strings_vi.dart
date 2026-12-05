@@ -4726,7 +4726,9 @@ class AppStringsVi extends AppStrings {
   String get focusTitle => 'Học tập trung';
 
   @override
-  String get focusHeadline => 'Trồng một cây trong 25 phút';
+  String focusHeadline(int minutes) {
+    return 'Trồng một cây trong $minutes phút';
+  }
 
   @override
   String get focusIntro =>
@@ -4751,7 +4753,9 @@ class AppStringsVi extends AppStrings {
       'Hôm nay đã đủ phiên tính XP; bạn vẫn trồng cây được.';
 
   @override
-  String get focusStart => 'Bắt đầu 25 phút';
+  String focusStart(int minutes) {
+    return 'Bắt đầu $minutes phút';
+  }
 
   @override
   String get focusGarden => 'Khu vườn của bạn';
