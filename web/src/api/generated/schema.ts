@@ -3316,6 +3316,7 @@ export interface components {
             answer: string;
             /** Format: int64 */
             durationMs: number | string;
+            answerChecked: boolean;
         };
         HomeworkHintsRequest: {
             problem: null | string;
