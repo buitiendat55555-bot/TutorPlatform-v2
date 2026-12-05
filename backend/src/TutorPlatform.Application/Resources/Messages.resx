@@ -821,6 +821,9 @@
   <data name="GroupClassClosed" xml:space="preserve">
     <value>Lớp đã huỷ hoặc đã kết thúc.</value>
   </data>
+  <data name="GroupClassLeaveInRoom" xml:space="preserve">
+    <value>Bạn đang ở trong phòng học của lớp này. Hãy rời phòng rồi mới huỷ chỗ.</value>
+  </data>
   <data name="GroupClassStarted" xml:space="preserve">
     <value>Lớp đã bắt đầu, không thể đặt hoặc huỷ chỗ nữa.</value>
   </data>

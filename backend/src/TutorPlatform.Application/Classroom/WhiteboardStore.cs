@@ -93,6 +93,9 @@ public interface IWhiteboardStore
 {
     bool HasRoom(Guid sessionId);
 
+    /// <summary>Người dùng còn ít nhất một kết nối trong phòng (chặn huỷ chỗ lớp nhóm khi đang ngồi trong lớp — Đợt 9).</summary>
+    bool IsPresent(Guid sessionId, Guid userId);
+
     /// <summary>
     /// Vào phòng (tạo phòng nếu chưa có, nạp <paramref name="initialStrokes"/> — thường từ ảnh chụp mới nhất — chỉ khi
     /// phòng vừa được tạo; <c>null</c> ⇒ phòng tạo ra ở trạng thái "chờ nạp", xem <see cref="JoinRoomResult.NeedsSeed"/>).
@@ -222,6 +225,19 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
     public int MaxBoardBytes => _settings.MaxSnapshotBytes - SnapshotEnvelopeBytes;
 
     public bool HasRoom(Guid sessionId) => _rooms.ContainsKey(sessionId);
+
+    public bool IsPresent(Guid sessionId, Guid userId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return false;
+        }
+
+        lock (room.Gate)
+        {
+            return room.Participants.Values.Any(p => p.UserId == userId);
+        }
+    }
 
     public JoinRoomResult Join(
         Guid sessionId,

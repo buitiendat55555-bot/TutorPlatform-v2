@@ -321,6 +321,58 @@ public class GroupClassTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Leave_WhileInRoom_Is409_SeatNotFreed_NoFifthStudent_AfterLeavingRoom_Ok()
+    {
+        // Đợt 9: trước đây học viên vào phòng (mở 15 phút trước giờ) rồi huỷ chỗ vẫn ở lại phòng; chỗ trống được người
+        // khác đặt ⇒ phòng có nhiều học viên hơn sức chứa.
+        var start = _s.Start();
+        var id = (await CreateAsync(start, capacity: 2)).GetProperty("id").GetGuid();
+        var lan = await _s.StudentAsync("Lan");
+        var minh = await _s.StudentAsync("Minh");
+        var third = await _s.StudentAsync("Người thứ ba");
+        await EnrollAsync(id, lan);
+        await EnrollAsync(id, minh);
+        MoveTo(start.AddMinutes(-5));
+
+        await using (var hub = await HubAsync(_s.StudentToken(lan)))
+        {
+            await JoinAsync(hub, id);
+            await PaymentScenario.ShouldBeProblemAsync(
+                await _s.SendAsync(HttpMethod.Delete, $"{Api}/{id}/enroll", _s.StudentToken(lan)),
+                HttpStatusCode.Conflict,
+                "group_class.in_room"
+            );
+            await PaymentScenario.ShouldBeProblemAsync(
+                await EnrollRawAsync(id, third),
+                HttpStatusCode.Conflict,
+                "group_class.full"
+            );
+        }
+
+        // Rời phòng (ngắt kết nối) rồi huỷ chỗ: được; người thứ ba mới đặt được chỗ.
+        // Ngắt kết nối được xử lý bất đồng bộ phía máy chủ ⇒ thử lại tới khi phòng ghi nhận đã rời.
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        HttpResponseMessage left;
+        while (true)
+        {
+            left = await _s.SendAsync(
+                HttpMethod.Delete,
+                $"{Api}/{id}/enroll",
+                _s.StudentToken(lan)
+            );
+            if (left.IsSuccessStatusCode || DateTime.UtcNow > deadline)
+            {
+                break;
+            }
+
+            await Task.Delay(50, Ct);
+        }
+
+        await PaymentScenario.ShouldSucceedAsync(left);
+        await EnrollAsync(id, third);
+    }
+
+    [Fact]
     public async Task Room_OneTutorTwoStudents_Members_MeshSignals_Reactions_LowerHand()
     {
         var start = _s.Start();

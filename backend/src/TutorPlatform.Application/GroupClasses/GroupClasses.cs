@@ -2,6 +2,7 @@ using FluentValidation;
 using Mediator;
 using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Bookings.Abstractions;
+using TutorPlatform.Application.Classroom;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Paging;
 using TutorPlatform.Application.Common.Results;
@@ -46,6 +47,10 @@ public static class GroupClassErrors
 
     public static Error AlreadyEnrolled { get; } =
         Error.Conflict("group_class.already_enrolled", Messages.GroupClassAlreadyEnrolled);
+
+    /// <summary>Đợt 9: huỷ chỗ khi đang trong phòng ⇒ chỗ trống cho người khác mà mình vẫn ở lại (phòng vượt sức chứa).</summary>
+    public static Error InRoom { get; } =
+        Error.Conflict("group_class.in_room", Messages.GroupClassLeaveInRoom);
 
     public static Error NotEnrolled { get; } =
         Error.Conflict("group_class.not_enrolled", Messages.GroupClassNotEnrolled);
@@ -453,6 +458,7 @@ public sealed class LeaveGroupClassCommandHandler(
     IAppDbContext db,
     IGroupClassRepository repository,
     ICurrentUser currentUser,
+    IWhiteboardStore rooms,
     TimeProvider time
 ) : ICommandHandler<LeaveGroupClassCommand, Result>
 {
@@ -471,6 +477,12 @@ public sealed class LeaveGroupClassCommandHandler(
         if (groupClass is null || !groupClass.IsMember(userId))
         {
             return GroupClassErrors.NotFound;
+        }
+
+        // Phòng lớp nhóm dùng id lớp làm id phòng (ClassroomAccess).
+        if (rooms.IsPresent(groupClass.Id, userId))
+        {
+            return GroupClassErrors.InRoom;
         }
 
         var outcome = groupClass.Leave(userId, time.GetUtcNow());
