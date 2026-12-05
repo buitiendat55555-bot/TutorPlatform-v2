@@ -22,8 +22,8 @@ class StageSwitcher extends StatelessWidget {
       duration: duration,
       switchInCurve: SoftPageTransitionsBuilder.easing,
       switchOutCurve: Curves.easeOut,
-      // Bước cũ mờ đi tại chỗ, bước mới đè lên: không nhảy bố cục. `passthrough`
-      // giữ nguyên ràng buộc của cha (không nới chiều ngang ⇒ không lệch trái).
+      // Bước cũ mờ đi tại chỗ, bước mới đè lên: không nhảy bố cục.
+      // `passthrough` giữ nguyên ràng buộc của cha như khi không có hiệu ứng.
       layoutBuilder: (current, previous) => Stack(
         alignment: Alignment.topCenter,
         fit: StackFit.passthrough,

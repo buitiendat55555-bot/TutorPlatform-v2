@@ -186,6 +186,8 @@ class _FlashcardViewState extends ConsumerState<FlashcardView>
     ),
     _Mode.finished => _Rest(
       title: context.l10n.aiCardDone('${_known.length}', '${_queue.length}'),
+      known: _known.length,
+      total: _queue.length,
       body: _nextDueText(context),
       primaryLabel: _missed.isEmpty
           ? null
@@ -506,9 +508,15 @@ class _Rest extends StatelessWidget {
     this.onPrimary,
     this.secondaryLabel,
     this.onSecondary,
+    this.known,
+    this.total,
   });
 
   final String title;
+
+  /// Có cả hai ⇒ vòng "đã nhớ x/y" thay cho biểu tượng (màn tổng kết).
+  final int? known;
+  final int? total;
   final String body;
   final String? primaryLabel;
   final VoidCallback? onPrimary;
@@ -525,7 +533,12 @@ class _Rest extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(AppIcons.cards, size: 40, color: theme.colorScheme.primary),
+            if (known != null && total != null && total! > 0)
+              Center(
+                child: _KnownRing(known: known!, total: total!),
+              )
+            else
+              Icon(AppIcons.cards, size: 40, color: theme.colorScheme.primary),
             const SizedBox(height: AppSpacing.md),
             Text(
               title,
@@ -583,4 +596,52 @@ class _CardSkeleton extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Vòng "đã nhớ x/y" ở màn tổng kết: cung `primary` chạy từ 0 tới tỉ lệ nhớ
+/// trong 400ms (đứng yên nếu "giảm chuyển động"), số ở giữa dùng chữ số đều.
+class _KnownRing extends StatelessWidget {
+  const new({required this.known, required this.total});
+
+  final int known;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ratio = (known / total).clamp(0.0, 1.0);
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      label: '$known/$total',
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: 112,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: reduce ? ratio : 0, end: ratio),
+          duration: const Duration(milliseconds: 400),
+          curve: const Cubic(0.2, 0.8, 0.2, 1),
+          builder: (context, value, _) => Stack(
+            fit: StackFit.expand,
+            children: [
+              CircularProgressIndicator(
+                value: value,
+                strokeWidth: 8,
+                strokeCap: StrokeCap.round,
+                color: theme.colorScheme.primary,
+                backgroundColor: theme.colorScheme.outlineVariant,
+              ),
+              Center(
+                child: Text(
+                  '$known/$total',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

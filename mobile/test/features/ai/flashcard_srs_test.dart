@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/features/ai/data/flashcard_memory_store.dart';
@@ -118,6 +119,16 @@ void main() {
       await swipe(tester, 'sin² + cos² =', 300);
 
       expect(find.text('Đã xem hết bộ thẻ: nhớ 2/3'), findsOneWidget);
+      // Đợt 5: vòng tiến độ "đã nhớ" thay biểu tượng chung.
+      expect(find.text('2/3'), findsOneWidget);
+      expect(
+        tester
+            .widget<CircularProgressIndicator>(
+              find.byType(CircularProgressIndicator),
+            )
+            .value,
+        closeTo(2 / 3, 0.001),
+      );
       expect(find.text('Ôn lại 1 thẻ chưa nhớ'), findsOneWidget);
       expect(rig.haptics.where((h) => h == SwipeHaptic.commit), hasLength(3));
       expect(rig.haptics, contains(SwipeHaptic.threshold));

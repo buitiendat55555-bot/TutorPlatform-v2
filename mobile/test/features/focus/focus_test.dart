@@ -189,7 +189,7 @@ void main() {
       await tester.tap(find.text('Bắt đầu 25 phút'));
       await tester.pumpAndSettle();
       expect(find.text('25:00'), findsOneWidget);
-      // Đợt 5: chuyển bước không được làm nội dung lệch trái (lỗi thấy trên máy ảo).
+      // Đợt 5: đồng hồ phải nằm giữa màn (lỗi lệch trái thấy trên máy ảo).
       final width =
           tester.view.physicalSize.width / tester.view.devicePixelRatio;
       expect(tester.getCenter(find.text('25:00')).dx, closeTo(width / 2, 1));
