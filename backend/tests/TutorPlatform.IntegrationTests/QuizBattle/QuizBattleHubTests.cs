@@ -601,7 +601,12 @@ public class QuizBattleHubTests(ApiFactory factory) : QuizBattleTestBase(factory
         var engine = Factory.Services.GetRequiredService<QuizBattleEngine>();
         var alice = await StudentAsync();
         var ticket = await CreateMatchAsync(alice);
-        await using var a = await ConnectAsync(alice);
+        // Token 1 giờ: token thường (15 phút) hết hạn khi tiến 16 phút ⇒ hub đóng kết nối, chạy đua với MatchFinished (CI chập chờn).
+        await using var a = await HubClient.ConnectAsync(
+            Factory,
+            QuizBattleHub.Path,
+            HubClient.StudentTokenValidFor(Factory, alice.Id, TimeSpan.FromHours(1))
+        );
         await JoinMatchAsync(a, IdOf(ticket));
         var before = engine.RoomCount;
         before.ShouldBeGreaterThan(0);

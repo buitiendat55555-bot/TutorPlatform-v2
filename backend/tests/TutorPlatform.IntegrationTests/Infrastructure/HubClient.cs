@@ -156,8 +156,25 @@ public sealed class HubClient : IAsyncDisposable
             .Token;
     }
 
+    /// <summary>
+    /// Token học viên còn hạn <paramref name="lifetime"/> — cho test tiến đồng hồ giả quá 15 phút mà vẫn giữ kết nối hub
+    /// (hub bật CloseOnAuthenticationExpiration: token thường hết hạn thì kết nối bị đóng, chạy đua với sự kiện cần chờ).
+    /// </summary>
+    public static string StudentTokenValidFor(ApiFactory factory, Guid userId, TimeSpan lifetime) =>
+        SignedStudentToken(factory, userId, factory.Time.GetUtcNow() + lifetime);
+
     /// <summary>Token ký đúng khoá nhưng đã hết hạn từ <paramref name="expiredFor"/> trước (vượt lệch đồng hồ cho phép).</summary>
     public static string ExpiredTokenFor(ApiFactory factory, Guid userId, TimeSpan expiredFor)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return SignedStudentToken(factory, userId, factory.Time.GetUtcNow().Subtract(expiredFor));
+    }
+
+    private static string SignedStudentToken(
+        ApiFactory factory,
+        Guid userId,
+        DateTimeOffset expires
+    )
     {
         ArgumentNullException.ThrowIfNull(factory);
         var jwt = factory.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
@@ -174,7 +191,7 @@ public sealed class HubClient : IAsyncDisposable
                 },
                 IssuedAt = now.AddHours(-1).UtcDateTime,
                 NotBefore = now.AddHours(-1).UtcDateTime,
-                Expires = now.Subtract(expiredFor).UtcDateTime,
+                Expires = expires.UtcDateTime,
                 SigningCredentials = new SigningCredentials(
                     JwtTokenService.CreateSigningKey(jwt.SigningKey),
                     SecurityAlgorithms.HmacSha256
