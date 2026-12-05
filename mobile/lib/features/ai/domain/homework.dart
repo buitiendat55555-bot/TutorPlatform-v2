@@ -61,8 +61,8 @@ class HomeworkHints {
   final String answer;
   final int durationMs;
 
-  /// Đợt 6: máy chủ đã giải lại bằng máy tính và thế số kiểm tra đáp số. Máy
-  /// chủ cũ (thiếu trường) ⇒ `false` (chưa kiểm).
+  /// Đợt 6–7: máy chủ đã giải lại bằng máy tính, thế số kiểm tra và đối chiếu
+  /// từng câu dữ kiện của đề. Máy chủ cũ (thiếu trường) ⇒ `false` (chưa kiểm).
   final bool answerChecked;
 }
 

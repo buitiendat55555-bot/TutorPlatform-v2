@@ -279,6 +279,11 @@ const Map<String, String> errorCodeMessages = {
       'Chưa có nguồn để tạo nội dung. Chọn tài liệu hoặc nhập chủ đề.',
   'ai.study_share_not_allowed': 'Bạn không thể chia sẻ nội dung này.',
   'ai.study_not_a_quiz': 'Nội dung này không phải bài trắc nghiệm.',
+  'ai.review_not_ended':
+      'Buổi học chưa kết thúc. Hết giờ học rồi mới tạo bài ôn được.',
+  'ai.review_no_lecture':
+      'Buổi này chưa có lời giảng được ghi lại nên trợ giảng chưa có gì '
+      'để soạn bài ôn.',
   'ai.quiz_answers_invalid': 'Câu trả lời chưa hợp lệ.',
   'ai.audio_invalid_format': 'Bản ghi âm không đúng định dạng.',
   'ai.audio_too_long': 'Bản ghi âm dài quá 60 giây.',

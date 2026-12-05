@@ -8058,13 +8058,13 @@ abstract class AppStrings {
   /// No description provided for @hwAnswerChecked.
   ///
   /// In vi, this message translates to:
-  /// **'Máy đã giải lại và thế số kiểm tra đáp số này.'**
+  /// **'Máy đã giải lại, thế số vào từng câu của đề và kiểm tra đáp số này.'**
   String get hwAnswerChecked;
 
   /// No description provided for @hwAnswerUnchecked.
   ///
   /// In vi, this message translates to:
-  /// **'Đáp án do trợ giảng soạn, chưa được máy kiểm tra: bạn thử thế lại nhé.'**
+  /// **'Em hãy tự kiểm tra lại: thế đáp số vào từng câu của đề xem có khớp không. Máy chưa chắc cách lập này đúng đề.'**
   String get hwAnswerUnchecked;
 
   /// No description provided for @hwTook.
@@ -8648,6 +8648,138 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Gia Sư Việt'**
   String get widgetSignedOutDetail;
+
+  /// No description provided for @lessonReviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn lại buổi học'**
+  String get lessonReviewTitle;
+
+  /// No description provided for @lessonReviewHeadline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn lại buổi học này'**
+  String get lessonReviewHeadline;
+
+  /// No description provided for @lessonReviewIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đọc lời giảng đã ghi trong buổi (chép bằng Whisper) và bản tóm tắt, rồi soạn thẻ ghi nhớ và vài câu trắc nghiệm để bạn ôn trong năm phút.'**
+  String get lessonReviewIntro;
+
+  /// No description provided for @lessonReviewGetCards.
+  ///
+  /// In vi, this message translates to:
+  /// **'5–10 thẻ ghi nhớ'**
+  String get lessonReviewGetCards;
+
+  /// No description provided for @lessonReviewGetQuiz.
+  ///
+  /// In vi, this message translates to:
+  /// **'3–5 câu trắc nghiệm'**
+  String get lessonReviewGetQuiz;
+
+  /// No description provided for @lessonReviewPrivacy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ dùng nội dung của buổi học này, chạy trên máy chủ của lớp, không gửi ra ngoài.'**
+  String get lessonReviewPrivacy;
+
+  /// No description provided for @lessonReviewCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bài ôn từ buổi này'**
+  String get lessonReviewCreate;
+
+  /// No description provided for @lessonReviewGenerating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang soạn bài ôn…'**
+  String get lessonReviewGenerating;
+
+  /// No description provided for @lessonReviewGeneratingHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thường mất 1–3 phút: soạn thẻ ghi nhớ trước, rồi đến câu hỏi.'**
+  String get lessonReviewGeneratingHint;
+
+  /// No description provided for @lessonReviewStepRead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc lời giảng và tóm tắt buổi học'**
+  String get lessonReviewStepRead;
+
+  /// No description provided for @lessonReviewStepCards.
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn thẻ ghi nhớ'**
+  String get lessonReviewStepCards;
+
+  /// No description provided for @lessonReviewStepQuiz.
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn câu hỏi trắc nghiệm'**
+  String get lessonReviewStepQuiz;
+
+  /// No description provided for @lessonReviewReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài ôn đã sẵn sàng'**
+  String get lessonReviewReady;
+
+  /// No description provided for @lessonReviewReadyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn trong {seconds} giây từ chính buổi học của bạn.'**
+  String lessonReviewReadyBody(int seconds);
+
+  /// No description provided for @lessonReviewCards.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} thẻ ghi nhớ'**
+  String lessonReviewCards(int count);
+
+  /// No description provided for @lessonReviewCardsAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lật thẻ ôn ngay'**
+  String get lessonReviewCardsAction;
+
+  /// No description provided for @lessonReviewQuiz.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu trắc nghiệm'**
+  String lessonReviewQuiz(int count);
+
+  /// No description provided for @lessonReviewQuizAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm bài'**
+  String get lessonReviewQuizAction;
+
+  /// No description provided for @lessonReviewQuizMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần này trợ giảng chưa soạn được câu hỏi đạt yêu cầu. Bạn vẫn ôn được bằng thẻ ghi nhớ.'**
+  String get lessonReviewQuizMissing;
+
+  /// No description provided for @lessonReviewSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả hai đã lưu trong Nội dung ôn tập.'**
+  String get lessonReviewSaved;
+
+  /// No description provided for @lessonReviewOpenStudy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem nội dung ôn tập'**
+  String get lessonReviewOpenStudy;
+
+  /// No description provided for @lessonReviewEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bài ôn từ buổi này'**
+  String get lessonReviewEntry;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

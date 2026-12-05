@@ -28,6 +28,9 @@ public sealed record GenerateAiFlashcardsRequest(
 /// <summary>Body tóm tắt buổi học.</summary>
 public sealed record SummarizeAiSessionRequest(Guid BookingId, Guid? SessionId);
 
+/// <summary>Body "Tạo bài ôn từ buổi này": id buổi 1-1 hoặc id lớp học nhóm.</summary>
+public sealed record CreateAiSessionReviewRequest(Guid SessionId);
+
 /// <summary>Body lập kế hoạch học tập.</summary>
 public sealed record CreateAiStudyPlanRequest(
     string? Goal,
@@ -156,6 +159,30 @@ public sealed class AiStudyEndpoints : IEndpointGroup
                 "Lập kế hoạch học tập (goal <= 500 ký tự, weeks 1-12, hoursPerWeek 1-20, subjectId?) kèm mục tiêu hồ sơ và giờ học sắp tới (chỉ môn + giờ)."
             )
             .WithGenerateResponses();
+
+        group
+            .MapPost(
+                "/session-reviews",
+                async (
+                    CreateAiSessionReviewRequest request,
+                    ISender sender,
+                    CancellationToken ct
+                ) =>
+                    (
+                        await sender.Send(new GenerateSessionReviewCommand(request.SessionId), ct)
+                    ).ToHttpResult(dto =>
+                        TypedResults.Created($"{GroupPath}/study-items/{dto.Flashcards.Id}", dto)
+                    )
+            )
+            .RequireAuthorization(Policies.Student)
+            .WithMaxRequestBodySize(1024)
+            .RequireRateLimiting(RateLimiting.AiGeneratePolicy)
+            .WithName("CreateAiSessionReview")
+            .WithSummary(
+                "Bài ôn sau buổi học (học viên): từ lời giảng đã chép + tóm tắt tự động, AI soạn 8 thẻ ghi nhớ rồi 4 câu trắc nghiệm (quiz null nếu không soạn đạt)."
+                    + " Không phải học viên của buổi => 404; buổi chưa hết giờ => 409 ai.review_not_ended; chưa có lời giảng/tóm tắt => 400 ai.review_no_lecture. Chậm (1-3 phút)."
+            )
+            .WithGenerateResponses<SessionReviewDto>();
     }
 
     private static void MapTutorRecommendations(RouteGroupBuilder group) =>
@@ -316,8 +343,11 @@ public sealed class AiStudyEndpoints : IEndpointGroup
 internal static class AiStudyEndpointDocs
 {
     public static RouteHandlerBuilder WithGenerateResponses(this RouteHandlerBuilder builder) =>
+        builder.WithGenerateResponses<StudyItemDto>();
+
+    public static RouteHandlerBuilder WithGenerateResponses<T>(this RouteHandlerBuilder builder) =>
         builder
-            .Produces<StudyItemDto>(StatusCodes.Status201Created)
+            .Produces<T>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)

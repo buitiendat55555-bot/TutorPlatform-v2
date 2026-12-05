@@ -4580,11 +4580,11 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get hwAnswerChecked =>
-      'Máy đã giải lại và thế số kiểm tra đáp số này.';
+      'Máy đã giải lại, thế số vào từng câu của đề và kiểm tra đáp số này.';
 
   @override
   String get hwAnswerUnchecked =>
-      'Đáp án do trợ giảng soạn, chưa được máy kiểm tra: bạn thử thế lại nhé.';
+      'Em hãy tự kiểm tra lại: thế đáp số vào từng câu của đề xem có khớp không. Máy chưa chắc cách lập này đúng đề.';
 
   @override
   String hwTook(String seconds) {
@@ -4936,4 +4936,80 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get widgetSignedOutDetail => 'Gia Sư Việt';
+
+  @override
+  String get lessonReviewTitle => 'Ôn lại buổi học';
+
+  @override
+  String get lessonReviewHeadline => 'Ôn lại buổi học này';
+
+  @override
+  String get lessonReviewIntro =>
+      'Trợ giảng đọc lời giảng đã ghi trong buổi (chép bằng Whisper) và bản tóm tắt, rồi soạn thẻ ghi nhớ và vài câu trắc nghiệm để bạn ôn trong năm phút.';
+
+  @override
+  String get lessonReviewGetCards => '5–10 thẻ ghi nhớ';
+
+  @override
+  String get lessonReviewGetQuiz => '3–5 câu trắc nghiệm';
+
+  @override
+  String get lessonReviewPrivacy =>
+      'Chỉ dùng nội dung của buổi học này, chạy trên máy chủ của lớp, không gửi ra ngoài.';
+
+  @override
+  String get lessonReviewCreate => 'Tạo bài ôn từ buổi này';
+
+  @override
+  String get lessonReviewGenerating => 'Trợ giảng đang soạn bài ôn…';
+
+  @override
+  String get lessonReviewGeneratingHint =>
+      'Thường mất 1–3 phút: soạn thẻ ghi nhớ trước, rồi đến câu hỏi.';
+
+  @override
+  String get lessonReviewStepRead => 'Đọc lời giảng và tóm tắt buổi học';
+
+  @override
+  String get lessonReviewStepCards => 'Soạn thẻ ghi nhớ';
+
+  @override
+  String get lessonReviewStepQuiz => 'Soạn câu hỏi trắc nghiệm';
+
+  @override
+  String get lessonReviewReady => 'Bài ôn đã sẵn sàng';
+
+  @override
+  String lessonReviewReadyBody(int seconds) {
+    return 'Soạn trong $seconds giây từ chính buổi học của bạn.';
+  }
+
+  @override
+  String lessonReviewCards(int count) {
+    return '$count thẻ ghi nhớ';
+  }
+
+  @override
+  String get lessonReviewCardsAction => 'Lật thẻ ôn ngay';
+
+  @override
+  String lessonReviewQuiz(int count) {
+    return '$count câu trắc nghiệm';
+  }
+
+  @override
+  String get lessonReviewQuizAction => 'Làm bài';
+
+  @override
+  String get lessonReviewQuizMissing =>
+      'Lần này trợ giảng chưa soạn được câu hỏi đạt yêu cầu. Bạn vẫn ôn được bằng thẻ ghi nhớ.';
+
+  @override
+  String get lessonReviewSaved => 'Cả hai đã lưu trong Nội dung ôn tập.';
+
+  @override
+  String get lessonReviewOpenStudy => 'Xem nội dung ôn tập';
+
+  @override
+  String get lessonReviewEntry => 'Tạo bài ôn từ buổi này';
 }

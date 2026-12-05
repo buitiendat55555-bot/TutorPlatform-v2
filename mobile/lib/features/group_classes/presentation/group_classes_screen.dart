@@ -17,6 +17,7 @@ import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/join_class_button.dart';
+import 'package:tutorplatform/features/bookings/presentation/widgets/session_review_entry.dart';
 import 'package:tutorplatform/features/group_classes/data/group_classes_api.dart';
 import 'package:tutorplatform/features/group_classes/presentation/create_group_class_sheet.dart';
 import 'package:tutorplatform/features/group_classes/presentation/group_classes_providers.dart';
@@ -360,6 +361,9 @@ class _GroupClassCardState extends ConsumerState<GroupClassCard> {
               children: actions,
             ),
           ],
+          // Đợt 7: lớp đã xong ⇒ học viên tạo bài ôn từ lời giảng của buổi.
+          if (!g.cancelled && g.myRole == 'Student' && !now.isBefore(g.endsAt))
+            SessionReviewEntry(sessionId: g.id, title: g.title),
         ],
       ),
     );

@@ -93,6 +93,14 @@ public static class AiErrors
     public static Error StudyNoSource { get; } =
         Error.Validation("ai.study_no_source", Messages.AiStudyNoSource);
 
+    /// <summary>Đợt 7: tạo bài ôn khi buổi học chưa hết giờ.</summary>
+    public static Error ReviewNotEnded { get; } =
+        Error.Conflict("ai.review_not_ended", Messages.AiReviewNotEnded);
+
+    /// <summary>Đợt 7: buổi chưa có lời giảng chép lại lẫn bản tóm tắt.</summary>
+    public static Error ReviewNoLecture { get; } =
+        Error.Validation("ai.review_no_lecture", Messages.AiReviewNoLecture);
+
     public static Error StudyShareNotAllowed { get; } =
         Error.Forbidden("ai.study_share_not_allowed", Messages.AiStudyShareNotAllowed);
 

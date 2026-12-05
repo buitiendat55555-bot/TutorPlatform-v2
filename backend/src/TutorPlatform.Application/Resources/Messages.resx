@@ -1076,6 +1076,24 @@
   <data name="AiStudyItemNotFound" xml:space="preserve">
     <value>Không tìm thấy nội dung học tập này.</value>
   </data>
+  <data name="AiReviewSessionRequired" xml:space="preserve">
+    <value>Thiếu buổi học cần tạo bài ôn.</value>
+  </data>
+  <data name="AiReviewNotEnded" xml:space="preserve">
+    <value>Buổi học chưa kết thúc. Hết giờ học rồi mới tạo bài ôn được.</value>
+  </data>
+  <data name="AiReviewNoLecture" xml:space="preserve">
+    <value>Buổi này chưa có lời giảng được ghi lại nên trợ giảng chưa có gì để soạn bài ôn.</value>
+  </data>
+  <data name="AiReviewSummarySourceTitle" xml:space="preserve">
+    <value>Tóm tắt buổi học (tự động)</value>
+  </data>
+  <data name="AiReviewTitleFlashcards" xml:space="preserve">
+    <value>Thẻ ôn buổi học</value>
+  </data>
+  <data name="AiReviewTitleQuiz" xml:space="preserve">
+    <value>Quiz ôn buổi học</value>
+  </data>
   <data name="AiStudyNoSource" xml:space="preserve">
     <value>Hãy chọn tài liệu, buổi học có tài liệu/ghi chú hoặc nhập chủ đề để trợ giảng có cơ sở tạo nội dung.</value>
   </data>

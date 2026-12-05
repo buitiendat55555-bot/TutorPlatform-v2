@@ -215,11 +215,13 @@ void main() {
       expect(haptics, greaterThanOrEqualTo(6));
       // Đợt 6: đáp số đã được máy thế lại kiểm tra.
       await tester.scrollUntilVisible(
-        find.text('Máy đã giải lại và thế số kiểm tra đáp số này.'),
+        find.text(
+          'Máy đã giải lại, thế số vào từng câu của đề và kiểm tra đáp số này.',
+        ),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.textContaining('chưa được máy kiểm tra'), findsNothing);
+      expect(find.textContaining('Em hãy tự kiểm tra lại'), findsNothing);
       await tester.scrollUntilVisible(
         find.textContaining('soạn trong 31 giây'),
         200,
@@ -364,12 +366,14 @@ void main() {
       await tester.tap(find.text('Xem đáp án'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.textContaining('chưa được máy kiểm tra'),
+        find.textContaining('Em hãy tự kiểm tra lại'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       expect(
-        find.text('Máy đã giải lại và thế số kiểm tra đáp số này.'),
+        find.text(
+          'Máy đã giải lại, thế số vào từng câu của đề và kiểm tra đáp số này.',
+        ),
         findsNothing,
       );
     });

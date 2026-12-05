@@ -14,6 +14,7 @@ import 'package:tutorplatform/features/ai/presentation/ai_thread_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/document_viewer_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/documents_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/homework_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/session_review_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_item_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_items_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/tutor_match_screen.dart';
@@ -162,6 +163,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.aiHomework,
         builder: (context, state) => const HomeworkScreen(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.sessionReview}/:sessionId',
+        builder: (context, state) => SessionReviewScreen(
+          sessionId: state.pathParameters['sessionId']!,
+          title: state.uri.queryParameters['title'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.aiStudy,

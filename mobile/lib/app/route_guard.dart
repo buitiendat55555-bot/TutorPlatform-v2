@@ -37,6 +37,15 @@ abstract final class AppRoutes {
   static const aiStudy = '/tro-giang/on-tap';
   static const aiHomework = '/tro-giang/chup-bai';
   static const aiVoice = '/tro-giang/hoi-bang-giong';
+
+  /// Bài ôn từ một buổi học đã xong (Đợt 7): `sessionId` là buổi 1-1 hoặc
+  /// lớp nhóm; `title` chỉ để hiển thị (môn · ngày).
+  static const sessionReview = '/on-buoi-hoc';
+
+  static String sessionReviewOf(String sessionId, {String? title}) => Uri(
+    path: '$sessionReview/$sessionId',
+    queryParameters: {'title': ?title},
+  ).toString();
   static const aiTutorMatch = '/tim-gia-su/goi-y';
   static const account = '/tai-khoan';
   static const achievements = '/thanh-tich';
@@ -72,6 +81,7 @@ AppRole? _requiredRole(String path) {
       path == AppRoutes.quizBattle ||
       path.startsWith('${AppRoutes.quizBattle}/') ||
       path == AppRoutes.aiTutorMatch ||
+      path.startsWith('${AppRoutes.sessionReview}/') ||
       path == AppRoutes.focus) {
     return AppRole.student;
   }
