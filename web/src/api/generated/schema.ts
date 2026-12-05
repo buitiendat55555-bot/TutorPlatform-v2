@@ -469,6 +469,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/session-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bài ôn sau buổi học (học viên): từ lời giảng đã chép + tóm tắt tự động, AI soạn 8 thẻ ghi nhớ rồi 4 câu trắc nghiệm (quiz null nếu không soạn đạt). Không phải học viên của buổi => 404; buổi chưa hết giờ => 409 ai.review_not_ended; chưa có lời giảng/tóm tắt => 400 ai.review_no_lecture. Chậm (1-3 phút). */
+        post: operations["CreateAiSessionReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/tutor-recommendations": {
         parameters: {
             query?: never;
@@ -3024,6 +3041,10 @@ export interface components {
             /** Format: uuid */
             bookingId: null | string;
         };
+        CreateAiSessionReviewRequest: {
+            /** Format: uuid */
+            sessionId: string;
+        };
         CreateAiStudyPlanRequest: {
             goal: null | string;
             /** Format: int32 */
@@ -4106,6 +4127,12 @@ export interface components {
             /** Format: uuid */
             attachmentId: null | string;
             clientMessageId: null | string;
+        };
+        SessionReviewDto: {
+            flashcards: components["schemas"]["StudyItemDto"];
+            quiz: null | components["schemas"]["StudyItemDto"];
+            /** Format: int64 */
+            durationMs: number | string;
         };
         /** @enum {unknown} */
         SessionStatus: "Scheduled" | "Completed" | "Cancelled" | "NoShow";
@@ -6321,6 +6348,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StudyItemDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateAiSessionReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAiSessionReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReviewDto"];
                 };
             };
             /** @description Bad Request */
