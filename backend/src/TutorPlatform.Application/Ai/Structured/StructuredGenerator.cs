@@ -9,14 +9,17 @@ namespace TutorPlatform.Application.Ai.Structured;
 
 /// <summary>
 /// Mô tả một đầu ra có cấu trúc: tên + JSON Schema gửi cho model (<c>ChatResponseFormat.ForJsonSchema</c>, Ollama nhận qua
-/// <c>format</c>) và hàm kiểm tra nghiệp vụ trả danh sách lỗi (rỗng = hợp lệ).
+/// <c>format</c>) và hàm kiểm tra nghiệp vụ trả danh sách lỗi (rỗng = hợp lệ). <c>MaxRetries</c> (nếu có) hạ số lần thử lại của
+/// riêng spec (không vượt <see cref="StructuredGenerator.MaxRetries"/>): lượt lập mô hình của gợi ý bài tập chỉ thử lại 1 lần vì đã có
+/// đường lui.
 /// </summary>
 public sealed record StructuredSpec<T>(
     string Name,
     string Description,
     JsonElement Schema,
     Func<T, IReadOnlyList<string>> Validate,
-    int? MaxOutputTokens = null
+    int? MaxOutputTokens = null,
+    int? MaxRetries = null
 )
     where T : class { }
 
@@ -109,11 +112,12 @@ public sealed partial class StructuredGenerator(
             ),
         };
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        deadline.CancelAfter(settings.RequestTimeout * (MaxRetries + 1));
+        var maxRetries = Math.Clamp(spec.MaxRetries ?? MaxRetries, 0, MaxRetries);
+        deadline.CancelAfter(settings.RequestTimeout * (maxRetries + 1));
 
         int inputTokens = 0,
             outputTokens = 0;
-        for (var attempt = 1; attempt <= MaxRetries + 1; attempt++)
+        for (var attempt = 1; attempt <= maxRetries + 1; attempt++)
         {
             ChatResponse response;
             try
@@ -162,7 +166,7 @@ public sealed partial class StructuredGenerator(
 
             LastErrors = errors;
             Log.Rejected(logger, spec.Name, attempt, errors.Count);
-            if (attempt > MaxRetries)
+            if (attempt > maxRetries)
             {
                 break;
             }

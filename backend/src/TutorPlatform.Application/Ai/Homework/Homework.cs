@@ -100,12 +100,15 @@ public sealed record HomeworkPhotoDto(string Problem, long DurationMs);
 public sealed record HomeworkStepDto(string Title, string Hint);
 
 /// <summary>Bộ gợi ý: các bước mở dần ("Gợi ý tiếp") rồi mới tới đáp án cuối.</summary>
+/// <param name="AnswerChecked">Đợt 6: đáp số đã được MÁY TÍNH giải và thế lại kiểm tra (bài ra số). <c>false</c> ⇒ đáp án do AI soạn,
+/// chưa kiểm (đề không ra số hoặc không lập được mô hình): app nhắc học sinh tự kiểm tra. Thêm cuối để tương thích ngược.</param>
 public sealed record HomeworkHintsDto(
     string Problem,
     IReadOnlyList<string> Requirements,
     IReadOnlyList<HomeworkStepDto> Steps,
     string Answer,
-    long DurationMs
+    long DurationMs,
+    bool AnswerChecked
 );
 
 /// <summary>Đầu ra JSON của model cho prompt <c>homework-hints</c>.</summary>

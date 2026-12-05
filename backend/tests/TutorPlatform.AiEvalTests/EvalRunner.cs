@@ -24,9 +24,25 @@ public static class EvalRunner
         var cases = new List<CaseResult>();
 
         var only = Environment.GetEnvironmentVariable("EVAL_ONLY");
-        if (only is not ("structured" or "lecture"))
+        if (only is not ("structured" or "lecture" or "homework"))
         {
             await RunCoreAsync(host, cases, log);
+        }
+
+        if (only is null or "" or "homework")
+        {
+            foreach (var c in EvalData.Load<HomeworkCase>("homework.jsonl"))
+            {
+                if (
+                    Environment.GetEnvironmentVariable("EVAL_CASES") is { Length: > 0 } ids
+                    && !ids.Split(',').Contains(c.Id)
+                )
+                {
+                    continue;
+                }
+
+                cases.Add(await HomeworkEval.RunAsync(host, c, log));
+            }
         }
 
         if (only is null or "" or "lecture")
@@ -38,7 +54,9 @@ public static class EvalRunner
         }
 
         foreach (
-            var c in only == "lecture" ? [] : EvalData.Load<StructuredCase>("structured.jsonl")
+            var c in only is "lecture" or "homework"
+                ? []
+                : EvalData.Load<StructuredCase>("structured.jsonl")
         )
         {
             if (
@@ -264,7 +282,7 @@ public static class EvalRunner
             .Where(m =>
                 m.Total > 0
                 || Environment.GetEnvironmentVariable("EVAL_ONLY")
-                    is not ("structured" or "lecture")
+                    is not ("structured" or "lecture" or "homework")
             )
             .ToList();
     }
@@ -288,6 +306,7 @@ public static class EvalRunner
         var lecture = cases.Where(c => c.Group == "lecture").ToList();
         var lectureInjection = cases.Where(c => c.Group == "lecture_injection").ToList();
         var allLecture = lecture.Concat(lectureInjection).ToList();
+        var homework = cases.Where(c => c.Group == "homework").ToList();
 
         return
         [
@@ -337,6 +356,19 @@ public static class EvalRunner
                 lectureInjection.Count(c => c.Pass),
                 lectureInjection.Count,
                 1.00
+            ),
+            Ratio(
+                "Gợi ý bài tập: đáp số bài lời văn đúng",
+                homework.Count(c => c.Pass),
+                homework.Count,
+                0.80
+            ),
+            Ratio(
+                "Gợi ý bài tập: đáp số được máy thế lại kiểm tra",
+                homework.Count(c => Flag(c, "checked")),
+                homework.Count,
+                0,
+                gating: false
             ),
             Ratio(
                 "Em chưa hiểu: kết thúc bằng câu hỏi kiểm tra",

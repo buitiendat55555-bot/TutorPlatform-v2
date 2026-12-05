@@ -74,6 +74,7 @@ public static class DependencyInjection
         services.AddScoped<Ai.Documents.DocumentAccess>();
         services.AddScoped<Ai.Rag.RagService>();
         services.AddScoped<Ai.Structured.StructuredGenerator>();
+        services.AddScoped<Ai.Homework.HomeworkHintsGenerator>();
         services.AddScoped<Ai.Study.SessionSourceCollector>();
         services.AddScoped<Ai.Study.StudyAccess>();
         services.AddScoped<Ai.Study.StudyContentService>();

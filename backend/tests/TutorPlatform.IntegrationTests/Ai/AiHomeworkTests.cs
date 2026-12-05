@@ -166,6 +166,11 @@ public class AiHomeworkTests(ApiFactory factory) : AiTestBase(factory)
         var messages = Factory.FakeAi.LastMessages!;
         messages[0].Text.ShouldContain("Gợi ý tiếp");
         messages[1].Text.ShouldContain("<de_bai>");
+        // Đợt 6: hai lượt (lập mô hình → máy giải → viết gợi ý); đáp án của bản giả có đủ nghiệm 3 và 1/2 nên giữ nguyên.
+        json.GetProperty("answerChecked").GetBoolean().ShouldBeTrue();
+        Factory.FakeAi.CallCount.ShouldBe(2);
+        messages[1].Text.ShouldContain("<ket_qua_may_tinh>");
+        messages[1].Text.ShouldContain("x = 1/2 hoặc x = 3");
         // Mặc định (AI:Homework:FastDemo tắt): không đổi model, client dùng AI:ChatModel.
         Factory.FakeAi.LastOptions.ShouldNotBeNull().ModelId.ShouldBeNull();
         var quota = await QuotaAsync(student.Id);
@@ -210,6 +215,47 @@ public class AiHomeworkTests(ApiFactory factory) : AiTestBase(factory)
         events[^1].Name.ShouldBe("done");
         await WaitForMessagesAsync(conversation, 2);
         fake.LastOptions.ShouldNotBeNull().ModelId.ShouldBeNull();
+    }
+
+    /// <summary>Đợt 6: model chép sai số ở đáp án ⇒ API trả đáp án dựng từ số máy tính đã thế lại kiểm tra, vẫn tính một lượt hạn mức.</summary>
+    [Fact]
+    public async Task Hints_WrongModelAnswer_ReplacedByComputedAnswer()
+    {
+        using var student = await NewUserAsync();
+        Factory.FakeAi.EnqueueReplies(
+            """{"kind":"equations","unknowns":[{"name":"x","meaning":"chiều rộng (cm)","condition":"positive"}],"equations":["2*(x + x + 3) = 30"],"results":[{"label":"Diện tích hình chữ nhật","expression":"x*(x + 3)","unit":"cm²"}]}""",
+            """{"requirements":["Tính diện tích"],"steps":[{"title":"Đặt ẩn","hint":"Gọi chiều rộng là $x$ (cm)."},{"title":"Lập phương trình","hint":"Chu vi viết theo $x$ thế nào?"}],"answer":"Diện tích là 40 cm²."}"""
+        );
+
+        using var response = await HintsAsync(
+            student.Client,
+            "Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích."
+        );
+
+        var json = await JsonAsync(response);
+        json.GetProperty("answerChecked").GetBoolean().ShouldBeTrue();
+        var answer = json.GetProperty("answer").GetString()!;
+        answer.ShouldStartWith("Diện tích hình chữ nhật: $54$ cm².");
+        answer.ShouldNotContain("40");
+        var quota = await QuotaAsync(student.Id);
+        quota.GenerateRemaining.ShouldBe(quota.GenerateLimit - 1);
+    }
+
+    /// <summary>Đề không ra số (lập mô hình trả "other") ⇒ vẫn có gợi ý nhưng answerChecked=false để app nhắc tự kiểm tra.</summary>
+    [Fact]
+    public async Task Hints_NonNumericProblem_Unchecked()
+    {
+        using var student = await NewUserAsync();
+        Factory.FakeAi.EnqueueReplies(
+            """{"kind":"other","unknowns":[],"equations":[],"results":[]}"""
+        );
+
+        using var response = await HintsAsync(student.Client, "Chứng minh tam giác ABC cân tại A.");
+
+        var json = await JsonAsync(response);
+        json.GetProperty("answerChecked").GetBoolean().ShouldBeFalse();
+        json.GetProperty("steps").GetArrayLength().ShouldBe(3);
+        Factory.FakeAi.LastMessages![1].Text.ShouldNotContain("<ket_qua_may_tinh>");
     }
 
     [Fact]

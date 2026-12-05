@@ -73,6 +73,32 @@ internal static partial class FakeStructuredReplies
                     citations = Array.Empty<int>(),
                 }
             ),
+            // Lượt lập mô hình (Đợt 6): khớp đề mẫu $2x^2 - 7x + 3 = 0$ của "homework_hints" (nghiệm 3 và 1/2) để máy giải được.
+            "homework_plan" => Serialize(
+                new
+                {
+                    kind = "equations",
+                    unknowns = new[]
+                    {
+                        new
+                        {
+                            name = "x",
+                            meaning = "nghiệm của phương trình",
+                            condition = "any",
+                        },
+                    },
+                    equations = new[] { "2*x^2 - 7*x + 3 = 0" },
+                    results = new[]
+                    {
+                        new
+                        {
+                            label = "Nghiệm của phương trình",
+                            expression = "x",
+                            unit = "",
+                        },
+                    },
+                }
+            ),
             "homework_hints" => Serialize(
                 new
                 {

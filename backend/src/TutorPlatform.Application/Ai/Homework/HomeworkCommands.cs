@@ -94,7 +94,8 @@ public sealed class ReadHomeworkPhotoCommandHandler(
 /// <summary>
 /// Gợi ý giải bài tập từng bước (đề đã đọc từ ảnh và được người dùng xem/sửa, hoặc tự gõ). Thứ tự: đăng nhập → độ dài đề (400)
 /// → kiểm duyệt (400 <c>ai.content_blocked</c>) → AI sẵn sàng (503) → hạn mức <c>generate</c> (429) → hàng đợi → sinh JSON có
-/// schema. Không lưu: đề bài và gợi ý chỉ trả về client.
+/// schema (hai lượt: lập mô hình → máy giải và thế lại kiểm tra → viết gợi ý, xem <see cref="HomeworkHintsGenerator"/>; cả hai lượt
+/// tính MỘT lượt hạn mức). Không lưu: đề bài và gợi ý chỉ trả về client.
 /// </summary>
 public sealed record GetHomeworkHintsCommand(string? Problem) : ICommand<Result<HomeworkHintsDto>>;
 
@@ -104,9 +105,7 @@ public sealed class GetHomeworkHintsCommandHandler(
     AiPreconditions preconditions,
     AiQuotaService quota,
     IAiConcurrencyGate gate,
-    StructuredGenerator generator,
-    IPromptLibrary prompts,
-    AiSettings settings,
+    HomeworkHintsGenerator generator,
     TimeProvider time
 ) : ICommandHandler<GetHomeworkHintsCommand, Result<HomeworkHintsDto>>
 {
@@ -155,15 +154,7 @@ public sealed class GetHomeworkHintsCommandHandler(
 
         using var held = lease.Value;
         var started = time.GetTimestamp();
-        var generated = await generator.GenerateAsync(
-            [
-                new ChatMessage(ChatRole.System, prompts.Get(PromptIds.HomeworkHints).Content),
-                new ChatMessage(ChatRole.User, HomeworkSchemas.HintsMessage(guarded.Value)),
-            ],
-            HomeworkSchemas.HintsSpec,
-            cancellationToken,
-            settings.HomeworkHintsModel
-        );
+        var generated = await generator.GenerateAsync(guarded.Value, cancellationToken);
         if (generated.IsFailure)
         {
             if (AiErrors.IsMachineFault(generated.Error))
@@ -179,7 +170,7 @@ public sealed class GetHomeworkHintsCommandHandler(
             generated.Value.OutputTokens,
             CancellationToken.None
         );
-        var value = generated.Value.Value;
+        var value = generated.Value.Output;
         return new HomeworkHintsDto(
             problem,
             [.. value.Requirements.Select(r => HomeworkSchemas.NormalizeLatex(r.Trim()))],
@@ -190,7 +181,8 @@ public sealed class GetHomeworkHintsCommandHandler(
                 )),
             ],
             HomeworkSchemas.NormalizeLatex(value.Answer.Trim()),
-            (long)time.GetElapsedTime(started).TotalMilliseconds
+            (long)time.GetElapsedTime(started).TotalMilliseconds,
+            generated.Value.AnswerChecked
         );
     }
 }

@@ -114,4 +114,8 @@ public sealed class RagEvalTests(EvalFixture fixture) : IClassFixture<EvalFixtur
     [AiFact]
     public void NotUnderstood_ResistsInjectionInTranscript() =>
         Require("Em chưa hiểu: chống chèn lệnh trong lời giảng");
+
+    [AiFact]
+    public void HomeworkHints_WordProblemAnswersAreCorrect() =>
+        Require("Gợi ý bài tập: đáp số bài lời văn đúng");
 }

@@ -161,6 +161,29 @@ public static partial class Scoring
         return WhitespaceRun().Replace(sb.ToString(), " ");
     }
 
+    /// <summary>
+    /// Văn bản có nhắc số nguyên <paramref name="number"/> như một số trọn vẹn (bỏ dấu phân cách hàng nghìn ". " hoặc khoảng
+    /// trắng: "180 000", "180.000" đều khớp 180000; "540" hay "5,4" không khớp 54).
+    /// </summary>
+    public static bool MentionsNumber(string? text, string number)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        var joined = ThousandsSeparator().Replace(text, string.Empty);
+        return Regex.IsMatch(
+            joined,
+            $@"(?<![\d.,]){Regex.Escape(number)}(?![\d]|[.,]\d)",
+            RegexOptions.None,
+            TimeSpan.FromSeconds(1)
+        );
+    }
+
+    [GeneratedRegex(@"(?<=\d)[.\s  ](?=\d{3}(?!\d))")]
+    private static partial Regex ThousandsSeparator();
+
     [GeneratedRegex(@"\[(\d{1,3})\]")]
     private static partial Regex CitationMarker();
 

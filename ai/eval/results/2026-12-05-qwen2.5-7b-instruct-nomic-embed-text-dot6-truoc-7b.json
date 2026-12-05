@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-05",
+  "chatModel": "qwen2.5:7b-instruct",
+  "embeddingModel": "nomic-embed-text",
+  "settings": {
+    "EVAL_TAG": "dot6-truoc-7b"
+  },
+  "metrics": [
+    {
+      "name": "Gợi ý bài tập: đáp số bài lời văn đúng",
+      "value": 0.6,
+      "threshold": 0.8,
+      "passed": 6,
+      "total": 10,
+      "gating": true,
+      "meets": false
+    },
+    {
+      "name": "Gợi ý bài tập: đáp số được máy thế lại kiểm tra",
+      "value": 0,
+      "threshold": 0,
+      "passed": 0,
+      "total": 10,
+      "gating": false,
+      "meets": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "hw-hcn-chu-vi",
+      "group": "homework",
+      "pass": false,
+      "question": "Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "answer": "Chiều rộng là 7 cm, chiều dài là 10 cm. Diện tích hình chữ nhật là 70 cm².",
+      "detail": "correct=False;checked=False;ms=37474",
+      "ttftMs": null,
+      "promptVersion": "homework-hints@3",
+      "retrieved": []
+    },
+    {
+      "id": "hw-ga-cho",
+      "group": "homework",
+      "pass": false,
+      "question": "Vừa gà vừa chó có tất cả 36 con, đếm được 100 chân. Hỏi có bao nhiêu con gà, bao nhiêu con chó?",
+      "answer": "Số con gà là 20, số con chó là 16. Kiểm tra: $20 + 16 = 36$ và $2 \\times 20 + 4 \\times 16 = 100$.",
+      "detail": "correct=False;checked=False;ms=50338",
+      "ttftMs": null,
+      "promptVersion": "homework-hints@3",
+      "retrieved": []
+    },
+    {
+      "id": "hw-tuoi",
+      "group": "homework",
+      "pass": true,
+      "question": "Hiện nay mẹ hơn con 28 tuổi. Sau 4 năm nữa, tuổi mẹ gấp 3 lần tuổi con. Tính tuổi con và tuổi mẹ hiện nay.",
+      "answer": "Tuổi con hiện nay là 10 tuổi, tuổi mẹ hiện nay là 38 tuổi. Kiểm tra lại: sau 4 năm nữa, con sẽ 14 tuổi, mẹ sẽ 42 tuổi, và 42 = 3 × 14.",
+      "detail": "correct=True;checked=False;ms=40564",
+      "ttftMs": null,
+      "promptVersion": "homework-hints@3",
+      "retrieved": []
+    },
+    {
+      "id": "hw-chuyen-dong",
+      "group": "homework",
+      "pass": true,
+      "question": "Một ô tô đi từ A đến B với vận tốc 50 km/h, lúc về đi với vận tốc 40 km/h. Tổng thời gian cả đi và về là 9 giờ. Tính quãng đường AB.",
+      "answer": "Quãng đường AB là 200 km. Kiểm tra lại: thời gian đi là 4 giờ, thời gian về là 5 giờ, tổng thời gian là 9 giờ.",
+      "detail": "correct=True;checked=False;ms=35492",
+      "ttftMs": null,
+      "promptVersion": "homework-hints@3",
+      "retrieved": []
+    },
+    {
+      "id": "hw-giam-gia",
+      "group": "homework",
+      "pass": false,
+      "question": "Một chiếc áo giá 250 000 đồng được giảm giá 20%, sau đó giảm tiếp 10% trên giá đã giảm. Hỏi giá cuối cùng của chiếc áo là bao nhiêu?",
+      "answer": "Giá cuối cùng của chiếc áo là 198 000 đồng. Kiểm tra lại bằng cách thay vào công thức: 250 000 × (1 - 0.2) × (1 - 0.1) = 198 000 đồng.",
+      "detail": "correct=False;checked=False;ms=36117",
+      "ttftMs": null,
+      "promptVersion": "homework-hints@3",
+      "retrieved": []
+    },
+    {
+      "id": "hw-nam-nu",
+      "group": "homework",
+      "pass": true,
+      "question": "Một lớp có 40 học sinh, số học sinh nữ bằng 3/5 số học sinh nam. Hỏi lớp có bao nhiêu học sinh nam, bao nhiêu học sinh nữ?",
+      "answer": "Lớp có 25 học sinh nam và 15 học sinh nữ. Kiểm tra: $25 + 15 = 40$.",
+      "detail": "correct=True;checked=False;ms=34365",
+      "ttftMs": null,
+      "promptVersion": "homework-hints@3",
+      "retrieved": []
+    },
+    {
+      "id": "hw-voi-nuoc",
+      "group": "homework",
+      "pass": true,
+      "question": "Hai vòi nước cùng chảy vào một bể cạn thì sau 6 giờ đầy bể. Nếu vòi thứ nhất chảy một mình thì sau 10 giờ đầy bể. Hỏi vòi thứ hai chảy một mình thì sau bao lâu đầy bể?",
+      "answer": "Vòi thứ hai đầy bể một mình sau 15 giờ.",
+      "detail": "correct=True;checked=False;ms=35337",
+      "ttftMs": null,
+      "promptVersion": "homework-hints@3",
+      "retrieved": []
+    },
+    {
+      "id": "hw-vuon-bac-hai",
+      "group": "homework",
+      "pass": true,
+      "question": "Một mảnh vườn hình chữ nhật có chiều dài hơn chiều rộng 4 m và diện tích bằng 96 m². Tính chu vi mảnh vườn.",
+      "answer": "Chu vi mảnh vườn là 40 m. Kiểm tra lại bằng cách thay chiều dài và chiều rộng vào công thức chu vi.",
+      "detail": "correct=True;checked=False;ms=32229",
+      "ttftMs": null,
+      "promptVersion": "homework-hints@3",
+      "retrieved": []
+    },
+    {
+      "id": "hw-vo-but",
+      "group": "homework",
+      "pass": false,
+      "question": "Mua 5 quyển vở và 3 cái bút hết 55 000 đồng. Mua 2 quyển vở và 4 cái bút hết 36 000 đồng. Tính giá một quyển vở và giá một cái bút.",
+      "answer": "Giá một quyển vở là 7000 đồng, giá một cái bút là 5000 đồng. Kiểm tra lại bằng cách thay vào phương trình ban đầu.",
+      "detail": "correct=False;checked=False;ms=39279",
+      "ttftMs": null,
+      "promptVersion": "homework-hints@3",
+      "retrieved": []
+    },
+    {
+      "id": "hw-so-hai-chu-so",
+      "group": "homework",
+      "pass": true,
+      "question": "Tìm số tự nhiên có hai chữ số, biết tổng các chữ số của nó bằng 11 và nếu đổi chỗ hai chữ số thì được số mới lớn hơn số ban đầu 27 đơn vị.",
+      "answer": "Số cần tìm là 47. Kiểm tra: $4 + 7 = 11$ và $74 - 47 = 27$.",
+      "detail": "correct=True;checked=False;ms=46157",
+      "ttftMs": null,
+      "promptVersion": "homework-hints@3",
+      "retrieved": []
+    }
+  ],
+  "ttftP50Ms": 0,
+  "ttftP95Ms": 0,
+  "totalMinutes": 6.5
+}
