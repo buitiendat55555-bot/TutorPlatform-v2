@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutorplatform/core/device/native_alarm.dart';
 import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
-import 'package:tutorplatform/features/classroom/data/native_alarm.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tutorplatform/core/device/native_alarm.dart';
 import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
@@ -47,11 +48,25 @@ final focusRepositoryProvider = Provider<FocusRepository>(
   (ref) => FocusApi(ref.watch(apiDioProvider)),
 );
 
-Future<void> focusHaptic(FocusHaptic kind) => switch (kind) {
-  FocusHaptic.start => HapticFeedback.mediumImpact(),
-  FocusHaptic.wilt => HapticFeedback.heavyImpact(),
-  FocusHaptic.done => HapticFeedback.mediumImpact(),
-};
+/// Đợt 10: hết phiên/cây héo rung theo luồng BÁO THỨC (vẫn rung khi máy để
+/// im lặng — rung nhẹ của HapticFeedback gần như không thấy); không có kênh
+/// native (iOS, test) thì dùng HapticFeedback.
+Future<void> focusHaptic(
+  FocusHaptic kind, {
+  NativeAlarm native = const NativeAlarm(),
+}) async {
+  final pattern = switch (kind) {
+    FocusHaptic.start => null,
+    FocusHaptic.wilt => const [0, 600, 250, 600],
+    FocusHaptic.done => const [0, 400, 200, 400, 200, 800],
+  };
+  if (pattern != null && await native.vibrate(pattern)) return;
+  await switch (kind) {
+    FocusHaptic.start => HapticFeedback.mediumImpact(),
+    FocusHaptic.wilt => HapticFeedback.heavyImpact(),
+    FocusHaptic.done => HapticFeedback.mediumImpact(),
+  };
+}
 
 final focusHapticProvider = Provider<Future<void> Function(FocusHaptic kind)>(
   (ref) => focusHaptic,

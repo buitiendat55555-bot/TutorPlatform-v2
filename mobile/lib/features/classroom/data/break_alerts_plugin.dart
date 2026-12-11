@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:tutorplatform/features/classroom/data/native_alarm.dart';
+import 'package:tutorplatform/core/device/native_alarm.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 
 /// Chuỗi hiển thị của thông báo đồng hồ giải lao (lấy từ l10n ở tầng UI).

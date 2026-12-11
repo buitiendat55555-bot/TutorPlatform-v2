@@ -231,13 +231,14 @@ void main() {
     test('đổi pha lúc ở nền ⇒ mở lại app thì nhấp nháy', () {
       fakeAsync((async) {
         var now = t0;
-        final c = BreakTimerController(
-          alerts: FakeBreakAlerts(),
-          haptic: () async {},
-          now: () => now,
-        )
-          ..apply(running(study: 1, rest: 1))
-          ..setForeground(foreground: false);
+        final c =
+            BreakTimerController(
+                alerts: FakeBreakAlerts(),
+                haptic: () async {},
+                now: () => now,
+              )
+              ..apply(running(study: 1, rest: 1))
+              ..setForeground(foreground: false);
         now = t0.add(const Duration(seconds: 70));
         c.setForeground(foreground: true);
         expect(c.showBreakScreen, isTrue);
