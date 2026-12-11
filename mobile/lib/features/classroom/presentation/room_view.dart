@@ -14,6 +14,7 @@ import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
 import 'package:tutorplatform/features/classroom/data/classroom_api.dart';
+import 'package:tutorplatform/features/classroom/data/lecture_adapters.dart';
 import 'package:tutorplatform/features/classroom/data/live_quiz_port.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_assistant_controller.dart';
@@ -157,6 +158,7 @@ class _RoomViewState extends ConsumerState<RoomView>
         sessionId: widget.info.sessionId,
       )..addListener(_onLectureChanged);
     }
+    if (_lecture != null) unawaited(_checkSampleLecture());
     _room = ClassroomRoomController(
       hub: ref.read(hubManagerProvider),
       sessionId: widget.info.sessionId,
@@ -341,13 +343,69 @@ class _RoomViewState extends ConsumerState<RoomView>
 
   /// "Em chưa hiểu": gia sư thấy tín hiệu "Chậm lại" (không thấy nội dung),
   /// học viên nhận lời giải thích riêng dựa trên lời giảng 3 phút gần nhất.
+  /// Chưa có lời giảng trong 3 phút gần nhất ⇒ KHÔNG im lặng: báo rõ lý do
+  /// (gia sư chưa bật ghi / đang chờ đoạn đầu được chép) và cho hỏi trợ giảng
+  /// bằng câu của mình; gia sư vẫn nhận tín hiệu "Chậm lại".
   Future<void> _notUnderstood() async {
     unawaited(HapticFeedback.selectionClick());
-    final question = context.l10n.notUnderstoodQuestion;
-    _openAssistant(askNow: question, lectureSessionId: widget.info.sessionId);
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    if (_room.hasRecentLecture()) {
+      _openAssistant(
+        askNow: l10n.notUnderstoodQuestion,
+        lectureSessionId: widget.info.sessionId,
+      );
+    } else {
+      final reason = _room.lectureRecording
+          ? l10n.notUnderstoodWaitingLecture
+          : l10n.notUnderstoodNoLecture;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          _snack(
+            Text(reason),
+            action: SnackBarAction(
+              label: l10n.notUnderstoodAskAnyway,
+              onPressed: _openAssistant,
+            ),
+          ),
+        );
+    }
     if (await _room.sendReaction(ReactionKind.slowDown)) {
       _reactions.sent(ReactionKind.slowDown);
     }
+  }
+
+  /// Lời giảng mẫu có trong bản build (gia sư; kiểm một lần lúc vào phòng).
+  bool _sampleAvailable = false;
+  bool _usingSample = false;
+
+  Future<void> _checkSampleLecture() async {
+    final bytes = await ref.read(sampleLectureLoaderProvider)();
+    if (bytes != null && mounted) setState(() => _sampleAvailable = true);
+  }
+
+  /// Micro im lặng (máy ảo) ⇒ phát lời giảng mẫu thay micro, vẫn qua Whisper.
+  Future<void> _useSampleLecture() async {
+    final lecture = _lecture;
+    if (lecture == null) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final loader = ref.read(sampleLectureLoaderProvider);
+    final ok = await lecture.useSource(
+      WavPlaybackPcmSource(() async {
+        final bytes = await loader();
+        if (bytes == null) throw StateError('no sample');
+        return bytes;
+      }),
+    );
+    if (!mounted) return;
+    setState(() => _usingSample = ok);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        _snack(Text(ok ? l10n.lectureSampleOn : l10n.lectureMicFailed)),
+      );
   }
 
   void _openAssistant({String? askNow, String? lectureSessionId}) {
@@ -497,7 +555,7 @@ class _RoomViewState extends ConsumerState<RoomView>
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([_room, _call]),
+      listenable: Listenable.merge([_room, _call, ?_lecture]),
       builder: (context, _) {
         if (_room.endedCode != null) {
           _closeAssistant(deferred: true);
@@ -595,6 +653,10 @@ class _RoomViewState extends ConsumerState<RoomView>
                   call: _call,
                   info: info,
                   lecture: _lecture,
+                  usingSample: _usingSample,
+                  onUseSample: _sampleAvailable && !_usingSample
+                      ? () => unawaited(_useSampleLecture())
+                      : null,
                 ),
                 _TabSwitcher(
                   index: _tab,
@@ -851,12 +913,21 @@ class _Banners extends ConsumerWidget {
     required this.call,
     required this.info,
     this.lecture,
+    this.usingSample = false,
+    this.onUseSample,
   });
 
   final ClassroomRoomController room;
   final ClassCall call;
   final ClassroomSessionInfo info;
   final LectureRecorderController? lecture;
+
+  /// Đang phát lời giảng mẫu thay micro.
+  final bool usingSample;
+
+  /// Có lời giảng mẫu và chưa dùng ⇒ nút "Dùng lời giảng mẫu" ở dải mic im
+  /// lặng.
+  final VoidCallback? onUseSample;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -928,13 +999,41 @@ class _Banners extends ConsumerWidget {
     }
     if (call.unsupported) items.add(banner(l10n.classroomVideoUnsupported));
     if (call.displaced) items.add(banner(l10n.classroomVideoElsewhere));
-    if (room.lectureRecording) {
+    // Gia sư thấy cảnh báo micro/lời giảng mẫu thì thôi dải "Đang ghi" (gọn
+    // màn hình điện thoại; gia sư biết mình đang ghi).
+    final tutorLectureNotice =
+        (lecture?.recording ?? false) && (usingSample || lecture!.micSilent);
+    if (room.lectureRecording && !tutorLectureNotice) {
       items.add(banner(l10n.lectureRecordingBanner));
     }
     if (lecture?.retrying ?? false) {
       items.add(banner(l10n.lectureRetrying, warn: true));
     }
-    return Column(children: items);
+    if (usingSample && (lecture?.recording ?? false)) {
+      items.add(banner(l10n.lectureSampleBanner));
+    } else if ((lecture?.recording ?? false) && lecture!.micSilent) {
+      final use = onUseSample;
+      items.add(
+        banner(
+          use == null ? l10n.lectureMicSilent : l10n.lectureMicSilentWithSample,
+          warn: true,
+          action: use == null
+              ? null
+              : TextButton(onPressed: use, child: Text(l10n.lectureUseSample)),
+        ),
+      );
+    }
+    if (items.isEmpty) return const SizedBox.shrink();
+    // Nhiều dải cùng lúc (mất mạng + đang ghi + micro im lặng…) không được đẩy
+    // video/bảng ra khỏi màn: tối đa ~1/3 chiều cao, phần dư cuộn được.
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.34,
+      ),
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: items),
+      ),
+    );
   }
 }
 

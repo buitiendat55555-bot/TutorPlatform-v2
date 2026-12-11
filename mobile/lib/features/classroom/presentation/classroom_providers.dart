@@ -1,6 +1,7 @@
 // Provider family: kiểu suy ra từ builder.
 // ignore_for_file: specify_nonobvious_property_types
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/auth/current_user.dart';
@@ -97,6 +98,18 @@ final breakHapticProvider = Provider<HapticPulse>((ref) => breakHapticPulse);
 /// Micro cho ghi lời giảng (Đợt 2); test thay bằng giả.
 final pcmStreamSourceFactoryProvider = Provider<PcmStreamSource Function()>(
   (ref) => RecordPcmStreamSource.new,
+);
+
+/// Đọc lời giảng mẫu đóng gói (Đợt 10); `null` nếu bản build không kèm tệp.
+final sampleLectureLoaderProvider = Provider<Future<Uint8List?> Function()>(
+  (ref) => () async {
+    try {
+      final data = await rootBundle.load(sampleLectureAsset);
+      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    } on Object {
+      return null;
+    }
+  },
 );
 
 /// Tải khúc lời giảng lên server; test thay bằng giả.

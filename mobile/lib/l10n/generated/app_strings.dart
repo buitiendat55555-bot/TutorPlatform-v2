@@ -7395,6 +7395,54 @@ abstract class AppStrings {
   /// **'Em chưa hiểu phần thầy/cô vừa giảng. Giải thích lại giúp em từng bước nhé.'**
   String get notUnderstoodQuestion;
 
+  /// No description provided for @notUnderstoodNoLecture.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư chưa bật \"Ghi lời giảng\" nên trợ giảng chưa biết thầy/cô vừa giảng gì. Gia sư đã nhận tín hiệu \"Chậm lại\".'**
+  String get notUnderstoodNoLecture;
+
+  /// No description provided for @notUnderstoodWaitingLecture.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lời giảng đang được chép (đoạn đầu cần khoảng 15–30 giây). Gia sư đã nhận tín hiệu \"Chậm lại\" — thử lại sau ít giây nhé.'**
+  String get notUnderstoodWaitingLecture;
+
+  /// No description provided for @notUnderstoodAskAnyway.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự hỏi'**
+  String get notUnderstoodAskAnyway;
+
+  /// No description provided for @lectureMicSilent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Micro không thu được tiếng. Máy ảo Android: Extended controls › Microphone › bật \"Virtual microphone uses host audio input\".'**
+  String get lectureMicSilent;
+
+  /// No description provided for @lectureMicSilentWithSample.
+  ///
+  /// In vi, this message translates to:
+  /// **'Micro không thu được tiếng (máy ảo?). Dùng lời giảng ghi sẵn để demo.'**
+  String get lectureMicSilentWithSample;
+
+  /// No description provided for @lectureUseSample.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng lời giảng mẫu'**
+  String get lectureUseSample;
+
+  /// No description provided for @lectureSampleOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang phát lời giảng mẫu thay micro — vẫn chép bằng Whisper như thật.'**
+  String get lectureSampleOn;
+
+  /// No description provided for @lectureSampleBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng lời giảng mẫu (bản ghi sẵn) thay micro.'**
+  String get lectureSampleBanner;
+
   /// No description provided for @groupMemberUnknown.
   ///
   /// In vi, this message translates to:

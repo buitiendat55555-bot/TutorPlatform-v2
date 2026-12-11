@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/features/ai/data/ai_api.dart';
 import 'package:tutorplatform/features/ai/domain/ai_chat_repository.dart';
 import 'package:tutorplatform/features/classroom/domain/lecture_recorder.dart';
+import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
 
 import '../../support/classroom_harness.dart';
 import '../../support/fake_ai.dart';
@@ -15,6 +17,7 @@ Future<void> _enterRoom(
   WidgetTester tester,
   ClassroomHarness h, {
   FakeAiChat? chat,
+  List<Override> extra = const [],
 }) async {
   await pumpApp(
     tester,
@@ -23,6 +26,7 @@ Future<void> _enterRoom(
     extra: [
       ...h.overrides,
       if (chat != null) aiChatRepositoryProvider.overrideWithValue(chat),
+      ...extra,
     ],
     settle: false,
   );
@@ -55,7 +59,7 @@ void main() {
       expect(h.mic.starts, 1);
       expect(find.text(_banner), findsOneWidget);
 
-      h.mic.push(Uint8List(15 * lectureBytesPerSecond));
+      h.mic.push(voicedPcm(15 * lectureBytesPerSecond));
       await pumpFrames(tester);
       expect(h.uploader.uploads, hasLength(1));
 
@@ -122,6 +126,10 @@ void main() {
           ..on('GET /api/ai/documents', (_) => jsonBody(pageJson(const [])));
         final chat = FakeAiChat();
         await _enterRoom(tester, h, chat: chat);
+        h.hub.emit('LectureSegmentAdded', [
+          {'sessionId': 's-1', 'text': 'Đen ta bằng b bình phương trừ 4ac.'},
+        ]);
+        await pumpFrames(tester);
 
         await tester.ensureVisible(
           find.text('Em chưa hiểu — nhờ trợ giảng giảng lại'),
@@ -138,6 +146,93 @@ void main() {
         await pumpFrames(tester);
       },
     );
+  });
+
+  group('Đợt 10 — chưa có lời giảng', () {
+    const button = 'Em chưa hiểu — nhờ trợ giảng giảng lại';
+
+    testApp(
+      'gia sư chưa bật ghi ⇒ báo rõ lý do, vẫn gửi Chậm lại, không gọi AI',
+      (tester) async {
+        final h = ClassroomHarness();
+        final chat = FakeAiChat();
+        await _enterRoom(tester, h, chat: chat);
+        await tester.ensureVisible(find.text(button));
+        await tester.tap(find.text(button));
+        await pumpFrames(tester, 8);
+        expect(find.textContaining('chưa bật "Ghi lời giảng"'), findsOneWidget);
+        expect(find.text('Tự hỏi'), findsOneWidget);
+        expect(_calls(h, 'SendReaction').single.args, ['s-1', 'slow_down']);
+        expect(chat.calls, isEmpty);
+        await chat.close();
+      },
+    );
+
+    testApp('đang ghi nhưng chưa có đoạn nào ⇒ báo đang chép, thử lại sau', (
+      tester,
+    ) async {
+      final h = ClassroomHarness();
+      h.consent.ids.add('s-1');
+      final chat = FakeAiChat();
+      await _enterRoom(tester, h, chat: chat);
+      h.hub.emit('LectureRecordingChanged', [
+        {'sessionId': 's-1', 'recording': true},
+      ]);
+      await pumpFrames(tester);
+      await tester.ensureVisible(find.text(button));
+      await tester.tap(find.text(button));
+      await pumpFrames(tester, 8);
+      expect(find.textContaining('Lời giảng đang được chép'), findsOneWidget);
+      expect(chat.calls, isEmpty);
+      await chat.close();
+    });
+  });
+
+  group('Đợt 10 — micro gia sư im lặng', () {
+    testApp('5 giây im lặng ⇒ dải cảnh báo hướng dẫn bật micro máy ảo', (
+      tester,
+    ) async {
+      final h = ClassroomHarness(role: 'Tutor');
+      await _enterRoom(tester, h);
+      await openClassTool(tester, 'Ghi lời giảng');
+      h.mic.push(Uint8List(6 * lectureBytesPerSecond));
+      await pumpFrames(tester);
+      expect(find.textContaining('Micro không thu được tiếng'), findsOneWidget);
+      expect(h.uploader.uploads, isEmpty);
+      h.mic.push(voicedPcm(lectureBytesPerSecond));
+      await pumpFrames(tester);
+      expect(find.textContaining('Micro không thu được tiếng'), findsNothing);
+    });
+
+    testApp('có lời giảng mẫu ⇒ nút "Dùng lời giảng mẫu" thay micro', (
+      tester,
+    ) async {
+      final h = ClassroomHarness(role: 'Tutor');
+      final wav = wavFromPcm16(voicedPcm(2 * lectureBytesPerSecond));
+      await _enterRoom(
+        tester,
+        h,
+        extra: [sampleLectureLoaderProvider.overrideWithValue(() async => wav)],
+      );
+      await openClassTool(tester, 'Ghi lời giảng');
+      h.mic.push(Uint8List(6 * lectureBytesPerSecond));
+      await pumpFrames(tester);
+      await tester.ensureVisible(find.text('Dùng lời giảng mẫu'));
+      await tester.tap(find.text('Dùng lời giảng mẫu'));
+      await pumpFrames(tester);
+      expect(h.mic.open, isFalse);
+      expect(
+        find.text('Đang dùng lời giảng mẫu (bản ghi sẵn) thay micro.'),
+        findsOneWidget,
+      );
+      // Bản ghi phát theo nhịp thật: sau 15 giây có một khúc được tải.
+      for (var i = 0; i < 16; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(h.uploader.uploads, hasLength(1));
+      await openClassTool(tester, 'Dừng ghi lời giảng');
+      await pumpFrames(tester);
+    });
   });
 
   group('Học viên — xác nhận ghi lời giảng', () {

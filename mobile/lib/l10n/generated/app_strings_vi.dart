@@ -4191,6 +4191,36 @@ class AppStringsVi extends AppStrings {
       'Em chưa hiểu phần thầy/cô vừa giảng. Giải thích lại giúp em từng bước nhé.';
 
   @override
+  String get notUnderstoodNoLecture =>
+      'Gia sư chưa bật \"Ghi lời giảng\" nên trợ giảng chưa biết thầy/cô vừa giảng gì. Gia sư đã nhận tín hiệu \"Chậm lại\".';
+
+  @override
+  String get notUnderstoodWaitingLecture =>
+      'Lời giảng đang được chép (đoạn đầu cần khoảng 15–30 giây). Gia sư đã nhận tín hiệu \"Chậm lại\" — thử lại sau ít giây nhé.';
+
+  @override
+  String get notUnderstoodAskAnyway => 'Tự hỏi';
+
+  @override
+  String get lectureMicSilent =>
+      'Micro không thu được tiếng. Máy ảo Android: Extended controls › Microphone › bật \"Virtual microphone uses host audio input\".';
+
+  @override
+  String get lectureMicSilentWithSample =>
+      'Micro không thu được tiếng (máy ảo?). Dùng lời giảng ghi sẵn để demo.';
+
+  @override
+  String get lectureUseSample => 'Dùng lời giảng mẫu';
+
+  @override
+  String get lectureSampleOn =>
+      'Đang phát lời giảng mẫu thay micro — vẫn chép bằng Whisper như thật.';
+
+  @override
+  String get lectureSampleBanner =>
+      'Đang dùng lời giảng mẫu (bản ghi sẵn) thay micro.';
+
+  @override
   String get groupMemberUnknown => 'Thành viên lớp';
 
   @override

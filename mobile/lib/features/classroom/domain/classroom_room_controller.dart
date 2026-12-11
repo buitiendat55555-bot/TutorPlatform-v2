@@ -113,6 +113,19 @@ class ClassroomRoomController extends ChangeNotifier {
 
   /// Gia sư đang bật ghi lời giảng (hiện dải "Đang ghi" cho cả hai bên).
   bool get lectureRecording => _lectureRecording;
+
+  /// Lúc (giờ máy) nhận đoạn lời giảng đã chép gần nhất
+  /// (`LectureSegmentAdded`);
+  /// `null` nếu từ lúc vào phòng chưa có đoạn nào.
+  DateTime? get lastLectureAt => _lastLectureAt;
+  DateTime? _lastLectureAt;
+
+  /// Có lời giảng trong [window] gần nhất (mặc định 3 phút, khớp server).
+  bool hasRecentLecture([Duration window = const Duration(minutes: 3)]) {
+    final at = _lastLectureAt;
+    return at != null && _now().difference(at) <= window;
+  }
+
   HubStatus get hubStatus => _hub.statusOf(HubName.classroom);
 
   void _notify() {
@@ -176,6 +189,13 @@ class ClassroomRoomController extends ChangeNotifier {
       final recording = e['recording'];
       if (recording is bool) {
         _lectureRecording = recording;
+        _notify();
+      }
+    });
+    on('LectureSegmentAdded', (e) {
+      final text = e['text'];
+      if (text is String && text.trim().isNotEmpty) {
+        _lastLectureAt = _now();
         _notify();
       }
     });

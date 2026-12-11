@@ -176,6 +176,17 @@ class FakeBreakAlerts implements BreakAlerts {
   Future<void> cancelAll() async => cancelled++;
 }
 
+/// PCM 16-bit "có tiếng" dài [bytes] byte (sóng vuông ±0,1 — trên ngưỡng im
+/// lặng `lectureSilenceRms`).
+Uint8List voicedPcm(int bytes) {
+  final out = Uint8List(bytes);
+  final data = ByteData.sublistView(out);
+  for (var i = 0; i + 1 < bytes; i += 2) {
+    data.setInt16(i, (i ~/ 2).isEven ? 3277 : -3277, Endian.little);
+  }
+  return out;
+}
+
 /// Micro giả: test đẩy PCM qua [push].
 class FakePcmSource implements PcmStreamSource {
   StreamController<Uint8List>? _controller;

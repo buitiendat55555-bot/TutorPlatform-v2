@@ -212,6 +212,43 @@ public class ClassroomLectureTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task EmChuaHieu_WithoutLecture_Returns409WithReason_AndDoesNotCallModel()
+    {
+        var (session, student) = await LessonAsync();
+        using var client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            _s.StudentToken(student)
+        );
+        using var created = await client.PostAsJsonAsync(
+            "/api/ai/conversations",
+            new { bookingId = session.BookingId },
+            Ct
+        );
+        created.EnsureSuccessStatusCode();
+        var conversation = (await TutorApi.ReadAsync(created)).GetProperty("id").GetGuid();
+        var callsBefore = Factory.FakeAi.CallCount;
+
+        using var response = await client.PostAsJsonAsync(
+            $"/api/ai/conversations/{conversation}/messages",
+            new
+            {
+                content = "Em chưa hiểu phần thầy vừa giảng.",
+                mode = "Explain",
+                lectureSessionId = session.Id,
+            },
+            Ct
+        );
+
+        await PaymentScenario.ShouldBeProblemAsync(
+            response,
+            HttpStatusCode.Conflict,
+            "classroom.lecture_empty"
+        );
+        Factory.FakeAi.CallCount.ShouldBe(callsBefore);
+    }
+
+    [Fact]
     public async Task EmChuaHieu_SendsLast3MinutesOfLecture_OnlyForConversationOfSameBooking()
     {
         var (session, student) = await LessonAsync();

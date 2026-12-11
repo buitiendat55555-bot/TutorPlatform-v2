@@ -281,6 +281,9 @@ const Map<String, String> errorCodeMessages = {
   'ai.study_not_a_quiz': 'Nội dung này không phải bài trắc nghiệm.',
   'ai.review_not_ended':
       'Buổi học chưa kết thúc. Hết giờ học rồi mới tạo bài ôn được.',
+  'classroom.lecture_empty':
+      'Chưa có lời giảng nào trong 3 phút gần đây: gia sư chưa bật "Ghi lời '
+      'giảng" hoặc micro chưa thu được tiếng. Bạn vẫn có thể gõ câu hỏi.',
   'ai.review_no_lecture':
       'Buổi này chưa có lời giảng được ghi lại nên trợ giảng chưa có gì '
       'để soạn bài ôn.',

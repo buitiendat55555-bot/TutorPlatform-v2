@@ -95,6 +95,12 @@ public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
             return AiErrors.SpeechUnavailable;
         }
 
+        // Đợt 10: khúc im lặng (micro máy ảo, mic tắt) không chạy Whisper — Whisper gặp im lặng hay bịa câu cuối video.
+        if (SpeechGuards.IsNearSilent(pcm16.Span))
+        {
+            return string.Empty;
+        }
+
         var samples = ToFloatSamples(pcm16.Span);
         var text = new StringBuilder();
         try
@@ -106,7 +112,7 @@ public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
             await foreach (var segment in processor.ProcessAsync(samples, cancellationToken))
             {
                 var part = CleanSegment(segment.Text);
-                if (part.Length > 0)
+                if (part.Length > 0 && !SpeechGuards.IsPhantom(part))
                 {
                     if (text.Length > 0)
                     {

@@ -114,6 +114,12 @@ public sealed partial class SendAssistantMessageCommandHandler(
                 return excerpt.Error;
             }
 
+            // Đợt 10: chưa có lời giảng ⇒ báo rõ lý do thay vì để model "giải thích" khoảng trống.
+            if (string.IsNullOrWhiteSpace(excerpt.Value))
+            {
+                return TutorPlatform.Application.Classroom.ClassroomErrors.LectureEmpty;
+            }
+
             lecture = new LecturePromptInput(excerpt.Value);
         }
 

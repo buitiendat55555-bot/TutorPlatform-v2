@@ -3,11 +3,17 @@ import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutorplatform/features/classroom/data/lecture_adapters.dart';
 import 'package:tutorplatform/features/classroom/domain/lecture_recorder.dart';
 
 import '../../support/classroom_harness.dart';
 
+/// PCM "có tiếng" (sóng vuông ±0,1 ⇒ trên ngưỡng im lặng).
 Uint8List _pcm(Duration d) =>
+    voicedPcm(d.inMilliseconds * lectureBytesPerSecond ~/ 1000);
+
+/// PCM toàn số 0 như micro máy ảo chưa nối micro laptop.
+Uint8List _silence(Duration d) =>
     Uint8List(d.inMilliseconds * lectureBytesPerSecond ~/ 1000);
 
 int _u32(Uint8List b, int o) =>
@@ -165,5 +171,129 @@ void main() {
     expect(c.failedToStart, isTrue);
     expect(c.recording, isFalse);
     c.dispose();
+  });
+
+  group('Đợt 10: micro im lặng', () {
+    test('khúc im lặng (máy ảo) KHÔNG gửi; sau 5 giây báo micSilent', () {
+      fakeAsync((async) {
+        final mic = FakePcmSource();
+        final up = FakeLectureUploader();
+        final c = make(mic, up);
+        unawaited(c.start());
+        async.flushMicrotasks();
+        for (var i = 0; i < 3; i++) {
+          mic.push(_silence(const Duration(seconds: 2)));
+          async.flushMicrotasks();
+        }
+        expect(up.attempts, 0);
+        expect(c.silentChunks, 3);
+        expect(c.micSilent, isTrue);
+
+        // Có tiếng trở lại ⇒ hết báo ngay, khúc có tiếng được gửi.
+        mic.push(_pcm(const Duration(seconds: 2)));
+        async.flushMicrotasks();
+        expect(c.micSilent, isFalse);
+        expect(up.uploads, hasLength(1));
+        c.dispose();
+      });
+    });
+
+    test('useSource khi đang ghi: đóng micro cũ, mở nguồn mới, vẫn ghi', () {
+      fakeAsync((async) {
+        final mic = FakePcmSource();
+        final sample = FakePcmSource();
+        final up = FakeLectureUploader();
+        final c = make(mic, up);
+        unawaited(c.start());
+        async.flushMicrotasks();
+        mic.push(_silence(const Duration(seconds: 6)));
+        async.flushMicrotasks();
+        expect(c.micSilent, isTrue);
+
+        bool? ok;
+        unawaited(c.useSource(sample).then((v) => ok = v));
+        async.flushMicrotasks();
+        expect(ok, isTrue);
+        expect(mic.stops, 1);
+        expect(sample.starts, 1);
+        expect(c.recording, isTrue);
+        expect(c.micSilent, isFalse);
+
+        sample.push(_pcm(const Duration(seconds: 2)));
+        async.flushMicrotasks();
+        expect(up.uploads, hasLength(1));
+        c.dispose();
+      });
+    });
+  });
+
+  group('pcmFromWav', () {
+    test('lấy đúng phần data của WAV do wavFromPcm16 tạo', () {
+      final pcm = _pcm(const Duration(milliseconds: 100));
+      expect(pcmFromWav(wavFromPcm16(pcm)), pcm);
+    });
+
+    test('bỏ qua chunk lạ (LIST) trước data', () {
+      final pcm = _pcm(const Duration(milliseconds: 50));
+      final wav = wavFromPcm16(pcm);
+      final list = Uint8List.fromList([
+        ...'LIST'.codeUnits, 4, 0, 0, 0, ...'INFO'.codeUnits, //
+      ]);
+      final withList = Uint8List.fromList([
+        ...wav.sublist(0, 36),
+        ...list,
+        ...wav.sublist(36),
+      ]);
+      expect(pcmFromWav(withList), pcm);
+    });
+
+    test('khác 16 kHz mono 16-bit hoặc không phải WAV ⇒ FormatException', () {
+      final wav = wavFromPcm16(_pcm(const Duration(milliseconds: 10)));
+      ByteData.sublistView(wav).setUint32(24, 44100, Endian.little);
+      expect(() => pcmFromWav(wav), throwsFormatException);
+      expect(() => pcmFromWav(Uint8List(10)), throwsFormatException);
+    });
+  });
+
+  test(
+    'WavPlaybackPcmSource phát theo nhịp thời gian thực, hết bài lặp lại',
+    () {
+      fakeAsync((async) {
+        final pcm = _pcm(const Duration(seconds: 1));
+        final source = WavPlaybackPcmSource(() async => wavFromPcm16(pcm));
+        final got = <int>[];
+        unawaited(
+          source.start().then((s) => s.listen((d) => got.add(d.length))),
+        );
+        async
+          ..flushMicrotasks()
+          ..elapse(const Duration(milliseconds: 1500));
+        // 500 ms mỗi mẩu = 16000 byte; bài 1 giây = 2 mẩu rồi quay lại đầu.
+        expect(got, [16000, 16000, 16000]);
+        unawaited(source.stop());
+        async.flushMicrotasks();
+      });
+    },
+  );
+
+  test('stop chờ khúc cuối tải xong rồi mới trả về (không mất lời cuối)', () {
+    fakeAsync((async) {
+      final mic = FakePcmSource();
+      final up = FakeLectureUploader()
+        ..errors.add(const LectureUploadError(null, retryable: true));
+      final c = make(mic, up);
+      unawaited(c.start());
+      async.flushMicrotasks();
+      mic.push(_pcm(const Duration(milliseconds: 1500)));
+      async.flushMicrotasks();
+      var stopped = false;
+      unawaited(c.stop().then((_) => stopped = true));
+      async.flushMicrotasks();
+      expect(stopped, isFalse);
+      async.elapse(const Duration(seconds: 1));
+      expect(up.uploads, hasLength(1));
+      expect(stopped, isTrue);
+      c.dispose();
+    });
   });
 }

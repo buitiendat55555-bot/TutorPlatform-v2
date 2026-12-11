@@ -62,6 +62,10 @@ flutter:
   uses-material-design: true
   generate: true
 
+  # Lời giảng mẫu cho demo trên máy ảo (tệp WAV tuỳ chọn, xem README trong thư mục).
+  assets:
+    - assets/demo/
+
   # Font bundle offline (OFL, nguồn github.com/google/fonts), không tải lúc chạy.
   fonts:
     - family: BeVietnamPro

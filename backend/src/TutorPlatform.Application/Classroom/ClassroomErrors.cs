@@ -55,6 +55,9 @@ public static class ClassroomErrors
     public static Error LectureNotRecording { get; } =
         Error.Validation("classroom.lecture_not_recording", Messages.ClassroomLectureNotRecording);
 
+    public static Error LectureEmpty { get; } =
+        Error.Conflict("classroom.lecture_empty", Messages.ClassroomLectureEmpty);
+
     /// <summary>Cảm xúc không dành cho vai trò này (gia sư chỉ được hạ tay học viên).</summary>
     public static Error ReactionNotAllowed { get; } =
         Error.Forbidden("classroom.reaction_not_allowed", Messages.ClassroomReactionNotAllowed);

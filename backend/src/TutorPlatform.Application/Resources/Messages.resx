@@ -764,6 +764,9 @@
   <data name="ClassroomLectureNotRecording" xml:space="preserve">
     <value>Gia sư chưa bật ghi lời giảng trong phòng học.</value>
   </data>
+  <data name="ClassroomLectureEmpty" xml:space="preserve">
+    <value>Chưa có lời giảng nào trong 3 phút gần đây: gia sư chưa bật "Ghi lời giảng" hoặc micro chưa thu được tiếng. Bạn vẫn có thể gõ câu hỏi cho trợ giảng.</value>
+  </data>
   <data name="ClassroomLiveQuizTutorOnly" xml:space="preserve">
     <value>Chỉ gia sư của buổi học mới được bắt đầu hoặc dừng kiểm tra nhanh.</value>
   </data>
