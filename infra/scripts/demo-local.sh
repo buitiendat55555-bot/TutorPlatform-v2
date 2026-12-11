@@ -186,6 +186,8 @@ if [[ "$do_lan" == true ]]; then
   fi
   export API_BIND=0.0.0.0 APP_PUBLIC_HOST="$lan_ip"
   echo "API mở cho mạng LAN: http://$lan_ip:$api_port (cần mở cổng $api_port trên Windows Firewall, mạng Private)."
+  # #16 Kiểm tra toàn bộ (Đợt 9): stack demo có tài khoản mẫu + cổng thanh toán giả lập.
+  echo "CẢNH BÁO: mọi máy cùng mạng gọi được API demo (tài khoản mẫu, thanh toán giả lập). Chỉ dùng --lan ở mạng tin cậy (Wi-Fi nhà/điểm phát của bạn), tắt bằng --down sau buổi demo." >&2
 fi
 
 say "5. Dựng postgres, mailpit, api, web"

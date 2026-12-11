@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/clock/now.dart';
+import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/features/ai/domain/session_review.dart';
 
@@ -136,6 +137,26 @@ void main() {
       expect(c.state.stage, SessionReviewStage.done);
       expect(c.state.error, isNull);
     });
+
+    test(
+      'máy chủ khởi động lại (404 việc) ⇒ dừng hỏi ngay, báo lý do',
+      () async {
+        final repo = _Repo()
+          ..pollError = const AppException(
+            status: 404,
+            code: 'ai.review_job_not_found',
+          );
+        final c = SessionReviewController(
+          repository: repo,
+          sessionId: 's-1',
+          pollInterval: _fast,
+        );
+        await c.create();
+        expect(repo.polls, 1, reason: 'không thử lại vô ích');
+        expect(c.state.stage, SessionReviewStage.intro);
+        expect(errorMessage(c.state.error!), contains('khởi động lại'));
+      },
+    );
 
     test('việc hỏng ở máy chủ ⇒ lỗi kèm lý do để thử lại', () async {
       final repo = _Repo()

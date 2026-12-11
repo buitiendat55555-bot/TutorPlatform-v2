@@ -255,6 +255,12 @@ class SessionReviewController extends ChangeNotifier {
         job = await _repository.job(job.id);
         failures = 0;
       } on Object catch (e) {
+        // 404: máy chủ khởi động lại làm mất việc (hàng đợi trong bộ nhớ) ⇒
+        // báo ngay để bấm tạo lại, không thử thêm vô ích.
+        if (e is AppException && e.code == 'ai.review_job_not_found') {
+          _set(SessionReviewState(error: e));
+          return;
+        }
         // Việc vẫn chạy ở máy chủ; mở lại màn sẽ nối tiếp.
         if (++failures >= maxPollFailures) {
           _set(SessionReviewState(error: e));

@@ -284,6 +284,10 @@ const Map<String, String> errorCodeMessages = {
   'classroom.lecture_empty':
       'Chưa có lời giảng nào trong 3 phút gần đây: gia sư chưa bật "Ghi lời '
       'giảng" hoặc micro chưa thu được tiếng. Bạn vẫn có thể gõ câu hỏi.',
+  // Đợt 10 (#17 Đợt 9): hàng đợi bài ôn nằm trong bộ nhớ máy chủ.
+  'ai.review_job_not_found':
+      'Máy chủ vừa khởi động lại nên việc soạn bài ôn bị dừng giữa chừng. '
+      'Bấm "Tạo bài ôn" để soạn lại.',
   'ai.review_no_lecture':
       'Buổi này chưa có lời giảng được ghi lại nên trợ giảng chưa có gì '
       'để soạn bài ôn.',
