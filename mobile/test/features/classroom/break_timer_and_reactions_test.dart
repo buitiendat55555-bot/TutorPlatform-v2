@@ -209,6 +209,73 @@ void main() {
     });
   });
 
+  group('Đợt 10 — chuông hết giờ', () {
+    test('đổi pha khi đang mở app ⇒ nhấp nháy 6 giây rồi thôi', () {
+      fakeAsync((async) {
+        var now = t0;
+        final c = BreakTimerController(
+          alerts: FakeBreakAlerts(),
+          haptic: () async {},
+          now: () => now,
+        )..apply(running(study: 1, rest: 1));
+        expect(c.flashing, isFalse);
+        now = t0.add(const Duration(seconds: 61));
+        async.elapse(const Duration(seconds: 1));
+        expect(c.flashing, isTrue);
+        async.elapse(const Duration(seconds: 6));
+        expect(c.flashing, isFalse);
+        c.dispose();
+      });
+    });
+
+    test('đổi pha lúc ở nền ⇒ mở lại app thì nhấp nháy', () {
+      fakeAsync((async) {
+        var now = t0;
+        final c = BreakTimerController(
+          alerts: FakeBreakAlerts(),
+          haptic: () async {},
+          now: () => now,
+        )
+          ..apply(running(study: 1, rest: 1))
+          ..setForeground(foreground: false);
+        now = t0.add(const Duration(seconds: 70));
+        c.setForeground(foreground: true);
+        expect(c.showBreakScreen, isTrue);
+        expect(c.flashing, isTrue);
+        c.dispose();
+      });
+    });
+
+    test('thiếu quyền ⇒ alertIssues; Cho phép ⇒ xin quyền và kiểm lại', () {
+      fakeAsync((async) {
+        final alerts = FakeBreakAlerts()
+          ..missing = {
+            BreakAlertIssue.notifications,
+            BreakAlertIssue.exactAlarm,
+          };
+        final c = BreakTimerController(
+          alerts: alerts,
+          haptic: () async {},
+          now: () => t0,
+        );
+        async.flushMicrotasks();
+        // Chưa dùng đồng hồ ⇒ không hỏi quyền giữa buổi.
+        expect(c.alertIssues, isEmpty);
+        c.apply(running());
+        async.flushMicrotasks();
+        expect(c.alertIssues, {
+          BreakAlertIssue.notifications,
+          BreakAlertIssue.exactAlarm,
+        });
+        c.fixAlertIssue(BreakAlertIssue.notifications).ignore();
+        async.flushMicrotasks();
+        expect(alerts.fixed, [BreakAlertIssue.notifications]);
+        expect(c.alertIssues, {BreakAlertIssue.exactAlarm});
+        c.dispose();
+      });
+    });
+  });
+
   group('BreakTimerController — sau review', () {
     test('lớp không dùng đồng hồ ⇒ không đụng thông báo (không xin quyền)', () {
       fakeAsync((async) {

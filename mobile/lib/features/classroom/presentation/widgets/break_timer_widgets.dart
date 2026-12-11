@@ -625,3 +625,161 @@ class _FollowDotState extends State<_FollowDot>
     );
   }
 }
+
+/// Hướng dẫn cấp quyền khi chuông hết giờ có thể không reo lúc app ở nền
+/// (Đợt 10). Mỗi thiếu sót một dòng + nút "Cho phép"; ẩn được.
+class BreakAlertIssuesCard extends StatefulWidget {
+  const new({required this.timer, super.key});
+
+  final BreakTimerController timer;
+
+  @override
+  State<BreakAlertIssuesCard> createState() => _BreakAlertIssuesCardState();
+}
+
+class _BreakAlertIssuesCardState extends State<BreakAlertIssuesCard> {
+  bool _hidden = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final issues = widget.timer.alertIssues;
+    if (_hidden || issues.isEmpty || !widget.timer.running) {
+      return const SizedBox.shrink();
+    }
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    String text(BreakAlertIssue i) => switch (i) {
+      BreakAlertIssue.notifications => l10n.breakAlertIssueNotifications,
+      BreakAlertIssue.exactAlarm => l10n.breakAlertIssueExact,
+      BreakAlertIssue.fullScreen => l10n.breakAlertIssueFullScreen,
+    };
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Material(
+          elevation: 3,
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: context.appColors.warning),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+            ),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.xs,
+              AppSpacing.sm,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(AppIcons.bell, color: context.appColors.warning),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l10n.breakAlertIssuesTitle,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.breakAlertIssuesHide,
+                      icon: const Icon(AppIcons.close),
+                      onPressed: () => setState(() => _hidden = true),
+                    ),
+                  ],
+                ),
+                for (final issue in issues)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          text(issue),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () =>
+                            unawaited(widget.timer.fixAlertIssue(issue)),
+                        child: Text(l10n.breakAlertIssueFix),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lớp phủ nhấp nháy viền + nền khi vừa đổi pha (thấy được khi máy tắt
+/// tiếng). Không chặn chạm. Giảm chuyển động ⇒ viền đứng yên, không nháy.
+class BreakFlashOverlay extends StatefulWidget {
+  const new({required this.active, super.key});
+
+  final bool active;
+
+  @override
+  State<BreakFlashOverlay> createState() => _BreakFlashOverlayState();
+}
+
+class _BreakFlashOverlayState extends State<BreakFlashOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 450),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(BreakFlashOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _sync();
+  }
+
+  void _sync() {
+    final still = MediaQuery.disableAnimationsOf(context);
+    if (widget.active && !still) {
+      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
+    } else {
+      _pulse
+        ..stop()
+        ..value = widget.active ? 1 : 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.active) return const SizedBox.shrink();
+    final color = context.appColors.warning;
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _pulse,
+        builder: (context, _) => DecoratedBox(
+          key: const ValueKey('break-flash'),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.18 * _pulse.value),
+            border: Border.all(color: color, width: 6 + 4 * _pulse.value),
+          ),
+        ),
+      ),
+    );
+  }
+}

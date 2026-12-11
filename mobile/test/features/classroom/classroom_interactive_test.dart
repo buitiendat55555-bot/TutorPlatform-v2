@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 
 import '../../support/classroom_harness.dart';
 import '../../support/pump_app.dart';
@@ -117,6 +118,27 @@ void main() {
       expect(find.text('Chớp mắt chậm'), findsNothing);
       // Đồng hồ vẫn chạy ở góc.
       expect(find.text('03:00'), findsOneWidget);
+    });
+
+    testApp('Đợt 10: thiếu quyền thông báo ⇒ thẻ hướng dẫn, Cho phép ⇒ xin', (
+      tester,
+    ) async {
+      final h = ClassroomHarness();
+      h.alerts.missing = {BreakAlertIssue.notifications};
+      await _enterRoom(tester, h);
+      h.hub.emit('BreakTimerChanged', [_timer(startedAt: _now)]);
+      await pumpFrames(tester);
+      expect(
+        find.text('Chuông hết giờ có thể không reo khi bạn rời app'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cho phép'));
+      await pumpFrames(tester);
+      expect(h.alerts.fixed, [BreakAlertIssue.notifications]);
+      expect(
+        find.text('Chuông hết giờ có thể không reo khi bạn rời app'),
+        findsNothing,
+      );
     });
 
     testApp('gia sư dừng đồng hồ ⇒ đồng hồ nổi biến mất', (tester) async {

@@ -7113,6 +7113,42 @@ abstract class AppStrings {
   /// **'Đã dừng đồng hồ giải lao'**
   String get breakTimerStopped;
 
+  /// No description provided for @breakAlertIssuesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuông hết giờ có thể không reo khi bạn rời app'**
+  String get breakAlertIssuesTitle;
+
+  /// No description provided for @breakAlertIssuesHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn hướng dẫn'**
+  String get breakAlertIssuesHide;
+
+  /// No description provided for @breakAlertIssueNotifications.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa cho phép thông báo: rời app hoặc tắt màn hình sẽ không có chuông.'**
+  String get breakAlertIssueNotifications;
+
+  /// No description provided for @breakAlertIssueExact.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa cho phép báo thức chính xác: máy ngủ có thể reo trễ vài phút.'**
+  String get breakAlertIssueExact;
+
+  /// No description provided for @breakAlertIssueFullScreen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa cho phép hiện toàn màn hình: tắt màn hình chỉ có chuông, không bật màn nghỉ.'**
+  String get breakAlertIssueFullScreen;
+
+  /// No description provided for @breakAlertIssueFix.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép'**
+  String get breakAlertIssueFix;
+
   /// No description provided for @breakNotifChannel.
   ///
   /// In vi, this message translates to:

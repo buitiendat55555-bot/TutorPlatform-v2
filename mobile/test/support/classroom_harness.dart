@@ -164,6 +164,17 @@ class FakeBreakAlerts implements BreakAlerts {
   final List<BreakPhase> rung = [];
   final List<List<BreakBoundary>> scheduled = [];
   int cancelled = 0;
+  Set<BreakAlertIssue> missing = {};
+  final List<BreakAlertIssue> fixed = [];
+
+  @override
+  Future<Set<BreakAlertIssue>> issues() async => {...missing};
+
+  @override
+  Future<void> fix(BreakAlertIssue issue) async {
+    fixed.add(issue);
+    missing.remove(issue);
+  }
 
   @override
   Future<void> ringNow(BreakPhase next) async => rung.add(next);

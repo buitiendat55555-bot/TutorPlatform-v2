@@ -154,7 +154,27 @@ class BreakBoundary {
 
 /// Báo hiệu đổi pha: thông báo cục bộ (có chuông), rung, hẹn giờ khi ở nền.
 /// Test thay bằng bản giả.
+/// Điều khiến chuông hết giờ có thể không reo khi app ở nền (Đợt 10).
+enum BreakAlertIssue {
+  /// Chưa cho phép thông báo (Android 13+ phải xin).
+  notifications,
+
+  /// Chưa cho phép báo thức chính xác (Android 12+): máy ngủ sâu có thể reo
+  /// trễ vài phút.
+  exactAlarm,
+
+  /// Chưa cho phép hiện toàn màn hình (Android 14+): tắt màn hình chỉ có
+  /// chuông, không bật màn nghỉ.
+  fullScreen,
+}
+
 abstract class BreakAlerts {
+  /// Các quyền còn thiếu để chuông reo khi app ở nền / tắt màn hình.
+  Future<Set<BreakAlertIssue>> issues();
+
+  /// Xin quyền / mở cài đặt cho [issue].
+  Future<void> fix(BreakAlertIssue issue);
+
   /// Reo + rung ngay (app đang mở).
   Future<void> ringNow(BreakPhase next);
 
@@ -207,6 +227,51 @@ class BreakTimerController extends ChangeNotifier {
   /// Đang hiện màn nghỉ (bài tập mắt). Người dùng có thể đóng sớm.
   bool get showBreakScreen => _breakScreen;
 
+  /// Vừa đổi pha: lớp phủ nhấp nháy vài giây để thấy ngay cả khi tắt tiếng.
+  bool get flashing => _flashing;
+  bool _flashing = false;
+  Timer? _flashTimer;
+
+  /// Thời gian nhấp nháy sau mỗi lần đổi pha.
+  static const flashDuration = Duration(seconds: 6);
+
+  /// Quyền còn thiếu để chuông reo khi app ở nền (hiện hướng dẫn).
+  Set<BreakAlertIssue> get alertIssues => _issues;
+  Set<BreakAlertIssue> _issues = const {};
+
+  Future<void> _checkIssues() async {
+    if (!_used || _disposed) return;
+    try {
+      final issues = await _alerts.issues();
+      if (_disposed) return;
+      if (!setEquals(issues, _issues)) {
+        _issues = issues;
+        _notify();
+      }
+    } on Object {
+      // Không đọc được quyền: không hiện hướng dẫn.
+    }
+  }
+
+  /// Người dùng bấm "Cho phép" ở hướng dẫn.
+  Future<void> fixAlertIssue(BreakAlertIssue issue) async {
+    try {
+      await _alerts.fix(issue);
+    } on Object {
+      // Máy không có màn cài đặt tương ứng.
+    }
+    await _checkIssues();
+  }
+
+  void _flash() {
+    _flashTimer?.cancel();
+    _flashing = true;
+    _flashTimer = Timer(flashDuration, () {
+      _flashing = false;
+      _notify();
+    });
+  }
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }
@@ -216,7 +281,10 @@ class BreakTimerController extends ChangeNotifier {
     if (_disposed) return;
     // Gói tới trễ (hai lệnh đặt/dừng sát nhau) ⇒ bỏ.
     if (config.revision > 0 && config.revision < _config.revision) return;
-    if (config.running) _used = true;
+    if (config.running && !_used) {
+      _used = true;
+      unawaited(_checkIssues());
+    }
     final changed = config != _config;
     _config = config;
     _timer?.cancel();
@@ -229,6 +297,8 @@ class BreakTimerController extends ChangeNotifier {
       if (changed) _breakScreen = _status.phase == BreakPhase.rest;
     } else {
       _breakScreen = false;
+      _flashTimer?.cancel();
+      _flashing = false;
     }
     if (changed) unawaited(_reschedule());
     _notify();
@@ -247,6 +317,7 @@ class BreakTimerController extends ChangeNotifier {
       if (_foreground) {
         unawaited(_alerts.ringNow(next.phase));
         unawaited(_haptic());
+        _flash();
       }
     }
     _notify();
@@ -262,7 +333,11 @@ class BreakTimerController extends ChangeNotifier {
       _status = _config.statusAt(_now());
       if (prevPhase != _status.phase) {
         _breakScreen = _status.phase == BreakPhase.rest;
+        // Đổi pha lúc ở nền (chuông thông báo đã reo) ⇒ nhấp nháy khi mở lại.
+        if (_config.running) _flash();
       }
+      // Có thể vừa quay về từ màn cài đặt quyền.
+      unawaited(_checkIssues());
       _notify();
     }
     unawaited(_reschedule());
@@ -295,6 +370,7 @@ class BreakTimerController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _timer?.cancel();
+    _flashTimer?.cancel();
     if (_used) unawaited(_alerts.cancelAll().catchError((Object _) {}));
     super.dispose();
   }

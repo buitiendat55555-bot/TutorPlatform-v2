@@ -768,6 +768,12 @@ class _RoomViewState extends ConsumerState<RoomView>
                           onClose: _breakTimer.dismissBreakScreen,
                         ),
                       ),
+                    Positioned.fill(
+                      child: BreakFlashOverlay(active: _breakTimer.flashing),
+                    ),
+                    Positioned.fill(
+                      child: BreakAlertIssuesCard(timer: _breakTimer),
+                    ),
                   ],
                 ),
               ),

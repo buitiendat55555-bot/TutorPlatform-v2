@@ -4033,6 +4033,28 @@ class AppStringsVi extends AppStrings {
   String get breakTimerStopped => 'Đã dừng đồng hồ giải lao';
 
   @override
+  String get breakAlertIssuesTitle =>
+      'Chuông hết giờ có thể không reo khi bạn rời app';
+
+  @override
+  String get breakAlertIssuesHide => 'Ẩn hướng dẫn';
+
+  @override
+  String get breakAlertIssueNotifications =>
+      'Chưa cho phép thông báo: rời app hoặc tắt màn hình sẽ không có chuông.';
+
+  @override
+  String get breakAlertIssueExact =>
+      'Chưa cho phép báo thức chính xác: máy ngủ có thể reo trễ vài phút.';
+
+  @override
+  String get breakAlertIssueFullScreen =>
+      'Chưa cho phép hiện toàn màn hình: tắt màn hình chỉ có chuông, không bật màn nghỉ.';
+
+  @override
+  String get breakAlertIssueFix => 'Cho phép';
+
+  @override
   String get breakNotifChannel => 'Đồng hồ giải lao';
 
   @override
