@@ -619,7 +619,7 @@ class _StepTile extends StatelessWidget {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(step.title, style: theme.textTheme.titleSmall),
+                        MathText(step.title, style: theme.textTheme.titleSmall),
                         const SizedBox(height: AppSpacing.xs),
                         MarkdownText(text: step.hint),
                       ],

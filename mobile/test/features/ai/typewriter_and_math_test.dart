@@ -150,4 +150,41 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  group('MathText (Đợt 10: thẻ, quiz, tóm tắt, bước gợi ý)', () {
+    testWidgets(r'$$…$$ giữa câu ⇒ Math cỡ display, không còn dấu $', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(const MathText(r'b) Tính tổng hai nghiệm $$x_1 + x_2$$')),
+      );
+      final math = tester.widget<Math>(find.byType(Math));
+      expect(math.mathStyle, MathStyle.display);
+      expect(find.textContaining(r'$', findRichText: true), findsNothing);
+      expect(
+        find.textContaining('Tính tổng hai nghiệm', findRichText: true),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(r'\(…\) và \[…\] trong cùng dòng', (tester) async {
+      await tester.pumpWidget(
+        _host(const MathText(r'Có \(a=2\) nên \[\Delta = 25\] vậy')),
+      );
+      expect(find.byType(Math), findsNWidgets(2));
+    });
+
+    testWidgets(
+      'không có công thức ⇒ Text thường, làm đẹp x^2 và giữ maxLines',
+      (tester) async {
+        await tester.pumpWidget(
+          _host(const MathText('Tìm x^2 - 1 = 0', maxLines: 1)),
+        );
+        expect(find.byType(Math), findsNothing);
+        final text = tester.widget<Text>(find.byType(Text).last);
+        expect(text.data, 'Tìm x² - 1 = 0');
+        expect(text.maxLines, 1);
+      },
+    );
+  });
 }

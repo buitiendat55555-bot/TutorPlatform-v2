@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
-import 'package:tutorplatform/core/format/pretty_math.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/ai/data/ai_api.dart';
 import 'package:tutorplatform/features/ai/data/dto/study_item.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Làm quiz: một câu một màn, lựa chọn là thẻ cao 56dp, thanh tiến độ mảnh,
@@ -92,14 +92,14 @@ class _QuizViewState extends ConsumerState<QuizView> {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(prettyMath(q.question), style: theme.textTheme.titleLarge),
+              MathText(q.question, style: theme.textTheme.titleLarge),
               const SizedBox(height: AppSpacing.lg),
               for (var i = 0; i < q.options.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: _OptionTile(
                     letter: String.fromCharCode(65 + i),
-                    text: prettyMath(q.options[i]),
+                    text: q.options[i],
                     selected: _answers[_index] == i,
                     onTap: () => setState(() => _answers[_index] = i),
                   ),
@@ -190,7 +190,9 @@ class _OptionTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
-                Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
+                Expanded(
+                  child: MathText(text, style: theme.textTheme.bodyLarge),
+                ),
               ],
             ),
           ),
@@ -294,18 +296,18 @@ class _ResultCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                '$index. ${prettyMath(question.question)}',
+              MathText(
+                '$index. ${question.question}',
                 style: theme.textTheme.titleSmall,
               ),
               if (!result.correct && answer.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xs),
-                Text(l10n.aiQuizCorrectAnswer(prettyMath(answer))),
+                MathText(l10n.aiQuizCorrectAnswer(answer)),
               ],
               if (result.explanation.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  prettyMath(result.explanation),
+                MathText(
+                  result.explanation,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: context.appColors.muted,
                   ),

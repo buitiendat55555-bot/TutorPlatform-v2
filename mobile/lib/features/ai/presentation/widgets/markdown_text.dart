@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
+import 'package:tutorplatform/core/format/pretty_math.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/ai/domain/markdown_lite.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
@@ -101,7 +102,7 @@ class MarkdownText extends StatelessWidget {
     return [
       for (final s in inline)
         switch (s) {
-          MdText(:final text) => TextSpan(text: text),
+          MdText(:final text) => TextSpan(text: prettyMath(text)),
           MdBold(:final text) => TextSpan(
             text: text,
             style: const TextStyle(fontWeight: FontWeight.w700),
@@ -114,9 +115,9 @@ class MarkdownText extends StatelessWidget {
               backgroundColor: theme.colorScheme.outline.withValues(alpha: .35),
             ),
           ),
-          MdMath(:final tex) => WidgetSpan(
+          MdMath(:final tex, :final display) => WidgetSpan(
             alignment: PlaceholderAlignment.middle,
-            child: InlineMath(tex: tex, style: base),
+            child: InlineMath(tex: tex, style: base, display: display),
           ),
           MdCite(:final index) =>
             (hasCitation?.call(index) ?? false)
@@ -251,10 +252,18 @@ class _CaretState extends State<_Caret> with SingleTickerProviderStateMixin {
 /// Công thức LaTeX trong dòng; lỗi cú pháp (hoặc model viết dở) ⇒ hiện nguyên
 /// văn bản để không mất nội dung.
 class InlineMath extends StatelessWidget {
-  const new({required this.tex, required this.style, super.key});
+  const new({
+    required this.tex,
+    required this.style,
+    this.display = false,
+    super.key,
+  });
 
   final String tex;
   final TextStyle style;
+
+  /// Viết bằng `$$…$$` hoặc `\[…\]` giữa câu ⇒ cỡ "display" (phân số to, rõ).
+  final bool display;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -265,9 +274,9 @@ class InlineMath extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Math.tex(
         tex,
-        mathStyle: MathStyle.text,
+        mathStyle: display ? MathStyle.display : MathStyle.text,
         textStyle: style,
-        onErrorFallback: (_) => Text('\$$tex\$', style: style),
+        onErrorFallback: (_) => Text(prettyMath(tex), style: style),
       ),
     ),
   );
@@ -290,8 +299,69 @@ class MathBlock extends StatelessWidget {
       child: Math.tex(
         tex,
         textStyle: style.copyWith(fontSize: (style.fontSize ?? 16) + 2),
-        onErrorFallback: (_) => Text('\$\$$tex\$\$', style: style),
+        onErrorFallback: (_) => Text(prettyMath(tex), style: style),
       ),
     ),
   );
+}
+
+/// Một đoạn chữ ngắn của AI (thẻ ôn, câu hỏi/đáp án quiz, ý tóm tắt, dòng
+/// xem trước…) có công thức ở bất kỳ vị trí nào: `$…$`, `$$…$$`, `\(…\)`,
+/// `\[…\]` vẽ bằng KaTeX, phần chữ được làm đẹp `x^2` → `x²` ([prettyMath]).
+/// Không tách khối/danh sách như [MarkdownText] — thay thế trực tiếp cho
+/// `Text(prettyMath(s))`, giữ [maxLines]/[overflow]/[textAlign].
+class MathText extends StatelessWidget {
+  const new(
+    this.text, {
+    this.style,
+    this.textAlign,
+    this.maxLines,
+    this.overflow,
+    super.key,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final int? maxLines;
+  final TextOverflow? overflow;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = DefaultTextStyle.of(context).style.merge(style);
+    final spans = parseInline(text);
+    if (spans.every((s) => s is MdText)) {
+      return Text(
+        prettyMath(text),
+        style: style,
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
+      );
+    }
+    return Text.rich(
+      TextSpan(
+        children: [
+          for (final s in spans)
+            switch (s) {
+              MdMath(:final tex, :final display) => WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: InlineMath(tex: tex, style: base, display: display),
+              ),
+              MdBold(:final text) => TextSpan(
+                text: prettyMath(text),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              MdText(:final text) => TextSpan(text: prettyMath(text)),
+              MdCode(:final text) => TextSpan(text: text),
+              MdCite(:final index) => TextSpan(text: '[$index]'),
+            },
+        ],
+      ),
+      style: style,
+      textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow,
+    );
+  }
 }

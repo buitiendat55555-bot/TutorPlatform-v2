@@ -387,6 +387,12 @@ void main() {
       );
       await tester.tap(find.text('Chụp ảnh đề bài'));
       await tester.pumpAndSettle();
+      // Đề có công thức display giữa dòng (Đợt 10) ⇒ nút ở dưới màn hình.
+      await tester.scrollUntilVisible(
+        find.text('Chụp lại'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Chụp lại'), findsOneWidget);
       expect(find.text('Chụp ảnh đề thay vì gõ'), findsNothing);
     });

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
@@ -353,7 +354,7 @@ class BattleOption extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
-                      child: Text(text, style: theme.textTheme.bodyLarge),
+                      child: MathText(text, style: theme.textTheme.bodyLarge),
                     ),
                     if (mark != null) ...[
                       const SizedBox(width: AppSpacing.sm),

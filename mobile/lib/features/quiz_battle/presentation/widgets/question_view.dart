@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/features/quiz_battle/domain/battle_models.dart';
 import 'package:tutorplatform/features/quiz_battle/presentation/battle_controller.dart';
 import 'package:tutorplatform/features/quiz_battle/presentation/widgets/battle_widgets.dart';
@@ -102,7 +103,7 @@ class BattleQuestionView extends ConsumerWidget {
             children: [
               Semantics(
                 header: true,
-                child: Text(q.text, style: theme.textTheme.titleLarge),
+                child: MathText(q.text, style: theme.textTheme.titleLarge),
               ),
               const SizedBox(height: AppSpacing.lg),
               for (var i = 0; i < q.options.length; i++) ...[

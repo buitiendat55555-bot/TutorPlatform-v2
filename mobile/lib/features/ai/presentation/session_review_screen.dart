@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
-import 'package:tutorplatform/core/format/pretty_math.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/stage_switcher.dart';
@@ -15,6 +14,7 @@ import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/ai/data/session_review_api.dart';
 import 'package:tutorplatform/features/ai/domain/session_review.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/local_badge.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// "Ôn lại buổi học" (Đợt 7): từ lời giảng Whisper + tóm tắt của MỘT buổi đã
@@ -497,7 +497,7 @@ class _Done extends StatelessWidget {
         _ResultCard(
           icon: AppIcons.cards,
           title: l10n.lessonReviewCards(review.cardCount),
-          preview: firstCard == null ? null : prettyMath(firstCard.front),
+          preview: firstCard?.front,
           action: l10n.lessonReviewCardsAction,
           onTap: () =>
               context.push('${AppRoutes.aiStudy}/${review.flashcards.id}'),
@@ -507,9 +507,7 @@ class _Done extends StatelessWidget {
           _ResultCard(
             icon: AppIcons.listChecks,
             title: l10n.lessonReviewQuiz(review.questionCount),
-            preview: firstQuestion == null
-                ? null
-                : prettyMath(firstQuestion.question),
+            preview: firstQuestion?.question,
             action: l10n.lessonReviewQuizAction,
             onTap: () => context.push('${AppRoutes.aiStudy}/${quiz.id}'),
           )
@@ -602,7 +600,7 @@ class _ResultCard extends StatelessWidget {
                     color: scheme.primary.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(AppRadius.control),
                   ),
-                  child: Text(
+                  child: MathText(
                     p,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,

@@ -14,7 +14,7 @@ import 'test_backend.dart';
 
 const homeworkProblem =
     'Bài 3. Giải phương trình:\n\$\$2x^2 - 7x + 3 = 0\$\$\n'
-    r'b) Tính tổng hai nghiệm $x_1 + x_2$';
+    r'b) Tính tổng hai nghiệm $$x_1 + x_2$$';
 
 Map<String, Object?> homeworkHintsJson({
   String problem = homeworkProblem,

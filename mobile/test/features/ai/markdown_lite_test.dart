@@ -79,5 +79,58 @@ void main() {
     test(r'$ chưa đóng khi đang stream giữ là chữ', () {
       expect(spans(r'Ta có $x^2 + ').whereType<MdMath>(), isEmpty);
     });
+
+    group('Đợt 10: công thức giữa dòng', () {
+      ({String tex, bool display}) one(String s) {
+        final m = spans(s).whereType<MdMath>().single;
+        return (tex: m.tex, display: m.display);
+      }
+
+      test(r'$$…$$ giữa câu (lỗi màn Chụp bài tập)', () {
+        final s = spans(r'b) Tính tổng hai nghiệm $$x_1 + x_2$$');
+        expect((s.first as MdText).text, 'b) Tính tổng hai nghiệm ');
+        expect(one(r'b) Tính tổng hai nghiệm $$x_1 + x_2$$'), (
+          tex: 'x_1 + x_2',
+          display: true,
+        ));
+        expect(s.whereType<MdText>().any((t) => t.text.contains(r'$')), false);
+      });
+
+      test(r'\[…\] giữa câu và \(…\) sát chữ', () {
+        expect(one(r'Ta có \[\Delta = b^2 - 4ac\] nên'), (
+          tex: r'\Delta = b^2 - 4ac',
+          display: true,
+        ));
+        expect(one(r'nghiệm\(x=3\)là'), (tex: 'x=3', display: false));
+      });
+
+      test('nhiều công thức trộn trong một dòng', () {
+        final maths = spans(
+          r'Với $a=2$, $$b=-7$$ và \(c=3\) thì \[x_1 x_2 = \frac{3}{2}\].',
+        ).whereType<MdMath>().map((m) => m.tex);
+        expect(maths, ['a=2', 'b=-7', 'c=3', r'x_1 x_2 = \frac{3}{2}']);
+      });
+
+      test(r'$$ xuống dòng bên trong một đoạn', () {
+        final s = spans('Ta có \$\$x =\n1\$\$ nhé');
+        expect(s.whereType<MdMath>().single.tex, 'x =\n1');
+      });
+
+      test(r'\$ là dấu đô la; $$ chưa đóng giữ là chữ', () {
+        expect(spans(r'Giá \$5').whereType<MdMath>(), isEmpty);
+        expect((spans(r'Giá \$5').single as MdText).text, r'Giá $5');
+        final open = spans(r'Ta có $$x^2 + ');
+        expect(open.whereType<MdMath>(), isEmpty);
+        expect((open.single as MdText).text, r'Ta có $$x^2 + ');
+      });
+
+      test('đậm, code, trích dẫn vẫn đúng quanh công thức', () {
+        final s = spans(r'**Bước 1** dùng `delta` [2] với $\Delta>0$');
+        expect(s.whereType<MdBold>().single.text, 'Bước 1');
+        expect(s.whereType<MdCode>().single.text, 'delta');
+        expect(s.whereType<MdCite>().single.index, 2);
+        expect(s.whereType<MdMath>().single.tex, r'\Delta>0');
+      });
+    });
   });
 }

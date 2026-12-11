@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:tutorplatform/core/format/pretty_math.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/theme/app_transitions.dart';
@@ -12,6 +11,7 @@ import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/data/dto/study_item.dart';
 import 'package:tutorplatform/features/ai/data/flashcard_memory_store.dart';
 import 'package:tutorplatform/features/ai/domain/spaced_repetition.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 enum _Mode { loading, reviewing, finished, nothingDue }
@@ -428,8 +428,8 @@ class _Face extends StatelessWidget {
           Expanded(
             child: Center(
               child: SingleChildScrollView(
-                child: Text(
-                  prettyMath(back ? card.back : card.front),
+                child: MathText(
+                  back ? card.back : card.front,
                   textAlign: TextAlign.center,
                   style: back
                       ? theme.textTheme.titleMedium
