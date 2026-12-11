@@ -5017,4 +5017,8 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get lessonReviewEntry => 'Tạo bài ôn từ buổi này';
+
+  @override
+  String get errorWidgetFallback =>
+      'Phần này tạm không hiển thị được. Hãy quay lại rồi mở lại màn hình.';
 }

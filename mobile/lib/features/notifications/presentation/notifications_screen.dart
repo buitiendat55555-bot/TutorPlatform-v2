@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tutorplatform/app/navigation.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/clock/now.dart';
@@ -38,7 +39,7 @@ class NotificationsScreen extends ConsumerWidget {
         unawaited(ref.read(notificationsProvider.notifier).markRead(n.id));
       }
       final target = notificationTarget(n, role);
-      if (target != null) unawaited(context.push(target));
+      if (target != null) unawaited(openLocationFrom<void>(context, target));
     }
 
     Future<void> markAll() async {

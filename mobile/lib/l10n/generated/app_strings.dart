@@ -8786,6 +8786,12 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Tạo bài ôn từ buổi này'**
   String get lessonReviewEntry;
+
+  /// No description provided for @errorWidgetFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần này tạm không hiển thị được. Hãy quay lại rồi mở lại màn hình.'**
+  String get errorWidgetFallback;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

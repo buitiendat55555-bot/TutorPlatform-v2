@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tutorplatform/app/navigation.dart';
 import 'package:tutorplatform/app/router.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
@@ -68,7 +69,9 @@ class _RealtimeGateState extends ConsumerState<RealtimeGate>
       notificationFromPush(data),
       auth.activeRole,
     );
-    if (target != null) unawaited(ref.read(routerProvider).push(target));
+    if (target != null) {
+      unawaited(openLocation<void>(ref.read(routerProvider), target));
+    }
   }
 
   Future<void> _startPush() async {
@@ -133,7 +136,9 @@ class _RealtimeGateState extends ConsumerState<RealtimeGate>
                     unawaited(
                       ref.read(notificationsProvider.notifier).markRead(n.id),
                     );
-                    unawaited(ref.read(routerProvider).push(target));
+                    unawaited(
+                      openLocation<void>(ref.read(routerProvider), target),
+                    );
                   },
                 ),
         ),

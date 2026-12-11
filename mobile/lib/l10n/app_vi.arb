@@ -2258,5 +2258,6 @@
   "lessonReviewQuizMissing": "Lần này trợ giảng chưa soạn được câu hỏi đạt yêu cầu. Bạn vẫn ôn được bằng thẻ ghi nhớ.",
   "lessonReviewSaved": "Cả hai đã lưu trong Nội dung ôn tập.",
   "lessonReviewOpenStudy": "Xem nội dung ôn tập",
-  "lessonReviewEntry": "Tạo bài ôn từ buổi này"
+  "lessonReviewEntry": "Tạo bài ôn từ buổi này",
+  "errorWidgetFallback": "Phần này tạm không hiển thị được. Hãy quay lại rồi mở lại màn hình."
 }
