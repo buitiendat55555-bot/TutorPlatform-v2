@@ -19,7 +19,7 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
@@ -1317,6 +1317,11 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("attachment_id");
 
+                    b.Property<string>("ClientMessageId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("client_message_id");
+
                     b.Property<string>("Content")
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)")
@@ -1349,6 +1354,11 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SenderId")
                         .HasDatabaseName("ix_messages_sender_id");
+
+                    b.HasIndex("ConversationId", "SenderId", "ClientMessageId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_messages_conversation_id_sender_id_client_message_id")
+                        .HasFilter("client_message_id IS NOT NULL");
 
                     b.HasIndex("ConversationId", "SentAt", "Id")
                         .IsDescending(false, true, true)

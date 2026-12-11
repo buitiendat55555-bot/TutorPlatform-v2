@@ -13,13 +13,14 @@
 
 ## 2. Migration cần chạy trên Neon (theo thứ tự)
 
-Migration cuối của `main`: `20261124130616_AddStoredFiles`. Nhánh thêm **3 migration**, áp đúng thứ tự (bundle tự làm):
+Migration cuối của `main`: `20261124130616_AddStoredFiles`. Nhánh thêm **4 migration**, áp đúng thứ tự (bundle tự làm):
 
 | # | Migration | Thay đổi | Ảnh hưởng dữ liệu cũ |
 |---|---|---|---|
 | 1 | `20261128073750_AddLectureSegments` | Bảng `lecture_segments` (lời giảng đã chép theo đoạn) + 3 index, FK tới `booking_sessions`, `users` | Không — chỉ thêm bảng |
 | 2 | `20261128160923_AddGroupClasses` | Bảng `group_classes`, `group_class_enrollments` (+ 8 index, CHECK); `whiteboard_snapshots.booking_session_id` và `lecture_segments.booking_session_id` thành **nullable**, thêm cột `group_class_id` (nullable, FK) và CHECK `num_nonnulls(booking_session_id, group_class_id) = 1` | Dòng `whiteboard_snapshots` cũ có `booking_session_id` ⇒ thoả CHECK (đã thử, mục 4) |
 | 3 | `20261204164654_AddFocusSessions` | Bảng `focus_sessions` + index, unique một phiên đang chạy mỗi người | Không — chỉ thêm bảng |
+| 4 | `20261211165026_AddMessageClientId` (Đợt 10) | Cột `messages.client_message_id` (varchar 64, nullable) + unique một phần `(conversation_id, sender_id, client_message_id) WHERE client_message_id IS NOT NULL` — chống gửi trùng khi gửi lại | Không — tin cũ để `NULL`, không vướng unique |
 
 Cách áp (giống `deploy.yml`, bundle idempotent — migration đã có trong `__EFMigrationsHistory` thì bỏ qua):
 
@@ -31,7 +32,7 @@ Cách áp (giống `deploy.yml`, bundle idempotent — migration đã có trong 
 docker build -f infra/Dockerfile.api --target migrate -t tutorplatform-migrate .
 docker run --rm tutorplatform-migrate --connection "<NEON_DIRECT_CONNECTION>"
 # hoặc: infra/scripts/neon-migrate.sh --dry-run rồi chạy thật (script tự đọc bí mật, không in ra).
-# 4) Kiểm: dòng cuối __EFMigrationsHistory = 20261204164654_AddFocusSessions.
+# 4) Kiểm: dòng cuối __EFMigrationsHistory = 20261211165026_AddMessageClientId.
 ```
 
 Nếu Neon **chưa** ở `AddStoredFiles` (ví dụ còn thiếu migration của `main`), bundle sẽ áp luôn các migration thiếu theo thứ

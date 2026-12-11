@@ -84,5 +84,22 @@ từ đợt rà này; việc cũ còn treo: migration `AddFocusSessions` chưa �
 Giới hạn: `/security-review` và `/code-review` chỉ đọc **diff của nhánh**; mã chỉ có trên `main` không được đọc lại từng dòng
 lần này (đã qua checklist `security-auditor` ở GĐ8).
 
+### 3.6. Đợt 10: rà từng dòng phần mã chỉ có trên `main`
+
+Đợt 9 mới đọc diff của nhánh. Đợt 10 cho một subagent `code-reviewer` (chỉ đọc) đọc lại các luồng có từ trước: thanh toán/IPN, ví escrow, giải ngân, hoàn tiền, rút tiền, đặt lịch, xác thực/refresh token, đăng nhập Google, chat, thông báo, mã giảm
+giá, tài chính admin, phân quyền endpoint và các màn tương ứng trên app. Không có lỗi nghiêm trọng về tiền, IDOR hay thiếu
+`RequireAuthorization`. Bốn mục tìm được:
+
+| # | Mức | Vị trí | Mô tả | Trạng thái |
+|---|---|---|---|---|
+| M1 | Trung bình | `Chat/Messages.cs` (SendMessage), `chat_thread_controller.dart` | `clientMessageId` không được lưu ⇒ rớt mạng đúng lúc server đã lưu, người dùng bấm "Gửi lại" thì đối phương nhận **hai tin**; tin có tệp còn bị báo nhầm `chat.invalid_attachment` dù đã tới | **Đã sửa**: migration `AddMessageClientId` (cột + unique một phần theo hội thoại, người gửi); handler gặp mã đã có thì trả đúng tin cũ, hai lần gửi song song thì bên thua nhận tin của bên thắng; lịch sử trả `clientMessageId`, app tải lại/nhận qua hub thì bỏ bong bóng lỗi của tin đã tới. Test: unit `Resend_WithSameClientId_…`, tích hợp `Resend_WithSameClientMessageId_…`, `ParallelResends_…`, mobile `tin báo lỗi nhưng máy chủ đã lưu…` |
+| M2 | Nhỏ | `Coupons/CouponRedeemer.cs` | Đếm "lịch có mã chưa thanh toán" tính cả lịch đã quá 15 phút giữ chỗ mà job chưa kịp chuyển `Expired` ⇒ đặt lại ngay bị báo nhầm `coupon.pending_payment_exists` (tối đa ~5 phút) | **Đã sửa**: bỏ lịch quá `PaymentTimeout` như `CreateBooking.PendingLimitErrorAsync`. Test tích hợp `FirstUnpaidBookingPastPaymentTimeout_…` |
+| M3 | Nhỏ | `Auth/ForgotPassword/ForgotPasswordCommand.cs` | Email có tồn tại thì chờ gửi mail rồi mới trả 202 ⇒ đo thời gian phản hồi đoán được email có đăng ký | Ghi lại: cần hàng đợi gửi mail nền (đổi hạ tầng email); endpoint đã có rate limit nên khó dò hàng loạt |
+| M4 | Nhỏ | `notifications_controller.dart` | Bấm thông báo lúc mất mạng: máy hiện "đã đọc", server vẫn "chưa đọc" ⇒ tải lại thì hiện lại | Ghi lại: hành vi cố ý (comment trong mã), không mất dữ liệu |
+
+Nghi vấn chưa xác minh: WebView thanh toán chỉ cho phép miền VNPay và API ⇒ trang OTP/3-D Secure của ngân hàng thật (khác
+miền) có thể bị chặn. Sandbox NCB nằm trong miền VNPay nên demo không ảnh hưởng; cần một giao dịch sandbox qua ngân hàng khác để
+kết luận.
+
 ## 4. Kết quả kiểm thử sau khi sửa
 Xem `docs/BAO-CAO-DOT-9.md`.

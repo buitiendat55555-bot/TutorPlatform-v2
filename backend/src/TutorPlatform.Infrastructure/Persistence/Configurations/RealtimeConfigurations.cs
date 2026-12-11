@@ -82,6 +82,7 @@ internal sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
         builder.HasKey(m => m.Id);
         builder.Property(m => m.Type).HasConversion<string>().HasMaxLength(EnumColumn.MaxLength);
         builder.Property(m => m.Content).HasMaxLength(Message.ContentMaxLength);
+        builder.Property(m => m.ClientMessageId).HasMaxLength(Message.ClientMessageIdMaxLength);
 
         // Lịch sử theo con trỏ (R2): WHERE conversation_id = @id AND (sent_at, id) < (...) ORDER BY sent_at DESC, id DESC.
         builder
@@ -95,6 +96,16 @@ internal sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
         builder.HasIndex(m => m.SenderId);
         // Mỗi đính kèm dùng cho tối đa một tin.
         builder.HasIndex(m => m.AttachmentId).IsUnique();
+        // Chống gửi trùng khi gửi lại (Đợt 10): một mã client chỉ thành một tin của người gửi trong hội thoại.
+        builder
+            .HasIndex(m => new
+            {
+                m.ConversationId,
+                m.SenderId,
+                m.ClientMessageId,
+            })
+            .IsUnique()
+            .HasFilter("client_message_id IS NOT NULL");
 
         builder
             .HasOne<Conversation>()

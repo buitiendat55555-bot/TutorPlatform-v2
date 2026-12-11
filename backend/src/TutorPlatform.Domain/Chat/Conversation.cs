@@ -68,7 +68,8 @@ public sealed class Conversation : AuditableEntity
         MessageType type,
         string? content,
         ChatAttachment? attachment,
-        DateTimeOffset now
+        DateTimeOffset now,
+        string? clientMessageId = null
     )
     {
         EnsureParticipant(senderId);
@@ -114,7 +115,10 @@ public sealed class Conversation : AuditableEntity
         }
 
         var sentAt = now.ToUniversalTime();
-        var message = new Message(Id, senderId, type, text, attachment?.Id, sentAt);
+        var message = new Message(Id, senderId, type, text, attachment?.Id, sentAt)
+        {
+            ClientMessageId = string.IsNullOrWhiteSpace(clientMessageId) ? null : clientMessageId,
+        };
         if (LastMessageAt is null || LastMessageAt < sentAt)
         {
             LastMessageAt = sentAt;

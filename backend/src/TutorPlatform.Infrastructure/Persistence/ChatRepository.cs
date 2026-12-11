@@ -66,7 +66,7 @@ public sealed class ChatRepository(AppDbContext db) : IChatRepository
                         a.ContentType.StartsWith("image/")
                     ),
                 m.SentAt,
-                null
+                m.ClientMessageId
             )
         ).ToListAsync(cancellationToken);
     }

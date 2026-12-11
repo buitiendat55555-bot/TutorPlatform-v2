@@ -106,7 +106,7 @@ public sealed record SendMessageCommand(
     string? ClientMessageId
 ) : ICommand<Result<MessageDto>>
 {
-    public const int ClientMessageIdMaxLength = 64;
+    public const int ClientMessageIdMaxLength = Message.ClientMessageIdMaxLength;
 }
 
 public sealed class SendMessageCommandValidator : AbstractValidator<SendMessageCommand>
@@ -169,6 +169,20 @@ public sealed class SendMessageCommandHandler(
             return ChatErrors.ConversationNotFound;
         }
 
+        // Gửi lại sau lỗi mơ hồ (Đợt 10): tin cùng mã client đã lưu ⇒ trả đúng tin đó, không lưu bản thứ hai.
+        if (
+            await FindExistingAsync(
+                conversation.Id,
+                userId,
+                command.ClientMessageId,
+                cancellationToken
+            ) is
+            { } existing
+        )
+        {
+            return existing;
+        }
+
         ChatAttachment? attachment = null;
         if (command.AttachmentId is { } attachmentId)
         {
@@ -193,7 +207,8 @@ public sealed class SendMessageCommandHandler(
                 command.Type!.Value,
                 command.Content,
                 attachment,
-                time.GetUtcNow()
+                time.GetUtcNow(),
+                command.ClientMessageId
             );
         }
         catch (DomainException ex)
@@ -243,14 +258,66 @@ public sealed class SendMessageCommandHandler(
         }
         catch (UniqueConstraintViolationException)
         {
-            // Hai tin song song dùng cùng một đính kèm.
-            return ChatErrors.InvalidAttachment;
+            // Hai lần gửi cùng mã client chạy song song ⇒ trả tin của lần thắng; còn lại: hai tin dùng cùng một đính kèm.
+            return
+                await FindExistingAsync(
+                    conversation.Id,
+                    userId,
+                    command.ClientMessageId,
+                    CancellationToken.None
+                )
+                    is { } winner
+                && winner.Id != message.Id
+                ? winner
+                : ChatErrors.InvalidAttachment;
         }
         catch (ConcurrencyConflictException)
         {
             // Đính kèm vừa bị job dọn xoá.
             return ChatErrors.Conflict;
         }
+    }
+
+    private async Task<MessageDto?> FindExistingAsync(
+        Guid conversationId,
+        Guid senderId,
+        string? clientMessageId,
+        CancellationToken cancellationToken
+    )
+    {
+        if (string.IsNullOrWhiteSpace(clientMessageId))
+        {
+            return null;
+        }
+
+        return await executor.FirstOrDefaultAsync(
+            from m in db.Messages
+            where
+                m.ConversationId == conversationId
+                && m.SenderId == senderId
+                && m.ClientMessageId == clientMessageId
+            join a in db.ChatAttachments on m.AttachmentId equals a.Id into attachments
+            from a in attachments.DefaultIfEmpty()
+            select new MessageDto(
+                m.Id,
+                m.ConversationId,
+                m.SenderId,
+                m.Type,
+                m.Content,
+                a == null
+                    ? null
+                    : new ChatAttachmentDto(
+                        a.Id,
+                        a.FileName,
+                        a.ContentType,
+                        a.SizeBytes,
+                        a.ContentType.StartsWith("image/")
+                    ),
+                m.SentAt,
+                m.ClientMessageId
+            ),
+            cancellationToken
+        );
     }
 
     /// <summary>

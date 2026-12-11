@@ -191,6 +191,7 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
         peerTyping: !fromPeer && current.peerTyping,
       ),
     );
+    if (!fromPeer) _settleDelivered([message]);
   }
 
   void _onTyping(List<Object?>? args) {
@@ -241,6 +242,7 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
           .read(chatRepositoryProvider)
           .messages(conversationId, limit: messagePageSize);
       if (_disposed) return;
+      _settleDelivered(page.items);
       final current = state.value;
       if (current == null) return;
       final known = {for (final m in current.messages) m.id};
@@ -273,6 +275,31 @@ class ChatThreadController extends AsyncNotifier<ChatThreadState> {
       }
     } on Object {
       // Giữ dữ liệu hiện có.
+    }
+  }
+
+  /// Đợt 10: tin "lỗi" thực ra đã tới máy chủ (rớt mạng sau khi lưu) ⇒ lịch sử
+  /// hoặc hub trả tin cùng `clientMessageId` ⇒ bỏ bong bóng lỗi, tránh người
+  /// dùng bấm "Gửi lại" vô ích.
+  void _settleDelivered(Iterable<ChatMessage> messages) {
+    final current = state.value;
+    if (current == null) return;
+    final delivered = {
+      for (final m in messages)
+        if (m.senderId == _myId) ?m.clientMessageId,
+    };
+    if (!current.pending.any(
+      (p) =>
+          p.status == PendingStatus.failed &&
+          delivered.contains(p.clientMessageId),
+    )) {
+      return;
+    }
+    for (final p in current.pending) {
+      if (p.status == PendingStatus.failed &&
+          delivered.contains(p.clientMessageId)) {
+        _removePending(p.clientMessageId);
+      }
     }
   }
 

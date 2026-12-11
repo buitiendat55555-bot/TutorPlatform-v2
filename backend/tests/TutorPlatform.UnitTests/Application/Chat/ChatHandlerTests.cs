@@ -346,7 +346,8 @@ public class SendMessageHandlerTests
         string? content = "Xin chào",
         MessageType type = MessageType.Text,
         Guid? attachmentId = null,
-        Guid? conversationId = null
+        Guid? conversationId = null,
+        string? clientMessageId = null
     ) =>
         _c.SendHandler()
             .Handle(
@@ -355,7 +356,7 @@ public class SendMessageHandlerTests
                     type,
                     content,
                     attachmentId,
-                    "tmp-1"
+                    clientMessageId ?? $"tmp-{Guid.NewGuid():N}"
                 ),
                 Ct
             );
@@ -363,7 +364,7 @@ public class SendMessageHandlerTests
     [Fact]
     public async Task Member_SendsText_SavesAndQueuesEventToBothParticipants()
     {
-        var result = await SendAsync();
+        var result = await SendAsync(clientMessageId: "tmp-1");
 
         result.IsSuccess.ShouldBeTrue();
         result.Value.ClientMessageId.ShouldBe("tmp-1");
@@ -469,6 +470,19 @@ public class SendMessageHandlerTests
     public async Task TextWithoutContent_IsInvalid()
     {
         (await SendAsync("   ")).Error!.Code.ShouldBe("chat.invalid_content");
+    }
+
+    [Fact]
+    public async Task Resend_WithSameClientId_ReturnsStoredMessage_WithoutSavingAgain()
+    {
+        // Đợt 10: gửi lại sau lỗi mơ hồ (server đã lưu) không tạo tin trùng.
+        var first = await SendAsync("Em chào thầy", clientMessageId: "c-1");
+        var again = await SendAsync("Em chào thầy", clientMessageId: "c-1");
+
+        again.Value.Id.ShouldBe(first.Value.Id);
+        _c.Messages.ShouldHaveSingleItem().ClientMessageId.ShouldBe("c-1");
+        (await SendAsync("Câu khác", clientMessageId: "c-2")).Value.Id.ShouldNotBe(first.Value.Id);
+        _c.Messages.Count.ShouldBe(2);
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using TutorPlatform.Application.Bookings.Common;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Domain.Bookings;
@@ -16,6 +17,7 @@ public sealed class CouponRedeemer(
     IAppDbContext db,
     IQueryExecutor executor,
     CouponAttemptLimiter attemptLimiter,
+    BookingSettings bookingSettings,
     TimeProvider timeProvider
 )
 {
@@ -52,6 +54,9 @@ public sealed class CouponRedeemer(
 
         // Mỗi học viên chỉ giữ một lượt mã cho lịch chưa thanh toán tại một thời điểm (chạy trong khoá theo học viên của
         // CreateBooking nên không lọt song song): chặn giữ hàng loạt lượt của mã có MaxRedemptions để làm cạn mã.
+        // Lịch đã quá hạn giữ chỗ mà job ExpirePendingBookings chưa kịp chuyển Expired thì không tính (như
+        // CreateBooking.PendingLimitErrorAsync): trước đây học viên đặt lại ngay sau 15 phút bị báo nhầm.
+        var createdAfter = now - bookingSettings.Policy.PaymentTimeout;
         var heldUnpaid = await executor.CountAsync(
             db.CouponRedemptions.Where(r =>
                 r.UserId == booking.StudentId
@@ -60,6 +65,7 @@ public sealed class CouponRedeemer(
                     b.Id == r.BookingId
                     && b.PaidAt == null
                     && b.Status == BookingStatus.AwaitingPayment
+                    && b.CreatedAt > createdAfter
                 )
             ),
             cancellationToken
