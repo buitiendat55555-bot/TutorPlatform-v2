@@ -8853,6 +8853,12 @@ abstract class AppStrings {
   /// **'Thường mất 1–3 phút. Bạn có thể rời màn này — trợ giảng vẫn soạn và sẽ báo khi xong.'**
   String get lessonReviewGeneratingHint;
 
+  /// No description provided for @lessonReviewGeneratingHintFast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ nhanh (model 3B): thường 10–40 giây. Bạn có thể rời màn này — trợ giảng vẫn soạn và sẽ báo khi xong.'**
+  String get lessonReviewGeneratingHintFast;
+
   /// No description provided for @lessonReviewQueued.
   ///
   /// In vi, this message translates to:

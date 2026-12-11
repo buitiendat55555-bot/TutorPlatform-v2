@@ -25,6 +25,7 @@ Map<String, Object?> jobJson(
   int queuePosition = 0,
   String? errorCode,
   String? errorMessage,
+  bool fastMode = false,
 }) => {
   'id': id,
   'sessionId': 's-42',
@@ -36,6 +37,7 @@ Map<String, Object?> jobJson(
   'model': 'qwen2.5:7b-instruct',
   'createdAt': '2026-12-05T13:00:00Z',
   'updatedAt': '2026-12-05T13:00:00Z',
+  'fastMode': fastMode,
 };
 
 SessionReviewJob jobOf(String step, {bool withReview = false}) =>
@@ -332,8 +334,28 @@ void main() {
       final quiz = tester.widget<Text>(find.text('Soạn câu hỏi trắc nghiệm'));
       expect(quiz.style?.fontWeight, FontWeight.w600);
       expect(b.api.count('/api/ai/session-reviews/jobs'), 0);
+      expect(find.textContaining('Thường mất 1–3 phút'), findsOneWidget);
       expect(find.textContaining('rời màn này'), findsOneWidget);
     });
+
+    testApp(
+      'Đợt 10: chế độ nhanh (3B) ⇒ ước lượng 10–40 giây, không phải 1–3 phút',
+      (tester) async {
+        final b = aiBackend()
+          ..on(
+            'GET /api/ai/session-reviews/jobs/latest',
+            (_) => jsonBody(jobJson('Flashcards', fastMode: true)),
+          )
+          ..on(
+            'GET /api/ai/session-reviews/jobs/j-1',
+            (_) => jsonBody(jobJson('Flashcards', fastMode: true)),
+          );
+        await pumpApp(tester, backend: b, location: _path);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.textContaining('thường 10–40 giây'), findsOneWidget);
+        expect(find.textContaining('1–3 phút'), findsNothing);
+      },
+    );
 
     testApp('việc hỏng ở máy chủ: báo lý do, cho thử lại', (tester) async {
       final b = aiBackend()

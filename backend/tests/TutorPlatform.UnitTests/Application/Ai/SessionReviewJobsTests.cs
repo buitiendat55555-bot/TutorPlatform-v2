@@ -27,6 +27,24 @@ public class SessionReviewJobsTests
         jobs.FindActive(user, session)!.Id.ShouldBe(first.Id);
         first.Step.ShouldBe(SessionReviewStep.Queued);
         first.Model.ShouldBe("qwen2.5:7b-instruct");
+        first.FastMode.ShouldBeFalse();
+    }
+
+    /// <summary>Đợt 10: chế độ demo nhanh ⇒ app ước lượng 10–40 s thay vì 1–3 phút.</summary>
+    [Fact]
+    public void FastMode_IsReported()
+    {
+        var jobs = new SessionReviewJobs(_time);
+
+        var user = Guid.NewGuid();
+        var job = jobs.Enqueue(
+            Plan(user, Guid.NewGuid()),
+            "qwen2.5:3b-instruct",
+            fastMode: true
+        ).Value;
+
+        job.FastMode.ShouldBeTrue();
+        jobs.Find(job.Id, user)!.FastMode.ShouldBeTrue();
     }
 
     [Fact]

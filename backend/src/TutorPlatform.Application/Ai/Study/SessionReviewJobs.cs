@@ -40,7 +40,8 @@ public sealed record SessionReviewJobDto(
     string? ErrorMessage,
     string Model,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt
+    DateTimeOffset UpdatedAt,
+    bool FastMode = false
 );
 
 /// <summary>
@@ -71,6 +72,7 @@ public sealed class SessionReviewJobs(TimeProvider time)
         public required Guid Id { get; init; }
         public required SessionReviewPlan Plan { get; init; }
         public required string Model { get; init; }
+        public bool FastMode { get; init; }
         public required long Sequence { get; init; }
         public required DateTimeOffset CreatedAt { get; init; }
         public DateTimeOffset UpdatedAt { get; set; }
@@ -93,7 +95,12 @@ public sealed class SessionReviewJobs(TimeProvider time)
         }
     }
 
-    public Result<SessionReviewJobDto> Enqueue(SessionReviewPlan plan, string model)
+    /// <param name="fastMode">Đợt 10: soạn bằng model 3B của chế độ demo nhanh — app ước lượng thời gian theo đúng chế độ.</param>
+    public Result<SessionReviewJobDto> Enqueue(
+        SessionReviewPlan plan,
+        string model,
+        bool fastMode = false
+    )
     {
         ArgumentNullException.ThrowIfNull(plan);
         lock (_gate)
@@ -126,6 +133,7 @@ public sealed class SessionReviewJobs(TimeProvider time)
                 Id = Guid.CreateVersion7(),
                 Plan = plan,
                 Model = model,
+                FastMode = fastMode,
                 Sequence = ++_sequence,
                 CreatedAt = now,
                 UpdatedAt = now,
@@ -256,7 +264,8 @@ public sealed class SessionReviewJobs(TimeProvider time)
             job.Error?.Description,
             job.Model,
             job.CreatedAt,
-            job.UpdatedAt
+            job.UpdatedAt,
+            job.FastMode
         );
 }
 
@@ -309,7 +318,11 @@ public sealed class StartSessionReviewJobCommandHandler(
         var plan = await builder.PrepareAsync(userId, command.SessionId, cancellationToken);
         return plan.IsFailure
             ? plan.Error
-            : jobs.Enqueue(plan.Value, settings.SessionReviewModel ?? settings.ChatModel);
+            : jobs.Enqueue(
+                plan.Value,
+                settings.SessionReviewModel ?? settings.ChatModel,
+                fastMode: settings.SessionReviewModel is not null
+            );
     }
 }
 

@@ -72,6 +72,7 @@ class SessionReviewJob {
     this.errorCode,
     this.errorMessage,
     this.createdAt,
+    this.fastMode = false,
   });
 
   factory fromJson(Map<String, Object?> json) => SessionReviewJob(
@@ -86,6 +87,7 @@ class SessionReviewJob {
     },
     errorCode: json['errorCode'] as String?,
     errorMessage: json['errorMessage'] as String?,
+    fastMode: json['fastMode'] == true,
     createdAt: switch (json['createdAt']) {
       final String t => DateTime.tryParse(t),
       _ => null,
@@ -101,6 +103,9 @@ class SessionReviewJob {
   final String? errorCode;
   final String? errorMessage;
   final DateTime? createdAt;
+
+  /// Đợt 10: máy chủ soạn bằng model 3B của chế độ demo nhanh.
+  final bool fastMode;
 
   /// Lỗi của việc đã hỏng, dạng [AppException] để dùng chung `errorMessage`.
   AppException get failure =>
@@ -129,6 +134,7 @@ class SessionReviewState {
     this.startedAt,
     this.step = ReviewStep.queued,
     this.queuePosition = 0,
+    this.fastMode = false,
   });
 
   final SessionReviewStage stage;
@@ -143,6 +149,9 @@ class SessionReviewState {
   /// Bước máy chủ đang làm (khi [stage] = generating).
   final ReviewStep step;
   final int queuePosition;
+
+  /// Chế độ nhanh (3B) ⇒ ước lượng 10–40 giây thay vì 1–3 phút.
+  final bool fastMode;
 }
 
 /// Luồng màn "Bài ôn từ buổi học": giới thiệu → đang soạn (theo từng bước của
@@ -237,6 +246,7 @@ class SessionReviewController extends ChangeNotifier {
               startedAt: startedAt,
               step: job.step,
               queuePosition: job.queuePosition,
+              fastMode: job.fastMode,
             ),
           );
       }

@@ -96,6 +96,7 @@ class _SessionReviewScreenState extends ConsumerState<SessionReviewScreen> {
                   startedAt: s.startedAt,
                   step: s.step,
                   queuePosition: s.queuePosition,
+                  fastMode: s.fastMode,
                 ),
                 SessionReviewStage.done => _Done(review: s.review!),
               },
@@ -250,11 +251,13 @@ class _Generating extends StatelessWidget {
     required this.startedAt,
     required this.step,
     required this.queuePosition,
+    this.fastMode = false,
   });
 
   final DateTime? startedAt;
   final ReviewStep step;
   final int queuePosition;
+  final bool fastMode;
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +278,9 @@ class _Generating extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          l10n.lessonReviewGeneratingHint,
+          fastMode
+              ? l10n.lessonReviewGeneratingHintFast
+              : l10n.lessonReviewGeneratingHint,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(color: muted),
         ),

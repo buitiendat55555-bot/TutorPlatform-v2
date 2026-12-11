@@ -5057,6 +5057,10 @@ class AppStringsVi extends AppStrings {
       'Thường mất 1–3 phút. Bạn có thể rời màn này — trợ giảng vẫn soạn và sẽ báo khi xong.';
 
   @override
+  String get lessonReviewGeneratingHintFast =>
+      'Chế độ nhanh (model 3B): thường 10–40 giây. Bạn có thể rời màn này — trợ giảng vẫn soạn và sẽ báo khi xong.';
+
+  @override
   String lessonReviewQueued(int count) {
     return 'Đang chờ lượt: còn $count bài ôn trước bạn';
   }
