@@ -183,6 +183,50 @@ public class AiHomeworkTests(ApiFactory factory) : AiTestBase(factory)
     /// gợi ý dùng model nhanh, chat vẫn dùng model mặc định.
     /// </summary>
     [Fact]
+    public async Task Hints_WithProgressId_ReportsDone_OnlyToOwner()
+    {
+        using var student = await NewUserAsync();
+        using var other = await NewUserAsync();
+        var progressId = Guid.NewGuid();
+
+        using var hints = await student.Client.PostAsJsonAsync(
+            "/api/ai/homework/hints",
+            new { problem = "Giải phương trình $2x^2 - 7x + 3 = 0$", progressId },
+            Ct
+        );
+        hints.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        using var mine = await student.Client.GetAsync(
+            $"/api/ai/homework/hints/progress/{progressId}",
+            Ct
+        );
+        var json = await JsonAsync(mine);
+        json.GetProperty("stage").GetString().ShouldBe("Done");
+        json.GetProperty("fastMode").GetBoolean().ShouldBeFalse();
+        json.GetProperty("elapsedMs").GetInt64().ShouldBeGreaterThanOrEqualTo(0);
+
+        // Người khác đoán được id vẫn không đọc được (chống IDOR); id lạ cũng 404.
+        using var theirs = await other.Client.GetAsync(
+            $"/api/ai/homework/hints/progress/{progressId}",
+            Ct
+        );
+        await ShouldBeProblemAsync(
+            theirs,
+            HttpStatusCode.NotFound,
+            "ai.homework_progress_not_found"
+        );
+        using var unknown = await student.Client.GetAsync(
+            $"/api/ai/homework/hints/progress/{Guid.NewGuid()}",
+            Ct
+        );
+        await ShouldBeProblemAsync(
+            unknown,
+            HttpStatusCode.NotFound,
+            "ai.homework_progress_not_found"
+        );
+    }
+
+    [Fact]
     public async Task Hints_FastDemoModel_UsedForHintsOnly()
     {
         using var host = Factory.WithWebHostBuilder(b =>
@@ -209,6 +253,19 @@ public class AiHomeworkTests(ApiFactory factory) : AiTestBase(factory)
 
         (await JsonAsync(hints)).GetProperty("steps").GetArrayLength().ShouldBe(3);
         fake.LastOptions.ShouldNotBeNull().ModelId.ShouldBe("qwen2.5:3b-instruct");
+        // Đợt 10: tiến trình báo đúng chế độ để app ước lượng thời gian của 3B.
+        var progressId = Guid.NewGuid();
+        using var tracked = await client.PostAsJsonAsync(
+            "/api/ai/homework/hints",
+            new { problem = "Giải phương trình $x + 1 = 2$", progressId },
+            Ct
+        );
+        tracked.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var progress = await client.GetAsync(
+            $"/api/ai/homework/hints/progress/{progressId}",
+            Ct
+        );
+        (await JsonAsync(progress)).GetProperty("fastMode").GetBoolean().ShouldBeTrue();
 
         var conversation = await CreateConversationAsync(client);
         var events = await AskAsync(client, conversation, "Xin chào");

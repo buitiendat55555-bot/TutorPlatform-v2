@@ -46,11 +46,12 @@ void main() {
       WidgetTester tester, {
       FutureOr<ResponseBody> Function()? read,
       FutureOr<ResponseBody> Function()? hints,
+      FutureOr<ResponseBody> Function()? progress,
     }) async {
       final picker = FakeHomeworkPicker(homeworkSampleImage());
       await pumpApp(
         tester,
-        backend: homeworkBackend(read: read, hints: hints),
+        backend: homeworkBackend(read: read, hints: hints, progress: progress),
         location: '/tro-giang/chup-bai',
         extra: homeworkOverrides(picker),
         brightness: brightness,
@@ -88,6 +89,33 @@ void main() {
       await tester.tap(find.text('Xin gợi ý từng bước'));
       await tester.pump();
       await shot('dang-soan');
+      reply.complete();
+      await tester.pumpAndSettle();
+    });
+
+    // Đợt 10: tiến trình thật (đang đối chiếu đề, chế độ nhanh).
+    testApp('dang-soan-tien-trinh $suffix', (tester) async {
+      final reply = Completer<void>();
+      final picker = await open(
+        tester,
+        hints: () async {
+          await reply.future;
+          return jsonBody(homeworkHintsJson());
+        },
+        progress: () => jsonBody(homeworkProgressJson('Verifying')),
+      );
+      await tester.tap(find.text('Chụp ảnh đề bài'));
+      await tester.pumpAndSettle();
+      await decode(tester, picker);
+      unawaited(reply.future.then((_) {}));
+      await tester.tap(find.text('Xin gợi ý từng bước'));
+      await tester.pump(const Duration(milliseconds: 2150));
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile(
+          '../../../docs/screenshots/dot-10/chup-bai-tien-trinh-sau-$suffix.png',
+        ),
+      );
       reply.complete();
       await tester.pumpAndSettle();
     });

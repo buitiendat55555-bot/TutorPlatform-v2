@@ -105,6 +105,10 @@ public static class AiErrors
     public static Error ReviewJobNotFound { get; } =
         Error.NotFound("ai.review_job_not_found", Messages.AiReviewJobNotFound);
 
+    /// <summary>Đợt 10: không có tiến trình gợi ý bài tập này (của người khác hoặc đã hết hạn giữ).</summary>
+    public static Error HomeworkProgressNotFound { get; } =
+        Error.NotFound("ai.homework_progress_not_found", Messages.AiHomeworkProgressNotFound);
+
     public static Error StudyShareNotAllowed { get; } =
         Error.Forbidden("ai.study_share_not_allowed", Messages.AiStudyShareNotAllowed);
 

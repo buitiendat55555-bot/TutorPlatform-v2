@@ -1468,6 +1468,10 @@
     <value>Không tìm thấy việc soạn bài ôn này (có thể đã hết hạn).</value>
     <comment>ai.review_job_not_found</comment>
   </data>
+  <data name="AiHomeworkProgressNotFound" xml:space="preserve">
+    <value>Không tìm thấy tiến trình gợi ý này (có thể đã hết hạn).</value>
+    <comment>ai.homework_progress_not_found</comment>
+  </data>
   <data name="NotificationSessionReviewReadyTitle" xml:space="preserve">
     <value>Bài ôn đã sẵn sàng</value>
   </data>

@@ -91,6 +91,9 @@ public sealed record AiVisionSettings
     public int MaxBytes { get; init; } = 6 * 1024 * 1024;
 
     public int MaxOutputTokens { get; init; } = 600;
+
+    /// <summary>Thời gian Ollama giữ model thị giác sau khi đọc (<c>"0"</c> = dỡ ngay, nhường GPU cho model soạn gợi ý).</summary>
+    public string KeepAlive { get; init; } = "0";
 }
 
 /// <summary>Hạn mức mỗi ngày (giờ Việt Nam) cho mỗi người dùng.</summary>

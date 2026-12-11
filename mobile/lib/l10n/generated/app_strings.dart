@@ -8094,8 +8094,74 @@ abstract class AppStrings {
   /// No description provided for @hwSolvingHint.
   ///
   /// In vi, this message translates to:
-  /// **'Thường mất 40–90 giây: trợ giảng lập phương trình, máy giải và thế lại kiểm tra.'**
+  /// **'Trợ giảng lập phương trình, máy giải và thế lại kiểm tra, rồi mới viết gợi ý.'**
   String get hwSolvingHint;
+
+  /// No description provided for @hwSolvingHintFast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ nhanh (model 3B): thường 10–30 giây.'**
+  String get hwSolvingHintFast;
+
+  /// No description provided for @hwSolvingHintFull.
+  ///
+  /// In vi, this message translates to:
+  /// **'Model 7B giải kỹ: thường 60–120 giây trên máy chủ của lớp.'**
+  String get hwSolvingHintFull;
+
+  /// No description provided for @hwSolvingSlow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lâu hơn thường lệ — máy chủ AI có thể đang bận. Bạn cứ chờ, hoặc quay lại thử sau.'**
+  String get hwSolvingSlow;
+
+  /// No description provided for @hwPhaseQueued.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ tới lượt máy AI…'**
+  String get hwPhaseQueued;
+
+  /// No description provided for @hwPhasePlanning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lập phương trình, máy giải và thế lại'**
+  String get hwPhasePlanning;
+
+  /// No description provided for @hwPhaseVerifying.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối chiếu với từng câu của đề'**
+  String get hwPhaseVerifying;
+
+  /// No description provided for @hwPhaseWriting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Viết các bước gợi ý'**
+  String get hwPhaseWriting;
+
+  /// No description provided for @hwPhaseDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'đã xong'**
+  String get hwPhaseDone;
+
+  /// No description provided for @hwPhaseActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'đang làm'**
+  String get hwPhaseActive;
+
+  /// No description provided for @hwPhasePending.
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa tới'**
+  String get hwPhasePending;
+
+  /// No description provided for @hwPhaseSeconds.
+  ///
+  /// In vi, this message translates to:
+  /// **'{seconds} giây'**
+  String hwPhaseSeconds(int seconds);
 
   /// No description provided for @hwSolvingElapsed.
   ///

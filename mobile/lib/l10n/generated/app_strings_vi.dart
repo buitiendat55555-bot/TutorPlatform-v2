@@ -4600,7 +4600,44 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get hwSolvingHint =>
-      'Thường mất 40–90 giây: trợ giảng lập phương trình, máy giải và thế lại kiểm tra.';
+      'Trợ giảng lập phương trình, máy giải và thế lại kiểm tra, rồi mới viết gợi ý.';
+
+  @override
+  String get hwSolvingHintFast => 'Chế độ nhanh (model 3B): thường 10–30 giây.';
+
+  @override
+  String get hwSolvingHintFull =>
+      'Model 7B giải kỹ: thường 60–120 giây trên máy chủ của lớp.';
+
+  @override
+  String get hwSolvingSlow =>
+      'Lâu hơn thường lệ — máy chủ AI có thể đang bận. Bạn cứ chờ, hoặc quay lại thử sau.';
+
+  @override
+  String get hwPhaseQueued => 'Đang chờ tới lượt máy AI…';
+
+  @override
+  String get hwPhasePlanning => 'Lập phương trình, máy giải và thế lại';
+
+  @override
+  String get hwPhaseVerifying => 'Đối chiếu với từng câu của đề';
+
+  @override
+  String get hwPhaseWriting => 'Viết các bước gợi ý';
+
+  @override
+  String get hwPhaseDone => 'đã xong';
+
+  @override
+  String get hwPhaseActive => 'đang làm';
+
+  @override
+  String get hwPhasePending => 'chưa tới';
+
+  @override
+  String hwPhaseSeconds(int seconds) {
+    return '$seconds giây';
+  }
 
   @override
   String hwSolvingElapsed(int seconds) {

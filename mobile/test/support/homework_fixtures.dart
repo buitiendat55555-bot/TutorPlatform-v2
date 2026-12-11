@@ -74,11 +74,30 @@ class FakeHomeworkPicker implements HomeworkImagePicker {
   }
 }
 
+/// Id tiến trình cố định của test (Đợt 10).
+const homeworkProgressId = '00000000-0000-4000-8000-000000000001';
+
+Map<String, Object?> homeworkProgressJson(
+  String stage, {
+  bool fastMode = true,
+  int stageElapsedMs = 4000,
+}) => {
+  'stage': stage,
+  'elapsedMs': 9000,
+  'stageElapsedMs': stageElapsedMs,
+  'fastMode': fastMode,
+};
+
 /// Backend học viên có sẵn hai endpoint chụp bài tập.
 TestBackend homeworkBackend({
   FutureOr<ResponseBody> Function()? read,
   FutureOr<ResponseBody> Function()? hints,
+  FutureOr<ResponseBody> Function()? progress,
 }) => aiBackend()
+  ..on(
+    'GET /api/ai/homework/hints/progress/$homeworkProgressId',
+    (_) => progress?.call() ?? problemBody(404),
+  )
   ..on(
     'POST /api/ai/homework/read',
     (_) =>
@@ -94,6 +113,7 @@ List<Override> homeworkOverrides(
   FakeHomeworkPicker picker, {
   void Function()? onHaptic,
 }) => [
+  homeworkProgressIdProvider.overrideWithValue(() => homeworkProgressId),
   homeworkImagePickerProvider.overrideWithValue(picker),
   homeworkHapticProvider.overrideWithValue((_) async => onHaptic?.call()),
 ];

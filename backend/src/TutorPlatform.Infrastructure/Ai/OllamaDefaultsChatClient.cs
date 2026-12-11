@@ -36,7 +36,8 @@ public sealed class OllamaDefaultsChatClient(
         clone.ModelId ??= model;
         clone.AddOllamaOption(OllamaOption.NumCtx, contextTokens);
         clone.AdditionalProperties ??= [];
-        clone.AdditionalProperties[KeepAliveKey] = keepAlive;
+        // Người gọi đã đặt (vd. model thị giác dỡ ngay sau khi đọc ảnh, Đợt 10) ⇒ giữ nguyên.
+        clone.AdditionalProperties.TryAdd(KeepAliveKey, keepAlive);
         return clone;
     }
 }

@@ -148,6 +148,8 @@ public class HomeworkTests
         client.Options!.ModelId.ShouldBe("qwen2.5vl:3b");
         client.Options.MaxOutputTokens.ShouldBe(321);
         client.Options.Temperature.ShouldBe(0f);
+        // Đợt 10: dỡ model thị giác ngay sau khi đọc để model soạn gợi ý có trọn GPU.
+        client.Options.AdditionalProperties![OllamaDefaultsChatClient.KeepAliveKey].ShouldBe("0");
         client.Messages[0].Text.ShouldBe("chép đề");
         var image = client.Messages[1].Contents.OfType<DataContent>().Single();
         image.MediaType.ShouldBe("image/jpeg");
@@ -164,6 +166,7 @@ public class HomeworkTests
         await reader.ReadAsync(new byte[] { 0xFF, 0xD8, 0xFF }, "image/jpeg", Ct);
 
         client.Options!.ModelId.ShouldBeNull();
+        client.Options.AdditionalProperties.ShouldBeNull();
     }
 
     [Fact]

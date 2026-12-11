@@ -90,6 +90,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/ai/transcriptions",
         "POST /api/ai/homework/read",
         "POST /api/ai/homework/hints",
+        "GET /api/ai/homework/hints/progress/{id}",
         "GET /api/ai/conversations",
         "POST /api/ai/conversations",
         "GET /api/ai/conversations/{id}",

@@ -225,6 +225,34 @@ public class HomeworkPlanningTests
         behavior.LastOptions!.ModelId.ShouldBe("qwen2.5:3b-instruct");
     }
 
+    /// <summary>Đợt 10: app hiện tiến trình thật — báo lập phương trình → đối chiếu đề → viết gợi ý, đúng thứ tự.</summary>
+    [Fact]
+    public async Task Generator_ReportsStagesInOrder()
+    {
+        var (generator, behavior) = Create();
+        behavior.EnqueueReplies(PlanJson, VerifyOk, HintsJson("Diện tích là 54 cm²."));
+        var stages = new List<HomeworkStage>();
+
+        await generator.GenerateAsync("Hình chữ nhật chu vi 30...", Ct, stages.Add);
+
+        stages.ShouldBe([HomeworkStage.Planning, HomeworkStage.Verifying, HomeworkStage.Writing]);
+    }
+
+    [Fact]
+    public async Task Generator_OtherKind_SkipsVerifyingStage()
+    {
+        var (generator, behavior) = Create();
+        behavior.EnqueueReplies(
+            """{"kind":"other","unknowns":[],"equations":[],"results":[]}""",
+            HintsJson("Tam giác ABC cân tại A.")
+        );
+        var stages = new List<HomeworkStage>();
+
+        await generator.GenerateAsync("Chứng minh tam giác ABC cân", Ct, stages.Add);
+
+        stages.ShouldBe([HomeworkStage.Planning, HomeworkStage.Writing]);
+    }
+
     [Fact]
     public async Task Generator_ModelAnswerWrong_ReplacedByComputedAnswer()
     {

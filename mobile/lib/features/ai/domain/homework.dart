@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
@@ -66,10 +67,61 @@ class HomeworkHints {
   final bool answerChecked;
 }
 
+/// Bước máy chủ đang làm khi soạn gợi ý (Đợt 10,
+/// `GET /api/ai/homework/hints/progress/{id}`).
+enum HintsPhase { queued, planning, verifying, writing, done, failed }
+
+/// Tiến trình thật của một lần xin gợi ý. [fastMode]: máy chủ chạy chế độ
+/// demo nhanh (model 3B) ⇒ app ước lượng thời gian theo đúng chế độ.
+@immutable
+class HomeworkProgress {
+  const new({
+    required this.phase,
+    required this.elapsedMs,
+    required this.stageElapsedMs,
+    required this.fastMode,
+  });
+
+  factory fromJson(Map<String, Object?> json) => HomeworkProgress(
+    phase: switch (json['stage']) {
+      'Planning' => HintsPhase.planning,
+      'Verifying' => HintsPhase.verifying,
+      'Writing' => HintsPhase.writing,
+      'Done' => HintsPhase.done,
+      'Failed' => HintsPhase.failed,
+      _ => HintsPhase.queued,
+    },
+    elapsedMs: (json['elapsedMs'] as num?)?.toInt() ?? 0,
+    stageElapsedMs: (json['stageElapsedMs'] as num?)?.toInt() ?? 0,
+    fastMode: json['fastMode'] == true,
+  );
+
+  final HintsPhase phase;
+  final int elapsedMs;
+  final int stageElapsedMs;
+  final bool fastMode;
+}
+
+/// Id ngẫu nhiên dạng GUID v4 để đọc tiến trình (máy chủ ràng `{id:guid}`).
+String newProgressId([Random? random]) {
+  final r = random ?? Random.secure();
+  final b = List<int>.generate(16, (_) => r.nextInt(256));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  final h = [for (final x in b) x.toRadixString(16).padLeft(2, '0')].join();
+  return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-'
+      '${h.substring(16, 20)}-${h.substring(20)}';
+}
+
 abstract class HomeworkRepository {
   Future<HomeworkPhoto> readPhoto(Uint8List image);
 
-  Future<HomeworkHints> hints(String problem);
+  /// [progressId]: id để đọc tiến trình qua [progress] trong lúc chờ.
+  Future<HomeworkHints> hints(String problem, {String? progressId});
+
+  /// Tiến trình của lần xin gợi ý [progressId]; `null` khi chưa có/không đọc
+  /// được (máy chủ cũ, hết hạn, mất mạng) — app giữ ước lượng chung.
+  Future<HomeworkProgress?> progress(String progressId);
 }
 
 /// Giới hạn khớp backend (`HomeworkLimits`).
@@ -95,6 +147,7 @@ class HomeworkState {
     this.revealed = 0,
     this.answerShown = false,
     this.error,
+    this.progress,
   });
 
   final HomeworkStage stage;
@@ -110,6 +163,9 @@ class HomeworkState {
   final int revealed;
   final bool answerShown;
   final Object? error;
+
+  /// Tiến trình thật khi đang soạn gợi ý (Đợt 10); `null` = chưa biết.
+  final HomeworkProgress? progress;
 
   bool get allRevealed => hints != null && revealed >= hints!.steps.length;
 
@@ -131,6 +187,8 @@ class HomeworkState {
     bool? answerShown,
     Object? error,
     bool clearError = false,
+    HomeworkProgress? progress,
+    bool clearProgress = false,
   }) => HomeworkState(
     stage: stage ?? this.stage,
     image: clearImage ? null : image ?? this.image,
@@ -141,6 +199,7 @@ class HomeworkState {
     revealed: revealed ?? this.revealed,
     answerShown: answerShown ?? this.answerShown,
     error: clearError ? null : error ?? this.error,
+    progress: clearProgress ? null : progress ?? this.progress,
   );
 }
 
@@ -149,10 +208,18 @@ class HomeworkController extends ChangeNotifier {
   new({
     required this._repository,
     Future<void> Function(HomeworkHaptic kind)? haptic,
-  }) : _haptic = haptic ?? ((_) async {});
+    this.pollInterval = const Duration(milliseconds: 1500),
+    String Function()? progressId,
+  }) : _haptic = haptic ?? ((_) async {}),
+       _progressId = progressId ?? newProgressId;
 
   final HomeworkRepository _repository;
   final Future<void> Function(HomeworkHaptic kind) _haptic;
+  final String Function() _progressId;
+
+  /// Nhịp đọc tiến trình khi đang soạn gợi ý.
+  final Duration pollInterval;
+  Timer? _poll;
   var _state = const HomeworkState();
   var _disposed = false;
 
@@ -200,9 +267,21 @@ class HomeworkController extends ChangeNotifier {
 
   Future<void> solve() async {
     if (!_state.problemValid || _state.stage == HomeworkStage.solving) return;
-    _set(_state.copyWith(stage: HomeworkStage.solving, clearError: true));
+    _set(
+      _state.copyWith(
+        stage: HomeworkStage.solving,
+        clearError: true,
+        clearProgress: true,
+      ),
+    );
+    final id = _progressId();
+    _startPolling(id);
     try {
-      final hints = await _repository.hints(_state.problem.trim());
+      final hints = await _repository.hints(
+        _state.problem.trim(),
+        progressId: id,
+      );
+      _stopPolling();
       _set(
         _state.copyWith(
           stage: HomeworkStage.hints,
@@ -213,8 +292,35 @@ class HomeworkController extends ChangeNotifier {
       );
       unawaited(_haptic(HomeworkHaptic.reveal));
     } on Object catch (e) {
+      _stopPolling();
       _set(_state.copyWith(stage: HomeworkStage.review, error: e));
     }
+  }
+
+  void _startPolling(String id) {
+    _stopPolling();
+    var busy = false;
+    _poll = Timer.periodic(pollInterval, (_) async {
+      if (busy) return;
+      busy = true;
+      try {
+        final p = await _repository.progress(id);
+        // Kết quả về muộn sau khi đã có gợi ý ⇒ bỏ.
+        final waiting = _poll != null && _state.stage == HomeworkStage.solving;
+        if (p != null && waiting) {
+          _set(_state.copyWith(progress: p));
+        }
+      } on Object {
+        // Đọc tiến trình chỉ để hiển thị: lỗi thì giữ ước lượng chung.
+      } finally {
+        busy = false;
+      }
+    });
+  }
+
+  void _stopPolling() {
+    _poll?.cancel();
+    _poll = null;
   }
 
   void revealNext() {
@@ -248,6 +354,7 @@ class HomeworkController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _stopPolling();
     super.dispose();
   }
 }

@@ -30,6 +30,7 @@ class _HomeworkScreenState extends ConsumerState<HomeworkScreen> {
   late final HomeworkController _controller = HomeworkController(
     repository: ref.read(homeworkRepositoryProvider),
     haptic: ref.read(homeworkHapticProvider),
+    progressId: ref.read(homeworkProgressIdProvider),
   );
   final _problem = TextEditingController();
 
@@ -86,7 +87,10 @@ class _HomeworkScreenState extends ConsumerState<HomeworkScreen> {
                   onSolve: () => unawaited(_controller.solve()),
                   onRetake: _controller.reset,
                 ),
-                HomeworkStage.solving => _Solving(problem: s.problem),
+                HomeworkStage.solving => _Solving(
+                  problem: s.problem,
+                  progress: s.progress,
+                ),
                 HomeworkStage.hints => _Hints(
                   state: s,
                   onNext: _controller.revealNext,
@@ -360,20 +364,28 @@ class _Paper extends StatelessWidget {
 }
 
 class _Solving extends ConsumerStatefulWidget {
-  const new({required this.problem});
+  const new({required this.problem, this.progress});
 
   final String problem;
+  final HomeworkProgress? progress;
 
   @override
   ConsumerState<_Solving> createState() => _SolvingState();
 }
 
-/// Gợi ý 7B mất 40–90 giây (hai lượt từ Đợt 6): đồng hồ chờ cho người dùng
-/// thấy máy vẫn đang làm.
+/// Đợt 10: tiến trình THẬT từ máy chủ (chờ lượt → lập phương trình → đối
+/// chiếu đề → viết gợi ý) thay cho khung chờ chung, cùng ước lượng theo đúng
+/// chế độ (nhanh 3B / đầy đủ 7B). Máy chủ cũ không báo tiến trình ⇒ ước lượng
+/// chung. Quá lâu so với ước lượng ⇒ nói rõ máy đang bận, không im lặng.
 /// Đo bằng `nowProvider` (cùng đồng hồ với [TickingNow]) để test điều khiển
 /// được.
 class _SolvingState extends ConsumerState<_Solving> {
   late final DateTime _startedAt;
+
+  /// Ước lượng trên GPU 4 GB (eval Đợt 7 + đo Đợt 10): 3B trung vị ~14 s,
+  /// 7B ~81 s. Quá mức trên ⇒ báo "lâu hơn thường lệ".
+  static const _fastMaxSeconds = 30;
+  static const _fullMaxSeconds = 120;
 
   @override
   void initState() {
@@ -384,52 +396,166 @@ class _SolvingState extends ConsumerState<_Solving> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final problem = widget.problem;
+    final l10n = context.l10n;
+    final progress = widget.progress;
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: context.appColors.muted,
+    );
+    final estimate = switch (progress?.fastMode) {
+      true => l10n.hwSolvingHintFast,
+      false => l10n.hwSolvingHintFull,
+      null => l10n.hwSolvingHint,
+    };
+    final maxSeconds = progress?.fastMode == true
+        ? _fastMaxSeconds
+        : _fullMaxSeconds;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        _Paper(child: MarkdownText(text: problem)),
+        _Paper(child: MarkdownText(text: widget.problem)),
         const SizedBox(height: AppSpacing.xl),
-        Text(context.l10n.hwSolving, style: theme.textTheme.titleMedium),
+        Text(l10n.hwSolving, style: theme.textTheme.titleMedium),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          context.l10n.hwSolvingHint,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: context.appColors.muted,
-          ),
-        ),
+        Text(estimate, style: muted),
         const SizedBox(height: AppSpacing.xs),
         TickingNow(
           interval: const Duration(seconds: 1),
-          builder: (context, now) => Text(
-            context.l10n.hwSolvingElapsed(
-              now.isBefore(_startedAt)
-                  ? 0
-                  : now.difference(_startedAt).inSeconds,
-            ),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: context.appColors.muted,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
+          builder: (context, now) {
+            final seconds = now.isBefore(_startedAt)
+                ? 0
+                : now.difference(_startedAt).inSeconds;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.hwSolvingElapsed(seconds),
+                  style: muted?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                if (seconds > maxSeconds) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.hwSolvingSlow,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: context.appColors.warning,
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
         const SizedBox(height: AppSpacing.lg),
-        for (var i = 0; i < 3; i++) ...[
-          const Row(
-            children: [
-              Skeleton(height: 28, width: 28),
-              SizedBox(width: AppSpacing.md),
-              Expanded(child: Skeleton(height: 18)),
-            ],
+        if (progress?.phase == HintsPhase.queued)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: Text(l10n.hwPhaseQueued, style: theme.textTheme.bodyMedium),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          const Padding(
-            padding: EdgeInsets.only(left: 40),
-            child: Skeleton(height: 44),
+        for (final (phase, label) in [
+          (HintsPhase.planning, l10n.hwPhasePlanning),
+          (HintsPhase.verifying, l10n.hwPhaseVerifying),
+          (HintsPhase.writing, l10n.hwPhaseWriting),
+        ])
+          _PhaseRow(
+            label: label,
+            state: _phaseState(phase, progress?.phase),
+            seconds: progress?.phase == phase
+                ? progress!.stageElapsedMs ~/ 1000
+                : null,
           ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
       ],
+    );
+  }
+
+  /// Bước trước bước hiện tại là xong (bài không lập phương trình được thì
+  /// máy chủ bỏ qua đối chiếu — vẫn coi là đã qua).
+  static _PhaseState _phaseState(HintsPhase row, HintsPhase? current) {
+    if (current == null || current == HintsPhase.queued) {
+      return _PhaseState.pending;
+    }
+    if (current == HintsPhase.done) return _PhaseState.done;
+    if (row == current) return _PhaseState.active;
+    return row.index < current.index ? _PhaseState.done : _PhaseState.pending;
+  }
+}
+
+enum _PhaseState { pending, active, done }
+
+class _PhaseRow extends StatelessWidget {
+  const new({required this.label, required this.state, this.seconds});
+
+  final String label;
+  final _PhaseState state;
+  final int? seconds;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+    final active = state == _PhaseState.active;
+    final icon = switch (state) {
+      _PhaseState.done => Icon(
+        AppIcons.checkCircle,
+        size: 22,
+        color: colors.success,
+      ),
+      // Giảm chuyển động ⇒ icon tĩnh; vòng nền giúp vòng quay luôn thấy rõ.
+      _PhaseState.active when MediaQuery.disableAnimationsOf(context) => Icon(
+        AppIcons.hourglass,
+        size: 22,
+        color: theme.colorScheme.primary,
+      ),
+      _PhaseState.active => SizedBox.square(
+        dimension: 22,
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.18),
+          ),
+        ),
+      ),
+      _PhaseState.pending => Icon(
+        AppIcons.circle,
+        size: 22,
+        color: colors.muted,
+      ),
+    };
+    return Semantics(
+      label: label,
+      value: switch (state) {
+        _PhaseState.done => context.l10n.hwPhaseDone,
+        _PhaseState.active => context.l10n.hwPhaseActive,
+        _PhaseState.pending => context.l10n.hwPhasePending,
+      },
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        child: Row(
+          children: [
+            icon,
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: active ? FontWeight.w600 : null,
+                  color: state == _PhaseState.pending ? colors.muted : null,
+                ),
+              ),
+            ),
+            if (active && seconds != null)
+              Text(
+                context.l10n.hwPhaseSeconds(seconds!),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.muted,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

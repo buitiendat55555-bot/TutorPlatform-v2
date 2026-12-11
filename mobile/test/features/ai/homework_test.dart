@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
@@ -19,6 +21,9 @@ class _Repo implements HomeworkRepository {
   AppException? hintsError;
   Completer<HomeworkHints>? hold;
   final problems = <String>[];
+  final progressIds = <String?>[];
+  HomeworkProgress? current;
+  int progressCalls = 0;
 
   @override
   Future<HomeworkPhoto> readPhoto(Uint8List image) async {
@@ -27,11 +32,18 @@ class _Repo implements HomeworkRepository {
   }
 
   @override
-  Future<HomeworkHints> hints(String problem) async {
+  Future<HomeworkHints> hints(String problem, {String? progressId}) async {
     problems.add(problem);
+    progressIds.add(progressId);
     if (hintsError case final e?) throw e;
     if (hold case final h?) return await h.future;
     return HomeworkHints.fromJson(homeworkHintsJson(problem: problem));
+  }
+
+  @override
+  Future<HomeworkProgress?> progress(String progressId) async {
+    progressCalls++;
+    return current;
   }
 }
 
@@ -47,6 +59,49 @@ void main() {
     setUp(() {
       repo = _Repo();
       haptics = [];
+    });
+
+    test(
+      'Đợt 10: đang soạn gợi ý thì đọc tiến trình theo nhịp, xong thì dừng',
+      () {
+        fakeAsync((async) {
+          repo.hold = Completer<HomeworkHints>();
+          final c = HomeworkController(
+            repository: repo,
+            pollInterval: const Duration(seconds: 1),
+            progressId: () => 'id-1',
+          )..editProblem('Giải phương trình x^2 - 4 = 0');
+          unawaited(c.solve());
+          async.flushMicrotasks();
+          expect(repo.progressIds.single, 'id-1');
+          expect(c.state.progress, isNull);
+
+          repo.current = HomeworkProgress.fromJson(
+            homeworkProgressJson('Verifying'),
+          );
+          async.elapse(const Duration(seconds: 1));
+          expect(c.state.progress!.phase, HintsPhase.verifying);
+          expect(c.state.progress!.fastMode, isTrue);
+
+          repo.hold!.complete(HomeworkHints.fromJson(homeworkHintsJson()));
+          async.flushMicrotasks();
+          expect(c.state.stage, HomeworkStage.hints);
+          final calls = repo.progressCalls;
+          async.elapse(const Duration(seconds: 5));
+          expect(repo.progressCalls, calls, reason: 'đã dừng đọc tiến trình');
+          c.dispose();
+        });
+      },
+    );
+
+    test('newProgressId là GUID v4 hợp lệ, mỗi lần một khác', () {
+      final re = RegExp(
+        '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-'
+        r'[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+      );
+      final a = newProgressId();
+      expect(re.hasMatch(a), isTrue, reason: a);
+      expect(newProgressId(), isNot(a));
     });
 
     test('ảnh → đề để sửa → gợi ý mở dần → đáp án chỉ sau bước cuối', () async {
@@ -186,7 +241,7 @@ void main() {
       );
       expect(
         (ask.data is String ? jsonDecode(ask.data as String) : ask.data) as Map,
-        {'problem': homeworkProblem},
+        {'problem': homeworkProblem, 'progressId': homeworkProgressId},
       );
       expect(find.text('Xác định hệ số'), findsOneWidget);
       expect(find.text('Tính biệt thức'), findsNothing);
@@ -287,6 +342,64 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Xác định hệ số'), findsOneWidget);
       expect(find.textContaining('Đã chờ'), findsNothing);
+    });
+
+    testApp('Đợt 10: tiến trình thật — bước đang làm, ước lượng theo chế độ, '
+        'quá lâu thì báo', (tester) async {
+      final reply = Completer<ResponseBody>();
+      var stage = 'Queued';
+      var now = DateTime.utc(2026, 12, 11, 6);
+      await pumpApp(
+        tester,
+        backend: homeworkBackend(
+          hints: () => reply.future,
+          progress: () => jsonBody(homeworkProgressJson(stage)),
+        ),
+        location: '/tro-giang/chup-bai',
+        extra: [
+          ...homeworkOverrides(FakeHomeworkPicker(fakeJpeg)),
+          nowProvider.overrideWithValue(() => now),
+        ],
+      );
+      await tester.tap(find.text('Chụp ảnh đề bài'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xin gợi ý từng bước'));
+      await tester.pump(const Duration(milliseconds: 300));
+      // Chưa đọc được tiến trình: ước lượng chung, các bước đều "chưa tới".
+      expect(find.textContaining('Chế độ nhanh'), findsNothing);
+      expect(find.text('Viết các bước gợi ý'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(find.text('Đang chờ tới lượt máy AI…'), findsOneWidget);
+      expect(find.textContaining('Chế độ nhanh (model 3B)'), findsOneWidget);
+
+      stage = 'Verifying';
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(find.text('Đang chờ tới lượt máy AI…'), findsNothing);
+      expect(
+        find.bySemanticsLabel('Lập phương trình, máy giải và thế lại'),
+        findsOneWidget,
+      );
+      expect(find.text('4 giây'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              w.properties.label == 'Đối chiếu với từng câu của đề' &&
+              w.properties.value == 'đang làm',
+        ),
+        findsOneWidget,
+      );
+
+      // Quá 30 s ở chế độ nhanh ⇒ nói rõ máy đang bận, không im lặng.
+      expect(find.textContaining('Lâu hơn thường lệ'), findsNothing);
+      now = now.add(const Duration(seconds: 31));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('Lâu hơn thường lệ'), findsOneWidget);
+
+      reply.complete(jsonBody(homeworkHintsJson()));
+      await tester.pumpAndSettle();
+      expect(find.text('Xác định hệ số'), findsOneWidget);
     });
 
     testApp('huỷ chọn ảnh: ở lại màn đầu, không gọi API', (tester) async {

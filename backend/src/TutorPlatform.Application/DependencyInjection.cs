@@ -82,6 +82,7 @@ public static class DependencyInjection
         services.AddScoped<Ai.Study.SessionReviewJobRunner>();
         // Bài ôn chạy nền (Đợt 8): hàng đợi + trạng thái việc trong bộ nhớ (một instance, mất khi khởi động lại).
         services.TryAddSingleton<Ai.Study.SessionReviewJobs>();
+        services.TryAddSingleton<Ai.Homework.HomeworkProgressStore>();
         services.TryAddSingleton<Ai.Study.AutoSummaryBackoff>();
         services.AddScoped<Ai.Matching.NeedFilterExtractor>();
         services.AddScoped<Assignments.IAssignmentAiGrader, Assignments.AssignmentAiGrader>();

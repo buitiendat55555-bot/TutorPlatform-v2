@@ -37,10 +37,12 @@ public sealed class HomeworkHintsGenerator(
 {
     public async Task<Result<HomeworkHintsGeneration>> GenerateAsync(
         string problem,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        Action<HomeworkStage>? onStage = null
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(problem);
+        onStage?.Invoke(HomeworkStage.Planning);
         var model = settings.HomeworkHintsModel;
         var tokens = 0;
 
@@ -70,6 +72,7 @@ public sealed class HomeworkHintsGenerator(
         HomeworkVerdict? verdict = null;
         if (check is not null)
         {
+            onStage?.Invoke(HomeworkStage.Verifying);
             var verify = await generator.GenerateAsync(
                 [
                     new ChatMessage(ChatRole.System, prompts.Get(PromptIds.HomeworkVerify).Content),
@@ -94,6 +97,7 @@ public sealed class HomeworkHintsGenerator(
             }
         }
 
+        onStage?.Invoke(HomeworkStage.Writing);
         var hints = await generator.GenerateAsync(
             [
                 new ChatMessage(ChatRole.System, prompts.Get(PromptIds.HomeworkHints).Content),

@@ -34,6 +34,15 @@ public sealed partial class ChatImageTextReader(
             MaxOutputTokens = settings.Vision.MaxOutputTokens,
             ModelId = settings.Provider == AiProviderKind.Ollama ? settings.Vision.Model : null,
         };
+        if (settings.Provider == AiProviderKind.Ollama)
+        {
+            // Đợt 10: dỡ model thị giác ngay sau khi đọc để model soạn gợi ý có trọn GPU (không chạy 2 model cùng lúc).
+            options.AdditionalProperties = new()
+            {
+                [OllamaDefaultsChatClient.KeepAliveKey] = settings.Vision.KeepAlive,
+            };
+        }
+
         ChatMessage[] messages =
         [
             new(ChatRole.System, prompts.Get(PromptIds.HomeworkRead).Content),

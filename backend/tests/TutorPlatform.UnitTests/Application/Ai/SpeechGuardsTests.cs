@@ -34,7 +34,8 @@ public class SpeechGuardsTests
     [Fact]
     public void IsNearSilent_SpeechLevelTone_IsFalse() =>
         // ~-23 dBFS, mức giọng nói qua micro điện thoại
-        SpeechGuards.IsNearSilent(Pcm(i => 0.1 * Math.Sin(i * 2 * Math.PI * 220 / 16000)))
+        SpeechGuards
+            .IsNearSilent(Pcm(i => 0.1 * Math.Sin(i * 2 * Math.PI * 220 / 16000)))
             .ShouldBeFalse();
 
     [Fact]

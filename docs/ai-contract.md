@@ -178,10 +178,12 @@ Chỉ vai trò **Admin** (policy `Admin`; Student/Tutor 403, chưa đăng nhập
 Chỉ `Student`. Không lưu CSDL: ảnh và đề chỉ nằm trong bộ nhớ khi xử lý.
 
 **`POST /api/ai/homework/read`** (multipart, trường `image`; JPG/PNG/WebP, nhận dạng theo byte đầu; ≤ `AI:Vision:MaxBytes` = 6 MB; chính sách `AiTranscribe`, dùng chung hạn mức với Whisper)
-→ `200 { problem, durationMs }`. Model thị giác cục bộ `AI:Vision:Model` (mặc định `qwen2.5vl:3b` qua Ollama, nhiệt độ 0, prompt `ai/prompts/homework-read.md`) chép lại đề, công thức viết LaTeX, **không giải**.
+→ `200 { problem, durationMs }`. Model thị giác cục bộ `AI:Vision:Model` (mặc định `qwen2.5vl:3b` qua Ollama, nhiệt độ 0, prompt `ai/prompts/homework-read.md`) chép lại đề, công thức viết LaTeX, **không giải**. Đợt 10: Ollama dỡ model thị giác ngay sau khi đọc (`AI:Vision:KeepAlive`, mặc định `"0"`) — đo trên GPU 4 GB, model 3B soạn gợi ý chỉ còn 6 tok/s khi model thị giác còn trong bộ nhớ (một mình 50–65 tok/s).
 
-**`POST /api/ai/homework/hints`** `{ problem }` (8–2000 ký tự, qua bộ lọc nội dung; chính sách `AiGenerate`)
+**`POST /api/ai/homework/hints`** `{ problem, progressId? }` (8–2000 ký tự, qua bộ lọc nội dung; chính sách `AiGenerate`)
 → `200 { problem, requirements[], steps[{title, hint}], answer, durationMs }`. Sinh bằng model chat (7B) theo JSON schema `homework_hints` (prompt `ai/prompts/homework-hints.md`), tối đa 1200 token ra. Gợi ý không chứa kết quả cuối; app mở từng bước, chỉ hiện `answer` sau khi đã mở hết.
+
+**`GET /api/ai/homework/hints/progress/{progressId}`** (Đợt 10) → `200 { stage, elapsedMs, stageElapsedMs, fastMode }`, `stage` ∈ `Queued | Planning | Verifying | Writing | Done | Failed`. App sinh `progressId` (GUID) gửi kèm POST rồi đọc mỗi 1,5 s để hiện tiến trình thật và ước lượng đúng chế độ (`fastMode` = model 3B). Chỉ chủ yêu cầu đọc được; người khác/hết hạn (10 phút) ⇒ `404 ai.homework_progress_not_found`. Lưu trong bộ nhớ (một instance API).
 
 Mã lỗi: `400 ai.image_invalid`, `400 ai.homework_no_problem` (ảnh không có đề), `400 ai.homework_problem_invalid`, `503 ai.vision_unavailable` (thiếu model thị giác → app chuyển sang gõ đề), `503 ai.unavailable`/`ai.busy`/`ai.timeout`, `429`, `413`.
 

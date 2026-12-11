@@ -28,7 +28,8 @@ public sealed record SendAiMessageRequest(
 );
 
 /// <summary>Body xin gợi ý bài tập: đề bài đã đọc từ ảnh (người dùng xem/sửa) hoặc tự gõ.</summary>
-public sealed record HomeworkHintsRequest(string? Problem);
+/// <summary>Body xin gợi ý bài tập; <c>progressId</c> (Đợt 10, tuỳ chọn) để đọc tiến trình qua GET /homework/hints/progress/{id}.</summary>
+public sealed record HomeworkHintsRequest(string? Problem, Guid? ProgressId = null);
 
 /// <summary>Body tạo ghi chú học tập.</summary>
 public sealed record CreateAiNoteRequest(string? Title, string? Text, Guid? BookingId);
@@ -331,7 +332,10 @@ public sealed class AiEndpoints : IEndpointGroup
                 "/homework/hints",
                 async (HomeworkHintsRequest request, ISender sender, CancellationToken ct) =>
                     (
-                        await sender.Send(new GetHomeworkHintsCommand(request.Problem), ct)
+                        await sender.Send(
+                            new GetHomeworkHintsCommand(request.Problem, request.ProgressId),
+                            ct
+                        )
                     ).ToHttpResult()
             )
             .WithMaxRequestBodySize(16 * 1024)
@@ -348,6 +352,22 @@ public sealed class AiEndpoints : IEndpointGroup
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status502BadGateway)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        group
+            .MapGet(
+                "/homework/hints/progress/{id:guid}",
+                async (Guid id, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(new GetHomeworkProgressQuery(id), ct)).ToHttpResult()
+            )
+            .WithName("GetHomeworkHintsProgress")
+            .WithSummary(
+                "Tiến trình xin gợi ý (Đợt 10): stage Queued|Planning|Verifying|Writing|Done|Failed, elapsedMs, stageElapsedMs, fastMode."
+                    + " App gửi progressId trong POST /homework/hints rồi đọc ở đây. Của người khác/hết hạn => 404 ai.homework_progress_not_found."
+            )
+            .Produces<HomeworkProgressDto>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     private static void MapDocuments(RouteGroupBuilder group)

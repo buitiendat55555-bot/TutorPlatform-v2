@@ -161,6 +161,7 @@ public sealed class AiOptions
                 Model = Vision.Model,
                 MaxBytes = Vision.MaxBytes,
                 MaxOutputTokens = Vision.MaxOutputTokens,
+                KeepAlive = Vision.KeepAlive,
             },
             Rag = new AiRagSettings
             {
@@ -408,6 +409,14 @@ public sealed class AiVisionOptions
 
     [Range(64, 4096)]
     public int MaxOutputTokens { get; set; } = 600;
+
+    /// <summary>
+    /// <c>keep_alive</c> của model thị giác (Đợt 10). Mặc định <c>"0"</c>: dỡ ngay sau khi đọc ảnh — đo trên GPU 4 GB, model 3B
+    /// soạn gợi ý chỉ còn 6 tok/s khi <c>qwen2.5vl:3b</c> còn trong bộ nhớ (một mình 50–65 tok/s), làm màn Chụp bài tập chờ
+    /// 108 s ở chế độ nhanh. Máy GPU lớn có thể đặt <c>"5m"</c>.
+    /// </summary>
+    [Required]
+    public string KeepAlive { get; set; } = "0";
 }
 
 public sealed class AiSpeechOptions

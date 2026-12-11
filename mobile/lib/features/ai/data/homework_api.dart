@@ -35,17 +35,33 @@ class HomeworkApi implements HomeworkRepository {
   }
 
   @override
-  Future<HomeworkHints> hints(String problem) async {
+  Future<HomeworkHints> hints(String problem, {String? progressId}) async {
     try {
       final r = await _dio.post<Object?>(
         '/api/ai/homework/hints',
-        data: {'problem': problem},
+        data: {'problem': problem, 'progressId': ?progressId},
         // 7B sinh JSON ~30-80 s; backend tự cắt ở 360 s.
         options: Options(receiveTimeout: const Duration(seconds: 380)),
       );
       return HomeworkHints.fromJson((r.data! as Map).cast<String, Object?>());
     } on DioException catch (e) {
       throw AppException.from(e);
+    }
+  }
+
+  @override
+  Future<HomeworkProgress?> progress(String progressId) async {
+    try {
+      final r = await _dio.get<Object?>(
+        '/api/ai/homework/hints/progress/$progressId',
+        options: Options(receiveTimeout: const Duration(seconds: 5)),
+      );
+      return HomeworkProgress.fromJson(
+        (r.data! as Map).cast<String, Object?>(),
+      );
+    } on DioException {
+      // 404 (máy chủ cũ/hết hạn) hay mất mạng: không có tiến trình, vẫn chờ.
+      return null;
     }
   }
 }
@@ -100,3 +116,8 @@ final homeworkHapticProvider =
     Provider<Future<void> Function(HomeworkHaptic kind)>(
       (ref) => homeworkHaptic,
     );
+
+/// Sinh id tiến trình cho mỗi lần xin gợi ý; test thay bằng id cố định.
+final homeworkProgressIdProvider = Provider<String Function()>(
+  (ref) => newProgressId,
+);
