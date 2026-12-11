@@ -995,6 +995,10 @@
     }
   },
   "classroomVideoConnecting": "Đang kết nối video…",
+  "classroomReconnectingBanner": "Mạng chập chờn — đang tự kết nối lại. Bảng trắng, lời giảng và kiểm tra nhanh sẽ tự đồng bộ khi có mạng.",
+  "classroomDisconnectedBanner": "Mất kết nối tới máy chủ. App vẫn đang thử lại — kiểm tra Wi-Fi hoặc bấm Thử lại.",
+  "classroomVideoReconnecting": "Hình và tiếng đang gián đoạn — đang nối lại video…",
+  "classroomReconnected": "Đã kết nối lại lớp học.",
   "classroomVideoLost": "Mất hình khá lâu. Bạn có thể thử phòng học dự phòng.",
   "classroomCallEnded": "Bạn đã dừng cuộc gọi video.",
   "classroomCallAgain": "Gọi lại",
@@ -1325,6 +1329,7 @@
   "aiDeleteChatConfirm": "Xoá cuộc trò chuyện này cùng toàn bộ tin nhắn?",
   "commonDelete": "Xoá",
   "aiBannerOffTitle": "Trợ giảng đang tạm nghỉ",
+  "aiSlowFirstToken": "Trợ giảng đang chậm hơn thường lệ (máy chạy mô hình đang bận hoặc vừa nạp model). Bạn chờ thêm chút, hoặc bấm Dừng rồi hỏi ngắn hơn.",
   "aiBannerOffBody": "Máy chạy mô hình chưa bật. Bạn vẫn xem được lịch sử và tải tài liệu lên.",
   "aiBannerDisabled": "Trợ giảng đang bị tắt trên hệ thống.",
   "aiRecheck": "Kiểm tra lại",

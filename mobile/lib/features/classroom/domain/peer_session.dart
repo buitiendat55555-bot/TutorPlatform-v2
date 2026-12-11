@@ -70,6 +70,7 @@ class PeerSession {
     required this.send,
     required this.onRemoteStream,
     required this.onState,
+    this.iceRestartAfter = const Duration(seconds: 4),
   }) : _port = port {
     port
       ..onNegotiationNeeded = _negotiate
@@ -90,10 +91,24 @@ class PeerSession {
       ..onConnectionState = (s) {
         if (_closed) return;
         onState(s);
-        if (s == PeerState.failed) unawaited(_port.restartIce());
+        _iceTimer?.cancel();
+        _iceTimer = null;
+        if (s == PeerState.failed) {
+          unawaited(_restartIce());
+        } else if (s == PeerState.disconnected) {
+          // Đợt 10: rớt mạng giữa buổi ⇒ Android cần ~30 s mới báo `failed`;
+          // chưa tự hồi trong [iceRestartAfter] thì chủ động khởi động lại ICE.
+          _iceTimer = Timer(iceRestartAfter, () {
+            if (!_closed) unawaited(_restartIce());
+          });
+        }
       };
     onState(PeerState.connecting);
   }
+
+  /// Chờ bao lâu ở `disconnected` trước khi khởi động lại ICE.
+  final Duration iceRestartAfter;
+  Timer? _iceTimer;
 
   final bool polite;
   final void Function(OutgoingSignal signal) send;
@@ -236,6 +251,14 @@ class PeerSession {
     }
   }
 
+  Future<void> _restartIce() async {
+    try {
+      await _port.restartIce();
+    } on Object {
+      // Kết nối đã đóng giữa chừng: phiên mới sẽ thương lượng lại.
+    }
+  }
+
   /// Kết thúc phía mình (gửi `hangup` nếu [notify]).
   Future<void> hangup({bool notify = true}) async {
     if (_closed) return;
@@ -246,6 +269,8 @@ class PeerSession {
   Future<void> _close() async {
     if (_closed) return;
     _closed = true;
+    _iceTimer?.cancel();
+    _iceTimer = null;
     _port
       ..onNegotiationNeeded = null
       ..onIceCandidate = null

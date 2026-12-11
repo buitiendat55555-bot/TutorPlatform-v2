@@ -3460,6 +3460,30 @@ abstract class AppStrings {
   /// **'Đang kết nối video…'**
   String get classroomVideoConnecting;
 
+  /// No description provided for @classroomReconnectingBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mạng chập chờn — đang tự kết nối lại. Bảng trắng, lời giảng và kiểm tra nhanh sẽ tự đồng bộ khi có mạng.'**
+  String get classroomReconnectingBanner;
+
+  /// No description provided for @classroomDisconnectedBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mất kết nối tới máy chủ. App vẫn đang thử lại — kiểm tra Wi-Fi hoặc bấm Thử lại.'**
+  String get classroomDisconnectedBanner;
+
+  /// No description provided for @classroomVideoReconnecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình và tiếng đang gián đoạn — đang nối lại video…'**
+  String get classroomVideoReconnecting;
+
+  /// No description provided for @classroomReconnected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết nối lại lớp học.'**
+  String get classroomReconnected;
+
   /// No description provided for @classroomVideoLost.
   ///
   /// In vi, this message translates to:
@@ -4431,6 +4455,12 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Trợ giảng đang tạm nghỉ'**
   String get aiBannerOffTitle;
+
+  /// No description provided for @aiSlowFirstToken.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang chậm hơn thường lệ (máy chạy mô hình đang bận hoặc vừa nạp model). Bạn chờ thêm chút, hoặc bấm Dừng rồi hỏi ngắn hơn.'**
+  String get aiSlowFirstToken;
 
   /// No description provided for @aiBannerOffBody.
   ///

@@ -183,8 +183,34 @@ class AnswerBlock extends StatelessWidget {
   }
 }
 
-class _Waiting extends StatelessWidget {
+class _Waiting extends StatefulWidget {
   const new();
+
+  /// Đợt 10: chưa có chữ nào sau chừng này ⇒ báo chậm (máy chạy mô hình bận
+  /// hoặc đang nạp model) để người dùng không tưởng app treo.
+  static const slowAfter = Duration(seconds: 15);
+
+  @override
+  State<_Waiting> createState() => _WaitingState();
+}
+
+class _WaitingState extends State<_Waiting> {
+  Timer? _timer;
+  var _slow = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(_Waiting.slowAfter, () {
+      if (mounted) setState(() => _slow = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -199,9 +225,10 @@ class _Waiting extends StatelessWidget {
         const Skeleton(width: 160, height: 14),
         const SizedBox(height: AppSpacing.md),
         Text(
-          l10n.aiWriting,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: context.appColors.muted),
+          _slow ? l10n.aiSlowFirstToken : l10n.aiWriting,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: _slow ? context.appColors.warning : context.appColors.muted,
+          ),
         ),
       ],
     );

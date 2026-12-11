@@ -1901,6 +1901,21 @@ class AppStringsVi extends AppStrings {
   String get classroomVideoConnecting => 'Đang kết nối video…';
 
   @override
+  String get classroomReconnectingBanner =>
+      'Mạng chập chờn — đang tự kết nối lại. Bảng trắng, lời giảng và kiểm tra nhanh sẽ tự đồng bộ khi có mạng.';
+
+  @override
+  String get classroomDisconnectedBanner =>
+      'Mất kết nối tới máy chủ. App vẫn đang thử lại — kiểm tra Wi-Fi hoặc bấm Thử lại.';
+
+  @override
+  String get classroomVideoReconnecting =>
+      'Hình và tiếng đang gián đoạn — đang nối lại video…';
+
+  @override
+  String get classroomReconnected => 'Đã kết nối lại lớp học.';
+
+  @override
   String get classroomVideoLost =>
       'Mất hình khá lâu. Bạn có thể thử phòng học dự phòng.';
 
@@ -2451,6 +2466,10 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get aiBannerOffTitle => 'Trợ giảng đang tạm nghỉ';
+
+  @override
+  String get aiSlowFirstToken =>
+      'Trợ giảng đang chậm hơn thường lệ (máy chạy mô hình đang bận hoặc vừa nạp model). Bạn chờ thêm chút, hoặc bấm Dừng rồi hỏi ngắn hơn.';
 
   @override
   String get aiBannerOffBody =>

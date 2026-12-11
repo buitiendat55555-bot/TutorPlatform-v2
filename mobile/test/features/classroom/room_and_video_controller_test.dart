@@ -600,12 +600,15 @@ void main() {
         unawaited(call.setPeerPresent(present: true));
         async.flushMicrotasks();
         port.onConnectionState!(PeerState.disconnected);
+        expect(call.videoReconnecting, isTrue, reason: 'Đợt 10: báo ngay');
         async.elapse(const Duration(seconds: 19));
         expect(call.videoLost, isFalse);
         async.elapse(const Duration(seconds: 2));
         expect(call.videoLost, isTrue);
+        expect(call.videoReconnecting, isFalse, reason: 'đã thành mất hình');
         port.onConnectionState!(PeerState.connected);
         expect(call.videoLost, isFalse);
+        expect(call.videoReconnecting, isFalse);
         call.dispose();
       });
     });

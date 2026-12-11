@@ -147,6 +147,28 @@ void main() {
     });
 
     testApp(
+      'Đợt 10: 15 giây chưa có chữ ⇒ báo trợ giảng chậm, vẫn bấm Dừng được',
+      (tester) async {
+        final chat = FakeAiChat();
+        await pumpApp(
+          tester,
+          backend: _thread(),
+          extra: [aiChatRepositoryProvider.overrideWithValue(chat)],
+          location: '/tro-giang/c-1',
+        );
+        await _ask(tester, 'Đạo hàm của x^2?');
+        expect(find.textContaining('chậm hơn thường lệ'), findsNothing);
+        await tester.pump(const Duration(seconds: 16));
+        expect(find.textContaining('chậm hơn thường lệ'), findsOneWidget);
+        expect(find.text('Dừng'), findsOneWidget);
+        chat.emitAll(['Xong']);
+        await chat.close();
+        await pumpFrames(tester);
+        expect(find.textContaining('chậm hơn thường lệ'), findsNothing);
+      },
+    );
+
+    testApp(
       'stream: chữ đổ dần, Gửi thành Dừng, trích dẫn mở trình xem đúng đoạn',
       (tester) async {
         final chat = FakeAiChat();

@@ -81,6 +81,10 @@ class GroupCallController extends ChangeNotifier implements ClassCall {
   @override
   bool get videoLost => _peers.values.any((c) => c.videoLost);
 
+  @override
+  bool get videoReconnecting =>
+      !videoLost && _peers.values.any((c) => c.videoReconnecting);
+
   /// Video của mình đang mở ở thiết bị khác (server thay video sang máy kia).
   @override
   bool get displaced => _peers.values.any((c) => c.displaced);

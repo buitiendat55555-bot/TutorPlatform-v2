@@ -192,8 +192,31 @@ class _RoomViewState extends ConsumerState<RoomView>
     );
     _notices = _room.notices.listen(_showNotice);
     if (!_isTutor) _room.addListener(_checkLectureConsent);
+    _room.addListener(_watchReconnect);
     WidgetsBinding.instance.addObserver(this);
     _room.start();
+  }
+
+  /// Đợt 10: đã rớt mạng (hub nối lại/mất) ⇒ khi vào lại phòng thì báo ngắn
+  /// "Đã kết nối lại" để người dùng biết lớp đã đồng bộ.
+  var _wasDown = false;
+
+  void _watchReconnect() {
+    final status = _room.hubStatus;
+    if (status == HubStatus.reconnecting || status == HubStatus.disconnected) {
+      _wasDown = true;
+    } else if (_wasDown && status == HubStatus.connected && _room.joined) {
+      _wasDown = false;
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.classroomReconnected),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+    }
   }
 
   /// Chỉ dùng nếu thông báo được dựng trước khi có l10n (không xảy ra thực tế).
@@ -456,6 +479,7 @@ class _RoomViewState extends ConsumerState<RoomView>
     WidgetsBinding.instance.removeObserver(this);
     _room
       ..removeListener(_checkLectureConsent)
+      ..removeListener(_watchReconnect)
       ..dispose();
     _call.dispose();
     _breakTimer.dispose();
@@ -972,6 +996,25 @@ class _Banners extends ConsumerWidget {
 
     if (room.hubStatus == HubStatus.limited) {
       items.add(banner(l10n.classroomStatusLimited, warn: true));
+    }
+    // Đợt 10: rớt mạng giữa buổi ⇒ nói rõ app đang tự nối lại và điều gì sẽ
+    // tự đồng bộ, thay vì chỉ đổi màu chấm trạng thái.
+    if (room.hubStatus == HubStatus.reconnecting) {
+      items.add(banner(l10n.classroomReconnectingBanner, warn: true));
+    } else if (room.hubStatus == HubStatus.disconnected) {
+      items.add(
+        banner(
+          l10n.classroomDisconnectedBanner,
+          warn: true,
+          action: TextButton(
+            onPressed: room.retry,
+            child: Text(l10n.commonRetry),
+          ),
+        ),
+      );
+    }
+    if (call.videoReconnecting) {
+      items.add(banner(l10n.classroomVideoReconnecting, warn: true));
     }
     if (room.joinError != null) {
       items.add(

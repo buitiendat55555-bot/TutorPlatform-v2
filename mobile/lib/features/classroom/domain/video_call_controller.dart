@@ -24,6 +24,10 @@ abstract interface class ClassCall implements Listenable {
   MediaStreamHandle? get localStream;
   bool get hungUp;
   bool get videoLost;
+
+  /// Đợt 10: hình/tiếng đang gián đoạn (mạng chập chờn), đang tự nối lại —
+  /// trước khi đủ lâu để coi là [videoLost].
+  bool get videoReconnecting;
   bool get displaced;
   bool get unsupported;
   bool get speakerOn;
@@ -92,6 +96,12 @@ class VideoCallController extends ChangeNotifier implements ClassCall {
   bool get hungUp => _hungUp;
   @override
   bool get videoLost => _videoLost;
+
+  @override
+  bool get videoReconnecting =>
+      !_videoLost &&
+      _peerPresent &&
+      (_state == PeerState.disconnected || _state == PeerState.failed);
   @override
   bool get speakerOn => _speakerOn;
 
