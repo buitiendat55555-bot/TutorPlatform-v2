@@ -79,6 +79,12 @@ public sealed class AiOptions
     [Required]
     public string KeepAlive { get; set; } = "30m";
 
+    /// <summary>
+    /// Đợt 10: chỉ giữ một model chat trong bộ nhớ Ollama — đổi model (7B ↔ 3B chế độ nhanh ↔ model thị giác) thì dỡ model cũ
+    /// trước. Máy GPU nhỏ (4 GB) cần bật; máy GPU lớn có thể tắt để đổi model nhanh hơn.
+    /// </summary>
+    public bool SingleChatModel { get; set; } = true;
+
     [Range(1, 3650)]
     public int RetentionDays { get; set; } = 180;
 
