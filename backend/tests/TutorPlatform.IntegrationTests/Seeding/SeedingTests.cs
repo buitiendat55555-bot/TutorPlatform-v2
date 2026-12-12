@@ -342,8 +342,30 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
             s.Status == SessionStatus.Scheduled && s.StartsAt > now
         );
         var pending = bookings.Where(b => b.Status == BookingStatus.Pending).ToList();
-        pending.Count.ShouldBe(2);
+        pending.Count.ShouldBe(3);
         pending.SelectMany(b => b.Sessions).ShouldAllBe(s => s.StartsAt > now);
+
+        // Lịch định kỳ phải có nhiều buổi (không có "Định kỳ · 0 buổi" hay 1 buổi).
+        bookings
+            .Where(b => b.Type == BookingType.Recurring)
+            .ShouldAllBe(b => b.Sessions.Count >= 2);
+
+        // Trang chủ gia sư Lan có việc: buổi đã xác nhận trong hôm nay/ngày mai + một yêu cầu chờ xác nhận.
+        var lanUserId = await db
+            .Users.Where(u => u.Email == SeedData.Withdrawal.Email)
+            .Select(u => u.Id)
+            .SingleAsync(Ct);
+        var lanProfileId = await db
+            .TutorProfiles.Where(t => t.UserId == lanUserId)
+            .Select(t => t.Id)
+            .SingleAsync(Ct);
+        var lanBookings = bookings.Where(b => b.TutorProfileId == lanProfileId).ToList();
+        lanBookings
+            .Where(b => b.Status == BookingStatus.Confirmed)
+            .SelectMany(b => b.Sessions)
+            .Any(s => s.StartsAt > now && s.StartsAt <= now.AddHours(48))
+            .ShouldBeTrue();
+        lanBookings.ShouldContain(b => b.Status == BookingStatus.Pending);
 
         var reviews = await db.Reviews.AsNoTracking().ToListAsync(Ct);
         reviews.Select(r => r.BookingId).ShouldBe(released.Select(b => b.Id), ignoreOrder: true);
@@ -493,11 +515,11 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         second.ShouldBe(first);
         first.Conversations.ShouldBe(SeedData.Conversations.Count);
         first.Messages.ShouldBe(SeedData.Conversations.Sum(c => c.Messages.Count));
-        // Lịch chờ xác nhận 2 (BookingPaid chưa đọc) + đã xác nhận 2 (BookingPaid + BookingConfirmed, đã đọc) + 4 buổi
+        // Lịch chờ xác nhận 3 (BookingPaid chưa đọc) + đã xác nhận 3 (BookingPaid + BookingConfirmed, đã đọc) + 4 buổi
         // đã giải ngân (đã đọc) + 3 buổi hoàn thành mới (đã đọc) + 2 thông báo của buổi sắp diễn ra (đã đọc, nếu không bị bỏ qua) + 1 khiếu nại đang mở (chưa đọc) + 1 tin nhắn gia sư chưa đọc.
         // Đợt 8: + 1 thông báo "đã có tóm tắt" của buổi Toán đã xong (chưa đọc).
-        first.Notifications.ShouldBe(14 + (2 * (1 - SoonSkipped())));
-        first.Unread.ShouldBe(5);
+        first.Notifications.ShouldBe(17 + (2 * (1 - SoonSkipped())));
+        first.Unread.ShouldBe(6);
 
         await using (var scope = Factory.CreateScope())
         {

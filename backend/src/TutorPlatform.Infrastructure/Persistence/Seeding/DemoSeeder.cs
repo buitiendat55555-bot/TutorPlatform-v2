@@ -434,10 +434,17 @@ public sealed partial class DemoSeeder(
                 continue;
             }
 
-            // Idempotent theo cặp học viên–gia sư: mỗi cặp trong SeedData chỉ có một lịch mẫu.
+            // Idempotent theo (học viên, gia sư, môn, cấp, hình thức): mỗi bộ này trong SeedData chỉ có một lịch mẫu.
+            var subjectId = subjects[seed.Teaching.SubjectSlug];
+            var gradeId = grades[seed.Teaching.GradeLevelSlug];
             if (
                 await db.Bookings.AnyAsync(
-                    b => b.StudentId == studentId && b.TutorProfileId == tutor.Id,
+                    b =>
+                        b.StudentId == studentId
+                        && b.TutorProfileId == tutor.Id
+                        && b.SubjectId == subjectId
+                        && b.GradeLevelId == gradeId
+                        && b.Mode == seed.Mode,
                     cancellationToken
                 )
             )
@@ -481,8 +488,8 @@ public sealed partial class DemoSeeder(
             var booking = Booking.Create(
                 studentId,
                 tutor,
-                subjects[seed.Teaching.SubjectSlug],
-                grades[seed.Teaching.GradeLevelSlug],
+                subjectId,
+                gradeId,
                 seed.Mode,
                 firstStart,
                 seed.DurationMinutes,
