@@ -241,7 +241,7 @@ class _FlashcardViewState extends ConsumerState<FlashcardView>
           ),
         ),
         // Đợt 12: thẻ cao ~50–60% màn hình (trước đây kéo hết chiều cao),
-        // ngay dưới thẻ; cả cụm căn giữa phần còn lại.
+        // hai nút ngay dưới thẻ; cả cụm căn giữa phần còn lại.
         Expanded(
           child: SafeArea(
             top: false,
