@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/notebook.dart';
 import 'package:tutorplatform/core/widgets/ds/pressable.dart';
+import 'package:tutorplatform/core/widgets/sketch_avatar.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Nút tròn điều khiển (mic, camera, đổi camera, loa, gác máy). 56 dp;
@@ -226,6 +230,74 @@ class HandBadge extends StatelessWidget {
         AppIcons.hand,
         size: size * 0.64,
         color: colors.accentForeground,
+      ),
+    );
+  }
+}
+
+/// Ô video khi chưa có hình (Đợt 12): trang vở ô li + chân dung vẽ tay theo
+/// tên ([SketchAvatar]) + tên viết tay + trạng thái, thay cho khối màu phẳng
+/// với một chữ cái. Cỡ chân dung theo ô (lưới lớp nhóm có ô nhỏ).
+class NoVideoCard extends StatelessWidget {
+  const new({required this.name, this.status, this.showName = true, super.key});
+
+  /// Họ tên thật (hạt giống của chân dung; ô của mình vẫn dùng tên thật).
+  final String name;
+  final String? status;
+
+  /// Ô lớp nhóm đã có nhãn tên ở góc ⇒ không viết lại tên.
+  final bool showName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+    return NotebookBackground(
+      fadeBottom: false,
+      margin: 14,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final side = math.min(box.maxWidth, box.maxHeight);
+          final avatar = (side * 0.42).clamp(36.0, 132.0);
+          final roomy = box.maxHeight >= avatar + 72;
+          return Center(
+            child: SingleChildScrollView(
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SketchAvatar(
+                    seed: name,
+                    size: avatar,
+                    radius: BorderRadius.circular(avatar * 0.28),
+                  ),
+                  if (showName && roomy) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    HandNote(
+                      name,
+                      size: 26,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                    ),
+                  ],
+                  if (status case final text? when roomy) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      text,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.muted,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

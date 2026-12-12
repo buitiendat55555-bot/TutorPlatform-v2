@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
-import 'package:tutorplatform/core/format/name_initial.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_room_controller.dart';
@@ -66,7 +65,7 @@ class GroupVideoGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(videoViewBuilderProvider);
-    final myInitial = nameInitial(_myName(ref));
+    final myName = _myName(ref);
     return ListenableBuilder(
       listenable: Listenable.merge([room, call, reactions]),
       builder: (context, _) {
@@ -75,7 +74,7 @@ class GroupVideoGrid extends ConsumerWidget {
         final tiles = <Widget>[
           _Tile(
             name: context.l10n.classroomYou,
-            initial: myInitial,
+            realName: myName,
             stream: call.camOn ? call.localStream : null,
             view: view,
             mirror: true,
@@ -88,7 +87,7 @@ class GroupVideoGrid extends ConsumerWidget {
           for (final id in _others())
             _Tile(
               name: nameOf(id),
-              initial: nameInitial(nameOf(id)),
+              realName: nameOf(id),
               stream: call.hungUp ? null : call.remoteOf(id),
               view: view,
               isTutor: id == _tutorId,
@@ -119,35 +118,49 @@ class GroupVideoGrid extends ConsumerWidget {
     );
   }
 
-  /// 1 ô: toàn khung; 2: hai hàng; 3–4: lưới 2×2; 5: 2×3.
-  Widget _grid(List<Widget> tiles) => LayoutBuilder(
-    builder: (context, box) {
-      final count = tiles.length;
-      final columns = count <= 2 ? 1 : 2;
-      final rows = (count / columns).ceil();
-      const gap = AppSpacing.sm;
-      final width = (box.maxWidth - gap * (columns - 1)) / columns;
-      final height = (box.maxHeight - gap * (rows - 1)) / rows;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [
-          for (final t in tiles)
-            SizedBox(
-              width: width,
-              height: height.clamp(48, double.infinity),
-              child: t,
+  /// Xếp ô thành hàng (Đợt 12: không còn ô trống lệch): 1 ô toàn khung; 2 ô
+  /// hai hàng; số lẻ ≥ 3 thì ô đầu (gia sư/mình) chiếm trọn hàng trên, còn lại
+  /// từng cặp; số chẵn ≥ 4 lưới 2 cột.
+  @visibleForTesting
+  static List<int> rowSizes(int count) {
+    if (count <= 0) return const [];
+    if (count <= 2) return List.filled(count, 1);
+    final rows = <int>[if (count.isOdd) 1];
+    for (var left = count.isOdd ? count - 1 : count; left > 0; left -= 2) {
+      rows.add(2);
+    }
+    return rows;
+  }
+
+  Widget _grid(List<Widget> tiles) {
+    const gap = AppSpacing.sm;
+    final rows = rowSizes(tiles.length);
+    var i = 0;
+    return Column(
+      children: [
+        for (final (r, size) in rows.indexed) ...[
+          if (r > 0) const SizedBox(height: gap),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var c = 0; c < size; c++) ...[
+                  if (c > 0) const SizedBox(width: gap),
+                  Expanded(child: tiles[i++]),
+                ],
+              ],
             ),
+          ),
         ],
-      );
-    },
-  );
+      ],
+    );
+  }
 }
 
 class _Tile extends StatelessWidget {
   const new({
     required this.name,
-    required this.initial,
+    required this.realName,
     required this.stream,
     required this.view,
     required this.isTutor,
@@ -159,8 +172,8 @@ class _Tile extends StatelessWidget {
 
   final String name;
 
-  /// Chữ trên ảnh đại diện khi không có hình (chữ đầu của tên).
-  final String initial;
+  /// Họ tên thật để vẽ chân dung khi không có hình.
+  final String realName;
   final MediaStreamHandle? stream;
   final VideoViewBuilder view;
   final bool isTutor;
@@ -201,38 +214,9 @@ class _Tile extends StatelessWidget {
               if (showVideo)
                 view(context, s, mirror: mirror)
               else
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircleAvatar(
-                          radius: 22,
-                          backgroundColor: colors.primarySoft,
-                          child: Text(
-                            initial,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: scheme.primary,
-                            ),
-                          ),
-                        ),
-                        if (status case final text?) ...[
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            text,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.muted,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
+                // Đợt 12: trang vở + chân dung vẽ tay theo tên thật (ô của
+                // mình vẽ theo tên mình, không theo nhãn "Bạn").
+                NoVideoCard(name: realName, status: status, showName: false),
               Positioned(
                 left: AppSpacing.xs,
                 right: AppSpacing.xs,

@@ -30,10 +30,19 @@ String reactionLabel(BuildContext context, ReactionKind kind) {
 /// Thanh phản hồi nhanh của học viên: "Đã hiểu", "Chậm lại", "Giơ tay"/"Hạ
 /// tay". Rung nhẹ khi bấm.
 class ReactionBar extends StatelessWidget {
-  const new({required this.reactions, required this.onSend, super.key});
+  const new({
+    required this.reactions,
+    required this.onSend,
+    this.trailing,
+    super.key,
+  });
 
   final ReactionsController reactions;
   final Future<bool> Function(ReactionKind kind) onSend;
+
+  /// Nút thêm cuối hàng (Đợt 12, lớp nhóm: "Em chưa hiểu" dạng icon để cả
+  /// thanh gọn một hàng).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +75,10 @@ class ReactionBar extends StatelessWidget {
                 raised ? ReactionKind.lowerHand : ReactionKind.raiseHand,
                 selected: raised,
               ),
+              if (trailing case final t?) ...[
+                const SizedBox(width: AppSpacing.sm),
+                t,
+              ],
             ],
           );
         },
@@ -388,10 +401,11 @@ class _FloatingReactionsLayerState extends State<FloatingReactionsLayer> {
           children: [
             for (final (i, (id, r)) in _items.indexed)
               Positioned(
-                // Xuất phát trên vùng nút điều khiển video, xếp tầng theo thứ
-                // tự đến để không chồng khít (nhất là khi giảm chuyển động).
-                right: AppSpacing.lg + (id % 2) * 24.0,
-                bottom: c.maxHeight * 0.3 + i * 52.0,
+                // Xuất phát trên vùng nút điều khiển video, xếp thành một cột
+                // gọn sát mép phải theo thứ tự đến (Đợt 12: viên nhỏ, không
+                // so le, đỡ che ô video).
+                right: AppSpacing.lg,
+                bottom: c.maxHeight * 0.3 + i * 40.0,
                 child: _Bubble(
                   key: ValueKey(id),
                   reaction: r,
@@ -473,22 +487,22 @@ class _BubbleState extends State<_Bubble> with SingleTickerProviderStateMixin {
         },
         child: Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+            horizontal: AppSpacing.sm + 2,
+            vertical: AppSpacing.xs + 1,
           ),
           decoration: BoxDecoration(
-            color: scheme.surface,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: color, width: 1.5),
+            color: scheme.surface.withValues(alpha: 0.92),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: color, width: 1.25),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(reactionIcon(kind), size: 20, color: color),
+              Icon(reactionIcon(kind), size: 16, color: color),
               const SizedBox(width: AppSpacing.xs),
               Text(
                 reactionLabel(context, kind),
-                style: Theme.of(context).textTheme.labelLarge,
+                style: Theme.of(context).textTheme.labelMedium,
               ),
             ],
           ),

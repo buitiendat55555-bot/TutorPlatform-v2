@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/clock/now.dart';
-import 'package:tutorplatform/core/format/name_initial.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/permissions/media_permissions.dart';
 import 'package:tutorplatform/core/platform/url_opener.dart';
@@ -756,6 +755,18 @@ class _RoomViewState extends ConsumerState<RoomView>
                             }
                           },
                         )
+                      : info.isGroup
+                      // Đợt 12: lớp nhóm chật chỗ cho lưới video ⇒ một hàng
+                      // gọn, "Em chưa hiểu" là nút icon cuối hàng.
+                      ? ReactionBar(
+                          reactions: _reactions,
+                          onSend: _room.sendReaction,
+                          trailing: IconButton.filledTonal(
+                            onPressed: _notUnderstood,
+                            tooltip: l10n.notUnderstoodButton,
+                            icon: const Icon(AppIcons.lightbulb, size: 22),
+                          ),
+                        )
                       : Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1142,8 +1153,6 @@ class _VideoTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final view = ref.watch(videoViewBuilderProvider);
     final remote = call.remoteStream;
     final peer = room.peer;
@@ -1175,42 +1184,8 @@ class _VideoTab extends ConsumerWidget {
                   if (showRemote)
                     view(context, remote)
                   else
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.xl),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CircleAvatar(
-                              radius: 36,
-                              backgroundColor: context.appColors.primarySoft,
-                              child: Text(
-                                nameInitial(info.counterpartName),
-                                style: theme.textTheme.headlineMedium?.copyWith(
-                                  color: scheme.primary,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            Text(
-                              info.counterpartName,
-                              style: theme.textTheme.titleLarge,
-                              textAlign: TextAlign.center,
-                            ),
-                            if (status != null) ...[
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                status,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: context.appColors.muted,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
+                    // Đợt 12: trang vở + chân dung vẽ tay + tên viết tay.
+                    NoVideoCard(name: info.counterpartName, status: status),
                   if (showRemote)
                     Positioned(
                       left: AppSpacing.md,

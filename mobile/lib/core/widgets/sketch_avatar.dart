@@ -58,7 +58,11 @@ class SketchAvatar extends StatelessWidget {
       child: CustomPaint(
         size: Size.square(size),
         painter: SketchAvatarPainter(
-          paper: dark ? colors.surfaceAlt : const Color(0xFFFFFDF7),
+          // Tối: nền thẻ (surface) khác nền ô video (surfaceAlt) để chân dung
+          // thành một tấm giấy riêng, không lẫn vào lưới phía sau.
+          paper: dark
+              ? Theme.of(context).colorScheme.surface
+              : const Color(0xFFFFFDF7),
           grid: colors.gridLine,
           margin: colors.marginLine,
           ink: dark

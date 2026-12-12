@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutorplatform/core/widgets/sketch_avatar.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
 
 import '../../support/classroom_harness.dart';
 import '../../support/pump_app.dart';
@@ -52,15 +54,18 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Trần Lan')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Lê Minh')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Bạn')), findsOneWidget);
-    // Đợt 6: ảnh đại diện lấy chữ đầu của TÊN (Nguyễn Minh Anh ⇒ "A"), không
-    // phải chữ "B" của nhãn "Bạn"; người khác cũng theo tên (Trần Lan ⇒ "L").
-    // Ô của mình chỉ hiện chữ khi tắt camera.
+    // Đợt 6 → Đợt 12: ô không có hình vẽ chân dung theo TÊN THẬT (ô của mình
+    // vẽ theo "Nguyễn Minh Anh", không theo nhãn "Bạn"); người khác cũng theo
+    // tên. Ô của mình chỉ hiện chân dung khi tắt camera.
     await tester.tap(find.bySemanticsLabel('Tắt camera'));
     await pumpFrames(tester);
-    expect(find.text('A'), findsOneWidget);
-    expect(find.text('B'), findsNothing);
-    expect(find.text('L'), findsOneWidget);
-    expect(find.text('M'), findsOneWidget);
+    final seeds = tester
+        .widgetList<SketchAvatar>(find.byType(SketchAvatar))
+        .map((a) => a.seed)
+        .toList();
+    expect(seeds, containsAll(['Nguyễn Minh Anh', 'Trần Lan', 'Lê Minh']));
+    expect(seeds, isNot(contains('Bạn')));
+    expect(find.byType(NoVideoCard), findsNWidgets(seeds.length));
 
     h.hub
       ..emit('ReactionReceived', [_reaction('lan', 'raise_hand')])
@@ -140,9 +145,18 @@ void main() {
       find.bySemanticsLabel(RegExp('^Trần Lan.*Chưa vào lớp')),
       findsOneWidget,
     );
-    // Học viên vẫn có "Em chưa hiểu" và thanh cảm xúc.
-    expect(find.textContaining('Em chưa hiểu'), findsOneWidget);
+    // Học viên vẫn có "Em chưa hiểu" và thanh cảm xúc; Đợt 12: gọn MỘT hàng
+    // ("Em chưa hiểu" là nút icon có tooltip cuối hàng).
+    final notYet = find.byTooltip('Em chưa hiểu — nhờ trợ giảng giảng lại');
+    expect(notYet, findsOneWidget);
     expect(find.bySemanticsLabel('Giơ tay'), findsOneWidget);
+    expect(
+      tester.getCenter(notYet).dy,
+      moreOrLessEquals(
+        tester.getCenter(find.bySemanticsLabel('Giơ tay')).dy,
+        epsilon: 1,
+      ),
+    );
     expect(find.byType(GridView), findsNothing);
   });
 }

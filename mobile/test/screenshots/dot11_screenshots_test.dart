@@ -609,6 +609,8 @@ void main() {
       String role = 'Student',
       bool join = true,
       bool group = false,
+      // Đợt 12: số ô người khác có hình (còn lại tắt camera ⇒ ô trang vở).
+      int remoteVideo = 2,
     }) async {
       final h = ClassroomHarness(videoView: _video, role: role, group: group);
       if (group) {
@@ -643,8 +645,10 @@ void main() {
       await tester.tap(find.text('Vào lớp'));
       await pumpFrames(tester, 10);
       if (group) {
-        for (final p in h.ports.take(2)) {
-          p.onRemoteStream?.call(FakeStream(id: 'remote'));
+        for (final (i, p) in h.ports.take(2).indexed) {
+          p.onRemoteStream?.call(
+            FakeStream(id: 'remote', video: i < remoteVideo),
+          );
         }
       } else {
         h.hub.emit('PeerJoined', [
@@ -655,7 +659,9 @@ void main() {
           },
         ]);
         await pumpFrames(tester, 10);
-        h.port.onRemoteStream!(FakeStream(id: 'remote'));
+        h.port.onRemoteStream!(
+          FakeStream(id: 'remote', video: remoteVideo > 0),
+        );
       }
       await pumpFrames(tester);
       await tester.pump(const Duration(seconds: 6));
@@ -671,6 +677,12 @@ void main() {
     testApp('14-phong-hoc-video $suffix', (tester) async {
       await room(tester);
       await shot('14-phong-hoc-video');
+    });
+
+    // 14b (Đợt 12): gia sư chưa bật camera ⇒ ô trang vở + chân dung vẽ tay.
+    testApp('14b-phong-hoc-chua-co-hinh $suffix', (tester) async {
+      await room(tester, remoteVideo: 0);
+      await shot('14b-phong-hoc-chua-co-hinh');
     });
 
     testApp('15-phong-hoc-dong-ho-phan-hoi $suffix', (tester) async {
@@ -718,7 +730,7 @@ void main() {
     });
 
     testApp('18-lop-nhom-luoi-video $suffix', (tester) async {
-      final h = await room(tester, role: 'Tutor', group: true);
+      final h = await room(tester, role: 'Tutor', group: true, remoteVideo: 1);
       h.hub
         ..emit('ReactionReceived', [
           {'sessionId': 's-1', 'fromUserId': 'lan', 'kind': 'raise_hand'},
@@ -726,6 +738,10 @@ void main() {
         ..emit('ReactionReceived', [
           {'sessionId': 's-1', 'fromUserId': 'minh', 'kind': 'understood'},
         ]);
+      await pumpFrames(tester);
+      // Đợt 12: chụp khi bong bóng cảm xúc (1,8 s) đã tan — trạng thái ổn
+      // định: mức hiểu bài + dải giơ tay vẫn còn.
+      await tester.pump(const Duration(seconds: 2));
       await pumpFrames(tester);
       await shot('18-lop-nhom-luoi-video');
     });
