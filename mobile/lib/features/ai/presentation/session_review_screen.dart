@@ -9,6 +9,7 @@ import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/core/widgets/stage_switcher.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/ai/data/session_review_api.dart';
@@ -470,13 +471,10 @@ class _Done extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                color: context.appColors.success.withValues(alpha: 0.14),
               ),
               alignment: Alignment.center,
-              child: Icon(
-                AppIcons.checkCircle,
-                color: theme.colorScheme.primary,
-              ),
+              child: Icon(AppIcons.sealCheck, color: context.appColors.success),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -572,63 +570,59 @@ class _ResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Material(
-      color: scheme.surface,
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: theme.dividerColor),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return PaperCard(
+      tone: PaperTone.raised,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Icon(icon, color: scheme.primary),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(title, style: theme.textTheme.titleMedium),
-                  ),
-                ],
-              ),
-              if (preview case final p? when p.trim().isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.md),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(AppRadius.control),
-                  ),
-                  child: MathText(
-                    p,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium,
-                  ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: context.appColors.primarySoft,
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                 ),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Text(
-                    action,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: scheme.primary,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Icon(AppIcons.caretRight, size: 16, color: scheme.primary),
-                ],
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Icon(icon, size: 22, color: scheme.primary),
+                ),
               ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
             ],
           ),
-        ),
+          if (preview case final p? when p.trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: context.appColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(AppRadius.control),
+              ),
+              child: MathText(
+                p,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Text(
+                action,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: scheme.primary,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Icon(AppIcons.caretRight, size: 16, color: scheme.primary),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -142,12 +142,9 @@ class NotificationsScreen extends ConsumerWidget {
                             child: Semantics(
                               header: true,
                               child: Text(
-                                heading.toUpperCase(),
-                                style: Theme.of(context).textTheme.labelSmall
-                                    ?.copyWith(
-                                      color: context.appColors.muted,
-                                      letterSpacing: 0.6,
-                                    ),
+                                heading,
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(color: context.appColors.muted),
                               ),
                             ),
                           ),
