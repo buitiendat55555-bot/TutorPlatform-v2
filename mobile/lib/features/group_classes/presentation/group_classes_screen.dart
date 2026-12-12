@@ -13,6 +13,7 @@ import 'package:tutorplatform/core/format/money.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
@@ -290,13 +291,8 @@ class _GroupClassCardState extends ConsumerState<GroupClassCard> {
       ),
     );
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: theme.dividerColor),
-      ),
+    return PaperCard(
+      tone: PaperTone.raised,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -316,12 +312,26 @@ class _GroupClassCardState extends ConsumerState<GroupClassCard> {
                   ),
                 )
               else
-                Text(
-                  seats,
-                  style: theme.textTheme.labelMedium?.copyWith(
+                DecoratedBox(
+                  decoration: BoxDecoration(
                     color: g.seatsLeft > 0
-                        ? theme.colorScheme.primary
-                        : colors.muted,
+                        ? colors.primarySoft
+                        : colors.surfaceAlt,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: Text(
+                      seats,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: g.seatsLeft > 0
+                            ? theme.colorScheme.primary
+                            : colors.muted,
+                      ),
+                    ),
                   ),
                 ),
             ],

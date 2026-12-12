@@ -5,8 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/theme/app_transitions.dart';
+import 'package:tutorplatform/core/widgets/ds/pressable.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/classroom/domain/reactions.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 IconData reactionIcon(ReactionKind kind) => switch (kind) {
@@ -90,40 +92,48 @@ class _ReactionButton extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final fg = selected ? scheme.onPrimary : scheme.primary;
+    final shape = BorderRadius.circular(AppRadius.pill);
     return Semantics(
       button: true,
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: selected ? scheme.primary : context.appColors.primarySoft,
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.control),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.sm,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 20, color: fg),
-                  const SizedBox(width: AppSpacing.xs),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge?.copyWith(color: fg),
-                    ),
-                  ),
-                ],
-              ),
+      child: Pressable(
+        onTap: onTap,
+        borderRadius: shape,
+        pressedScale: 0.95,
+        child: AnimatedContainer(
+          duration: AppMotion.short,
+          curve: AppMotion.emphasized,
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xs,
+            vertical: AppSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            color: selected ? scheme.primary : context.appColors.primarySoft,
+            borderRadius: shape,
+            border: Border.all(
+              color: scheme.primary.withValues(alpha: selected ? 1 : 0.3),
             ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 20, color: fg),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: fg,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -206,8 +216,11 @@ class UnderstandingPanel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Material(
-        color: colors.accent.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppRadius.control),
+        color: colors.accent.withValues(alpha: 0.16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          side: BorderSide(color: colors.accent, width: 1.5),
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.control),
           onTap: () {
@@ -221,7 +234,7 @@ class UnderstandingPanel extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(AppIcons.hand, color: colors.accent),
+                const HandBadge(),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
@@ -262,7 +275,7 @@ class UnderstandingPanel extends StatelessWidget {
           excludeSemantics: true,
           child: Row(
             children: [
-              Text(l10n.meterTitle, style: theme.textTheme.labelLarge),
+              Text(l10n.meterTitle, style: theme.textTheme.labelMedium),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: ClipRRect(
@@ -292,7 +305,7 @@ class UnderstandingPanel extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.md),
               SizedBox(
-                width: 64,
+                width: 52,
                 child: Text(
                   level == null
                       ? l10n.meterNoSignal

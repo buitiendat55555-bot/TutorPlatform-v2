@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/clock/now.dart';
+import 'package:tutorplatform/core/format/name_initial.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/permissions/media_permissions.dart';
 import 'package:tutorplatform/core/platform/url_opener.dart';
@@ -11,6 +12,7 @@ import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
 import 'package:tutorplatform/core/realtime/hub_providers.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/pressable.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
 import 'package:tutorplatform/features/classroom/data/classroom_api.dart';
@@ -652,17 +654,13 @@ class _RoomViewState extends ConsumerState<RoomView>
               onOpenBreakTimer: _openBreakTimer,
               onStartQuiz: () => unawaited(_liveQuiz.start()),
             ),
-          IconButton(
-            tooltip: l10n.classroomAiOpen,
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(AppIcons.robot),
-            onPressed: _openAssistant,
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 112),
-              child: _StatusDot(room: _room),
+          _StatusDot(
+            room: _room,
+            child: IconButton(
+              tooltip: l10n.classroomAiOpen,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(AppIcons.robot),
+              onPressed: _openAssistant,
             ),
           ),
         ],
@@ -821,11 +819,13 @@ class _RoomViewState extends ConsumerState<RoomView>
   }
 }
 
+/// Chấm trạng thái kết nối đậu trên nút trợ giảng (thay chữ "Đã kết nối" để
+/// tiêu đề không bị cắt ở 360dp); nhãn nằm ở Semantics.
 class _StatusDot extends StatelessWidget {
-  const new({required this.room});
+  const new({required this.room, required this.child});
 
   final ClassroomRoomController room;
-
+  final Widget child;
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -848,21 +848,25 @@ class _StatusDot extends StatelessWidget {
     };
     return Semantics(
       label: label,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
         children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall,
+          child,
+          Positioned(
+            top: 9,
+            right: 9,
+            child: IgnorePointer(
+              child: Container(
+                width: 11,
+                height: 11,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.surface,
+                    width: 1.5,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -871,6 +875,7 @@ class _StatusDot extends StatelessWidget {
   }
 }
 
+/// Chọn tab Video / Bảng trắng: hai viên nằm trong thanh lõm `surfaceAlt`.
 class _TabSwitcher extends StatelessWidget {
   const new({required this.index, required this.onChanged});
 
@@ -881,22 +886,26 @@ class _TabSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     Widget tab(int i, IconData icon, String label) {
       final selected = index == i;
       return Expanded(
         child: Semantics(
           button: true,
           selected: selected,
-          child: InkWell(
+          child: Pressable(
             onTap: () => onChanged(i),
-            child: Container(
-              height: 48,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: AnimatedContainer(
+              duration: AppMotion.short,
+              curve: AppMotion.emphasized,
+              height: 44,
               decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: selected ? scheme.primary : scheme.outline,
-                    width: selected ? 2 : 1,
-                  ),
+                color: selected ? scheme.surface : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                border: Border.all(
+                  color: selected ? scheme.primary : Colors.transparent,
+                  width: 1.5,
                 ),
               ),
               child: Row(
@@ -905,7 +914,7 @@ class _TabSwitcher extends StatelessWidget {
                   Icon(
                     icon,
                     size: 20,
-                    color: selected ? scheme.primary : context.appColors.muted,
+                    color: selected ? scheme.primary : colors.muted,
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Flexible(
@@ -914,9 +923,7 @@ class _TabSwitcher extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: selected
-                            ? scheme.primary
-                            : context.appColors.muted,
+                        color: selected ? scheme.primary : colors.muted,
                       ),
                     ),
                   ),
@@ -928,11 +935,28 @@ class _TabSwitcher extends StatelessWidget {
       );
     }
 
-    return Row(
-      children: [
-        tab(0, AppIcons.videoCamera, l10n.classroomTabVideo),
-        tab(1, AppIcons.chalkboard, l10n.classroomTabBoard),
-      ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        0,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surfaceAlt,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xs),
+          child: Row(
+            children: [
+              tab(0, AppIcons.videoCamera, l10n.classroomTabVideo),
+              tab(1, AppIcons.chalkboard, l10n.classroomTabBoard),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -963,7 +987,12 @@ class _Banners extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final items = <Widget>[];
-    Widget banner(String text, {bool warn = false, Widget? action}) => Padding(
+    Widget banner(
+      String text, {
+      bool warn = false,
+      bool recording = false,
+      Widget? action,
+    }) => Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.sm,
@@ -976,15 +1005,21 @@ class _Banners extends ConsumerWidget {
           color: warn
               ? context.appColors.warning.withValues(alpha: 0.12)
               : Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(AppRadius.control),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(
             color: warn
                 ? context.appColors.warning
+                : recording
+                ? Theme.of(context).colorScheme.error.withValues(alpha: 0.6)
                 : Theme.of(context).colorScheme.outline,
           ),
         ),
         child: Row(
           children: [
+            if (recording) ...[
+              const _RecDot(),
+              const SizedBox(width: AppSpacing.sm),
+            ],
             Expanded(
               child: Text(text, style: Theme.of(context).textTheme.bodySmall),
             ),
@@ -1053,13 +1088,13 @@ class _Banners extends ConsumerWidget {
     final tutorLectureNotice =
         (lecture?.recording ?? false) && (usingSample || lecture!.micSilent);
     if (room.lectureRecording && !tutorLectureNotice) {
-      items.add(banner(l10n.lectureRecordingBanner));
+      items.add(banner(l10n.lectureRecordingBanner, recording: true));
     }
     if (lecture?.retrying ?? false) {
       items.add(banner(l10n.lectureRetrying, warn: true));
     }
     if (usingSample && (lecture?.recording ?? false)) {
-      items.add(banner(l10n.lectureSampleBanner));
+      items.add(banner(l10n.lectureSampleBanner, recording: true));
     } else if ((lecture?.recording ?? false) && lecture!.micSilent) {
       final use = onUseSample;
       items.add(
@@ -1128,60 +1163,63 @@ class _VideoTab extends ConsumerWidget {
       child: Column(
         children: [
           Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  border: Border.all(color: scheme.outline),
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (showRemote)
-                      view(context, remote)
-                    else
-                      Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xl),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                AppIcons.videoCamera,
-                                size: 48,
-                                color: scheme.primary,
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              Text(
-                                info.counterpartName,
-                                style: theme.textTheme.titleLarge,
-                                textAlign: TextAlign.center,
-                              ),
-                              if (status != null) ...[
-                                const SizedBox(height: AppSpacing.xs),
-                                Text(
-                                  status,
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: context.appColors.muted,
-                                  ),
+            child: VideoFrame(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (showRemote)
+                    view(context, remote)
+                  else
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircleAvatar(
+                              radius: 36,
+                              backgroundColor: context.appColors.primarySoft,
+                              child: Text(
+                                nameInitial(info.counterpartName),
+                                style: theme.textTheme.headlineMedium?.copyWith(
+                                  color: scheme.primary,
                                 ),
-                              ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Text(
+                              info.counterpartName,
+                              style: theme.textTheme.titleLarge,
+                              textAlign: TextAlign.center,
+                            ),
+                            if (status != null) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                status,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: context.appColors.muted,
+                                ),
+                              ),
                             ],
-                          ),
+                          ],
                         ),
                       ),
-                    Positioned(
-                      right: AppSpacing.md,
-                      bottom: AppSpacing.md,
-                      width: 96,
-                      height: 128,
-                      child: _SelfView(call: call, view: view),
                     ),
-                  ],
-                ),
+                  if (showRemote)
+                    Positioned(
+                      left: AppSpacing.md,
+                      top: AppSpacing.md,
+                      child: NamePill(info.counterpartName),
+                    ),
+                  Positioned(
+                    right: AppSpacing.md,
+                    bottom: AppSpacing.md,
+                    width: 96,
+                    height: 128,
+                    child: _SelfView(call: call, view: view),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1264,46 +1302,28 @@ class _SelfView extends StatelessWidget {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final show = call.hasLocalVideo && call.camOn;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.control),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.surface,
-          border: Border.all(color: scheme.outline),
-          borderRadius: BorderRadius.circular(AppRadius.control),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (show)
-              view(context, call.localStream, mirror: true)
-            else
-              Center(
-                child: Icon(
-                  AppIcons.videoCameraSlash,
-                  color: context.appColors.muted,
-                ),
-              ),
-            Positioned(
-              left: AppSpacing.xs,
-              bottom: AppSpacing.xs,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  color: scheme.surface.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  l10n.classroomYou,
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
+    return VideoFrame(
+      radius: AppRadius.control,
+      borderColor: scheme.primary,
+      borderWidth: 2,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (show)
+            view(context, call.localStream, mirror: true)
+          else
+            Center(
+              child: Icon(
+                AppIcons.videoCameraSlash,
+                color: context.appColors.muted,
               ),
             ),
-          ],
-        ),
+          Positioned(
+            left: AppSpacing.xs,
+            bottom: AppSpacing.xs,
+            child: NamePill(l10n.classroomYou),
+          ),
+        ],
       ),
     );
   }
@@ -1426,3 +1446,49 @@ class _ClassToolsMenu extends StatelessWidget {
 }
 
 enum _ClassTool { lecture, breakTimer, quiz }
+
+/// Chấm đỏ "đang ghi" nhấp nháy; giảm chuyển động ⇒ đứng yên.
+class _RecDot extends StatefulWidget {
+  const new();
+
+  @override
+  State<_RecDot> createState() => _RecDotState();
+}
+
+class _RecDotState extends State<_RecDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c
+        ..stop()
+        ..value = 1;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.error;
+    return FadeTransition(
+      opacity: Tween<double>(begin: 0.35, end: 1).animate(_c),
+      child: Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      ),
+    );
+  }
+}

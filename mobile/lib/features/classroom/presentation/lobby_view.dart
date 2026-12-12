@@ -4,6 +4,9 @@ import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/platform/url_opener.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/theme/app_typography.dart';
+import 'package:tutorplatform/core/widgets/ds/illustration.dart';
+import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/entry_window.dart';
 import 'package:tutorplatform/features/classroom/domain/lobby_controller.dart';
@@ -153,105 +156,94 @@ class _Preview extends ConsumerWidget {
     } else {
       caption = l10n.classroomPreviewNoCamera;
     }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: AspectRatio(
-        aspectRatio: 16 / 10,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            border: Border.all(color: theme.colorScheme.outline),
-            borderRadius: BorderRadius.circular(AppRadius.card),
-          ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (showVideo)
-                ref.watch(videoViewBuilderProvider)(
-                  context,
-                  stream,
-                  mirror: true,
-                )
-              else
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        AppIcons.videoCameraSlash,
-                        size: 40,
+    return AspectRatio(
+      aspectRatio: 16 / 10,
+      child: VideoFrame(
+        radius: AppRadius.hero,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (showVideo)
+              ref.watch(videoViewBuilderProvider)(context, stream, mirror: true)
+            else
+              Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      AppIcons.videoCameraSlash,
+                      size: 40,
+                      color: context.appColors.muted,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      caption,
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         color: context.appColors.muted,
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        caption,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: context.appColors.muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: AppSpacing.md,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    RoundControl(
-                      icon: lobby.micOn
-                          ? AppIcons.microphone
-                          : AppIcons.microphoneSlash,
-                      label: lobby.micOn
-                          ? l10n.classroomMicMute
-                          : l10n.classroomMicUnmute,
-                      off: !lobby.micOn,
-                      onPressed: lobby.stream?.hasAudio ?? false
-                          ? lobby.toggleMic
-                          : null,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    RoundControl(
-                      icon: lobby.camOn
-                          ? AppIcons.videoCamera
-                          : AppIcons.videoCameraSlash,
-                      label: lobby.camOn
-                          ? l10n.classroomCamOff
-                          : l10n.classroomCamOn,
-                      off: !lobby.camOn,
-                      onPressed: lobby.stream?.hasVideo ?? false
-                          ? lobby.toggleCamera
-                          : null,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    RoundControl(
-                      icon: AppIcons.cameraRotate,
-                      label: l10n.classroomSwitchCamera,
-                      onPressed: lobby.stream?.hasVideo ?? false
-                          ? () => lobby.switchCamera().ignore()
-                          : null,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    RoundControl(
-                      icon: AppIcons.speakerHigh,
-                      label: lobby.speakerOn
-                          ? l10n.classroomSpeakerOff
-                          : l10n.classroomSpeakerOn,
-                      off: !lobby.speakerOn,
-                      onPressed: () {
-                        lobby.toggleSpeaker();
-                        ref
-                            .read(audioRouterProvider)
-                            .setSpeakerOn(on: lobby.speakerOn)
-                            .ignore();
-                      },
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: AppSpacing.md,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  RoundControl(
+                    icon: lobby.micOn
+                        ? AppIcons.microphone
+                        : AppIcons.microphoneSlash,
+                    label: lobby.micOn
+                        ? l10n.classroomMicMute
+                        : l10n.classroomMicUnmute,
+                    off: !lobby.micOn,
+                    onPressed: lobby.stream?.hasAudio ?? false
+                        ? lobby.toggleMic
+                        : null,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  RoundControl(
+                    icon: lobby.camOn
+                        ? AppIcons.videoCamera
+                        : AppIcons.videoCameraSlash,
+                    label: lobby.camOn
+                        ? l10n.classroomCamOff
+                        : l10n.classroomCamOn,
+                    off: !lobby.camOn,
+                    onPressed: lobby.stream?.hasVideo ?? false
+                        ? lobby.toggleCamera
+                        : null,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  RoundControl(
+                    icon: AppIcons.cameraRotate,
+                    label: l10n.classroomSwitchCamera,
+                    onPressed: lobby.stream?.hasVideo ?? false
+                        ? () => lobby.switchCamera().ignore()
+                        : null,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  RoundControl(
+                    icon: AppIcons.speakerHigh,
+                    label: lobby.speakerOn
+                        ? l10n.classroomSpeakerOff
+                        : l10n.classroomSpeakerOn,
+                    off: !lobby.speakerOn,
+                    onPressed: () {
+                      lobby.toggleSpeaker();
+                      ref
+                          .read(audioRouterProvider)
+                          .setSpeakerOn(on: lobby.speakerOn)
+                          .ignore();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -304,13 +296,8 @@ class _PermissionCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: theme.colorScheme.outline),
-        ),
+      child: PaperCard(
+        tone: PaperTone.raised,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -360,42 +347,73 @@ class _EntryStatus extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final waiting = phase == EntryPhase.waiting;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          waiting
-              ? l10n.classroomLobbyWaitingTitle
-              : l10n.classroomLobbyOpenTitle,
-          style: theme.textTheme.titleMedium,
+    final colors = context.appColors;
+    if (!waiting) {
+      return PaperCard(
+        tone: PaperTone.soft,
+        child: Row(
+          children: [
+            Icon(AppIcons.checkCircle, color: theme.colorScheme.primary),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.classroomLobbyOpenTitle,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.classroomLobbyOpenBody,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        if (!waiting) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.classroomLobbyOpenBody,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: context.appColors.muted,
+      );
+    }
+    return PaperCard(
+      tone: PaperTone.primary,
+      radius: AppRadius.hero,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.classroomLobbyWaitingTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: colors.heroForeground,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.classroomOpensAt(formatTime(info.canJoinFrom)),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.heroForeground,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  formatCountdown(info.canJoinFrom.difference(now)),
+                  style: theme.textTheme.displayMedium?.copyWith(
+                    fontFeatures: AppTypography.tabular,
+                    color: colors.heroForeground,
+                  ),
+                ),
+              ],
             ),
           ),
+          const SizedBox(width: AppSpacing.sm),
+          const Illustration(IllustrationKind.calendar, size: 72),
         ],
-        if (waiting) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.classroomOpensAt(formatTime(info.canJoinFrom)),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: context.appColors.muted,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            formatCountdown(info.canJoinFrom.difference(now)),
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
-              color: theme.colorScheme.primary,
-            ),
-          ),
-        ],
-      ],
+      ),
     );
   }
 }

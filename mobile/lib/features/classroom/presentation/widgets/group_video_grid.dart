@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/format/name_initial.dart';
-import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_room_controller.dart';
@@ -11,6 +10,7 @@ import 'package:tutorplatform/features/classroom/domain/group_call_controller.da
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
 import 'package:tutorplatform/features/classroom/domain/reactions.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Lưới video của lớp nhóm (≤ 5 ô: mình + tối đa 4 người). Ô của gia sư đứng
@@ -188,90 +188,72 @@ class _Tile extends StatelessWidget {
       excludeSemantics: true,
       child: Opacity(
         opacity: dimmed ? 0.6 : 1,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.control),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: scheme.surface,
-              border: Border.all(
-                color: handRaised ? colors.accent : scheme.outline,
-                width: handRaised ? 2 : 1,
-              ),
-              borderRadius: BorderRadius.circular(AppRadius.control),
-            ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (showVideo)
-                  view(context, s, mirror: mirror)
-                else
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.sm),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircleAvatar(
-                            radius: 20,
-                            backgroundColor: scheme.primary.withValues(
-                              alpha: 0.12,
-                            ),
-                            child: Text(
-                              initial,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: scheme.primary,
-                              ),
-                            ),
-                          ),
-                          if (status case final text?) ...[
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              text,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.muted,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                Positioned(
-                  left: AppSpacing.xs,
-                  right: AppSpacing.xs,
-                  bottom: AppSpacing.xs,
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xs,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: scheme.surface.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
+        child: VideoFrame(
+          borderColor: handRaised
+              ? colors.accent
+              : mirror
+              ? scheme.primary
+              : null,
+          borderWidth: handRaised || mirror ? 2 : 1,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (showVideo)
+                view(context, s, mirror: mirror)
+              else
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircleAvatar(
+                          radius: 22,
+                          backgroundColor: colors.primarySoft,
                           child: Text(
-                            isTutor ? '$name · ${l10n.groupTileTutor}' : name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall,
+                            initial,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: scheme.primary,
+                            ),
                           ),
                         ),
-                      ),
-                      if (handRaised) ...[
-                        const SizedBox(width: AppSpacing.xs),
-                        Icon(AppIcons.hand, size: 18, color: colors.accent),
+                        if (status case final text?) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            text,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.muted,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ],
-            ),
+              Positioned(
+                left: AppSpacing.xs,
+                right: AppSpacing.xs,
+                bottom: AppSpacing.xs,
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: NamePill(
+                        isTutor ? '$name · ${l10n.groupTileTutor}' : name,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (handRaised)
+                const Positioned(
+                  top: AppSpacing.xs,
+                  right: AppSpacing.xs,
+                  child: HandBadge(),
+                ),
+            ],
           ),
         ),
       ),

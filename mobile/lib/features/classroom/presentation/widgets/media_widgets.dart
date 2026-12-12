@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/pressable.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
-/// Nút tròn điều khiển (mic, camera, đổi camera, loa, gác máy). Vùng chạm
-/// 48 dp; [off] = đang tắt (nền viền, gạch chéo qua icon khác); [danger] dùng
-/// cho hành động kết thúc.
+/// Nút tròn điều khiển (mic, camera, đổi camera, loa, gác máy). 56 dp;
+/// [off] = đang tắt (nền `surfaceAlt`, icon gạch chéo màu `error`, viền
+/// `error`); [danger] dùng cho hành động kết thúc (nền `error`).
 class RoundControl extends StatelessWidget {
   const new({
     required this.icon,
@@ -22,39 +23,50 @@ class RoundControl extends StatelessWidget {
   final bool off;
   final bool danger;
 
+  static const double size = 56;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     final Color bg;
     final Color fg;
+    final Color border;
     if (danger) {
       bg = scheme.error;
       fg = scheme.onError;
+      border = scheme.error;
     } else if (off) {
-      bg = scheme.surface;
-      fg = scheme.onSurface;
+      bg = colors.surfaceAlt;
+      fg = scheme.error;
+      border = scheme.error;
     } else {
-      bg = context.appColors.primarySoft;
+      bg = colors.primarySoft;
       fg = scheme.primary;
+      border = scheme.primary.withValues(alpha: 0.3);
     }
+    final enabled = onPressed != null;
     return Semantics(
       button: true,
-      enabled: onPressed != null,
+      enabled: enabled,
       label: label,
       child: Tooltip(
         message: label,
-        child: Material(
-          color: onPressed == null ? bg.withValues(alpha: 0.5) : bg,
-          shape: CircleBorder(
-            side: BorderSide(color: danger ? bg : scheme.outline),
-          ),
-          child: InkWell(
-            customBorder: const CircleBorder(),
+        child: Opacity(
+          opacity: enabled ? 1 : 0.5,
+          child: Pressable(
             onTap: onPressed,
-            child: SizedBox(
-              width: 52,
-              height: 52,
-              child: Icon(icon, color: fg, size: 24),
+            pressedScale: 0.92,
+            borderRadius: BorderRadius.circular(size),
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                color: bg,
+                shape: BoxShape.circle,
+                border: Border.all(color: border, width: off ? 1.5 : 1),
+              ),
+              child: Icon(icon, color: fg, size: 26),
             ),
           ),
         ),
@@ -113,4 +125,108 @@ Future<bool> showMediaRationale(BuildContext context) async {
     },
   );
   return ok ?? false;
+}
+
+/// Khung một ô video: nền `surfaceAlt`, bo [radius], viền [borderColor]
+/// (mình = `primary`, giơ tay = `accent`, còn lại = viền thường).
+class VideoFrame extends StatelessWidget {
+  const new({
+    required this.child,
+    this.radius = AppRadius.card,
+    this.borderColor,
+    this.borderWidth = 1,
+    super.key,
+  });
+
+  final Widget child;
+  final double radius;
+  final Color? borderColor;
+  final double borderWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final br = BorderRadius.circular(radius);
+    return ClipRRect(
+      borderRadius: br,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.appColors.surfaceAlt,
+          border: Border.all(
+            color: borderColor ?? scheme.outline,
+            width: borderWidth,
+          ),
+          borderRadius: br,
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Nhãn tên dạng viên mờ nằm đè lên video.
+class NamePill extends StatelessWidget {
+  const new(this.text, {this.icon, this.iconColor, super.key});
+
+  final String text;
+  final IconData? icon;
+  final Color? iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: scheme.surface.withValues(alpha: 0.82),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: iconColor ?? scheme.onSurface),
+            const SizedBox(width: AppSpacing.xs),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: scheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Huy hiệu "giơ tay" (vàng mai, icon tay) ở góc ô video.
+class HandBadge extends StatelessWidget {
+  const new({this.size = 28, super.key});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: colors.accent, shape: BoxShape.circle),
+      child: Icon(
+        AppIcons.hand,
+        size: size * 0.64,
+        color: colors.accentForeground,
+      ),
+    );
+  }
 }

@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/realtime/realtime_errors.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/celebration.dart';
+import 'package:tutorplatform/core/widgets/ds/illustration.dart';
+import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
+import 'package:tutorplatform/core/widgets/ds/pressable.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/features/classroom/domain/live_quiz.dart';
@@ -65,8 +69,20 @@ class LiveQuizOverlay extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(AppIcons.lightning, color: context.appColors.accent),
-                      const SizedBox(width: AppSpacing.sm),
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: context.appColors.accent,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          AppIcons.lightning,
+                          size: 20,
+                          color: context.appColors.accentForeground,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Text(
                           l10n.liveQuizTitle,
@@ -189,14 +205,25 @@ class _Countdown extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            '$seconds',
-            style: theme.textTheme.displayLarge?.copyWith(
-              fontSize: 96,
-              color: theme.colorScheme.primary,
-              fontFeatures: _tabular,
+          Container(
+            width: 176,
+            height: 176,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: context.appColors.primarySoft,
+              shape: BoxShape.circle,
+              border: Border.all(color: theme.colorScheme.primary, width: 3),
+            ),
+            child: Text(
+              '$seconds',
+              style: theme.textTheme.displayLarge?.copyWith(
+                fontSize: 96,
+                color: theme.colorScheme.primary,
+                fontFeatures: _tabular,
+              ),
             ),
           ),
+          const SizedBox(height: AppSpacing.lg),
           Text(l10n.liveQuizGetReady, style: theme.textTheme.headlineSmall),
           const SizedBox(height: AppSpacing.sm),
           Text(
@@ -416,6 +443,7 @@ class _OptionTile extends StatelessWidget {
         colors.primarySoft,
       ),
     };
+    final width = state == _OptionState.idle ? 1.0 : 2.0;
     final strongBadge =
         state == _OptionState.chosen ||
         state == _OptionState.correct ||
@@ -427,53 +455,52 @@ class _OptionTile extends StatelessWidget {
       excludeSemantics: true,
       child: Opacity(
         opacity: state == _OptionState.dimmed ? 0.6 : 1,
-        child: Material(
-          color: fill,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.control),
-            side: BorderSide(
-              color: border,
-              width: state == _OptionState.idle ? 1 : 2,
+        child: Pressable(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          pressedScale: 0.98,
+          child: AnimatedContainer(
+            duration: AppMotion.short,
+            curve: AppMotion.emphasized,
+            constraints: const BoxConstraints(minHeight: 60),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
             ),
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.control),
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 52),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: badge,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        letter,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: strongBadge
-                              ? scheme.onPrimary
-                              : scheme.primary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(child: MarkdownText(text: text)),
-                    if (state == _OptionState.correct)
-                      Icon(AppIcons.checkCircle, color: colors.success)
-                    else if (state == _OptionState.wrong)
-                      Icon(AppIcons.close, color: scheme.error),
-                  ],
-                ),
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: Border(
+                top: BorderSide(color: border, width: width),
+                left: BorderSide(color: border, width: width),
+                right: BorderSide(color: border, width: width),
+                bottom: BorderSide(color: border, width: width + 2),
               ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: badge,
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                  ),
+                  child: Text(
+                    letter,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: strongBadge ? scheme.onPrimary : scheme.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(child: MarkdownText(text: text)),
+                if (state == _OptionState.correct)
+                  Icon(AppIcons.checkCircle, color: colors.success, size: 28)
+                else if (state == _OptionState.wrong)
+                  Icon(AppIcons.close, color: scheme.error, size: 28),
+              ],
             ),
           ),
         ),
@@ -534,11 +561,10 @@ class LiveQuizLeaderboard extends StatelessWidget {
       children: [
         Text(l10n.liveQuizLeaderboard, style: theme.textTheme.labelLarge),
         const SizedBox(height: AppSpacing.sm),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(color: theme.colorScheme.outline),
-            borderRadius: BorderRadius.circular(AppRadius.card),
-          ),
+        PaperCard(
+          tone: PaperTone.raised,
+          padding: EdgeInsets.zero,
+          clip: true,
           child: Column(
             children: [
               for (final (i, l) in leaders.indexed)
@@ -558,12 +584,16 @@ class LiveQuizLeaderboard extends StatelessWidget {
                   child: Row(
                     children: [
                       SizedBox(
-                        width: 28,
-                        child: l.rank == 1 && l.score > 0
+                        width: 32,
+                        child: l.rank <= 3 && l.score > 0
                             ? Icon(
-                                AppIcons.crown,
-                                color: colors.accent,
-                                size: 20,
+                                l.rank == 1 ? AppIcons.crown : AppIcons.medal,
+                                color: switch (l.rank) {
+                                  1 => colors.accent,
+                                  2 => colors.muted,
+                                  _ => colors.warning,
+                                },
+                                size: 24,
                               )
                             : Text(
                                 '${l.rank}',
@@ -628,11 +658,19 @@ class _Results extends StatelessWidget {
     return ListView(
       children: [
         const SizedBox(height: AppSpacing.lg),
-        Icon(
-          winner == null ? AppIcons.medal : AppIcons.trophy,
-          size: 56,
-          color: winner == null ? colors.muted : colors.accent,
-        ),
+        if (quiz.iWon)
+          ConfettiBurst(
+            child: SizedBox(
+              height: 136,
+              child: Center(
+                child: CelebrationStamp(label: l10n.liveQuizStampWin),
+              ),
+            ),
+          )
+        else if (winner == null)
+          Icon(AppIcons.medal, size: 56, color: colors.muted)
+        else
+          const Center(child: Illustration(IllustrationKind.trophy, size: 112)),
         const SizedBox(height: AppSpacing.md),
         Text(
           headline,
