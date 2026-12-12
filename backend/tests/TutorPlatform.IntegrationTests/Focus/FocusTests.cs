@@ -240,6 +240,40 @@ public class FocusTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Streak_CountsVietnamDaysAcrossMidnight()
+    {
+        // 23:20 giờ VN: phiên 25 phút xong lúc 23:45, vẫn thuộc "hôm nay" giờ VN (UTC đã sang 16:45).
+        var now = Factory.Time.GetUtcNow();
+        var lateEvening = new DateTimeOffset(now.ToOffset(TimeSpan.FromHours(7)).Date, TimeSpan.FromHours(7))
+            .AddDays(1)
+            .AddHours(23)
+            .AddMinutes(20);
+        Advance(lateEvening - now);
+        using var client = await StudentClientAsync();
+        await FullSessionAsync(client);
+        var me = await MeAsync(client);
+        me.GetProperty("xpToday").GetInt32().ShouldBe(15);
+        me.GetProperty("streakDays").GetInt32().ShouldBe(1);
+
+        // Qua nửa đêm giờ VN, chưa học hôm nay: XP hôm nay về 0, chuỗi vẫn giữ từ hôm qua.
+        Advance(TimeSpan.FromHours(1));
+        me = await MeAsync(client);
+        me.GetProperty("xpToday").GetInt32().ShouldBe(0);
+        me.GetProperty("streakDays").GetInt32().ShouldBe(1);
+
+        // Học thêm một phiên hôm nay: chuỗi 2 ngày.
+        await FullSessionAsync(client);
+        me = await MeAsync(client);
+        me.GetProperty("xpToday").GetInt32().ShouldBe(15);
+        me.GetProperty("streakDays").GetInt32().ShouldBe(2);
+
+        // Bỏ trống trọn một ngày: chuỗi đứt.
+        Advance(TimeSpan.FromDays(2));
+        me = await MeAsync(client);
+        me.GetProperty("streakDays").GetInt32().ShouldBe(0);
+    }
+
+    [Fact]
     public async Task DailyCap_FifthSessionCompletesWithoutXp()
     {
         // Đặt đồng hồ đầu ngày giờ VN để 5 phiên (2 tiếng) nằm cùng một ngày.
