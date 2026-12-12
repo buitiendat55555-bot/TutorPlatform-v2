@@ -36,6 +36,11 @@ const _stage = String.fromEnvironment('SHOT_STAGE', defaultValue: 'sau');
 const _out = '../../../docs/screenshots/dot-11/$_stage';
 const _size = Size(360, 800);
 
+/// Soát chữ phóng to: `--dart-define=SHOT_TEXT_PCT=130` chạy cùng các màn với
+/// cỡ chữ đó và chỉ bắt lỗi tràn (lỗi bố cục làm test đỏ), không so ảnh.
+const int _textPct = int.fromEnvironment('SHOT_TEXT_PCT', defaultValue: 100);
+const double _textScale = _textPct / 100;
+
 // ---------------------------------------------------------------- dữ liệu --
 
 /// Giờ cố định cho lịch học/ví/trang chủ (trước buổi 2 là 30 phút).
@@ -452,10 +457,13 @@ void main() {
     final suffix = dark ? 'toi' : 'sang';
     final brightness = dark ? Brightness.dark : Brightness.light;
 
-    Future<void> shot(String name) => expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('$_out/$name-$suffix.png'),
-    );
+    Future<void> shot(String name) async {
+      if (_textScale != 1) return;
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('$_out/$name-$suffix.png'),
+      );
+    }
 
     Future<void> open(
       WidgetTester tester,
@@ -464,19 +472,27 @@ void main() {
       DateTime? now,
       List<Override> extra = const [],
       bool settle = true,
-    }) => pumpApp(
-      tester,
-      backend: backend,
-      location: location,
-      brightness: brightness,
-      size: _size,
-      settle: settle,
-      extra: [
-        nowProvider.overrideWithValue(() => now ?? _scheduleNow),
-        paymentApiBaseProvider.overrideWithValue(Uri.parse('http://api.test')),
-        ...extra,
-      ],
-    ).then((_) {});
+    }) {
+      if (_textScale != 1) {
+        tester.platformDispatcher.textScaleFactorTestValue = _textScale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      }
+      return pumpApp(
+        tester,
+        backend: backend,
+        location: location,
+        brightness: brightness,
+        size: _size,
+        settle: settle,
+        extra: [
+          nowProvider.overrideWithValue(() => now ?? _scheduleNow),
+          paymentApiBaseProvider.overrideWithValue(
+            Uri.parse('http://api.test'),
+          ),
+          ...extra,
+        ],
+      ).then((_) {});
+    }
 
     // 01 -----------------------------------------------------------------
     testWidgets('01-khoi-dong $suffix', (tester) async {
