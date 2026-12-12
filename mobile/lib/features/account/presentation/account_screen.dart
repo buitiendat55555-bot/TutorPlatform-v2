@@ -12,6 +12,8 @@ import 'package:tutorplatform/core/network/api_client.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/app_avatar.dart';
+import 'package:tutorplatform/core/widgets/ds/notebook.dart';
+import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/features/account/domain/avatar_rules.dart';
 import 'package:tutorplatform/features/account/presentation/widgets/role_switcher.dart';
 import 'package:tutorplatform/features/account/presentation/widgets/theme_mode_picker.dart';
@@ -136,111 +138,126 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
+          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
           children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(color: theme.dividerColor),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      AppAvatar(
-                        size: 64,
-                        semanticLabel: auth.user.fullName,
-                        imageUrl: auth.user.avatarUrl,
-                        headers: _avatarHeaders,
-                      ),
-                      const SizedBox(width: AppSpacing.lg),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              auth.user.fullName,
-                              style: theme.textTheme.titleLarge,
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              auth.user.email,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: context.appColors.muted,
+            // Đợt 11: đầu trang là dải giấy ô li như trang chủ; ảnh lớn hơn.
+            NotebookBackground(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.sm,
+                  AppSpacing.page,
+                  AppSpacing.lg,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        AppAvatar(
+                          size: 80,
+                          semanticLabel: auth.user.fullName,
+                          imageUrl: auth.user.avatarUrl,
+                          headers: _avatarHeaders,
+                        ),
+                        const SizedBox(width: AppSpacing.lg),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                auth.user.fullName,
+                                style: theme.textTheme.headlineSmall,
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                auth.user.email,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: context.appColors.muted,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    children: [
-                      OutlinedButton(
-                        onPressed: _avatarBusy ? null : _changeAvatar,
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        OutlinedButton(
+                          onPressed: _avatarBusy ? null : _changeAvatar,
+                          child: Text(
+                            _avatarBusy
+                                ? l10n.accountAvatarBusy
+                                : auth.user.avatarUrl == null
+                                ? l10n.accountAvatarAdd
+                                : l10n.accountAvatarChange,
+                          ),
+                        ),
+                        if (auth.user.avatarUrl != null)
+                          TextButton(
+                            onPressed: _avatarBusy ? null : _removeAvatar,
+                            child: Text(l10n.accountAvatarRemove),
+                          ),
+                      ],
+                    ),
+                    if (_avatarError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
                         child: Text(
-                          _avatarBusy
-                              ? l10n.accountAvatarBusy
-                              : auth.user.avatarUrl == null
-                              ? l10n.accountAvatarAdd
-                              : l10n.accountAvatarChange,
+                          _avatarError!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.error,
+                          ),
                         ),
                       ),
-                      if (auth.user.avatarUrl != null)
-                        TextButton(
-                          onPressed: _avatarBusy ? null : _removeAvatar,
-                          child: Text(l10n.accountAvatarRemove),
-                        ),
-                    ],
-                  ),
-                  if (_avatarError != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
-                      child: Text(
-                        _avatarError!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.error,
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: AppSpacing.lg),
-                  const Divider(height: 1),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    l10n.accountCurrentRole(auth.activeRole.label(l10n)),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: context.appColors.muted,
-                    ),
-                  ),
-                  const RoleSwitcher(),
-                ],
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            const ThemeModePicker(),
-            const SizedBox(height: AppSpacing.md),
-            const LevelChip(),
-            const SizedBox(height: AppSpacing.md),
-            AssignmentsEntry(forTutor: auth.activeRole == AppRole.tutor),
-            const SizedBox(height: AppSpacing.md),
-            const GroupClassesEntry(),
-            const SizedBox(height: AppSpacing.md),
-            const BlogEntry(),
-            const SizedBox(height: AppSpacing.xl),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: theme.colorScheme.error,
-                minimumSize: const Size.fromHeight(48),
-              ),
-              onPressed: _signingOut ? null : _signOut,
-              icon: const Icon(AppIcons.signOut, size: 20),
-              label: Text(
-                _signingOut ? l10n.accountLoggingOut : l10n.accountLogout,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PaperCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.accountCurrentRole(auth.activeRole.label(l10n)),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: context.appColors.muted,
+                          ),
+                        ),
+                        const RoleSwitcher(),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const ThemeModePicker(),
+                  const SizedBox(height: AppSpacing.lg),
+                  const LevelChip(),
+                  const SizedBox(height: AppSpacing.sm),
+                  AssignmentsEntry(forTutor: auth.activeRole == AppRole.tutor),
+                  const SizedBox(height: AppSpacing.sm),
+                  const GroupClassesEntry(),
+                  const SizedBox(height: AppSpacing.sm),
+                  const BlogEntry(),
+                  const SizedBox(height: AppSpacing.xl),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: theme.colorScheme.error,
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: _signingOut ? null : _signOut,
+                    icon: const Icon(AppIcons.signOut, size: 20),
+                    label: Text(
+                      _signingOut ? l10n.accountLoggingOut : l10n.accountLogout,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

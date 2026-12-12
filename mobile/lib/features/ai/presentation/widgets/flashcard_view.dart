@@ -411,41 +411,95 @@ class _Face extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.appColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.xl),
+    final outline = theme.colorScheme.outline;
+    final side = BorderSide(color: outline);
+    // Đợt 11: "thẻ ghi nhớ" giấy thật — mặt hỏi kẻ dòng ngang với một vạch
+    // đỏ phía trên, mặt đáp nền xanh nhạt; mép dưới dày như thẻ dày.
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: back ? colors.primarySoft : theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: theme.colorScheme.outline),
+        border: Border(
+          top: side,
+          left: side,
+          right: side,
+          bottom: BorderSide(color: outline, width: AppRadius.edge),
+        ),
       ),
-      child: Column(
-        children: [
-          Align(
-            alignment: Alignment.topRight,
-            child: _BoxMeter(box: box),
-          ),
-          Expanded(
-            child: Center(
-              child: SingleChildScrollView(
-                child: MathText(
-                  back ? card.back : card.front,
-                  textAlign: TextAlign.center,
-                  style: back
-                      ? theme.textTheme.titleMedium
-                      : theme.textTheme.headlineSmall,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: CustomPaint(
+          painter: back
+              ? null
+              : _IndexCardPainter(
+                  line: colors.gridLine,
+                  margin: colors.marginLine,
                 ),
-              ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: _BoxMeter(box: box),
+                ),
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      child: MathText(
+                        back ? card.back : card.front,
+                        textAlign: TextAlign.center,
+                        style: back
+                            ? theme.textTheme.titleMedium
+                            : theme.textTheme.headlineSmall,
+                      ),
+                    ),
+                  ),
+                ),
+                Text(
+                  context.l10n.aiCardFlip,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.muted,
+                  ),
+                ),
+              ],
             ),
           ),
-          Text(
-            context.l10n.aiCardFlip,
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-          ),
-        ],
+        ),
       ),
     );
   }
+}
+
+/// Dòng kẻ ngang của thẻ ghi nhớ + vạch đỏ đầu thẻ.
+class _IndexCardPainter extends CustomPainter {
+  new({required this.line, required this.margin});
+
+  final Color line;
+  final Color margin;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const top = 64.0;
+    const gap = 32.0;
+    final ruled = Paint()
+      ..color = line
+      ..strokeWidth = 1;
+    for (var y = top + gap; y < size.height - 8; y += gap) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), ruled);
+    }
+    canvas.drawLine(
+      const Offset(0, top),
+      Offset(size.width, top),
+      Paint()
+        ..color = margin
+        ..strokeWidth = 1.6,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_IndexCardPainter old) =>
+      old.line != line || old.margin != margin;
 }
 
 class _FlipCard extends StatelessWidget {
