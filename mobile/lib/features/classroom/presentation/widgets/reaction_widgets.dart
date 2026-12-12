@@ -317,18 +317,22 @@ class UnderstandingPanel extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
-              SizedBox(
-                width: 52,
-                child: Text(
-                  level == null
-                      ? l10n.meterNoSignal
-                      : l10n.meterValue((level * 100).round()),
-                  textAlign: TextAlign.right,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: level == null ? colors.muted : color,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+              // Tối thiểu 52 cho "100%" (số không nhảy); "Chưa có tín hiệu"
+              // được rộng hơn, thanh co lại (Đợt 12: trước bị cắt "Chưa…").
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 52),
+                  child: Text(
+                    level == null
+                        ? l10n.meterNoSignal
+                        : l10n.meterValue((level * 100).round()),
+                    textAlign: TextAlign.right,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: level == null ? colors.muted : color,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ),

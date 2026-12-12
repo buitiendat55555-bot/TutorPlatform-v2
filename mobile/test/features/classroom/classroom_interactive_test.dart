@@ -202,6 +202,11 @@ void main() {
       final h = ClassroomHarness(role: 'Tutor');
       await _enterRoom(tester, h);
       expect(find.text('Chưa có tín hiệu'), findsOneWidget);
+      // Đợt 12: nhãn không bị ép vào 52 dp rồi cắt thành "Chưa…".
+      expect(
+        tester.getSize(find.text('Chưa có tín hiệu')).width,
+        greaterThan(52),
+      );
       // Gia sư không có thanh thả cảm xúc.
       expect(find.bySemanticsLabel('Chậm lại'), findsNothing);
 
