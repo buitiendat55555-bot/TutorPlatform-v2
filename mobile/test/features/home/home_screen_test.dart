@@ -42,6 +42,6 @@ void main() {
     final context = tester.element(find.byType(Scaffold).first);
     final theme = Theme.of(context);
     expect(theme.brightness, Brightness.dark);
-    expect(theme.scaffoldBackgroundColor, const Color(0xFF14171A));
+    expect(theme.scaffoldBackgroundColor, const Color(0xFF0E1613));
   });
 }

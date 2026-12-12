@@ -83,6 +83,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return AuthLayout(
       title: l10n.loginTitle,
       description: l10n.loginDescription,
+      handNote: l10n.authNoteLogin,
       children: [
         Form(
           key: _formKey,

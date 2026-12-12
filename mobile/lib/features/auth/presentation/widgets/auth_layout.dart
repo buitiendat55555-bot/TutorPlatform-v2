@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
-import 'package:tutorplatform/l10n/l10n.dart';
+import 'package:tutorplatform/core/widgets/ds/brand_logo.dart';
+import 'package:tutorplatform/core/widgets/ds/illustration.dart';
+import 'package:tutorplatform/core/widgets/ds/notebook.dart';
 
-/// Khung các màn đăng nhập/đăng ký: cuộn được, giới hạn bề rộng, tiêu đề serif.
+/// Khung các màn đăng nhập/đăng ký (Đợt 11): dải đầu "trang vở ô li" có logo,
+/// lời nhắn viết tay mực tím và minh hoạ; bên dưới là tờ giấy trắng bo góc
+/// chứa tiêu đề + form. Cuộn được, giới hạn bề rộng.
 class AuthLayout extends StatelessWidget {
   const new({
     required this.title,
     required this.children,
     this.description,
     this.showBack = false,
+    this.handNote,
+    this.illustration = IllustrationKind.notebook,
     super.key,
   });
 
@@ -18,9 +23,16 @@ class AuthLayout extends StatelessWidget {
   final bool showBack;
   final List<Widget> children;
 
+  /// Lời nhắn viết tay trên dải đầu (null ⇒ không có).
+  final String? handNote;
+  final IllustrationKind illustration;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    // Màn thấp (bàn phím mở trên máy nhỏ) ⇒ bỏ minh hoạ cho form đủ chỗ.
+    final roomy = MediaQuery.sizeOf(context).height >= 640;
     return Scaffold(
       appBar: showBack ? AppBar() : null,
       body: SafeArea(
@@ -28,48 +40,80 @@ class AuthLayout extends StatelessWidget {
           alignment: Alignment.topCenter,
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              showBack ? AppSpacing.lg : AppSpacing.xxxl,
-              AppSpacing.xl,
-              AppSpacing.xl,
-            ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
+              constraints: const BoxConstraints(maxWidth: 480),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Icon(
-                        AppIcons.bookOpenText,
-                        size: 24,
-                        color: theme.colorScheme.primary,
+                  NotebookBackground(
+                    margin: AppSpacing.page - 6,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.page + 4,
+                        showBack ? AppSpacing.sm : AppSpacing.xl,
+                        AppSpacing.page,
+                        AppSpacing.lg,
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                      // Wordmark serif như header web.
-                      Text(
-                        context.l10n.appName,
-                        style: theme.textTheme.titleLarge,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                  Semantics(
-                    header: true,
-                    child: Text(title, style: theme.textTheme.headlineMedium),
-                  ),
-                  if (description != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      description!,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: context.appColors.muted,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const BrandLockup(markSize: 36),
+                                if (handNote != null) ...[
+                                  const SizedBox(height: AppSpacing.lg),
+                                  HandNote(handNote!, size: 26),
+                                ],
+                              ],
+                            ),
+                          ),
+                          if (roomy) Illustration(illustration, size: 128),
+                        ],
                       ),
                     ),
-                  ],
-                  const SizedBox(height: AppSpacing.xl),
-                  ...children,
+                  ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: scheme.surface,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(AppRadius.sheet),
+                      ),
+                      border: Border.all(color: scheme.outline),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.page + 4,
+                        AppSpacing.xl,
+                        AppSpacing.page + 4,
+                        AppSpacing.xl,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              style: theme.textTheme.headlineMedium,
+                            ),
+                          ),
+                          if (description != null) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              description!,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: context.appColors.muted,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: AppSpacing.xl),
+                          ...children,
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -80,7 +124,8 @@ class AuthLayout extends StatelessWidget {
   }
 }
 
-/// Khung thông báo lỗi/thông tin ở đầu form.
+/// Khung thông báo lỗi/thông tin ở đầu form: nền nhạt theo tông, vạch màu
+/// bên trái như lời phê bên lề.
 class FormAlert extends StatelessWidget {
   const new({required this.child, this.isError = true, super.key});
 
@@ -93,17 +138,27 @@ class FormAlert extends StatelessWidget {
     final color = isError ? scheme.error : context.appColors.success;
     return Semantics(
       liveRegion: true,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: scheme.surface,
-          borderRadius: BorderRadius.circular(AppRadius.control),
-          border: Border.all(color: color),
-        ),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: color),
-          child: child,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.08)),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ColoredBox(color: color, child: const SizedBox(width: 4)),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(color: color),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

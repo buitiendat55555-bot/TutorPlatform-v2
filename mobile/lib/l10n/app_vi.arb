@@ -1,6 +1,10 @@
 {
   "@@locale": "vi",
   "appName": "Gia Sư Việt",
+  "brandSlogan": "Học đâu, hiểu đó!",
+  "authNoteLogin": "Vào học thôi!",
+  "authNoteRegister": "Chào bạn mới!",
+  "splashNote": "Mở vở ra nào…",
   "homeTagline": "Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI mọi lúc.",
   "homeFindTutor": "Tìm gia sư",
   "homeLogin": "Đăng nhập",

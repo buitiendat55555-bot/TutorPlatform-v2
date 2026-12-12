@@ -100,6 +100,30 @@ abstract class AppStrings {
   /// **'Gia Sư Việt'**
   String get appName;
 
+  /// No description provided for @brandSlogan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học đâu, hiểu đó!'**
+  String get brandSlogan;
+
+  /// No description provided for @authNoteLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào học thôi!'**
+  String get authNoteLogin;
+
+  /// No description provided for @authNoteRegister.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào bạn mới!'**
+  String get authNoteRegister;
+
+  /// No description provided for @splashNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở vở ra nào…'**
+  String get splashNote;
+
   /// No description provided for @homeTagline.
   ///
   /// In vi, this message translates to:

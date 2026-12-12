@@ -4,11 +4,16 @@ import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/brand_logo.dart';
+import 'package:tutorplatform/core/widgets/ds/notebook.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
-/// Màn chờ lúc khôi phục phiên. Mất mạng khi refresh thì phiên vẫn được giữ và
-/// có nút thử lại (không bị đăng xuất oan).
+/// Màn chờ lúc khôi phục phiên — màn đầu tiên hội đồng thấy. Đợt 11: cả màn là
+/// một trang vở ô li; logo lớn "đóng dấu" vào (phóng nhẹ + hiện dần một lần),
+/// tên app, khẩu hiệu viết tay mực tím, thanh tiến trình bo tròn.
+/// Mất mạng khi refresh thì phiên vẫn được giữ và có nút thử lại (không bị
+/// đăng xuất oan).
 class SplashScreen extends ConsumerWidget {
   const new({super.key});
 
@@ -33,49 +38,73 @@ class SplashScreen extends ConsumerWidget {
 
     final theme = Theme.of(context);
     final colors = context.appColors;
-    // Đợt 10: màn đầu tiên hội đồng thấy ⇒ có tên app + một câu giới thiệu
-    // thật (không còn khung xương như nội dung bị lỗi).
+    final reduce = MediaQuery.disableAnimationsOf(context);
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Spacer(flex: 2),
-              Icon(
-                AppIcons.bookOpenText,
-                size: 48,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(l10n.appName, style: theme.textTheme.displaySmall),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.splashTagline,
-                style: theme.textTheme.bodyLarge?.copyWith(color: colors.muted),
-              ),
-              const Spacer(flex: 3),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: LinearProgressIndicator(
-                  minHeight: 3,
-                  backgroundColor: theme.colorScheme.outline,
-                  // Giảm chuyển động: thanh đứng yên thay vì chạy.
-                  value: MediaQuery.disableAnimationsOf(context) ? 0.35 : null,
+      body: NotebookBackground(
+        margin: 28,
+        fadeBottom: false,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xxl + 12,
+              AppSpacing.xl,
+              AppSpacing.xl,
+              AppSpacing.xl,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Spacer(flex: 2),
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: reduce ? 1 : 0, end: 1),
+                  duration: AppMotion.celebrate,
+                  curve: Curves.easeOutBack,
+                  builder: (context, t, child) => Opacity(
+                    opacity: t.clamp(0, 1),
+                    child: Transform.scale(
+                      scale: 0.8 + 0.2 * t,
+                      alignment: Alignment.bottomLeft,
+                      child: child,
+                    ),
+                  ),
+                  child: const BrandMark(size: 88),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  l10n.sessionChecking,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.muted,
+                const SizedBox(height: AppSpacing.xl),
+                Text(l10n.appName, style: theme.textTheme.displayMedium),
+                const SizedBox(height: AppSpacing.sm),
+                HandNote(l10n.brandSlogan, size: 28),
+                const SizedBox(height: AppSpacing.lg),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 320),
+                  child: Text(
+                    l10n.splashTagline,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: colors.muted,
+                    ),
                   ),
                 ),
-              ),
-            ],
+                const Spacer(flex: 3),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  child: LinearProgressIndicator(
+                    minHeight: 6,
+                    backgroundColor: colors.surfaceAlt,
+                    // Giảm chuyển động: thanh đứng yên thay vì chạy.
+                    value: reduce ? 0.35 : null,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l10n.sessionChecking,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.muted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

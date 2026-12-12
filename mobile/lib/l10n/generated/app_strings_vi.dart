@@ -13,6 +13,18 @@ class AppStringsVi extends AppStrings {
   String get appName => 'Gia Sư Việt';
 
   @override
+  String get brandSlogan => 'Học đâu, hiểu đó!';
+
+  @override
+  String get authNoteLogin => 'Vào học thôi!';
+
+  @override
+  String get authNoteRegister => 'Chào bạn mới!';
+
+  @override
+  String get splashNote => 'Mở vở ra nào…';
+
+  @override
   String get homeTagline =>
       'Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI mọi lúc.';
 

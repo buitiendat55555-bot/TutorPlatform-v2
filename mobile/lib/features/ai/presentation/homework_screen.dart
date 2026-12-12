@@ -720,25 +720,27 @@ class _StepTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = context.appColors.muted;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Column(
-            children: [
-              _StepDot(number: number, active: open),
-              if (!last)
-                Expanded(
-                  child: Container(
-                    width: 1,
-                    margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                    color: theme.colorScheme.outline,
-                  ),
-                ),
-            ],
+    // Stack thay cho IntrinsicHeight: chiều cao ước lượng của công thức toán
+    // có thể lệch 1px so với chiều cao thật (gây tràn). Đường nối dọc định vị
+    // theo chiều cao thật của nội dung.
+    return Stack(
+      children: [
+        if (!last)
+          Positioned(
+            left: 13.5,
+            top: 28 + AppSpacing.xs,
+            bottom: AppSpacing.xs,
+            child: Container(width: 1, color: theme.colorScheme.outline),
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
+        Positioned(
+          left: 0,
+          top: 0,
+          child: _StepDot(number: number, active: open),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 28 + AppSpacing.md),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 28 + AppSpacing.lg),
             child: Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.lg, top: 3),
               child: open
@@ -756,8 +758,8 @@ class _StepTile extends StatelessWidget {
                     ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

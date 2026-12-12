@@ -78,7 +78,9 @@ flutter:
           weight: 600
         - asset: assets/fonts/be_vietnam_pro/BeVietnamPro-Bold.ttf
           weight: 700
-    - family: Lora
+        - asset: assets/fonts/be_vietnam_pro/BeVietnamPro-ExtraBold.ttf
+          weight: 800
+    # Chữ viết tay mực tím (Đợt 11), có đủ glyph tiếng Việt.
+    - family: PatrickHand
       fonts:
-        # Variable font trục wght 400-700; độ đậm chọn qua FontVariation.
-        - asset: assets/fonts/lora/Lora-VariableFont_wght.ttf
+        - asset: assets/fonts/patrick_hand/PatrickHand-Regular.ttf
