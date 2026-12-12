@@ -67,10 +67,10 @@ class BookingTile extends ConsumerWidget {
       l10n.bookingModeLabel(b.mode),
       // 0 = máy chủ chưa gửi số buổi (vd. lịch định kỳ chờ xác nhận chưa sinh
       // buổi): không hiện "0 buổi" (Đợt 12: trước đây ra "Định kỳ · 0 buổi").
-      if (b.type == BookingType.recurring)
-        b.sessionCount > 0
-            ? l10n.bookingsRecurringCount(b.sessionCount)
-            : l10n.detailTypeRecurring
+      if (b.type == BookingType.recurring && b.sessionCount > 0)
+        l10n.bookingsRecurringCount(b.sessionCount)
+      else if (b.type == BookingType.recurring)
+        l10n.detailTypeRecurring
       else if (b.sessionCount > 0)
         l10n.bookingsSessionCount(b.sessionCount),
     ].join(' · ');

@@ -71,6 +71,15 @@ void main() {
     expect(button().onPressed, isNotNull);
   });
 
+  testWidgets(
+    'Đợt 12: tiêu đề "Đặt lịch với …" xuống 2 dòng, không cắt 1 dòng',
+    (tester) async {
+      await _open(tester, _backend());
+      final title = tester.widget<Text>(find.textContaining('Đặt lịch với'));
+      expect(title.maxLines, 2);
+    },
+  );
+
   testApp('chọn giờ 19:00 giờ VN ⇒ tạo lịch gửi 12:00Z, sang thanh toán', (
     tester,
   ) async {

@@ -105,9 +105,13 @@ class _Wizard extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        // Đợt 12: tên gia sư dài thì xuống 2 dòng (chữ nhỏ hơn) thay vì bị cắt.
+        toolbarHeight: kToolbarHeight + 16,
         title: Text(
           l10n.bookTitle(tutor.fullName),
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         leading: IconButton(
           tooltip: l10n.commonBack,
