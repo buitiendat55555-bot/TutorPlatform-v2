@@ -32,45 +32,51 @@ class ThreadEntries extends StatelessWidget {
     final entries = state.entries;
     if (entries.isEmpty) return empty;
     final reversed = entries.reversed.toList();
-    return ListView.builder(
-      controller: controller,
-      reverse: true,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      itemCount: reversed.length + (state.hasMore ? 1 : 0),
-      itemBuilder: (context, i) {
-        if (i >= reversed.length) {
-          // Đang tải hỏi-đáp cũ hơn: khung xương một câu hỏi + đoạn trả lời.
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Skeleton(width: 200, height: 18),
-                SizedBox(height: AppSpacing.md),
-                Skeleton(height: 14),
-                SizedBox(height: AppSpacing.sm),
-                Skeleton(height: 14),
-                SizedBox(height: AppSpacing.sm),
-                Skeleton(width: 160, height: 14),
-              ],
+    // Đợt 12: hội thoại ngắn nằm sát trên (không còn khoảng trống lớn phía
+    // trên câu hỏi); dài hơn màn thì vẫn cuộn, mới nhất ở dưới như cũ.
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ListView.builder(
+        controller: controller,
+        reverse: true,
+        shrinkWrap: true,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        itemCount: reversed.length + (state.hasMore ? 1 : 0),
+        itemBuilder: (context, i) {
+          if (i >= reversed.length) {
+            // Đang tải hỏi-đáp cũ hơn: khung xương một câu hỏi + đoạn trả lời.
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Skeleton(width: 200, height: 18),
+                  SizedBox(height: AppSpacing.md),
+                  Skeleton(height: 14),
+                  SizedBox(height: AppSpacing.sm),
+                  Skeleton(height: 14),
+                  SizedBox(height: AppSpacing.sm),
+                  Skeleton(width: 160, height: 14),
+                ],
+              ),
+            );
+          }
+          final e = reversed[i];
+          return Padding(
+            padding: EdgeInsets.only(
+              top: e.kind == EntryKind.question ? AppSpacing.lg : AppSpacing.md,
             ),
+            child: e.kind == EntryKind.question
+                ? QuestionLine(text: e.text)
+                : AnswerBlock(
+                    entry: e,
+                    isLast: i == 0,
+                    onRetry: () => unawaited(onRetry()),
+                    onCitation: onCitation,
+                  ),
           );
-        }
-        final e = reversed[i];
-        return Padding(
-          padding: EdgeInsets.only(
-            top: e.kind == EntryKind.question ? AppSpacing.lg : AppSpacing.md,
-          ),
-          child: e.kind == EntryKind.question
-              ? QuestionLine(text: e.text)
-              : AnswerBlock(
-                  entry: e,
-                  isLast: i == 0,
-                  onRetry: () => unawaited(onRetry()),
-                  onCitation: onCitation,
-                ),
-        );
-      },
+        },
+      ),
     );
   }
 }

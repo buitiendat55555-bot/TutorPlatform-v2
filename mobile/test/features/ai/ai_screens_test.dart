@@ -145,6 +145,13 @@ void main() {
       );
       expect(find.text('Tại sao đạo hàm x²?'), findsOneWidget);
       expect(find.text('Trợ giảng · Gợi ý'), findsOneWidget);
+      // Đợt 12: hội thoại ngắn nằm sát trên, không có khoảng trống lớn phía
+      // trên câu hỏi (danh sách đảo chiều trước đây dồn xuống đáy).
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      expect(
+        tester.getTopLeft(find.text('Tại sao đạo hàm x²?')).dy,
+        lessThan(screen.height * 0.25),
+      );
       expect(find.text('Nguồn:'), findsOneWidget);
       expect(
         find.text('Trợ giảng AI · tự động lọc nội dung không phù hợp'),
