@@ -183,6 +183,33 @@ void main() {
       expect(find.text('Khám phá'), findsNothing);
     });
 
+    testApp(
+      'Đợt 12: chào bằng tên; định kỳ chưa có số buổi; tên dài xuống dòng',
+      (tester) async {
+        const longName = 'Nguyễn Ngọc Khánh Linh';
+        final f = _Fixture(
+          pending: [
+            bookingSummaryJson(
+              status: 'Pending',
+              type: 'Recurring',
+              sessions: 0,
+              counterpart: longName,
+            ),
+          ],
+        );
+        await f.open(tester, '/gia-su-cua-toi');
+        // authJson mặc định: Nguyễn Minh Anh ⇒ chào bằng tên "Anh".
+        expect(find.textContaining('Chào Anh'), findsOneWidget);
+        expect(find.textContaining('Nguyễn Minh Anh'), findsNothing);
+        expect(find.textContaining('0 buổi'), findsNothing);
+        expect(find.textContaining('Định kỳ hằng tuần'), findsOneWidget);
+        // Font thử (Ahem) không đo được chỗ ngắt dòng thật: kiểm tra số dòng
+        // cho phép (trước Đợt 12 là 1 dòng + dấu …).
+        final name = tester.widget<Text>(find.text('Học viên $longName'));
+        expect(name.maxLines, greaterThanOrEqualTo(2));
+      },
+    );
+
     testApp('hồ sơ chờ duyệt / bị từ chối / chưa tạo', (tester) async {
       final f = _Fixture(profileStatus: 'Pending');
       await f.open(tester, '/gia-su-cua-toi');

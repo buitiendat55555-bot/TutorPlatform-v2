@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/core/format/name_initial.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/ds/ds_misc.dart';
@@ -73,7 +74,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final auth = ref.watch(authControllerProvider);
     final isGuest = auth is! AuthAuthenticated;
     final firstName = auth is AuthAuthenticated
-        ? auth.user.fullName.trim().split(RegExp(r'\s+')).last
+        ? givenName(auth.user.fullName)
         : null;
     final catalog = ref.watch(catalogProvider);
     final featured = ref.watch(featuredTutorsProvider);

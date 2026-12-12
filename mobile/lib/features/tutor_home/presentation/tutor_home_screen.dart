@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/core/format/name_initial.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/ds/notebook.dart';
@@ -50,7 +51,7 @@ class TutorHomeScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final auth = ref.watch(authControllerProvider);
-    final name = auth is AuthAuthenticated ? auth.user.fullName : '';
+    final name = auth is AuthAuthenticated ? givenName(auth.user.fullName) : '';
     const page = EdgeInsets.symmetric(horizontal: AppSpacing.page);
 
     // Đợt 11: cùng ngôn ngữ với trang chủ học viên — dải ô li có lời chào +

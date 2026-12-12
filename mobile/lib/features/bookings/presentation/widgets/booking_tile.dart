@@ -65,9 +65,12 @@ class BookingTile extends ConsumerWidget {
     final meta = [
       if (next == null) l10n.bookingsNoNextSession else formatTime(next),
       l10n.bookingModeLabel(b.mode),
+      // 0 = máy chủ chưa gửi số buổi (vd. lịch định kỳ chờ xác nhận chưa sinh
+      // buổi): không hiện "0 buổi" (Đợt 12: trước đây ra "Định kỳ · 0 buổi").
       if (b.type == BookingType.recurring)
-        l10n.bookingsRecurringCount(b.sessionCount)
-      // 0 = máy chủ chưa gửi số buổi: không hiện "0 buổi".
+        b.sessionCount > 0
+            ? l10n.bookingsRecurringCount(b.sessionCount)
+            : l10n.detailTypeRecurring
       else if (b.sessionCount > 0)
         l10n.bookingsSessionCount(b.sessionCount),
     ].join(' · ');
@@ -102,7 +105,8 @@ class BookingTile extends ConsumerWidget {
                         forTutor
                             ? l10n.bookingsWithStudent(b.counterpartName)
                             : l10n.bookingsWithTutor(b.counterpartName),
-                        maxLines: 1,
+                        // Đợt 12: tên dài xuống dòng thay vì bị cắt.
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: muted,
