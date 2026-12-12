@@ -290,52 +290,61 @@ class UnderstandingPanel extends StatelessWidget {
             children: [
               Text(l10n.meterTitle, style: theme.textTheme.labelMedium),
               const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: SizedBox(
-                    height: 8,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ColoredBox(color: scheme.outline),
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(end: level ?? 0),
-                          duration: reduce
-                              ? Duration.zero
-                              : const Duration(milliseconds: 250),
-                          curve: SoftPageTransitionsBuilder.easing,
-                          builder: (context, v, _) => FractionallySizedBox(
-                            alignment: Alignment.centerLeft,
-                            widthFactor: v.clamp(0, 1),
-                            child: ColoredBox(color: color),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              // Tối thiểu 52 cho "100%" (số không nhảy); "Chưa có tín hiệu"
-              // được rộng hơn, thanh co lại (Đợt 12: trước bị cắt "Chưa…").
-              Flexible(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 52),
+              // Đợt 12: chưa có tín hiệu thì không vẽ thanh rỗng, chỉ ghi chữ
+              // (co lại, cắt khi chật); trước đây ô 52 dp cắt thành "Chưa…".
+              if (level == null)
+                Expanded(
                   child: Text(
-                    level == null
-                        ? l10n.meterNoSignal
-                        : l10n.meterValue((level * 100).round()),
+                    l10n.meterNoSignal,
                     textAlign: TextAlign.right,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: level == null ? colors.muted : color,
+                      color: colors.muted,
+                    ),
+                  ),
+                )
+              else ...[
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: SizedBox(
+                      height: 8,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ColoredBox(color: scheme.outline),
+                          TweenAnimationBuilder<double>(
+                            tween: Tween(end: level),
+                            duration: reduce
+                                ? Duration.zero
+                                : const Duration(milliseconds: 250),
+                            curve: SoftPageTransitionsBuilder.easing,
+                            builder: (context, v, _) => FractionallySizedBox(
+                              alignment: Alignment.centerLeft,
+                              widthFactor: v.clamp(0, 1),
+                              child: ColoredBox(color: color),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                SizedBox(
+                  width: 52,
+                  child: Text(
+                    l10n.meterValue((level * 100).round()),
+                    textAlign: TextAlign.right,
+                    maxLines: 1,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: color,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
