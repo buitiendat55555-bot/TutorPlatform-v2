@@ -27,6 +27,9 @@ class AuthLayout extends StatelessWidget {
   final String? handNote;
   final IllustrationKind illustration;
 
+  /// Khoá tờ giấy form (test kiểm tờ giấy chạm đáy màn hình).
+  static const Key sheetKey = ValueKey('auth-sheet');
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -37,7 +40,9 @@ class AuthLayout extends StatelessWidget {
             MediaQuery.viewInsetsOf(context).bottom >=
         640;
     // Nền Scaffold = màu tờ giấy để tờ giấy trắng kéo tới đáy màn hình; dải
-    // đầu tự tô màu nền màn hình.
+    // đầu tự tô màu nền màn hình. Đợt 12: tờ giấy chỉ có viền trên (trước đây
+    // viền đủ 4 cạnh vẽ một đường cắt ngang ở mép dưới form) và cao tối thiểu
+    // bằng phần màn hình còn lại.
     return Scaffold(
       backgroundColor: scheme.surface,
       appBar: showBack
@@ -91,12 +96,13 @@ class AuthLayout extends StatelessWidget {
                     ),
                   ),
                   DecoratedBox(
+                    key: AuthLayout.sheetKey,
                     decoration: BoxDecoration(
                       color: scheme.surface,
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(AppRadius.sheet),
                       ),
-                      border: Border.all(color: scheme.outline),
+                      border: Border(top: BorderSide(color: scheme.outline)),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(
