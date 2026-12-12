@@ -148,6 +148,8 @@ public class FocusTests(ApiFactory factory) : DatabaseTest(factory)
         me.GetProperty("totalMinutes").GetInt32().ShouldBe(25);
         me.GetProperty("sessionSeconds").GetInt32().ShouldBe(1500);
         me.GetProperty("totalXp").GetInt32().ShouldBe(15);
+        me.GetProperty("xpToday").GetInt32().ShouldBe(15);
+        me.GetProperty("streakDays").GetInt32().ShouldBe(1);
         me.GetProperty("xpSessionsLeftToday").GetInt32().ShouldBeInRange(0, 3);
         me.GetProperty("running").ValueKind.ShouldBe(JsonValueKind.Null);
         me.GetProperty("garden")[0].GetProperty("status").GetString().ShouldBe("Completed");
@@ -265,6 +267,9 @@ public class FocusTests(ApiFactory factory) : DatabaseTest(factory)
         var me = await MeAsync(client);
         me.GetProperty("xpSessionsLeftToday").GetInt32().ShouldBe(0);
         me.GetProperty("totalXp").GetInt32().ShouldBe(60);
+        // Phiên thứ 5 không có XP: XP hôm nay vẫn 60; cả 5 phiên cùng một ngày ⇒ chuỗi 1 ngày.
+        me.GetProperty("xpToday").GetInt32().ShouldBe(60);
+        me.GetProperty("streakDays").GetInt32().ShouldBe(1);
     }
 
     [Fact]

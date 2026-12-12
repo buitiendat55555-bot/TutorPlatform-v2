@@ -35,6 +35,11 @@ public sealed record FocusGardenItemDto(FocusStatus Status, DateTimeOffset Start
 /// Độ dài một phiên mới theo cấu hình máy chủ: 1500 (25 phút); 60 khi stack local bật cờ demo <c>Focus:DemoMode</c>.
 /// App ghi nhãn ("Bắt đầu N phút") theo số này thay vì cố định 25.
 /// </param>
+/// <param name="XpToday">Tổng điểm XP từ các phiên hoàn thành hôm nay (giờ Việt Nam).</param>
+/// <param name="StreakDays">
+/// Số ngày liên tiếp (giờ Việt Nam) có ít nhất một phiên hoàn thành, tính lùi từ hôm nay; hôm nay chưa có thì tính từ hôm
+/// qua (chuỗi chưa đứt), xem <see cref="FocusStreak.Count"/>.
+/// </param>
 public sealed record FocusSummaryDto(
     int CompletedToday,
     int XpSessionsLeftToday,
@@ -43,7 +48,9 @@ public sealed record FocusSummaryDto(
     int TotalXp,
     FocusSessionDto? Running,
     IReadOnlyList<FocusGardenItemDto> Garden,
-    int SessionSeconds
+    int SessionSeconds,
+    int XpToday,
+    int StreakDays
 );
 
 /// <summary>Lỗi của chế độ tập trung (<c>focus.*</c>).</summary>
@@ -71,6 +78,39 @@ public static class FocusErrors
             "focus.expired" => Expired,
             _ => NotRunning,
         };
+}
+
+/// <summary>Chuỗi ngày học tập trung liên tiếp (Đợt 12).</summary>
+public static class FocusStreak
+{
+    /// <summary>Quét tối đa từng này ngày gần nhất.</summary>
+    public const int MaxDays = 366;
+
+    private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
+
+    /// <summary>
+    /// Số ngày liên tiếp (theo lịch giờ Việt Nam) có ít nhất một phiên hoàn thành, tính lùi từ hôm nay. Hôm nay chưa có
+    /// phiên nào thì bắt đầu đếm từ hôm qua (chuỗi chưa đứt); hôm qua cũng không có ⇒ 0.
+    /// </summary>
+    public static int Count(IEnumerable<DateTimeOffset> completedAt, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(completedAt);
+        var days = completedAt.Select(t => DateOnly.FromDateTime(t.ToOffset(VietnamOffset).DateTime)).ToHashSet();
+        var day = DateOnly.FromDateTime(now.ToOffset(VietnamOffset).DateTime);
+        if (!days.Contains(day))
+        {
+            day = day.AddDays(-1);
+        }
+
+        var streak = 0;
+        while (streak < MaxDays && days.Contains(day))
+        {
+            streak++;
+            day = day.AddDays(-1);
+        }
+
+        return streak;
+    }
 }
 
 internal static class FocusMapping
@@ -372,6 +412,16 @@ public sealed class GetMyFocusQueryHandler(
             completed.Select(s => (long)s.XpAwarded),
             cancellationToken
         );
+        var xpTodayPoints = await executor.SumAsync(
+            completed.Where(s => s.EndedAt >= dayStart).Select(s => (long)s.XpAwarded),
+            cancellationToken
+        );
+        // Chuỗi ngày: chỉ cần mốc kết thúc của các phiên hoàn thành trong cửa sổ quét (tính ngày ở bộ nhớ theo giờ VN).
+        var streakFrom = dayStart.AddDays(-FocusStreak.MaxDays);
+        var streakEnds = await executor.ToListAsync(
+            completed.Where(s => s.EndedAt >= streakFrom).Select(s => s.EndedAt),
+            cancellationToken
+        );
         var running = await executor.FirstOrDefaultAsync(
             mine.Where(s => s.Status == FocusStatus.Running),
             cancellationToken
@@ -392,7 +442,9 @@ public sealed class GetMyFocusQueryHandler(
             (int)totalXp,
             running is null || running.IsExpired(now) ? null : FocusMapping.ToDto(running),
             garden,
-            (int)settings.SessionDuration.TotalSeconds
+            (int)settings.SessionDuration.TotalSeconds,
+            (int)xpTodayPoints,
+            FocusStreak.Count(streakEnds.OfType<DateTimeOffset>(), now)
         );
     }
 }
