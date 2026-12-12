@@ -133,4 +133,16 @@ void main() {
       });
     });
   });
+
+  test('Đợt 12: danh sách số bị gạch đầu dòng chen giữa giữ số thật', () {
+    final blocks = parseMarkdown(
+      '1. Phân tích\n- ý phụ\n2. Đặt từng thừa số bằng 0\n3. Kết luận',
+    );
+    final lists = blocks.whereType<MdList>().toList();
+    expect(lists, hasLength(3));
+    expect(lists[0].start, 1);
+    expect(lists[1].ordered, isFalse);
+    expect(lists[2].start, 2);
+    expect(lists[2].items, hasLength(2));
+  });
 }

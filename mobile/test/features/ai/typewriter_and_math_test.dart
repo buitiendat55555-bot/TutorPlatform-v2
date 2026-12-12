@@ -152,6 +152,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'Đợt 12: mục "2." sau gạch đầu dòng không bị đánh lại thành "1."',
+    (tester) async {
+      await tester.pumpWidget(
+        _host(const MarkdownText(text: '1. Phân tích\n- ý phụ\n2. Kết luận')),
+      );
+      expect(find.text('1.'), findsOneWidget);
+      expect(find.text('2.'), findsOneWidget);
+    },
+  );
+
   group('MathText (Đợt 10: thẻ, quiz, tóm tắt, bước gợi ý)', () {
     testWidgets(
       r'Đợt 12: câu hỏi người dùng gõ x^2 hiện x², $…$ vẽ công thức',

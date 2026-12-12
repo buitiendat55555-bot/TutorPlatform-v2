@@ -51,9 +51,13 @@ class MdParagraph extends MdBlock {
 }
 
 class MdList extends MdBlock {
-  const new({required this.ordered, required this.items});
+  const new({required this.ordered, required this.items, this.start = 1});
 
   final bool ordered;
+
+  /// Số của mục đầu (danh sách có số). Đợt 12: model hay chen gạch đầu dòng
+  /// giữa "1." và "2." ⇒ danh sách bị tách; giữ số thật để không hiện "1." mãi.
+  final int start;
   final List<List<MdInline>> items;
 }
 
@@ -71,7 +75,7 @@ class MdMathBlock extends MdBlock {
 }
 
 final _bullet = RegExp(r'^\s*[-*]\s+(.*)$');
-final _numbered = RegExp(r'^\s*\d+[.)]\s+(.*)$');
+final _numbered = RegExp(r'^\s*(\d+)[.)]\s+(.*)$');
 
 /// Một dòng là công thức khối: `$$…$$` hoặc `\[…\]`.
 final _mathBlockLine = RegExp(r'^\s*(?:\$\$(.+)\$\$|\\\[(.+)\\\])\s*$');
@@ -208,6 +212,7 @@ List<MdBlock> parseMarkdown(String source) {
   final para = <String>[];
   List<List<MdInline>>? list;
   var listOrdered = false;
+  var listStart = 1;
   var inCode = false;
   final code = <String>[];
   // Công thức khối nhiều dòng đang mở (`$$` hoặc `[` trên dòng riêng).
@@ -221,7 +226,7 @@ List<MdBlock> parseMarkdown(String source) {
 
   void flushList() {
     if (list == null) return;
-    blocks.add(MdList(ordered: listOrdered, items: list!));
+    blocks.add(MdList(ordered: listOrdered, items: list!, start: listStart));
     list = null;
   }
 
@@ -276,9 +281,12 @@ List<MdBlock> parseMarkdown(String source) {
       flushPara();
       final ordered = n != null && b == null;
       if (list != null && listOrdered != ordered) flushList();
-      list ??= [];
+      if (list == null) {
+        list = [];
+        listStart = ordered ? (int.tryParse(n.group(1)!) ?? 1) : 1;
+      }
       listOrdered = ordered;
-      list!.add(parseInline((b ?? n)!.group(1)!));
+      list!.add(parseInline(b != null ? b.group(1)! : n!.group(2)!));
       continue;
     }
     flushList();

@@ -41,7 +41,7 @@ class MarkdownText extends StatelessWidget {
           ),
           style: base,
         ),
-        MdList(:final ordered, :final items) => Column(
+        MdList(:final ordered, :final items, :final start) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (var n = 0; n < items.length; n++)
@@ -52,7 +52,7 @@ class MarkdownText extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: 24,
-                      child: Text(ordered ? '${n + 1}.' : '•', style: base),
+                      child: Text(ordered ? '${start + n}.' : '•', style: base),
                     ),
                     Expanded(
                       child: Text.rich(
