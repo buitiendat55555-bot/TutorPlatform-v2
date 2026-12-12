@@ -117,6 +117,29 @@ void main() {
   });
 
   group('đã đăng nhập', () {
+    test('Đợt 12: next của tài khoản trước, vai trò mới không mở được => '
+        'trang chủ vai trò', () {
+      expect(
+        _redirect(
+          _user(['Student']),
+          '/dang-nhap?next=%2Fgia-su-cua-toi%2Ftai-khoan',
+        ),
+        '/',
+      );
+      expect(
+        _redirect(_user(['Tutor']), '/dang-nhap?next=%2Fhoc-vien%2Flich-hoc'),
+        '/gia-su-cua-toi',
+      );
+      // Vai trò mở được thì vẫn giữ next.
+      expect(
+        _redirect(
+          _user(['Tutor']),
+          '/dang-nhap?next=%2Fgia-su-cua-toi%2Flich-day',
+        ),
+        '/gia-su-cua-toi/lich-day',
+      );
+    });
+
     test('vào trang khách => trang chủ theo vai trò', () {
       expect(_redirect(_user(['Student']), '/dang-nhap'), '/');
       expect(_redirect(_user(['Tutor']), '/dang-ky'), '/gia-su-cua-toi');

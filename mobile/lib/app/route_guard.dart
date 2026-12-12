@@ -117,7 +117,16 @@ String? computeRedirect(AuthState auth, Uri location) {
     case AuthAuthenticated(:final user, :final activeRole):
       if (path == AppRoutes.splash || AppRoutes.authPages.contains(path)) {
         final next = safeNext(location.queryParameters['next']);
-        return next == null || next == AppRoutes.home
+        // Đợt 12: `next` còn lại từ tài khoản trước (vd. trang gia sư) mà vai
+        // trò mới không mở được ⇒ về trang chủ của vai trò, không dừng ở
+        // "Bạn không có quyền xem trang này".
+        final allowed =
+            next != null &&
+            switch (_requiredRole(Uri.parse(next).path)) {
+              null => true,
+              final r => user.roles.contains(r.wireName),
+            };
+        return !allowed || next == AppRoutes.home
             ? activeRole.homePath
             : next;
       }
