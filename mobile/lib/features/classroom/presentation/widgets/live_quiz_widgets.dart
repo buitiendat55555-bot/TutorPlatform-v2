@@ -701,6 +701,18 @@ class Fireworks extends StatefulWidget {
 
   static const Duration duration = Duration(milliseconds: 3200);
 
+  /// Thời điểm (0..1) vẽ khi bật "giảm chuyển động".
+  static const double reducedMotionFrame = 0.3;
+
+  /// Phần đầu đời một chùm: tia hiện dần, tránh 22 tia chồng tại tâm thành
+  /// một vệt đậm (lỗi "vết nâu" cạnh con dấu, Đợt 11).
+  static const double burstFadeIn = 0.18;
+
+  /// Độ đục của một chùm theo tuổi `local` (0..1): hiện dần rồi tắt dần.
+  @visibleForTesting
+  static double burstOpacity(double local) =>
+      math.min(local / burstFadeIn, 1 - local).clamp(0.0, 1.0);
+
   @override
   State<Fireworks> createState() => _FireworksState();
 }
@@ -717,7 +729,9 @@ class _FireworksState extends State<Fireworks>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.value = 0.35;
+      // Khung tĩnh chọn lúc không chùm nào vừa mới nổ (Đợt 12: chùm vừa nổ
+      // dồn 22 tia vào một điểm thành vệt màu đậm cạnh con dấu).
+      _controller.value = Fireworks.reducedMotionFrame;
     } else if (!_controller.isAnimating && _controller.value == 0) {
       _controller.forward();
     }
@@ -800,7 +814,7 @@ class _FireworksPainter extends CustomPainter {
       final local = (t - b.start) / _life;
       if (local <= 0 || local >= 1) continue;
       final ease = 1 - math.pow(1 - local, 3).toDouble();
-      final fade = (1 - local).clamp(0.0, 1.0);
+      final fade = Fireworks.burstOpacity(local);
       final center = Offset(
         b.center.dx * size.width,
         b.center.dy * size.height,
