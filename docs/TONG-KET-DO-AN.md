@@ -1,6 +1,6 @@
 # Tổng kết đồ án — Nền tảng kết nối gia sư trực tuyến tích hợp ứng dụng di động và trợ giảng AI chạy cục bộ
 
-Tài liệu nguồn để viết báo cáo và slide bảo vệ. Mọi con số lấy từ lần chạy thật, đã ghi trong `docs/PROGRESS.md`, `docs/BAO-CAO-DOT-*.md`, `docs/adr/` và `ai/eval/results/`. Chỗ nào chưa đạt hoặc chưa đo được ghi rõ là chưa (mục 7). Cập nhật: 2026-12-11, nhánh `feat/lop-hoc-tuong-tac`, Đợt 10.
+Tài liệu nguồn để viết báo cáo và slide bảo vệ. Mọi con số lấy từ lần chạy thật, đã ghi trong `docs/PROGRESS.md`, `docs/BAO-CAO-DOT-*.md`, `docs/adr/` và `ai/eval/results/`. Chỗ nào chưa đạt hoặc chưa đo được ghi rõ là chưa (mục 7). Cập nhật: 2026-12-12, nhánh `feat/lop-hoc-tuong-tac`, Đợt 10.
 
 ## 1. Bài toán và phạm vi
 
@@ -85,16 +85,16 @@ Tài liệu nguồn để viết báo cáo và slide bảo vệ. Mọi con số 
 
 ## 6. Kết quả kiểm thử và đánh giá AI
 
-### 6.1 Kiểm thử tự động (lần chạy toàn bộ gần nhất trước Đợt 10 — Đợt 9)
+### 6.1 Kiểm thử tự động (lần chạy toàn bộ cuối Đợt 10, 2026-12-12)
 
 | Bộ test | Số lượng | Kết quả |
 |---|---|---|
-| Backend Unit (xUnit) | 2050 | xanh |
-| Backend Integration (Testcontainers PostgreSQL) | 1130 | xanh |
-| Mobile widget/unit | 975 + 268 ảnh golden | xanh |
+| Backend Unit (xUnit) | 2080 | xanh |
+| Backend Integration (Testcontainers PostgreSQL) | 1135 | xanh |
+| Mobile widget/unit | 1021 + 274 ảnh golden | xanh |
 | Web (Vitest) | 648 | xanh |
 
-Số liệu chốt của Đợt 10 ghi ở `docs/BAO-CAO-DOT-10.md` (mục Kết quả test). Backend chạy test trong Docker (`backend/scripts/test-in-docker.sh`) vì Smart App Control của Windows chặn DLL test trên máy dev. Mobile chạy bằng `mobile/scripts/test.sh`, có timeout chống treo.
+Đợt 9 trước đó: Unit 2050, Integration 1130, mobile 975 + 268 golden, web 648. Chi tiết Đợt 10 ở `docs/BAO-CAO-DOT-10.md` mục 4. Backend chạy test trong Docker (`backend/scripts/test-in-docker.sh`) vì Smart App Control của Windows chặn DLL test trên máy dev. Mobile chạy bằng `mobile/scripts/test.sh`, có timeout chống treo.
 
 ### 6.2 Hiệu năng API (k6, 20 VU, `docs/PROGRESS.md`)
 
