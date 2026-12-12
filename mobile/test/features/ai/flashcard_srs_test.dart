@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutorplatform/core/format/pretty_math.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/data/flashcard_memory_store.dart';
 import 'package:tutorplatform/features/ai/domain/spaced_repetition.dart';
@@ -109,7 +110,7 @@ void main() {
     }
 
     Future<void> swipe(WidgetTester tester, String front, double dx) async {
-      await tester.drag(find.text(front), Offset(dx, 0));
+      await tester.drag(find.text(prettyMath(front)), Offset(dx, 0));
       await tester.pumpAndSettle();
     }
 

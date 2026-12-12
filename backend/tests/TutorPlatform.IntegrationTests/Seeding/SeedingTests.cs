@@ -315,6 +315,8 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         completed
             .SelectMany(b => b.Sessions)
             .ShouldAllBe(s => s.Status == SessionStatus.Completed && s.EndsAt < now);
+        // Đợt 12: lịch đã diễn ra được "đặt" trước buổi đầu (không phải giờ chạy seed).
+        completed.ShouldAllBe(b => b.CreatedAt < b.Sessions.Min(s => s.StartsAt));
         var released = completed
             .Where(b => b.Sessions.All(s => s.PayoutStatus == PayoutStatus.Released))
             .ToList();

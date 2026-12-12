@@ -17,6 +17,7 @@ import 'package:tutorplatform/core/widgets/ds/subject_style.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
+import 'package:tutorplatform/core/widgets/status_bar_scrim.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/ai_teaser_card.dart';
 import 'package:tutorplatform/features/blog/presentation/widgets/blog_entry.dart';
 import 'package:tutorplatform/features/catalog/data/catalog_api.dart';
@@ -81,169 +82,174 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     const page = EdgeInsets.symmetric(horizontal: AppSpacing.page);
 
     return Scaffold(
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-          children: [
-            NotebookBackground(
-              margin: 12,
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.page,
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  firstName == null || firstName.isEmpty
-                                      ? l10n.homeHelloGuest
-                                      : l10n.homeHello(firstName),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.headlineMedium,
-                                ),
-                                const SizedBox(height: AppSpacing.xs),
-                                HandNote(l10n.discoverGreeting, size: 26),
-                              ],
+      body: StatusBarScrim(
+        child: RefreshIndicator(
+          onRefresh: _refresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+            children: [
+              NotebookBackground(
+                margin: 12,
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.page,
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    firstName == null || firstName.isEmpty
+                                        ? l10n.homeHelloGuest
+                                        : l10n.homeHello(firstName),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.headlineMedium,
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  HandNote(l10n.discoverGreeting, size: 26),
+                                ],
+                              ),
+                            ),
+                            const BattleEntryButton(),
+                            const NotificationBell(),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.md),
+                          child: TextField(
+                            controller: _query,
+                            textInputAction: TextInputAction.search,
+                            onSubmitted: _search,
+                            decoration: InputDecoration(
+                              hintText: l10n.discoverSearchHint,
+                              prefixIcon: const Icon(AppIcons.magnifyingGlass),
                             ),
                           ),
-                          const BattleEntryButton(),
-                          const NotificationBell(),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.md),
-                        child: TextField(
-                          controller: _query,
-                          textInputAction: TextInputAction.search,
-                          onSubmitted: _search,
-                          decoration: InputDecoration(
-                            hintText: l10n.discoverSearchHint,
-                            prefixIcon: const Icon(AppIcons.magnifyingGlass),
-                          ),
                         ),
-                      ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              SectionHeader(
+                l10n.discoverSubjects,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.page,
+                  AppSpacing.xs,
+                  AppSpacing.sm,
+                  AppSpacing.sm,
+                ),
+              ),
+              catalog.when(
+                loading: () => const Padding(
+                  padding: page,
+                  child: Row(
+                    children: [
+                      Skeleton(width: 56, height: 56, radius: AppRadius.card),
+                      SizedBox(width: AppSpacing.lg),
+                      Skeleton(width: 56, height: 56, radius: AppRadius.card),
+                      SizedBox(width: AppSpacing.lg),
+                      Skeleton(width: 56, height: 56, radius: AppRadius.card),
                     ],
                   ),
                 ),
-              ),
-            ),
-            SectionHeader(
-              l10n.discoverSubjects,
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                AppSpacing.xs,
-                AppSpacing.sm,
-                AppSpacing.sm,
-              ),
-            ),
-            catalog.when(
-              loading: () => const Padding(
-                padding: page,
-                child: Row(
-                  children: [
-                    Skeleton(width: 56, height: 56, radius: AppRadius.card),
-                    SizedBox(width: AppSpacing.lg),
-                    Skeleton(width: 56, height: 56, radius: AppRadius.card),
-                    SizedBox(width: AppSpacing.lg),
-                    Skeleton(width: 56, height: 56, radius: AppRadius.card),
-                  ],
+                error: (e, _) => ErrorState(
+                  error: e,
+                  onRetry: () => ref.invalidate(catalogProvider),
                 ),
-              ),
-              error: (e, _) => ErrorState(
-                error: e,
-                onRetry: () => ref.invalidate(catalogProvider),
-              ),
-              data: (c) => c.subjects.isEmpty
-                  ? Padding(padding: page, child: Text(l10n.discoverNoSubjects))
-                  : SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.page - AppSpacing.sm,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final s in c.subjects)
-                            SubjectTile(
-                              name: s.name,
-                              onTap: () => context.push(
-                                Uri(
-                                  path: AppRoutes.search,
-                                  queryParameters: {'subjectId': s.id},
-                                ).toString(),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            if (isGuest) ...[
-              const Padding(padding: page, child: _LoginPrompt()),
-              const SizedBox(height: AppSpacing.lg),
-            ],
-            const Padding(padding: page, child: AiTeaserCard()),
-            SectionHeader(l10n.homeQuickTitle),
-            const Padding(padding: page, child: _QuickActions()),
-            SectionHeader(
-              l10n.discoverFeatured,
-              actionLabel: l10n.discoverSeeAll,
-              onAction: () => context.push(AppRoutes.search),
-            ),
-            Padding(
-              padding: page,
-              child: featured.when(
-                loading: () => const Column(
-                  children: [
-                    TutorCardSkeleton(),
-                    SizedBox(height: AppSpacing.md),
-                    TutorCardSkeleton(),
-                  ],
-                ),
-                error: (e, _) => SizedBox(
-                  height: 320,
-                  child: ErrorState(
-                    error: e,
-                    onRetry: () => ref.invalidate(featuredTutorsProvider),
-                  ),
-                ),
-                data: (tutors) => tutors.isEmpty
-                    ? SizedBox(
-                        height: 320,
-                        child: EmptyState(
-                          icon: AppIcons.graduationCap,
-                          illustration: IllustrationKind.search,
-                          title: l10n.discoverNoTutors,
-                        ),
+                data: (c) => c.subjects.isEmpty
+                    ? Padding(
+                        padding: page,
+                        child: Text(l10n.discoverNoSubjects),
                       )
-                    : Column(
-                        children: [
-                          for (final t in tutors) ...[
-                            TutorCard(tutor: t),
-                            const SizedBox(height: AppSpacing.md),
+                    : SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.page - AppSpacing.sm,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final s in c.subjects)
+                              SubjectTile(
+                                name: s.name,
+                                onTap: () => context.push(
+                                  Uri(
+                                    path: AppRoutes.search,
+                                    queryParameters: {'subjectId': s.id},
+                                  ).toString(),
+                                ),
+                              ),
                           ],
-                        ],
+                        ),
                       ),
               ),
-            ),
-            const Padding(padding: page, child: BlogEntry()),
-          ],
+              const SizedBox(height: AppSpacing.lg),
+              if (isGuest) ...[
+                const Padding(padding: page, child: _LoginPrompt()),
+                const SizedBox(height: AppSpacing.lg),
+              ],
+              const Padding(padding: page, child: AiTeaserCard()),
+              SectionHeader(l10n.homeQuickTitle),
+              const Padding(padding: page, child: _QuickActions()),
+              SectionHeader(
+                l10n.discoverFeatured,
+                actionLabel: l10n.discoverSeeAll,
+                onAction: () => context.push(AppRoutes.search),
+              ),
+              Padding(
+                padding: page,
+                child: featured.when(
+                  loading: () => const Column(
+                    children: [
+                      TutorCardSkeleton(),
+                      SizedBox(height: AppSpacing.md),
+                      TutorCardSkeleton(),
+                    ],
+                  ),
+                  error: (e, _) => SizedBox(
+                    height: 320,
+                    child: ErrorState(
+                      error: e,
+                      onRetry: () => ref.invalidate(featuredTutorsProvider),
+                    ),
+                  ),
+                  data: (tutors) => tutors.isEmpty
+                      ? SizedBox(
+                          height: 320,
+                          child: EmptyState(
+                            icon: AppIcons.graduationCap,
+                            illustration: IllustrationKind.search,
+                            title: l10n.discoverNoTutors,
+                          ),
+                        )
+                      : Column(
+                          children: [
+                            for (final t in tutors) ...[
+                              TutorCard(tutor: t),
+                              const SizedBox(height: AppSpacing.md),
+                            ],
+                          ],
+                        ),
+                ),
+              ),
+              const Padding(padding: page, child: BlogEntry()),
+            ],
+          ),
         ),
       ),
     );

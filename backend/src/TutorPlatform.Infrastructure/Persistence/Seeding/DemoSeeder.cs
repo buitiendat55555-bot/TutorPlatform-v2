@@ -420,6 +420,9 @@ public sealed partial class DemoSeeder(
         );
 
         var created = 0;
+        // Lịch đã diễn ra: ngày đặt thật (trước buổi đầu). AuditableEntityInterceptor ghi CreatedAt = giờ seed khi
+        // thêm, nên cập nhật lại sau khi lưu (Đợt 12: chi tiết lịch từng hiện "Đặt lúc" sau ngày học).
+        var pastBookedAt = new List<(Booking Booking, DateTimeOffset BookedAt)>();
         var reviews = 0;
         foreach (var seed in SeedData.Bookings)
         {
@@ -516,6 +519,10 @@ public sealed partial class DemoSeeder(
 
             db.Bookings.Add(booking);
             created++;
+            if (firstStart < now)
+            {
+                pastBookedAt.Add((booking, bookedAt));
+            }
 
             if (seed.Outcome == DemoBookingOutcome.Disputed)
             {
@@ -536,6 +543,15 @@ public sealed partial class DemoSeeder(
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        foreach (var (past, bookedAt) in pastBookedAt)
+        {
+            await db
+                .Bookings.Where(b => b.Id == past.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(b => b.CreatedAt, bookedAt), cancellationToken);
+            // Booking có khoá đồng thời: nạp lại để các bước seed sau không lưu bằng phiên bản cũ.
+            await db.Entry(past).ReloadAsync(cancellationToken);
+        }
+
         LogBookingsSeeded(created, reviews);
     }
 

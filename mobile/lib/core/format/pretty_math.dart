@@ -7,7 +7,11 @@
 /// mũ là chữ số (có thể âm) — `2^n` hay `e^(x+1)` để nguyên vì không có ký tự
 /// mũ Unicode đầy đủ cho chữ cái.
 String prettyMath(String text) {
-  if (!text.contains('^') && !_subscript.hasMatch(text)) return text;
+  if (!text.contains('^') &&
+      !_subscript.hasMatch(text) &&
+      !_operator.hasMatch(text)) {
+    return text;
+  }
   final parts = text.split(r'$');
   // Phần lẻ (giữa hai dấu $) là LaTeX ⇒ giữ nguyên; thiếu $ đóng thì phần cuối
   // vẫn là chữ thường.
@@ -18,7 +22,8 @@ String prettyMath(String text) {
           _power,
           (m) => '${m[1]}${_sup(m[2] ?? m[3] ?? m[4]!)}',
         )
-        .replaceAllMapped(_subscript, (m) => '${m[1]}${_sub(m[2]!)}');
+        .replaceAllMapped(_subscript, (m) => '${m[1]}${_sub(m[2]!)}')
+        .replaceAllMapped(_operator, (m) => '\u00A0${m[1]}\u00A0');
   }
   return parts.join(r'$');
 }
@@ -34,6 +39,11 @@ final _subscript = RegExp(
   r'(?<![\p{L}\d])([xy])_?([1-3])(?![\p{L}\d])',
   unicode: true,
 );
+
+/// Toán tử đứng giữa hai dấu cách (`Δ ≥ 0`, `x = 3`, `b² - 4ac`): đổi hai dấu
+/// cách thành dấu cách không ngắt để biểu thức không gãy dòng ngay sau toán
+/// tử ("Δ ≥" cuối dòng, "0." đầu dòng sau — thấy trên máy ảo Đợt 12).
+final _operator = RegExp(r' ([=≠<>≤≥≈±+\-−×÷/]) ');
 
 const _supDigits = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const _subDigits = '₀₁₂₃₄₅₆₇₈₉';

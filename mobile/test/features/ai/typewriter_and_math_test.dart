@@ -182,7 +182,7 @@ void main() {
         );
         expect(find.byType(Math), findsNothing);
         final text = tester.widget<Text>(find.byType(Text).last);
-        expect(text.data, 'Tìm x² - 1 = 0');
+        expect(text.data, 'Tìm x²\u00A0-\u00A01\u00A0=\u00A00');
         expect(text.maxLines, 1);
       },
     );

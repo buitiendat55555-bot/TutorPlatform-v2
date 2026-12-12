@@ -13,6 +13,7 @@ import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/money.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/core/widgets/status_badge.dart';
+import 'package:tutorplatform/core/widgets/status_bar_scrim.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/bookings/data/dto/booking_summary.dart';
@@ -57,57 +58,59 @@ class TutorHomeScreen extends ConsumerWidget {
     // Đợt 11: cùng ngôn ngữ với trang chủ học viên — dải ô li có lời chào +
     // lời nhắn viết tay, thẻ số dư kiểu "sổ" nền xanh bảng.
     return Scaffold(
-      body: RefreshIndicator(
-        onRefresh: () => _refresh(ref),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-          children: [
-            NotebookBackground(
-              margin: 12,
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.page,
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name.isEmpty
-                                  ? l10n.tutorHomeGreetingNoName
-                                  : l10n.tutorHomeGreeting(name),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.headlineMedium,
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            HandNote(l10n.tutorHomeNote, size: 26),
-                          ],
+      body: StatusBarScrim(
+        child: RefreshIndicator(
+          onRefresh: () => _refresh(ref),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+            children: [
+              NotebookBackground(
+                margin: 12,
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.page,
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name.isEmpty
+                                    ? l10n.tutorHomeGreetingNoName
+                                    : l10n.tutorHomeGreeting(name),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.headlineMedium,
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              HandNote(l10n.tutorHomeNote, size: 26),
+                            ],
+                          ),
                         ),
-                      ),
-                      const NotificationBell(),
-                    ],
+                        const NotificationBell(),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            const Padding(padding: page, child: _BalanceCard()),
-            const SizedBox(height: AppSpacing.md),
-            const Padding(padding: page, child: _ProfileCard()),
-            const SizedBox(height: AppSpacing.xl),
-            const Padding(padding: page, child: _PendingSection()),
-            const SizedBox(height: AppSpacing.xl),
-            const Padding(padding: page, child: _UpcomingSection()),
-          ],
+              const Padding(padding: page, child: _BalanceCard()),
+              const SizedBox(height: AppSpacing.md),
+              const Padding(padding: page, child: _ProfileCard()),
+              const SizedBox(height: AppSpacing.xl),
+              const Padding(padding: page, child: _PendingSection()),
+              const SizedBox(height: AppSpacing.xl),
+              const Padding(padding: page, child: _UpcomingSection()),
+            ],
+          ),
         ),
       ),
     );

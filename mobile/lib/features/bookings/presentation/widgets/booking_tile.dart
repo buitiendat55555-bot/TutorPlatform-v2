@@ -62,8 +62,20 @@ class BookingTile extends ConsumerWidget {
         opensAt.isAfter(now) &&
         opensAt.difference(now) < joinSoonWindow;
 
+    // Đợt 12: lịch đã xong/huỷ/hết hạn không ghi "Không còn buổi sắp tới" (thừa,
+    // và đẩy số buổi xuống dòng).
+    final ended = switch (b.status) {
+      BookingStatus.completed ||
+      BookingStatus.cancelled ||
+      BookingStatus.rejected ||
+      BookingStatus.expired => true,
+      _ => false,
+    };
     final meta = [
-      if (next == null) l10n.bookingsNoNextSession else formatTime(next),
+      if (next != null)
+        formatTime(next)
+      else if (!ended)
+        l10n.bookingsNoNextSession,
       l10n.bookingModeLabel(b.mode),
       // 0 = máy chủ chưa gửi số buổi (vd. lịch định kỳ chờ xác nhận chưa sinh
       // buổi): không hiện "0 buổi" (Đợt 12: trước đây ra "Định kỳ · 0 buổi").
