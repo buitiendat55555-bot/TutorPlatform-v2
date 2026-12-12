@@ -141,9 +141,11 @@ class _ProfileBody extends ConsumerWidget {
     final l10n = context.l10n;
     final video = safeVideoUri(tutor.introVideoUrl);
 
-    Widget heading(String text) => Padding(
-      padding: const EdgeInsets.only(
-        top: AppSpacing.xxl,
+    // Đợt 12: mục đầu ("Giới thiệu") sát đầu trang, không để khoảng trống
+    // lớn dưới nút Nhắn tin.
+    Widget heading(String text, {bool first = false}) => Padding(
+      padding: EdgeInsets.only(
+        top: first ? AppSpacing.sm : AppSpacing.xxl,
         bottom: AppSpacing.md,
       ),
       child: Text(text, style: theme.textTheme.titleLarge),
@@ -176,7 +178,7 @@ class _ProfileBody extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                heading(l10n.profileAbout),
+                heading(l10n.profileAbout, first: true),
                 // Nội dung do người dùng nhập: luôn là văn bản thuần.
                 Text(
                   (tutor.bio == null || tutor.bio!.trim().isEmpty)
@@ -513,7 +515,7 @@ class _ProfileHeader extends StatelessWidget {
           AppSpacing.page,
           AppSpacing.sm,
           AppSpacing.page,
-          AppSpacing.lg,
+          AppSpacing.md,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

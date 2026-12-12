@@ -258,6 +258,14 @@ void main() {
       expect(find.text('Xem thêm đánh giá'), findsNothing);
     });
 
+    testWidgets('Đợt 12: Giới thiệu nằm sát dưới nút Nhắn tin', (tester) async {
+      await pumpApp(tester, backend: profile(), location: '/gia-su/t-1');
+      final chat = tester.getRect(find.text('Nhắn tin'));
+      final about = tester.getRect(find.text('Giới thiệu'));
+      // Trước Đợt 12: khoảng trống ~70 dp (lề dưới đầu trang + xxl).
+      expect(about.top - chat.bottom, lessThan(48));
+    });
+
     testWidgets('bio chứa <script> hiển thị nguyên chữ', (tester) async {
       await pumpApp(
         tester,
