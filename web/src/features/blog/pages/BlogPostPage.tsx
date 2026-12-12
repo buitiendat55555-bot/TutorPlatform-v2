@@ -46,7 +46,7 @@ function PostSkeleton() {
 }
 
 /**
- * Bài blog `/blog/:slug`: cột đọc ~65 ký tự/dòng, tiêu đề serif, tóm tắt làm đoạn mở đầu, nội
+ * Bài blog `/blog/:slug`: cột đọc ~65 ký tự/dòng, tiêu đề đậm `font-display`, tóm tắt làm đoạn mở đầu, nội
  * dung Markdown render an toàn. Bài nháp/không có (404 `blog.not_found`) ⇒ trang 404 riêng.
  */
 export function BlogPostPage() {

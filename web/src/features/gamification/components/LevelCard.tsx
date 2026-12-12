@@ -21,7 +21,7 @@ export function LevelCardSkeleton() {
 }
 
 /**
- * Thẻ cấp độ: cùng ngôn ngữ với thẻ số dư ví (vạch `primary` 4px, số lớn serif). Thanh tiến độ là
+ * Thẻ cấp độ: cùng ngôn ngữ với thẻ số dư ví (vạch `primary` 4px, số lớn đậm `font-display`). Thanh tiến độ là
  * `role="progressbar"` với giá trị XP thật trong cấp (không phải %), để trình đọc màn hình đọc đúng.
  */
 export function LevelCard({ progress: p }: { progress: LevelProgress }) {

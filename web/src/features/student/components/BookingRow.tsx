@@ -16,7 +16,7 @@ import { BOOKING_TONE, canJoin, joinWindow, OPENS_SOON_HINT_MS } from '../rules'
 
 const t = strings.student
 
-/** Ô ngày kiểu "trang lịch" (serif, số to) — chữ ký thị giác của Lịch học. */
+/** Ô ngày kiểu "trang lịch" (số to, đậm `font-display`) — chữ ký thị giác của Lịch học. */
 export function DateTile({ value, muted = false }: { value: string | null; muted?: boolean }) {
   if (!value) {
     return (

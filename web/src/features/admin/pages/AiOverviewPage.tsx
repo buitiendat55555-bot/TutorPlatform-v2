@@ -111,7 +111,7 @@ function HealthCard({ data }: { data: AiOverview | undefined }) {
   )
 }
 
-/** Số lớn kiểu serif, đơn vị (ms, s) nhỏ hơn bằng chữ sans để không lệch nhịp. */
+/** Số lớn đậm `font-display`, đơn vị (ms, s) nhỏ hơn bằng chữ sans để không lệch nhịp. */
 function TileValue({ value }: { value: string }) {
   const m = /^(.*\d)\s+(ms|s)$/.exec(value)
   if (!m) return value

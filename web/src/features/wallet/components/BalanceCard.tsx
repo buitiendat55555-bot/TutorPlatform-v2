@@ -65,7 +65,7 @@ export function BalanceSkeleton() {
 }
 
 /**
- * Thẻ số dư kiểu sổ ngân hàng (thiết kế §4.8): vạch trên 4px `primary`, số dư dùng được serif
+ * Thẻ số dư kiểu sổ ngân hàng (thiết kế §4.8): vạch trên 4px `primary`, số dư dùng được đậm `font-display`
  * lớn, hai số phụ (đang giữ escrow, chờ rút) bên dưới. Không gradient.
  */
 export function BalanceCard({ wallet, action }: { wallet: Wallet; action?: ReactNode }) {

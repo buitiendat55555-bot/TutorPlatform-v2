@@ -24,7 +24,7 @@ interface Todo {
   query: UseQueryResult<{ totalCount: number | string }>
 }
 
-/** Một việc: cả hàng là link (vùng bấm lớn); số đếm serif cột trái, 0 thì chìm xuống. */
+/** Một việc: cả hàng là link (vùng bấm lớn); số đếm đậm `font-display` cột trái, 0 thì chìm xuống. */
 function TodoRow({ label, to, query }: Todo) {
   const count = query.data ? Number(query.data.totalCount) : null
   return (

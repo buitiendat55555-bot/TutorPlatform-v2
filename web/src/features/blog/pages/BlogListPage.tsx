@@ -97,7 +97,7 @@ function ListSkeleton() {
 
 /**
  * Blog công khai `/blog`: danh sách bài đã xuất bản (mới nhất trước) kiểu mục lục tạp chí — ngày,
- * tác giả, tiêu đề serif, tóm tắt, chủ đề; ảnh bìa bên phải nếu có. Tìm theo `q`, lọc `chu-de`,
+ * tác giả, tiêu đề đậm `font-display`, tóm tắt, chủ đề; ảnh bìa bên phải nếu có. Tìm theo `q`, lọc `chu-de`,
  * phân trang `trang` trên URL.
  */
 export function BlogListPage() {

@@ -89,7 +89,7 @@ export function NextFree({
   )
 }
 
-/** Giá/giờ: số serif lớn `tabular-nums` (cùng giọng với thẻ số dư ví), đơn vị nhỏ bên cạnh. */
+/** Giá/giờ: số đậm `font-display` lớn `tabular-nums` (cùng giọng với thẻ số dư ví), đơn vị nhỏ bên cạnh. */
 function Price({ tutor, size = 'md' }: { tutor: TutorSummary; size?: 'md' | 'lg' }) {
   return (
     <p className="flex items-baseline gap-1 whitespace-nowrap">
@@ -107,7 +107,7 @@ function Price({ tutor, size = 'md' }: { tutor: TutorSummary; size?: 'md' | 'lg'
 
 /**
  * Thẻ gia sư — component chữ ký (thiết kế §4.2). Dạng `row` (danh sách tìm kiếm): ảnh trái,
- * giá serif căn phải, "Xem hồ sơ" sáng lên khi rê cả thẻ. Dạng `tile` (trang chủ): xếp dọc.
+ * giá đậm `font-display` căn phải, "Xem hồ sơ" sáng lên khi rê cả thẻ. Dạng `tile` (trang chủ): xếp dọc.
  * Cả thẻ bấm được nhờ link kéo giãn trên tên gia sư (tên là nhãn truy cập của link).
  */
 export function TutorCard({

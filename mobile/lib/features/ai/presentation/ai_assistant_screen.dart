@@ -337,38 +337,35 @@ class _ToolTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Semantics(
-      button: true,
-      child: PaperCard(
-        tone: PaperTone.raised,
-        onTap: tool.onTap,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: tool.color.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(AppRadius.control),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm + 2),
-                child: Icon(tool.icon, size: 24, color: tool.color),
-              ),
+    return PaperCard(
+      tone: PaperTone.raised,
+      onTap: tool.onTap,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: tool.color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(AppRadius.control),
             ),
-            const SizedBox(height: AppSpacing.md),
-            Text(tool.title, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 2),
-            Text(
-              tool.hint,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: context.appColors.muted,
-              ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm + 2),
+              child: Icon(tool.icon, size: 24, color: tool.color),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(tool.title, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 2),
+          Text(
+            tool.hint,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: context.appColors.muted,
+            ),
+          ),
+        ],
       ),
     );
   }

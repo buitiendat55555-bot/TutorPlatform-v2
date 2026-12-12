@@ -176,7 +176,7 @@ export function QuizPlayer({
   )
 }
 
-/** Kết quả (thiết kế §2.4): điểm serif 36, mỗi câu Đúng/Sai/Bỏ trống luôn kèm chữ + giải thích. */
+/** Kết quả (thiết kế §2.4): điểm đậm `font-display` 36, mỗi câu Đúng/Sai/Bỏ trống luôn kèm chữ + giải thích. */
 export function QuizResult({
   attempt,
   questions,

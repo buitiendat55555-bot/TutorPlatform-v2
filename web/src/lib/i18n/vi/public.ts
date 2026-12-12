@@ -3,7 +3,7 @@ export const publicPages = {
   home: {
     eyebrow: 'Nền tảng gia sư trực tuyến',
     title: 'Học cùng gia sư thật, ôn bài cùng trợ giảng AI mọi lúc.',
-    /** Tiêu đề tách phần nhấn (in nghiêng serif): lead + accent + rest = `title`. */
+    /** Tiêu đề tách phần nhấn (chữ đậm `font-display`): lead + accent + rest = `title`. */
     titleParts: {
       lead: 'Học cùng ',
       accent: 'gia sư thật',

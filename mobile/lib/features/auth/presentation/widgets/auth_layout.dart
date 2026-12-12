@@ -31,8 +31,11 @@ class AuthLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    // Màn thấp (bàn phím mở trên máy nhỏ) ⇒ bỏ minh hoạ cho form đủ chỗ.
-    final roomy = MediaQuery.sizeOf(context).height >= 640;
+    // Còn ít chỗ (máy thấp hoặc bàn phím đang mở) ⇒ bỏ minh hoạ.
+    final roomy =
+        MediaQuery.sizeOf(context).height -
+            MediaQuery.viewInsetsOf(context).bottom >=
+        640;
     // Nền Scaffold = màu tờ giấy để tờ giấy trắng kéo tới đáy màn hình; dải
     // đầu tự tô màu nền màn hình.
     return Scaffold(

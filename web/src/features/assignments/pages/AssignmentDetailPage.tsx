@@ -105,7 +105,7 @@ function DueCard({ a, now, isTutor }: { a: Assignment; now: number; isTutor: boo
   )
 }
 
-/** Điểm cuối của gia sư: số lớn serif kiểu sổ điểm + nhận xét. Chưa chấm ⇒ một dòng chữ phụ. */
+/** Điểm cuối của gia sư: số lớn đậm `font-display` kiểu sổ điểm + nhận xét. Chưa chấm ⇒ một dòng chữ phụ. */
 function ScoreCard({ a, isTutor }: { a: Assignment; isTutor: boolean }) {
   const final = toScore(a.finalScore)
   const max = toScore(a.maxScore) ?? 10

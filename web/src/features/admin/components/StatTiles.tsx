@@ -8,7 +8,7 @@ const t = strings.admin.stats
 const KEYS = ['gatewayInflow', 'platformFees', 'escrowHeld', 'releasedToTutors'] as const
 
 /**
- * 4 ô số liệu (thiết kế §4.13): nhãn chữ nhỏ, số serif `tabular-nums`, không icon trong ô màu.
+ * 4 ô số liệu (thiết kế §4.13): nhãn chữ nhỏ, số đậm `font-display` `tabular-nums`, không icon trong ô màu.
  * Lưới chặt, viền ngăn giữa các ô như một bảng số.
  */
 export function StatTiles({ summary }: { summary: FinanceSummary | undefined }) {

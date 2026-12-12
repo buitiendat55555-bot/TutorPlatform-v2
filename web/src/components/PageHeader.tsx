@@ -12,7 +12,7 @@ interface PageHeaderProps {
   className?: string
 }
 
-/** Tiêu đề trang (thiết kế §1): serif căn trái, mô tả phụ, hành động bên phải. */
+/** Tiêu đề trang (thiết kế §1): đậm `font-display` căn trái, mô tả phụ, hành động bên phải. */
 export function PageHeader({ title, description, actions, eyebrow, className }: PageHeaderProps) {
   return (
     <header

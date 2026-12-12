@@ -13,31 +13,35 @@ class SubjectStyle {
     final scheme = Theme.of(context).colorScheme;
     final c = context.appColors;
     final n = _fold(name);
-    if (n.contains('toan')) {
+    // So theo TỪ nguyên vẹn: "Thanh nhạc" không bắt nhầm "anh", "Tâm lý"
+    // không bắt nhầm "lý" của Vật lý chỉ vì chứa chuỗi con.
+    final words = n.split(RegExp('[^a-z0-9]+')).toSet();
+    bool has(String w) => words.contains(w);
+    if (has('toan')) {
       return SubjectStyle(AppIcons.mathOperations, scheme.primary);
     }
-    if (n.contains('ly') && !n.contains('dia')) {
+    if (has('ly') && (has('vat') || words.length == 1)) {
       return SubjectStyle(AppIcons.atom, c.ink);
     }
-    if (n.contains('hoa')) return SubjectStyle(AppIcons.flask, c.warning);
-    if (n.contains('sinh')) return SubjectStyle(AppIcons.dna, c.success);
-    if (n.contains('anh') ||
+    if (has('hoa')) return SubjectStyle(AppIcons.flask, c.warning);
+    if (has('sinh')) return SubjectStyle(AppIcons.dna, c.success);
+    if (has('anh') ||
         n.contains('ngoai ngu') ||
-        n.contains('nhat') ||
-        n.contains('han') ||
-        n.contains('trung')) {
+        has('nhat') ||
+        has('han') ||
+        has('trung')) {
       return SubjectStyle(AppIcons.translate, scheme.error);
     }
-    if (n.contains('van') || n.contains('viet')) {
+    if (has('van') || has('viet')) {
       return SubjectStyle(AppIcons.penNib, c.ink);
     }
-    if (n.contains('su') || n.contains('dia')) {
+    if (has('su') || has('dia')) {
       return SubjectStyle(AppIcons.globeHemisphereEast, c.warning);
     }
-    if (n.contains('tin') || n.contains('lap trinh')) {
+    if (has('tin') || n.contains('lap trinh')) {
       return SubjectStyle(AppIcons.code, scheme.primary);
     }
-    if (n.contains('nhac')) return SubjectStyle(AppIcons.musicNotes, c.ink);
+    if (has('nhac')) return SubjectStyle(AppIcons.musicNotes, c.ink);
     return SubjectStyle(AppIcons.bookOpenText, scheme.primary);
   }
 

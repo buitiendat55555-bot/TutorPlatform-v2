@@ -5,7 +5,7 @@ import { strings } from '@/lib/i18n/vi'
 
 /**
  * Bố cục trang xác thực (thiết kế §4.9): 1440 hai cột 5/7 — trái form (max-w-sm), phải minh hoạ
- * + trích dẫn serif nghiêng; 390 một cột, ẩn minh hoạ.
+ * + trích dẫn viết tay (`font-hand`); 390 một cột, ẩn minh hoạ.
  */
 export function AuthLayout({ children }: { children: ReactNode }) {
   const a = strings.auth.aside

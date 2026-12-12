@@ -19,7 +19,7 @@ const icons = {
 const bars = { success: 'bg-success', failed: 'bg-danger', waiting: 'bg-warning' } as const
 
 /**
- * Khối kết quả (thiết kế §4.6): căn trái, cột hẹp, không confetti. Biểu tượng + tiêu đề serif +
+ * Khối kết quả (thiết kế §4.6): căn trái, cột hẹp, không confetti. Biểu tượng + tiêu đề đậm `font-display` +
  * mô tả + mã giao dịch (có nút sao chép) + hành động.
  */
 export function PaymentOutcome({
