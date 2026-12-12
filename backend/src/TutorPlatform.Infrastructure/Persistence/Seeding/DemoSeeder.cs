@@ -423,6 +423,7 @@ public sealed partial class DemoSeeder(
         // Lịch đã diễn ra: ngày đặt thật (trước buổi đầu). AuditableEntityInterceptor ghi CreatedAt = giờ seed khi
         // thêm, nên cập nhật lại sau khi lưu (Đợt 12: chi tiết lịch từng hiện "Đặt lúc" sau ngày học).
         var pastBookedAt = new List<(Booking Booking, DateTimeOffset BookedAt)>();
+        var pastReviewedAt = new List<(Review Review, DateTimeOffset ReviewedAt)>();
         var reviews = 0;
         foreach (var seed in SeedData.Bookings)
         {
@@ -537,7 +538,10 @@ public sealed partial class DemoSeeder(
 
             if (seed.Outcome == DemoBookingOutcome.Completed && seed.Rating is { } rating)
             {
-                db.Reviews.Add(Review.Create(booking, studentId, rating, seed.Comment));
+                var review = Review.Create(booking, studentId, rating, seed.Comment);
+                db.Reviews.Add(review);
+                // Đánh giá viết một giờ sau buổi cuối (interceptor cũng ghi đè CreatedAt thành giờ seed).
+                pastReviewedAt.Add((review, booking.Sessions.Max(s => s.EndsAt).AddHours(1)));
                 reviews++;
             }
         }
@@ -547,9 +551,23 @@ public sealed partial class DemoSeeder(
         {
             await db
                 .Bookings.Where(b => b.Id == past.Id)
-                .ExecuteUpdateAsync(s => s.SetProperty(b => b.CreatedAt, bookedAt), cancellationToken);
+                .ExecuteUpdateAsync(
+                    s => s.SetProperty(b => b.CreatedAt, bookedAt),
+                    cancellationToken
+                );
             // Booking có khoá đồng thời: nạp lại để các bước seed sau không lưu bằng phiên bản cũ.
             await db.Entry(past).ReloadAsync(cancellationToken);
+        }
+
+        foreach (var (review, reviewedAt) in pastReviewedAt)
+        {
+            await db
+                .Reviews.Where(r => r.Id == review.Id)
+                .ExecuteUpdateAsync(
+                    s => s.SetProperty(r => r.CreatedAt, reviewedAt),
+                    cancellationToken
+                );
+            await db.Entry(review).ReloadAsync(cancellationToken);
         }
 
         LogBookingsSeeded(created, reviews);

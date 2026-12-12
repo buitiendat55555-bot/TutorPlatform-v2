@@ -319,6 +319,13 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
             .ShouldAllBe(s => s.Status == SessionStatus.Completed && s.EndsAt < now);
         // Đợt 12: lịch đã diễn ra được "đặt" trước buổi đầu (không phải giờ chạy seed).
         completed.ShouldAllBe(b => b.CreatedAt < b.Sessions.Min(s => s.StartsAt));
+        // Đánh giá mẫu ghi ngày sau buổi cuối của lịch, không phải giờ chạy seed.
+        var seededReviews = await db.Reviews.AsNoTracking().ToListAsync(Ct);
+        seededReviews.ShouldNotBeEmpty();
+        seededReviews.ShouldAllBe(r =>
+            r.CreatedAt > completed.Single(b => b.Id == r.BookingId).Sessions.Max(s => s.EndsAt)
+            && r.CreatedAt < now
+        );
         var released = completed
             .Where(b => b.Sessions.All(s => s.PayoutStatus == PayoutStatus.Released))
             .ToList();
