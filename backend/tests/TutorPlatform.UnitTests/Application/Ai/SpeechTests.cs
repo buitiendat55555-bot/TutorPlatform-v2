@@ -423,8 +423,16 @@ public class SpeechTests
         try
         {
             using var whisper = Whisper(model);
+            // Đợt 10: âm thanh có tiếng (không phải toàn 0) để không bị bộ lọc im lặng trả rỗng trước khi chạm model.
+            var tone = new byte[3200];
+            for (var i = 0; i < tone.Length; i += 2)
+            {
+                var sample = (short)((i / 2 % 32) < 16 ? 12000 : -12000);
+                tone[i] = (byte)(sample & 0xFF);
+                tone[i + 1] = (byte)((sample >> 8) & 0xFF);
+            }
 
-            var first = await whisper.TranscribeAsync(new byte[3200], Ct);
+            var first = await whisper.TranscribeAsync(tone, Ct);
 
             first.Error!.Code.ShouldBe("ai.speech_unavailable");
             whisper.IsAvailable.ShouldBeFalse();
