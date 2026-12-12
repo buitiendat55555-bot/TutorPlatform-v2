@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/answer_block.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/typewriter_markdown.dart';
 
@@ -152,6 +153,21 @@ void main() {
   });
 
   group('MathText (Đợt 10: thẻ, quiz, tóm tắt, bước gợi ý)', () {
+    testWidgets(
+      r'Đợt 12: câu hỏi người dùng gõ x^2 hiện x², $…$ vẽ công thức',
+      (tester) async {
+        await tester.pumpWidget(
+          _host(const QuestionLine(text: 'Giải x^2 - 1 = 0')),
+        );
+        expect(find.textContaining('x²'), findsOneWidget);
+        expect(find.textContaining('x^2'), findsNothing);
+        await tester.pumpWidget(
+          _host(const QuestionLine(text: r'Tính $\frac{1}{2}$')),
+        );
+        expect(find.byType(Math), findsOneWidget);
+      },
+    );
+
     testWidgets(r'$$…$$ giữa câu ⇒ Math cỡ display, không còn dấu $', (
       tester,
     ) async {

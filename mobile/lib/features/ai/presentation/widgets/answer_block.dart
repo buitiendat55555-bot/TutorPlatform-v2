@@ -8,11 +8,14 @@ import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/features/ai/application/ai_thread_controller.dart';
 import 'package:tutorplatform/features/ai/domain/ai_chat_repository.dart';
 import 'package:tutorplatform/features/ai/domain/ai_error_text.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/mode_selector.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/typewriter_markdown.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Câu hỏi của người dùng: dòng đề mục (chữ đậm, vạch trái 2px `primary`).
+/// Đợt 12: hiển thị như câu trả lời (`MathText`) — học sinh gõ `x^2` thì thấy
+/// `x²`, có `$…$` thì vẽ công thức.
 class QuestionLine extends StatelessWidget {
   const new({required this.text, super.key});
 
@@ -29,7 +32,7 @@ class QuestionLine extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.only(left: AppSpacing.md),
-        child: Text(
+        child: MathText(
           text,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
