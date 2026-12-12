@@ -32,8 +32,11 @@ import '../support/test_backend.dart';
 ///
 ///   bash scripts/test.sh --run-skipped --tags screenshots --update-goldens \
 ///     --dart-define=SHOT_STAGE=truoc test/screenshots/dot11_screenshots_test.dart
+/// Đợt 12 dùng lại bộ màn này: ảnh ghi vào `docs/screenshots/<SHOT_ROUND>/`
+/// (mặc định `dot-12`; ảnh Đợt 11 giữ nguyên làm mốc "trước").
+const _round = String.fromEnvironment('SHOT_ROUND', defaultValue: 'dot-12');
 const _stage = String.fromEnvironment('SHOT_STAGE', defaultValue: 'sau');
-const _out = '../../../docs/screenshots/dot-11/$_stage';
+const _out = '../../../docs/screenshots/$_round/$_stage';
 const _size = Size(360, 800);
 
 /// Soát chữ phóng to: `--dart-define=SHOT_TEXT_PCT=130` chạy cùng các màn với
