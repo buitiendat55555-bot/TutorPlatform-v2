@@ -3,11 +3,13 @@ using Microsoft.Extensions.Logging;
 using TutorPlatform.Application.Ai.Study;
 using TutorPlatform.Application.Ai.Study.Schemas;
 using TutorPlatform.Application.Ai.Text;
+using TutorPlatform.Application.Gamification;
 using TutorPlatform.Application.Notifications;
 using TutorPlatform.Domain.Ai;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Focus;
+using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.Notifications;
 
 namespace TutorPlatform.Infrastructure.Persistence.Seeding;
@@ -294,6 +296,20 @@ public sealed partial class DemoSeeder
             var start = now.AddDays(-day).AddHours(-2);
             var session = FocusSession.Start(studentId, start);
             session.Complete(session.EndsAt);
+            // Đợt 12: cộng XP như luồng thật (trước đây 3 cây mà "Tổng cộng … 0 XP").
+            if (
+                await gamification.AwardAsync(
+                    studentId,
+                    XpKind.FocusCompleted,
+                    session.Id,
+                    new XpContext(Notify: false),
+                    cancellationToken
+                )
+            )
+            {
+                session.RecordXp(FocusRules.CompletedPoints);
+            }
+
             db.FocusSessions.Add(session);
         }
 

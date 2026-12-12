@@ -12,6 +12,8 @@ using TutorPlatform.Application.Payouts;
 using TutorPlatform.Domain.Ai;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Focus;
+using TutorPlatform.Domain.Gamification;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Payments;
 using TutorPlatform.Domain.Tutors;
@@ -692,6 +694,11 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
                 .ToListAsync(Ct);
             summaries.ShouldHaveSingleItem().CreatedAt.ShouldBeGreaterThan(session.EndsAt);
             (await db.FocusSessions.CountAsync(Ct)).ShouldBe(4);
+            // Đợt 12: 3 phiên xong được cộng XP như luồng thật (phiên héo thì không), có XpEvent tương ứng.
+            var focus = await db.FocusSessions.Where(f => f.Status == FocusStatus.Completed).ToListAsync(Ct);
+            focus.Count.ShouldBe(3);
+            focus.ShouldAllBe(f => f.XpAwarded == FocusRules.CompletedPoints);
+            (await db.XpEvents.CountAsync(e => e.Kind == XpKind.FocusCompleted, Ct)).ShouldBe(3);
         }
 
         // Minh Anh đăng nhập bằng mật khẩu demo và bấm "Tạo bài ôn từ buổi này": chạy được ngay, không cần chuẩn bị.
