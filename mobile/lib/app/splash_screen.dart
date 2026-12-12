@@ -5,7 +5,6 @@ import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
-import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Màn chờ lúc khôi phục phiên. Mất mạng khi refresh thì phiên vẫn được giữ và
@@ -32,6 +31,10 @@ class SplashScreen extends ConsumerWidget {
       );
     }
 
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+    // Đợt 10: màn đầu tiên hội đồng thấy ⇒ có tên app + một câu giới thiệu
+    // thật (không còn khung xương như nội dung bị lỗi).
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -39,25 +42,37 @@ class SplashScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: AppSpacing.huge),
+              const Spacer(flex: 2),
               Icon(
                 AppIcons.bookOpenText,
-                size: 40,
-                color: Theme.of(context).colorScheme.primary,
+                size: 48,
+                color: theme.colorScheme.primary,
               ),
-              const SizedBox(height: AppSpacing.xl),
-              const Skeleton(width: 200, height: 28),
-              const SizedBox(height: AppSpacing.md),
-              const Skeleton(height: 14),
+              const SizedBox(height: AppSpacing.lg),
+              Text(l10n.appName, style: theme.textTheme.displaySmall),
               const SizedBox(height: AppSpacing.sm),
-              const Skeleton(width: 240, height: 14),
-              const Spacer(),
+              Text(
+                l10n.splashTagline,
+                style: theme.textTheme.bodyLarge?.copyWith(color: colors.muted),
+              ),
+              const Spacer(flex: 3),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: LinearProgressIndicator(
+                  minHeight: 3,
+                  backgroundColor: theme.colorScheme.outline,
+                  // Giảm chuyển động: thanh đứng yên thay vì chạy.
+                  value: MediaQuery.disableAnimationsOf(context) ? 0.35 : null,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               Semantics(
                 liveRegion: true,
                 child: Text(
                   l10n.sessionChecking,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: context.appColors.muted),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.muted,
+                  ),
                 ),
               ),
             ],

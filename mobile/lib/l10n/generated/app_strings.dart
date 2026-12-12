@@ -226,6 +226,12 @@ abstract class AppStrings {
   /// **'Đang kiểm tra phiên đăng nhập…'**
   String get sessionChecking;
 
+  /// No description provided for @splashTagline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư, học trực tuyến và hỏi trợ giảng AI chạy cục bộ — không gửi dữ liệu ra ngoài.'**
+  String get splashTagline;
+
   /// No description provided for @sessionOfflineTitle.
   ///
   /// In vi, this message translates to:
@@ -709,7 +715,7 @@ abstract class AppStrings {
   /// No description provided for @discoverGreeting.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn muốn học gì hôm nay?'**
+  /// **'Hôm nay học gì?'**
   String get discoverGreeting;
 
   /// No description provided for @discoverSearchHint.
@@ -1981,7 +1987,7 @@ abstract class AppStrings {
   /// No description provided for @bookingsWithStudent.
   ///
   /// In vi, this message translates to:
-  /// **'học viên {name}'**
+  /// **'Học viên {name}'**
   String bookingsWithStudent(String name);
 
   /// No description provided for @bookingsSessionCount.

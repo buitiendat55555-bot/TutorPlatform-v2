@@ -78,6 +78,10 @@ class AppStringsVi extends AppStrings {
   String get sessionChecking => 'Đang kiểm tra phiên đăng nhập…';
 
   @override
+  String get splashTagline =>
+      'Tìm gia sư, học trực tuyến và hỏi trợ giảng AI chạy cục bộ — không gửi dữ liệu ra ngoài.';
+
+  @override
   String get sessionOfflineTitle => 'Chưa kết nối được máy chủ';
 
   @override
@@ -343,7 +347,7 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
-  String get discoverGreeting => 'Bạn muốn học gì hôm nay?';
+  String get discoverGreeting => 'Hôm nay học gì?';
 
   @override
   String get discoverSearchHint => 'Tìm gia sư, môn học…';
@@ -1076,7 +1080,7 @@ class AppStringsVi extends AppStrings {
 
   @override
   String bookingsWithStudent(String name) {
-    return 'học viên $name';
+    return 'Học viên $name';
   }
 
   @override

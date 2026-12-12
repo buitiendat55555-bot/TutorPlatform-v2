@@ -176,7 +176,7 @@ void main() {
       expect(find.text('Xác nhận'), findsOneWidget);
       expect(find.text('Từ chối'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Buổi sắp tới'), 200);
-      expect(find.text('học viên Trần Văn Bình'), findsOneWidget);
+      expect(find.text('Học viên Trần Văn Bình'), findsOneWidget);
       // Tab theo vai trò gia sư.
       expect(find.text('Tổng quan'), findsWidgets);
       expect(find.text('Lịch dạy'), findsOneWidget);

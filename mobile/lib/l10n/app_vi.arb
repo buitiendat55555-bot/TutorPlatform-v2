@@ -22,6 +22,7 @@
   "navTutorSchedule": "Lịch dạy",
   "placeholderBody": "Màn hình này sẽ có trong các bước tiếp theo của giai đoạn 6.",
   "sessionChecking": "Đang kiểm tra phiên đăng nhập…",
+  "splashTagline": "Tìm gia sư, học trực tuyến và hỏi trợ giảng AI chạy cục bộ — không gửi dữ liệu ra ngoài.",
   "sessionOfflineTitle": "Chưa kết nối được máy chủ",
   "sessionOfflineBody": "Phiên đăng nhập của bạn vẫn được giữ. Kiểm tra mạng rồi thử lại.",
   "sessionExpired": "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.",
@@ -134,7 +135,7 @@
       }
     }
   },
-  "discoverGreeting": "Bạn muốn học gì hôm nay?",
+  "discoverGreeting": "Hôm nay học gì?",
   "discoverSearchHint": "Tìm gia sư, môn học…",
   "searchHintShort": "Tên hoặc môn học",
   "discoverSubjects": "Môn học",
@@ -580,7 +581,7 @@
       }
     }
   },
-  "bookingsWithStudent": "học viên {name}",
+  "bookingsWithStudent": "Học viên {name}",
   "@bookingsWithStudent": {
     "placeholders": {
       "name": {

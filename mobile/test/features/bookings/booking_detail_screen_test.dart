@@ -428,7 +428,7 @@ void main() {
       );
       expect(find.text('Huỷ lịch'), findsNothing);
       expect(find.text('Đánh giá'), findsNothing);
-      expect(find.text('học viên Nguyễn Minh Anh'), findsOneWidget);
+      expect(find.text('Học viên Nguyễn Minh Anh'), findsOneWidget);
     });
   });
 }
