@@ -2494,6 +2494,18 @@ class AppStringsVi extends AppStrings {
   String get aiStartChat => 'Bắt đầu hỏi';
 
   @override
+  String get aiToolsTitle => 'Công cụ học';
+
+  @override
+  String get aiChatsTitle => 'Cuộc trò chuyện';
+
+  @override
+  String get focusStamp => 'Xong!';
+
+  @override
+  String get focusNote => 'Cất điện thoại, mở vở ra!';
+
+  @override
   String get aiEntryDocuments => 'Tài liệu';
 
   @override
@@ -5190,4 +5202,10 @@ class AppStringsVi extends AppStrings {
   @override
   String get errorWidgetFallback =>
       'Phần này tạm không hiển thị được. Hãy quay lại rồi mở lại màn hình.';
+
+  @override
+  String get breakScreenHandNote => 'Nghỉ một chút rồi học tiếp nhé!';
+
+  @override
+  String get liveQuizStampWin => 'Giỏi lắm!';
 }

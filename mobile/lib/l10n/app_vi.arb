@@ -1338,6 +1338,10 @@
   "aiListEmptyTitle": "Chưa có cuộc trò chuyện nào",
   "aiListEmptyBody": "Hỏi trợ giảng một bài toán, một khái niệm hoặc nhờ ôn lại tài liệu buổi học.",
   "aiStartChat": "Bắt đầu hỏi",
+  "aiToolsTitle": "Công cụ học",
+  "aiChatsTitle": "Cuộc trò chuyện",
+  "focusStamp": "Xong!",
+  "focusNote": "Cất điện thoại, mở vở ra!",
   "aiEntryDocuments": "Tài liệu",
   "aiEntryDocumentsHint": "Tải tài liệu lên để trợ giảng trích dẫn",
   "aiEntryStudy": "Ôn tập",
@@ -2310,5 +2314,7 @@
   "lessonReviewSaved": "Cả hai đã lưu trong Nội dung ôn tập.",
   "lessonReviewOpenStudy": "Xem nội dung ôn tập",
   "lessonReviewEntry": "Tạo bài ôn từ buổi này",
-  "errorWidgetFallback": "Phần này tạm không hiển thị được. Hãy quay lại rồi mở lại màn hình."
+  "errorWidgetFallback": "Phần này tạm không hiển thị được. Hãy quay lại rồi mở lại màn hình.",
+  "breakScreenHandNote": "Nghỉ một chút rồi học tiếp nhé!",
+  "liveQuizStampWin": "Giỏi lắm!"
 }

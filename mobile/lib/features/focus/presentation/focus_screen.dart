@@ -6,6 +6,9 @@ import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/celebration.dart';
+import 'package:tutorplatform/core/widgets/ds/notebook.dart';
+import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
@@ -160,8 +163,26 @@ class _Idle extends StatelessWidget {
           style: theme.textTheme.bodyLarge?.copyWith(color: colors.muted),
         ),
         const SizedBox(height: AppSpacing.lg),
-        const Center(child: Sapling(progress: 0.22, size: 160)),
-        const SizedBox(height: AppSpacing.md),
+        // "Chậu cây trên trang vở": mầm non + lời nhắn viết tay.
+        PaperCard(
+          tone: PaperTone.raised,
+          padding: EdgeInsets.zero,
+          clip: true,
+          child: NotebookBackground(
+            showMargin: false,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: Sapling(progress: 0.22, size: 160)),
+                  Center(child: HandNote(l10n.focusNote, size: 24)),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
         _Stats(summary: sum),
         const SizedBox(height: AppSpacing.lg),
         FilledButton.icon(
@@ -200,11 +221,11 @@ class _Stats extends StatelessWidget {
     );
     Widget cell(String value, String label) => Expanded(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(value, style: numbers),
           Text(
             label,
+            textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
           ),
         ],
@@ -213,12 +234,24 @@ class _Stats extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            cell('${summary.completedToday}', l10n.focusStatToday),
-            cell('${summary.totalMinutes}', l10n.focusStatMinutes),
-            cell('${summary.totalXp}', l10n.focusStatXp),
-          ],
+        PaperCard(
+          tone: PaperTone.raised,
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.md,
+            horizontal: AppSpacing.sm,
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                cell('${summary.completedToday}', l10n.focusStatToday),
+                const VerticalDivider(width: 1),
+                cell('${summary.totalMinutes}', l10n.focusStatMinutes),
+                const VerticalDivider(width: 1),
+                cell('${summary.totalXp}', l10n.focusStatXp),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
@@ -253,29 +286,39 @@ class _Garden extends StatelessWidget {
             style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
           )
         else
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              // Cũ bên trái, mới bên phải như hàng cây trồng dần.
-              for (final t in trees.reversed)
-                Semantics(
-                  label: t.status == FocusStatus.completed
-                      ? l10n.focusTreeCompleted(formatDateTime(t.startedAt))
-                      : l10n.focusTreeWilted(formatDateTime(t.startedAt)),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.primarySoft.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(AppRadius.control),
+          // Luống đất: vùng lõm chứa hàng cây đã trồng.
+          SizedBox(
+            width: double.infinity,
+            child: PaperCard(
+              tone: PaperTone.sunken,
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  // Cũ bên trái, mới bên phải như hàng cây trồng dần.
+                  for (final t in trees.reversed)
+                    Semantics(
+                      label: t.status == FocusStatus.completed
+                          ? l10n.focusTreeCompleted(formatDateTime(t.startedAt))
+                          : l10n.focusTreeWilted(formatDateTime(t.startedAt)),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.primarySoft.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.control,
+                          ),
+                        ),
+                        child: Sapling(
+                          progress: 1,
+                          wilted: t.status == FocusStatus.wilted,
+                          size: 52,
+                        ),
+                      ),
                     ),
-                    child: Sapling(
-                      progress: 1,
-                      wilted: t.status == FocusStatus.wilted,
-                      size: 52,
-                    ),
-                  ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
       ],
     );
@@ -403,13 +446,40 @@ class _Result extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         const SizedBox(height: AppSpacing.md),
-        Center(
-          child: Sapling(
-            progress: done ? 1 : state.progress.clamp(0.3, 1),
-            wilted: !done,
-            bloom: done,
+        if (done)
+          // Cây nở hoa + con dấu bút đỏ "Xong!" + pháo giấy (một lần).
+          ConfettiBurst(
+            child: SizedBox(
+              width: double.infinity,
+              height: 220,
+              child: Center(
+                child: SizedBox(
+                  width: 280,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      const Sapling(progress: 1, bloom: true),
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        child: CelebrationStamp(
+                          label: l10n.focusStamp,
+                          size: 96,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          )
+        else
+          Center(
+            child: Sapling(
+              progress: state.progress.clamp(0.3, 1),
+              wilted: true,
+            ),
           ),
-        ),
         const SizedBox(height: AppSpacing.md),
         Text(
           done ? l10n.focusDoneTitle : l10n.focusWiltedTitle,

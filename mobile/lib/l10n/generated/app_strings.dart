@@ -4504,6 +4504,30 @@ abstract class AppStrings {
   /// **'Bắt đầu hỏi'**
   String get aiStartChat;
 
+  /// No description provided for @aiToolsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công cụ học'**
+  String get aiToolsTitle;
+
+  /// No description provided for @aiChatsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cuộc trò chuyện'**
+  String get aiChatsTitle;
+
+  /// No description provided for @focusStamp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong!'**
+  String get focusStamp;
+
+  /// No description provided for @focusNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cất điện thoại, mở vở ra!'**
+  String get focusNote;
+
   /// No description provided for @aiEntryDocuments.
   ///
   /// In vi, this message translates to:
@@ -9086,6 +9110,18 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Phần này tạm không hiển thị được. Hãy quay lại rồi mở lại màn hình.'**
   String get errorWidgetFallback;
+
+  /// No description provided for @breakScreenHandNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghỉ một chút rồi học tiếp nhé!'**
+  String get breakScreenHandNote;
+
+  /// No description provided for @liveQuizStampWin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giỏi lắm!'**
+  String get liveQuizStampWin;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

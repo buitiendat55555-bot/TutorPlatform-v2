@@ -12,6 +12,8 @@ import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/ds_misc.dart';
+import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/paged_list_view.dart';
@@ -141,6 +143,84 @@ class _Body extends ConsumerWidget {
     final l10n = context.l10n;
     final status = ref.watch(aiStatusProvider);
     final list = ref.watch(aiConversationsProvider);
+    final colors = context.appColors;
+    final scheme = Theme.of(context).colorScheme;
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            AppSpacing.md,
+            AppSpacing.page,
+            0,
+          ),
+          child: Align(alignment: Alignment.centerLeft, child: LocalBadge()),
+        ),
+        SectionHeader(l10n.aiToolsTitle),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: _ToolGrid(
+            tools: [
+              _Tool(
+                icon: AppIcons.camera,
+                color: scheme.primary,
+                title: l10n.aiEntryHomework,
+                hint: l10n.aiEntryHomeworkHint,
+                onTap: () => context.push(AppRoutes.aiHomework),
+              ),
+              _Tool(
+                icon: AppIcons.microphone,
+                color: colors.ink,
+                title: l10n.aiEntryVoice,
+                hint: l10n.aiEntryVoiceHint,
+                onTap: () => context.push(AppRoutes.aiVoice),
+              ),
+              _Tool(
+                icon: AppIcons.cards,
+                color: colors.warning,
+                title: l10n.aiEntryStudy,
+                hint: l10n.aiEntryStudyHint,
+                onTap: () => context.push(AppRoutes.aiStudy),
+              ),
+              _Tool(
+                icon: AppIcons.fileText,
+                color: scheme.error,
+                title: l10n.aiEntryDocuments,
+                hint: l10n.aiEntryDocumentsHint,
+                onTap: () => context.push(AppRoutes.aiDocuments),
+              ),
+              if (isStudent)
+                _Tool(
+                  icon: AppIcons.graduationCap,
+                  color: colors.success,
+                  title: l10n.aiEntryMatch,
+                  hint: l10n.aiEntryMatchHint,
+                  onTap: () => context.push(AppRoutes.aiTutorMatch),
+                ),
+              if (isStudent)
+                _Tool(
+                  icon: AppIcons.plant,
+                  color: colors.success,
+                  title: l10n.aiEntryFocus,
+                  hint: l10n.aiEntryFocusHint,
+                  onTap: () => context.push(AppRoutes.focus),
+                ),
+            ],
+          ),
+        ),
+        SectionHeader(l10n.aiChatsTitle),
+      ],
+    );
+    // Lưới công cụ cuộn cùng danh sách; các trạng thái tải/lỗi/rỗng nằm
+    // ngay dưới lưới.
+    Widget withHeader(Widget state) => ListView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      children: [
+        header,
+        SizedBox(height: 360, child: state),
+      ],
+    );
     return Column(
       children: [
         if (status.value case final s? when !s.available)
@@ -148,89 +228,46 @@ class _Body extends ConsumerWidget {
             status: s,
             onRecheck: () => ref.invalidate(aiStatusProvider),
           ),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xs,
-          ),
-          child: Align(alignment: Alignment.centerLeft, child: LocalBadge()),
-        ),
-        _EntryTile(
-          icon: AppIcons.fileText,
-          title: l10n.aiEntryDocuments,
-          hint: l10n.aiEntryDocumentsHint,
-          onTap: () => context.push(AppRoutes.aiDocuments),
-        ),
-        _EntryTile(
-          icon: AppIcons.microphone,
-          title: l10n.aiEntryVoice,
-          hint: l10n.aiEntryVoiceHint,
-          onTap: () => context.push(AppRoutes.aiVoice),
-        ),
-        _EntryTile(
-          icon: AppIcons.camera,
-          title: l10n.aiEntryHomework,
-          hint: l10n.aiEntryHomeworkHint,
-          onTap: () => context.push(AppRoutes.aiHomework),
-        ),
-        _EntryTile(
-          icon: AppIcons.cards,
-          title: l10n.aiEntryStudy,
-          hint: l10n.aiEntryStudyHint,
-          onTap: () => context.push(AppRoutes.aiStudy),
-        ),
-        if (isStudent)
-          _EntryTile(
-            icon: AppIcons.graduationCap,
-            title: l10n.aiEntryMatch,
-            hint: l10n.aiEntryMatchHint,
-            onTap: () => context.push(AppRoutes.aiTutorMatch),
-          ),
-        if (isStudent)
-          _EntryTile(
-            icon: AppIcons.timer,
-            title: l10n.aiEntryFocus,
-            hint: l10n.aiEntryFocusHint,
-            onTap: () => context.push(AppRoutes.focus),
-          ),
-        const Divider(height: 1),
         Expanded(
           child: list.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                children: [
-                  Skeleton(height: 64),
-                  SizedBox(height: AppSpacing.md),
-                  Skeleton(height: 64),
-                ],
+            loading: () => withHeader(
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                child: Column(
+                  children: [
+                    Skeleton(height: 64),
+                    SizedBox(height: AppSpacing.md),
+                    Skeleton(height: 64),
+                  ],
+                ),
               ),
             ),
-            error: (e, _) => ErrorState(
-              error: e,
-              onRetry: () => ref.invalidate(aiConversationsProvider),
+            error: (e, _) => withHeader(
+              ErrorState(
+                error: e,
+                onRetry: () => ref.invalidate(aiConversationsProvider),
+              ),
             ),
             data: (d) => d.items.isEmpty
-                ? EmptyState(
-                    icon: AppIcons.robot,
-                    title: l10n.aiListEmptyTitle,
-                    message: l10n.aiListEmptyBody,
-                    actionLabel: l10n.aiStartChat,
-                    onAction: onCreate,
+                ? withHeader(
+                    EmptyState(
+                      icon: AppIcons.robot,
+                      title: l10n.aiListEmptyTitle,
+                      message: l10n.aiListEmptyBody,
+                      actionLabel: l10n.aiStartChat,
+                      onAction: onCreate,
+                    ),
                   )
                 : PagedListView<AiConversation>(
+                    header: header,
                     items: d.items,
                     hasMore: d.hasMore,
                     onLoadMore: () =>
                         ref.read(aiConversationsProvider.notifier).loadMore(),
                     onRefresh: () =>
                         ref.read(aiConversationsProvider.notifier).refresh(),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.sm,
-                    ),
-                    separator: const Divider(height: 1),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                    separator: const SizedBox(height: AppSpacing.sm),
                     itemBuilder: (context, c) => _ConversationTile(
                       conversation: c,
                       onLongPress: () => onDelete(c),
@@ -243,34 +280,96 @@ class _Body extends ConsumerWidget {
   }
 }
 
-class _EntryTile extends StatelessWidget {
+class _Tool {
   const new({
     required this.icon,
+    required this.color,
     required this.title,
     required this.hint,
     required this.onTap,
   });
 
   final IconData icon;
+  final Color color;
   final String title;
   final String hint;
   final VoidCallback onTap;
+}
+
+/// Lưới 2 cột các công cụ học; hai ô cùng hàng cao bằng nhau.
+class _ToolGrid extends StatelessWidget {
+  const new({required this.tools});
+
+  final List<_Tool> tools;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < tools.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.md),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _ToolTile(tool: tools[i])),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: i + 1 < tools.length
+                      ? _ToolTile(tool: tools[i + 1])
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Ô công cụ: ô màu có icon, tên đậm, gợi ý ngắn; cả ô bấm được.
+class _ToolTile extends StatelessWidget {
+  const new({required this.tool});
+
+  final _Tool tool;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListTile(
-      minTileHeight: 56,
-      leading: Icon(icon, color: theme.colorScheme.primary),
-      title: Text(title, style: theme.textTheme.titleSmall),
-      subtitle: Text(
-        hint,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: context.appColors.muted,
+    return Semantics(
+      button: true,
+      child: PaperCard(
+        tone: PaperTone.raised,
+        onTap: tool.onTap,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: tool.color.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(AppRadius.control),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                child: Icon(tool.icon, size: 24, color: tool.color),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(tool.title, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 2),
+            Text(
+              tool.hint,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: context.appColors.muted,
+              ),
+            ),
+          ],
         ),
       ),
-      trailing: const Icon(AppIcons.caretRight, size: 20),
-      onTap: onTap,
     );
   }
 }
@@ -286,38 +385,56 @@ class _ConversationTile extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final c = conversation;
-    return InkWell(
-      onTap: () => context.push('/tro-giang/${c.id}'),
-      onLongPress: onLongPress,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    c.title.isEmpty ? l10n.aiUntitled : c.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: GestureDetector(
+        onLongPress: onLongPress,
+        child: PaperCard(
+          onTap: () => context.push('/tro-giang/${c.id}'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: context.appColors.primarySoft,
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Icon(
+                    AppIcons.chatCircle,
+                    size: 22,
+                    color: theme.colorScheme.primary,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    formatRelative(c.lastMessageAt, l10n),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: context.appColors.muted,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-            const Icon(AppIcons.caretRight, size: 20),
-          ],
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      c.title.isEmpty ? l10n.aiUntitled : c.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      formatRelative(c.lastMessageAt, l10n),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: context.appColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(AppIcons.caretRight, size: 20),
+            ],
+          ),
         ),
       ),
     );

@@ -83,6 +83,12 @@ void main() {
       );
       expect(find.text('Trợ giảng đang tạm nghỉ'), findsOneWidget);
       expect(find.text('Kiểm tra lại'), findsOneWidget);
+      // Đợt 11: lịch sử nằm dưới lưới công cụ.
+      await tester.scrollUntilVisible(
+        find.text('Đạo hàm cơ bản'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Đạo hàm cơ bản'), findsOneWidget);
     });
 
