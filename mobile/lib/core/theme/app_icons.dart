@@ -677,4 +677,168 @@ abstract final class AppIcons {
     fontFamily: _family,
     fontPackage: _package,
   );
+
+  // Đợt 11: icon môn học, lối tắt và bản tô đặc cho thanh điều hướng.
+
+  static const IconData atom = IconData(
+    0xe5e4,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData flask = IconData(
+    0xe79e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData translate = IconData(
+    0xe4a2,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData penNib = IconData(
+    0xe3ac,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData mathOperations = IconData(
+    0xe31e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData plant = IconData(
+    0xebae,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData leaf = IconData(
+    0xe2da,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData dna = IconData(
+    0xe924,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData globeHemisphereEast = IconData(
+    0xe28a,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData musicNotes = IconData(
+    0xe340,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData code = IconData(
+    0xe1bc,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData tree = IconData(
+    0xe6da,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData scroll = IconData(
+    0xeb7a,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData exam = IconData(
+    0xe742,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData sealCheck = IconData(
+    0xe606,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData arrowRight = IconData(
+    0xe06c,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData fire = IconData(
+    0xe242,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData calculator = IconData(
+    0xe538,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData house = IconData(
+    0xe2c2,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData compassFill = IconData(
+    0xe1c8,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData calendarBlankFill = IconData(
+    0xe10a,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData chatCircleFill = IconData(
+    0xe168,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData walletFill = IconData(
+    0xe68a,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData userCircleFill = IconData(
+    0xe4c4,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData chalkboardTeacherFill = IconData(
+    0xe600,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData sparkleFill = IconData(
+    0xe6a2,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData fireFill = IconData(
+    0xe242,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
 }

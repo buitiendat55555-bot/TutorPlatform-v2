@@ -27,6 +27,9 @@ class AppColors {
     required this.ink,
     required this.gridLine,
     required this.marginLine,
+    required this.hero,
+    required this.heroForeground,
+    required this.heroEdge,
     required this.success,
     required this.warning,
     required this.danger,
@@ -68,6 +71,12 @@ class AppColors {
 
   /// Đường lề đỏ của vở.
   final Color marginLine;
+
+  /// Thẻ nổi bật (hero): sáng = xanh bảng chữ trắng; tối = xanh bảng sâu chữ
+  /// phấn (mảng bạc hà lớn ở chế độ tối quá chói).
+  final Color hero;
+  final Color heroForeground;
+  final Color heroEdge;
   final Color success;
   final Color warning;
   final Color danger;
@@ -88,6 +97,9 @@ class AppColors {
     ink: Color(0xFF5B3FC4),
     gridLine: Color(0xFFE2E0F0),
     marginLine: Color(0xFFF0B9B0),
+    hero: Color(0xFF0B6B55),
+    heroForeground: Color(0xFFFFFFFF),
+    heroEdge: Color(0xFF064A3A),
     success: Color(0xFF1F7A4A),
     warning: Color(0xFFA0600A),
     danger: Color(0xFFC2352B),
@@ -109,6 +121,9 @@ class AppColors {
     ink: Color(0xFFB7A4FF),
     gridLine: Color(0xFF1D2B26),
     marginLine: Color(0xFF4B2C2A),
+    hero: Color(0xFF17473A),
+    heroForeground: Color(0xFFE8EFEA),
+    heroEdge: Color(0xFF0B2A22),
     success: Color(0xFF5CD08E),
     warning: Color(0xFFF0B44C),
     danger: Color(0xFFFF7A6B),

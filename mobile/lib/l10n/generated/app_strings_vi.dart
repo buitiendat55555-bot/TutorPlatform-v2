@@ -362,6 +362,44 @@ class AppStringsVi extends AppStrings {
   String get discoverGreeting => 'Hôm nay học gì?';
 
   @override
+  String homeHello(String name) {
+    return 'Chào $name,';
+  }
+
+  @override
+  String get homeHelloGuest => 'Chào bạn,';
+
+  @override
+  String get homeQuickTitle => 'Học cùng trợ giảng';
+
+  @override
+  String get homeQuickHomework => 'Chụp bài';
+
+  @override
+  String get homeQuickHomeworkHint => 'Gợi ý từng bước';
+
+  @override
+  String get homeQuickVoice => 'Hỏi bằng giọng';
+
+  @override
+  String get homeQuickVoiceHint => 'Nói là hiểu';
+
+  @override
+  String get homeQuickStudy => 'Thẻ ôn';
+
+  @override
+  String get homeQuickStudyHint => 'Quiz, flashcard';
+
+  @override
+  String get homeQuickFocus => 'Tập trung';
+
+  @override
+  String get homeQuickFocusHint => '25 phút trồng cây';
+
+  @override
+  String get aiCardBadge => 'Chạy ngay trên máy, không cần mạng';
+
+  @override
   String get discoverSearchHint => 'Tìm gia sư, môn học…';
 
   @override
@@ -2073,8 +2111,11 @@ class AppStringsVi extends AppStrings {
 
   @override
   String tutorHomeGreeting(String name) {
-    return 'Chào $name';
+    return 'Chào $name,';
   }
+
+  @override
+  String get tutorHomeNote => 'Hôm nay dạy gì nào?';
 
   @override
   String get tutorHomeProfileApproved => 'Hồ sơ đã được duyệt';

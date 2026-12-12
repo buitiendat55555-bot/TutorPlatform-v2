@@ -70,6 +70,9 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     required this.ink,
     required this.gridLine,
     required this.marginLine,
+    required this.hero,
+    required this.heroForeground,
+    required this.heroEdge,
     required this.success,
     required this.warning,
   });
@@ -84,6 +87,9 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     ink: c.ink,
     gridLine: c.gridLine,
     marginLine: c.marginLine,
+    hero: c.hero,
+    heroForeground: c.heroForeground,
+    heroEdge: c.heroEdge,
     success: c.success,
     warning: c.warning,
   );
@@ -97,6 +103,9 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   final Color ink;
   final Color gridLine;
   final Color marginLine;
+  final Color hero;
+  final Color heroForeground;
+  final Color heroEdge;
   final Color success;
   final Color warning;
 
@@ -111,6 +120,9 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     Color? ink,
     Color? gridLine,
     Color? marginLine,
+    Color? hero,
+    Color? heroForeground,
+    Color? heroEdge,
     Color? success,
     Color? warning,
   }) => AppColorsExtension(
@@ -123,6 +135,9 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     ink: ink ?? this.ink,
     gridLine: gridLine ?? this.gridLine,
     marginLine: marginLine ?? this.marginLine,
+    hero: hero ?? this.hero,
+    heroForeground: heroForeground ?? this.heroForeground,
+    heroEdge: heroEdge ?? this.heroEdge,
     success: success ?? this.success,
     warning: warning ?? this.warning,
   );
@@ -141,6 +156,9 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       ink: l(ink, other.ink),
       gridLine: l(gridLine, other.gridLine),
       marginLine: l(marginLine, other.marginLine),
+      hero: l(hero, other.hero),
+      heroForeground: l(heroForeground, other.heroForeground),
+      heroEdge: l(heroEdge, other.heroEdge),
       success: l(success, other.success),
       warning: l(warning, other.warning),
     );

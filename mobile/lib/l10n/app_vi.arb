@@ -140,6 +140,19 @@
     }
   },
   "discoverGreeting": "Hôm nay học gì?",
+  "homeHello": "Chào {name},",
+  "@homeHello": {"placeholders": {"name": {"type": "String"}}},
+  "homeHelloGuest": "Chào bạn,",
+  "homeQuickTitle": "Học cùng trợ giảng",
+  "homeQuickHomework": "Chụp bài",
+  "homeQuickHomeworkHint": "Gợi ý từng bước",
+  "homeQuickVoice": "Hỏi bằng giọng",
+  "homeQuickVoiceHint": "Nói là hiểu",
+  "homeQuickStudy": "Thẻ ôn",
+  "homeQuickStudyHint": "Quiz, flashcard",
+  "homeQuickFocus": "Tập trung",
+  "homeQuickFocusHint": "25 phút trồng cây",
+  "aiCardBadge": "Chạy ngay trên máy, không cần mạng",
   "discoverSearchHint": "Tìm gia sư, môn học…",
   "searchHintShort": "Tên hoặc môn học",
   "discoverSubjects": "Môn học",
@@ -1074,7 +1087,8 @@
   "classroomTextAdd": "Thêm",
   "classroomRotateHint": "Xoay ngang điện thoại để có bảng rộng hơn.",
   "classroomBoardJoining": "Đang vào phòng…",
-  "tutorHomeGreeting": "Chào {name}",
+  "tutorHomeGreeting": "Chào {name},",
+  "tutorHomeNote": "Hôm nay dạy gì nào?",
   "@tutorHomeGreeting": {
     "placeholders": {
       "name": {

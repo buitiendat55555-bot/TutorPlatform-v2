@@ -38,6 +38,8 @@ void main() {
         'thành công / thẻ': (c.success, c.surface),
         'cảnh báo / thẻ': (c.warning, c.surface),
         'snackbar (nền đảo)': (c.background, c.foreground),
+        'chữ trên thẻ hero': (c.heroForeground, c.hero),
+        'primary trên thẻ (nút trong thẻ hero)': (c.primary, c.surface),
       };
       for (final MapEntry(key: label, value: (fg, bg)) in text.entries) {
         test('$label ≥ 4.5:1', () {

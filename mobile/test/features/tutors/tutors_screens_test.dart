@@ -61,11 +61,13 @@ void main() {
 
       expect(find.text('Toán'), findsWidgets);
       expect(find.text('Vật lý'), findsOneWidget);
+      // Khách thấy lời mời đăng nhập (ngay dưới dải đầu).
+      expect(find.text('Đăng nhập'), findsOneWidget);
+      // Đợt 11: gia sư nổi bật nằm dưới thẻ trợ giảng và lối tắt.
+      await _scrollTo(tester, find.text('Nguyễn Thị Hoa'));
       expect(find.text('Nguyễn Thị Hoa'), findsOneWidget);
       expect(queries.single['sort'], 'rating');
       expect(queries.single['pageSize'], 4);
-      // Khách thấy lời mời đăng nhập.
-      expect(find.text('Đăng nhập'), findsOneWidget);
     });
 
     testWidgets('lỗi tải gia sư nổi bật ⇒ nút Thử lại', (tester) async {

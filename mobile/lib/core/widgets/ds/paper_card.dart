@@ -12,7 +12,7 @@ enum PaperTone {
   /// Thẻ nhấn: nền `primarySoft`, mép màu primary nhạt.
   soft,
 
-  /// Thẻ hero: nền `primary`, chữ `onPrimary`, mép `primaryStrong`.
+  /// Thẻ hero: nền `hero`, chữ `heroForeground`, mép `heroEdge`.
   primary,
 
   /// Vùng lõm: nền `surfaceAlt`, không viền.
@@ -55,20 +55,16 @@ class PaperCard extends StatelessWidget {
         scheme.primary.withValues(alpha: 0.25),
         AppRadius.edge,
       ),
-      PaperTone.primary => (
-        scheme.primary,
-        colors.primaryStrong,
-        AppRadius.edge,
-      ),
+      PaperTone.primary => (colors.hero, colors.heroEdge, AppRadius.edge),
       PaperTone.sunken => (colors.surfaceAlt, Colors.transparent, 0.0),
     };
     final br = BorderRadius.circular(radius);
     Widget content = Padding(padding: padding, child: child);
     if (tone == PaperTone.primary) {
       content = DefaultTextStyle.merge(
-        style: TextStyle(color: scheme.onPrimary),
+        style: TextStyle(color: colors.heroForeground),
         child: IconTheme.merge(
-          data: IconThemeData(color: scheme.onPrimary),
+          data: IconThemeData(color: colors.heroForeground),
           child: content,
         ),
       );

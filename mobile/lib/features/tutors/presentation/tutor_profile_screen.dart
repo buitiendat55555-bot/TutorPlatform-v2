@@ -27,6 +27,7 @@ import 'package:tutorplatform/features/tutors/presentation/tutor_controllers.dar
 import 'package:tutorplatform/features/tutors/presentation/widgets/filter_chips.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/next_available.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/rating_stars.dart';
+import 'package:tutorplatform/features/tutors/presentation/widgets/tutor_card.dart';
 import 'package:tutorplatform/features/tutors/presentation/widgets/tutor_labels.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
@@ -177,10 +178,13 @@ class _ProfileBody extends ConsumerWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppAvatar(
-                size: 96,
-                semanticLabel: tutor.fullName,
-                imageUrl: tutor.avatarUrl,
+              Hero(
+                tag: tutorHeroTag(tutor.id),
+                child: AppAvatar(
+                  size: 96,
+                  semanticLabel: tutor.fullName,
+                  imageUrl: tutor.avatarUrl,
+                ),
               ),
               const SizedBox(width: AppSpacing.lg),
               Expanded(

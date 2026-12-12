@@ -33,9 +33,16 @@ class AuthLayout extends StatelessWidget {
     final scheme = theme.colorScheme;
     // Màn thấp (bàn phím mở trên máy nhỏ) ⇒ bỏ minh hoạ cho form đủ chỗ.
     final roomy = MediaQuery.sizeOf(context).height >= 640;
+    // Nền Scaffold = màu tờ giấy để tờ giấy trắng kéo tới đáy màn hình; dải
+    // đầu tự tô màu nền màn hình.
     return Scaffold(
-      appBar: showBack ? AppBar() : null,
+      backgroundColor: scheme.surface,
+      appBar: showBack
+          ? AppBar(backgroundColor: theme.scaffoldBackgroundColor)
+          : null,
+      // Không có AppBar thì dải ô li tràn lên dưới thanh trạng thái.
       body: SafeArea(
+        top: showBack,
         child: Align(
           alignment: Alignment.topCenter,
           child: SingleChildScrollView(
@@ -45,32 +52,38 @@ class AuthLayout extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  NotebookBackground(
-                    margin: AppSpacing.page - 6,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        AppSpacing.page + 4,
-                        showBack ? AppSpacing.sm : AppSpacing.xl,
-                        AppSpacing.page,
-                        AppSpacing.lg,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const BrandLockup(markSize: 36),
-                                if (handNote != null) ...[
-                                  const SizedBox(height: AppSpacing.lg),
-                                  HandNote(handNote!, size: 26),
+                  ColoredBox(
+                    color: theme.scaffoldBackgroundColor,
+                    child: NotebookBackground(
+                      margin: AppSpacing.page - 6,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          AppSpacing.page + 4,
+                          showBack
+                              ? AppSpacing.sm
+                              : AppSpacing.xl +
+                                    MediaQuery.paddingOf(context).top,
+                          AppSpacing.page,
+                          AppSpacing.lg,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const BrandLockup(markSize: 36),
+                                  if (handNote != null) ...[
+                                    const SizedBox(height: AppSpacing.lg),
+                                    HandNote(handNote!, size: 26),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
-                          ),
-                          if (roomy) Illustration(illustration, size: 128),
-                        ],
+                            if (roomy) Illustration(illustration, size: 128),
+                          ],
+                        ),
                       ),
                     ),
                   ),

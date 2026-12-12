@@ -742,6 +742,78 @@ abstract class AppStrings {
   /// **'Hôm nay học gì?'**
   String get discoverGreeting;
 
+  /// No description provided for @homeHello.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào {name},'**
+  String homeHello(String name);
+
+  /// No description provided for @homeHelloGuest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào bạn,'**
+  String get homeHelloGuest;
+
+  /// No description provided for @homeQuickTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học cùng trợ giảng'**
+  String get homeQuickTitle;
+
+  /// No description provided for @homeQuickHomework.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp bài'**
+  String get homeQuickHomework;
+
+  /// No description provided for @homeQuickHomeworkHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý từng bước'**
+  String get homeQuickHomeworkHint;
+
+  /// No description provided for @homeQuickVoice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bằng giọng'**
+  String get homeQuickVoice;
+
+  /// No description provided for @homeQuickVoiceHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nói là hiểu'**
+  String get homeQuickVoiceHint;
+
+  /// No description provided for @homeQuickStudy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ ôn'**
+  String get homeQuickStudy;
+
+  /// No description provided for @homeQuickStudyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quiz, flashcard'**
+  String get homeQuickStudyHint;
+
+  /// No description provided for @homeQuickFocus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tập trung'**
+  String get homeQuickFocus;
+
+  /// No description provided for @homeQuickFocusHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'25 phút trồng cây'**
+  String get homeQuickFocusHint;
+
+  /// No description provided for @aiCardBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạy ngay trên máy, không cần mạng'**
+  String get aiCardBadge;
+
   /// No description provided for @discoverSearchHint.
   ///
   /// In vi, this message translates to:
@@ -3769,8 +3841,14 @@ abstract class AppStrings {
   /// No description provided for @tutorHomeGreeting.
   ///
   /// In vi, this message translates to:
-  /// **'Chào {name}'**
+  /// **'Chào {name},'**
   String tutorHomeGreeting(String name);
+
+  /// No description provided for @tutorHomeNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay dạy gì nào?'**
+  String get tutorHomeNote;
 
   /// No description provided for @tutorHomeProfileApproved.
   ///

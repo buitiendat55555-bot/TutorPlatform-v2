@@ -79,12 +79,20 @@ class MainShell extends ConsumerWidget {
             l10n.navWallet,
             l10n.navAccount,
           ];
+    // [học viên, gia sư]; mục đang chọn dùng bản tô đặc (Đợt 11).
     const icons = [
       [AppIcons.compass, AppIcons.chalkboardTeacher],
       [AppIcons.calendarBlank, AppIcons.calendarBlank],
       [AppIcons.chatCircle, AppIcons.chatCircle],
       [AppIcons.wallet, AppIcons.wallet],
       [AppIcons.userCircle, AppIcons.userCircle],
+    ];
+    const selectedIcons = [
+      [AppIcons.compassFill, AppIcons.chalkboardTeacherFill],
+      [AppIcons.calendarBlankFill, AppIcons.calendarBlankFill],
+      [AppIcons.chatCircleFill, AppIcons.chatCircleFill],
+      [AppIcons.walletFill, AppIcons.walletFill],
+      [AppIcons.userCircleFill, AppIcons.userCircleFill],
     ];
 
     final selected = branches.indexOf(navigationShell.currentIndex);
@@ -97,7 +105,7 @@ class MainShell extends ConsumerWidget {
         // Nhãn tab dài "Khám phá"/"Tài khoản" vỡ ở 360 dp với chữ 1.3x.
         maxScaleFactor: 1.1,
         child: NavigationBar(
-          height: 64,
+          height: 68,
           selectedIndex: selected < 0 ? 0 : selected,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           onDestinationSelected: (i) {
@@ -111,6 +119,7 @@ class MainShell extends ConsumerWidget {
             for (var i = 0; i < branches.length; i++)
               NavigationDestination(
                 icon: Icon(icons[i][isTutor ? 1 : 0]),
+                selectedIcon: Icon(selectedIcons[i][isTutor ? 1 : 0]),
                 label: labels[i],
               ),
           ],

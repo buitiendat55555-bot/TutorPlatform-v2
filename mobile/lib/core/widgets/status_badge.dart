@@ -21,14 +21,18 @@ class StatusBadge extends StatelessWidget {
       BadgeTone.danger => scheme.error,
       BadgeTone.info => scheme.primary,
     };
+    // Đợt 11: viên bo tròn nền nhạt theo tông (vẫn có chấm + chữ, không chỉ
+    // dựa vào màu).
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        border: Border.all(color: scheme.outline),
+        color: tone == BadgeTone.neutral
+            ? colors.surfaceAlt
+            : dot.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
+          horizontal: AppSpacing.sm + 2,
           vertical: AppSpacing.xs,
         ),
         child: Row(
