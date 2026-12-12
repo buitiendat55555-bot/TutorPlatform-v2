@@ -148,7 +148,10 @@ class _PaymentWebViewScreenState extends ConsumerState<PaymentWebViewScreen> {
                 child: build(
                   context,
                   PaymentWebViewConfig(
-                    initialUrl: Uri.parse(args.paymentUrl),
+                    initialUrl: paymentLoadUri(
+                      args.paymentUrl,
+                      apiBase: _apiBase,
+                    ),
                     onNavigationRequest: _onNavigation,
                     onPageStarted: _onPageStarted,
                     onLoaded: () {

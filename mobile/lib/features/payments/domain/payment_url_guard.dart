@@ -94,3 +94,14 @@ PaymentNavDecision decidePaymentNavigation(String raw, {required Uri apiBase}) {
       ? const PaymentNavDecision(PaymentNavKind.allow)
       : const PaymentNavDecision(PaymentNavKind.block);
 }
+
+/// URL để WebView thực sự mở (Đợt 13). Cổng giả lập dev phát URL theo tên
+/// máy chủ của backend (`localhost`), nhưng trên máy ảo `localhost` là chính
+/// máy ảo — WebView báo "Không tải được trang thanh toán". Khi URL là cùng
+/// origin với API qua bí danh loopback, đổi host sang host của API (cùng máy
+/// chủ, cùng cổng). URL khác (VNPay thật) giữ nguyên.
+Uri paymentLoadUri(String raw, {required Uri apiBase}) {
+  final url = Uri.parse(raw.trim());
+  if (url.host == apiBase.host) return url;
+  return _sameOrigin(url, apiBase) ? url.replace(host: apiBase.host) : url;
+}
