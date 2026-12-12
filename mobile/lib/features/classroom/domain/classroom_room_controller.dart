@@ -120,6 +120,13 @@ class ClassroomRoomController extends ChangeNotifier {
   DateTime? get lastLectureAt => _lastLectureAt;
   DateTime? _lastLectureAt;
 
+  /// Các đoạn lời giảng đã chép nhận được từ lúc vào phòng (Đợt 12: khung
+  /// "lời giảng trực tiếp"), cũ trước mới sau, giữ tối đa [maxLectureLines].
+  List<String> get lectureLines => List.unmodifiable(_lectureLines);
+  final List<String> _lectureLines = [];
+
+  static const int maxLectureLines = 40;
+
   /// Có lời giảng trong [window] gần nhất (mặc định 3 phút, khớp server).
   bool hasRecentLecture([Duration window = const Duration(minutes: 3)]) {
     final at = _lastLectureAt;
@@ -196,6 +203,8 @@ class ClassroomRoomController extends ChangeNotifier {
       final text = e['text'];
       if (text is String && text.trim().isNotEmpty) {
         _lastLectureAt = _now();
+        _lectureLines.add(text.trim());
+        if (_lectureLines.length > maxLectureLines) _lectureLines.removeAt(0);
         _notify();
       }
     });

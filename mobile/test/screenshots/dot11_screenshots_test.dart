@@ -709,6 +709,23 @@ void main() {
       final h = await room(tester, role: 'Tutor');
       await openClassTool(tester, 'Ghi lời giảng');
       await pumpFrames(tester);
+      // Đợt 12: khung lời giảng trực tiếp có câu đã chép.
+      for (final (i, text) in const [
+        'Hôm nay mình ôn phương trình bậc hai ax² + bx + c = 0.',
+        'Bước đầu tiên là tính Δ = b² − 4ac.',
+        'Nếu Δ > 0 thì phương trình có hai nghiệm phân biệt.',
+      ].indexed) {
+        h.hub.emit('LectureSegmentAdded', [
+          {
+            'id': 'seg-$i',
+            'sessionId': 's-1',
+            'startedAt': '2030-01-07T12:00:00Z',
+            'endedAt': '2030-01-07T12:00:15Z',
+            'text': text,
+          },
+        ]);
+      }
+      await pumpFrames(tester);
       h.hub.emit('ReactionReceived', [_reaction('slow_down')]);
       await pumpFrames(tester, 3);
       await shot('16-phong-hoc-loi-giang');

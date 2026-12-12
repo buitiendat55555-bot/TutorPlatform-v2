@@ -7557,6 +7557,30 @@ abstract class AppStrings {
   /// **'Dừng ghi lời giảng'**
   String get lectureRecordStop;
 
+  /// No description provided for @liveTranscriptTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ghi lời giảng'**
+  String get liveTranscriptTitle;
+
+  /// No description provided for @liveTranscriptWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ câu đầu tiên… (máy chủ chép mỗi khúc ~15 giây)'**
+  String get liveTranscriptWaiting;
+
+  /// No description provided for @liveTranscriptExpand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lời giảng trực tiếp'**
+  String get liveTranscriptExpand;
+
+  /// No description provided for @liveTranscriptCollapse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu gọn lời giảng'**
+  String get liveTranscriptCollapse;
+
   /// No description provided for @lectureRecordingBanner.
   ///
   /// In vi, this message translates to:

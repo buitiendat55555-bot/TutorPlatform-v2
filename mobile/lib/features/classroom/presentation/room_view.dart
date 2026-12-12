@@ -33,6 +33,7 @@ import 'package:tutorplatform/features/classroom/presentation/widgets/break_time
 import 'package:tutorplatform/features/classroom/presentation/widgets/classroom_assistant_sheet.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/group_video_grid.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/live_quiz_widgets.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/live_transcript_panel.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/reaction_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/whiteboard_view.dart';
@@ -1104,7 +1105,24 @@ class _Banners extends ConsumerWidget {
     final tutorLectureNotice =
         (lecture?.recording ?? false) && (usingSample || lecture!.micSilent);
     if (room.lectureRecording && !tutorLectureNotice) {
-      items.add(banner(l10n.lectureRecordingBanner, recording: true));
+      // Đợt 12: khung lời giảng trực tiếp (thu gọn được) thay dải chữ đỏ.
+      items.add(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            0,
+          ),
+          child: LiveTranscriptPanel(
+            lines: room.lectureLines,
+            privacyNote: l10n.lectureRecordingBanner,
+            recDot: const _RecDot(),
+            // Mở sẵn: lời nhắc riêng tư luôn hiện khi bắt đầu ghi.
+            initiallyExpanded: true,
+          ),
+        ),
+      );
     }
     if (lecture?.retrying ?? false) {
       items.add(banner(l10n.lectureRetrying, warn: true));

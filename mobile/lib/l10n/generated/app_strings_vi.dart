@@ -4280,6 +4280,19 @@ class AppStringsVi extends AppStrings {
   String get lectureRecordStop => 'Dừng ghi lời giảng';
 
   @override
+  String get liveTranscriptTitle => 'Đang ghi lời giảng';
+
+  @override
+  String get liveTranscriptWaiting =>
+      'Chờ câu đầu tiên… (máy chủ chép mỗi khúc ~15 giây)';
+
+  @override
+  String get liveTranscriptExpand => 'Mở lời giảng trực tiếp';
+
+  @override
+  String get liveTranscriptCollapse => 'Thu gọn lời giảng';
+
+  @override
   String get lectureRecordingBanner =>
       'Đang ghi lời giảng — chỉ giọng gia sư, chép thành chữ trên máy chủ của lớp, không lưu âm thanh.';
 

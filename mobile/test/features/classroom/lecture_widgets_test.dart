@@ -267,6 +267,58 @@ void main() {
       expect(find.text(_banner), findsOneWidget);
     });
 
+    testApp(
+      'Đợt 12: lời giảng trực tiếp hiện từng câu, thu gọn còn câu mới nhất',
+      (tester) async {
+        final h = ClassroomHarness();
+        h.consent.ids.add('s-1');
+        await _enterRoom(tester, h);
+        recording(h);
+        await pumpFrames(tester);
+        expect(find.textContaining('Chờ câu đầu tiên'), findsOneWidget);
+
+        for (final (i, text) in const [
+          'Hôm nay ta học phương trình bậc hai.',
+          'Tính delta bằng b bình phương trừ bốn a c.',
+        ].indexed) {
+          h.hub.emit('LectureSegmentAdded', [
+            {
+              'id': 'seg-$i',
+              'sessionId': 's-1',
+              'startedAt': '2030-01-07T12:00:00Z',
+              'endedAt': '2030-01-07T12:00:15Z',
+              'text': text,
+            },
+          ]);
+          await pumpFrames(tester);
+        }
+        expect(
+          find.text('Hôm nay ta học phương trình bậc hai.'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Tính delta bằng b bình phương trừ bốn a c.'),
+          findsOneWidget,
+        );
+        expect(find.text(_banner), findsOneWidget);
+
+        // Thu gọn: còn tiêu đề + câu mới nhất, ẩn lời nhắc và câu cũ.
+        await tester.tap(find.bySemanticsLabel(RegExp('^Thu gọn lời giảng')));
+        await pumpFrames(tester);
+        expect(find.text(_banner), findsNothing);
+        expect(find.text('Hôm nay ta học phương trình bậc hai.'), findsNothing);
+        expect(
+          find.text('Tính delta bằng b bình phương trừ bốn a c.'),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.bySemanticsLabel(RegExp('^Mở lời giảng trực tiếp')),
+        );
+        await pumpFrames(tester);
+        expect(find.text(_banner), findsOneWidget);
+      },
+    );
+
     testApp('chọn Rời lớp ⇒ rời phòng, không ghi nhớ', (tester) async {
       final h = ClassroomHarness();
       await _enterRoom(tester, h);
