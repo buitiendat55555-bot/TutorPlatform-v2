@@ -7647,11 +7647,11 @@ abstract class AppStrings {
   /// **'Thành viên lớp'**
   String get groupMemberUnknown;
 
-  /// No description provided for @groupRoomTitle.
+  /// No description provided for @groupRoomPeople.
   ///
   /// In vi, this message translates to:
-  /// **'{title} · {count} người'**
-  String groupRoomTitle(String title, int count);
+  /// **'{count} người'**
+  String groupRoomPeople(int count);
 
   /// No description provided for @groupTileCameraOff.
   ///

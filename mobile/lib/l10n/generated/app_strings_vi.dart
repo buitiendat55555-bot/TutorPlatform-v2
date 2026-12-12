@@ -4334,8 +4334,8 @@ class AppStringsVi extends AppStrings {
   String get groupMemberUnknown => 'Thành viên lớp';
 
   @override
-  String groupRoomTitle(String title, int count) {
-    return '$title · $count người';
+  String groupRoomPeople(int count) {
+    return '$count người';
   }
 
   @override

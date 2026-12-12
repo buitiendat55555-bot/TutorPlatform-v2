@@ -46,7 +46,9 @@ void main() {
     final h = ClassroomHarness(role: 'Tutor', group: true);
     await _enterRoom(tester, h);
 
-    expect(find.textContaining('Ôn tập phương trình'), findsOneWidget);
+    // Đợt 12: tên lớp chiếm trọn dòng tiêu đề, số người ở dòng phụ.
+    expect(find.text('Ôn tập phương trình'), findsOneWidget);
+    expect(find.textContaining('· 3 người ·'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Trần Lan')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Lê Minh')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Bạn')), findsOneWidget);

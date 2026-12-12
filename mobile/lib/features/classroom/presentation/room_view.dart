@@ -618,10 +618,7 @@ class _RoomViewState extends ConsumerState<RoomView>
           children: [
             Text(
               info.isGroup
-                  ? l10n.groupRoomTitle(
-                      info.groupTitle ?? info.subjectName,
-                      _room.peers.length + 1,
-                    )
+                  ? info.groupTitle ?? info.subjectName
                   : l10n.classroomTitleLine(
                       info.subjectName,
                       info.counterpartName,
@@ -635,9 +632,17 @@ class _RoomViewState extends ConsumerState<RoomView>
                 final left = minutes >= 0
                     ? l10n.classroomRemaining(minutes)
                     : l10n.classroomOvertime(-minutes);
+                // Đợt 12: số người ở dòng phụ để tên lớp nhóm có trọn dòng
+                // tiêu đề (trước đây "Ôn tập phương trình · 4 ng…").
                 return Text(
-                  '${formatTime(info.startsAt)} – ${formatTime(info.endsAt)}'
-                  ' · $left',
+                  [
+                    '${formatTime(info.startsAt)} – ${formatTime(info.endsAt)}',
+                    if (info.isGroup)
+                      l10n.groupRoomPeople(_room.peers.length + 1),
+                    left,
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: context.appColors.muted,
                   ),
