@@ -62,10 +62,13 @@ class LobbyView extends ConsumerWidget {
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   children: [
                     Text(
-                      l10n.classroomTitleLine(
-                        info.subjectName,
-                        info.counterpartName,
-                      ),
+                      // Lớp nhóm: tên lớp như trong phòng (Đợt 12).
+                      info.isGroup
+                          ? info.groupTitle ?? info.subjectName
+                          : l10n.classroomTitleLine(
+                              info.subjectName,
+                              info.counterpartName,
+                            ),
                       style: theme.textTheme.titleLarge,
                     ),
                     const SizedBox(height: AppSpacing.xs),

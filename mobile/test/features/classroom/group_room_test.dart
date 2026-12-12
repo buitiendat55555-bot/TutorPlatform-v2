@@ -42,6 +42,23 @@ Map<String, Object?> _reaction(String from, String kind, {String? target}) => {
 };
 
 void main() {
+  testApp('Đợt 12: sảnh lớp nhóm ghi tên lớp, không ghi tên một học viên', (
+    tester,
+  ) async {
+    final h = ClassroomHarness(role: 'Tutor', group: true);
+    await pumpApp(
+      tester,
+      backend: h.backend,
+      location: '/phong-hoc/s-1',
+      extra: h.overrides,
+      settle: false,
+    );
+    await pumpFrames(tester);
+    expect(find.text('Sảnh phòng học'), findsOneWidget);
+    expect(find.text('Ôn tập phương trình'), findsOneWidget);
+    expect(find.text('Toán · Nguyễn Thị Hoa'), findsNothing);
+  });
+
   testApp('gia sư: lưới video đủ người, nhiều học viên giơ tay, hạ đúng một', (
     tester,
   ) async {
