@@ -259,6 +259,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ai/homework/hints/progress/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tiến trình xin gợi ý (Đợt 10): stage Queued|Planning|Verifying|Writing|Done|Failed, elapsedMs, stageElapsedMs, fastMode. App gửi progressId trong POST /homework/hints rồi đọc ở đây. Của người khác/hết hạn => 404 ai.homework_progress_not_found. */
+        get: operations["GetHomeworkHintsProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ai/conversations": {
         parameters: {
             query?: never;
@@ -3392,12 +3409,24 @@ export interface components {
         };
         HomeworkHintsRequest: {
             problem: null | string;
+            /** Format: uuid */
+            progressId?: null | string;
         };
         HomeworkPhotoDto: {
             problem: string;
             /** Format: int64 */
             durationMs: number | string;
         };
+        HomeworkProgressDto: {
+            stage: components["schemas"]["HomeworkStage"];
+            /** Format: int64 */
+            elapsedMs: number | string;
+            /** Format: int64 */
+            stageElapsedMs: number | string;
+            fastMode: boolean;
+        };
+        /** @enum {unknown} */
+        HomeworkStage: "Queued" | "Planning" | "Verifying" | "Writing" | "Done" | "Failed";
         HomeworkStepDto: {
             title: string;
             hint: string;
@@ -4201,6 +4230,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /** @default false */
+            fastMode: boolean;
         };
         /** @enum {unknown} */
         SessionReviewStep: "Queued" | "Reading" | "Flashcards" | "Quiz" | "Done" | "Failed";
@@ -5296,6 +5327,55 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetHomeworkHintsProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkProgressDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
