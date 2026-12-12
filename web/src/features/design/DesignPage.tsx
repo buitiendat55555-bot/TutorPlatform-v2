@@ -82,6 +82,9 @@ const COLOR_TOKENS = [
   'success',
   'warning',
   'danger',
+  'ink',
+  'grid-line',
+  'margin-line',
 ] as const
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -124,8 +127,8 @@ export function DesignPage() {
 
       <Section title={t.sections.type}>
         <div className="flex max-w-[70ch] flex-col gap-4">
-          <p className="font-serif text-4xl font-semibold">{t.typeSamples.display}</p>
-          <p className="font-serif text-2xl font-semibold">{t.typeSamples.heading}</p>
+          <p className="font-display text-4xl font-extrabold">{t.typeSamples.display}</p>
+          <p className="font-display text-2xl font-extrabold">{t.typeSamples.heading}</p>
           <p className="text-base">{t.typeSamples.body}</p>
           <p className="text-sm text-muted-foreground">{t.typeSamples.small}</p>
           <p className="text-xl tabular-nums">

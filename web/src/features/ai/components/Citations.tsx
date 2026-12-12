@@ -47,7 +47,7 @@ function ChunkBody({ citation }: { citation: CitationRef }) {
   return (
     <div className="flex min-h-0 flex-col gap-4">
       <div>
-        <p className="font-serif text-base font-semibold break-words text-foreground">
+        <p className="font-display text-base font-bold break-words text-foreground">
           {chunk.data?.documentTitle ?? citation.title}
         </p>
         <p className="mt-1 text-sm text-muted-foreground">{label}</p>

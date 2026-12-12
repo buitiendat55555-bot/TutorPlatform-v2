@@ -17,7 +17,7 @@ const t = strings.ai.assistant
 function Question({ text }: { text: string }) {
   if (!text) return null
   return (
-    <h3 className="max-w-[70ch] border-l-2 border-primary pl-3 font-serif text-lg font-semibold break-words whitespace-pre-wrap text-foreground">
+    <h3 className="max-w-[70ch] border-l-2 border-primary pl-3 font-display text-lg font-bold break-words whitespace-pre-wrap text-foreground">
       {text}
     </h3>
   )

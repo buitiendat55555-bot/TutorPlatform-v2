@@ -60,7 +60,7 @@ function WithdrawalRow({ w, onCancel }: { w: Withdrawal; onCancel: (w: Withdrawa
     <li className="flex flex-col gap-3 border-b border-border p-4 last:border-b-0 sm:flex-row sm:items-start sm:justify-between sm:px-5">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Money value={w.amount} className="font-serif text-lg font-semibold text-foreground" />
+          <Money value={w.amount} className="font-display text-lg font-bold text-foreground" />
           <StatusBadge tone={WITHDRAWAL_TONE[w.status]}>{t.status[w.status]}</StatusBadge>
         </div>
         <p className="mt-1 text-sm break-words text-muted-foreground">

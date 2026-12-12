@@ -45,7 +45,7 @@ export function LevelCard({ progress: p }: { progress: LevelProgress }) {
             </p>
             <h2
               id="level-title"
-              className="mt-2 font-serif text-3xl font-semibold text-foreground md:text-4xl"
+              className="mt-2 font-display text-3xl font-extrabold text-foreground md:text-4xl"
             >
               {format(t.value, { level: p.level })}
             </h2>

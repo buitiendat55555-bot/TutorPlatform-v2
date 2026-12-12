@@ -15,7 +15,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <aside className="hidden flex-col justify-between gap-10 rounded-card bg-primary-soft p-10 lg:col-span-7 lg:flex">
         <DeskIllustration />
         <figure className="max-w-[46ch]">
-          <blockquote className="font-serif text-xl leading-snug text-foreground italic">
+          <blockquote className="font-hand text-xl leading-snug text-foreground">
             {a.quote}
           </blockquote>
           <figcaption className="mt-4 text-sm text-foreground/75">{a.caption}</figcaption>
@@ -28,7 +28,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 export function AuthHeading({ title, description }: { title: string; description?: string }) {
   return (
     <div>
-      <h1 className="text-3xl font-semibold text-foreground">{title}</h1>
+      <h1 className="text-3xl font-extrabold text-foreground">{title}</h1>
       {description && <p className="mt-3 text-base text-muted-foreground">{description}</p>}
     </div>
   )

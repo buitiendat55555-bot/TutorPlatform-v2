@@ -16,7 +16,7 @@ export function StatusPage({ eyebrow, title, body, actions }: StatusPageProps) {
           <span aria-hidden="true" className="h-px w-8 bg-highlight" />
           {eyebrow}
         </p>
-        <h1 className="mt-5 text-3xl font-semibold text-foreground">{title}</h1>
+        <h1 className="mt-5 text-3xl font-extrabold text-foreground">{title}</h1>
         <p className="mt-4 text-lg text-muted-foreground">{body}</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">{actions}</div>
       </div>

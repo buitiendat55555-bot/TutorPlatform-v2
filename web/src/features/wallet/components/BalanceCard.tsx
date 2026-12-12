@@ -83,7 +83,7 @@ export function BalanceCard({ wallet, action }: { wallet: Wallet; action?: React
           </p>
           <p
             aria-live="polite"
-            className="mt-2 font-serif text-3xl font-semibold text-foreground md:text-4xl"
+            className="mt-2 font-display text-3xl font-extrabold text-foreground md:text-4xl"
           >
             <Money value={available} />
           </p>

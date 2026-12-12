@@ -74,7 +74,7 @@ export function MatchSummary({
             outcome === 'win' || outcome === 'winByForfeit' ? 'text-highlight' : 'text-primary',
           )}
         />
-        <h2 className="font-serif text-3xl font-semibold text-foreground md:text-4xl">
+        <h2 className="font-display text-3xl font-extrabold text-foreground md:text-4xl">
           {TITLES[outcome]}
         </h2>
         <p className="max-w-[60ch] text-base text-muted-foreground">
@@ -119,7 +119,7 @@ export function MatchSummary({
                     total: questionCount,
                   })}
                 </td>
-                <td className="px-4 py-3 text-right font-serif text-xl font-semibold text-foreground tabular-nums">
+                <td className="px-4 py-3 text-right font-display text-xl font-extrabold text-foreground tabular-nums">
                   {format(t.score, { score: formatNumber(Number(p.score)) })}
                 </td>
               </tr>

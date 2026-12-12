@@ -31,7 +31,7 @@ export function StatTiles({ summary }: { summary: FinanceSummary | undefined }) 
           <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             {t[k]}
           </dt>
-          <dd className="font-serif text-xl font-semibold text-foreground sm:text-2xl">
+          <dd className="font-display text-xl font-extrabold text-foreground sm:text-2xl">
             {summary ? <Money value={summary[k]} /> : <Skeleton className="h-8 w-28" />}
           </dd>
         </div>

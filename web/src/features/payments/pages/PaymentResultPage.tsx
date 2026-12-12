@@ -51,7 +51,7 @@ export function PaymentResultPage() {
   } else if (query.isError) {
     content = (
       <div className="flex max-w-xl flex-col gap-4">
-        <h1 className="text-2xl font-semibold text-foreground">{t.errorTitle}</h1>
+        <h1 className="text-2xl font-extrabold text-foreground">{t.errorTitle}</h1>
         <ErrorState error={query.error} onRetry={() => query.refetch()} />
       </div>
     )
@@ -66,7 +66,7 @@ export function PaymentResultPage() {
           aria-hidden="true"
           className="text-primary motion-safe:animate-spin"
         />
-        <h1 className="text-2xl font-semibold text-foreground">{t.pendingTitle}</h1>
+        <h1 className="text-2xl font-extrabold text-foreground">{t.pendingTitle}</h1>
         <p className="text-muted-foreground">{t.pendingBody}</p>
       </section>
     )

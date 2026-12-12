@@ -8,36 +8,46 @@ import { describe, expect, it } from 'vitest'
 const tokensCss = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8')
 
 /**
- * Bảng màu bắt buộc của skill `ui-design-system` (mục 3), theo tên token web (quy ước shadcn/ui):
- * "muted" của skill (chữ phụ) là `muted-foreground`, "accent" của skill (cam đất nung) là `highlight`.
- * Mobile kiểm cùng giá trị màu này.
+ * Bảng màu nhận diện "Vở ô li" (ADR 0026, skill `ui-design-system` mục 3), theo tên token web (quy ước
+ * shadcn/ui). Nguồn sự thật: mobile/lib/core/theme/app_colors.dart — "muted" của app (chữ phụ) là
+ * `muted-foreground`, "surfaceAlt" là `muted`, "accent" (vàng mai) là `highlight`.
  */
 const SKILL_LIGHT = {
-  background: '#fbf8f3',
+  background: '#f4f6f3',
   surface: '#ffffff',
-  foreground: '#1b1f23',
-  'muted-foreground': '#6b6560',
-  border: '#e8e1d6',
-  primary: '#0f5c4d',
-  'primary-soft': '#e3efeb',
-  highlight: '#e07a3f',
-  success: '#2f7d4f',
-  warning: '#b7791f',
-  danger: '#b42318',
+  foreground: '#14201b',
+  muted: '#eaefeb',
+  'muted-foreground': '#566660',
+  border: '#dae2dd',
+  primary: '#0b6b55',
+  'primary-foreground': '#ffffff',
+  'primary-soft': '#ddf0e8',
+  highlight: '#f5b300',
+  success: '#1f7a4a',
+  warning: '#a0600a',
+  danger: '#c2352b',
+  ink: '#5b3fc4',
+  'grid-line': '#e2e0f0',
+  'margin-line': '#f0b9b0',
 }
 
 const SKILL_DARK = {
-  background: '#14171a',
-  surface: '#1c2024',
-  foreground: '#ece7df',
-  'muted-foreground': '#a8a29a',
-  border: '#2c3238',
-  primary: '#3fb59a',
-  'primary-soft': '#183a33',
-  highlight: '#f0935c',
-  success: '#5cc489',
-  warning: '#e3a845',
-  danger: '#f06a5d',
+  background: '#0e1613',
+  surface: '#15201c',
+  foreground: '#e8efea',
+  muted: '#1c2a25',
+  'muted-foreground': '#9aaca4',
+  border: '#26372f',
+  primary: '#4ccfa5',
+  'primary-foreground': '#04201a',
+  'primary-soft': '#173a30',
+  highlight: '#ffce4a',
+  success: '#5cd08e',
+  warning: '#f0b44c',
+  danger: '#ff7a6b',
+  ink: '#b7a4ff',
+  'grid-line': '#1d2b26',
+  'margin-line': '#4b2c2a',
 }
 
 /** Lấy nội dung khối `{ ... }` ngay sau selector (khối không lồng nhau). */
@@ -79,11 +89,6 @@ describe('tokens.css', () => {
   it('tối ép bằng data-theme/.dark giống hệt tối theo hệ điều hành (hai khối khai báo trùng không được lệch nhau)', () => {
     expect(forcedDarkVars).toEqual(systemDarkVars)
   })
-
-  it('chữ trên nền primary là trắng ở chế độ sáng và nền tối ở chế độ tối (khớp onPrimary của mobile)', () => {
-    expect(lightVars['primary-foreground']).toBe('#ffffff')
-    expect(systemDarkVars['primary-foreground']).toBe(SKILL_DARK.background)
-  })
 })
 
 /** Tỉ lệ tương phản WCAG giữa hai màu hex #rrggbb. */
@@ -109,6 +114,30 @@ describe('tokens.css — quy ước tên shadcn/ui', () => {
     expect(bg).toBeDefined()
     expect(fg).toBeDefined()
     expect(contrast(fg!, bg!)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each([
+    ['sáng', lightVars],
+    ['tối', systemDarkVars],
+  ])('chế độ %s: chữ và chữ trạng thái đạt AA (≥ 4.5:1) trên nền trang và nền thẻ', (_, vars) => {
+    for (const fg of [
+      'foreground',
+      'muted-foreground',
+      'primary',
+      'success',
+      'warning',
+      'danger',
+    ]) {
+      for (const bg of ['background', 'surface']) {
+        expect(contrast(vars[fg]!, vars[bg]!), `${fg} trên ${bg}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+    expect(contrast(vars['primary-foreground']!, vars['primary']!)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('vàng mai (highlight) không đủ tương phản làm chữ trên nền sáng — chỉ dùng làm nền/icon/vạch', () => {
+    // Nếu test này đổi kết quả thì xem lại quy ước "không làm màu chữ" trong tokens.css và skill.
+    expect(contrast(lightVars['highlight']!, lightVars['surface']!)).toBeLessThan(3)
   })
 
   it('khai báo đủ biến bí danh shadcn trong :root', () => {

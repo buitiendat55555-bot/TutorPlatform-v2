@@ -63,7 +63,7 @@ function EndedScreen({
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-start justify-center gap-4 px-6">
       <FlagCheckeredIcon size={40} aria-hidden="true" className="text-primary" />
-      <h1 className="text-3xl font-semibold">{title}</h1>
+      <h1 className="text-3xl font-extrabold">{title}</h1>
       <p className="text-muted-foreground">{body}</p>
       <Button asChild>
         <Link to={homeFor(role)}>{t.ended.back}</Link>

@@ -3,19 +3,12 @@
 @import './tokens.css';
 
 /*
- * Ký hiệu ₫ trong chữ serif: glyph ₫ của Lora (đ gạch chân đậm) lấn át con số ở cỡ lớn, nên họ
- * `TP Dong` chỉ phủ U+20AB (và U+00A0 đứng trước nó) bằng Be Vietnam Pro (tự host) và đứng đầu
- * `--font-serif`.
+ * Tiêu đề (nhận diện "Vở ô li", ADR 0026): cùng họ Be Vietnam Pro với thân bài, giãn chữ âm nhẹ.
+ * Độ đậm đặt bằng lớp riêng ở nơi dùng (font-extrabold cho cỡ ≥ xl, font-bold cho cỡ nhỏ hơn).
  */
-@font-face {
-  font-family: 'TP Dong';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-500-normal.woff2')
-    format('woff2');
-  /* U+00A0: khoảng trắng không ngắt giữa số và ₫ — tnum của Lora làm nó rộng bằng một chữ số. */
-  unicode-range: U+00A0, U+20AB;
+@utility font-display {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
 }
 
 /*
@@ -51,9 +44,8 @@
   h1,
   h2,
   h3 {
-    @apply font-serif;
     line-height: 1.15;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 

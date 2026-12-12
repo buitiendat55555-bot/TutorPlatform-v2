@@ -285,8 +285,7 @@ export function SearchPage() {
             <h2
               id="results-title"
               aria-live="polite"
-              // Không dùng tabular-nums: tính năng tnum của Lora đổi cả khoảng trắng sang bề rộng chữ số
-              // nên chữ trong tiêu đề bị giãn ("12  gia  sư").
+              // Tiêu đề chữ thường, không cần tabular-nums (số không nhảy cột như bảng/đồng hồ).
               className="text-xl font-semibold text-foreground"
             >
               {total !== undefined && !error ? format(t.resultCount, { count: total }) : t.results}

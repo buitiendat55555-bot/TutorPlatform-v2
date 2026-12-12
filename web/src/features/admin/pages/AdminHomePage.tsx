@@ -41,7 +41,7 @@ function TodoRow({ label, to, query }: Todo) {
           ) : (
             <span
               className={cn(
-                'font-serif text-2xl leading-none font-semibold tabular-nums',
+                'font-display text-2xl leading-none font-extrabold tabular-nums',
                 count ? 'text-foreground' : 'text-muted-foreground',
               )}
             >

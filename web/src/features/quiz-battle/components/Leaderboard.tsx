@@ -87,7 +87,7 @@ export function Leaderboard() {
               >
                 <td
                   className={cn(
-                    'py-3 pr-2 pl-1 font-serif text-lg font-semibold tabular-nums',
+                    'py-3 pr-2 pl-1 font-display text-lg font-bold tabular-nums',
                     Number(e.rank) <= 3 ? 'text-primary' : 'text-muted-foreground',
                   )}
                 >
@@ -126,7 +126,7 @@ export function Leaderboard() {
       aria-labelledby="qb-leaderboard"
       className="rounded-card border border-border bg-surface p-5"
     >
-      <h2 id="qb-leaderboard" className="font-serif text-xl font-semibold text-foreground">
+      <h2 id="qb-leaderboard" className="font-display text-xl font-extrabold text-foreground">
         {t.title}
       </h2>
       <Tabs

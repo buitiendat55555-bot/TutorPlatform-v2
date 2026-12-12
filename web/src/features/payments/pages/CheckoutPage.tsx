@@ -213,7 +213,7 @@ export function CheckoutPage() {
             </div>
           )}
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-3 font-serif text-xl font-semibold text-foreground">
+            <legend className="mb-3 font-display text-xl font-extrabold text-foreground">
               {t.methodLegend}
             </legend>
             <RadioGroup

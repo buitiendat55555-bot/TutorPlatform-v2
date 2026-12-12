@@ -96,7 +96,7 @@ function Price({ tutor, size = 'md' }: { tutor: TutorSummary; size?: 'md' | 'lg'
       <Money
         value={tutor.hourlyRate}
         className={cn(
-          'font-serif font-semibold text-foreground',
+          'font-display font-bold text-foreground',
           size === 'lg' ? 'text-2xl' : 'text-xl',
         )}
       />

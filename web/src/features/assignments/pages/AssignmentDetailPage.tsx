@@ -129,7 +129,7 @@ function ScoreCard({ a, isTutor }: { a: Assignment; isTutor: boolean }) {
         ) : (
           <>
             <p className="flex items-baseline gap-1.5 text-foreground tabular-nums">
-              <span className="font-serif text-4xl font-semibold">
+              <span className="font-display text-4xl font-extrabold">
                 {format(t.scoreValue, { score: formatDecimal(final) })}
               </span>
               <span className="text-base text-muted-foreground">

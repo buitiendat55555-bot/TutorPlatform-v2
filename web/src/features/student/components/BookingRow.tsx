@@ -45,7 +45,7 @@ export function DateTile({ value, muted = false }: { value: string | null; muted
       >
         {shortWeekday(p.weekday)}
       </span>
-      <span className="mt-1.5 font-serif text-2xl font-semibold tabular-nums">{p.day}</span>
+      <span className="mt-1.5 font-display text-2xl font-extrabold tabular-nums">{p.day}</span>
       <span className="mt-1 text-xs text-muted-foreground tabular-nums">
         {format(t.bookings.monthShort, { month: p.month })}
       </span>

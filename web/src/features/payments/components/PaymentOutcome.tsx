@@ -49,7 +49,7 @@ export function PaymentOutcome({
       <div aria-hidden="true" className={cn('-mx-5 mb-2 h-1 sm:-mx-8 sm:mb-3', bars[tone])} />
       {icons[tone]}
       <div>
-        <h1 id="outcome-title" className="text-2xl font-semibold text-foreground md:text-3xl">
+        <h1 id="outcome-title" className="text-2xl font-extrabold text-foreground md:text-3xl">
           {title}
         </h1>
         <p className="mt-3 text-foreground">{body}</p>

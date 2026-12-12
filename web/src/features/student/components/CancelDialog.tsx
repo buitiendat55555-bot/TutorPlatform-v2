@@ -91,7 +91,7 @@ export function CancelDialog({
           <div className="grid gap-1 rounded-card border border-border p-4 text-sm">
             <dl className="flex items-baseline justify-between gap-4">
               <dt className="text-muted-foreground">{t.refund}</dt>
-              <dd className="font-serif text-xl font-semibold text-foreground">
+              <dd className="font-display text-xl font-extrabold text-foreground">
                 <Money value={quote.refund} />
               </dd>
             </dl>

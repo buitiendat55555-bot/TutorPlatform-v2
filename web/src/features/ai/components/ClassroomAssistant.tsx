@@ -227,7 +227,7 @@ export function ClassroomAssistant({
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h2
               id="classroom-ai-title"
-              className="font-serif text-lg font-semibold tracking-tight text-foreground"
+              className="font-display text-lg font-bold tracking-tight text-foreground"
             >
               {t.title}
             </h2>

@@ -71,7 +71,7 @@ export function WaitingRoom({
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <h2 className="font-serif text-2xl font-semibold text-foreground md:text-3xl">
+        <h2 className="font-display text-2xl font-extrabold text-foreground md:text-3xl">
           {t.waiting.title}
         </h2>
         <p className="max-w-[60ch] text-muted-foreground">

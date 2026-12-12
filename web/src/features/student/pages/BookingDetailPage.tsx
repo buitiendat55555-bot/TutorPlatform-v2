@@ -281,7 +281,7 @@ export function BookingDetailPage() {
                     <dt className="text-sm text-muted-foreground">
                       {money.discount > 0 ? strings.coupons.summary.payable : d.total}
                     </dt>
-                    <dd className="font-serif text-2xl font-semibold text-foreground">
+                    <dd className="font-display text-2xl font-extrabold text-foreground">
                       <Money value={money.total} />
                     </dd>
                   </div>

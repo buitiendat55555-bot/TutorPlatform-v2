@@ -125,7 +125,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('font-serif text-xl font-semibold text-foreground', className)}
+      className={cn('font-display text-xl font-extrabold text-foreground', className)}
       {...props}
     />
   )

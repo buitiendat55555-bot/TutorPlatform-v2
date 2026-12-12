@@ -97,7 +97,7 @@ export function QuizPlayer({
 
       <fieldset className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5">
         <legend className="sr-only">{format(t.optionsLabel, { index: current + 1 })}</legend>
-        <p className="font-serif text-xl leading-snug font-semibold text-foreground md:text-[22px]">
+        <p className="font-display text-xl leading-snug font-extrabold text-foreground md:text-[22px]">
           {q.question}
         </p>
         <div
@@ -197,7 +197,7 @@ export function QuizResult({
         <h2 className="font-sans text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {t.resultTitle}
         </h2>
-        <p className="mt-1 font-serif text-3xl font-semibold text-foreground sm:text-4xl">
+        <p className="mt-1 font-display text-3xl font-extrabold text-foreground sm:text-4xl">
           {format(t.score, { score: Number(attempt.score), total: Number(attempt.total) })}
         </p>
       </div>
