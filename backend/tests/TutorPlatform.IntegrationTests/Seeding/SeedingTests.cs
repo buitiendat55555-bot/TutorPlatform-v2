@@ -644,6 +644,48 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Demo_Dot12_LedgerJournalsDatedByPaymentAndPayout_BalancesFollowThatOrder()
+    {
+        await Factory.SeedReferenceDataAsync();
+        await RunDemoAsync(FullDemo);
+        var now = Factory.Time.GetUtcNow();
+
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var releases = await db
+            .Journals.AsNoTracking()
+            .Where(j => j.Type == JournalType.Release)
+            .ToListAsync(Ct);
+        releases.ShouldNotBeEmpty();
+        // Giải ngân của các buổi đã xong ghi ngày cửa sổ khiếu nại hết hạn, không phải giờ chạy seed.
+        releases.ShouldAllBe(j => j.CreatedAt < now);
+
+        var entries = await (
+            from e in db.LedgerEntries.AsNoTracking()
+            join j in db.Journals.AsNoTracking() on e.JournalId equals j.Id
+            select new
+            {
+                e.AccountId,
+                e.Amount,
+                e.BalanceAfter,
+                j.CreatedAt,
+                e.Id,
+            }
+        ).ToListAsync(Ct);
+        // Bút toán lùi ngày (trước giờ seed) là phần đầu sổ của mỗi tài khoản: sắp theo ngày thì số dư cộng dồn từ 0.
+        // (Bút toán ghi đúng giờ seed trùng giờ nhau nên không xét thứ tự.)
+        foreach (var account in entries.Where(e => e.CreatedAt < now).GroupBy(e => e.AccountId))
+        {
+            var balance = 0m;
+            foreach (var entry in account.OrderBy(e => e.CreatedAt))
+            {
+                balance += entry.Amount;
+                entry.BalanceAfter.ShouldBe(balance);
+            }
+        }
+    }
+
+    [Fact]
     public async Task Demo_SeedsAiNotesQuizAndFlashcardsPerStudent_Idempotent()
     {
         await Factory.SeedReferenceDataAsync();
@@ -702,7 +744,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
             summaries.ShouldHaveSingleItem().CreatedAt.ShouldBeGreaterThan(session.EndsAt);
             (await db.FocusSessions.CountAsync(Ct)).ShouldBe(4);
             // Đợt 12: 3 phiên xong được cộng XP như luồng thật (phiên héo thì không), có XpEvent tương ứng.
-            var focus = await db.FocusSessions.Where(f => f.Status == FocusStatus.Completed).ToListAsync(Ct);
+            var focus = await db
+                .FocusSessions.Where(f => f.Status == FocusStatus.Completed)
+                .ToListAsync(Ct);
             focus.Count.ShouldBe(3);
             focus.ShouldAllBe(f => f.XpAwarded == FocusRules.CompletedPoints);
             (await db.XpEvents.CountAsync(e => e.Kind == XpKind.FocusCompleted, Ct)).ShouldBe(3);

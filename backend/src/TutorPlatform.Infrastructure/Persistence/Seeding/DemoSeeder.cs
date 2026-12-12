@@ -226,32 +226,58 @@ public sealed partial class DemoSeeder(
         CancellationToken cancellationToken
     )
     {
-        var bookingIds = await db
-            .Bookings.Where(b =>
+        var now = timeProvider.GetUtcNow();
+        var bookings = await db
+            .Bookings.AsNoTracking()
+            .Include(b => b.Sessions)
+            .Where(b =>
                 studentUserIds.Contains(b.StudentId)
                 && tutorProfileIds.Contains(b.TutorProfileId)
                 && b.PaidAt != null
             )
-            .OrderBy(b => b.CreatedAt)
-            .Select(b => b.Id)
             .ToListAsync(cancellationToken);
+        var fundedBookingIds = await db
+            .Journals.Where(j =>
+                j.BookingId != null
+                && (j.Type == JournalType.Deposit || j.Type == JournalType.WalletPayment)
+            )
+            .Select(j => j.BookingId!.Value)
+            .ToListAsync(cancellationToken);
+        var disputedSessionIds = await db
+            .SessionDisputes.Where(d => d.Status == DisputeStatus.Open)
+            .Select(d => d.SessionId)
+            .ToListAsync(cancellationToken);
+
+        // Đợt 12: ghi sổ theo đúng thứ tự thời gian (trả tiền lúc PaidAt, giải ngân lúc ReleaseAfter) rồi ghi ngày đó
+        // vào journal — lịch sử ví sắp theo ngày journal, "số dư sau" mới khớp; trước đây mọi dòng mang giờ chạy seed.
+        var events = new List<(DateTimeOffset At, Guid BookingId, Guid? SessionId)>();
+        foreach (var booking in bookings)
+        {
+            var held = booking
+                .Sessions.Where(s => s.PayoutStatus != PayoutStatus.Unpaid)
+                .Sum(s => s.Amount);
+            if (!fundedBookingIds.Contains(booking.Id) && held > 0)
+            {
+                events.Add((booking.PaidAt!.Value, booking.Id, null));
+            }
+
+            events.AddRange(
+                booking
+                    .Sessions.Where(s =>
+                        s.PayoutStatus == PayoutStatus.ReleasePending
+                        && s.ReleaseAfter <= now
+                        && !disputedSessionIds.Contains(s.Id)
+                    )
+                    .Select(s => (s.ReleaseAfter!.Value, booking.Id, (Guid?)s.Id))
+            );
+        }
 
         int deposits = 0,
             releases = 0;
-        foreach (var bookingId in bookingIds)
+        foreach (var (at, bookingId, sessionId) in events.OrderBy(e => e.At).ThenBy(e => e.SessionId is not null))
         {
             var result = await unitOfWork.ExecuteInTransactionAsync(
-                async ct =>
-                {
-                    var outcome = await SeedBookingLedgerAsync(bookingId, ct);
-                    if (outcome.IsSuccess)
-                    {
-                        deposits += outcome.Value.Deposited ? 1 : 0;
-                        releases += outcome.Value.Released;
-                    }
-
-                    return outcome;
-                },
+                ct => SeedLedgerEventAsync(bookingId, sessionId, at < now ? at : now, ct),
                 cancellationToken
             );
             if (result.IsFailure)
@@ -260,13 +286,29 @@ public sealed partial class DemoSeeder(
                     $"Seed demo: không ghi sổ được lịch {bookingId} ({result.Error!.Code})."
                 );
             }
+
+            if (sessionId is null)
+            {
+                deposits++;
+            }
+            else
+            {
+                releases++;
+            }
         }
 
         LogLedgerSeeded(deposits, releases);
     }
 
-    private async Task<Result<(bool Deposited, int Released)>> SeedBookingLedgerAsync(
+    /// <summary>
+    /// Một sự kiện sổ cái của lịch mẫu: <paramref name="sessionId"/> null ⇒ nạp tiền (payment cổng giả lập
+    /// <c>Succeeded</c> + journal Deposit GatewayClearing → Escrow học viên bằng tổng tiền các buổi đã giữ), có ⇒ giải
+    /// ngân buổi đó như job giải ngân. Journal vừa ghi được đặt ngày <paramref name="at"/>.
+    /// </summary>
+    private async Task<Result> SeedLedgerEventAsync(
         Guid bookingId,
+        Guid? sessionId,
+        DateTimeOffset at,
         CancellationToken cancellationToken
     )
     {
@@ -275,18 +317,11 @@ public sealed partial class DemoSeeder(
             .Bookings.Include(b => b.Sessions)
             .SingleAsync(b => b.Id == bookingId, cancellationToken);
 
-        var deposited = false;
-        var hasFunding = await db.Journals.AnyAsync(
-            j =>
-                j.BookingId == bookingId
-                && (j.Type == JournalType.Deposit || j.Type == JournalType.WalletPayment),
-            cancellationToken
-        );
-        var held = booking
-            .Sessions.Where(s => s.PayoutStatus != PayoutStatus.Unpaid)
-            .Sum(s => s.Amount);
-        if (!hasFunding && held > 0)
+        if (sessionId is null)
         {
+            var held = booking
+                .Sessions.Where(s => s.PayoutStatus != PayoutStatus.Unpaid)
+                .Sum(s => s.Amount);
             var paidAt = booking.PaidAt!.Value;
             var payment = Payment.Create(
                 booking.Id,
@@ -309,37 +344,39 @@ public sealed partial class DemoSeeder(
             );
             if (posted.IsFailure)
             {
-                return Result<(bool, int)>.Failure(posted.Error!);
+                return Result.Failure(posted.Error!);
             }
 
-            deposited = true;
+            await BackdateJournalAsync(posted.Value, at, cancellationToken);
+            return Result.Success();
         }
 
-        var openDisputes = await db
-            .SessionDisputes.Where(d => d.BookingId == bookingId && d.Status == DisputeStatus.Open)
-            .Select(d => d.SessionId)
-            .ToListAsync(cancellationToken);
-        var due = booking
-            .Sessions.Where(s =>
-                s.PayoutStatus == PayoutStatus.ReleasePending
-                && s.ReleaseAfter <= now
-                && !openDisputes.Contains(s.Id)
-            )
-            .OrderBy(s => s.StartsAt)
-            .ToList();
-        foreach (var session in due)
+        var session = booking.Sessions.Single(s => s.Id == sessionId);
+        var postedFrom = now.AddSeconds(-1);
+        booking.ReleaseSessionPayout(session.Id, now);
+        await db.SaveChangesAsync(cancellationToken);
+        var released = await escrow.ReleaseAsync(booking, session, cancellationToken);
+        if (released.IsFailure)
         {
-            booking.ReleaseSessionPayout(session.Id, now);
-            await db.SaveChangesAsync(cancellationToken);
-            var released = await escrow.ReleaseAsync(booking, session, cancellationToken);
-            if (released.IsFailure)
-            {
-                return Result<(bool, int)>.Failure(released.Error!);
-            }
+            return released;
         }
 
-        return (deposited, due.Count);
+        // Journal giải ngân vừa ghi: journal cùng lịch đã ghi trước đó đều đã được lùi ngày về trước giờ seed.
+        var journalId = await db
+            .Journals.Where(j =>
+                j.BookingId == booking.Id && j.Type == JournalType.Release && j.CreatedAt >= postedFrom
+            )
+            .OrderByDescending(j => j.CreatedAt)
+            .Select(j => j.Id)
+            .FirstAsync(cancellationToken);
+        await BackdateJournalAsync(journalId, at, cancellationToken);
+        return Result.Success();
     }
+
+    private Task<int> BackdateJournalAsync(Guid journalId, DateTimeOffset at, CancellationToken cancellationToken) =>
+        db
+            .Journals.Where(j => j.Id == journalId)
+            .ExecuteUpdateAsync(s => s.SetProperty(j => j.CreatedAt, at.ToUniversalTime()), cancellationToken);
 
     /// <summary>
     /// Yêu cầu rút tiền <c>Requested</c> của gia sư demo (<see cref="SeedData.Withdrawal"/>) như handler tạo yêu cầu rút:
