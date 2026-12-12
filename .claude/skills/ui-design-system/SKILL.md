@@ -79,10 +79,11 @@ Mục tiêu: giao diện trông như do một đội thiết kế sản phẩm l
 
 ## 9. Cài đặt kỹ thuật
 **Web (React + Tailwind v4 + shadcn/ui)**
-- Khai báo token ở `src/styles/tokens.css` bằng biến CSS + `@theme` của Tailwind v4; ghi đè biến của shadcn (`--primary`, `--radius`, ...) bằng token trên. Dark mode qua class `.dark`.
+- Khai báo token ở `src/styles/tokens.css` bằng biến CSS + `@theme` của Tailwind v4; ghi đè biến của shadcn (`--primary`, `--radius`, ...) bằng token trên. Chế độ tối tự theo hệ điều hành, ép bằng `data-theme="dark"`/`"light"`; class `.dark` chỉ để tương thích shadcn.
 - Cài component shadcn rồi **chỉnh lại** (padding, bo góc, trạng thái focus `ring-2 ring-[--primary]/40`), không để nguyên mặc định.
 - Tạo trang `/_design` (chỉ môi trường dev) hiển thị toàn bộ màu, chữ, nút, input, thẻ để review.
-- utility `bg-ruled` (giấy kẻ dòng, vạch 1px màu `border`, chỉ cho motif sổ ghi chép); họ font `TP Dong` đứng đầu `--font-serif`, chỉ phủ U+00A0 (khoảng trắng không ngắt trước ₫) và U+20AB để ký hiệu ₫ dùng glyph Be Vietnam Pro.
+- Tiêu đề dùng lớp `font-display` (Be Vietnam Pro, giãn -0.02em) + `font-extrabold` từ cỡ xl, `font-bold` cỡ nhỏ hơn; `font-hand` (Patrick Hand, latin + vietnamese) chỉ cho lời nhắn ngắn. Tiện ích màu riêng: `bg-ink`/`text-ink`, `border-grid-line`, `border-margin-line`; utility `bg-ruled` cho motif sổ ghi chép.
+- Logo: `BrandMark` ở `src/app/layouts/Brand.tsx` và `public/logo.svg`/`favicon.svg` (cùng hình với `BrandMark` của app), màu cố định ở `--brand-*`.
 
 **Flutter (Material 3)**
 - `lib/core/theme/app_colors.dart` (bảng màu sáng/tối), `app_theme.dart` (`AppRadius`, `AppSpacing`, `AppMotion`, `ThemeData` sáng/tối, `ColorScheme` đặt tay, `ThemeExtension` `context.appColors`: muted, primarySoft, primaryStrong, accent, surfaceAlt, ink, gridLine, marginLine, hero…), `app_typography.dart` (Be Vietnam Pro + `AppTypography.hand`), `edged_border.dart` (viền "mép dày" cho nút).
