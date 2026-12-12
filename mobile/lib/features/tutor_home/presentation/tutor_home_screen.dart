@@ -82,7 +82,9 @@ class TutorHomeScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              l10n.tutorHomeGreeting(name),
+                              name.isEmpty
+                                  ? l10n.tutorHomeGreetingNoName
+                                  : l10n.tutorHomeGreeting(name),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.headlineMedium,

@@ -1088,6 +1088,7 @@
   "classroomRotateHint": "Xoay ngang điện thoại để có bảng rộng hơn.",
   "classroomBoardJoining": "Đang vào phòng…",
   "tutorHomeGreeting": "Chào {name},",
+  "tutorHomeGreetingNoName": "Chào thầy cô,",
   "tutorHomeNote": "Hôm nay dạy gì nào?",
   "@tutorHomeGreeting": {
     "placeholders": {

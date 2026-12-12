@@ -122,13 +122,11 @@ String? computeRedirect(AuthState auth, Uri location) {
         // "Bạn không có quyền xem trang này".
         final allowed =
             next != null &&
-            switch (_requiredRole(Uri.parse(next).path)) {
+            switch (_requiredRole(Uri.tryParse(next)?.path ?? next)) {
               null => true,
               final r => user.roles.contains(r.wireName),
             };
-        return !allowed || next == AppRoutes.home
-            ? activeRole.homePath
-            : next;
+        return !allowed || next == AppRoutes.home ? activeRole.homePath : next;
       }
       // Quản trị chỉ có một màn trên mobile.
       if (activeRole == AppRole.admin && path != AppRoutes.admin) {

@@ -3844,6 +3844,12 @@ abstract class AppStrings {
   /// **'Chào {name},'**
   String tutorHomeGreeting(String name);
 
+  /// No description provided for @tutorHomeGreetingNoName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào thầy cô,'**
+  String get tutorHomeGreetingNoName;
+
   /// No description provided for @tutorHomeNote.
   ///
   /// In vi, this message translates to:

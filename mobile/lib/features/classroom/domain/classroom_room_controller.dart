@@ -124,6 +124,7 @@ class ClassroomRoomController extends ChangeNotifier {
   /// "lời giảng trực tiếp"), cũ trước mới sau, giữ tối đa [maxLectureLines].
   List<String> get lectureLines => List.unmodifiable(_lectureLines);
   final List<String> _lectureLines = [];
+  final Set<String> _lectureSegmentIds = {};
 
   static const int maxLectureLines = 40;
 
@@ -195,12 +196,15 @@ class ClassroomRoomController extends ChangeNotifier {
     on('LectureRecordingChanged', (e) {
       final recording = e['recording'];
       if (recording is bool) {
-        _lectureRecording = recording;
+        _applyLectureRecording(recording);
         _notify();
       }
     });
     on('LectureSegmentAdded', (e) {
       final text = e['text'];
+      final id = e['id'];
+      // Nối lại SignalR có thể phát lại cùng đoạn: bỏ qua đoạn đã có (theo id).
+      if (id is String && !_lectureSegmentIds.add(id)) return;
       if (text is String && text.trim().isNotEmpty) {
         _lastLectureAt = _now();
         _lectureLines.add(text.trim());
@@ -390,6 +394,16 @@ class ClassroomRoomController extends ChangeNotifier {
     }
   }
 
+  /// Lần ghi mới (tắt → bật): khung lời giảng bắt đầu trống, không lẫn câu
+  /// của lần ghi trước.
+  void _applyLectureRecording(bool recording) {
+    if (recording && !_lectureRecording) {
+      _lectureLines.clear();
+      _lectureSegmentIds.clear();
+    }
+    _lectureRecording = recording;
+  }
+
   /// Gia sư bật/tắt ghi lời giảng. `true` nếu server nhận.
   Future<bool> setLectureRecording({required bool recording}) async {
     try {
@@ -397,7 +411,7 @@ class ClassroomRoomController extends ChangeNotifier {
         sessionId,
         recording,
       ]);
-      _lectureRecording = recording;
+      _applyLectureRecording(recording);
       _notify();
       return true;
     } on Object catch (e) {

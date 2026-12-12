@@ -319,6 +319,56 @@ void main() {
       },
     );
 
+    testApp('Đợt 12: đủ 40 câu, mở lại vẫn thấy câu mới nhất; trùng id bỏ qua; '
+        'lần ghi mới khung trống', (tester) async {
+      final h = ClassroomHarness();
+      h.consent.ids.add('s-1');
+      await _enterRoom(tester, h);
+      recording(h);
+      await pumpFrames(tester);
+
+      void segment(int i) => h.hub.emit('LectureSegmentAdded', [
+        {
+          'id': 'seg-$i',
+          'sessionId': 's-1',
+          'startedAt': '2030-01-07T12:00:00Z',
+          'endedAt': '2030-01-07T12:00:15Z',
+          'text': 'Câu số $i.',
+        },
+      ]);
+      for (var i = 1; i <= 45; i++) {
+        segment(i);
+      }
+      await pumpFrames(tester);
+      // Câu mới nhất nằm trong khung nhìn (không bị che dưới vùng cuộn).
+      expect(find.text('Câu số 45.').hitTestable(), findsOneWidget);
+
+      // Thu gọn rồi mở lại khi danh sách đã đủ 40 câu: vẫn ở câu mới nhất.
+      await tester.tap(find.bySemanticsLabel(RegExp('^Thu gọn lời giảng')));
+      await pumpFrames(tester);
+      segment(46);
+      await tester.tap(
+        find.bySemanticsLabel(RegExp('^Mở lời giảng trực tiếp')),
+      );
+      await pumpFrames(tester);
+      expect(find.text('Câu số 46.').hitTestable(), findsOneWidget);
+
+      // Nối lại SignalR phát lại đoạn cũ: không hiện câu lặp.
+      segment(46);
+      await pumpFrames(tester);
+      expect(find.text('Câu số 46.'), findsOneWidget);
+
+      // Tắt rồi bật ghi lại: khung bắt đầu trống.
+      h.hub.emit('LectureRecordingChanged', [
+        {'sessionId': 's-1', 'recording': false},
+      ]);
+      await pumpFrames(tester);
+      recording(h);
+      await pumpFrames(tester);
+      expect(find.text('Câu số 46.'), findsNothing);
+      expect(find.textContaining('Chờ câu đầu tiên'), findsOneWidget);
+    });
+
     testApp('chọn Rời lớp ⇒ rời phòng, không ghi nhớ', (tester) async {
       final h = ClassroomHarness();
       await _enterRoom(tester, h);

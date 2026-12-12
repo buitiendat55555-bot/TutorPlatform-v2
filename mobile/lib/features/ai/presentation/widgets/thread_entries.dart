@@ -27,19 +27,25 @@ class ThreadEntries extends StatelessWidget {
   /// Hiện khi chưa có tin nào.
   final Widget empty;
 
+  /// Số mục (câu hỏi + trả lời) tối đa để danh sách co theo nội dung.
+  static const int shortThreadEntries = 8;
+
   @override
   Widget build(BuildContext context) {
     final entries = state.entries;
     if (entries.isEmpty) return empty;
     final reversed = entries.reversed.toList();
     // Đợt 12: hội thoại ngắn nằm sát trên (không còn khoảng trống lớn phía
-    // trên câu hỏi); dài hơn màn thì vẫn cuộn, mới nhất ở dưới như cũ.
+    // trên câu hỏi). Chỉ co theo nội dung khi đã tải hết và ít mục: co theo
+    // nội dung phải tính lại kích thước mỗi lần cuộn, hội thoại dài thì đầy
+    // màn sẵn nên giữ danh sách thường, mới nhất ở dưới như cũ.
+    final short = !state.hasMore && entries.length <= shortThreadEntries;
     return Align(
       alignment: Alignment.topCenter,
       child: ListView.builder(
         controller: controller,
         reverse: true,
-        shrinkWrap: true,
+        shrinkWrap: short,
         padding: const EdgeInsets.all(AppSpacing.lg),
         itemCount: reversed.length + (state.hasMore ? 1 : 0),
         itemBuilder: (context, i) {

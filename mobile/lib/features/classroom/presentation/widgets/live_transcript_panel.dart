@@ -9,7 +9,7 @@ import 'package:tutorplatform/l10n/l10n.dart';
 /// có một câu giải thích.
 ///
 /// Thu gọn: chấm đỏ + "Đang ghi lời giảng" + câu mới nhất (1 dòng). Mở: lời
-/// nhắc riêng tư + các câu gần nhất trên giấy ô li, tự cuộn xuống câu mới.
+/// nhắc riêng tư + các câu gần nhất trên giấy ô li, câu mới nhất luôn ở đáy.
 /// Thu gọn/mở bằng chạm vào đầu khung; trạng thái giữ trong phiên.
 class LiveTranscriptPanel extends StatefulWidget {
   const new({
@@ -39,25 +39,6 @@ class LiveTranscriptPanel extends StatefulWidget {
 
 class _LiveTranscriptPanelState extends State<LiveTranscriptPanel> {
   late bool _expanded = widget.initiallyExpanded;
-  final ScrollController _scroll = ScrollController();
-
-  @override
-  void didUpdateWidget(LiveTranscriptPanel old) {
-    super.didUpdateWidget(old);
-    if (_expanded && widget.lines.length != old.lines.length) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) {
-          _scroll.jumpTo(_scroll.position.maxScrollExtent);
-        }
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -140,19 +121,19 @@ class _LiveTranscriptPanelState extends State<LiveTranscriptPanel> {
               ),
               child: widget.lines.isEmpty
                   ? HandNote(l10n.liveTranscriptWaiting, size: 20)
+                  // Đảo chiều: câu mới nhất luôn ở đáy khi mở lại hay khi
+                  // danh sách đã đủ (độ dài không đổi), không cần cuộn tay.
                   : ListView.builder(
-                      controller: _scroll,
+                      reverse: true,
                       shrinkWrap: true,
                       padding: EdgeInsets.zero,
                       itemCount: widget.lines.length,
-                      itemBuilder: (context, i) => Padding(
+                      itemBuilder: (context, r) => Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                         child: MathText(
-                          widget.lines[i],
+                          widget.lines[widget.lines.length - 1 - r],
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: i == widget.lines.length - 1
-                                ? null
-                                : colors.muted,
+                            color: r == 0 ? null : colors.muted,
                           ),
                         ),
                       ),

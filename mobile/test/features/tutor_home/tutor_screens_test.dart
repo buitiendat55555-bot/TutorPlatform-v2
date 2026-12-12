@@ -61,7 +61,10 @@ class _Fixture {
     this.available = 1250000,
     this.withdrawals = const [],
     this.detail,
+    this.fullName = 'Nguyễn Minh Anh',
   });
+
+  String fullName;
 
   List<Map<String, Object?>> pending;
   List<Map<String, Object?>> confirmed;
@@ -75,7 +78,8 @@ class _Fixture {
 
   TestBackend build() {
     final b = TestBackend(refreshToken: 'rt', role: 'Tutor')
-      ..refreshHandler = ((o) => jsonBody(authJson(roles: ['Tutor'])))
+      ..refreshHandler = ((o) =>
+          jsonBody(authJson(roles: ['Tutor'], fullName: fullName)))
       ..on('GET /api/bookings', (o) {
         queries.add(o);
         final status = o.queryParameters['status']! as String;
@@ -209,6 +213,14 @@ void main() {
         expect(name.maxLines, greaterThanOrEqualTo(2));
       },
     );
+
+    testApp('Đợt 12: họ tên trống ⇒ lời chào không có dấu phẩy treo', (
+      tester,
+    ) async {
+      await _Fixture(fullName: '  ').open(tester, '/gia-su-cua-toi');
+      expect(find.text('Chào thầy cô,'), findsOneWidget);
+      expect(find.text('Chào ,'), findsNothing);
+    });
 
     testApp('hồ sơ chờ duyệt / bị từ chối / chưa tạo', (tester) async {
       final f = _Fixture(profileStatus: 'Pending');

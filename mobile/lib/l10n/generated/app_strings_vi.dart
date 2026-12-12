@@ -2115,6 +2115,9 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
+  String get tutorHomeGreetingNoName => 'Chào thầy cô,';
+
+  @override
   String get tutorHomeNote => 'Hôm nay dạy gì nào?';
 
   @override
