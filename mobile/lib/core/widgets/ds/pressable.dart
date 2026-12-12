@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Phản hồi chạm tinh tế: thu nhỏ còn [pressedScale] trong 100 ms khi ngón tay
-/// đặt xuống, bật lại khi nhấc lên. Không đổi bố cục (chỉ `transform`).
-/// Giảm chuyển động ⇒ không thu nhỏ.
+/// Phản hồi chạm: khi ngón tay đặt xuống, (1) phủ một lớp màu mờ lên TRÊN
+/// nội dung (đổi màu — thấy được cả trên thẻ đục, nơi gợn sóng của `InkWell`
+/// bị nền thẻ che), (2) thu nhỏ còn [pressedScale] trong 100 ms; nhấc lên thì
+/// trả lại. Không đổi bố cục (chỉ `transform` + lớp phủ).
+/// Giảm chuyển động ⇒ không thu nhỏ, lớp phủ hiện/tắt tức thì (vẫn có phản
+/// hồi, Đợt 12).
 class Pressable extends StatefulWidget {
   const new({
     required this.child,
@@ -28,6 +31,12 @@ class Pressable extends StatefulWidget {
   final BorderRadius? borderRadius;
   final String? semanticLabel;
 
+  /// Độ đục lớp phủ khi nhấn (theo "state layer" của Material: 10%).
+  static const double pressedOverlayOpacity = 0.10;
+
+  /// Khoá tìm lớp phủ trong test.
+  static const Key overlayKey = ValueKey('pressable-overlay');
+
   @override
   State<Pressable> createState() => _PressableState();
 }
@@ -43,6 +52,8 @@ class _PressableState extends State<Pressable> {
   Widget build(BuildContext context) {
     final reduce = MediaQuery.disableAnimationsOf(context);
     final enabled = widget.onTap != null || widget.onLongPress != null;
+    final overlay = Theme.of(context).colorScheme.onSurface
+        .withValues(alpha: Pressable.pressedOverlayOpacity);
     return Semantics(
       button: enabled,
       label: widget.semanticLabel,
@@ -62,7 +73,29 @@ class _PressableState extends State<Pressable> {
                   },
             onLongPress: widget.onLongPress,
             onHighlightChanged: enabled ? _set : null,
-            child: widget.child,
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                widget.child,
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      key: Pressable.overlayKey,
+                      opacity: _down ? 1 : 0,
+                      duration: reduce
+                          ? Duration.zero
+                          : const Duration(milliseconds: 80),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: overlay,
+                          borderRadius: widget.borderRadius,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
