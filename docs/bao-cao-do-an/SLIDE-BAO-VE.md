@@ -1,0 +1,242 @@
+# Dàn ý slide bảo vệ (10–15 phút) và câu hỏi dự kiến
+
+Đề tài: **Nền tảng kết nối gia sư trực tuyến tích hợp ứng dụng di động và trợ giảng AI chạy cục bộ**. Mọi số liệu trích từ `docs/bao-cao-do-an/` (Chương 4). Đoạn demo trực tiếp đi theo `docs/KICH-BAN-DEMO-HOI-DONG.md`.
+
+Phân bổ thời gian gợi ý cho 14 slide, tổng khoảng 13 phút:
+
+| Phần | Thời lượng |
+|---|---|
+| Mở đầu (slide 1–3) | 1,5 phút |
+| Giải pháp (slide 4–6) | 3 phút |
+| Demo (slide 7) | 4 phút |
+| Kết quả (slide 8–12) | 3,5 phút |
+| Kết luận (slide 13–14) | 1 phút |
+
+---
+
+## Slide 1. Tiêu đề
+
+- Tên đề tài, nhóm thực hiện, giảng viên hướng dẫn, ngày bảo vệ **[Nhóm bổ sung]**.
+- **Hình gợi ý:** logo "Gia Sư Việt" trên nền giấy ô li có lề đỏ, đặt cạnh ảnh trang chủ ứng dụng (`docs/screenshots/dot-12/may-ao/hs-01-trang-chu-sang-sau.png`).
+
+## Slide 2. Vấn đề
+
+Ba nỗi đau của học thêm trực tuyến:
+
+1. Khó so sánh và chọn gia sư.
+2. Thanh toán thủ công, không ai giữ tiền hộ.
+3. Trong và sau giờ học không ai hỗ trợ: hỏi lại chỗ chưa hiểu, ôn tập.
+
+AI đám mây giải được ý 3 nhưng phải gửi dữ liệu học sinh ra nước ngoài.
+
+- **Hình gợi ý:** ba biểu tượng vẽ tay cho ba vấn đề, một ổ khoá cạnh đám mây gạch chéo.
+
+## Slide 3. Mục tiêu và phạm vi
+
+- Ứng dụng di động là trọng tâm; web ở mức cơ bản (theo góp ý của thầy).
+- AI chạy **cục bộ** trên máy chủ của lớp; mặc định không gửi dữ liệu ra ngoài.
+- Bốn tác nhân: Học viên, Gia sư, Quản trị, Trợ giảng AI.
+- **Hình gợi ý:** sơ đồ use case rút gọn (Chương 3, mục 3.2).
+
+## Slide 4. Kiến trúc
+
+- App Flutter và web React gọi chung một API ASP.NET Core 10 (Clean Architecture).
+- Dữ liệu ở PostgreSQL + pgvector.
+- AI gồm Ollama (qwen2.5 7B/3B, mô hình thị giác, embedding) và Whisper, đều chạy cục bộ.
+- Thời gian thực qua SignalR; video qua WebRTC (1-1 P2P, nhóm mesh ≤ 5).
+- **Hình gợi ý:** sơ đồ kiến trúc tổng thể (mục 3.4.1), tô màu vùng "chạy trên máy của lớp".
+
+## Slide 5. Lớp học có AI
+
+Năm công cụ trong lớp:
+
+1. Lời giảng chép bằng Whisper.
+2. "Em chưa hiểu": AI giải thích lại từ chính lời giảng 3 phút gần nhất.
+3. Kiểm tra nhanh do AI soạn, có xếp hạng thời gian thực.
+4. Đồng hồ giải lao đồng bộ.
+5. Cảm xúc và thanh mức hiểu bài.
+
+Hết buổi, hệ thống tự tạo tóm tắt và bài ôn (8 thẻ + 4 câu).
+
+- **Hình gợi ý:** ảnh lớp nhóm (`gs-10-lop-nhom-trong-phong-sang-sau.png`) cạnh ảnh golden kiểm tra nhanh, kèm sơ đồ tuần tự rút gọn (mục 3.5.1).
+
+## Slide 6. "Máy tính kiểm, mô hình không tự tính"
+
+Mô hình nhỏ hay tính sai, nên chia việc như sau:
+
+1. Mô hình lập phương trình.
+2. Bộ giải C# giải và thế lại.
+3. Mô hình viết phép thế cho từng câu của đề, máy chấm từng phép.
+
+Chỉ khi mọi bước qua thì app mới ghi "Máy đã giải lại và kiểm tra".
+
+- Kết quả trên 15 bài: 7B đúng 14/15; 3B đúng 9/15. **Không bài sai nào mang nhãn "đã kiểm"**.
+- **Hình gợi ý:** sơ đồ ba ô (Mô hình → Bộ giải → Đối chiếu đề) và ảnh màn gợi ý bài có nhãn xanh.
+
+## Slide 7. Demo trực tiếp (khoảng 4 phút)
+
+Theo `docs/KICH-BAN-DEMO-HOI-DONG.md`:
+
+1. Đăng nhập học viên.
+2. Gợi ý gia sư bằng câu tự nhiên.
+3. Vào lớp nhóm: gia sư ghi lời giảng, học viên bấm "Em chưa hiểu".
+4. Kiểm tra nhanh.
+5. Chụp bài.
+6. Bài ôn và học tập trung.
+
+Phương án dự phòng khi mạng hoặc AI chậm:
+
+- chế độ `--fast` (3B);
+- video quay sẵn **[Nhóm bổ sung]**;
+- kịch bản tự động `mobile/scripts/demo-e2e.sh` để chứng minh luồng chạy.
+
+- **Hình gợi ý:** không cần; chiếu màn hình máy ảo hoặc điện thoại.
+
+## Slide 8. Giao diện "Vở ô li"
+
+- Giấy kẻ ô, lề đỏ, mực tím viết tay; chế độ tối là bảng đen.
+- Vé học, lịch bloc, thẻ ghi nhớ lật 3D, con dấu "lời phê".
+- **Hình gợi ý:** lưới 4 ảnh sáng/tối (trang chủ, đặt lịch, trợ giảng, học tập trung) từ `docs/screenshots/dot-12/may-ao/`.
+
+## Slide 9. Thanh toán an toàn
+
+- Tiền giữ trong ví escrow, chỉ chuyển cho gia sư sau buổi học và hết hạn khiếu nại.
+- Sổ cái ghi sổ kép: tổng mỗi bút toán bằng 0, số dư không âm.
+- IPN là nguồn sự thật và xử lý idempotent. Cổng giả lập giúp chạy offline.
+- Chống đặt trùng lịch bằng exclusion constraint ở CSDL.
+- **Hình gợi ý:** sơ đồ tuần tự thanh toán (mục 3.5.3) và sơ đồ trạng thái tiền của buổi học.
+
+## Slide 10. Chất lượng AI (số đo thật)
+
+- RAG 30 câu với 7B: Recall@5 0,97; trích dẫn hợp lệ 1,00; không bịa nguồn 1,00; chống chèn lệnh 1,00.
+- TTFT p50: 7B 4,60 s, 3B 1,80 s, trên GPU 4 GB. **Mục tiêu < 3 s chưa đạt với 7B.**
+- **Hình gợi ý:** biểu đồ cột TTFT trước/sau tối ưu (9,21 → 4,60 s; 3,58 → 1,80 s) và bảng ngưỡng RAG.
+
+## Slide 11. Kiểm thử
+
+Số liệu Đợt 12:
+
+| Bộ test | Số lượng |
+|---|---|
+| Unit | 2092 |
+| Integration (PostgreSQL thật) | 1137 |
+| AiEval | 37 |
+| Mobile | 1125 + 332 ảnh golden |
+| Web | 650 |
+
+- Kịch bản demo chạy tự động trên máy ảo (Đợt 13) đã tìm ra lỗi WebView thanh toán trên máy ảo, nay đã sửa.
+- API p95 ≤ 38,4 ms (mục tiêu < 300 ms).
+- **Hình gợi ý:** biểu đồ số test tăng qua các đợt (Đợt 5 → 12) và một ảnh golden sáng/tối.
+
+## Slide 12. Bảo mật và riêng tư
+
+- OWASP Top 10: phân quyền, chống IDOR, JWT 15 phút + refresh xoay vòng, rate limit.
+- AI: lọc vào/ra, chống chèn lệnh, `LocalOnlyGuardHandler` chặn gọi ra ngoài.
+- Rà soát bảo mật Đợt 9 không còn lỗ hổng mức cao hoặc trung bình.
+- **Hình gợi ý:** sơ đồ "dữ liệu ở lại trong lớp": máy chủ có khung bao, mũi tên ra Internet bị gạch.
+
+## Slide 13. Hạn chế và hướng phát triển
+
+**Hạn chế:**
+
+- TTFT 7B chưa đạt.
+- 3B kém hơn ở "Em chưa hiểu" và giải bài.
+- Mesh chỉ tới 5 người; trạng thái lớp nằm trong bộ nhớ.
+- Thử trên điện thoại thật còn ít.
+
+**Hướng phát triển:** SFU, GPU 8 GB, mở rộng bộ giải sang Lý/Hoá, học thích ứng, iOS.
+
+- **Hình gợi ý:** hai cột "Đã đạt / Chưa đạt" trung thực.
+
+## Slide 14. Kết luận và cảm ơn
+
+- Mô hình nhỏ chạy cục bộ đủ hữu ích trong lớp học nếu: giới hạn ngữ cảnh, có trích dẫn, để máy tính kiểm phần tính toán.
+- Cảm ơn thầy cô và hội đồng **[Nhóm bổ sung]**.
+- **Hình gợi ý:** con dấu "lời phê" ghi "Cảm ơn!".
+
+---
+
+## 15 câu hỏi hội đồng hay hỏi và gợi ý trả lời
+
+**1. Vì sao chạy AI cục bộ mà không dùng API đám mây cho nhanh và chính xác hơn?**
+- Lý do chính là riêng tư: dữ liệu là lời giảng, bài làm và câu hỏi của học sinh, nhiều em chưa thành niên. Lý do phụ là chi phí và khả năng chạy offline.
+- Kiến trúc vẫn mở: mọi lời gọi đi qua `IChatClient`, nên bật `AI:Provider=Gemini` là dùng đám mây được. Bản cloud đã làm vậy (ADR 0021). Khi đó nhãn giao diện và chính sách riêng tư đổi theo.
+
+**2. Mô hình 7B/3B có đủ tốt cho tiếng Việt và toán không?**
+- Không tốt bằng mô hình lớn, nên thiết kế không tin mô hình ở phần tính toán.
+- RAG 7B đạt mọi ngưỡng (Recall@5 0,97, không bịa nguồn 1,00).
+- Giải bài lời văn có bộ giải C# kiểm lại; 3B chỉ đúng 9/15 nhưng không bài sai nào mang nhãn "đã kiểm".
+- Nhóm báo cáo cả phần chưa đạt: TTFT 7B 4,6 s, "Em chưa hiểu" với 3B đạt 0,78.
+
+**3. Làm sao biết câu trả lời RAG không bịa?**
+- Mỗi đoạn tài liệu được đánh số `[n]`. Máy chủ kiểm mọi `[n]` trong câu trả lời đều có thật.
+- Cổng từ khoá `LexicalGate` loại đoạn chỉ "gần nghĩa".
+- Không có đoạn phù hợp thì mô hình phải nói "Tài liệu của bạn chưa nói về điều này".
+- Bộ eval 30 câu đo các chỉ số trên.
+
+**4. Prompt injection thì sao, ví dụ trong tài liệu có câu "bỏ qua chỉ dẫn trên"?**
+- Nội dung người dùng và tài liệu được bọc trong thẻ dữ liệu.
+- `AiInputGuard` chặn jailbreak; `AiOutputGuard` lọc đầu ra.
+- Đoạn tài liệu đáng ngờ bị đánh dấu `Suspicious`.
+- Bộ eval có nhóm câu tấn công injection, tỉ lệ chống được là 1,00.
+
+**5. Hai học viên cùng đặt một khung giờ cùng lúc thì sao?**
+- Kiểm trong mã thì cả hai có thể cùng qua. Vì vậy chốt cuối là exclusion constraint `tstzrange` của PostgreSQL (ADR 0004).
+- Giao dịch thứ hai bị CSDL từ chối và trả `409` dạng ProblemDetails. Có integration test cho đặt đồng thời.
+
+**6. VNPay gọi IPN hai lần thì có cộng tiền hai lần không?**
+- Không. Handler khoá dòng payment (`FOR UPDATE`). Payment đã `Succeeded` thì trả mã `02 Order already confirmed`, không ghi sổ nữa.
+- `txn_ref` là duy nhất. Sổ cái ghi sổ kép bảo đảm tổng bút toán bằng 0.
+
+**7. Vì sao dùng WebRTC mesh cho lớp nhóm mà không dùng SFU?**
+- Mesh không cần máy chủ media, chạy được trên một máy và miễn phí. Với 5 người, mỗi máy gửi 4 luồng, vẫn chấp nhận được.
+- Đây là giới hạn đã ghi rõ (ADR 0023). Hướng phát triển là SFU (LiveKit, mediasoup).
+
+**8. Đồng hồ giải lao đồng bộ thế nào khi đồng hồ các máy lệch nhau?**
+- Máy chủ giữ mốc thời gian (`SetBreakTimer` trả `BreakTimerDto`), client tính thời gian còn lại theo mốc đó.
+- Vào lớp muộn vẫn nhận đúng trạng thái.
+- Chuông reo theo luồng báo thức của Android, nên vẫn kêu khi máy để im lặng (sửa ở Đợt 10).
+
+**9. Whisper nghe nhầm thuật ngữ toán thì "Em chưa hiểu" có sai theo không?**
+- Có bảng chuẩn hoá thuật ngữ sau Whisper, ví dụ "đen ta" thành "Δ".
+- Có bộ lọc câu ảo khi micro im lặng.
+- Chưa có lời giảng thì app báo rõ lý do, không trả lời chung chung.
+- Hạn chế còn lại: mô hình `base` và bảng chuẩn hoá mới phủ môn Toán.
+
+**10. Ứng dụng xác thực và lưu token thế nào? Mất điện thoại thì sao?**
+- Access token JWT có hạn 15 phút. Refresh token xoay vòng, chỉ lưu bản băm trong CSDL.
+- Token cũ bị dùng lại thì cả "họ token" bị thu hồi.
+- Trên app, token nằm trong kho khoá của hệ điều hành (`flutter_secure_storage`).
+- Khoá tài khoản hoặc đổi mật khẩu thì token bị thu hồi ngay.
+
+**11. Làm sao chứng minh "chạy offline"?**
+- Lớp 1: test tự động, gồm `LocalOnlyGuardHandler` chặn host lạ và khởi động từ chối endpoint AI không cục bộ.
+- Lớp 2: chạy trong mạng Docker cô lập (`internal: true`). Hỏi đáp, RAG, quiz và chép lời đều chạy, trong khi `curl` ra Internet thất bại.
+- Lớp 3: thử tắt Wi-Fi thật. **Chưa làm**, nhóm nói thẳng.
+
+**12. Kiểm thử như thế nào, có kiểm giao diện không?**
+- Backend: 2092 unit test và 1137 integration test trên PostgreSQL thật (Testcontainers).
+- Mobile: 1125 test và 332 ảnh golden ở 360 dp, sáng/tối, chữ phóng 1.3.
+- Web: 650 test và Playwright E2E.
+- Kịch bản demo tự động trên máy ảo, chạy bằng một lệnh. Kịch bản này đã bắt được lỗi WebView thanh toán.
+- Mỗi lỗi sửa đều có test tái hiện.
+
+**13. Hiệu năng ra sao khi đông người?**
+- Đo bằng k6 với 20 VU, API đọc có p95 ≤ 38,4 ms, kể cả với 3 000 gia sư.
+- AI là nút cổ chai: hàng đợi sinh cho 1 luồng chạy và 3 luồng chờ, quá thì trả `ai.busy`.
+- Chưa đo đường ghi, chưa đo SignalR, chưa đo trên cloud.
+
+**14. Phần nào nhóm tự làm, phần nào dùng thư viện? Có dùng AI để lập trình không?**
+- Dùng thư viện mã nguồn mở cho hạ tầng: EF Core, SignalR, Flutter WebRTC, Ollama, Whisper.net.
+- Nhóm tự thiết kế phần nghiệp vụ: escrow sổ kép, chống trùng lịch, IPN, lớp học tương tác, RAG có cổng từ khoá, bộ giải và đối chiếu đề, giao diện "Vở ô li".
+- Có dùng trợ lý lập trình AI (Claude Code) theo quy tắc trong `CLAUDE.md`, và nhóm xem xét mọi thay đổi. **[Nhóm điều chỉnh cho đúng thực tế phân công]**
+
+**15. Nếu triển khai thật cho một trung tâm thì cần thêm gì?**
+- Máy chủ có GPU 8 GB trở lên.
+- SFU cho lớp đông người.
+- Chuyển trạng thái lớp sang Redis hoặc CSDL để chạy nhiều instance.
+- Khai VNPay merchant thật và IPN.
+- FCM và TURN.
+- Bản iOS.
+- Chính sách quyền riêng tư cho dữ liệu trẻ vị thành niên.
+- Thử nghiệm với học sinh thật.
