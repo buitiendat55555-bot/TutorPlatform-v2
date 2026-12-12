@@ -143,7 +143,7 @@ Mỗi lỗi sửa đều có test; các test mới đã được xác nhận đ�
 | `chat_thread_controller_test` | Chờ theo điều kiện; qua trong mọi lần chạy toàn bộ của đợt |
 | Web | `npm run lint` sạch; vitest 58 file, 650/650 |
 | Review mã (tác tử `code-reviewer`) | Không có lỗi nghiêm trọng; các góp ý đã sửa ở `9f0192b`, `c65da4d` |
-| CI PR nháp #43 | Xem mục 5 |
+| CI PR nháp #43 | **Không chạy được** từ khoảng 13:31 UTC 12/12: GitHub từ chối khởi động mọi job ("recent account payments have failed or your spending limit needs to be increased"), job đỏ sau 2–5 giây, chưa chạy dòng mã nào. Lần xanh gần nhất: run 48954611848 trên `4198837` (giữa đợt). Các commit sau đó đã kiểm bằng toàn bộ test local ở bảng này. Cần chủ tài khoản kiểm tra mục Billing & plans trên GitHub |
 
 ## 4. Ghi chú trung thực
 - **Lỗi hạ tầng máy dev:** Docker Desktop không bind mount được ổ C (`mkdir /run/desktop/mnt/host/c: file exists`). Đã thêm `demo-local.sh --whisper-volume` (chép model Whisper vào volume qua `tar` + stdin, `chmod` cho người dùng `app`) và `test-in-docker.sh` đưa mã nguồn qua stdin. Không ảnh hưởng máy khác.
@@ -158,5 +158,5 @@ Mỗi lỗi sửa đều có test; các test mới đã được xác nhận đ�
 - APK debug (đã kiểm chuỗi địa chỉ trong `kernel_blob.bin`):
   - `C:\DoAn\GiaSuViet-test.apk` → `http://192.168.1.7:5081` (IP Wi-Fi hiện tại; điện thoại cần chạy cùng mạng và stack bật `--lan`).
   - `C:\DoAn\GiaSuViet-emulator.apk` → `http://10.0.2.2:5081`.
-- Không có migration mới. PR nháp #43 chạy CI sau mỗi lần push, không merge.
+- Không có migration mới. PR nháp #43 không merge; CI đang bị GitHub chặn vì thanh toán (mục 3).
 - Đợt 13 chạy tiếp ngay sau đợt này nên stack demo được giữ để dùng; lệnh `infra/scripts/demo-local.sh --down` sẽ chạy ở cuối Đợt 13.
