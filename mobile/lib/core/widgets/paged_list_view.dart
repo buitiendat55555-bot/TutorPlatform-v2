@@ -70,8 +70,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
             (widget.header == null ? 0 : 1) +
             widget.items.length +
             (widget.hasMore || widget.footer != null ? 1 : 0),
-        separatorBuilder: (_, index) =>
-            widget.header != null && index == 0
+        separatorBuilder: (_, index) => widget.header != null && index == 0
             ? const SizedBox.shrink()
             : widget.separator,
         itemBuilder: (context, rawIndex) {
