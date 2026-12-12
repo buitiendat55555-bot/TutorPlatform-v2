@@ -91,6 +91,7 @@ void main() {
       WidgetTester tester, {
       TestBackend? backend,
       SrsRig? rig,
+      bool animate = false,
     }) async {
       final b =
           backend ??
@@ -102,6 +103,7 @@ void main() {
         backend: b,
         location: '/tro-giang/on-tap/f-1',
         extra: r.overrides,
+        disableAnimations: !animate,
       );
       return (b, r);
     }
@@ -158,6 +160,48 @@ void main() {
       final saved = b.flashcardStore.decks['f-1']!;
       expect(saved['Đạo hàm là gì?']!.box, 1);
       expect(saved['Nguyên hàm của 2x']!.box, 0);
+    });
+
+    testApp('Đợt 12: lật thẻ 3D — giữa chừng thẻ xoay, xong thấy mặt đáp', (
+      tester,
+    ) async {
+      await open(tester, animate: true);
+      await tester.tap(find.text('Đạo hàm là gì?'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      // Đang xoay quanh trục dọc: ma trận có phối cảnh và đã nghiêng.
+      final turning = tester
+          .widgetList<Transform>(find.byType(Transform))
+          .any(
+            (t) =>
+                t.transform.entry(3, 2) != 0 && t.transform.entry(0, 0) < 0.99,
+          );
+      expect(turning, isTrue);
+      expect(find.text('Tốc độ biến thiên tức thời.'), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.text('Tốc độ biến thiên tức thời.'), findsOneWidget);
+      expect(find.text('Đạo hàm là gì?'), findsNothing);
+
+      await tester.tap(find.text('Tốc độ biến thiên tức thời.'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đạo hàm là gì?'), findsOneWidget);
+    });
+
+    testApp('Đợt 12: thẻ không kéo hết màn hình, có nhãn mức nhớ', (
+      tester,
+    ) async {
+      await open(tester);
+      final screen = tester.getSize(find.byType(Scaffold).first).height;
+      final card = tester.getSize(
+        find
+            .ancestor(
+              of: find.text('Đạo hàm là gì?'),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect(card.height, lessThanOrEqualTo(screen * 0.62));
+      expect(find.text('Thẻ mới'), findsWidgets);
     });
 
     testApp('kéo chưa qua ngưỡng thì thẻ bật về, không chấm', (tester) async {

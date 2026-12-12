@@ -314,6 +314,7 @@ class MathText extends StatelessWidget {
   const new(
     this.text, {
     this.style,
+    this.strutStyle,
     this.textAlign,
     this.maxLines,
     this.overflow,
@@ -321,6 +322,8 @@ class MathText extends StatelessWidget {
   });
 
   final String text;
+  /// Ép chiều cao dòng (vd. chữ nằm đúng dòng kẻ của thẻ ghi nhớ, Đợt 12).
+  final StrutStyle? strutStyle;
   final TextStyle? style;
   final TextAlign? textAlign;
   final int? maxLines;
@@ -334,6 +337,7 @@ class MathText extends StatelessWidget {
       return Text(
         prettyMath(text),
         style: style,
+        strutStyle: strutStyle,
         textAlign: textAlign,
         maxLines: maxLines,
         overflow: overflow,
@@ -359,6 +363,7 @@ class MathText extends StatelessWidget {
         ],
       ),
       style: style,
+      strutStyle: strutStyle,
       textAlign: textAlign,
       maxLines: maxLines,
       overflow: overflow,

@@ -240,71 +240,108 @@ class _FlashcardViewState extends ConsumerState<FlashcardView>
             ],
           ),
         ),
+        // Đợt 12: thẻ cao ~50–60% màn hình (trước đây kéo hết chiều cao), hai nút
+        // ngay dưới thẻ; cả cụm căn giữa phần còn lại.
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (nextIndex != null)
-                  Transform.scale(
-                    scale: 0.94 + 0.06 * pull.abs(),
-                    child: _Face(
-                      card: _cards[nextIndex],
-                      box: _memory[_keys[nextIndex]]?.box,
-                      back: false,
-                    ),
-                  ),
-                GestureDetector(
-                  onHorizontalDragUpdate: _onDrag,
-                  onHorizontalDragEnd: _onDragEnd,
-                  child: Transform.translate(
-                    offset: Offset(_dx, 0),
-                    child: Transform.rotate(
-                      angle: pull * 0.12,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          _FlipCard(
-                            key: ValueKey('card-$_pos-$index'),
-                            card: _cards[index],
-                            box: _memory[_keys[index]]?.box,
-                            back: _back,
-                            onFlip: () => setState(() => _back = !_back),
+          child: SafeArea(
+            top: false,
+            child: LayoutBuilder(
+              builder: (context, c) {
+                const buttonsHeight = 48 + AppSpacing.lg * 2;
+                final target = MediaQuery.sizeOf(context).height * 0.5;
+                final cardHeight = math.max<double>(
+                  160,
+                  math.min(c.maxHeight - buttonsHeight, target),
+                );
+                return SingleChildScrollView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: c.maxHeight),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          height: cardHeight,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                            ),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                if (nextIndex != null)
+                                  Transform.scale(
+                                    scale: 0.94 + 0.06 * pull.abs(),
+                                    child: _Face(
+                                      card: _cards[nextIndex],
+                                      box: _memory[_keys[nextIndex]]?.box,
+                                      back: false,
+                                    ),
+                                  ),
+                                GestureDetector(
+                                  onHorizontalDragUpdate: _onDrag,
+                                  onHorizontalDragEnd: _onDragEnd,
+                                  child: Transform.translate(
+                                    offset: Offset(_dx, 0),
+                                    child: Transform.rotate(
+                                      angle: pull * 0.12,
+                                      child: Stack(
+                                        fit: StackFit.expand,
+                                        children: [
+                                          _FlipCard(
+                                            key: ValueKey('card-$_pos-$index'),
+                                            card: _cards[index],
+                                            box: _memory[_keys[index]]?.box,
+                                            back: _back,
+                                            onFlip: () =>
+                                                setState(() => _back = !_back),
+                                          ),
+                                          if (_dx != 0)
+                                            _Stamp(
+                                              known: _dx > 0,
+                                              strength: pull.abs(),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          if (_dx != 0)
-                            _Stamp(known: _dx > 0, strength: pull.abs()),
-                        ],
-                      ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(AppSpacing.lg),
+                          child: Row(
+                            spacing: AppSpacing.md,
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () =>
+                                      unawaited(_mark(known: false)),
+                                  icon: const Icon(
+                                    AppIcons.arrowLeft,
+                                    size: 18,
+                                  ),
+                                  label: Text(l10n.aiCardUnknown),
+                                ),
+                              ),
+                              Expanded(
+                                child: FilledButton.icon(
+                                  onPressed: () =>
+                                      unawaited(_mark(known: true)),
+                                  icon: const Icon(AppIcons.check, size: 18),
+                                  label: Text(l10n.aiCardKnown),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Row(
-              spacing: AppSpacing.md,
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => unawaited(_mark(known: false)),
-                    icon: const Icon(AppIcons.arrowLeft, size: 18),
-                    label: Text(l10n.aiCardUnknown),
-                  ),
-                ),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () => unawaited(_mark(known: true)),
-                    icon: const Icon(AppIcons.check, size: 18),
-                    label: Text(l10n.aiCardKnown),
-                  ),
-                ),
-              ],
+                );
+              },
             ),
           ),
         ),
@@ -360,7 +397,8 @@ class _Stamp extends StatelessWidget {
   }
 }
 
-/// Mức nhớ: 5 vạch, tô theo hộp Leitner.
+/// Mức nhớ (hộp Leitner) ở góc thẻ: nhãn chữ + 5 vạch. Đợt 12: có nhãn để
+/// người xem hiểu dải vạch ("Thẻ mới" / "Mức nhớ 2/5").
 class _BoxMeter extends StatelessWidget {
   const new({required this.box});
 
@@ -368,31 +406,57 @@ class _BoxMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final level = box ?? 0;
     final l10n = context.l10n;
+    final label = box == null
+        ? l10n.aiCardLevelNew
+        : l10n.aiCardLevel(level, Leitner.maxBox);
     return Semantics(
-      label: box == null
-          ? l10n.aiCardLevelNew
-          : l10n.aiCardLevel(level, Leitner.maxBox),
+      label: label,
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 3,
+        spacing: AppSpacing.sm,
         children: [
-          for (var i = 1; i <= Leitner.maxBox; i++)
-            Container(
-              width: 14,
-              height: 4,
-              decoration: BoxDecoration(
-                color: i <= level ? scheme.primary : scheme.outline,
-                borderRadius: BorderRadius.circular(2),
-              ),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: context.appColors.muted,
             ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 3,
+            children: [
+              for (var i = 1; i <= Leitner.maxBox; i++)
+                Container(
+                  width: 12,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: i <= level ? scheme.primary : scheme.outline,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
   }
+}
+
+/// Hình học dòng kẻ thẻ ghi nhớ: vạch đỏ ở [top], các dòng cách nhau [gap].
+/// Chữ mặt hỏi dùng chiều cao dòng = [gap] và bắt đầu ngay dưới vạch đỏ để
+/// chân chữ nằm trên dòng kẻ như viết trong vở (Đợt 12).
+abstract final class IndexCardRules {
+  static const double top = 56;
+  static const double gap = 36;
+
+  /// Dịch khối chữ xuống để chân chữ chạm dòng kẻ (chữ cỡ 22, dòng 36 px:
+  /// chân chữ cách đỉnh dòng ~27 px ⇒ đẩy xuống ~6 px).
+  static const double baselineNudge = 6;
 }
 
 class _Face extends StatelessWidget {
@@ -415,6 +479,18 @@ class _Face extends StatelessWidget {
     final side = BorderSide(color: outline);
     // Đợt 11: "thẻ ghi nhớ" giấy thật — mặt hỏi kẻ dòng ngang với một vạch
     // đỏ phía trên, mặt đáp nền xanh nhạt; mép dưới dày như thẻ dày.
+    // Đợt 12: chữ mặt hỏi viết trên dòng kẻ (dòng chữ = khoảng kẻ).
+    final style = back
+        ? theme.textTheme.titleMedium
+        : theme.textTheme.headlineSmall;
+    final strut = back
+        ? null
+        : StrutStyle(
+            fontFamily: style?.fontFamily,
+            fontSize: style?.fontSize,
+            height: IndexCardRules.gap / (style?.fontSize ?? 22),
+            forceStrutHeight: true,
+          );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: back ? colors.primarySoft : theme.colorScheme.surface,
@@ -436,28 +512,52 @@ class _Face extends StatelessWidget {
                   margin: colors.marginLine,
                 ),
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.lg,
+              AppSpacing.xl,
+              AppSpacing.md,
+            ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Align(
                   alignment: Alignment.topRight,
                   child: _BoxMeter(box: box),
                 ),
                 Expanded(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      child: MathText(
-                        back ? card.back : card.front,
-                        textAlign: TextAlign.center,
-                        style: back
-                            ? theme.textTheme.titleMedium
-                            : theme.textTheme.headlineSmall,
-                      ),
-                    ),
-                  ),
+                  child: back
+                      ? Center(
+                          child: SingleChildScrollView(
+                            child: MathText(
+                              card.back,
+                              textAlign: TextAlign.center,
+                              style: style,
+                            ),
+                          ),
+                        )
+                      : Padding(
+                          // Từ đáy hàng nhãn mức nhớ tới vạch đỏ đầu thẻ.
+                          padding: const EdgeInsets.only(
+                            top:
+                                IndexCardRules.top -
+                                AppSpacing.lg -
+                                _meterHeight +
+                                IndexCardRules.baselineNudge,
+                          ),
+                          child: SingleChildScrollView(
+                            child: MathText(
+                              card.front,
+                              textAlign: TextAlign.center,
+                              style: style,
+                              strutStyle: strut,
+                            ),
+                          ),
+                        ),
                 ),
                 Text(
                   context.l10n.aiCardFlip,
+                  textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.muted,
                   ),
@@ -469,6 +569,9 @@ class _Face extends StatelessWidget {
       ),
     );
   }
+
+  /// Chiều cao hàng nhãn mức nhớ (labelSmall 12 × 1.25).
+  static const double _meterHeight = 15;
 }
 
 /// Dòng kẻ ngang của thẻ ghi nhớ + vạch đỏ đầu thẻ.
@@ -480,8 +583,8 @@ class _IndexCardPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const top = 64.0;
-    const gap = 32.0;
+    const top = IndexCardRules.top;
+    const gap = IndexCardRules.gap;
     final ruled = Paint()
       ..color = line
       ..strokeWidth = 1;
@@ -502,7 +605,10 @@ class _IndexCardPainter extends CustomPainter {
       old.line != line || old.margin != margin;
 }
 
-class _FlipCard extends StatelessWidget {
+/// Lật thẻ 3D thật (Đợt 12): xoay quanh trục dọc 180° có phối cảnh, nửa đầu
+/// thấy mặt hỏi, nửa sau mặt đáp (đã xoay bù để chữ không bị ngược).
+/// Giảm chuyển động ⇒ cross-fade, không xoay.
+class _FlipCard extends StatefulWidget {
   const new({
     required this.card,
     required this.box,
@@ -516,40 +622,78 @@ class _FlipCard extends StatelessWidget {
   final bool back;
   final VoidCallback onFlip;
 
+  static const Duration duration = Duration(milliseconds: 420);
+
+  @override
+  State<_FlipCard> createState() => _FlipCardState();
+}
+
+class _FlipCardState extends State<_FlipCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: _FlipCard.duration,
+    value: widget.back ? 1 : 0,
+  );
+
+  @override
+  void didUpdateWidget(_FlipCard old) {
+    super.didUpdateWidget(old);
+    if (old.back == widget.back) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.value = widget.back ? 1 : 0;
+    } else if (widget.back) {
+      _c.forward();
+    } else {
+      _c.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final reduce = MediaQuery.disableAnimationsOf(context);
+    Widget face({required bool back}) => _Face(
+      key: ValueKey(back),
+      card: widget.card,
+      box: widget.box,
+      back: back,
+    );
     return Semantics(
       button: true,
       child: GestureDetector(
-        onTap: onFlip,
-        child: AnimatedSwitcher(
-          duration: reduce
-              ? const Duration(milliseconds: 120)
-              : const Duration(milliseconds: 200),
-          transitionBuilder: (child, animation) {
-            if (reduce) {
-              return FadeTransition(opacity: animation, child: child);
-            }
-            final isBack = child.key == const ValueKey(true);
-            return AnimatedBuilder(
-              animation: animation,
-              child: child,
-              builder: (_, c) {
-                final angle =
-                    (isBack ? -1 : 1) * (1 - animation.value) * math.pi / 2;
-                return Transform(
-                  alignment: Alignment.center,
-                  transform: Matrix4.identity()
-                    ..setEntry(3, 2, .001)
-                    ..rotateY(angle),
-                  child: c,
-                );
-              },
-            );
-          },
-          child: _Face(key: ValueKey(back), card: card, box: box, back: back),
-        ),
+        onTap: widget.onFlip,
+        child: reduce
+            ? AnimatedSwitcher(
+                duration: const Duration(milliseconds: 120),
+                child: face(back: widget.back),
+              )
+            : AnimatedBuilder(
+                animation: _c,
+                builder: (context, _) {
+                  final t = Curves.easeInOutCubic.transform(_c.value);
+                  final angle = t * math.pi;
+                  final showBack = angle > math.pi / 2;
+                  return Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.identity()
+                      ..setEntry(3, 2, 0.0015)
+                      ..rotateY(angle),
+                    child: showBack
+                        ? Transform(
+                            alignment: Alignment.center,
+                            transform: Matrix4.rotationY(math.pi),
+                            child: face(back: true),
+                          )
+                        : face(back: false),
+                  );
+                },
+              ),
       ),
     );
   }
