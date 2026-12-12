@@ -16,6 +16,8 @@ class FakeFocusRepository implements FocusRepository {
   int xpLeft;
   int totalMinutes = 0;
   int totalXp = 0;
+  int xpToday = 0;
+  int streakDays = 0;
 
   /// Độ dài phiên theo "máy chủ" (60 = cờ demo của stack local).
   int sessionSeconds = 1500;
@@ -47,6 +49,8 @@ class FakeFocusRepository implements FocusRepository {
       running: running,
       garden: garden,
       sessionSeconds: sessionSeconds,
+      xpToday: xpToday,
+      streakDays: streakDays,
     );
   }
 
@@ -74,6 +78,8 @@ class FakeFocusRepository implements FocusRepository {
     final xp = xpLeft > 0 ? 15 : 0;
     if (xp > 0) xpLeft--;
     totalXp += xp;
+    xpToday += xp;
+    if (streakDays == 0) streakDays = 1;
     garden = [
       FocusTree(status: FocusStatus.completed, startedAt: now),
       ...garden,

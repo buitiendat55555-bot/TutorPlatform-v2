@@ -4936,6 +4936,36 @@ class AppStringsVi extends AppStrings {
   String get focusStatXp => 'XP từ tập trung';
 
   @override
+  String get focusStatXpToday => 'XP hôm nay';
+
+  @override
+  String get focusStatStreak => 'ngày liên tiếp';
+
+  @override
+  String focusTotals(int minutes, int xp) {
+    return 'Tổng cộng $minutes phút · $xp XP';
+  }
+
+  @override
+  String focusGardenCount(int count) {
+    return '$count cây đã trồng';
+  }
+
+  @override
+  String get focusStageSprout => 'Mầm vừa nhú…';
+
+  @override
+  String get focusStageYoung => 'Cây non đang lớn!';
+
+  @override
+  String get focusStageAlmost => 'Sắp thành cây rồi!';
+
+  @override
+  String focusTodayLine(int xp, int days) {
+    return '$xp XP hôm nay · chuỗi $days ngày';
+  }
+
+  @override
   String focusXpLeft(int count) {
     return 'Hôm nay còn $count phiên được cộng XP.';
   }

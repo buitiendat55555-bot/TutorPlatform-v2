@@ -55,6 +55,8 @@ class FocusSummary {
     this.running,
     this.garden = const [],
     this.sessionSeconds = 1500,
+    this.xpToday = 0,
+    this.streakDays = 0,
   });
 
   factory fromJson(Map<String, Object?> j) => FocusSummary(
@@ -78,6 +80,8 @@ class FocusSummary {
           ),
     ],
     sessionSeconds: (j['sessionSeconds'] as num?)?.toInt() ?? 1500,
+    xpToday: (j['xpToday'] as num?)?.toInt() ?? 0,
+    streakDays: (j['streakDays'] as num?)?.toInt() ?? 0,
   );
 
   final int completedToday;
@@ -87,6 +91,13 @@ class FocusSummary {
   final int totalXp;
   final FocusSession? running;
   final List<FocusTree> garden;
+
+  /// Điểm XP từ các phiên hoàn thành hôm nay (giờ VN, Đợt 12).
+  final int xpToday;
+
+  /// Số ngày liên tiếp có phiên hoàn thành (hôm nay chưa học thì tính từ hôm
+  /// qua). Máy chủ cũ không gửi ⇒ 0.
+  final int streakDays;
 
   /// Độ dài một phiên mới theo máy chủ: 1500 giây; 60 khi stack local bật cờ
   /// demo (`demo-local.sh --short-focus`).

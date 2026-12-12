@@ -314,13 +314,29 @@ void main() {
           xpLeft: 2,
         ),
       );
+      rig.repository
+        ..xpToday = 30
+        ..streakDays = 4
+        ..totalMinutes = 125
+        ..totalXp = 75;
       await open(tester, rig);
       expect(find.text('Khu vườn của bạn'), findsOneWidget);
-      expect(find.text('Hôm nay còn 2 phiên được cộng XP.'), findsOneWidget);
+      expect(
+        find.textContaining('Hôm nay còn 2 phiên được cộng XP.'),
+        findsOneWidget,
+      );
+      // Đợt 12: XP hôm nay, chuỗi ngày, tổng cộng, đếm cây.
+      final semantics = tester.ensureSemantics();
+      await tester.pump();
+      expect(find.bySemanticsLabel(RegExp('30 XP hôm nay')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('4 ngày liên tiếp')), findsOneWidget);
+      expect(find.textContaining('Tổng cộng 125 phút · 75 XP'), findsOneWidget);
+      expect(find.textContaining('cây đã trồng'), findsOneWidget);
       expect(
         find.byWidgetPredicate((w) => w is Sapling && w.wilted),
         findsNWidgets(2),
       );
+      semantics.dispose();
     });
   });
 }

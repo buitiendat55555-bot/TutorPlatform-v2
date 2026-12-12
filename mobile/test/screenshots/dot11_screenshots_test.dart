@@ -771,6 +771,24 @@ void main() {
       await shot('21-chup-bai-goi-y');
     });
 
+    // 22a (Đợt 12): màn đầu — XP hôm nay, chuỗi ngày, khu vườn trên trang vở.
+    testApp('22a-tap-trung-vuon $suffix', (tester) async {
+      final r = FocusRig(
+        repository: FakeFocusRepository(
+          garden: sampleGarden(),
+          completedToday: 2,
+          xpLeft: 2,
+        ),
+      );
+      r.repository
+        ..totalMinutes = 125
+        ..totalXp = 75
+        ..xpToday = 30
+        ..streakDays = 4;
+      await open(tester, aiBackend(), '/tap-trung', extra: r.overrides);
+      await shot('22a-tap-trung-vuon');
+    });
+
     // 22 -----------------------------------------------------------------
     testApp('22-tap-trung $suffix', (tester) async {
       final r = FocusRig(

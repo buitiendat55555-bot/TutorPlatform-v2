@@ -8679,6 +8679,54 @@ abstract class AppStrings {
   /// **'XP từ tập trung'**
   String get focusStatXp;
 
+  /// No description provided for @focusStatXpToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'XP hôm nay'**
+  String get focusStatXpToday;
+
+  /// No description provided for @focusStatStreak.
+  ///
+  /// In vi, this message translates to:
+  /// **'ngày liên tiếp'**
+  String get focusStatStreak;
+
+  /// No description provided for @focusTotals.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng cộng {minutes} phút · {xp} XP'**
+  String focusTotals(int minutes, int xp);
+
+  /// No description provided for @focusGardenCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} cây đã trồng'**
+  String focusGardenCount(int count);
+
+  /// No description provided for @focusStageSprout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mầm vừa nhú…'**
+  String get focusStageSprout;
+
+  /// No description provided for @focusStageYoung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây non đang lớn!'**
+  String get focusStageYoung;
+
+  /// No description provided for @focusStageAlmost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp thành cây rồi!'**
+  String get focusStageAlmost;
+
+  /// No description provided for @focusTodayLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'{xp} XP hôm nay · chuỗi {days} ngày'**
+  String focusTodayLine(int xp, int days);
+
   /// No description provided for @focusXpLeft.
   ///
   /// In vi, this message translates to:
