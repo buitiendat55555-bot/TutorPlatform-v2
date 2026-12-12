@@ -11,6 +11,12 @@ abstract final class AppTypography {
   static const String bodyFamily = 'BeVietnamPro';
   static const String handFamily = 'PatrickHand';
 
+  /// Font dự phòng cho ký hiệu toán và chữ Hy Lạp (Đợt 12): Be Vietnam Pro
+  /// không có Δ, π, α, √, ∞, ⇒, →… nên trước đây chữ thường (bài ôn, thẻ ôn)
+  /// bị mất ký hiệu — nhất là khi không có font hệ thống để thay (ảnh golden).
+  static const String mathFamily = 'NotoSansMath';
+  static const List<String> fallback = [mathFamily];
+
   /// Thang cỡ 12 / 14 / 16 / 18 / 22 / 28 / 36.
   static const double size12 = 12;
   static const double size14 = 14;
@@ -28,6 +34,7 @@ abstract final class AppTypography {
     double tracking = -0.02,
   }) => TextStyle(
     fontFamily: bodyFamily,
+    fontFamilyFallback: fallback,
     fontSize: size,
     fontWeight: weight,
     height: height,
@@ -37,6 +44,7 @@ abstract final class AppTypography {
   static TextStyle _body(double size, FontWeight weight, {double? height}) =>
       TextStyle(
         fontFamily: bodyFamily,
+        fontFamilyFallback: fallback,
         fontSize: size,
         fontWeight: weight,
         height: height ?? 1.5,
@@ -44,7 +52,12 @@ abstract final class AppTypography {
 
   /// Chữ viết tay (Patrick Hand). Màu đặt ở nơi dùng (thường là `ink`).
   static TextStyle hand(double size) =>
-      TextStyle(fontFamily: handFamily, fontSize: size, height: 1.2);
+      TextStyle(
+    fontFamily: handFamily,
+    fontFamilyFallback: fallback,
+    fontSize: size,
+    height: 1.2,
+  );
 
   /// Số liệu và tiền: chữ số đều độ rộng.
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];

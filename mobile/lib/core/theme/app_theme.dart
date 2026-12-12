@@ -254,6 +254,7 @@ ThemeData _buildTheme(AppColors c, Brightness brightness) {
     canvasColor: c.background,
     dividerColor: c.border,
     fontFamily: AppTypography.bodyFamily,
+    fontFamilyFallback: AppTypography.fallback,
     textTheme: textTheme,
     pageTransitionsTheme: appPageTransitions,
     splashFactory: InkSparkle.splashFactory,

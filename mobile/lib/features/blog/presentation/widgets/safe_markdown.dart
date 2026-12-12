@@ -149,6 +149,7 @@ class _Note extends StatelessWidget {
         style: theme.textTheme.bodyMedium?.copyWith(
           color: context.appColors.muted,
           fontFamily: AppTypography.bodyFamily,
+          fontFamilyFallback: AppTypography.fallback,
         ),
       ),
     );

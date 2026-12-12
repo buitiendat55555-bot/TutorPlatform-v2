@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:tutorplatform/core/theme/app_typography.dart';
 import 'package:tutorplatform/features/classroom/domain/whiteboard_state.dart';
 
 /// Màu giấy của bảng: luôn sáng ở cả hai chế độ để nét đọc được như nhau ở
@@ -118,6 +119,7 @@ class WhiteboardPainter extends CustomPainter {
               style: TextStyle(
                 color: color,
                 fontFamily: fontFamily,
+                fontFamilyFallback: AppTypography.fallback,
                 fontWeight: FontWeight.w500,
                 fontSize: math.max(10, lw),
                 height: 1.3,

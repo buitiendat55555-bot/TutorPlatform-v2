@@ -21,6 +21,9 @@ Future<void> loadAppFonts() async {
   await load('PatrickHand', [
     'assets/fonts/patrick_hand/PatrickHand-Regular.ttf',
   ]);
+  await load('NotoSansMath', [
+    'assets/fonts/noto_sans_math/NotoSansMath-Regular.ttf',
+  ]);
   await load('packages/phosphor_flutter/PhosphorRegular', [
     'packages/phosphor_flutter/lib/fonts/Phosphor.ttf',
   ]);

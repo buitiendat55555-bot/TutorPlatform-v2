@@ -35,6 +35,7 @@ class VnDateTime extends StatelessWidget {
 /// Kiểu chữ cho số tiền cỡ lớn: giữ cỡ của [base], chữ số đều độ rộng.
 TextStyle? moneyDisplayStyle(TextStyle? base) => base?.copyWith(
   fontFamily: AppTypography.bodyFamily,
+  fontFamilyFallback: AppTypography.fallback,
   fontVariations: const [],
   fontWeight: FontWeight.w800,
   letterSpacing: 0,

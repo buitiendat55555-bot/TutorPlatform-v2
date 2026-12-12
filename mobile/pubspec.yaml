@@ -84,3 +84,8 @@ flutter:
     - family: PatrickHand
       fonts:
         - asset: assets/fonts/patrick_hand/PatrickHand-Regular.ttf
+    # Đợt 12: font dự phòng cho ký hiệu toán + chữ Hy Lạp (Δ √ π ≥ ≤ ∞ α …) mà
+    # Be Vietnam Pro/Patrick Hand không có. Bundle offline (SIL OFL 1.1).
+    - family: NotoSansMath
+      fonts:
+        - asset: assets/fonts/noto_sans_math/NotoSansMath-Regular.ttf
