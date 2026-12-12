@@ -3314,6 +3314,10 @@ export interface components {
             garden: components["schemas"]["FocusGardenItemDto"][];
             /** Format: int32 */
             sessionSeconds: number | string;
+            /** Format: int32 */
+            xpToday: number | string;
+            /** Format: int32 */
+            streakDays: number | string;
         };
         ForgotPasswordCommand: {
             email: string;

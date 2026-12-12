@@ -1,0 +1,10 @@
+# Lớp phủ cho infra/scripts/demo-local.sh --whisper-volume (Đợt 12).
+# Thay bind mount thư mục model Whisper bằng volume có tên: dùng khi Docker Desktop không gắn được ổ đĩa
+# máy ("mkdir /run/desktop/mnt/host/c: file exists"). Script chép model vào volume qua stdin trước khi dựng.
+services:
+  api:
+    volumes:
+      - whisper_models:/app/ai/models:ro
+
+volumes:
+  whisper_models:

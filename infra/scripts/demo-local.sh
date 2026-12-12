@@ -15,6 +15,8 @@
 #   infra/scripts/demo-local.sh --fast-review   # "Tạo bài ôn từ buổi này" dùng qwen2.5:3b-instruct (nhanh hơn, thẻ/câu hỏi kém hơn)
 #   infra/scripts/demo-local.sh --short-focus   # chế độ tập trung 60 giây thay vì 25 phút (chỉ để quay demo)
 #   infra/scripts/demo-local.sh --fast          # bật cả --fast-hints, --fast-review và --short-focus
+#   infra/scripts/demo-local.sh --whisper-volume # chép model Whisper vào volume có tên thay vì gắn thư mục máy
+#                                               # (khi Docker Desktop báo "mkdir /run/desktop/mnt/host/c: file exists")
 #
 # Whisper: gắn thư mục model WHISPER_MODELS_DIR (mặc định C:/DoAn/TutorPlatform/ai/models nếu có ggml-base.bin,
 # không thì ai/models của repo). Chat AI dùng AI_CHAT_MODEL (mặc định qwen2.5:7b-instruct).
@@ -35,7 +37,7 @@ web_port="$WEB_PORT"
 ollama_url="${OLLAMA_URL:-http://localhost:11434}"
 tags_file="$(mktemp)"
 
-do_reset=false; do_pull=false; show_secrets=false; do_build=true; do_down=false; do_lan=false; start_in=""; fast_hints=false; fast_review=false; short_focus=false
+do_reset=false; do_pull=false; show_secrets=false; do_build=true; do_down=false; do_lan=false; start_in=""; fast_hints=false; fast_review=false; short_focus=false; whisper_volume=false
 while [[ $# -gt 0 ]]; do
   arg="$1"; shift
   case "$arg" in
@@ -50,6 +52,7 @@ while [[ $# -gt 0 ]]; do
     --fast-review) fast_review=true ;;
     --short-focus) short_focus=true ;;
     --fast) fast_hints=true; fast_review=true; short_focus=true ;;
+    --whisper-volume) whisper_volume=true ;;
     --reset) do_reset=true ;;
     --pull-models) do_pull=true ;;
     --show-passwords) show_secrets=true ;;
@@ -188,6 +191,19 @@ if [[ "$do_lan" == true ]]; then
   echo "API mở cho mạng LAN: http://$lan_ip:$api_port (cần mở cổng $api_port trên Windows Firewall, mạng Private)."
   # #16 Kiểm tra toàn bộ (Đợt 9): stack demo có tài khoản mẫu + cổng thanh toán giả lập.
   echo "CẢNH BÁO: mọi máy cùng mạng gọi được API demo (tài khoản mẫu, thanh toán giả lập). Chỉ dùng --lan ở mạng tin cậy (Wi-Fi nhà/điểm phát của bạn), tắt bằng --down sau buổi demo." >&2
+fi
+
+if [[ "$whisper_volume" == true ]]; then
+  compose+=(-f "$repo_root/infra/docker-compose.whisper-volume.yml")
+  model_file="${APP_WHISPER_MODEL_FILE:-ggml-base.bin}"
+  if [[ -f "$WHISPER_MODELS_DIR/$model_file" ]]; then
+    # Đưa model qua stdin (tar) vào volume: không cần Docker gắn ổ đĩa máy.
+    docker volume create "${project}_whisper_models" >/dev/null
+    tar -C "$WHISPER_MODELS_DIR" -cf - "$model_file" |
+      docker run --rm -i -v "${project}_whisper_models:/m" pgvector/pgvector:0.8.7-pg17 \
+        sh -c 'tar -xf - -C /m && chmod -R a+rX /m' # API chạy bằng user app, không phải root
+    echo "Whisper: đã chép $model_file vào volume ${project}_whisper_models."
+  fi
 fi
 
 say "5. Dựng postgres, mailpit, api, web"
