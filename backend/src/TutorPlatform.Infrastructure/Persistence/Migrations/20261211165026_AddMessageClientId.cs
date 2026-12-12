@@ -15,14 +15,16 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                 table: "messages",
                 type: "character varying(64)",
                 maxLength: 64,
-                nullable: true);
+                nullable: true
+            );
 
             migrationBuilder.CreateIndex(
                 name: "ix_messages_conversation_id_sender_id_client_message_id",
                 table: "messages",
                 columns: new[] { "conversation_id", "sender_id", "client_message_id" },
                 unique: true,
-                filter: "client_message_id IS NOT NULL");
+                filter: "client_message_id IS NOT NULL"
+            );
         }
 
         /// <inheritdoc />
@@ -30,11 +32,10 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
         {
             migrationBuilder.DropIndex(
                 name: "ix_messages_conversation_id_sender_id_client_message_id",
-                table: "messages");
+                table: "messages"
+            );
 
-            migrationBuilder.DropColumn(
-                name: "client_message_id",
-                table: "messages");
+            migrationBuilder.DropColumn(name: "client_message_id", table: "messages");
         }
     }
 }
