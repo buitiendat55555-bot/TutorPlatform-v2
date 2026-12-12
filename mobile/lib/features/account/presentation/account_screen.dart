@@ -176,6 +176,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                                   color: context.appColors.muted,
                                 ),
                               ),
+                              const SizedBox(height: AppSpacing.sm),
+                              // Đợt 12: vai trò là nhãn, không phải ô nhập.
+                              RoleChip(label: auth.activeRole.label(l10n)),
                             ],
                           ),
                         ),
@@ -221,21 +224,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PaperCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.accountCurrentRole(auth.activeRole.label(l10n)),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: context.appColors.muted,
-                          ),
-                        ),
-                        const RoleSwitcher(),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
+                  // Chỉ tài khoản có hai vai trò mới thấy ô chuyển vai trò.
+                  if (auth.roles.length > 1) ...[
+                    const PaperCard(child: RoleSwitcher()),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
                   const ThemeModePicker(),
                   const SizedBox(height: AppSpacing.lg),
                   const LevelChip(),

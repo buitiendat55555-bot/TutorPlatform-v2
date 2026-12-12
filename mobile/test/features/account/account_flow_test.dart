@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/auth/app_role.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/features/account/presentation/widgets/role_switcher.dart';
 
 import '../../support/fake_http.dart';
 import '../../support/pump_app.dart';
@@ -59,7 +60,15 @@ void main() {
 
       expect(find.text('Nguyễn Minh Anh'), findsOneWidget);
       expect(find.text('minh@vidu.vn'), findsOneWidget);
-      expect(find.text('Đang dùng vai trò Học viên'), findsOneWidget);
+      // Đợt 12: vai trò là nhãn trong đầu trang, không phải thẻ như ô nhập.
+      expect(
+        find.descendant(
+          of: find.byType(RoleChip),
+          matching: find.text('Học viên'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(RoleSwitcher), findsNothing);
       expect(find.text('Đổi vai trò'), findsNothing);
     });
 
