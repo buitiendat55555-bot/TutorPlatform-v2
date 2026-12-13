@@ -33,3 +33,18 @@ Ghi chú **Đợt 10** (2026-12-11 → 12-12, nhánh `feat/lop-hoc-tuong-tac`): 
 Ghi chú **Đợt 11** (2026-12-12, nhánh `feat/lop-hoc-tuong-tac`): làm lại giao diện app theo góp ý "đơn giản, chưa đẹp" — nhận diện **"Vở ô li"** (giấy kẻ ô + lề đỏ, bảng đen ở chế độ tối, chữ viết tay mực tím, xanh bảng + vàng mai, Be Vietnam Pro, thẻ/nút "mép dày", lịch bloc, vé học, thẻ ghi nhớ, con dấu "lời phê" + pháo giấy; ADR 0026). Làm lại mọi màn theo thứ tự hội đồng xem, kể cả phòng học/lớp nhóm/kiểm tra nhanh; web chỉ đồng bộ màu, font, logo. Không đổi logic/API, không có migration mới. Test: mobile 1085/1086 (1 test chat Đợt 10 chập chờn khi máy tải nặng, chạy riêng 3/3 qua) + 328 ảnh golden, màn 360dp chữ 1.3 không tràn, web 650/650, backend không sửa. Ảnh trước/sau 27 màn × sáng/tối + ảnh máy ảo (gia sư); chưa thử trên điện thoại thật. Chi tiết `docs/BAO-CAO-DOT-11.md`.
 
 Ghi chú **Đợt 12** (2026-12-12, nhánh `feat/lop-hoc-tuong-tac`): hoàn thiện giao diện "Vở ô li" theo hai lượt góp ý xem ảnh (ký hiệu toán, đăng nhập, thẻ ôn lật 3D, học tập trung có XP/chuỗi ngày/vườn cây, màu theo môn, chân dung vẽ tay, ô video chưa có hình, lời giảng trực tiếp, hội thoại trợ giảng); chụp máy ảo học viên + gia sư sáng/tối; soát màn sửa thêm thanh trạng thái, ngày mẫu (đặt lịch, đánh giá, sổ ví), XP tập trung, danh sách số trong câu trả lời AI, sảnh lớp nhóm, thanh mức hiểu bài. `chat_thread_controller_test` hết chập chờn. Không có migration mới; test xanh (Unit 2092, Integration 1137, AiEval 37, mobile 1125 + 332 ảnh golden, web 650); chưa thử trên điện thoại thật. Chi tiết `docs/BAO-CAO-DOT-12.md`.
+
+Ghi chú **Đợt 13** (2026-12-13, nhánh `feat/lop-hoc-tuong-tac`):
+
+- **Kịch bản demo tự động:** `integration_test` chạy kịch bản hội đồng 12 bước trên máy ảo bằng một lệnh (`mobile/scripts/demo-e2e.sh`), **xanh toàn bộ**. Tìm ra và sửa 4 lỗi thật: WebView thanh toán trên máy ảo, WebView với APK trỏ IP LAN, icon là logo Flutter, màn đỏ khi thêm chữ lên bảng trắng. Mỗi lỗi có test.
+- **Bản release thử LAN** (`build-lan-release-apk.sh`, package `.lan`): chạy trên máy ảo, không có lỗi chỉ xảy ra ở release. APK arm64 giảm 109,7 → 19,6 MB nhờ tách ABI, R8 và nén thư viện native.
+- **Tài liệu:**
+  - bản nháp cuốn báo cáo 5 chương và slide bảo vệ ở `docs/bao-cao-do-an/`;
+  - quét bí mật lịch sử git: an toàn để public;
+  - quy trình khi GitHub Actions hết phút.
+- Không có migration mới.
+- **Test xanh trên máy:** Unit 2092, Integration 1137, AiEval 37, mobile 1143 + 332 ảnh golden, web 650.
+- CI bị GitHub chặn vì thanh toán.
+- Chưa thử trên điện thoại thật.
+
+Chi tiết ở `docs/BAO-CAO-DOT-13.md`.
