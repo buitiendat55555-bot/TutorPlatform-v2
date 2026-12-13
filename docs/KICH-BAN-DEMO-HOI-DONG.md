@@ -2,6 +2,8 @@
 
 Mục tiêu: cho hội đồng thấy **app Flutter + trợ giảng AI chạy cục bộ** trong một buổi học thật, đúng góp ý của thầy hướng dẫn (web chỉ ở mức cơ bản). Mọi số liệu thời gian dưới đây đo trên máy dev (GPU 4 GB, Ollama native) — xem `docs/BAO-CAO-DOT-8.md`.
 
+Giao diện app theo nhận diện **"Vở ô li"** (Đợt 11–12, ADR 0026): giấy kẻ ô + lề đỏ, lời nhắn mực tím viết tay, chế độ tối là "bảng đen". Ảnh từng bước ở mục "Ảnh minh hoạ" cuối tài liệu (chụp máy ảo Đợt 12). Toàn bộ kịch bản đã có **kiểm thử tự động trên máy ảo** (`mobile/scripts/demo-e2e.sh`, `docs/KIEM-THU-DEMO-E2E.md`) — chạy một lần trước giờ bảo vệ để chắc mọi bước còn chạy.
+
 ## 0. Chuẩn bị (làm trước giờ bảo vệ ~30 phút)
 
 | Việc | Lệnh / thao tác | Ghi chú |
@@ -12,6 +14,7 @@ Mục tiêu: cho hội đồng thấy **app Flutter + trợ giảng AI chạy c�
 | Làm nóng model | mở app → Trợ giảng → hỏi 1 câu | Lần gọi đầu nạp model vào GPU (7B ~20–40 s) |
 | Cài APK | `GiaSuViet-test.apk` (điện thoại thật, cùng Wi-Fi) hoặc `GiaSuViet-emulator.apk` (máy ảo) | APK trỏ IP LAN in ra khi chạy `--lan`; IP đổi thì build lại APK (xem mục 5) |
 | Kiểm tra nhanh | `curl http://localhost:5081/health` → `Healthy` | Web: http://localhost:5174 |
+| Chạy thử cả kịch bản (tuỳ chọn, ~10 phút) | `mobile/scripts/demo-e2e.sh` (stack `--lan` thì thêm `--api http://<IP>:5081 --health http://<IP>:5081/health`) | Máy ảo tự đi hết các bước dưới; log `▶ KỊCH BẢN: …`; hỏng thì in chữ trên màn lúc hỏng |
 
 Thiết bị: **Máy ảo Android trên laptop** (app, đăng nhập **gia sư cô Lan** — "Ghi lời giảng" và "Kiểm tra nhanh" chỉ có trên app) + **Điện thoại thật** (app, đăng nhập **học viên**). Web (laptop, http://localhost:5174) chỉ dùng để cho xem trang công khai/quản trị nếu được hỏi. Có thêm máy thì dùng cho học viên thứ hai ở lớp nhóm.
 
@@ -26,18 +29,19 @@ Thiết bị: **Máy ảo Android trên laptop** (app, đăng nhập **gia sư c
 
 ## 1. Mở đầu — 1 phút
 **Nói:** "Nền tảng kết nối gia sư; điểm khác biệt là trợ giảng AI chạy hoàn toàn trên máy của lớp (Ollama, Whisper), không gửi dữ liệu học sinh ra ngoài."
-**Bấm:** app đăng nhập Minh Anh → trang chủ có widget "Buổi học tới".
+**Bấm:** app đăng nhập Minh Anh → trang chủ trên giấy ô li, lời nhắn mực tím **"Hôm nay học gì?"**, thẻ buổi học tới, hàng môn học mỗi môn một màu. Ngoài app có widget Android "Buổi học tới".
+**Nói (10 giây):** "Giao diện lấy cảm hứng từ cuốn vở ô li của học sinh — có cả chế độ tối kiểu bảng đen." (cho xem chế độ tối: Tài khoản → Giao diện → Tối).
 
 ## 2. Tìm gia sư bằng ngôn ngữ tự nhiên — 1 phút
-**Bấm:** Khám phá → "Gợi ý gia sư" → gõ *"em lớp 9 yếu phương trình, học tối, dưới 300 nghìn"*.
+**Bấm:** trang chủ → **"Mở trợ giảng"** → ô **"Gợi ý gia sư"** trong lưới công cụ → gõ *"em lớp 9 yếu phương trình, học tối, dưới 300 nghìn"*.
 **Nói:** "Embedding nomic-embed-text + lọc giá/lịch; không gọi AI cloud."
 
 ## 3. Lớp học trực tuyến (1 gia sư + học viên) — 4 phút
-1. Máy ảo: cô Lan vào lớp nhóm (phòng mở 15 phút trước giờ). Điện thoại: Gia Bảo (hoặc Khánh Linh) vào lớp → lưới video.
-2. Cô Lan bật **Ghi lời giảng**, nói 30–60 giây về Δ (ví dụ: *"đen ta bằng b bình phương trừ bốn a c, phương trình có nghiệm khi đen ta lớn hơn hoặc bằng không"*). Lời giảng hiện dần trên app — **chỉ ra "đen ta" đã thành Δ, "bình phương" thành ²** (chuẩn hoá thuật ngữ Đợt 8).
+1. Máy ảo: cô Lan → Tài khoản → **Lớp học nhóm** → "Vào lớp" → sảnh "Phòng học đã mở" → Vào lớp (phòng mở 15 phút trước giờ). Điện thoại: Gia Bảo (hoặc Khánh Linh) vào lớp → lưới video; ô chưa có hình là trang vở có chân dung vẽ tay.
+2. Cô Lan mở nút **"Công cụ lớp"** → **Ghi lời giảng**, nói 30–60 giây về Δ (ví dụ: *"đen ta bằng b bình phương trừ bốn a c, phương trình có nghiệm khi đen ta lớn hơn hoặc bằng không"*). Lời giảng hiện dần trong khung "lời giảng trực tiếp" (thu gọn được) — **chỉ ra "đen ta" đã thành Δ, "bình phương" thành ²** (chuẩn hoá thuật ngữ Đợt 8).
 3. Học viên bấm **"Em chưa hiểu"** → trợ giảng giải thích lại 3 phút lời giảng gần nhất.
-4. Học viên thả cảm xúc / chọn mức hiểu bài; gia sư thấy tổng hợp. Bấm **giải lao** → đồng hồ đồng bộ trên mọi máy.
-5. Cô Lan bấm **Kiểm tra nhanh** → AI soạn câu từ lời giảng → học viên trả lời → bảng xếp hạng realtime.
+4. Học viên thả cảm xúc / chọn mức hiểu bài; gia sư thấy tổng hợp. Công cụ lớp → **Đồng hồ giải lao** → chọn `1 / 1 · thử nhanh` (1 phút học, 1 phút nghỉ) → Bắt đầu → đồng hồ vòng đồng bộ trên mọi máy, hết giờ thì reo chuông/rung kể cả khi máy im lặng.
+5. Công cụ lớp → **Kiểm tra nhanh** → AI soạn 3 câu từ lời giảng → học viên chọn thẻ A/B/C/D → bảng xếp hạng realtime → người thắng nhận con dấu **"Giỏi lắm!"** + pháo giấy.
 
 **Nói:** "Âm thanh không lưu, chỉ lưu chữ; Whisper chạy trên máy."
 
@@ -45,17 +49,17 @@ Thiết bị: **Máy ảo Android trên laptop** (app, đăng nhập **gia sư c
 **Bấm (điện thoại, đăng xuất rồi đăng nhập Minh Anh):** Lịch học → buổi **Toán với cô Lan (đã hoàn thành)** → "Tạo bài ôn từ buổi này".
 - Màn hiện **từng bước thật**: đọc lời giảng ✓ → soạn thẻ (đang làm) → soạn quiz.
 - **Nói trong lúc chờ:** "Việc chạy nền — em có thể rời màn, xong sẽ có thông báo." → bấm Back, mở Học tập trung (phiên 60 giây với `--fast`) → thông báo "Bài ôn đã sẵn sàng" đến → bấm thông báo → mở thẳng bài ôn.
-- Lật thẻ, làm quiz. **Chỉ ra câu "Điều kiện có nghiệm" có đáp án Δ ≥ 0** (luật kiến thức Đợt 8 chặn lỗi Δ > 0).
+- Lật thẻ (thẻ ghi nhớ kẻ dòng, lật 3D, chấm mức nhớ), làm quiz. **Chỉ ra câu "Điều kiện có nghiệm" có đáp án Δ ≥ 0** (luật kiến thức Đợt 8 chặn lỗi Δ > 0).
 
 Thời gian đo (Đợt 8): chế độ nhanh 3B và 7B — xem bảng ở `docs/BAO-CAO-DOT-8.md` mục 2.
 
 ## 5. Chụp bài tập + gợi ý từng bước — 2 phút
-**Bấm:** Trợ giảng → Chụp bài tập → chọn ảnh `ai/samples/homework/phuong-trinh-bac-hai.jpg` (chép sẵn vào điện thoại) → sửa đề nếu cần → gợi ý từng bước → "Xem đáp án".
-Bài lời văn: gõ đề ở bước sửa đề (ví dụ bài chuyển động lớp 8). Nhãn **"đã kiểm"** chỉ hiện khi máy tính thế số kiểm lại khớp đề.
+**Bấm:** Trợ giảng → ô **Chụp bài tập** → chọn ảnh `ai/samples/homework/phuong-trinh-bac-hai.jpg` (chép sẵn vào điện thoại) → sửa đề nếu cần → gợi ý từng bước → "Xem đáp án".
+Không có ảnh: bấm **"Hoặc gõ đề bài"**. Bài lời văn: gõ đề ở bước sửa đề (ví dụ bài chuyển động lớp 8). Nhãn **"đã kiểm"** chỉ hiện khi máy tính thế số kiểm lại khớp đề.
 **Nói:** "Model thị giác + model ngôn ngữ cục bộ; đáp số được kiểm bằng bộ giải C#, không tin mù model."
 
 ## 6. Hỏi bằng giọng nói, thẻ ôn, học tập trung — 1 phút
-Trợ giảng → micro → hỏi *"đạo hàm của x bình phương là gì"* → trả lời + đọc to. Thẻ ôn vuốt (Leitner). Học tập trung: cây đã trồng 3 hôm trước + 1 cây héo (dữ liệu seed).
+Trợ giảng → micro → hỏi *"đạo hàm của x bình phương là gì"* → trả lời + đọc to. Thẻ ôn vuốt (Leitner). Học tập trung: trang vở có **XP hôm nay**, **chuỗi ngày liên tiếp** và khu vườn (cây đã trồng 3 hôm trước + 1 cây héo — dữ liệu seed); hoàn thành phiên thì có con dấu "Xong!".
 
 ## 7. Kết — 30 giây
 "Toàn bộ chạy được khi ngắt Internet (đã kiểm bằng Docker mạng cô lập). Bản công khai trên cloud dùng cùng mã."
@@ -70,10 +74,22 @@ Trợ giảng → micro → hỏi *"đạo hàm của x bình phương là gì"*
 | Ollama tắt / lỗi | app báo "Trợ giảng chưa sẵn sàng" (503) | `ollama serve` hoặc mở lại app Ollama; kiểm tra `ollama ps`; không cần khởi động lại API |
 | Mạng Wi-Fi hội trường chặn thiết bị nhìn nhau | điện thoại không vào được API | Dùng **máy ảo** trên laptop (`GiaSuViet-emulator.apk`, trỏ `10.0.2.2`) — không cần Wi-Fi; hoặc phát hotspot từ điện thoại, chạy lại `demo-local.sh --lan` và build lại APK theo IP mới |
 | Mất Internet hoàn toàn | — | Không ảnh hưởng: toàn bộ stack chạy local, AI offline |
-| Video lớp nhóm không lên (camera bị chặn) | ô video đen | Lớp vẫn chạy (lời giảng, Em chưa hiểu, kiểm tra nhanh không phụ thuộc camera); ô của mình hiện chữ đầu tên |
+| Video lớp nhóm không lên (camera bị chặn) | ô video đen | Lớp vẫn chạy (lời giảng, Em chưa hiểu, kiểm tra nhanh không phụ thuộc camera); ô chưa có hình hiện trang vở có chân dung vẽ tay |
 | Whisper chưa có model | "ghi lời giảng chưa sẵn sàng" | Dùng buổi Toán **đã xong** (lời giảng seed sẵn) cho phần 4; bỏ bước 3.2 |
 | Hết giờ / quên `--start-in` | phòng chưa mở | `demo-local.sh --reset --start-in 16` (mất ~2 phút), trong lúc chờ demo phần 2, 4, 5 |
 | Dữ liệu bị bẩn do thử trước | lịch lạ, thông báo cũ | `demo-local.sh --reset` — buổi Toán đã xong, tóm tắt, bài ôn mẫu, phiên tập trung tự có lại |
+
+## Ảnh minh hoạ (máy ảo, Đợt 12 — giao diện "Vở ô li")
+
+| Bước | Ảnh |
+|---|---|
+| 1. Trang chủ học viên | <img src="screenshots/dot-12/may-ao/hs-01-trang-chu-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-01-trang-chu-toi-sau.png" width="150"> |
+| 2. Trợ giảng (lưới công cụ) | <img src="screenshots/dot-12/may-ao/hs-14-tro-giang-sang-sau.png" width="150"> |
+| Hồ sơ gia sư, đặt lịch | <img src="screenshots/dot-12/may-ao/hs-16-ho-so-gia-su-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-18-dat-lich-sang-sau.png" width="150"> |
+| 3. Lớp nhóm: sảnh, trong phòng, công cụ lớp | <img src="screenshots/dot-12/may-ao/gs-09-sanh-phong-hoc-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/gs-10-lop-nhom-trong-phong-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/gs-12-cong-cu-lop-sang-sau.png" width="150"> |
+| 3. Giải lao, lời giảng, kiểm tra nhanh (golden 360dp) | <img src="screenshots/dot-12/sau/15b-phong-hoc-giai-lao-sang.png" width="150"> <img src="screenshots/dot-12/sau/16-phong-hoc-loi-giang-sang.png" width="150"> <img src="screenshots/dot-12/sau/17-kiem-tra-nhanh-sang.png" width="150"> |
+| 4. Bài ôn từ buổi học, thẻ ôn, quiz | <img src="screenshots/dot-12/may-ao/hs-07-bai-on-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-10-the-on-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-11-bai-on-quiz-sang-sau.png" width="150"> |
+| 5–6. Hội thoại trợ giảng, học tập trung | <img src="screenshots/dot-12/may-ao/hs-15-tro-giang-hoi-thoai-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-13-tap-trung-sang-sau.png" width="150"> |
 
 ## Sau buổi demo
 `infra/scripts/demo-local.sh --down` (giữ dữ liệu) — không đụng tới bản cloud.

@@ -27,11 +27,13 @@ Nền tảng kết nối gia sư trực tuyến, kèm ứng dụng di động v�
 | Học tập | Hỏi bằng giọng nói (đọc to), học tập trung 25 phút, thẻ ôn vuốt + Leitner, XP/huy hiệu, widget "Buổi học tới" | | ☑ | |
 | Quản trị | Duyệt gia sư, người dùng, giao dịch, khiếu nại, doanh thu, tổng quan AI | ☑ | | |
 
-Ảnh chụp trên máy ảo Android sau Đợt 7 ([đủ 24 ảnh](docs/screenshots/dot-7/)):
+Giao diện app theo nhận diện **"Vở ô li"** (Đợt 11–12, [ADR 0026](docs/adr/0026-nhan-dien-vo-o-li.md)): giấy kẻ ô + lề đỏ, lời nhắn mực tím viết tay, chế độ tối là "bảng đen", thẻ ôn lật 3D, con dấu "lời phê". Ảnh chụp trên máy ảo Android, Đợt 12 ([đủ 94 ảnh học viên + gia sư, sáng/tối](docs/screenshots/dot-12/may-ao/)):
 
-| Tạo bài ôn từ buổi này | Bài ôn đã sẵn sàng (7B, 181 giây) | Quiz ôn buổi học | Gợi ý bài tập đã đối chiếu đề | Giao diện tối |
-|---|---|---|---|---|
-| <img src="docs/screenshots/dot-7/04-on-gioi-thieu.png" width="160"> | <img src="docs/screenshots/dot-7/06-on-da-san-sang-truoc-sua.png" width="160"> | <img src="docs/screenshots/dot-7/09-quiz-sau-sua.png" width="160"> | <img src="docs/screenshots/dot-7/15-chup-bai-dap-an-da-kiem.png" width="160"> | <img src="docs/screenshots/dot-7/20-toi-on-gioi-thieu.png" width="160"> |
+| Trang chủ học viên | Trang chủ (tối) | Lớp học nhóm | Trợ giảng AI | Bài ôn từ buổi học | Học tập trung |
+|---|---|---|---|---|---|
+| <img src="docs/screenshots/dot-12/may-ao/hs-01-trang-chu-sang-sau.png" width="140"> | <img src="docs/screenshots/dot-12/may-ao/hs-01-trang-chu-toi-sau.png" width="140"> | <img src="docs/screenshots/dot-12/may-ao/gs-10-lop-nhom-trong-phong-sang-sau.png" width="140"> | <img src="docs/screenshots/dot-12/may-ao/hs-14-tro-giang-sang-sau.png" width="140"> | <img src="docs/screenshots/dot-12/may-ao/hs-07-bai-on-sang-sau.png" width="140"> | <img src="docs/screenshots/dot-12/may-ao/hs-13-tap-trung-sang-sau.png" width="140"> |
+
+Kịch bản demo cho hội đồng: [docs/KICH-BAN-DEMO-HOI-DONG.md](docs/KICH-BAN-DEMO-HOI-DONG.md) (có kiểm thử tự động trên máy ảo, xem mục Kiểm thử). Bản nháp báo cáo đồ án và slide bảo vệ: [docs/bao-cao-do-an/](docs/bao-cao-do-an/).
 
 ## Bản demo công khai (đã triển khai, miễn phí)
 
@@ -451,12 +453,24 @@ Số đo thật (máy dev RTX 3050 4 GB, 16 GB RAM): bộ đánh giá RAG với 
 ```bash
 dotnet test backend/TutorPlatform.slnx --filter "Category!=AI"
 cd web && npm run lint && npm run test -- --run
-cd mobile && flutter analyze && flutter test
+cd mobile && flutter analyze && scripts/test.sh            # flutter test có timeout chống treo
+cd mobile && flutter test --run-skipped --tags screenshots test/screenshots   # ảnh golden 360dp sáng/tối
 ```
 
 Test tích hợp backend dùng Testcontainers (PostgreSQL + pgvector) nên cần Docker đang chạy.
 
 CI (GitHub Actions, `.github/workflows/ci.yml`) chạy các bước trên cho cả ba phần, kèm kiểm tra định dạng (CSharpier, Prettier, `dart format`) và cú pháp Docker Compose.
+
+### Kịch bản demo trên máy ảo Android (integration_test, Đợt 13)
+
+`mobile/integration_test/demo_flow_test.dart` chạy app thật trên máy ảo theo [kịch bản demo hội đồng](docs/KICH-BAN-DEMO-HOI-DONG.md): đăng nhập học viên → gợi ý gia sư → đặt lịch + thanh toán → phòng học → trợ giảng → chụp bài → bài ôn → học tập trung → đăng nhập gia sư → lớp nhóm → giải lao → kiểm tra nhanh.
+
+```bash
+infra/scripts/demo-local.sh --reset --start-in 16 --fast   # stack demo, phòng học mở sau ~1–15 phút
+mobile/scripts/demo-e2e.sh                                # một lệnh; mật khẩu demo đọc từ tệp env cục bộ, không in/ghi log
+```
+
+Chi tiết, tham số và các lỗi kịch bản đã tìm ra: [docs/KIEM-THU-DEMO-E2E.md](docs/KIEM-THU-DEMO-E2E.md).
 
 ### Chạy E2E (Playwright)
 
