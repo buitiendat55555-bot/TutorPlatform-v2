@@ -110,6 +110,16 @@ android {
         }
     }
 
+    // Đợt 13: APK được cài tay (GitHub Releases, thử LAN), không qua Play Store
+    // ⇒ nén thư viện native (.so: WebRTC, Flutter engine, mã Dart) trong APK để
+    // file tải về nhỏ hơn. Đổi lại Android giải nén .so khi cài (tốn thêm chỗ
+    // trên máy một chút).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             if (lanHost != null) applicationIdSuffix = ".lan"

@@ -49,7 +49,7 @@ Kịch bản demo cho hội đồng: [docs/KICH-BAN-DEMO-HOI-DONG.md](docs/KICH-
 | Tệp tải lên | Cloudinary | đã kiểm tải lên/đọc/xoá trên cloud |
 | Push (FCM) | Firebase Cloud Messaging | server đã bật, app đã code; chưa thử nhận push trên máy thật |
 | Gọi video (TURN) | Metered (credential tĩnh) | đã cấu hình; chưa thử relay thật trong phòng học |
-| APK Android | build cục bộ `mobile/scripts/build-release-apk.sh` | ký bằng keystore ngoài repo; chưa phát hành qua GitHub Releases |
+| APK Android | build cục bộ `mobile/scripts/build-release-apk.sh`; bản thử LAN `mobile/scripts/build-lan-release-apk.sh <IP>` | ký bằng keystore ngoài repo. R8 + nén thư viện native cho mọi bản; bản LAN tách theo ABI: arm64-v8a 19,6 MB (trước khi giảm: release gộp 3 ABI 109,7 MB, debug 208,6 MB; số đo Đợt 13, `docs/BAO-CAO-DOT-13.md`). Chưa phát hành qua GitHub Releases |
 - Sơ đồ (Mermaid): [docs/diagrams/](docs/diagrams/) gồm [use case](docs/diagrams/use-case.md), [ERD](docs/diagrams/erd.md), [kiến trúc](docs/diagrams/kien-truc.md), [triển khai](docs/diagrams/trien-khai.md), [đặt lịch](docs/diagrams/seq-dat-lich.md), [IPN thanh toán](docs/diagrams/seq-thanh-toan-ipn.md), [trợ giảng RAG](docs/diagrams/seq-tro-giang-rag.md), [chat SignalR](docs/diagrams/seq-signalr-chat.md), [trạng thái lịch đặt](docs/diagrams/state-booking.md)
 - Tài liệu bảo vệ: [kịch bản demo](docs/bao-ve/kich-ban-demo.md), [câu hỏi dự kiến](docs/bao-ve/cau-hoi-du-kien.md)
 
