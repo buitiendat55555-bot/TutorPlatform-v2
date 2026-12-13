@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/main.dart' as app;
 
 import 'support/demo_driver.dart';
@@ -181,7 +182,17 @@ Future<void> _studentFlow(DemoDriver d) async {
   await d.tapText('Gửi');
   await d.waitFor(find.text('Dừng'), why: 'trợ giảng bắt đầu trả lời');
   await d.waitGone(find.text('Dừng'), timeout: aiTimeout);
-  expect(find.textContaining('x²'), findsWidgets);
+  // Công thức hiện đẹp: chữ đã đổi x^2 → x² (prettyMath) hoặc LaTeX vẽ bằng
+  // InlineMath/MathBlock (model 3B hay trả $x^2$).
+  final prettyText = find.textContaining('x²');
+  final mathWidget = find.byWidgetPredicate(
+    (w) => w is InlineMath || w is MathBlock,
+  );
+  expect(
+    d.exists(prettyText) || d.exists(mathWidget),
+    isTrue,
+    reason: 'câu trả lời phải hiện công thức đã định dạng',
+  );
   await d.back();
 
   d.step('6. Chụp bài tập (gõ đề)');
@@ -259,6 +270,36 @@ Future<void> _lobbyAndRoom(DemoDriver d, {required bool student}) async {
     final understood = find.bySemanticsLabel('Đã hiểu');
     if (d.exists(understood)) await d.tap(understood);
   } else {
+    // Máy ảo không có micro thật ⇒ không có lời giảng; lớp nhóm không có tài
+    // liệu. Như lúc demo thật, gia sư ghi đề lên bảng trắng rồi lưu bảng — AI
+    // soạn câu kiểm tra nhanh từ chữ trên bảng (bước 12).
+    d.step('10b. Viết đề lên bảng trắng và lưu bảng');
+    final textTool = find.byTooltip('Chữ');
+    final boardTab = find.ancestor(
+      of: find.text('Bảng trắng'),
+      matching: find.byType(InkWell),
+    );
+    for (var i = 0; i < 3 && !d.exists(textTool); i++) {
+      // Lớp nhóm: bảng trắng là tab thứ hai, cạnh tab Video.
+      await d.t.tap(boardTab.first);
+      await d.idle(1500);
+    }
+    await d.tap(textTool, timeout: const Duration(seconds: 10));
+    await d.tap(find.bySemanticsLabel('Bảng trắng cộng tác'), scroll: true);
+    await d.waitFor(find.text('Nhập chữ'), why: 'hộp thoại nhập chữ');
+    await d.enter(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'Phương trình bậc hai ax² + bx + c = 0. Biệt thức Δ = b² − 4ac. '
+      'Δ > 0: hai nghiệm phân biệt; Δ = 0: nghiệm kép; Δ < 0: vô nghiệm. '
+      'Ví dụ x² − 5x + 6 = 0 có Δ = 1, hai nghiệm x = 2 và x = 3.',
+    );
+    await d.tapText('Thêm');
+    await d.tap(find.bySemanticsLabel('Lưu ảnh bảng'), scroll: true);
+    await d.waitFor(find.textContaining('Đã lưu ảnh bảng'), why: 'lưu bảng');
+
     d.step('11. Đồng hồ giải lao');
     await d.tap(find.byTooltip('Công cụ lớp'));
     await d.tapText('Đồng hồ giải lao');
