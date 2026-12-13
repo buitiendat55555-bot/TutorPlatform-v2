@@ -40,4 +40,27 @@ void main() {
     handle((c) => c.method == 'canUseFullScreenIntent' ? false : null);
     expect(await const NativeAlarm(channel).canUseFullScreenIntent(), isFalse);
   });
+
+  test('lỗi nền tảng (máy thiếu bộ rung, quyền bị chặn) ⇒ nuốt lỗi', () async {
+    handle((c) => throw PlatformException(code: 'no_vibrator'));
+    const alarm = NativeAlarm(channel);
+    expect(await alarm.vibrate(), isFalse);
+    expect(await alarm.playAlarm(), isFalse);
+    await alarm.stopAlarm();
+    await alarm.showOverLockScreen(enabled: true);
+    expect(await alarm.canUseFullScreenIntent(), isTrue);
+    expect(calls.map((c) => c.method), [
+      'vibrate',
+      'playAlarm',
+      'stopAlarm',
+      'showOverLockScreen',
+      'canUseFullScreenIntent',
+    ]);
+    expect(calls[3].arguments, {'enabled': true});
+  });
+
+  test('kênh trả null ⇒ coi như không rung được', () async {
+    handle((_) => null);
+    expect(await const NativeAlarm(channel).vibrate(), isFalse);
+  });
 }
