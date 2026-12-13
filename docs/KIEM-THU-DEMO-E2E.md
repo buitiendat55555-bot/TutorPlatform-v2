@@ -15,8 +15,9 @@
 | 8 | Học tập trung | Bắt đầu, bỏ cuộc, "Cây đã héo" |
 | 9 | Đăng xuất → đăng nhập gia sư `lan.nguyen` | Trang chủ "Hôm nay dạy gì nào?" |
 | 10 | Tài khoản → Lớp học nhóm → Vào lớp | Sảnh "Phòng học đã mở" → vào phòng |
+| 10b | Tab Bảng trắng → công cụ "Chữ" → ghi đề phương trình bậc hai → "Lưu ảnh bảng" | Hộp thoại đóng không lỗi, "Đã lưu ảnh bảng" |
 | 11 | Công cụ lớp → Đồng hồ giải lao `1 / 1 · thử nhanh` | Đồng hồ chạy |
-| 12 | Công cụ lớp → Kiểm tra nhanh | AI soạn được "Câu 1/…" từ lời giảng hoặc tài liệu; dừng; dừng đồng hồ; rời lớp |
+| 12 | Công cụ lớp → Kiểm tra nhanh | AI soạn được "Câu 1/…" từ chữ trên bảng (hoặc lời giảng nếu có micro); dừng; dừng đồng hồ; rời lớp |
 
 ## Chạy bằng một lệnh
 
@@ -64,9 +65,20 @@ Chạy mất khoảng 5–15 phút, tuỳ mô hình (7B hay 3B) và GPU.
 | Máy ảo: thanh toán qua cổng giả lập báo "Không tải được trang thanh toán." | Backend phát URL theo `Payments:Simulator:BaseUrl`, mà stack demo đặt thành `http://localhost:5081` (biến `APP_PUBLIC_HOST`); trong máy ảo `localhost` là chính máy ảo. Bộ kiểm URL coi `localhost` và `10.0.2.2` là cùng máy chủ nên cho qua, nhưng WebView mở sai máy | `paymentLoadUri()` đổi host sang host của API khi URL là cùng origin qua bí danh loopback; URL VNPay thật giữ nguyên. Có unit test và widget test |
 | APK test trỏ IP LAN (`GiaSuViet-test.apk`): WebView thanh toán báo "Không tải được trang thanh toán." | `network_security_config` của bản debug chỉ cho phép HTTP thường tới `10.0.2.2` và `localhost`. dio (dart:io) không theo cấu hình này nên API vẫn chạy, còn WebView bị Android chặn tới `http://<IP LAN>`. Đã tái hiện lỗi (test đỏ) bằng `--api http://192.168.1.7:5081` với cấu hình cũ | Bản debug cho phép HTTP thường tới mọi host (`base-config`); bản release không đổi, chỉ dùng HTTPS. Test ở `test/android/network_security_config_test.dart` |
 | Icon app và màn khởi động hiện logo Flutter mặc định | `mipmap-*/ic_launcher.png` chưa được thay từ lúc khởi tạo dự án | Sinh lại từ `BrandMark` bằng `test/tools/launcher_icon_test.dart`. Test `test/android/launcher_icon_test.dart` kiểm màu nền |
+| Gia sư bấm "Thêm" chữ lên bảng trắng: màn đỏ "A TextEditingController was used after being disposed" | Hộp thoại huỷ controller ngay khi `showDialog` trả về, trong lúc TextField vẫn còn dựng trong hiệu ứng đóng | Tách thành `BoardTextDialog` (StatefulWidget, huỷ trong `dispose`). Widget test `whiteboard_text_dialog_test.dart` đỏ với mã cũ |
 
 ## Giới hạn
 
 - Không bấm được bên trong WebView, nên chỉ kiểm cổng giả lập *tải được*, chưa bấm "Thanh toán thành công" trong trang. Luồng IPN đã có integration test ở backend và E2E Playwright ở web.
-- Không kiểm âm thanh hay video thật. Máy ảo dùng camera giả và micro im lặng, nên kiểm tra nhanh dùng tài liệu của buổi khi chưa có lời giảng.
+- Không kiểm âm thanh hay video thật. Máy ảo dùng camera giả và micro im lặng, nên không có lời giảng. Lớp nhóm không có tài liệu, nên kịch bản cho gia sư ghi đề lên bảng trắng (bước 10b) để kiểm tra nhanh có nguồn. Nếu thiếu cả ba nguồn, API trả "Chưa soạn được câu hỏi" kèm hướng dẫn; đây là hành vi đúng.
 - Phụ thuộc giờ mở phòng: phòng 1-1 và lớp nhóm chỉ mở trong khoảng hẹn của lần `--reset --start-in N`. Ngoài khoảng đó, bước 4 được bỏ qua (có ghi log), còn bước 10 hỏng với thông báo rõ.
+
+## Kết quả lần chạy cuối (Đợt 13)
+
+Chạy ngày 2026-12-13 lúc 08:41 trên máy ảo Android `GiaSuViet`, khởi động với `-memory 2048 -gpu swiftshader_indirect`. Stack chạy `demo-local.sh --reset --lan --fast --start-in 16`, dùng model 3B. App trỏ tới `http://192.168.1.7:5081`, giống APK cài cho điện thoại.
+
+- **XANH toàn bộ**: `+1: All tests passed!` sau 5 phút 23 giây.
+- Đi qua đủ 12 bước cùng bước 10b, gồm cả phòng học 1-1 và lớp nhóm.
+- Log các lần chạy không chứa mật khẩu: đã kiểm bằng script so chuỗi trong subshell, 0 tệp chứa.
+
+Trước khi xanh, kịch bản đã chạy khoảng 19 lượt. Ngoài các chỉnh sửa trong chính test (chờ theo điều kiện, nút icon, tab lớp nhóm), kịch bản tìm ra **4 lỗi thật của app**, liệt kê ở bảng "Lỗi kịch bản đã tìm ra". Mỗi lỗi đã sửa và có test chặn hồi quy.
