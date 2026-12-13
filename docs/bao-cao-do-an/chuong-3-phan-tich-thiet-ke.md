@@ -445,4 +445,4 @@ Mọi token màu, chữ và khoảng cách nằm ở `mobile/lib/core/theme/`. F
 | A05 Cấu hình | Bí mật qua user-secrets và biến môi trường, không commit; CORS chặt; Production chặn cờ demo |
 | A07 Xác thực | JWT 15 phút, refresh xoay vòng phát hiện dùng lại; thu hồi khi khoá tài khoản |
 | A10 SSRF | `LocalOnlyGuardHandler` chỉ cho AI gọi endpoint đã cấu hình |
-| Ứng dụng di động | Token trong kho khoá hệ điều hành; WebView thanh toán chỉ mở host cho phép; release bắt buộc https |
+| Ứng dụng di động | Token trong kho khoá hệ điều hành; WebView thanh toán chỉ mở host cho phép; bản release bắt buộc HTTPS. Ngoại lệ duy nhất là bản thử LAN (cờ `LAN_TEST`, package `.lan`): chỉ cho HTTP thường tới IPv4 nội bộ đã khai báo lúc build (Đợt 13) |

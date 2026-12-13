@@ -43,7 +43,7 @@ JSON Web Token (JWT, RFC 7519) [2] là token tự chứa, có chữ ký, mang c�
 
 PostgreSQL là hệ quản trị CSDL quan hệ mã nguồn mở. Đề tài truy cập qua EF Core (Npgsql) và dùng thêm các tính năng sau:
 
-- **Exclusion constraint** trên kiểu khoảng thời gian `tstzrange`: CSDL đảm bảo hai buổi học của cùng một gia sư (hoặc học viên) không chồng giờ. Đây là chốt chặn cuối khi hai yêu cầu đặt lịch đồng thời cùng qua bước kiểm tra trong mã (ADR 0004).
+- **Exclusion constraint** trên kiểu khoảng thời gian `tstzrange` [8]: CSDL đảm bảo hai buổi học của cùng một gia sư (hoặc học viên) không chồng giờ. Đây là chốt chặn cuối khi hai yêu cầu đặt lịch đồng thời cùng qua bước kiểm tra trong mã (ADR 0004).
 - **Concurrency token `xmin`** để phát hiện sửa đồng thời.
 - **Khoá dòng** (`FOR UPDATE`) và advisory lock cho IPN thanh toán lặp và thao tác song song trên ví.
 - **Migration là con đường duy nhất để đổi schema.** Dự án cấm `ExecuteSqlRaw` để ALTER TABLE lúc khởi động (lỗi của bản cũ).
@@ -123,7 +123,7 @@ Mô hình ngôn ngữ lớn (LLM) dựa trên kiến trúc Transformer [3] và d
 
 ### 2.5.2. Ollama, lượng tử hoá và Microsoft.Extensions.AI
 
-Ollama chạy LLM cục bộ, cung cấp API HTTP và quản lý mô hình ở dạng **lượng tử hoá**: giảm độ chính xác trọng số, ví dụ 4 bit, để mô hình vừa bộ nhớ. Đề tài dùng các mô hình sau:
+Ollama [17] chạy LLM cục bộ, cung cấp API HTTP và quản lý mô hình ở dạng **lượng tử hoá**: giảm độ chính xác trọng số, ví dụ 4 bit, để mô hình vừa bộ nhớ. Đề tài dùng các mô hình sau:
 
 | Mô hình | Vai trò |
 |---|---|
@@ -222,7 +222,7 @@ Tiền của từng buổi học đi qua các trạng thái: chưa trả → gi�
 - **Docker Compose** dựng PostgreSQL + pgvector, Ollama, Mailpit (SMTP giả), API và web. Script `infra/scripts/demo-local.sh` dựng stack demo có dữ liệu mẫu và hẹn giờ mở phòng học.
 - **Testcontainers** tạo PostgreSQL thật cho integration test, tránh khác biệt giữa CSDL giả và thật.
 - **Bộ đánh giá AI** (`ai/eval`) chạy câu hỏi mẫu trên Ollama thật và chấm theo ngưỡng: recall, trích dẫn hợp lệ, chống injection, đúng đáp án.
-- **k6** đo độ trễ API ở các phân vị p50, p95, p99.
+- **k6** [18] đo độ trễ API ở các phân vị p50, p95, p99.
 - **GitHub Actions** chạy build, test và lint cho cả ba phần. Có workflow triển khai và phát hành APK.
 - **OWASP Top 10** [16] là cơ sở của các đợt rà soát bảo mật.
 

@@ -14,6 +14,7 @@ Bản nháp viết bằng Markdown, sơ đồ vẽ bằng Mermaid, cập nhật 
 | Tài liệu tham khảo (IEEE) | [../bao-cao/tai-lieu-tham-khao.md](../bao-cao/tai-lieu-tham-khao.md) |
 | Phụ lục cài đặt | [../bao-cao/phu-luc-cai-dat.md](../bao-cao/phu-luc-cai-dat.md), [../CHAY-DEMO-LOCAL.md](../CHAY-DEMO-LOCAL.md) |
 | Slide bảo vệ và câu hỏi dự kiến | [SLIDE-BAO-VE.md](SLIDE-BAO-VE.md) |
+| Việc nhóm tự bổ sung và kết quả tự soát | [CAN-NHOM-BO-SUNG.md](CAN-NHOM-BO-SUNG.md) |
 
 Thư mục `docs/bao-cao/` chứa bản phân tích chi tiết của giai đoạn nền tảng, viết ngày 2026-11-23: đặc tả 36 use case, ERD đủ cột, 12 luồng nghiệp vụ, bảng hiệu năng đầy đủ. Các chương ở đây dẫn sang đó khi cần chi tiết, không chép lại.
 

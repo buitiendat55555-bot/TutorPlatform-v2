@@ -17,7 +17,7 @@
 - thả cảm xúc và thanh mức hiểu bài;
 - lời giảng chép bằng Whisper ngay trong lúc dạy;
 - nút "Em chưa hiểu": trợ giảng giải thích lại dựa trên chính lời gia sư vừa nói;
-- kiểm tra nhanh do AI soạn từ lời giảng, có bảng xếp hạng thời gian thực;
+- kiểm tra nhanh do AI soạn từ lời giảng, tài liệu hoặc chữ trên bảng trắng, có bảng xếp hạng thời gian thực;
 - tóm tắt và bài ôn tự động sau buổi học.
 
 **Về trợ giảng AI cục bộ.**
@@ -32,17 +32,16 @@
 **Về chất lượng phần mềm.**
 
 - Kiến trúc Clean Architecture, có 26 ADR ghi lại quyết định kiến trúc.
-- 5 059 test tự động và 332 ảnh golden ở lần chạy cuối Đợt 13: Unit 2092, Integration 1137, AiEval 37, mobile 1143, web 650. Thêm một kịch bản demo chạy tự động trên máy ảo, đi qua 12 bước.
+- 5 059 test tự động và 332 ảnh golden ở lần chạy cuối Đợt 13: Unit 2092, Integration 1137, AiEval 37, mobile 1143, web 650. Thêm một kịch bản demo chạy tự động trên máy ảo bằng một lệnh, đi qua 12 bước; kịch bản này đã tìm ra 4 lỗi mà widget test bỏ sót.
 - Rà soát bảo mật không còn lỗ hổng mức cao hoặc trung bình.
 - API có p95 ≤ 38,4 ms.
-- Kịch bản demo chạy tự động trên máy ảo bằng một lệnh (Đợt 13).
 - Toàn bộ chạy được bằng Docker Compose, không cần tài khoản đám mây.
 
 ## 5.2. Hạn chế
 
-1. **Độ trễ AI.** TTFT với 7B là 4,6 s trên GPU 4 GB, chưa đạt mục tiêu < 3 s. Mô hình 3B nhanh hơn (1,8 s) nhưng không đạt ngưỡng RAG, và "Em chưa hiểu" chỉ đạt 0,78.
+1. **Độ trễ AI.** TTFT với 7B là 4,6 s trên GPU 4 GB, chưa đạt mục tiêu < 3 s. Mô hình 3B nhanh hơn (1,8 s) nhưng không đạt ngưỡng RAG, và "Em chưa hiểu" chỉ đạt 0,78 (7B đạt 0,89).
 2. **Độ chính xác giải bài ở chế độ nhanh.** Với 3B chỉ đúng 9–10/15. Nhãn "đã kiểm" vẫn luôn đúng, nhưng học viên nhận ít lời giải được kiểm hơn.
-3. **Kiểm thử trên thiết bị thật còn ít.** Mới có một buổi thử (11/12), phát hiện 5 lỗi, đã sửa nhưng chưa thử lại trên máy thật. Lớp (c) của tiêu chí offline, tắt Wi-Fi thật, chưa làm.
+3. **Kiểm thử trên thiết bị thật còn ít.** Mới có một buổi thử (11/12), phát hiện 5 lỗi, đã sửa nhưng chưa thử lại trên máy thật. Đợt 13 bù một phần bằng kịch bản tự động và bản release chạy trên máy ảo x86_64; bản arm64 cho điện thoại mới được build, chưa chạy thử. Lớp (c) của tiêu chí offline, tắt Wi-Fi thật, chưa làm.
 4. **Khả năng mở rộng.**
    - Lớp nhóm dùng mesh nên giới hạn 5 người.
    - Trạng thái kiểm tra nhanh, hàng đợi bài ôn và Quiz Battle nằm trong bộ nhớ, nên chỉ chạy đúng với một instance API.
@@ -68,7 +67,7 @@
    - Cloudflare Tunnel cho Ollama.
    - IPN VNPay thật.
    - FCM và TURN thử trên thiết bị thật.
-   - Phát hành APK qua GitHub Releases.
+   - Phát hành APK qua GitHub Releases; bản tách ABI cho arm64 khoảng 20 MB (Đợt 13).
    - Thử nghiệm với nhóm học sinh thật để lấy phản hồi.
 7. **iOS và đưa lên cửa hàng ứng dụng.** Cần máy Mac, tài khoản nhà phát triển và trang chính sách quyền riêng tư.
 

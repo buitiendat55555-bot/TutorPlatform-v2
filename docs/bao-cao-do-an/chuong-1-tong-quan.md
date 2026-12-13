@@ -42,10 +42,10 @@ Toàn bộ chạy được trên một máy cá nhân bằng Docker Compose và 
    - đồng hồ giải lao đồng bộ cả lớp;
    - thả cảm xúc và đo mức hiểu bài;
    - chép lời giảng bằng Whisper, nút "Em chưa hiểu";
-   - kiểm tra nhanh do AI soạn từ lời giảng, có xếp hạng thời gian thực;
+   - kiểm tra nhanh do AI soạn từ lời giảng, tài liệu hoặc chữ trên bảng trắng, có xếp hạng thời gian thực;
    - tóm tắt buổi học và bài ôn tự động.
 6. **Trợ giảng AI cục bộ**:
-   - hỏi đáp streaming ba chế độ (gợi ý, giải thích, đáp án);
+   - hỏi đáp streaming ba chế độ (gợi ý, giải thích từng bước, trả lời nhanh);
    - RAG có trích dẫn;
    - sinh quiz, flashcard, kế hoạch học;
    - gợi ý gia sư bằng embedding;
@@ -75,11 +75,11 @@ Phân loại chức năng theo MoSCoW lấy từ `docs/YEU-CAU.md`:
 - vận hành thương mại và thanh toán tiền thật;
 - phiên bản iOS, vì không có máy Mac;
 - lớp học quá 5 người, vì kiến trúc mesh không mở rộng được (mục 5.2);
-- mọi dịch vụ AI đám mây ở chế độ mặc định. Riêng bản demo trên cloud có cờ cấu hình tường minh `AI:Provider=Gemini` (mục 2.6.5, ADR 0021).
+- mọi dịch vụ AI đám mây ở chế độ mặc định. Riêng bản demo trên cloud có cờ cấu hình tường minh `AI:Provider=Gemini` (mục 2.5.6, ADR 0021).
 
 ## 1.4. Phương pháp thực hiện
 
-- **Phát triển theo giai đoạn và theo đợt.** Có 9 giai đoạn nền tảng (GĐ 0–8, `docs/ROADMAP.md`). Sau đó là 13 đợt cải tiến trên nhánh `feat/lop-hoc-tuong-tac`, theo góp ý của giảng viên. Mỗi đợt có kế hoạch (`docs/plans/`), tiêu chí xong và báo cáo riêng (`docs/BAO-CAO-DOT-N.md`) ghi trung thực cả phần chưa đạt.
+- **Phát triển theo giai đoạn và theo đợt.** Có 9 giai đoạn nền tảng (GĐ 0–8, `docs/ROADMAP.md`). Sau đó là 14 đợt cải tiến (Đợt 0–13) trên nhánh `feat/lop-hoc-tuong-tac`, theo góp ý của giảng viên. Mỗi đợt có kế hoạch (`docs/plans/`), tiêu chí xong và báo cáo riêng (`docs/BAO-CAO-DOT-N.md`) ghi trung thực cả phần chưa đạt.
 - **Ghi quyết định kiến trúc.** 26 ADR trong `docs/adr/`, mỗi bản nêu bối cảnh, quyết định và hệ quả.
 - **Kiểm thử đi kèm tính năng.** Handler có unit test. Endpoint có integration test chạy trên PostgreSQL thật (Testcontainers). Màn hình quan trọng có widget test và ảnh golden. Mỗi lỗi sửa đều có test tái hiện.
 - **Đo lường thay vì ước đoán.** Chất lượng AI đo bằng bộ đánh giá `ai/eval` chạy trên Ollama thật. Độ trễ token đầu tiên đo bằng script. Hiệu năng API đo bằng k6. Báo cáo chỉ trích các số đã đo và ghi rõ cấu hình máy đo.
