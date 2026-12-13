@@ -38,6 +38,17 @@ public class SpeechGuardsTests
             .IsNearSilent(Pcm(i => 0.1 * Math.Sin(i * 2 * Math.PI * 220 / 16000)))
             .ShouldBeFalse();
 
+    // Đợt 15: giọng thật thu nhỏ (FLEURS, RMS ~0,002) bị ngưỡng cũ bỏ nhầm; có VAD thì dùng ngưỡng thấp, VAD xét tiếp.
+    [Fact]
+    public void IsNearSilent_QuietSpeech_DroppedByDefault_KeptWithVadThreshold()
+    {
+        var quiet = Pcm(i => 0.0028 * Math.Sin(i * 2 * Math.PI * 220 / 16000)); // RMS ~0,002
+
+        SpeechGuards.IsNearSilent(quiet).ShouldBeTrue();
+        SpeechGuards.IsNearSilent(quiet, SpeechGuards.SilenceRmsWithVad).ShouldBeFalse();
+        SpeechGuards.IsNearSilent(new byte[32000], SpeechGuards.SilenceRmsWithVad).ShouldBeTrue();
+    }
+
     [Fact]
     public void Rms_FullScaleSquare_IsAboutOne() =>
         SpeechGuards.Rms(Pcm(i => i % 2 == 0 ? 1 : -1)).ShouldBe(1, 0.001);

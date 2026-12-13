@@ -64,6 +64,7 @@ public sealed class SpeechEvalTests
 
             var result = await engine.TranscribeAsync(
                 wav.AsMemory(info.Value.DataOffset, info.Value.DataLength),
+                null,
                 CancellationToken.None
             );
 

@@ -58,6 +58,9 @@ public sealed class FakeAiBehavior
 
     public int LastSpeechBytes { get; set; }
 
+    /// <summary>Câu mồi Whisper của lần chuyển giọng gần nhất (Đợt 15), để test kiểm lời giảng mang môn của buổi.</summary>
+    public string? LastSpeechPrompt { get; set; }
+
     /// <summary>Chữ đọc được từ ảnh đề bài (bộ đọc ảnh giả).</summary>
     public string ImageText { get; set; } = DefaultImageText;
 
@@ -101,6 +104,7 @@ public sealed class FakeAiBehavior
         SpeechText = "Đạo hàm của x bình phương bằng bao nhiêu?";
         SpeechCalls = 0;
         LastSpeechBytes = 0;
+        LastSpeechPrompt = null;
         ImageText = DefaultImageText;
         ImageError = null;
         ImageCalls = 0;
@@ -342,12 +346,14 @@ public sealed class FakeSpeechToText(FakeAiBehavior behavior)
 
     public Task<TutorPlatform.Application.Common.Results.Result<string>> TranscribeAsync(
         ReadOnlyMemory<byte> pcm16,
+        string? prompt,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
         behavior.SpeechCalls++;
         behavior.LastSpeechBytes = pcm16.Length;
+        behavior.LastSpeechPrompt = prompt;
         return Task.FromResult<TutorPlatform.Application.Common.Results.Result<string>>(
             behavior.SpeechText
         );

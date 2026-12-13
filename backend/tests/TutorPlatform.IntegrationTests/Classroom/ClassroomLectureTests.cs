@@ -141,6 +141,10 @@ public class ClassroomLectureTests(ApiFactory factory) : DatabaseTest(factory)
         added.GetProperty("text").GetString().ShouldBe("Đạo hàm của x² bằng hai x.");
         added.GetProperty("sessionId").GetGuid().ShouldBe(id);
         Factory.FakeAi.LastSpeechBytes.ShouldBe(5 * 16_000 * 2);
+        // Đợt 15: Whisper nhận câu mồi thuật ngữ theo môn của buổi học.
+        Factory.FakeAi.LastSpeechPrompt.ShouldNotBeNull();
+        Factory.FakeAi.LastSpeechPrompt.ShouldStartWith("Bài giảng môn ");
+        Factory.FakeAi.LastSpeechPrompt.ShouldContain("Thuật ngữ:");
 
         var list = await _s.SendOkAsync(
             HttpMethod.Get,

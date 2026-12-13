@@ -47,8 +47,15 @@ Chuyển giọng nói thành chữ chạy cục bộ bằng Whisper.net (A16). M
 ```bash
 ai/scripts/pull-whisper.sh            # ggml-base.bin ~142 MiB (mặc định, nhanh)
 ai/scripts/pull-whisper.sh --small    # ggml-small.bin ~465 MiB (chính xác hơn, chậm hơn)
+ai/scripts/pull-whisper.sh --large-v3-turbo --vad  # Đợt 15: model lớn ~547 MiB + Silero VAD ~0,8 MiB
 ```
-PowerShell: `./ai/scripts/pull-whisper.ps1 [-Small]`. Đường dẫn model: `AI__Speech__ModelPath` (mặc định `ai/models/ggml-base.bin`). Thiếu model, hoặc thư viện native không nạp được, thì `GET /api/ai/status` báo `speech=false` và `POST /api/ai/transcriptions` trả 503 `ai.speech_unavailable`; phần còn lại của trợ giảng vẫn chạy.
+PowerShell: `./ai/scripts/pull-whisper.ps1 [-Small | -Medium | -LargeV3Turbo] [-Vad]`.
+
+Đợt 15 (lời giảng nhận sai nhiều từ): luôn ép `AI__Speech__Language=vi`; đưa **câu mồi** thuật ngữ theo môn và chủ đề buổi học
+(`WhisperPrompts`, tắt bằng `AI__Speech__PromptEnabled=false`); nếu có `ggml-silero-v6.2.0.bin` thì **lọc VAD** chỉ giữ đoạn có
+tiếng người (`AI__Speech__VadModelPath`, `VadEnabled`, `VadThreshold`); sau khi chép vẫn chạy `MathTerms.Normalize`.
+`infra/scripts/demo-local.sh` dùng large-v3-turbo khi đã tải và không chạy `--fast`/`--fast-speech`. Số đo WER và tốc độ:
+`docs/BAO-CAO-DOT-15.md`. Đường dẫn model: `AI__Speech__ModelPath` (mặc định `ai/models/ggml-base.bin`). Thiếu model, hoặc thư viện native không nạp được, thì `GET /api/ai/status` báo `speech=false` và `POST /api/ai/transcriptions` trả 503 `ai.speech_unavailable`; phần còn lại của trợ giảng vẫn chạy.
 
 Yêu cầu chạy native: bản CPU của `Whisper.net.Runtime` cần OpenMP. Trên Linux/Docker phải có `libgomp1` (`apt-get install -y libgomp1`; image `mcr.microsoft.com/dotnet/sdk` và `aspnet` không có sẵn) — Dockerfile triển khai ở giai đoạn 8 phải cài. Trên Windows, chính sách Application Control/Smart App Control có thể chặn `whisper.dll`: khi đó tính năng giọng nói tự tắt (hoặc chạy backend trong container Linux). Gói `Whisper.net.Runtime` phải được tham chiếu TRỰC TIẾP bởi project chạy cuối (Api, AiEvalTests) vì thư viện native chỉ được chép ra thư mục chạy bởi `build/*.targets`.
 

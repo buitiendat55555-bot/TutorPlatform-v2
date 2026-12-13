@@ -15,14 +15,18 @@ namespace TutorPlatform.Application.Classroom;
 // từng khúc WAV ngắn lên REST, khúc vào hàng đợi trong bộ nhớ, worker nền chép bằng Whisper cục bộ thành LectureSegment.
 // Âm thanh KHÔNG được lưu (chỉ nằm trong hàng đợi tới khi chép xong); khởi động lại API thì mất các khúc chưa chép.
 
-/// <summary>Một khúc âm thanh chờ chép: PCM 16-bit 16 kHz mono, mốc thời gian theo giờ server.</summary>
+/// <summary>
+/// Một khúc âm thanh chờ chép: PCM 16-bit 16 kHz mono, mốc thời gian theo giờ server. <see cref="Prompt"/> là câu mồi Whisper
+/// theo môn và chủ đề của buổi (<see cref="WhisperPrompts.ForLecture"/>, Đợt 15).
+/// </summary>
 public sealed record LectureChunk(
     Guid SessionId,
     Guid SpeakerUserId,
     DateTimeOffset StartedAt,
     DateTimeOffset EndedAt,
     ReadOnlyMemory<byte> Pcm,
-    bool IsGroup = false
+    bool IsGroup = false,
+    string? Prompt = null
 );
 
 /// <summary>Hàng đợi khúc lời giảng chờ chép (singleton).</summary>
@@ -207,7 +211,15 @@ public sealed class UploadLectureChunkCommandHandler(
         // Sao chép phần PCM: bộ đệm của request không sống tới lúc worker xử lý.
         var pcm = command.Audio.Slice(wav.Value.DataOffset, wav.Value.DataLength).ToArray();
         return queue.TryEnqueue(
-            new LectureChunk(command.SessionId, userId, started, now, pcm, session.IsGroup)
+            new LectureChunk(
+                command.SessionId,
+                userId,
+                started,
+                now,
+                pcm,
+                session.IsGroup,
+                WhisperPrompts.ForLecture(session.SubjectName, session.GroupTitle)
+            )
         )
             ? accepted
             : AiErrors.Busy;
@@ -235,7 +247,7 @@ public sealed class TranscribeLectureChunkCommandHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
         var chunk = command.Chunk;
-        var text = await speech.TranscribeAsync(chunk.Pcm, cancellationToken);
+        var text = await speech.TranscribeAsync(chunk.Pcm, chunk.Prompt, cancellationToken);
         if (text.IsFailure)
         {
             return text.Error;

@@ -214,7 +214,11 @@ public class SpeechTests
                 )
                 .Returns(true);
             Speech
-                .TranscribeAsync(Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
+                .TranscribeAsync(
+                    Arg.Any<ReadOnlyMemory<byte>>(),
+                    Arg.Any<string?>(),
+                    Arg.Any<CancellationToken>()
+                )
                 .Returns(Result<string>.Success("xin chào"));
             Handler = new TranscribeAudioCommandHandler(
                 User,
@@ -243,7 +247,7 @@ public class SpeechTests
 
         result.Error!.Code.ShouldBe("ai.speech_unavailable");
         result.Error!.Type.ShouldBe(ErrorType.ServiceUnavailable);
-        await f.Speech.DidNotReceiveWithAnyArgs().TranscribeAsync(default, Ct);
+        await f.Speech.DidNotReceiveWithAnyArgs().TranscribeAsync(default, default, Ct);
         await f
             .Store.DidNotReceiveWithAnyArgs()
             .TryReserveTranscribeAsync(default, default, default, Ct);
@@ -277,14 +281,18 @@ public class SpeechTests
         var result = await f.RunAsync(Wav());
 
         result.Error!.Code.ShouldBe("ai.quota_exceeded");
-        await f.Speech.DidNotReceiveWithAnyArgs().TranscribeAsync(default, Ct);
+        await f.Speech.DidNotReceiveWithAnyArgs().TranscribeAsync(default, default, Ct);
     }
 
     [Fact]
     public async Task Handler_EngineFailure_RefundsQuota()
     {
         var f = new Fixture();
-        f.Speech.TranscribeAsync(Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
+        f.Speech.TranscribeAsync(
+                Arg.Any<ReadOnlyMemory<byte>>(),
+                Arg.Any<string?>(),
+                Arg.Any<CancellationToken>()
+            )
             .Returns(Result<string>.Failure(AiErrors.Timeout));
 
         var result = await f.RunAsync(Wav());
@@ -303,7 +311,11 @@ public class SpeechTests
     public async Task Handler_Cancelled_DoesNotRefundQuota_AndRethrows()
     {
         var f = new Fixture();
-        f.Speech.TranscribeAsync(Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
+        f.Speech.TranscribeAsync(
+                Arg.Any<ReadOnlyMemory<byte>>(),
+                Arg.Any<string?>(),
+                Arg.Any<CancellationToken>()
+            )
             .Returns<Task<Result<string>>>(_ => throw new OperationCanceledException());
 
         await Should.ThrowAsync<OperationCanceledException>(() => f.RunAsync(Wav()));
@@ -315,7 +327,11 @@ public class SpeechTests
     public async Task Handler_NonMachineFailure_DoesNotRefundQuota()
     {
         var f = new Fixture();
-        f.Speech.TranscribeAsync(Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
+        f.Speech.TranscribeAsync(
+                Arg.Any<ReadOnlyMemory<byte>>(),
+                Arg.Any<string?>(),
+                Arg.Any<CancellationToken>()
+            )
             .Returns(Result<string>.Failure(AiErrors.AudioInvalidFormat));
 
         var result = await f.RunAsync(Wav());
@@ -328,7 +344,11 @@ public class SpeechTests
     public async Task Handler_Busy_RefundsQuota()
     {
         var f = new Fixture();
-        f.Speech.TranscribeAsync(Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<CancellationToken>())
+        f.Speech.TranscribeAsync(
+                Arg.Any<ReadOnlyMemory<byte>>(),
+                Arg.Any<string?>(),
+                Arg.Any<CancellationToken>()
+            )
             .Returns(Result<string>.Failure(AiErrors.Busy));
 
         await f.RunAsync(Wav());
@@ -391,7 +411,7 @@ public class SpeechTests
         using var whisper = Whisper(Path.Combine(Path.GetTempPath(), "khong-co-model.bin"));
 
         whisper.IsAvailable.ShouldBeFalse();
-        var result = await whisper.TranscribeAsync(new byte[3200], Ct);
+        var result = await whisper.TranscribeAsync(new byte[3200], null, Ct);
         result.Error!.Code.ShouldBe("ai.speech_unavailable");
     }
 
@@ -432,7 +452,7 @@ public class SpeechTests
                 tone[i + 1] = (byte)((sample >> 8) & 0xFF);
             }
 
-            var first = await whisper.TranscribeAsync(tone, Ct);
+            var first = await whisper.TranscribeAsync(tone, null, Ct);
 
             first.Error!.Code.ShouldBe("ai.speech_unavailable");
             whisper.IsAvailable.ShouldBeFalse();

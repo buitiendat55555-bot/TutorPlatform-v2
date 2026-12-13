@@ -65,6 +65,7 @@ services:
       AI__Endpoint: http://ollama:11434
       AI__ChatModel: ${OFFLINE_CHAT_MODEL:-qwen2.5:3b-instruct}
       AI__Speech__ModelPath: /models/ggml-base.bin
+      AI__Speech__VadModelPath: /models/ggml-silero-v6.2.0.bin
       Cors__AllowedOrigins__0: http://localhost:5173
     volumes:
       - ../ai/models:/models:ro

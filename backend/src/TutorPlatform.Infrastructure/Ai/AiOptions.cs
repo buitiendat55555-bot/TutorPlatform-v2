@@ -429,9 +429,39 @@ public sealed class AiSpeechOptions
 {
     public bool Enabled { get; set; } = true;
 
-    /// <summary>Tệp model ggml (tải bằng <c>ai/scripts/pull-whisper</c>); tương đối thì tính từ thư mục chạy hoặc gốc repo.</summary>
+    /// <summary>
+    /// Tệp model ggml (tải bằng <c>ai/scripts/pull-whisper</c>); tương đối thì tính từ thư mục chạy hoặc gốc repo. Mặc định
+    /// <c>base</c> (nhanh); máy đủ RAM/CPU đặt model lớn hơn như <c>ggml-large-v3-turbo-q5_0.bin</c> (Đợt 15, chính xác hơn
+    /// nhưng chậm hơn — số đo ở <c>docs/BAO-CAO-DOT-15.md</c>). <c>infra/scripts/demo-local.sh</c> tự chọn model lớn khi không
+    /// chạy <c>--fast</c> và tệp đã có.
+    /// </summary>
     [Required]
     public string ModelPath { get; set; } = "ai/models/ggml-base.bin";
+
+    /// <summary>
+    /// Model Silero VAD dạng ggml (Đợt 15, <c>ai/scripts/pull-whisper --vad</c>): chỉ đưa các đoạn có tiếng người cho Whisper,
+    /// bỏ khoảng lặng và tiếng ồn nền (Whisper hay "bịa" câu trên đoạn không có lời). Thiếu tệp hoặc nạp lỗi thì bỏ qua bước
+    /// này (vẫn còn bộ lọc im lặng theo RMS), không tắt chuyển giọng nói.
+    /// </summary>
+    public string VadModelPath { get; set; } = "ai/models/ggml-silero-v6.2.0.bin";
+
+    /// <summary>Bật lọc VAD khi có model (mặc định bật).</summary>
+    public bool VadEnabled { get; set; } = true;
+
+    /// <summary>Ngưỡng xác suất có tiếng nói của Silero VAD (0–1); cao hơn thì lọc ồn mạnh hơn nhưng dễ cắt mất tiếng nhỏ.</summary>
+    [Range(0.05, 0.95)]
+    public float VadThreshold { get; set; } = 0.5f;
+
+    /// <summary>Đệm thêm trước/sau mỗi đoạn có tiếng (mili giây) để không cụt âm đầu/cuối từ.</summary>
+    [Range(0, 1000)]
+    public int VadPaddingMs { get; set; } = 250;
+
+    /// <summary>Đưa câu mồi thuật ngữ theo môn (<c>WhisperPrompts</c>) vào Whisper (mặc định bật, Đợt 15).</summary>
+    public bool PromptEnabled { get; set; } = true;
+
+    /// <summary>Số luồng CPU cho Whisper; 0 = mặc định của whisper.cpp (tối đa 4). Model lớn chạy nhanh hơn khi cho nhiều luồng.</summary>
+    [Range(0, 64)]
+    public int Threads { get; set; }
 
     /// <summary>Mã ngôn ngữ ISO của câu nói (Whisper không tự đoán đúng với đoạn ngắn).</summary>
     [Required]

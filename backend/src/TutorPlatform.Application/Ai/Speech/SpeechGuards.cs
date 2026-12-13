@@ -17,6 +17,12 @@ public static class SpeechGuards
     /// </summary>
     public const double SilenceRms = 0.003;
 
+    /// <summary>
+    /// Ngưỡng khi có Silero VAD (Đợt 15): ~-66 dBFS, chỉ chặn khúc gần như im hẳn; còn lại để VAD xét có tiếng người hay
+    /// không. Đo trên FLEURS: 5/20 câu giọng thật thu nhỏ (RMS 0,0015–0,0026) bị ngưỡng <see cref="SilenceRms"/> bỏ nhầm.
+    /// </summary>
+    public const double SilenceRmsWithVad = 0.0005;
+
     /// <summary>Căn trung bình bình phương của PCM 16-bit little-endian, thang [0, 1].</summary>
     public static double Rms(ReadOnlySpan<byte> pcm16)
     {
@@ -37,7 +43,8 @@ public static class SpeechGuards
     }
 
     /// <summary><c>true</c> nếu khúc gần như im lặng (không đáng chạy Whisper).</summary>
-    public static bool IsNearSilent(ReadOnlySpan<byte> pcm16) => Rms(pcm16) < SilenceRms;
+    public static bool IsNearSilent(ReadOnlySpan<byte> pcm16, double threshold = SilenceRms) =>
+        Rms(pcm16) < threshold;
 
     // Cụm đặc trưng của câu ảo Whisper tiếng Việt (so khớp sau khi bỏ dấu, chữ thường). Chỉ cụm không thể xuất hiện trong
     // lời giảng thật, để không xoá nhầm nội dung bài học.

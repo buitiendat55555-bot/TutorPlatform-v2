@@ -86,6 +86,10 @@ services:
       AI__ChatModel: ${APP_AI_CHAT_MODEL:-qwen2.5:7b-instruct}
       # Whisper (lời giảng, hỏi bằng giọng nói): thư mục model gắn chỉ-đọc bên dưới; thiếu tệp thì tính năng tự tắt.
       AI__Speech__ModelPath: /app/ai/models/${APP_WHISPER_MODEL_FILE:-ggml-base.bin}
+      # Đợt 15: lọc đoạn không có tiếng người (Silero VAD, ai/scripts/pull-whisper --vad); thiếu tệp thì bỏ qua bước này.
+      AI__Speech__VadModelPath: /app/ai/models/ggml-silero-v6.2.0.bin
+      # Số luồng CPU cho Whisper (0 = mặc định whisper.cpp, tối đa 4); demo-local.sh đặt theo model.
+      AI__Speech__Threads: ${APP_WHISPER_THREADS:-0}
       AI__WarmupOnStartup: "false"
       # demo-local.sh --fast-hints: gợi ý bài tập chụp ảnh dùng 3B (nhanh, dễ sai bước hơn); mặc định 7B.
       AI__Homework__FastDemo: ${APP_AI_HOMEWORK_FAST:-false}

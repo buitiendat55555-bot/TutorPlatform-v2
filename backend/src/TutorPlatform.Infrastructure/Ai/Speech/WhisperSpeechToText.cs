@@ -14,17 +14,25 @@ namespace TutorPlatform.Infrastructure.Ai.Speech;
 /// <c>AI:Speech:MaxConcurrent</c> (mặc định 1) yêu cầu chạy cùng lúc, chờ quá <c>GateWaitSeconds</c> thì <c>ai.busy</c>.
 /// <see cref="IsAvailable"/> là <c>false</c> khi tính năng tắt, thiếu tệp model, hoặc lần nạp trước thất bại (thiếu DLL native, bị
 /// chính sách hệ thống chặn, CPU không hỗ trợ) — khi đó chỉ giọng nói tắt, phần còn lại vẫn chạy.
+/// <para>
+/// Đợt 15: luôn ép ngôn ngữ <c>AI:Speech:Language</c> (mặc định <c>vi</c>); đưa câu mồi thuật ngữ theo môn
+/// (<see cref="WhisperPrompts"/>) nếu <c>PromptEnabled</c>; và nếu có model Silero VAD thì chỉ đưa các đoạn có tiếng người
+/// cho Whisper (<see cref="SpeechSpans"/>). Model VAD thiếu hoặc nạp lỗi chỉ bỏ bước VAD.
+/// </para>
 /// </summary>
 public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
 {
     private readonly AiSpeechOptions _options;
     private readonly AiSettings _settings;
     private readonly string _modelPath;
+    private readonly string _vadModelPath;
     private readonly ILogger<WhisperSpeechToText> _logger;
     private readonly SemaphoreSlim _slots;
     private readonly object _loadLock = new();
     private WhisperFactory? _factory;
     private volatile bool _loadFailed;
+    private WhisperVadFactory? _vadFactory;
+    private volatile bool _vadFailed;
 
     /// <summary>Lý do lần nạp model/thư viện gần nhất thất bại (loại ngoại lệ + thông điệp, không chứa dữ liệu người dùng) để chẩn đoán.</summary>
     public string? LoadFailure { get; private set; }
@@ -40,6 +48,9 @@ public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
         _settings = settings;
         _logger = logger;
         _modelPath = AiPaths.ResolveFile(_options.ModelPath);
+        _vadModelPath = string.IsNullOrWhiteSpace(_options.VadModelPath)
+            ? string.Empty
+            : AiPaths.ResolveFile(_options.VadModelPath);
         _slots = new SemaphoreSlim(_options.MaxConcurrent, _options.MaxConcurrent);
     }
 
@@ -49,8 +60,16 @@ public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
         && !_loadFailed
         && (_factory is not null || File.Exists(_modelPath));
 
+    /// <summary><c>true</c> nếu bước lọc VAD đang dùng được (bật, có tệp model, chưa nạp lỗi).</summary>
+    public bool VadActive =>
+        _options.VadEnabled
+        && !_vadFailed
+        && _vadModelPath.Length > 0
+        && (_vadFactory is not null || File.Exists(_vadModelPath));
+
     public async Task<Result<string>> TranscribeAsync(
         ReadOnlyMemory<byte> pcm16,
+        string? prompt,
         CancellationToken cancellationToken
     )
     {
@@ -70,7 +89,7 @@ public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
             deadline.CancelAfter(TimeSpan.FromSeconds(_options.TimeoutSeconds));
             try
             {
-                return await RunAsync(pcm16, deadline.Token);
+                return await RunAsync(pcm16, prompt, deadline.Token);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
@@ -86,6 +105,7 @@ public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
 
     private async Task<Result<string>> RunAsync(
         ReadOnlyMemory<byte> pcm16,
+        string? prompt,
         CancellationToken cancellationToken
     )
     {
@@ -96,19 +116,47 @@ public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
         }
 
         // Đợt 10: khúc im lặng (micro máy ảo, mic tắt) không chạy Whisper — Whisper gặp im lặng hay bịa câu cuối video.
-        if (SpeechGuards.IsNearSilent(pcm16.Span))
+        // Đợt 15: có VAD thì chỉ chặn khúc gần như im hẳn (giọng nói nhỏ/điện thoại để xa vẫn được chép), VAD lọc phần còn lại.
+        if (
+            SpeechGuards.IsNearSilent(
+                pcm16.Span,
+                VadActive ? SpeechGuards.SilenceRmsWithVad : SpeechGuards.SilenceRms
+            )
+        )
         {
             return string.Empty;
         }
 
         var samples = ToFloatSamples(pcm16.Span);
+        if (VadActive && DetectSpeech(samples) is { } spans)
+        {
+            // Đợt 15: chỉ giữ đoạn có tiếng người; cả khúc chỉ có ồn/lặng thì không chạy Whisper (tránh câu bịa).
+            samples = SpeechSpans.Extract(
+                samples,
+                spans,
+                TimeSpan.FromMilliseconds(_options.VadPaddingMs)
+            );
+            if (samples.Length == 0)
+            {
+                return string.Empty;
+            }
+        }
+
         var text = new StringBuilder();
         try
         {
-            await using var processor = factory
-                .CreateBuilder()
-                .WithLanguage(_options.Language)
-                .Build();
+            var builder = factory.CreateBuilder().WithLanguage(_options.Language);
+            if (_options.Threads > 0)
+            {
+                builder = builder.WithThreads(_options.Threads);
+            }
+
+            if (_options.PromptEnabled && !string.IsNullOrWhiteSpace(prompt))
+            {
+                builder = builder.WithPrompt(prompt);
+            }
+
+            await using var processor = builder.Build();
             await foreach (var segment in processor.ProcessAsync(samples, cancellationToken))
             {
                 var part = CleanSegment(segment.Text);
@@ -181,6 +229,71 @@ public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
         }
     }
 
+    /// <summary>
+    /// Các đoạn có tiếng người theo Silero VAD, hoặc <c>null</c> nếu không chạy được VAD (khi đó dùng nguyên khúc). Lỗi nạp
+    /// model/thư viện VAD chỉ tắt bước VAD cho tới khi khởi động lại, không tắt chuyển giọng nói.
+    /// </summary>
+    private List<(TimeSpan Start, TimeSpan End)>? DetectSpeech(float[] samples)
+    {
+        var vad = TryGetVadFactory();
+        if (vad is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var processor = vad.CreateBuilder().WithThreshold(_options.VadThreshold).Build();
+            var spans = new List<(TimeSpan Start, TimeSpan End)>();
+            foreach (var segment in processor.DetectSpeech(samples))
+            {
+                spans.Add((segment.Start, segment.End));
+            }
+
+            return spans;
+        }
+#pragma warning disable CA1031 // VAD chỉ là bước phụ: lỗi bất kỳ thì bỏ VAD, vẫn chép nguyên khúc.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            _vadFailed = true;
+            Log.VadFailed(_logger, ex.GetType().Name);
+            return null;
+        }
+    }
+
+    private WhisperVadFactory? TryGetVadFactory()
+    {
+        if (_vadFactory is not null)
+        {
+            return _vadFactory;
+        }
+
+        lock (_loadLock)
+        {
+            if (_vadFactory is not null || _vadFailed)
+            {
+                return _vadFactory;
+            }
+
+            try
+            {
+                _vadFactory = WhisperVadFactory.FromPath(_vadModelPath);
+                var vadName = Path.GetFileName(_vadModelPath);
+                Log.Loaded(_logger, vadName);
+                return _vadFactory;
+            }
+#pragma warning disable CA1031 // Lỗi nạp VAD chỉ tắt bước VAD.
+            catch (Exception ex)
+#pragma warning restore CA1031
+            {
+                _vadFailed = true;
+                Log.VadFailed(_logger, ex.GetType().Name);
+                return null;
+            }
+        }
+    }
+
     /// <summary>PCM 16-bit little-endian sang float [-1, 1) như Whisper cần.</summary>
     public static float[] ToFloatSamples(ReadOnlySpan<byte> pcm16)
     {
@@ -211,6 +324,7 @@ public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
     public void Dispose()
     {
         _factory?.Dispose();
+        _vadFactory?.Dispose();
         _slots.Dispose();
     }
 
@@ -230,6 +344,12 @@ public sealed partial class WhisperSpeechToText : ISpeechToText, IDisposable
             Message = "Thư viện native Whisper lỗi khi chạy ({ExceptionType}); tắt chuyển giọng nói"
         )]
         public static partial void NativeFailed(ILogger logger, string exceptionType);
+
+        [LoggerMessage(
+            Level = LogLevel.Warning,
+            Message = "Không chạy được Silero VAD ({ExceptionType}); chép nguyên khúc, bỏ bước lọc tiếng nói"
+        )]
+        public static partial void VadFailed(ILogger logger, string exceptionType);
 
         [LoggerMessage(Level = LogLevel.Warning, Message = "Chuyển giọng nói quá {Seconds} giây")]
         public static partial void TimedOut(ILogger logger, int seconds);
