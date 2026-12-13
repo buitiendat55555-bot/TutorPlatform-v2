@@ -184,7 +184,9 @@ class LocalNotificationBreakAlerts implements BreakAlerts {
         title: title,
         body: body,
         scheduledDate: tz.TZDateTime.from(b.at.toUtc(), tz.UTC),
-        notificationDetails: _details(inApp: true),
+        // Chỉ hẹn khi app ở nền ([BreakTimerController._reschedule]) ⇒ chuông
+        // báo thức lặp + toàn màn hình. Đợt 10 lỡ để `inApp: true` (im lặng).
+        notificationDetails: _details(inApp: false),
         androidScheduleMode: mode,
       );
       i++;
