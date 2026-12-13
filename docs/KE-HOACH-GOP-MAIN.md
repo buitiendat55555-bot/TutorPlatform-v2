@@ -114,3 +114,37 @@ Sau đó deploy lại `main` cũ trên Render. Down xoá bảng `lecture_segment
 
 **Quay lại code** (chưa deploy): `git revert -m 1 <merge>` hoặc, vì là fast-forward, `git reset --hard ecff33e` trên một
 nhánh mới rồi mở PR — không force-push `main`.
+
+## 7. Khi GitHub Actions hết phút
+
+Từ ngày 12/12/2026, GitHub chặn chạy job vì tài khoản hết phút miễn phí của tháng 12 (vấn đề thanh toán). Run hỏng sau khoảng 4 giây và không có log; xem `docs/BAO-CAO-DOT-12.md`. Khi đó `ci.yml`, `deploy.yml` và `release-apk.yml` đều không chạy, nên làm tay theo thứ tự dưới đây.
+
+Mục này **chỉ là tài liệu**: Claude không tự deploy. Người có quyền Render, Neon và Cloudflare làm từng bước.
+
+### 7.1. Chạy test trên máy thay CI
+
+Chạy trên máy, theo đúng các job của `ci.yml`. Không chạy song song với máy ảo Android nếu máy ít RAM.
+
+```bash
+backend/scripts/test-in-docker.sh                    # build + Unit + Integration (Testcontainers) trong Docker
+cd web && npm ci && npm run lint && npx vitest run && npm run build
+cd web && npm run e2e                                # Playwright, cần web/.env.e2e (xem web/.env.e2e.example)
+cd mobile && flutter analyze && scripts/test.sh      # widget/unit test, có giới hạn thời gian chống treo
+cd mobile && flutter test --run-skipped --tags screenshots test/screenshots   # so ảnh golden 360dp sáng/tối
+docker compose -f infra/docker-compose.yml config -q # kiểm cú pháp compose (job infra)
+```
+
+Ghi kết quả thật, gồm số test và commit, vào báo cáo đợt, thay cho đường dẫn tới run CI.
+
+### 7.2. Deploy tay
+
+Làm đúng thứ tự: **migration → API → web**, giống `deploy.yml`.
+
+1. **Migration Neon.** Làm theo mục 2: tạo branch sao lưu trên Neon, rồi chạy `infra/scripts/neon-migrate.sh --dry-run` trước, sau đó chạy thật. Có thể dùng bundle `docker build -f infra/Dockerfile.api --target migrate` với chuỗi kết nối DIRECT. Nhánh không có migration mới thì bỏ qua bước này.
+2. **API trên Render.** Vào Render Dashboard → service `tutorplatform-api` → **Manual Deploy** → *Deploy latest commit*, hoặc *Deploy a specific commit* nếu cần chọn đúng commit `main`. Chờ trạng thái *Live*, rồi kiểm `https://<api>.onrender.com/health` trả `Healthy`. Bản Free ngủ khi không có truy cập, nên lần gọi đầu có thể chậm 30–60 s.
+3. **Web trên Cloudflare Pages.** Pages tự build khi có push lên `main`, không cần GitHub Actions. Nếu không tự chạy: Cloudflare Dashboard → Workers & Pages → project web → Deployments → **Retry deployment** hoặc *Create deployment* từ `main`. Build command `npm ci && npm run build`, biến `VITE_API_BASE_URL` giữ nguyên (`docs/DEPLOY-CHECKLIST.md`).
+4. **Kiểm sau deploy.** Mở web, đăng nhập tài khoản demo, xem danh sách gia sư, rồi chạy `cd web && npm run e2e:pages` nếu cần kiểm tự động trên bản Pages.
+
+### 7.3. APK không có `release-apk.yml`
+
+Build trên máy. Dùng bản debug trỏ IP LAN cho demo (`docs/CHAY-DEMO-LOCAL.md`), hoặc bản release theo `mobile/scripts/build-release-apk.sh`. Sau đó tải tay lên GitHub Releases (*Draft a new release* → kéo thả APK). Không cần Actions.
