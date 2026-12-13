@@ -92,6 +92,9 @@ Quy tắc dự án: mỗi tính năng có test; mỗi lỗi sửa có test tái 
 | Đợt 10 | 2080 | 1135 | — | 1021 + 274 | 648 |
 | Đợt 12 | **2092** | **1137** | **37** | **1125 + 332** | **650** |
 | Đợt 13 | **2092** | **1137** | **37** | **1143 + 332** (+ 1 kịch bản trên máy ảo) | **650** |
+| Đợt 14 | 2092¹ | 1137¹ | 37¹ | **1173** + 332¹ | **651** |
+
+¹ Đợt 14 không sửa backend và giao diện mobile nên không chạy lại backend và ảnh golden; số giữ từ Đợt 13. Mobile tăng 30 test nhờ đợt tăng độ phủ: phủ dòng của `lib` từ 89,5% lên 90,2%, nhóm tệp sửa ở Đợt 10–13 từ 89,9% lên 91,2% (`docs/BAO-CAO-DOT-14.md`).
 
 Nguồn: ghi chú từng đợt trong `docs/ROADMAP.md` và `docs/BAO-CAO-DOT-N.md`. Lần chạy Đợt 12 và lần chạy cuối Đợt 13 (2026-12-13, trên máy dev) đều xanh toàn bộ. Mobile Đợt 13 tăng 18 test so với Đợt 12, đều là test chặn hồi quy cho các lỗi do kịch bản demo tìm ra:
 

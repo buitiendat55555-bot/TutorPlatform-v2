@@ -48,3 +48,16 @@ Ghi chú **Đợt 13** (2026-12-13, nhánh `feat/lop-hoc-tuong-tac`):
 - Chưa thử trên điện thoại thật.
 
 Chi tiết ở `docs/BAO-CAO-DOT-13.md`.
+
+Ghi chú **Đợt 14** (2026-12-13, nhánh `feat/lop-hoc-tuong-tac`, ổn định trước bảo vệ, không thêm tính năng):
+
+- **Độ phủ test mobile:** nhóm tệp Đợt 10–13 tăng 89,9% → 91,2%, toàn bộ `lib` 89,5% → 90,2%. Đã sửa 1 lỗi thật: chuông giải lao hẹn giờ im lặng khi app ở nền. Có test, đỏ trên mã cũ.
+- **Web:** soát nhận diện Vở ô li, sửa lời nhắn viết tay về mực tím.
+- **Báo cáo đồ án:** đọc lại như giảng viên chấm, sửa 9 chỗ. Việc nhóm tự bổ sung ở `docs/bao-cao-do-an/CAN-NHOM-BO-SUNG.md`.
+- **Dọn mã:** không có gì phải dọn.
+- **Hiệu năng:** mở app nguội bản release trung vị ≈ 1,38 s trên máy ảo. Giật khung chưa đo được vì máy dev hết RAM; công cụ đã sẵn ở `docs/HIEU-NANG-APP.md`.
+- Không có migration mới.
+- **Test:** mobile 1173, web 651. Backend không sửa nên không chạy lại.
+- Chưa thử trên điện thoại thật.
+
+Chi tiết ở `docs/BAO-CAO-DOT-14.md`.
