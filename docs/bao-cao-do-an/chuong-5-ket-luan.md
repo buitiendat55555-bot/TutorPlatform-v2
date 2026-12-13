@@ -32,7 +32,7 @@
 **Về chất lượng phần mềm.**
 
 - Kiến trúc Clean Architecture, có 26 ADR ghi lại quyết định kiến trúc.
-- 5 041 test tự động và 332 ảnh golden ở Đợt 12: Unit 2092, Integration 1137, AiEval 37, mobile 1125, web 650.
+- 5 059 test tự động và 332 ảnh golden ở lần chạy cuối Đợt 13: Unit 2092, Integration 1137, AiEval 37, mobile 1143, web 650. Thêm một kịch bản demo chạy tự động trên máy ảo, đi qua 12 bước.
 - Rà soát bảo mật không còn lỗ hổng mức cao hoặc trung bình.
 - API có p95 ≤ 38,4 ms.
 - Kịch bản demo chạy tự động trên máy ảo bằng một lệnh (Đợt 13).

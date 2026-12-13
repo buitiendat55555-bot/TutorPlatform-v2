@@ -114,17 +114,19 @@ Phương án dự phòng khi mạng hoặc AI chậm:
 
 ## Slide 11. Kiểm thử
 
-Số liệu Đợt 12:
+Số liệu lần chạy cuối Đợt 13:
 
 | Bộ test | Số lượng |
 |---|---|
 | Unit | 2092 |
 | Integration (PostgreSQL thật) | 1137 |
 | AiEval | 37 |
-| Mobile | 1125 + 332 ảnh golden |
+| Mobile | 1143 + 332 ảnh golden |
+| Kịch bản demo trên máy ảo (integration_test) | 12 bước, xanh |
 | Web | 650 |
 
-- Kịch bản demo chạy tự động trên máy ảo (Đợt 13) đã tìm ra lỗi WebView thanh toán trên máy ảo, nay đã sửa.
+- Kịch bản demo chạy tự động trên máy ảo (Đợt 13) tìm ra 4 lỗi thật mà widget test không bắt được (WebView thanh toán ×2, icon app, màn đỏ khi thêm chữ lên bảng); cả 4 đã sửa và có test.
+- APK cho điện thoại arm64: 109,7 MB → 19,6 MB (tách ABI, R8, nén thư viện native).
 - API p95 ≤ 38,4 ms (mục tiêu < 300 ms).
 - **Hình gợi ý:** biểu đồ số test tăng qua các đợt (Đợt 5 → 12) và một ảnh golden sáng/tối.
 
@@ -216,7 +218,7 @@ Số liệu Đợt 12:
 
 **12. Kiểm thử như thế nào, có kiểm giao diện không?**
 - Backend: 2092 unit test và 1137 integration test trên PostgreSQL thật (Testcontainers).
-- Mobile: 1125 test và 332 ảnh golden ở 360 dp, sáng/tối, chữ phóng 1.3.
+- Mobile: 1143 test và 332 ảnh golden ở 360 dp, sáng/tối, chữ phóng 1.3.
 - Web: 650 test và Playwright E2E.
 - Kịch bản demo tự động trên máy ảo, chạy bằng một lệnh. Kịch bản này đã bắt được lỗi WebView thanh toán.
 - Mỗi lỗi sửa đều có test tái hiện.

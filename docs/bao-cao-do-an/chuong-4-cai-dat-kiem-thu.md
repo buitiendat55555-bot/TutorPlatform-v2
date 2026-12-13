@@ -91,9 +91,9 @@ Quy tắc dự án: mỗi tính năng có test; mỗi lỗi sửa có test tái 
 | Đợt 9 (kiểm tra toàn bộ) | 2050 | 1130 | — | 975 + 268 | 648 |
 | Đợt 10 | 2080 | 1135 | — | 1021 + 274 | 648 |
 | Đợt 12 | **2092** | **1137** | **37** | **1125 + 332** | **650** |
-| Đợt 13 | *[điền sau lần chạy toàn bộ cuối Đợt 13]* | | | | |
+| Đợt 13 | **2092** | **1137** | **37** | **1143 + 332** (+ 1 kịch bản trên máy ảo) | **650** |
 
-Nguồn: ghi chú từng đợt trong `docs/ROADMAP.md` và `docs/BAO-CAO-DOT-N.md`. Lần chạy Đợt 12 đều xanh toàn bộ:
+Nguồn: ghi chú từng đợt trong `docs/ROADMAP.md` và `docs/BAO-CAO-DOT-N.md`. Lần chạy Đợt 12 và lần chạy cuối Đợt 13 (2026-12-13, trên máy dev) đều xanh toàn bộ. Mobile Đợt 13 tăng 18 test so với Đợt 12, đều là test chặn hồi quy cho các lỗi do kịch bản demo tìm ra:
 
 - **Backend** chạy test trong Docker (`backend/scripts/test-in-docker.sh`), vì Smart App Control của Windows chặn DLL test trên máy dev.
 - **Mobile** chạy bằng `mobile/scripts/test.sh`, có timeout chống treo. 32 test ảnh golden được tách riêng và chạy bằng `--tags screenshots`.
@@ -115,11 +115,43 @@ Nguồn: ghi chú từng đợt trong `docs/ROADMAP.md` và `docs/BAO-CAO-DOT-N.
 
 Chạy bằng một lệnh `mobile/scripts/demo-e2e.sh`. Hướng dẫn ở `docs/KIEM-THU-DEMO-E2E.md`.
 
-Kịch bản đã phát hiện một **lỗi thật** mà widget test không bắt được. Trên máy ảo, trang thanh toán của cổng giả lập báo "Không tải được trang thanh toán". Nguyên nhân là backend phát URL `http://localhost:5081/...`, mà `localhost` trong máy ảo là chính máy ảo. Bản sửa đổi host sang host của API trước khi WebView mở trang (`paymentLoadUri`), kèm unit test và widget test.
 
-*[Kết quả lần chạy cuối: điền sau khi hoàn tất mục 1 Đợt 13.]*
+**Kết quả lần chạy cuối** (2026-12-13, 08:41): **xanh toàn bộ** sau 5 phút 23 giây. Lần chạy dùng máy ảo Android với RAM 2 GB, stack `--lan --fast` (model 3B), và app trỏ IP LAN giống APK cho điện thoại. Đủ 12 bước, gồm phòng 1-1 và lớp nhóm. Log không chứa mật khẩu demo.
 
-### 4.3.4. Rà soát mã và bảo mật
+Trước khi xanh, kịch bản đã chạy khoảng 19 lượt và tìm ra **4 lỗi thật** mà widget test không bắt được. Mỗi lỗi đã sửa và có test chặn hồi quy:
+
+| Lỗi | Nguyên nhân | Sửa |
+|---|---|---|
+| Trang cổng thanh toán giả lập không tải được trên máy ảo | URL `localhost` trỏ nhầm vào chính máy ảo | `paymentLoadUri` đổi host sang host của API |
+| APK debug trỏ IP LAN: WebView thanh toán bị chặn | `network_security_config` bản debug chỉ cho HTTP thường tới `10.0.2.2` và `localhost`; dio không bị ảnh hưởng nên API vẫn chạy | Bản debug cho HTTP thường mọi host; bản release không đổi |
+| Icon app và màn khởi động là logo Flutter mặc định | Chưa thay `ic_launcher` từ lúc khởi tạo | Sinh icon từ chính logo `BrandMark` |
+| Gia sư bấm "Thêm" chữ lên bảng trắng: màn đỏ | Controller của hộp thoại bị huỷ trong lúc hộp thoại còn chạy hiệu ứng đóng | Hộp thoại thành `StatefulWidget`, huỷ controller trong `dispose` |
+
+Kịch bản cũng cho thấy một giới hạn của môi trường thử. Máy ảo không có micro thật, nên lớp nhóm không có lời giảng; khi không có lời giảng, tài liệu hay chữ trên bảng, kiểm tra nhanh trả "Chưa soạn được câu hỏi". Đây là hành vi đúng. Kịch bản xử lý bằng cách cho gia sư ghi đề lên bảng trắng trước, đúng như cách làm lúc demo.
+
+### 4.3.4. Bản release Android và dung lượng APK (Đợt 13)
+
+Bản release được thử trên máy ảo. Bản này trỏ IP LAN, có package riêng `vn.edu.tutorplatform.lan`, và chỉ cho HTTP thường tới đúng IP nội bộ được khai báo. Không build bản trỏ cloud. Các luồng đã thử trên bản release:
+
+- đăng nhập;
+- trợ giảng streaming, công thức được hiển thị đẹp;
+- đặt lịch rồi thanh toán qua WebView cổng giả lập, tới màn "Thanh toán thành công";
+- hộp thoại xin quyền camera và micro của hệ điều hành;
+- phòng học 1-1 và lớp nhóm có WebRTC (camera giả hiện hình);
+- đồng hồ giải lao: xin quyền thông báo, và thông báo "Đến giờ giải lao" hiện đúng khi hết giờ học.
+
+Logcat không có crash, không có `ClassNotFoundException` do R8, không có màn xám. **Không phát hiện lỗi nào chỉ xảy ra ở bản release.** Ảnh chụp ở `docs/screenshots/dot-13/release-lan/`.
+
+| Bản | Dung lượng APK |
+|---|---|
+| Debug, gộp 3 ABI | 208,6 MB |
+| Release gộp 3 ABI (R8 mặc định) | 109,7 MB |
+| Release tách theo ABI, làm rối mã Dart: arm64-v8a / armeabi-v7a / x86_64 | 38,3 / 31,0 / 43,5 MB |
+| Thêm nén thư viện native (`useLegacyPackaging`): arm64-v8a / armeabi-v7a / x86_64 | **19,6 / 17,7 / 20,8 MB** |
+
+Phần lớn dung lượng là thư viện native: WebRTC khoảng 12–15 MB và mã Dart AOT khoảng 12–14 MB cho mỗi ABI, cùng engine Flutter. Vì vậy tách theo ABI và nén `.so` là hai bước giảm nhiều nhất. Với điện thoại arm64 phổ biến, APK giảm từ 109,7 MB xuống 19,6 MB, tức giảm khoảng 82 %.
+
+### 4.3.5. Rà soát mã và bảo mật
 
 - **Đợt 9.** Chạy `/security-review` toàn nhánh: không có lỗ hổng mức cao hoặc trung bình. Rà soát mã mức cao cùng rà trường hợp biên và hiệu năng ra 18 mục: 0 nghiêm trọng, 6 trung bình (đã sửa), 5 nhỏ (đã sửa), 7 nhỏ (ghi lại). Chi tiết ở `docs/KIEM-TRA-TOAN-BO.md`.
 - **Đợt 10.** Rà từng dòng mã chỉ có trên `main`. Sửa lỗi chat gửi lại tạo tin trùng (migration `AddMessageClientId`) và lỗi mã giảm giá chặn nhầm. Nâng hai gói NuGet có lỗ hổng đã công bố.
