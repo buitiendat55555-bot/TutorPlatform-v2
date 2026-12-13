@@ -15,7 +15,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <aside className="hidden flex-col justify-between gap-10 rounded-card bg-primary-soft p-10 lg:col-span-7 lg:flex">
         <DeskIllustration />
         <figure className="max-w-[46ch]">
-          <blockquote className="font-hand text-xl leading-snug text-foreground">
+          <blockquote className="font-hand text-xl leading-snug text-ink">
             {a.quote}
           </blockquote>
           <figcaption className="mt-4 text-sm text-foreground/75">{a.caption}</figcaption>
