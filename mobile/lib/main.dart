@@ -9,7 +9,13 @@ import 'package:tutorplatform/core/config/env.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Dừng sớm nếu cấu hình sai (vd. release không dùng https).
-  validateApiBaseUrl(apiBaseUrl, release: kReleaseMode);
+  validateApiBaseUrl(
+    apiBaseUrl,
+    release: kReleaseMode,
+    // Giá trị đến từ --dart-define (bản thử LAN), không thừa.
+    // ignore: avoid_redundant_argument_values
+    lanTest: lanTestBuild,
+  );
   if (kReleaseMode) ErrorWidget.builder = releaseErrorWidget;
   await initializeDateFormatting('vi');
   // Riverpod 3 tự thử lại provider lỗi; ta muốn hiện lỗi ngay + nút Thử lại.

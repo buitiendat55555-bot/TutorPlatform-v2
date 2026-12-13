@@ -22,4 +22,11 @@ void main() {
     expect(manifest, isNot(contains('usesCleartextTraffic="true"')));
     expect(manifest, isNot(contains('networkSecurityConfig')));
   });
+
+  test('bản release thử LAN chỉ mở cleartext cho IP nội bộ khai báo', () {
+    final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+    expect(gradle, contains('TP_LAN_HOST'));
+    expect(gradle, contains('privateIpv4.matches(lanHost)'));
+    expect(gradle, contains(r'<domain includeSubdomains="false">$lanHost'));
+  });
 }
