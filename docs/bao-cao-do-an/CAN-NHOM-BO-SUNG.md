@@ -14,9 +14,8 @@ Lập ở Đợt 14 (2026-12-13), sau khi đọc lại toàn bộ `docs/bao-cao-
 | Slide 1: tên đề tài, nhóm, giảng viên hướng dẫn, ngày bảo vệ | `SLIDE-BAO-VE.md` |
 | Slide cuối: lời cảm ơn | `SLIDE-BAO-VE.md` |
 | Video demo quay sẵn, dự phòng khi máy ảo hoặc mạng gặp sự cố | `SLIDE-BAO-VE.md` |
-| Danh mục hình, danh mục bảng, mục lục | Đầu cuốn (sinh tự động trong Word) |
-| Định dạng theo biểu mẫu trường: font, cỡ chữ, lề, giãn dòng, đánh số trang, đánh số hình và bảng | Toàn cuốn |
-| Chuyển sơ đồ Mermaid thành ảnh (mermaid.live hoặc `mmdc`) | Chương 3 |
+| Đối chiếu định dạng với mẫu khoa phát. Bản Word đã dàn sẵn: font, lề, giãn dòng, đánh số trang/hình/bảng, mục lục và danh mục tự động, sơ đồ thành ảnh | `C:\DoAn\BaoCao-GiaSuViet.docx`, sinh bằng `xuat-word/` |
+| Điền mọi chỗ **[CẦN ĐIỀN]** tô vàng trong bản Word; khi mở tệp chọn cập nhật trường để có số trang chính xác | Bản Word |
 
 ## 2. Nội dung cần nhóm tự kiểm chứng
 

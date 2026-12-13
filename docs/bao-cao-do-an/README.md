@@ -15,13 +15,12 @@ Bản nháp viết bằng Markdown, sơ đồ vẽ bằng Mermaid, cập nhật 
 | Phụ lục cài đặt | [../bao-cao/phu-luc-cai-dat.md](../bao-cao/phu-luc-cai-dat.md), [../CHAY-DEMO-LOCAL.md](../CHAY-DEMO-LOCAL.md) |
 | Slide bảo vệ và câu hỏi dự kiến | [SLIDE-BAO-VE.md](SLIDE-BAO-VE.md) |
 | Việc nhóm tự bổ sung và kết quả tự soát | [CAN-NHOM-BO-SUNG.md](CAN-NHOM-BO-SUNG.md) |
+| Xuất cả cuốn ra Word theo mẫu HUTECH | [xuat-word/README.md](xuat-word/README.md) |
 
 Thư mục `docs/bao-cao/` chứa bản phân tích chi tiết của giai đoạn nền tảng, viết ngày 2026-11-23: đặc tả 36 use case, ERD đủ cột, 12 luồng nghiệp vụ, bảng hiệu năng đầy đủ. Các chương ở đây dẫn sang đó khi cần chi tiết, không chép lại.
 
 **[Nhóm bổ sung] trước khi nộp:**
 
 - trang bìa, lời cảm ơn, nhận xét của giảng viên;
-- danh mục hình và bảng;
-- định dạng theo biểu mẫu của trường (font, lề, đánh số);
-- chuyển sơ đồ Mermaid thành ảnh, dùng [mermaid.live](https://mermaid.live) hoặc `mmdc`;
+- điền các chỗ [CẦN ĐIỀN] trong bản Word (`xuat-word/`) và đối chiếu với mẫu khoa phát;
 - ngày truy cập của tài liệu trực tuyến.

@@ -1,0 +1,21 @@
+erDiagram
+    tutor_profiles ||--o{ group_classes : "mở lớp"
+    group_classes ||--o{ group_class_enrollments : "học viên"
+    booking_sessions ||--o{ lecture_segments : "lời giảng"
+    group_classes ||--o{ lecture_segments : "lời giảng"
+
+    group_classes {
+        uuid id PK
+        uuid tutor_profile_id FK
+        string title
+        timestamptz starts_at
+        int capacity "tối đa 4 học viên"
+        decimal price_per_student
+    }
+    lecture_segments {
+        uuid id PK
+        uuid booking_session_id FK "hoặc group_class_id"
+        uuid speaker_user_id
+        timestamptz started_at
+        text text "Whisper + chuẩn hoá thuật ngữ"
+    }
