@@ -132,9 +132,10 @@ android {
     }
 }
 
-// Bản thử LAN: thêm tài nguyên + manifest sinh ở trên vào source set release.
+// Bản thử LAN: thêm tài nguyên + manifest sinh ở trên vào source set release,
+// và profile (đo hiệu năng trên máy ảo với API http://10.0.2.2, Đợt 14).
 if (lanHost != null) {
-    android.sourceSets.getByName("release") {
+    android.sourceSets.matching { it.name == "release" || it.name == "profile" }.configureEach {
         res.srcDir(File(lanDir, "res"))
         manifest.srcFile(File(lanDir, "AndroidManifest.xml"))
     }

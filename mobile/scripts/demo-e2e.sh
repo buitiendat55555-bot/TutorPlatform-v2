@@ -2,6 +2,10 @@
 # Chạy tự động kịch bản demo hội đồng trên máy ảo Android (integration_test).
 #
 #   mobile/scripts/demo-e2e.sh [--device emulator-5554] [--api http://10.0.2.2:5081]
+#                                [--target integration_test/perf_test.dart] [--profile]
+#
+# --target: chạy test khác (vd. đo hiệu năng, Đợt 14). --profile: chạy bằng
+# `flutter drive --profile` (số đo khung hình sát bản phát hành hơn debug).
 #
 # Cần trước: máy ảo đang chạy, stack demo local đang chạy và mới reset để phòng
 # học đang mở:  infra/scripts/demo-local.sh --reset --start-in 16 [--fast]
@@ -14,11 +18,15 @@ set -euo pipefail
 device=""
 api="http://10.0.2.2:5081"
 health="http://localhost:5081/health"
+target="integration_test/demo_flow_test.dart"
+profile=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --device) device="$2"; shift 2 ;;
     --api) api="$2"; shift 2 ;;
     --health) health="$2"; shift 2 ;;
+    --target) target="$2"; shift 2 ;;
+    --profile) profile=1; shift ;;
     *) echo "Tham số lạ: $1" >&2; exit 2 ;;
   esac
 done
@@ -74,7 +82,16 @@ echo "Chạy kịch bản demo trên $device (API $api)…"
   if [[ -n "${DEMO_AI_TIMEOUT_SECONDS:-}" ]]; then
     extra+=(--dart-define="DEMO_AI_TIMEOUT_SECONDS=${DEMO_AI_TIMEOUT_SECONDS}")
   fi
-  exec flutter test integration_test/demo_flow_test.dart \
+  if [[ $profile -eq 1 ]]; then
+    exec flutter drive --profile \
+      --driver=test_driver/integration_test.dart \
+      --target="$target" \
+      -d "$device" \
+      --dart-define="API_BASE_URL=${api}" \
+      --dart-define="DEMO_PASSWORD=${APP_DEMO_PASSWORD}" \
+      "${extra[@]}"
+  fi
+  exec flutter test "$target" \
     -d "$device" \
     --dart-define="API_BASE_URL=${api}" \
     --dart-define="DEMO_PASSWORD=${APP_DEMO_PASSWORD}" \

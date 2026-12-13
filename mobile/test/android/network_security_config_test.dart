@@ -29,4 +29,13 @@ void main() {
     expect(gradle, contains('privateIpv4.matches(lanHost)'));
     expect(gradle, contains(r'<domain includeSubdomains="false">$lanHost'));
   });
+
+  test(
+    'cấu hình LAN áp cho release và profile (đo hiệu năng), không cho debug',
+    () {
+      final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+      expect(gradle, contains('it.name == "release" || it.name == "profile"'));
+      expect(gradle, isNot(contains('it.name == "debug"')));
+    },
+  );
 }
