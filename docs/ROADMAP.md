@@ -61,3 +61,18 @@ Ghi chú **Đợt 14** (2026-12-13, nhánh `feat/lop-hoc-tuong-tac`, ổn địn
 - Chưa thử trên điện thoại thật.
 
 Chi tiết ở `docs/BAO-CAO-DOT-14.md`.
+
+Ghi chú **Đợt 15** (2026-12-14, nhánh `feat/lop-hoc-tuong-tac`):
+
+- **Cuốn báo cáo Word** theo mẫu HUTECH xuất bằng `docs/bao-cao-do-an/xuat-word/` ra `C:\DoAn\BaoCao-GiaSuViet.docx` (chỗ nhóm tự điền tô vàng `[CẦN ĐIỀN]`).
+- **Lời giảng Whisper:** câu mồi thuật ngữ theo môn, lọc Silero VAD, large-v3-turbo khi không `--fast` (ADR 0027).
+  - WER trên 20 câu giọng thật (FLEURS) **58,8% → 7,1%**.
+  - Sửa lỗi ngưỡng im lặng Đợt 10 bỏ nhầm giọng nói nhỏ.
+  - Đánh đổi: turbo ~15 s mỗi khúc 15 s; base ~1–2 s.
+  - Chưa đo trên lời giảng toán thật.
+- **Lớp nhóm:** ô người tắt camera hiện chân dung + "Chưa bật camera" nhờ tín hiệu `media`, không còn khung đen.
+- Không có migration mới.
+- **Test xanh:** Unit 2118, Integration 1137, AiEval 49, mobile 1176 + 332 ảnh golden.
+- Chưa thử trên điện thoại thật.
+
+Chi tiết ở `docs/BAO-CAO-DOT-15.md`.
