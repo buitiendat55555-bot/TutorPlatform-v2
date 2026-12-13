@@ -123,7 +123,11 @@ enum SignalType {
   offer,
   answer,
   ice,
-  hangup;
+  hangup,
+
+  /// Đợt 15 (lớp nhóm): báo bật/tắt camera — `{"video": false}`. Track video
+  /// đã tắt vẫn gửi khung đen nên bên nhận không tự biết được.
+  media;
 
   static SignalType? parse(Object? value) {
     for (final t in values) {

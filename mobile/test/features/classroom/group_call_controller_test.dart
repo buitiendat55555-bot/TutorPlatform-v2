@@ -121,6 +121,91 @@ void main() {
       },
     );
 
+    // Đợt 15: ô của người tắt camera đen vì track tắt vẫn gửi khung đen ⇒
+    // mỗi máy báo trạng thái camera bằng tín hiệu media có đích.
+    test(
+      'báo trạng thái camera cho người mới, khi bật/tắt; nhận theo người gửi',
+      () async {
+        final call = build();
+        List<(String, Object?)> media() => [
+          for (final (to, s) in sent)
+            if (s.type == SignalType.media) (to, s.payload?['video']),
+        ];
+
+        await call.setPeers([tutor, minh]);
+        expect(media(), [(tutor, true), (minh, true)]);
+
+        sent.clear();
+        call.toggleCamera();
+        expect(call.camOn, isFalse);
+        expect(media(), [(tutor, false), (minh, false)]);
+
+        // Người vào sau cũng được báo ngay (mình đang tắt camera).
+        sent.clear();
+        await call.setPeers([tutor, minh, 'hoa']);
+        expect(media(), [('hoa', false)]);
+
+        // Nhận: chỉ đổi ô của đúng người gửi; payload sai bị bỏ qua.
+        expect(call.cameraOffOf(tutor), isFalse);
+        await call.handleSignal(
+          const SignalMessage(
+            type: SignalType.media,
+            fromUserId: tutor,
+            payload: {'video': false},
+          ),
+        );
+        await call.handleSignal(
+          const SignalMessage(
+            type: SignalType.media,
+            fromUserId: minh,
+            payload: {'video': 'khong'},
+          ),
+        );
+        expect(call.cameraOffOf(tutor), isTrue);
+        expect(call.cameraOffOf(minh), isFalse);
+        // Tín hiệu media không động tới phiên WebRTC.
+        expect(ports.every((p) => p.remoteDescriptions.isEmpty), isTrue);
+
+        await call.handleSignal(
+          const SignalMessage(
+            type: SignalType.media,
+            fromUserId: tutor,
+            payload: {'video': true},
+          ),
+        );
+        expect(call.cameraOffOf(tutor), isFalse);
+
+        // Người rời ⇒ quên trạng thái (vào lại mặc định chưa biết).
+        await call.handleSignal(
+          const SignalMessage(
+            type: SignalType.media,
+            fromUserId: minh,
+            payload: {'video': false},
+          ),
+        );
+        await call.setPeers([tutor]);
+        expect(call.cameraOffOf(minh), isFalse);
+        call.dispose();
+      },
+    );
+
+    test('vào lớp không có camera ⇒ báo video: false', () async {
+      final call = GroupCallController(
+        myId: lan,
+        tutorId: tutor,
+        iceServers: const [],
+        portFactory: (_) async => FakePeerPort(),
+        sendSignal: (to, s) => sent.add((to, s)),
+        localMedia: FakeStream(video: false),
+      );
+      sent = [];
+      await call.setPeers([tutor]);
+      final media = sent.where((s) => s.$2.type == SignalType.media).single;
+      expect(media.$1, tutor);
+      expect(media.$2.payload, {'video': false});
+      call.dispose();
+    });
+
     test('tối đa 4 phiên (mesh ≤ 5 người)', () async {
       final call = build(me: tutor);
       await call.setPeers(['a', 'b', 'c', 'd', 'e']);

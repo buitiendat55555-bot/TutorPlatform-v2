@@ -4,6 +4,7 @@ import 'package:tutorplatform/core/widgets/sketch_avatar.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
 
 import '../../support/classroom_harness.dart';
+import '../../support/fake_webrtc.dart';
 import '../../support/pump_app.dart';
 
 /// Phòng học lớp nhóm (Đợt 3, ADR 0023): 1 gia sư + 2 học viên — lưới video
@@ -121,12 +122,90 @@ void main() {
     await _enterRoom(tester, h);
     h.port.onNegotiationNeeded?.call();
     await pumpFrames(tester);
-    final signals = h.hub.invocations.where((i) => i.method == 'SendSignal');
+    // Đợt 15: trước offer có tín hiệu media (trạng thái camera) — lọc offer.
+    final signals = h.hub.invocations.where(
+      (i) => i.method == 'SendSignal' && (i.args[1] as Map)['type'] == 'offer',
+    );
     expect(signals, isNotEmpty);
     final payload = signals.first.args[1] as Map;
     expect(payload['toUserId'], anyOf('lan', 'minh'));
     expect(payload['type'], 'offer');
   });
+
+  // Đợt 15: người tham gia tắt camera (hoặc không có camera) — track video
+  // vẫn còn nên trước đây ô hiện khung đen. Giờ ô hiện chân dung + "Chưa bật
+  // camera" theo tín hiệu media; mình bật/tắt camera thì báo cho cả lớp.
+  testApp(
+    'ô người tắt camera hiện chân dung + "Chưa bật camera", không khung đen',
+    (tester) async {
+      final h = ClassroomHarness(role: 'Tutor', group: true)..multiPort = true;
+      await _enterRoom(tester, h);
+      expect(h.ports, hasLength(2));
+
+      List<Map<Object?, Object?>> media() => [
+        for (final i in h.hub.invocations)
+          if (i.method == 'SendSignal' && (i.args[1] as Map)['type'] == 'media')
+            i.args[1] as Map,
+      ];
+      // Vào lớp ⇒ báo cả hai học viên là mình đang bật camera.
+      expect(
+        media().map((m) => (m['toUserId'], (m['payload']! as Map)['video'])),
+        containsAll([('lan', true), ('minh', true)]),
+      );
+
+      // Lan lên hình.
+      h.ports[0].onRemoteStream!(FakeStream(id: 'lan-cam'));
+      await pumpFrames(tester);
+      expect(find.text('video:lan-cam'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('^Trần Lan.*Chưa bật camera')),
+        findsNothing,
+      );
+
+      // Lan tắt camera: track vẫn còn (khung đen) nhưng có tín hiệu media.
+      h.hub.emit('SignalReceived', [
+        {
+          'sessionId': 's-1',
+          'fromUserId': 'lan',
+          'type': 'media',
+          'payload': {'video': false},
+        },
+      ]);
+      await pumpFrames(tester);
+      expect(find.text('video:lan-cam'), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp('^Trần Lan.*Chưa bật camera')),
+        findsOneWidget,
+      );
+      final seeds = tester
+          .widgetList<SketchAvatar>(find.byType(SketchAvatar))
+          .map((a) => a.seed);
+      expect(seeds, contains('Trần Lan'));
+
+      // Lan bật lại ⇒ lại thấy hình.
+      h.hub.emit('SignalReceived', [
+        {
+          'sessionId': 's-1',
+          'fromUserId': 'lan',
+          'type': 'media',
+          'payload': {'video': true},
+        },
+      ]);
+      await pumpFrames(tester);
+      expect(find.text('video:lan-cam'), findsOneWidget);
+
+      // Mình tắt camera ⇒ báo video: false cho cả hai.
+      final before = media().length;
+      await tester.tap(find.bySemanticsLabel('Tắt camera'));
+      await pumpFrames(tester);
+      expect(
+        media()
+            .skip(before)
+            .map((m) => (m['toUserId'], (m['payload']! as Map)['video'])),
+        containsAll([('lan', false), ('minh', false)]),
+      );
+    },
+  );
 
   testApp('học viên lớp nhóm: ô gia sư đứng đầu có nhãn Gia sư', (
     tester,

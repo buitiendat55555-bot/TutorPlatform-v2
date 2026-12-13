@@ -96,6 +96,9 @@ class GroupVideoGrid extends ConsumerWidget {
                   ? context.l10n.groupTileAbsent
                   : call.hungUp
                   ? context.l10n.classroomCallEnded
+                  // Đợt 15: người đó báo tắt camera ⇒ không vẽ khung đen.
+                  : call.cameraOffOf(id)
+                  ? context.l10n.groupTileCameraOff
                   : call.remoteOf(id)?.hasVideo ?? false
                   ? null
                   : call.connectingTo(id) || call.remoteOf(id) == null

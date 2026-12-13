@@ -54,6 +54,9 @@ class GroupCallController extends ChangeNotifier implements ClassCall {
   final Duration lostAfter;
 
   final Map<String, VideoCallController> _peers = {};
+
+  /// Đợt 15: camera của từng người theo tín hiệu `media` (thiếu = chưa báo).
+  final Map<String, bool> _peerVideo = {};
   MediaStreamHandle? _local;
   bool _hungUp = false;
   bool _speakerOn = true;
@@ -64,6 +67,10 @@ class GroupCallController extends ChangeNotifier implements ClassCall {
 
   /// Video của [userId] (`null` nếu chưa lên hình / không có phiên).
   MediaStreamHandle? remoteOf(String userId) => _peers[userId]?.remoteStream;
+
+  /// [userId] đã báo tắt camera (hoặc vào lớp không có camera) — ô của họ hiện
+  /// ảnh đại diện + "Chưa bật camera" thay vì khung đen.
+  bool cameraOffOf(String userId) => _peerVideo[userId] == false;
 
   /// Đang kết nối tới [userId] (có mặt, chưa lên hình).
   bool connectingTo(String userId) => _peers[userId]?.connecting ?? false;
@@ -108,6 +115,17 @@ class GroupCallController extends ChangeNotifier implements ClassCall {
     if (!_disposed) notifyListeners();
   }
 
+  /// Mình có đang gửi hình thật không (có camera và đang bật).
+  bool get _sendingVideo => hasLocalVideo && camOn;
+
+  /// Báo trạng thái camera của mình cho [peerId] (Đợt 15).
+  void _announce(String peerId) {
+    if (_disposed) return;
+    _send(peerId, OutgoingSignal(SignalType.media, {'video': _sendingVideo}));
+  }
+
+  void _announceAll() => _peers.keys.toList().forEach(_announce);
+
   VideoCallController? _create(String peerId) {
     if (_disposed || peerId == myId) return null;
     final existing = _peers[peerId];
@@ -147,6 +165,7 @@ class GroupCallController extends ChangeNotifier implements ClassCall {
     final gone = _peers.keys.where((id) => !wanted.contains(id)).toList();
     for (final id in gone) {
       final call = _peers.remove(id);
+      _peerVideo.remove(id);
       if (call == null) continue;
       call.removeListener(_notify);
       await call.setPeerPresent(present: false);
@@ -162,6 +181,7 @@ class GroupCallController extends ChangeNotifier implements ClassCall {
           await call.hangup();
         }
         await call.setPeerPresent(present: true);
+        _announce(id);
       }
     }
     _notify();
@@ -172,11 +192,21 @@ class GroupCallController extends ChangeNotifier implements ClassCall {
   Future<void> handleSignal(SignalMessage message) async {
     final from = message.fromUserId;
     if (from == null || from == myId) return;
+    if (message.type == SignalType.media) {
+      final payload = message.payload;
+      final video = payload is Map ? payload['video'] : null;
+      if (video is bool) {
+        _peerVideo[from] = video;
+        _notify();
+      }
+      return;
+    }
     var call = _peers[from];
     if (call == null && message.type == SignalType.offer) {
       call = _create(from);
       if (call == null) return;
       await call.setPeerPresent(present: true);
+      _announce(from);
       _notify();
     }
     if (call == null) return;
@@ -196,6 +226,7 @@ class GroupCallController extends ChangeNotifier implements ClassCall {
     final t = _local?.firstTrack(MediaKind.video);
     if (t == null) return;
     t.enabled = !t.enabled;
+    _announceAll();
     _notify();
   }
 
@@ -224,6 +255,7 @@ class GroupCallController extends ChangeNotifier implements ClassCall {
     _hungUp = false;
     _notify();
     await Future.wait(_peers.values.map((c) => c.callAgain()));
+    _announceAll();
     _notify();
   }
 
@@ -236,6 +268,7 @@ class GroupCallController extends ChangeNotifier implements ClassCall {
       await call.adoptLocalMedia(stream);
     }
     if (old != null && old != stream) unawaited(old.stop());
+    _announceAll();
     _notify();
   }
 

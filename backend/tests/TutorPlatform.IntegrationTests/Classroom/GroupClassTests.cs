@@ -488,6 +488,24 @@ public class GroupClassTests(ApiFactory factory) : DatabaseTest(factory)
         offer.GetProperty("payload").GetProperty("sdp").GetString().ShouldBe("lan->minh");
         await tutor.ShouldNotReceiveAsync(RealtimeEventNames.SignalReceived);
 
+        // Đợt 15: báo tắt camera (tín hiệu media) chuyển tới đúng người nhận, giữ nguyên payload.
+        await hubLan.Connection.InvokeAsync(
+            "SendSignal",
+            id,
+            new
+            {
+                type = "media",
+                payload = new { video = false },
+                toUserId = minh,
+            },
+            Ct
+        );
+        var media = await hubMinh.WaitForAsync(RealtimeEventNames.SignalReceived);
+        media.GetProperty("type").GetString().ShouldBe("media");
+        media.GetProperty("fromUserId").GetGuid().ShouldBe(lan);
+        media.GetProperty("payload").GetProperty("video").GetBoolean().ShouldBeFalse();
+        await tutor.ShouldNotReceiveAsync(RealtimeEventNames.SignalReceived);
+
         // Không đích (kiểu 1-1) ⇒ tới mọi người khác.
         await tutor.Connection.InvokeAsync(
             "SendSignal",

@@ -189,6 +189,9 @@ class PeerSession {
         await _handleIce(payload);
       case SignalType.offer || SignalType.answer:
         await _handleDescription(type, payload);
+      case SignalType.media:
+        // Trạng thái camera do GroupCallController xử lý, không thuộc phiên.
+        break;
     }
   }
 

@@ -99,6 +99,7 @@ public class StrokeDtoValidatorTests
     [InlineData("answer", true)]
     [InlineData("ice", true)]
     [InlineData("hangup", true)]
+    [InlineData("media", true)] // Đợt 15: báo bật/tắt camera trong lớp nhóm
     [InlineData("OFFER", false)]
     [InlineData("bye", false)]
     [InlineData(null, false)]

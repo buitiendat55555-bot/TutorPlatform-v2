@@ -78,7 +78,7 @@ public sealed record BoardClearedDto(Guid SessionId, Guid UserId);
 public sealed record WhiteboardSnapshotDto(Guid Id, int StrokeCount, DateTimeOffset CreatedAt);
 
 /// <summary>
-/// Tín hiệu WebRTC client gửi lên: <c>type</c> ∈ <c>offer|answer|ice|hangup</c>, <c>payload</c> JSON tuỳ ý ≤ 16 KB;
+/// Tín hiệu WebRTC client gửi lên: <c>type</c> ∈ <c>offer|answer|ice|hangup|media</c>, <c>payload</c> JSON tuỳ ý ≤ 16 KB;
 /// <c>toUserId</c> (lớp nhóm, WebRTC mesh) = gửi riêng cho một người, bỏ trống = mọi người khác (buổi 1-1).
 /// </summary>
 public sealed record SignalRequest(string? Type, JsonElement Payload, Guid? ToUserId = null);

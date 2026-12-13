@@ -23,8 +23,12 @@ public static partial class WhiteboardLimits
         StringComparer.Ordinal
     );
 
+    /// <summary>
+    /// Loại tín hiệu chuyển tiếp. <c>media</c> (Đợt 15, lớp nhóm): báo bật/tắt camera (<c>{"video": false}</c>) để bên nhận
+    /// hiện ảnh đại diện + "Chưa bật camera" thay vì khung đen của track đã tắt.
+    /// </summary>
     public static readonly IReadOnlySet<string> SignalTypes = new HashSet<string>(
-        ["offer", "answer", "ice", "hangup"],
+        ["offer", "answer", "ice", "hangup", "media"],
         StringComparer.Ordinal
     );
 
@@ -118,7 +122,7 @@ public sealed class StrokeDtoValidator : AbstractValidator<StrokeDto>
     }
 }
 
-/// <summary>Kiểm tín hiệu WebRTC: loại thuộc <c>offer|answer|ice|hangup</c>, payload ≤ 16 KB (UTF-8).</summary>
+/// <summary>Kiểm tín hiệu WebRTC: loại thuộc <c>offer|answer|ice|hangup|media</c>, payload ≤ 16 KB (UTF-8).</summary>
 public static class SignalRules
 {
     public static IRuleBuilderOptions<T, string?> ValidSignalType<T>(

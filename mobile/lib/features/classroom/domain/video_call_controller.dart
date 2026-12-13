@@ -221,6 +221,7 @@ class VideoCallController extends ChangeNotifier implements ClassCall {
   /// Tín hiệu từ đối phương. Chỉ `offer` mới mở phiên: ICE/answer đến muộn sau
   /// khi gác máy hoặc đối phương rời bị bỏ qua (không dựng "phiên ma").
   Future<void> handleSignal(SignalMessage message) => _enqueue(() async {
+    if (message.type == SignalType.media) return;
     if (message.type == SignalType.hangup) {
       final payload = message.payload;
       if (payload is Map && payload['reason'] == 'displaced') {
