@@ -126,8 +126,10 @@ Future<void> _studentFlow(DemoDriver d) async {
   await d.tapText('Tiếp tục');
   await d.waitFor(find.text('Chọn giờ bắt đầu'), why: 'bước 2 chọn giờ');
   final freeSlot = find.bySemanticsLabel(RegExp(r'còn trống$'));
+  await d.idle(2000);
+  // "Tuần sau" là nút icon (tooltip), không phải chữ.
   for (var i = 0; i < 3 && !d.exists(freeSlot); i++) {
-    await d.tapText('Tuần sau');
+    await d.tap(find.byTooltip('Tuần sau'));
     await d.idle(1500);
   }
   await d.tap(freeSlot, scroll: true);
