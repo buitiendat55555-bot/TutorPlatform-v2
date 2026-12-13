@@ -43,33 +43,10 @@ class WhiteboardView extends StatelessWidget {
   final ClassroomRoomController room;
 
   Future<void> _askText(BuildContext context, BoardPoint at) async {
-    final l10n = context.l10n;
-    final controller = TextEditingController();
     final value = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.classroomTextPrompt),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: maxTextLength,
-          minLines: 1,
-          maxLines: 4,
-          textInputAction: TextInputAction.done,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text),
-            child: Text(l10n.classroomTextAdd),
-          ),
-        ],
-      ),
+      builder: (_) => const BoardTextDialog(),
     );
-    controller.dispose();
     if (value != null) room.board.placeText(at, value);
   }
 
@@ -406,6 +383,54 @@ class _ActionButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Hộp thoại nhập chữ lên bảng. Controller thuộc State của hộp thoại và chỉ
+/// được huỷ khi hộp thoại rời cây widget — sau cả hiệu ứng đóng. (Đợt 13: bản
+/// cũ huỷ controller ngay khi `showDialog` trả về, lúc TextField vẫn còn dựng
+/// trong hiệu ứng đóng ⇒ "TextEditingController was used after being disposed",
+/// màn đỏ khi gia sư bấm "Thêm".)
+class BoardTextDialog extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<BoardTextDialog> createState() => _BoardTextDialogState();
+}
+
+class _BoardTextDialogState extends State<BoardTextDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.classroomTextPrompt),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLength: maxTextLength,
+        minLines: 1,
+        maxLines: 4,
+        textInputAction: TextInputAction.done,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          child: Text(l10n.classroomTextAdd),
+        ),
+      ],
     );
   }
 }
