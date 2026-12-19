@@ -121,6 +121,12 @@ android {
     }
 
     buildTypes {
+        // Đợt 19 (quay video): cài HAI bản tác tử quay video lên cùng một máy ảo (gia sư + học viên chạy song song
+        // trên hai màn hình của máy ảo) ⇒ cần hậu tố package khác nhau. Chỉ bản debug, chỉ khi đặt biến môi trường;
+        // build thường không đổi.
+        getByName("debug") {
+            System.getenv("TP_APP_ID_SUFFIX")?.takeIf { it.isNotBlank() }?.let { applicationIdSuffix = it }
+        }
         release {
             if (lanHost != null) applicationIdSuffix = ".lan"
             // Không có khoá release thì KHÔNG ký bằng khoá debug: build release

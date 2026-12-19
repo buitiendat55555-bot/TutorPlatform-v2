@@ -58,7 +58,7 @@ Hội đồng **tự cầm điện thoại** tham gia, không cần tài khoản
    - **Điểm theo tốc độ**: đúng được 100 + tối đa 50 điểm thưởng, trả lời càng nhanh càng nhiều; sai 0 điểm.
    - Hết giờ: hiện đáp án đúng + giải thích, **bảng xếp hạng trực tiếp** chung học viên và khách (tên khách có đuôi "(khách)").
    - Kết thúc: ai trong **top 3** thấy con dấu **"Top 3!"** + pháo giấy (trên web và trên app). Máy bật "giảm chuyển động" thì không có pháo giấy.
-6. **Máy chiếu (Đợt 17):** thẻ mời có dòng **"Màn trình chiếu"** `http://<IP LAN>:5174/trinh-chieu/<mã>` → mở trên laptop nối máy chiếu, bấm nút toàn màn hình. Màn hiện QR + mã 6 số cỡ lớn, bảng xếp hạng kiểm tra nhanh và câu hỏi nổi bật, cập nhật trực tiếp. Mở màn này **trước bước 2** để hội đồng quét QR ngay trên màn chiếu.
+6. **Máy chiếu (Đợt 17):** thẻ mời có dòng **"Màn trình chiếu"** `http://<IP LAN>:5174/trinh-chieu/<mã>#k=<khoá>` (**Đợt 19:** đường dẫn kèm khoá riêng của gia sư, chỉ mã QR công khai thì không mở được màn này; đừng chiếu thẻ mời lên màn hình chung, khoá nằm sau `#` nên không gửi lên máy chủ hay lưu log) → mở trên laptop nối máy chiếu, bấm nút toàn màn hình. Màn hiện QR + mã 6 số cỡ lớn, bảng xếp hạng kiểm tra nhanh và câu hỏi nổi bật, cập nhật trực tiếp. Mở màn này **trước bước 2** để hội đồng quét QR ngay trên màn chiếu.
 7. **Hỏi đáp ẩn danh (Đợt 17):** khách gõ câu hỏi ở trang khách (học viên dùng nút 💬 trên app), mọi người thả tim để đẩy câu lên; câu nhiều tim nhất hiện trên máy chiếu. Gia sư mở 💬 trên app → **Đánh dấu đã trả lời** (câu xuống cuối) hoặc **Ẩn**. **Nói:** "Không ai thấy tên người hỏi, kể cả gia sư."
 8. **Bình chọn nhanh (Đợt 17):** Công cụ lớp → **Bình chọn nhanh** → gõ câu (ví dụ *"x² + 1 = 0 có mấy nghiệm thực?"*) + 2–4 lựa chọn → **Mở bình chọn**. Khách bấm chọn trên điện thoại (đổi ý được), thanh phần trăm trên máy chiếu nhích theo từng phiếu. **Đóng bình chọn** để chốt kết quả.
 9. Kết thúc: **"Kết thúc mời"** trên bảng mời → điện thoại khách báo lớp đã kết thúc; mã cũ không dùng lại được.
@@ -100,11 +100,12 @@ Trợ giảng → micro → hỏi *"đạo hàm của x bình phương là gì"*
 | Ollama tắt / lỗi | app báo "Trợ giảng chưa sẵn sàng" (503) | `ollama serve` hoặc mở lại app Ollama; kiểm tra `ollama ps`; không cần khởi động lại API |
 | Mạng Wi-Fi hội trường chặn thiết bị nhìn nhau | điện thoại không vào được API | Dùng **máy ảo** trên laptop (`GiaSuViet-emulator.apk`, trỏ `10.0.2.2`) — không cần Wi-Fi; hoặc phát hotspot từ điện thoại, chạy lại `demo-local.sh --lan` và build lại APK theo IP mới |
 | Mất Internet hoàn toàn | — | Không ảnh hưởng: toàn bộ stack chạy local, AI offline |
-| Video lớp nhóm không lên (camera bị chặn) | ô video đen | Lớp vẫn chạy (lời giảng, Em chưa hiểu, kiểm tra nhanh không phụ thuộc camera); ô chưa có hình hiện trang vở có chân dung vẽ tay |
+| Video lớp nhóm không lên (camera bị chặn) | ô video đen | Lớp vẫn chạy (lời giảng, Em chưa hiểu, kiểm tra nhanh không phụ thuộc camera); ô chưa có hình hiện trang vở có chân dung vẽ tay. **Đợt 19:** buổi 1-1 cũng vậy — đối phương tắt camera thì hiện chân dung + "Chưa bật camera", không còn khung đen |
+| Thông báo "… · Xem" nằm mãi ở đáy màn | che nút dưới cùng (vd. "Gợi ý tiếp") | **Đợt 19 đã sửa:** thông báo tự ẩn sau 5 giây. Bản APK cũ: vuốt thông báo sang bên hoặc bấm "Xem" |
 | Whisper chưa có model | "ghi lời giảng chưa sẵn sàng" | Dùng buổi Toán **đã xong** (lời giảng seed sẵn) cho phần 4; bỏ bước 3.2 |
 | Hết giờ / quên `--start-in` | phòng chưa mở | `demo-local.sh --reset --start-in 16` (mất ~2 phút), trong lúc chờ demo phần 2, 4, 5 |
 | Dữ liệu bị bẩn do thử trước | lịch lạ, thông báo cũ | `demo-local.sh --reset` — buổi Toán đã xong, tóm tắt, bài ôn mẫu, phiên tập trung tự có lại |
-| Tập demo buổi tối, sau `--reset` không có buổi 1-1 | log API: "bỏ qua lịch \"sắp diễn ra\"" | Đợt 18: reset tới khoảng 22:55 vẫn có buổi 1-1. Sau giờ đó buổi 60 phút vắt qua nửa đêm, domain không cho, nên chờ qua 0:00 rồi reset. Lớp nhóm không bị ảnh hưởng. Video dự phòng ở `C:\DoAn\demo-du-phong\` |
+| Tập demo buổi tối, sau `--reset` không có buổi 1-1 | log API: "bỏ qua lịch \"sắp diễn ra\"" | **Đợt 19 đã sửa:** `--reset` giờ nào cũng có buổi 1-1 và lớp nhóm sau 5 phút, kể cả buổi vắt qua nửa đêm (kéo sang ngày hôm sau). Còn lỗi thì dùng video dự phòng ở `C:\DoAn\demo-du-phong\` hoặc video giới thiệu `C:\DoAn\video-gioi-thieu\` |
 
 ## Ảnh minh hoạ (máy ảo, Đợt 12 — giao diện "Vở ô li")
 
