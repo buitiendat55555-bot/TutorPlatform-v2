@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router'
 
 import { Brand } from '@/app/layouts/Brand'
+import { PageTransition } from '@/app/layouts/PageTransition'
 import { MAIN_ID, SkipLink } from '@/app/layouts/SkipLink'
 import { HOME_BY_ROLE, NAV_BY_ROLE, type NavItem, type Role } from '@/app/navigation'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -183,7 +184,8 @@ export function AppShell({
                 ),
           )}
         >
-          {children ?? <Outlet />}
+          {/* Màn "dính đáy" (flush: hội thoại) giữ nguyên bố cục chiều cao, không bọc hiệu ứng. */}
+          {flush ? (children ?? <Outlet />) : <PageTransition>{children ?? <Outlet />}</PageTransition>}
         </main>
       </div>
 

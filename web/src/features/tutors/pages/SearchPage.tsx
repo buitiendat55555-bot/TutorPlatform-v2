@@ -188,7 +188,7 @@ export function SearchPage() {
         <ul
           aria-label={t.results}
           aria-busy={search.isFetching || undefined}
-          className="flex flex-col gap-4 transition-opacity duration-200 ease-standard data-[stale=true]:opacity-60"
+          className="stagger-in flex flex-col gap-4 transition-opacity duration-200 ease-standard data-[stale=true]:opacity-60"
           data-stale={search.isPlaceholderData || undefined}
         >
           {data.items.map((tutor) => (

@@ -104,7 +104,7 @@ export function AdminHomePage() {
         <h2 id="todo-title" className="text-xl font-semibold text-foreground">
           {t.todoTitle}
         </h2>
-        <ul className="rounded-card border border-border bg-surface">
+        <ul className="stagger-in rounded-card border border-border bg-surface">
           {todos.map((todo) => (
             <TodoRow key={todo.to} {...todo} />
           ))}

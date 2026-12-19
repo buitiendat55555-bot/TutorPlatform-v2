@@ -144,7 +144,7 @@ export function HomePage() {
         aria-labelledby="home-title"
         className="mx-auto grid max-w-6xl gap-10 px-4 pt-10 pb-16 sm:px-6 md:pt-16 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:pt-20 lg:pb-24"
       >
-        <div className="flex flex-col gap-8 lg:col-span-7">
+        <div className="stagger-in flex flex-col gap-8 lg:col-span-7">
           <div>
             <p className="flex items-center gap-3 text-sm font-medium text-muted-foreground">
               <span aria-hidden="true" className="h-px w-8 bg-highlight" />
@@ -214,7 +214,7 @@ export function HomePage() {
           ) : tutors.length === 0 ? (
             <p className="text-muted-foreground">{t.featuredEmpty}</p>
           ) : (
-            <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+            <ul className="stagger-in -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
               {tutors.map((tutor) => (
                 <li key={tutor.id} className="w-72 shrink-0 snap-start lg:w-auto">
                   <TutorCard tutor={tutor} variant="tile" />
