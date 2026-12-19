@@ -101,10 +101,13 @@ internal sealed class GuestInviteRepository(AppDbContext db) : IGuestInviteRepos
     }
 }
 
-/// <summary>Lúc API khởi động: nạp lời mời khách còn hạn từ DB vào kho trong bộ nhớ (Đợt 17).</summary>
+/// <summary>
+/// Lúc API khởi động: nạp lời mời khách còn hạn từ DB vào kho trong bộ nhớ (Đợt 17).
+/// Kho (<see cref="IGuestInviteStore"/>) thuộc tầng Application nên lấy lúc chạy, không qua constructor:
+/// dựng riêng <c>AddInfrastructure</c> (test DI) vẫn tạo được mọi hosted service.
+/// </summary>
 internal sealed partial class GuestInviteRestorer(
     IServiceScopeFactory scopes,
-    IGuestInviteStore store,
     TimeProvider time,
     ILogger<GuestInviteRestorer> logger
 ) : IHostedService
@@ -115,6 +118,7 @@ internal sealed partial class GuestInviteRestorer(
         {
             await using var scope = scopes.CreateAsyncScope();
             var repository = scope.ServiceProvider.GetRequiredService<IGuestInviteRepository>();
+            var store = scope.ServiceProvider.GetRequiredService<IGuestInviteStore>();
             var now = time.GetUtcNow();
             var invites = await repository.LoadActiveAsync(now, cancellationToken);
             foreach (var invite in invites)
