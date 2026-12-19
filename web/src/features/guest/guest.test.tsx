@@ -67,7 +67,7 @@ let hub: FakeHub
 let hubUrl = ''
 
 beforeEach(() => {
-  sessionStorage.clear()
+  localStorage.clear()
   hub = new FakeHub('classroom')
   hub.invokeImpl = (method) => (method === 'Join' ? room() : undefined)
   setGuestHubFactory((url) => {
@@ -104,7 +104,34 @@ describe('Khách vào lớp bằng mã QR', () => {
     expect(hubUrl).toContain('/hubs/classroom-guest?guest=tok-123')
     expect(screen.getByText('Bạn là Cô Lan')).toBeInTheDocument()
     // Tải lại trang trong cùng tab vẫn giữ phiên.
-    expect(sessionStorage.getItem('tp.guest.123456')).toContain('tok-123')
+    expect(localStorage.getItem('tp.guest.123456')).toContain('tok-123')
+  })
+
+  it('Đợt 18: quét lại mã / mở tab mới dùng lại phiên đã lưu, không chiếm thêm chỗ khách', async () => {
+    let joins = 0
+    server.use(
+      http.post(apiUrl('/api/classroom/guest/join'), () => {
+        joins++
+        return HttpResponse.json(joined)
+      }),
+    )
+    // Tab trước đã vào lớp (localStorage dùng chung giữa các tab/lần mở trình duyệt).
+    localStorage.setItem('tp.guest.123456', JSON.stringify(joined))
+    renderRoute('/khach/123456')
+
+    expect(await screen.findByText('Chờ gia sư bắt đầu kiểm tra nhanh')).toBeInTheDocument()
+    expect(hubUrl).toContain('/hubs/classroom-guest?guest=tok-123')
+    expect(joins).toBe(0)
+  })
+
+  it('Đợt 18: phiên đã hết hạn bị xoá, khách nhập tên lại', async () => {
+    localStorage.setItem(
+      'tp.guest.123456',
+      JSON.stringify({ ...joined, expiresAt: new Date(Date.now() - 60_000).toISOString() }),
+    )
+    renderRoute('/khach/123456')
+    expect(await screen.findByRole('heading', { name: 'Vào lớp học thử' })).toBeInTheDocument()
+    expect(localStorage.getItem('tp.guest.123456')).toBeNull()
   })
 
   it('kiểm tra tên/mã trước khi gửi; mã sai hiện lỗi của server', async () => {

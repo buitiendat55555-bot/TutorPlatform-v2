@@ -33,6 +33,32 @@ public class GuestAccessTests
         GuestRules.NormalizeName(new string('a', GuestRules.NameMaxLength + 1)).ShouldBeNull();
 
     [Fact]
+    public void Dot18_GuestGroup_FollowsCurrentInvite_NullAfterRevokeOrExpiry()
+    {
+        var store = new GuestInviteStore();
+        store.GuestGroup(Session, T0).ShouldBeNull();
+
+        var first = Invite(store, minutes: 30);
+        var firstGroup = store.GuestGroup(Session, T0);
+        firstGroup.ShouldBe(RealtimeGroupsName(first.Code));
+
+        // Tạo lại ⇒ mã mới ⇒ nhóm mới: kết nối của khách mã cũ không còn được gửi tới.
+        var second = Invite(store, minutes: 30);
+        store.GuestGroup(Session, T0).ShouldBe(RealtimeGroupsName(second.Code));
+        store.GuestGroup(Session, T0).ShouldNotBe(firstGroup);
+
+        // Hết hạn ⇒ không có nhóm nào.
+        store.GuestGroup(Session, T0.AddMinutes(30)).ShouldBeNull();
+
+        Invite(store);
+        store.Revoke(Session, T0).ShouldBeTrue();
+        store.GuestGroup(Session, T0).ShouldBeNull();
+    }
+
+    private static string RealtimeGroupsName(string code) =>
+        TutorPlatform.Application.Common.Realtime.RealtimeGroups.ClassroomGuests(Session, code);
+
+    [Fact]
     public void Create_SixDigitCode_JoinPath()
     {
         var invite = Invite(new GuestInviteStore());

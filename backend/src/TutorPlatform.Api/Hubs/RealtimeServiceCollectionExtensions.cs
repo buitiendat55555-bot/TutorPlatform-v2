@@ -38,6 +38,7 @@ public static class RealtimeServiceCollectionExtensions
 
         services.AddSingleton<IUserIdProvider, SubClaimUserIdProvider>();
         services.AddSingleton<IRealtimeTransport, SignalRRealtimeTransport>();
+        services.AddSingleton<GuestBroadcaster>();
         services.AddSingleton<IQuizBattleBroadcaster, SignalRQuizBattleBroadcaster>();
         return services;
     }

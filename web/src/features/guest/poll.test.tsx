@@ -50,7 +50,7 @@ const room = (over: Partial<GuestRoom> = {}): GuestRoom => ({
 let hub: FakeHub
 
 beforeEach(() => {
-  sessionStorage.clear()
+  localStorage.clear()
   hub = new FakeHub('classroom')
   setGuestHubFactory(() => hub)
 })
@@ -59,7 +59,7 @@ afterEach(() => setGuestHubFactory(null))
 
 describe('Bình chọn nhanh (khách)', () => {
   it('chọn rồi đổi ý, kết quả cập nhật trực tiếp, bình chọn mới bỏ lựa chọn cũ, đóng thì hết nút', async () => {
-    sessionStorage.setItem('tp.guest.123456', JSON.stringify(joined))
+    localStorage.setItem('tp.guest.123456', JSON.stringify(joined))
     hub.invokeImpl = (method, ...args) => {
       if (method === 'Join') return room({ poll: { sessionId: 's1', poll: poll([1, 0, 0]), myVote: null } })
       if (method === 'VotePoll') {
@@ -98,7 +98,7 @@ describe('Bình chọn nhanh (khách)', () => {
   })
 
   it('không có bình chọn ⇒ không hiện khối bình chọn', async () => {
-    sessionStorage.setItem('tp.guest.123456', JSON.stringify(joined))
+    localStorage.setItem('tp.guest.123456', JSON.stringify(joined))
     hub.invokeImpl = (method) => (method === 'Join' ? room() : undefined)
     renderRoute('/khach/123456')
     expect(await screen.findByRole('region', { name: 'Hỏi đáp ẩn danh' })).toBeInTheDocument()

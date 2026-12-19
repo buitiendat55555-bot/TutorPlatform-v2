@@ -5,6 +5,7 @@ using FluentValidation;
 using Mediator;
 using TutorPlatform.Application.Auth;
 using TutorPlatform.Application.Common.Abstractions;
+using TutorPlatform.Application.Common.Realtime;
 using TutorPlatform.Application.Common.Results;
 using TutorPlatform.Application.Resources;
 
@@ -186,6 +187,12 @@ public interface IGuestInviteStore
 
     /// <summary>Đợt 17: nạp lại lời mời đã lưu (lúc API khởi động); hết hạn thì bỏ qua.</summary>
     void Restore(GuestInviteSnapshot invite, DateTimeOffset now);
+
+    /// <summary>
+    /// Đợt 18: nhóm SignalR của lời mời CÒN HIỆU LỰC của buổi (<see cref="RealtimeGroups.ClassroomGuests"/>); không có
+    /// (chưa mời, hết hạn, đã thu hồi) ⇒ <c>null</c> và không gửi gì tới khách — khách cũ không nhận sự kiện lớp nữa.
+    /// </summary>
+    string? GuestGroup(Guid sessionId, DateTimeOffset now);
 }
 
 /// <summary>Lời mời đã lưu + khách (băm token) để nạp lại vào <see cref="IGuestInviteStore"/>.</summary>
@@ -209,7 +216,11 @@ public sealed record GuestSnapshot(Guid GuestId, string Name, string TokenHash);
 public interface IGuestInviteRepository
 {
     /// <summary>Lưu lời mời mới của buổi; lời mời cũ còn hiệu lực của buổi đó bị thu hồi.</summary>
-    Task SaveAsync(GuestInviteSnapshot invite, DateTimeOffset now, CancellationToken cancellationToken);
+    Task SaveAsync(
+        GuestInviteSnapshot invite,
+        DateTimeOffset now,
+        CancellationToken cancellationToken
+    );
 
     Task RevokeAsync(Guid sessionId, DateTimeOffset now, CancellationToken cancellationToken);
 
@@ -440,6 +451,17 @@ public sealed class GuestInviteStore : IGuestInviteStore
 
             _bySession[restored.SessionId] = restored;
             _byCode[restored.Code] = restored;
+        }
+    }
+
+    public string? GuestGroup(Guid sessionId, DateTimeOffset now)
+    {
+        lock (_gate)
+        {
+            PurgeLocked(now);
+            return _bySession.TryGetValue(sessionId, out var invite)
+                ? RealtimeGroups.ClassroomGuests(sessionId, invite.Code)
+                : null;
         }
     }
 
@@ -711,7 +733,11 @@ public sealed class JoinAsGuestCommandHandler(
             var pass = outcome.Pass!;
             await repository.AddGuestAsync(
                 pass.SessionId,
-                new GuestSnapshot(pass.GuestId, pass.Name, GuestInviteStore.HashToken(outcome.Token!)),
+                new GuestSnapshot(
+                    pass.GuestId,
+                    pass.Name,
+                    GuestInviteStore.HashToken(outcome.Token!)
+                ),
                 now,
                 cancellationToken
             );
@@ -783,7 +809,9 @@ public sealed class GetGuestRoomQueryHandler(
                 pass.SubjectName,
                 pass.TutorName,
                 pass.ExpiresAt,
-                run?.Snapshot(pass.GuestId, viewerIsTutor: false, now),
+                run?.Snapshot(pass.GuestId, viewerIsTutor: false, now) is { } live
+                    ? GuestLeaderboard.ForGuests(live)
+                    : null,
                 qna.State(pass.SessionId, pass.GuestId, now),
                 pass.Presenter,
                 polls.State(pass.SessionId, pass.GuestId, now)
@@ -899,7 +927,8 @@ public sealed class GuestAnswerLiveQuizCommandHandler(
 /// </summary>
 public sealed record PresentGuestInviteCommand(string? Code) : ICommand<Result<GuestPresenterDto>>;
 
-public sealed class PresentGuestInviteCommandValidator : AbstractValidator<PresentGuestInviteCommand>
+public sealed class PresentGuestInviteCommandValidator
+    : AbstractValidator<PresentGuestInviteCommand>
 {
     public PresentGuestInviteCommandValidator()
     {

@@ -361,7 +361,9 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
                     tutorToken
                 )
             )
-        ).GetBoolean().ShouldBeTrue();
+        )
+            .GetBoolean()
+            .ShouldBeTrue();
         await using (var scope = Factory.CreateScope())
         {
             var repository = scope.ServiceProvider.GetRequiredService<IGuestInviteRepository>();
@@ -433,6 +435,68 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     /// <summary>
+    /// Đợt 18 (lỗi từ /code-review): khách của lời mời đã bị TẠO LẠI hoặc đã HẾT HẠN vẫn nằm trong nhóm SignalR của buổi
+    /// và tiếp tục nhận hỏi đáp/kiểm tra nhanh/bình chọn. Nay nhóm theo mã mời: tạo lại ⇒ khách cũ nhận
+    /// GuestSessionEnded và không nhận gì nữa; hết hạn ⇒ không ai nhận.
+    /// </summary>
+    [Fact]
+    public async Task Dot18_RecreatedOrExpiredInvite_OldGuestsStopReceivingClassEvents()
+    {
+        var (session, student) = await LessonAsync();
+        var id = session.Id;
+        var tutorToken = _s.TutorToken();
+        var oldCode = (await OkJsonAsync(await InviteAsync(id, tutorToken)))
+            .GetProperty("code")
+            .GetString()!;
+        var oldToken = (await OkJsonAsync(await JoinAsync(oldCode, "Khách cũ")))
+            .GetProperty("token")
+            .GetString()!;
+        await using var learner = await HubClient.ConnectAsync(
+            Factory,
+            ClassroomHub.Path,
+            _s.StudentToken(student)
+        );
+        await learner.Connection.InvokeAsync<JsonElement>("JoinSession", id, Ct);
+        await using var oldGuest = await GuestHubAsync(oldToken);
+        await oldGuest.Connection.InvokeAsync<JsonElement>("Join", Ct);
+
+        // Gia sư tạo lại lời mời (mã mới, lời mời 10 phút).
+        var newCode = (await OkJsonAsync(await InviteAsync(id, tutorToken, new { minutes = 10 })))
+            .GetProperty("code")
+            .GetString()!;
+        newCode.ShouldNotBe(oldCode);
+        (await oldGuest.WaitForAsync(RealtimeEventNames.GuestSessionEnded))
+            .GetProperty("sessionId")
+            .GetGuid()
+            .ShouldBe(id);
+        var newToken = (await OkJsonAsync(await JoinAsync(newCode, "Khách mới")))
+            .GetProperty("token")
+            .GetString()!;
+        await using var newGuest = await GuestHubAsync(newToken);
+        await newGuest.Connection.InvokeAsync<JsonElement>("Join", Ct);
+
+        await learner.Connection.InvokeAsync<JsonElement>(
+            "AskQuestion",
+            id,
+            "Vì sao Δ < 0 thì vô nghiệm?",
+            Ct
+        );
+        await newGuest.WaitForAsync(RealtimeEventNames.GuestQnaChanged);
+        await oldGuest.ShouldNotReceiveAsync(RealtimeEventNames.GuestQnaChanged);
+
+        // Lời mời mới hết hạn ⇒ khách mới cũng thôi nhận.
+        Factory.Time.Advance(TimeSpan.FromMinutes(11));
+        await learner.Connection.InvokeAsync<JsonElement>(
+            "AskQuestion",
+            id,
+            "Nghiệm kép là gì ạ?",
+            Ct
+        );
+        await newGuest.ShouldNotReceiveAsync(RealtimeEventNames.GuestQnaChanged);
+        await oldGuest.ShouldNotReceiveAsync(RealtimeEventNames.GuestQnaChanged);
+    }
+
+    /// <summary>
     /// Đợt 17 — hỏi đáp kiểu Slido + máy chiếu: học viên và khách gửi câu hỏi ẩn danh, thích để đẩy lên, gia sư đánh dấu
     /// đã trả lời/ẩn; máy chiếu (vé theo mã) nhận mọi thay đổi nhưng không gửi/thích được và không tính vào số khách.
     /// </summary>
@@ -460,7 +524,11 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
             .GetProperty("token")
             .GetString()!;
 
-        await using var tutor = await HubClient.ConnectAsync(Factory, ClassroomHub.Path, tutorToken);
+        await using var tutor = await HubClient.ConnectAsync(
+            Factory,
+            ClassroomHub.Path,
+            tutorToken
+        );
         await using var learner = await HubClient.ConnectAsync(
             Factory,
             ClassroomHub.Path,
@@ -568,7 +636,12 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
 
         // Máy chiếu: mã sai ⇒ 404; mã đúng ⇒ vé, không chiếm chỗ khách (lời mời 1 khách đã đủ).
         await PaymentScenario.ShouldBeProblemAsync(
-            await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code = "000000" == code ? "111111" : "000000" }),
+            await SendAsync(
+                HttpMethod.Post,
+                "/api/classroom/guest/present",
+                null,
+                new { code = "000000" == code ? "111111" : "000000" }
+            ),
             HttpStatusCode.NotFound,
             "classroom.guest_invite_not_found"
         );
@@ -580,7 +653,11 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
             .GetProperty("token")
             .GetString()!;
 
-        await using var tutor = await HubClient.ConnectAsync(Factory, ClassroomHub.Path, tutorToken);
+        await using var tutor = await HubClient.ConnectAsync(
+            Factory,
+            ClassroomHub.Path,
+            tutorToken
+        );
         await using var learner = await HubClient.ConnectAsync(
             Factory,
             ClassroomHub.Path,
@@ -592,7 +669,11 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
         await using var projector = await GuestHubAsync(presenterToken);
         var room = await projector.Connection.InvokeAsync<JsonElement>("Join", Ct);
         room.GetProperty("presenter").GetBoolean().ShouldBeTrue();
-        room.GetProperty("qna").GetProperty("qna").GetProperty("questions").GetArrayLength().ShouldBe(0);
+        room.GetProperty("qna")
+            .GetProperty("qna")
+            .GetProperty("questions")
+            .GetArrayLength()
+            .ShouldBe(0);
 
         // Học viên hỏi ⇒ máy chiếu + gia sư nhận; không có tên người hỏi.
         var asked = await learner.Connection.InvokeAsync<JsonElement>(
@@ -691,8 +772,14 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
         foreach (
             var call in new Func<Task>[]
             {
-                () => projector.Connection.InvokeAsync<JsonElement>("AskQuestion", "Máy chiếu hỏi?", Ct),
-                () => projector.Connection.InvokeAsync<JsonElement>("LikeQuestion", second, true, Ct),
+                () =>
+                    projector.Connection.InvokeAsync<JsonElement>(
+                        "AskQuestion",
+                        "Máy chiếu hỏi?",
+                        Ct
+                    ),
+                () =>
+                    projector.Connection.InvokeAsync<JsonElement>("LikeQuestion", second, true, Ct),
                 () => projector.Connection.InvokeAsync("SendReaction", "understood", Ct),
             }
         )
@@ -705,9 +792,15 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
         // Thu hồi lời mời ⇒ vé máy chiếu cũng hết.
         (
             await OkJsonAsync(
-                await SendAsync(HttpMethod.Delete, $"/api/classroom/sessions/{id}/guest-invite", tutorToken)
+                await SendAsync(
+                    HttpMethod.Delete,
+                    $"/api/classroom/sessions/{id}/guest-invite",
+                    tutorToken
+                )
             )
-        ).GetBoolean().ShouldBeTrue();
+        )
+            .GetBoolean()
+            .ShouldBeTrue();
         (
             await Should.ThrowAsync<HubException>(() =>
                 projector.Connection.InvokeAsync<JsonElement>("Join", Ct)
@@ -824,7 +917,28 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
         var leader = tutorScores.GetProperty("leaderboard")[0];
         leader.GetProperty("name").GetString().ShouldBe("Hội đồng (khách)");
         leader.GetProperty("score").GetInt32().ShouldBe(137);
-        await guest.WaitForAsync(RealtimeEventNames.GuestLiveQuizScoresChanged);
+        var guestScores = await guest.WaitForAsync(RealtimeEventNames.GuestLiveQuizScoresChanged);
+
+        // Đợt 18: khách không thấy id/họ tên đầy đủ của học viên (bảng của gia sư vẫn đầy đủ).
+        var fullRows = tutorScores
+            .GetProperty("leaderboard")
+            .EnumerateArray()
+            .Where(e =>
+                !e.GetProperty("name").GetString()!.EndsWith(" (khách)", StringComparison.Ordinal)
+            )
+            .ToList();
+        fullRows.ShouldNotBeEmpty("phòng phải có học viên để kiểm việc che danh tính");
+        var guestRows = guestScores.GetProperty("leaderboard").EnumerateArray().ToList();
+        guestRows.Count.ShouldBe(tutorScores.GetProperty("leaderboard").GetArrayLength());
+        foreach (var row in fullRows)
+        {
+            var realId = row.GetProperty("userId").GetGuid();
+            var realName = row.GetProperty("name").GetString()!;
+            guestRows.ShouldNotContain(g => g.GetProperty("userId").GetGuid() == realId);
+            guestRows.ShouldContain(g =>
+                g.GetProperty("name").GetString() == GuestLeaderboard.ShortName(realName)
+            );
+        }
 
         // Câu còn mở: khách chưa thấy đáp án; đóng rồi mới thấy.
         var during = await guest.Connection.InvokeAsync<JsonElement>("GetLiveQuiz", Ct);

@@ -262,6 +262,11 @@ public static class RealtimeGroups
 
     public static string QuizBattleMatch(Guid matchId) => $"quizbattle:{matchId:N}";
 
-    /// <summary>Khách của một buổi trên hub khách (Đợt 16).</summary>
-    public static string ClassroomGuests(Guid sessionId) => $"classroom-guests:{sessionId:N}";
+    /// <summary>
+    /// Khách của MỘT lời mời trên hub khách (Đợt 16; Đợt 18 thêm mã mời vào tên nhóm): tạo lại lời mời đổi mã ⇒ nhóm
+    /// mới, kết nối của khách cũ nằm lại nhóm cũ không ai gửi tới nữa. Lấy tên nhóm hiện hành qua
+    /// <c>IGuestInviteStore.GuestGroup</c> (lời mời hết hạn/thu hồi ⇒ không có nhóm nào).
+    /// </summary>
+    public static string ClassroomGuests(Guid sessionId, string inviteCode) =>
+        $"classroom-guests:{sessionId:N}:{inviteCode}";
 }

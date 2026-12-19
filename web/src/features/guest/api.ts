@@ -68,15 +68,21 @@ export function normalizeQuestion(text: string): string | null {
   return collapsed
 }
 
-/** Phiên khách lưu trong tab (tải lại trang không phải nhập lại; đóng tab là hết). */
+/**
+ * Phiên khách lưu trong localStorage tới khi lời mời hết hạn (Đợt 18): quét lại mã QR, mở tab mới hay đóng rồi mở lại
+ * trình duyệt đều dùng lại token cũ, không gọi `guest/join` lần nữa — trước đây (sessionStorage) mỗi lần như vậy chiếm
+ * thêm một chỗ khách, lớp báo "đủ khách" dù ít người xem.
+ */
 const storageKey = (code: string) => `tp.guest.${code}`
 
 export function loadGuestSession(code: string): GuestJoined | null {
   try {
-    const raw = sessionStorage.getItem(storageKey(code))
+    const raw = localStorage.getItem(storageKey(code))
     if (!raw) return null
     const parsed = JSON.parse(raw) as GuestJoined
-    return Date.parse(parsed.expiresAt) > Date.now() ? parsed : null
+    if (Date.parse(parsed.expiresAt) > Date.now()) return parsed
+    localStorage.removeItem(storageKey(code))
+    return null
   } catch {
     return null
   }
@@ -84,7 +90,7 @@ export function loadGuestSession(code: string): GuestJoined | null {
 
 export function saveGuestSession(code: string, joined: GuestJoined) {
   try {
-    sessionStorage.setItem(storageKey(code), JSON.stringify(joined))
+    localStorage.setItem(storageKey(code), JSON.stringify(joined))
   } catch {
     // Trình duyệt chặn lưu trữ ⇒ chỉ mất khả năng tải lại trang.
   }
@@ -92,7 +98,7 @@ export function saveGuestSession(code: string, joined: GuestJoined) {
 
 export function clearGuestSession(code: string) {
   try {
-    sessionStorage.removeItem(storageKey(code))
+    localStorage.removeItem(storageKey(code))
   } catch {
     // bỏ qua
   }

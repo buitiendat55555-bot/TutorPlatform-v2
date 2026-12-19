@@ -38,7 +38,10 @@ public interface IGuestClassroomHubClient
 [AllowAnonymous]
 public sealed class GuestClassroomHub(
     ISender sender,
-    IHubContext<ClassroomHub, IClassroomHubClient> classroom
+    IHubContext<ClassroomHub, IClassroomHubClient> classroom,
+    GuestBroadcaster guests,
+    IGuestInviteStore store,
+    TimeProvider time
 ) : Hub<IGuestClassroomHubClient>
 {
     public const string Path = RealtimeHubPaths.ClassroomGuest;
@@ -56,11 +59,14 @@ public sealed class GuestClassroomHub(
             return;
         }
 
-        await Groups.AddToGroupAsync(
-            Context.ConnectionId,
-            RealtimeGroups.ClassroomGuests(room.Value.SessionId),
-            Context.ConnectionAborted
-        );
+        // Đợt 18: nhóm theo MÃ MỜI hiện hành — lời mời bị tạo lại/thu hồi/hết hạn thì nhóm này không còn được gửi tới.
+        if (store.GuestGroup(room.Value.SessionId, time.GetUtcNow()) is not { } group)
+        {
+            Context.Abort();
+            return;
+        }
+
+        await Groups.AddToGroupAsync(Context.ConnectionId, group, Context.ConnectionAborted);
         await base.OnConnectedAsync();
     }
 
@@ -101,9 +107,7 @@ public sealed class GuestClassroomHub(
         await classroom
             .Clients.Group(RealtimeGroups.ClassroomSession(scores.SessionId))
             .LiveQuizScoresChanged(scores);
-        await Clients
-            .Group(RealtimeGroups.ClassroomGuests(scores.SessionId))
-            .GuestLiveQuizScoresChanged(scores);
+        await guests.ScoresChanged(scores);
         return outcome.Result!;
     }
 
@@ -142,7 +146,7 @@ public sealed class GuestClassroomHub(
         if (state.Poll is { } poll)
         {
             await classroom.Clients.Group(RealtimeGroups.ClassroomSession(poll.SessionId)).PollChanged(poll);
-            await Clients.Group(RealtimeGroups.ClassroomGuests(poll.SessionId)).GuestPollChanged(poll);
+            await guests.PollChanged(poll);
         }
 
         return state;
@@ -151,7 +155,7 @@ public sealed class GuestClassroomHub(
     private async Task BroadcastQnaAsync(QnaDto qna)
     {
         await classroom.Clients.Group(RealtimeGroups.ClassroomSession(qna.SessionId)).QnaChanged(qna);
-        await Clients.Group(RealtimeGroups.ClassroomGuests(qna.SessionId)).GuestQnaChanged(qna);
+        await guests.QnaChanged(qna);
     }
 
     private string? Token() => Context.GetHttpContext()?.Request.Query[TokenQuery].ToString();

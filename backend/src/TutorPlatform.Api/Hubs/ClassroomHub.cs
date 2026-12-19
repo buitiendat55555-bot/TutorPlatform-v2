@@ -19,7 +19,7 @@ public sealed class ClassroomHub(
     IPresenceTracker presence,
     ISender sender,
     CurrentUser currentUser,
-    IHubContext<GuestClassroomHub, IGuestClassroomHubClient> guests
+    GuestBroadcaster guests
 ) : PresenceHub<IClassroomHubClient>(presence, RealtimeHub.Classroom)
 {
     public const string Path = RealtimeHubPaths.Classroom;
@@ -264,9 +264,7 @@ public sealed class ClassroomHub(
             .Group(RealtimeGroups.ClassroomSession(sessionId))
             .LiveQuizScoresChanged(outcome.Scores!);
         // Đợt 16: khách xem lớp cũng thấy bảng xếp hạng trực tiếp.
-        await guests
-            .Clients.Group(RealtimeGroups.ClassroomGuests(sessionId))
-            .GuestLiveQuizScoresChanged(outcome.Scores!);
+        await guests.ScoresChanged(outcome.Scores!);
         return outcome.Result!;
     }
 
@@ -367,9 +365,7 @@ public sealed class ClassroomHub(
         if (state.Poll is { } poll)
         {
             await Clients.Group(RealtimeGroups.ClassroomSession(poll.SessionId)).PollChanged(poll);
-            await guests
-                .Clients.Group(RealtimeGroups.ClassroomGuests(poll.SessionId))
-                .GuestPollChanged(poll);
+            await guests.PollChanged(poll);
         }
 
         return state;
@@ -378,9 +374,7 @@ public sealed class ClassroomHub(
     private async Task BroadcastQnaAsync(QnaDto qna)
     {
         await Clients.Group(RealtimeGroups.ClassroomSession(qna.SessionId)).QnaChanged(qna);
-        await guests
-            .Clients.Group(RealtimeGroups.ClassroomGuests(qna.SessionId))
-            .GuestQnaChanged(qna);
+        await guests.QnaChanged(qna);
     }
 
     /// <summary>Gia sư dừng kiểm tra nhanh sớm; mọi kết nối nhận <c>LiveQuizEnded</c>.</summary>
@@ -394,9 +388,7 @@ public sealed class ClassroomHub(
             )
         );
         await Clients.Group(RealtimeGroups.ClassroomSession(sessionId)).LiveQuizEnded(ended);
-        await guests
-            .Clients.Group(RealtimeGroups.ClassroomGuests(sessionId))
-            .GuestLiveQuizEnded(ended);
+        await guests.LiveQuizEnded(sessionId, ended);
         return ended;
     }
 

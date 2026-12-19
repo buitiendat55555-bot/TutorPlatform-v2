@@ -206,11 +206,15 @@ public sealed class StartLiveQuizCommandHandler(
             RealtimeEvents.LiveQuizStarted,
             startedSnapshot
         );
-        realtime.ToGroup(
-            RealtimeGroups.ClassroomGuests(session.SessionId),
-            RealtimeEvents.GuestLiveQuizStarted,
-            startedSnapshot
-        );
+        // Đợt 18: chỉ khách của lời mời còn hiệu lực (khách bị thu hồi/hết hạn không nhận câu hỏi).
+        if (guests.GuestGroup(session.SessionId, now) is { } guestGroup)
+        {
+            realtime.ToGroup(
+                guestGroup,
+                RealtimeEvents.GuestLiveQuizStarted,
+                GuestLeaderboard.ForGuests(startedSnapshot)
+            );
+        }
         try
         {
             await db.SaveChangesAsync(cancellationToken);

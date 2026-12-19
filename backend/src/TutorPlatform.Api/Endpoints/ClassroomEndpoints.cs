@@ -81,14 +81,27 @@ public sealed class ClassroomEndpoints : IEndpointGroup
                     CreateGuestInviteRequest? body,
                     ISender sender,
                     IOptions<AppOptions> appOptions,
+                    IGuestInviteStore store,
+                    TimeProvider time,
+                    IHubContext<GuestClassroomHub, IGuestClassroomHubClient> guests,
                     CancellationToken ct
                 ) =>
-                    (
-                        await sender.Send(
-                            new CreateGuestInviteCommand(sessionId, body?.Minutes, body?.MaxGuests),
-                            ct
-                        )
-                    ).ToHttpResult(dto => Results.Ok(WithJoinUrl(dto, appOptions.Value)))
+                {
+                    // Đợt 18: tạo lại lời mời ⇒ khách của mã cũ nhận GuestSessionEnded (nhóm cũ không còn được gửi tới).
+                    var oldGroup = store.GuestGroup(sessionId, time.GetUtcNow());
+                    var created = await sender.Send(
+                        new CreateGuestInviteCommand(sessionId, body?.Minutes, body?.MaxGuests),
+                        ct
+                    );
+                    if (created.IsSuccess && oldGroup is not null)
+                    {
+                        await guests
+                            .Clients.Group(oldGroup)
+                            .GuestSessionEnded(new GuestSessionEndedDto(sessionId));
+                    }
+
+                    return created.ToHttpResult(dto => Results.Ok(WithJoinUrl(dto, appOptions.Value)));
+                }
             )
             .WithName("CreateGuestInvite")
             .WithSummary(
@@ -131,15 +144,19 @@ public sealed class ClassroomEndpoints : IEndpointGroup
                 async (
                     Guid sessionId,
                     ISender sender,
+                    IGuestInviteStore store,
+                    TimeProvider time,
                     IHubContext<GuestClassroomHub, IGuestClassroomHubClient> guests,
                     CancellationToken ct
                 ) =>
                 {
+                    // Nhóm của lời mời phải lấy TRƯỚC khi thu hồi (sau đó không còn lời mời nào).
+                    var group = store.GuestGroup(sessionId, time.GetUtcNow());
                     var revoked = await sender.Send(new RevokeGuestInviteCommand(sessionId), ct);
-                    if (revoked.IsSuccess && revoked.Value)
+                    if (revoked.IsSuccess && revoked.Value && group is not null)
                     {
                         await guests
-                            .Clients.Group(RealtimeGroups.ClassroomGuests(sessionId))
+                            .Clients.Group(group)
                             .GuestSessionEnded(new GuestSessionEndedDto(sessionId));
                     }
 

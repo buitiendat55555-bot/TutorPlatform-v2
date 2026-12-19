@@ -64,7 +64,7 @@ let hub: FakeHub
 let hubUrl = ''
 
 beforeEach(() => {
-  sessionStorage.clear()
+  localStorage.clear()
   hub = new FakeHub('classroom')
   hubUrl = ''
   setGuestHubFactory((url) => {
@@ -77,7 +77,7 @@ afterEach(() => setGuestHubFactory(null))
 
 describe('Hỏi đáp ẩn danh (khách)', () => {
   it('gửi câu hỏi, thích để đẩy lên, nhận danh sách mới trực tiếp', async () => {
-    sessionStorage.setItem('tp.guest.123456', JSON.stringify(joined))
+    localStorage.setItem('tp.guest.123456', JSON.stringify(joined))
     const start = qna([{ text: 'Vì sao Δ < 0 thì vô nghiệm?', likes: 2 }])
     hub.invokeImpl = (method, ...args) => {
       if (method === 'Join') return room({ qna: { qna: start, liked: [] } })
@@ -130,7 +130,7 @@ describe('Hỏi đáp ẩn danh (khách)', () => {
   })
 
   it('lỗi gửi quá nhanh hiện thông báo tiếng Việt, giữ nguyên chữ đã nhập', async () => {
-    sessionStorage.setItem('tp.guest.123456', JSON.stringify(joined))
+    localStorage.setItem('tp.guest.123456', JSON.stringify(joined))
     hub.invokeImpl = (method) => {
       if (method === 'Join') return room()
       if (method === 'AskQuestion') throw hubException('classroom.qna_too_fast')
