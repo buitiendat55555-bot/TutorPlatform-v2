@@ -432,6 +432,172 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
         );
     }
 
+    /// <summary>
+    /// Đợt 17 — hỏi đáp kiểu Slido + máy chiếu: học viên và khách gửi câu hỏi ẩn danh, thích để đẩy lên, gia sư đánh dấu
+    /// đã trả lời/ẩn; máy chiếu (vé theo mã) nhận mọi thay đổi nhưng không gửi/thích được và không tính vào số khách.
+    /// </summary>
+    [Fact]
+    public async Task Qna_StudentsAndGuestsAskAndLike_TutorModerates_PresenterReadOnly()
+    {
+        var (session, student) = await LessonAsync();
+        var id = session.Id;
+        var tutorToken = _s.TutorToken();
+        var code = (await OkJsonAsync(await InviteAsync(id, tutorToken, new { maxGuests = 1 })))
+            .GetProperty("code")
+            .GetString()!;
+        var guestToken = (await OkJsonAsync(await JoinAsync(code, "Thầy Hùng")))
+            .GetProperty("token")
+            .GetString()!;
+
+        // Máy chiếu: mã sai ⇒ 404; mã đúng ⇒ vé, không chiếm chỗ khách (lời mời 1 khách đã đủ).
+        await PaymentScenario.ShouldBeProblemAsync(
+            await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code = "000000" == code ? "111111" : "000000" }),
+            HttpStatusCode.NotFound,
+            "classroom.guest_invite_not_found"
+        );
+        var presenterToken = (
+            await OkJsonAsync(
+                await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code })
+            )
+        )
+            .GetProperty("token")
+            .GetString()!;
+
+        await using var tutor = await HubClient.ConnectAsync(Factory, ClassroomHub.Path, tutorToken);
+        await using var learner = await HubClient.ConnectAsync(
+            Factory,
+            ClassroomHub.Path,
+            _s.StudentToken(student)
+        );
+        await tutor.Connection.InvokeAsync<JsonElement>("JoinSession", id, Ct);
+        await learner.Connection.InvokeAsync<JsonElement>("JoinSession", id, Ct);
+        await using var guest = await GuestHubAsync(guestToken);
+        await using var projector = await GuestHubAsync(presenterToken);
+        var room = await projector.Connection.InvokeAsync<JsonElement>("Join", Ct);
+        room.GetProperty("presenter").GetBoolean().ShouldBeTrue();
+        room.GetProperty("qna").GetProperty("qna").GetProperty("questions").GetArrayLength().ShouldBe(0);
+
+        // Học viên hỏi ⇒ máy chiếu + gia sư nhận; không có tên người hỏi.
+        var asked = await learner.Connection.InvokeAsync<JsonElement>(
+            "AskQuestion",
+            id,
+            "  Vì sao   Δ < 0 thì vô nghiệm? ",
+            Ct
+        );
+        var first = asked.GetProperty("questions")[0];
+        first.GetProperty("text").GetString().ShouldBe("Vì sao Δ < 0 thì vô nghiệm?");
+        first.GetProperty("fromGuest").GetBoolean().ShouldBeFalse();
+        first.TryGetProperty("name", out _).ShouldBeFalse();
+        (await projector.WaitForAsync(RealtimeEventNames.GuestQnaChanged))
+            .GetProperty("questions")
+            .GetArrayLength()
+            .ShouldBe(1);
+        await tutor.WaitForAsync(RealtimeEventNames.QnaChanged);
+
+        // Hỏi tiếp ngay ⇒ quá nhanh; khách hỏi câu 2; khách thích câu 2 ⇒ câu 2 lên đầu.
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                learner.Connection.InvokeAsync<JsonElement>("AskQuestion", id, "Câu nữa ạ?", Ct)
+            )
+        ).Message.ShouldContain("classroom.qna_too_fast");
+        var afterGuest = await guest.Connection.InvokeAsync<JsonElement>(
+            "AskQuestion",
+            "Công thức nghiệm kép là gì?",
+            Ct
+        );
+        var second = afterGuest
+            .GetProperty("questions")
+            .EnumerateArray()
+            .Single(q => q.GetProperty("fromGuest").GetBoolean())
+            .GetProperty("id")
+            .GetGuid();
+        var liked = await learner.Connection.InvokeAsync<JsonElement>(
+            "LikeQuestion",
+            id,
+            second,
+            true,
+            Ct
+        );
+        liked.GetProperty("liked").EnumerateArray().Select(e => e.GetGuid()).ShouldBe([second]);
+        var top = liked.GetProperty("qna").GetProperty("questions")[0];
+        top.GetProperty("id").GetGuid().ShouldBe(second);
+        top.GetProperty("likes").GetInt32().ShouldBe(1);
+
+        // Từ ngữ không phù hợp/quá ngắn ⇒ chặn; gia sư không hỏi; học viên không đánh dấu.
+        Factory.Time.Advance(TimeSpan.FromSeconds(11));
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                learner.Connection.InvokeAsync<JsonElement>("AskQuestion", id, "a", Ct)
+            )
+        ).Message.ShouldContain("classroom.qna_question_invalid");
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                tutor.Connection.InvokeAsync<JsonElement>("AskQuestion", id, "Gia sư hỏi?", Ct)
+            )
+        ).Message.ShouldContain("classroom.qna_students_only");
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                learner.Connection.InvokeAsync<JsonElement>(
+                    "ModerateQuestion",
+                    id,
+                    second,
+                    "answered",
+                    Ct
+                )
+            )
+        ).Message.ShouldContain("classroom.qna_tutor_only");
+
+        // Gia sư đánh dấu đã trả lời ⇒ xuống cuối; ẩn câu 1 ⇒ biến mất với mọi người.
+        var moderated = await tutor.Connection.InvokeAsync<JsonElement>(
+            "ModerateQuestion",
+            id,
+            second,
+            "answered",
+            Ct
+        );
+        var list = moderated.GetProperty("questions");
+        list[list.GetArrayLength() - 1].GetProperty("answered").GetBoolean().ShouldBeTrue();
+        var firstId = first.GetProperty("id").GetGuid();
+        var hidden = await tutor.Connection.InvokeAsync<JsonElement>(
+            "ModerateQuestion",
+            id,
+            firstId,
+            "hidden",
+            Ct
+        );
+        hidden
+            .GetProperty("questions")
+            .EnumerateArray()
+            .ShouldNotContain(q => q.GetProperty("id").GetGuid() == firstId);
+
+        // Máy chiếu chỉ xem: không hỏi, không thích, không thả cảm xúc.
+        foreach (
+            var call in new Func<Task>[]
+            {
+                () => projector.Connection.InvokeAsync<JsonElement>("AskQuestion", "Máy chiếu hỏi?", Ct),
+                () => projector.Connection.InvokeAsync<JsonElement>("LikeQuestion", second, true, Ct),
+                () => projector.Connection.InvokeAsync("SendReaction", "understood", Ct),
+            }
+        )
+        {
+            (await Should.ThrowAsync<HubException>(call)).Message.ShouldContain(
+                "classroom.guest_unauthorized"
+            );
+        }
+
+        // Thu hồi lời mời ⇒ vé máy chiếu cũng hết.
+        (
+            await OkJsonAsync(
+                await SendAsync(HttpMethod.Delete, $"/api/classroom/sessions/{id}/guest-invite", tutorToken)
+            )
+        ).GetBoolean().ShouldBeTrue();
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                projector.Connection.InvokeAsync<JsonElement>("Join", Ct)
+            )
+        ).Message.ShouldContain("classroom.guest_unauthorized");
+    }
+
     [Fact]
     public async Task Guest_ReactsAndPlaysLiveQuiz_SpeedPoints_LeaderboardForEveryone_NoAnswerLeak()
     {

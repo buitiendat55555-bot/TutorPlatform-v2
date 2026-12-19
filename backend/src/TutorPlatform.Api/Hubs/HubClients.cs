@@ -76,6 +76,9 @@ public interface IClassroomHubClient
 
     /// <summary><see cref="RealtimeEventNames.GuestReactionReceived"/>: khách (mã QR) thả cảm xúc (Đợt 16).</summary>
     Task GuestReactionReceived(GuestReactionDto reaction);
+
+    /// <summary><see cref="RealtimeEventNames.QnaChanged"/>: danh sách hỏi đáp mới (Đợt 17).</summary>
+    Task QnaChanged(QnaDto qna);
 }
 
 /// <summary>Client của <see cref="QuizBattleHub"/>.</summary>

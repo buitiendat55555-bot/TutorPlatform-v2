@@ -1507,4 +1507,22 @@
   <data name="ClassroomGuestNameInvalid" xml:space="preserve">
     <value>Tên hiển thị cần 1–40 ký tự.</value>
   </data>
+  <data name="ClassroomQnaQuestionInvalid" xml:space="preserve">
+    <value>Câu hỏi cần 3–200 ký tự và không chứa từ ngữ không phù hợp.</value>
+  </data>
+  <data name="ClassroomQnaTooFast" xml:space="preserve">
+    <value>Đợi vài giây rồi gửi câu hỏi tiếp nhé.</value>
+  </data>
+  <data name="ClassroomQnaFull" xml:space="preserve">
+    <value>Buổi học đã đủ 100 câu hỏi.</value>
+  </data>
+  <data name="ClassroomQnaQuestionNotFound" xml:space="preserve">
+    <value>Không tìm thấy câu hỏi.</value>
+  </data>
+  <data name="ClassroomQnaTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư của buổi được đánh dấu hoặc ẩn câu hỏi.</value>
+  </data>
+  <data name="ClassroomQnaStudentsOnly" xml:space="preserve">
+    <value>Gia sư không gửi câu hỏi vào hỏi đáp.</value>
+  </data>
 </root>

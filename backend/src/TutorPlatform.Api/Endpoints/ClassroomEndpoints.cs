@@ -177,6 +177,24 @@ public sealed class ClassroomEndpoints : IEndpointGroup
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        app.MapPost(
+                GroupPath + "/guest/present",
+                async (PresentGuestRequest? body, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(new PresentGuestInviteCommand(body?.Code), ct)).ToHttpResult()
+            )
+            .WithTags("Classroom")
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithName("PresentClassroomGuestInvite")
+            .WithSummary(
+                "Trang trình chiếu (/trinh-chieu/{mã}) đổi mã 6 số lấy vé máy chiếu cho hub khách: chỉ xem (QR, bảng xếp"
+                    + " hạng, hỏi đáp), không tính vào số khách, không gửi được gì. Mã sai/hết hạn → 404; giới hạn theo IP → 429."
+            )
+            .Produces<GuestPresenterDto>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
     }
 
     private static GuestInviteDto WithJoinUrl(GuestInviteDto dto, AppOptions app) =>
@@ -254,3 +272,5 @@ public sealed class ClassroomEndpoints : IEndpointGroup
 public sealed record CreateGuestInviteRequest(int? Minutes, int? MaxGuests);
 
 public sealed record JoinGuestRequest(string? Code, string? Name);
+
+public sealed record PresentGuestRequest(string? Code);

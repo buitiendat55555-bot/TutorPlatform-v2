@@ -2,9 +2,14 @@ import { API_BASE_URL } from '@/api/client'
 import { networkError, toApiError } from '@/api/problem'
 import type { HubConnectionLike } from '@/lib/realtime/types'
 
-import type { GuestJoined } from './types'
+import type { GuestJoined, GuestPresenter } from './types'
 
 export const GUEST_HUB_PATH = '/hubs/classroom-guest'
+
+/** Đường dẫn khách quét: cùng gốc với trang trình chiếu (bản LAN mở web theo IP máy demo). */
+export function guestJoinUrl(origin: string, code: string) {
+  return `${origin.replace(/\/$/, '')}/khach/${code}`
+}
 
 /** Mã vào lớp: đúng 6 chữ số. */
 export const isGuestCode = (code: string) => /^\d{6}$/.test(code)
@@ -34,6 +39,33 @@ export async function joinAsGuest(code: string, name: string): Promise<GuestJoin
   }
   if (!response.ok) throw await toApiError(response)
   return (await response.json()) as GuestJoined
+}
+
+/** `POST /api/classroom/guest/present`: đổi mã lấy vé máy chiếu (chỉ xem, không tính vào số khách). */
+export async function presentGuest(code: string): Promise<GuestPresenter> {
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}/api/classroom/guest/present`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'omit',
+      body: JSON.stringify({ code }),
+    })
+  } catch (cause) {
+    throw networkError(cause)
+  }
+  if (!response.ok) throw await toApiError(response)
+  return (await response.json()) as GuestPresenter
+}
+
+/** Câu hỏi như backend: gộp khoảng trắng, 3–200 ký tự. */
+export function normalizeQuestion(text: string): string | null {
+  const collapsed = text.trim().split(/\s+/).filter(Boolean).join(' ')
+  if (collapsed.length < 3 || collapsed.length > 200) return null
+  // eslint-disable-next-line no-control-regex -- chặn đúng ký tự điều khiển như backend
+  if (/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/.test(collapsed))
+    return null
+  return collapsed
 }
 
 /** Phiên khách lưu trong tab (tải lại trang không phải nhập lại; đóng tab là hết). */

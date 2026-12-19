@@ -25,6 +25,9 @@ public enum ClassroomEventKind
 
     /// <summary>Kiểm tra nhanh: trả lời / lấy trạng thái — tách khỏi thả cảm xúc để bấm cảm xúc không làm trượt câu trả lời (Đợt 9).</summary>
     LiveQuiz = 6,
+
+    /// <summary>Hỏi đáp (gửi/thích/đánh dấu) — Đợt 17.</summary>
+    Qna = 7,
 }
 
 /// <summary>
@@ -48,6 +51,9 @@ public sealed class ClassroomRateLimiter(ClassroomSettings settings, TimeProvide
     /// <summary>Trả lời/lấy trạng thái kiểm tra nhanh tối đa 5 lần/giây (mỗi câu 1 lần trả lời + đồng bộ lại khi nối lại).</summary>
     public const int LiveQuizEventsPerSecond = 5;
 
+    /// <summary>Hỏi đáp: thích/bỏ thích nhanh tối đa 4 lần/giây (gửi câu hỏi còn có khoảng chờ riêng 10 giây).</summary>
+    public const int QnaEventsPerSecond = 4;
+
     /// <summary>Khoảng tối thiểu giữa hai khúc lời giảng (client cắt khúc 15 giây).</summary>
     public static readonly TimeSpan LectureChunkInterval = TimeSpan.FromSeconds(3);
 
@@ -67,6 +73,7 @@ public sealed class ClassroomRateLimiter(ClassroomSettings settings, TimeProvide
             ClassroomEventKind.Reaction => (ReactionEventsPerSecond, OneSecond),
             ClassroomEventKind.Lecture => (1, LectureChunkInterval),
             ClassroomEventKind.LiveQuiz => (LiveQuizEventsPerSecond, OneSecond),
+            ClassroomEventKind.Qna => (QnaEventsPerSecond, OneSecond),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
         var now = timeProvider.GetUtcNow();

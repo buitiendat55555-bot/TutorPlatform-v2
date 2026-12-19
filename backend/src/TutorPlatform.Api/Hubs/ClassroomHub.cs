@@ -282,6 +282,68 @@ public sealed class ClassroomHub(
         );
     }
 
+    /// <summary>Đợt 17: học viên gửi câu hỏi ẩn danh; phòng + khách + máy chiếu nhận danh sách mới.</summary>
+    public async Task<QnaDto> AskQuestion(Guid sessionId, string? text)
+    {
+        BindCaller();
+        var qna = Unwrap(
+            await sender.Send(
+                new AskQnaCommand(sessionId, Context.ConnectionId, text),
+                Context.ConnectionAborted
+            )
+        );
+        await BroadcastQnaAsync(qna);
+        return qna;
+    }
+
+    /// <summary>Thích/bỏ thích câu hỏi (trả kèm các câu mình đã thích).</summary>
+    public async Task<QnaStateDto> LikeQuestion(Guid sessionId, Guid questionId, bool like)
+    {
+        BindCaller();
+        var state = Unwrap(
+            await sender.Send(
+                new LikeQnaCommand(sessionId, Context.ConnectionId, questionId, like),
+                Context.ConnectionAborted
+            )
+        );
+        await BroadcastQnaAsync(state.Qna);
+        return state;
+    }
+
+    /// <summary>Gia sư: <c>answered|unanswered|hidden</c>.</summary>
+    public async Task<QnaDto> ModerateQuestion(Guid sessionId, Guid questionId, string action)
+    {
+        BindCaller();
+        var qna = Unwrap(
+            await sender.Send(
+                new ModerateQnaCommand(sessionId, Context.ConnectionId, questionId, action),
+                Context.ConnectionAborted
+            )
+        );
+        await BroadcastQnaAsync(qna);
+        return qna;
+    }
+
+    /// <summary>Danh sách hỏi đáp + câu mình đã thích (vào muộn/nối lại).</summary>
+    public async Task<QnaStateDto> GetQna(Guid sessionId)
+    {
+        BindCaller();
+        return Unwrap(
+            await sender.Send(
+                new GetQnaQuery(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+    }
+
+    private async Task BroadcastQnaAsync(QnaDto qna)
+    {
+        await Clients.Group(RealtimeGroups.ClassroomSession(qna.SessionId)).QnaChanged(qna);
+        await guests
+            .Clients.Group(RealtimeGroups.ClassroomGuests(qna.SessionId))
+            .GuestQnaChanged(qna);
+    }
+
     /// <summary>Gia sư dừng kiểm tra nhanh sớm; mọi kết nối nhận <c>LiveQuizEnded</c>.</summary>
     public async Task<LiveQuizEndedDto> StopLiveQuiz(Guid sessionId)
     {

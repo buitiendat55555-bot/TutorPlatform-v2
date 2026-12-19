@@ -126,4 +126,22 @@ public static class ClassroomErrors
             "classroom.guest_reaction_not_allowed",
             Messages.ClassroomGuestReactionNotAllowed
         );
+
+    public static Error QnaQuestionInvalid { get; } =
+        Error.Validation("classroom.qna_question_invalid", Messages.ClassroomQnaQuestionInvalid);
+
+    public static Error QnaTooFast { get; } =
+        Error.Conflict("classroom.qna_too_fast", Messages.ClassroomQnaTooFast);
+
+    public static Error QnaFull { get; } =
+        Error.Conflict("classroom.qna_full", Messages.ClassroomQnaFull);
+
+    public static Error QnaQuestionNotFound { get; } =
+        Error.NotFound("classroom.qna_question_not_found", Messages.ClassroomQnaQuestionNotFound);
+
+    public static Error QnaTutorOnly { get; } =
+        Error.Forbidden("classroom.qna_tutor_only", Messages.ClassroomQnaTutorOnly);
+
+    public static Error QnaStudentsOnly { get; } =
+        Error.Forbidden("classroom.qna_students_only", Messages.ClassroomQnaStudentsOnly);
 }

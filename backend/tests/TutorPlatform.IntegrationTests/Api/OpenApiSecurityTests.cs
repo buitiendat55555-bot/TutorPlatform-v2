@@ -173,6 +173,8 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/auth/reset-password",
         // Đợt 16: khách đổi mã QR lấy token — ẩn danh, dùng chung ngân sách rate limit của nhóm xác thực.
         "POST /api/classroom/guest/join",
+        // Đợt 17: trang trình chiếu đổi mã lấy vé chỉ xem — ẩn danh, cùng ngân sách rate limit.
+        "POST /api/classroom/guest/present",
     ];
 
     /// <summary>Dữ liệu công khai (danh mục) — không rate limit riêng.</summary>

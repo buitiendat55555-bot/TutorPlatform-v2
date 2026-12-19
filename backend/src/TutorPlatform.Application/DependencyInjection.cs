@@ -51,6 +51,10 @@ public static class DependencyInjection
         services.AddSingleton<Classroom.ILiveQuizStore, Classroom.LiveQuizStore>();
         services.AddSingleton<Classroom.IGuestInviteStore, Classroom.GuestInviteStore>();
         services.AddScoped<Classroom.GuestInviteGuard>();
+        services.AddSingleton<Classroom.IClassroomQnaStore, Classroom.ClassroomQnaStore>();
+        services.AddScoped<Classroom.ClassroomQnaService>();
+        services.AddScoped<Classroom.ClassroomQnaActorResolver>();
+        services.AddScoped<Classroom.GuestQnaActorResolver>();
         services.TryAddSingleton<Classroom.ILectureChunkChannel, Classroom.LectureChunkChannel>();
         services.AddScoped<Classroom.LectureExcerpts>();
         services.AddSingleton<Classroom.ClassroomAvailabilityCache>();

@@ -27,6 +27,9 @@ public static class GuestRules
     public const int MaxGuestsLimit = 30;
     public const int NameMaxLength = 40;
 
+    /// <summary>Số vé máy chiếu giữ cùng lúc cho một lời mời (mở lại trang thì vé cũ nhất bị thay).</summary>
+    public const int MaxPresenters = 3;
+
     /// <summary>Hậu tố tên khách trên bảng xếp hạng (phân biệt với học viên thật).</summary>
     public const string GuestSuffix = " (khách)";
 
@@ -97,7 +100,9 @@ public sealed record GuestRoomDto(
     string SubjectName,
     string TutorName,
     DateTimeOffset ExpiresAt,
-    LiveQuizDto? LiveQuiz
+    LiveQuizDto? LiveQuiz,
+    QnaStateDto? Qna = null,
+    bool Presenter = false
 );
 
 /// <summary>Sự kiện <c>GuestReactionReceived</c> tới phòng học (gia sư/học viên thấy khách thả cảm xúc).</summary>
@@ -117,6 +122,18 @@ public sealed record GuestPass(
     Guid GuestId,
     string Name,
     Guid SessionId,
+    string Title,
+    string SubjectName,
+    string TutorName,
+    DateTimeOffset ExpiresAt,
+    bool Presenter = false
+);
+
+/// <summary>Vé máy chiếu (Đợt 17): xem như khách nhưng không tính vào số khách, không gửi gì, không lên bảng xếp hạng.</summary>
+public sealed record GuestPresenterDto(
+    string Token,
+    Guid SessionId,
+    string Code,
     string Title,
     string SubjectName,
     string TutorName,
@@ -156,6 +173,9 @@ public interface IGuestInviteStore
     bool Revoke(Guid sessionId, DateTimeOffset now);
 
     GuestJoinOutcome Join(string code, string name, DateTimeOffset now);
+
+    /// <summary>Đợt 17: vé máy chiếu theo mã (tối đa <see cref="GuestRules.MaxPresenters"/>, cũ nhất bị thay); mã sai ⇒ <c>null</c>.</summary>
+    GuestPresenterDto? Present(string code, DateTimeOffset now);
 
     /// <summary>Khách của token (còn hạn, lời mời chưa thu hồi); sai ⇒ <c>null</c>.</summary>
     GuestPass? Authenticate(string? token, DateTimeOffset now);
@@ -223,6 +243,7 @@ public sealed class GuestInviteStore : IGuestInviteStore
         public required DateTimeOffset ExpiresAt { get; init; }
         public required int MaxGuests { get; init; }
         public List<(string TokenHash, GuestPass Pass)> Guests { get; } = [];
+        public List<string> Presenters { get; } = [];
     }
 
     public GuestInviteDto Create(
@@ -313,6 +334,47 @@ public sealed class GuestInviteStore : IGuestInviteStore
         }
     }
 
+    public GuestPresenterDto? Present(string code, DateTimeOffset now)
+    {
+        lock (_gate)
+        {
+            PurgeLocked(now);
+            if (!_byCode.TryGetValue(code, out var invite))
+            {
+                return null;
+            }
+
+            if (invite.Presenters.Count >= GuestRules.MaxPresenters)
+            {
+                _byTokenHash.Remove(invite.Presenters[0]);
+                invite.Presenters.RemoveAt(0);
+            }
+
+            var token = Base64Url(RandomNumberGenerator.GetBytes(32));
+            var hash = Hash(token);
+            invite.Presenters.Add(hash);
+            _byTokenHash[hash] = new GuestPass(
+                Guid.NewGuid(),
+                "Máy chiếu",
+                invite.SessionId,
+                invite.Title,
+                invite.SubjectName,
+                invite.TutorName,
+                invite.ExpiresAt,
+                Presenter: true
+            );
+            return new GuestPresenterDto(
+                token,
+                invite.SessionId,
+                invite.Code,
+                invite.Title,
+                invite.SubjectName,
+                invite.TutorName,
+                invite.ExpiresAt
+            );
+        }
+    }
+
     public GuestPass? Authenticate(string? token, DateTimeOffset now)
     {
         if (string.IsNullOrEmpty(token) || token.Length > 128)
@@ -399,6 +461,11 @@ public sealed class GuestInviteStore : IGuestInviteStore
 
         _byCode.Remove(invite.Code);
         foreach (var (hash, _) in invite.Guests)
+        {
+            _byTokenHash.Remove(hash);
+        }
+
+        foreach (var hash in invite.Presenters)
         {
             _byTokenHash.Remove(hash);
         }
@@ -683,6 +750,7 @@ public sealed record GetGuestRoomQuery(string? Token) : IQuery<Result<GuestRoomD
 public sealed class GetGuestRoomQueryHandler(
     IGuestInviteStore store,
     ILiveQuizStore quizzes,
+    IClassroomQnaStore qna,
     TimeProvider time
 ) : IQueryHandler<GetGuestRoomQuery, Result<GuestRoomDto>>
 {
@@ -699,7 +767,11 @@ public sealed class GetGuestRoomQueryHandler(
         }
 
         var run = quizzes.Get(pass.SessionId, now);
-        run?.AddGuest(pass.GuestId, pass.Name + GuestRules.GuestSuffix);
+        if (!pass.Presenter)
+        {
+            run?.AddGuest(pass.GuestId, pass.Name + GuestRules.GuestSuffix);
+        }
+
         return ValueTask.FromResult<Result<GuestRoomDto>>(
             new GuestRoomDto(
                 pass.GuestId,
@@ -709,7 +781,9 @@ public sealed class GetGuestRoomQueryHandler(
                 pass.SubjectName,
                 pass.TutorName,
                 pass.ExpiresAt,
-                run?.Snapshot(pass.GuestId, viewerIsTutor: false, now)
+                run?.Snapshot(pass.GuestId, viewerIsTutor: false, now),
+                qna.State(pass.SessionId, pass.GuestId, now),
+                pass.Presenter
             )
         );
     }
@@ -733,7 +807,7 @@ public sealed class GuestReactionCommandHandler(
         ArgumentNullException.ThrowIfNull(command);
         var now = time.GetUtcNow();
         Result<GuestReactionDto> result;
-        if (store.Authenticate(command.Token, now) is not { } pass)
+        if (store.Authenticate(command.Token, now) is not { Presenter: false } pass)
         {
             result = ClassroomErrors.GuestUnauthorized;
         }
@@ -787,7 +861,7 @@ public sealed class GuestAnswerLiveQuizCommandHandler(
     private Result<LiveQuizAnswerOutcome> Answer(GuestAnswerLiveQuizCommand command)
     {
         var now = time.GetUtcNow();
-        if (store.Authenticate(command.Token, now) is not { } pass)
+        if (store.Authenticate(command.Token, now) is not { Presenter: false } pass)
         {
             return ClassroomErrors.GuestUnauthorized;
         }
@@ -813,5 +887,39 @@ public sealed class GuestAnswerLiveQuizCommandHandler(
             LiveQuizAnswerStatus.NotOpen => ClassroomErrors.LiveQuizNotOpen,
             _ => ClassroomErrors.LiveQuizNotFound,
         };
+    }
+}
+
+/// <summary>
+/// <c>POST /api/classroom/guest/present</c> (không cần đăng nhập, giới hạn tần suất như join): trang trình chiếu
+/// <c>/trinh-chieu/{mã}</c> đổi mã QR lấy vé máy chiếu để nối hub khách ở chế độ chỉ xem. Mã sai/hết hạn ⇒ 404.
+/// </summary>
+public sealed record PresentGuestInviteCommand(string? Code) : ICommand<Result<GuestPresenterDto>>;
+
+public sealed class PresentGuestInviteCommandValidator : AbstractValidator<PresentGuestInviteCommand>
+{
+    public PresentGuestInviteCommandValidator()
+    {
+        RuleFor(x => x.Code)
+            .Must(c =>
+                c is { Length: GuestRules.CodeLength } && c.All(ch => ch is >= '0' and <= '9')
+            )
+            .WithMessage(Messages.ClassroomGuestCodeInvalid);
+    }
+}
+
+public sealed class PresentGuestInviteCommandHandler(IGuestInviteStore store, TimeProvider time)
+    : ICommandHandler<PresentGuestInviteCommand, Result<GuestPresenterDto>>
+{
+    public ValueTask<Result<GuestPresenterDto>> Handle(
+        PresentGuestInviteCommand command,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        Result<GuestPresenterDto> result = store.Present(command.Code!, time.GetUtcNow()) is { } dto
+            ? dto
+            : ClassroomErrors.GuestInviteNotFound;
+        return ValueTask.FromResult(result);
     }
 }

@@ -21,13 +21,16 @@ public interface IGuestClassroomHubClient
 
     /// <summary>Gia sư thu hồi lời mời ⇒ khách bị mời ra.</summary>
     Task GuestSessionEnded(GuestSessionEndedDto ended);
+
+    /// <summary>Hỏi đáp thay đổi (Đợt 17).</summary>
+    Task GuestQnaChanged(QnaDto qna);
 }
 
 /// <summary>
 /// Hub KHÁCH (<c>/hubs/classroom-guest?guest=&lt;token&gt;</c>, Đợt 16): không dùng JWT — token khách (từ
-/// <c>POST /api/classroom/guest/join</c>) được kiểm ở MỌI lời gọi (hết hạn/thu hồi là chặn ngay). Khách chỉ có 4 việc:
-/// <see cref="Join"/>, <see cref="GetLiveQuiz"/>, <see cref="SendReaction"/>, <see cref="AnswerLiveQuiz"/>; không
-/// có bảng trắng, tín hiệu WebRTC hay sự kiện nào khác của phòng học.
+/// <c>POST /api/classroom/guest/join</c>) được kiểm ở MỌI lời gọi (hết hạn/thu hồi là chặn ngay). Khách chỉ có:
+/// <see cref="Join"/>, <see cref="GetLiveQuiz"/>, <see cref="SendReaction"/>, <see cref="AnswerLiveQuiz"/>,
+/// <see cref="AskQuestion"/>, <see cref="LikeQuestion"/> (vé máy chiếu chỉ xem); không có bảng trắng, tín hiệu WebRTC hay sự kiện nào khác của phòng học.
 /// </summary>
 [AllowAnonymous]
 public sealed class GuestClassroomHub(
@@ -99,6 +102,35 @@ public sealed class GuestClassroomHub(
             .Group(RealtimeGroups.ClassroomGuests(scores.SessionId))
             .GuestLiveQuizScoresChanged(scores);
         return outcome.Result!;
+    }
+
+    /// <summary>Đợt 17: gửi câu hỏi ẩn danh; cả phòng học + khách + máy chiếu nhận danh sách mới.</summary>
+    public async Task<QnaDto> AskQuestion(string? text)
+    {
+        var qna = Unwrap(
+            await sender.Send(new GuestAskQnaCommand(Token(), text), Context.ConnectionAborted)
+        );
+        await BroadcastQnaAsync(qna);
+        return qna;
+    }
+
+    /// <summary>Thích/bỏ thích một câu hỏi.</summary>
+    public async Task<QnaStateDto> LikeQuestion(Guid questionId, bool like)
+    {
+        var state = Unwrap(
+            await sender.Send(
+                new GuestLikeQnaCommand(Token(), questionId, like),
+                Context.ConnectionAborted
+            )
+        );
+        await BroadcastQnaAsync(state.Qna);
+        return state;
+    }
+
+    private async Task BroadcastQnaAsync(QnaDto qna)
+    {
+        await classroom.Clients.Group(RealtimeGroups.ClassroomSession(qna.SessionId)).QnaChanged(qna);
+        await Clients.Group(RealtimeGroups.ClassroomGuests(qna.SessionId)).GuestQnaChanged(qna);
     }
 
     private string? Token() => Context.GetHttpContext()?.Request.Query[TokenQuery].ToString();

@@ -8,13 +8,14 @@ import type { HubConnectionLike } from '@/lib/realtime/types'
 import { createGuestHub } from './api'
 import { applyScores, clockOffset, mergeSnapshot, withMyAnswer } from './quizPhase'
 import type {
-  GuestJoined,
   GuestReactionKind,
   GuestRoom,
   LiveQuiz,
   LiveQuizAnswerResult,
   LiveQuizEnded,
   LiveQuizScores,
+  Qna,
+  QnaState,
 } from './types'
 
 export type GuestStatus = 'connecting' | 'connected' | 'reconnecting' | 'ended' | 'expired'
@@ -26,11 +27,13 @@ const t = strings.guest
  * trực tiếp, gửi cảm xúc và câu trả lời. Token sai/hết hạn ⇒ server cắt kết nối ⇒ `expired`;
  * gia sư thu hồi lời mời ⇒ `ended`.
  */
-export function useGuestRoom(joined: GuestJoined) {
+export function useGuestRoom(joined: { token: string }) {
   const [status, setStatus] = useState<GuestStatus>('connecting')
   const [room, setRoom] = useState<GuestRoom | null>(null)
   const [quiz, setQuiz] = useState<LiveQuiz | null>(null)
   const [offsetMs, setOffsetMs] = useState(0)
+  const [qna, setQna] = useState<Qna | null>(null)
+  const [liked, setLiked] = useState<ReadonlySet<string>>(new Set())
   const hubRef = useRef<HubConnectionLike | null>(null)
   const finalRef = useRef(false)
 
@@ -57,6 +60,7 @@ export function useGuestRoom(joined: GuestJoined) {
       setQuiz((q) =>
         q && q.quizId === ended.quizId ? { ...q, stopped: true, endsAt: ended.endedAt } : q,
       )) as never)
+    hub.on('GuestQnaChanged', ((next: Qna) => setQna(next)) as never)
     hub.on('GuestSessionEnded', (() => {
       finish('ended')
       void hub.stop()
@@ -69,6 +73,7 @@ export function useGuestRoom(joined: GuestJoined) {
         .invoke<GuestRoom>('Join')
         .then((r) => {
           setRoom(r)
+          applyQnaState(r.qna)
           takeSnapshot(r.liveQuiz)
           setStatus('connected')
         })
@@ -84,12 +89,19 @@ export function useGuestRoom(joined: GuestJoined) {
         const r = await hub.invoke<GuestRoom>('Join')
         if (disposed) return
         setRoom(r)
+        applyQnaState(r.qna)
         takeSnapshot(r.liveQuiz)
         setStatus('connected')
       } catch {
         if (!disposed) finish('expired')
       }
     })()
+
+    function applyQnaState(state: QnaState | null | undefined) {
+      if (!state) return
+      setQna(state.qna)
+      setLiked(new Set(state.liked))
+    }
 
     return () => {
       disposed = true
@@ -154,5 +166,31 @@ export function useGuestRoom(joined: GuestJoined) {
     }
   }, [])
 
-  return { status, room, quiz, offsetMs, answer, react, refresh }
+  /** Gửi câu hỏi ẩn danh; trả `true` nếu gửi được (để xoá ô nhập). */
+  const ask = useCallback(async (text: string) => {
+    const hub = hubRef.current
+    if (!hub) return false
+    try {
+      setQna(await hub.invoke<Qna>('AskQuestion', text))
+      toast.success(t.qna.sent, { id: 'guest-qna' })
+      return true
+    } catch (error) {
+      toast.error(getRealtimeErrorMessage(error), { id: 'guest-qna' })
+      return false
+    }
+  }, [])
+
+  const like = useCallback(async (questionId: string, value: boolean) => {
+    const hub = hubRef.current
+    if (!hub) return
+    try {
+      const state = await hub.invoke<QnaState>('LikeQuestion', questionId, value)
+      setQna(state.qna)
+      setLiked(new Set(state.liked))
+    } catch (error) {
+      toast.error(getRealtimeErrorMessage(error), { id: 'guest-qna' })
+    }
+  }, [])
+
+  return { status, room, quiz, offsetMs, answer, react, refresh, qna, liked, ask, like }
 }

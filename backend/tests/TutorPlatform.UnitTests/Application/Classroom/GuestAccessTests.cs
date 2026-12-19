@@ -151,4 +151,25 @@ public class GuestAccessTests
         expired.Get(Session, T0).ShouldBeNull();
         expired.Authenticate("tok-an", T0).ShouldBeNull();
     }
+
+    [Fact]
+    public void Present_ReadOnlyPass_NotCountedAsGuest_OldestReplaced_RevokedWithInvite()
+    {
+        var store = new GuestInviteStore();
+        var invite = Invite(store, max: 1);
+        store.Present("999999" == invite.Code ? "888888" : "999999", T0).ShouldBeNull();
+        var tokens = Enumerable
+            .Range(0, GuestRules.MaxPresenters + 1)
+            .Select(_ => store.Present(invite.Code, T0)!.Token)
+            .ToList();
+        store.Authenticate(tokens[0], T0).ShouldBeNull();
+        var pass = store.Authenticate(tokens[^1], T0)!;
+        pass.Presenter.ShouldBeTrue();
+        store.GuestsOf(Session, T0).ShouldBeEmpty();
+        store.Join(invite.Code, "An", T0).Status.ShouldBe(GuestJoinStatus.Joined);
+        store.Get(Session, T0)!.Guests.ShouldBe(["An"]);
+
+        store.Revoke(Session, T0);
+        store.Authenticate(tokens[^1], T0).ShouldBeNull();
+    }
 }

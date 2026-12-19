@@ -258,6 +258,14 @@ transceiver `recvonly` để nhận video đối phương.
 - **Hub khách — sự kiện:** `GuestLiveQuizStarted`, `GuestLiveQuizScoresChanged`, `GuestLiveQuizEnded`, `GuestSessionEnded`.
   - Token sai hoặc hết hạn: server cắt kết nối, hoặc lời gọi lỗi `classroom.guest_unauthorized`.
 
+### Hỏi đáp ẩn danh + máy chiếu (Đợt 17)
+
+- **Phòng học — phương thức:** `AskQuestion(sessionId, text)` (học viên; gia sư ⇒ `classroom.qna_students_only`), `LikeQuestion(sessionId, questionId, like)` trả `{qna, liked[]}`, `ModerateQuestion(sessionId, questionId, "answered"|"unanswered"|"hidden")` (chỉ gia sư ⇒ `classroom.qna_tutor_only`), `GetQna(sessionId)`.
+- **Hub khách — phương thức:** `AskQuestion(text)`, `LikeQuestion(questionId, like)`; `Join()` trả thêm `qna: {qna, liked[]}` và `presenter`.
+- **Sự kiện:** phòng học nhận `QnaChanged {sessionId, questions[]}`, khách + máy chiếu nhận `GuestQnaChanged`. Mỗi câu `{id, text, likes, answered, fromGuest, createdAt}` — **không có tên người hỏi**. Thứ tự: chưa trả lời → nhiều thích → cũ trước.
+- **Giới hạn:** câu 3–200 ký tự, lọc từ ngữ không phù hợp (`classroom.qna_question_invalid`), mỗi người 1 câu / 10 giây (`classroom.qna_too_fast`), tối đa 100 câu mỗi buổi (`classroom.qna_full`), 4 thao tác/giây.
+- **Máy chiếu:** `POST /api/classroom/guest/present {code}` (ẩn danh, rate limit như join) trả `{token, sessionId, code, title, subjectName, tutorName, expiresAt}`. Vé nối hub khách ở chế độ chỉ xem: không tính vào số khách, không lên bảng xếp hạng, gọi `AskQuestion`/`LikeQuestion`/`SendReaction`/`AnswerLiveQuiz` ⇒ `classroom.guest_unauthorized`. Tối đa 3 vé mỗi lời mời; thu hồi lời mời là vé hết. Vé không lưu DB — trang trình chiếu tự lấy vé mới bằng mã.
+
 ---
 
 ## 4. Quiz Battle — `/hubs/quiz-battle`

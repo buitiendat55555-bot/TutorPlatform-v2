@@ -45,12 +45,14 @@ public static class RealtimeEventNames
     public const string LiveQuizScoresChanged = nameof(LiveQuizScoresChanged);
     public const string LiveQuizEnded = nameof(LiveQuizEnded);
     public const string GuestReactionReceived = nameof(GuestReactionReceived);
+    public const string QnaChanged = nameof(QnaChanged);
 
     // Hub khách (Đợt 16): tên riêng để mỗi tên sự kiện thuộc đúng một hub.
     public const string GuestLiveQuizStarted = nameof(GuestLiveQuizStarted);
     public const string GuestLiveQuizScoresChanged = nameof(GuestLiveQuizScoresChanged);
     public const string GuestLiveQuizEnded = nameof(GuestLiveQuizEnded);
     public const string GuestSessionEnded = nameof(GuestSessionEnded);
+    public const string GuestQnaChanged = nameof(GuestQnaChanged);
 
     // Quiz Battle (/hubs/quiz-battle)
     public const string OpponentJoined = nameof(OpponentJoined);
@@ -182,6 +184,18 @@ public static class RealtimeEvents
     public static readonly RealtimeEvent GuestSessionEnded = new(
         RealtimeHub.ClassroomGuest,
         RealtimeEventNames.GuestSessionEnded
+    );
+
+    /// <summary>Hỏi đáp thay đổi (Đợt 17) — tới phòng học.</summary>
+    public static readonly RealtimeEvent QnaChanged = new(
+        RealtimeHub.Classroom,
+        RealtimeEventNames.QnaChanged
+    );
+
+    /// <summary>Hỏi đáp thay đổi — tới khách và máy chiếu.</summary>
+    public static readonly RealtimeEvent GuestQnaChanged = new(
+        RealtimeHub.ClassroomGuest,
+        RealtimeEventNames.GuestQnaChanged
     );
 
     public static readonly RealtimeEvent OpponentJoined = new(

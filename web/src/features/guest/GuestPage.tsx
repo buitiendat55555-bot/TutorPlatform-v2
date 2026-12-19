@@ -19,6 +19,7 @@ import {
   normalizeGuestName,
   saveGuestSession,
 } from './api'
+import { GuestQna } from './components/GuestQna'
 import { GuestQuiz } from './components/GuestQuiz'
 import type { GuestJoined } from './types'
 import { useGuestRoom } from './useGuestRoom'
@@ -122,7 +123,8 @@ function JoinForm({
 }
 
 function Room({ joined, onLeave }: { joined: GuestJoined; onLeave: () => void }) {
-  const { status, room, quiz, offsetMs, answer, react, refresh } = useGuestRoom(joined)
+  const { status, room, quiz, offsetMs, answer, react, refresh, qna, liked, ask, like } =
+    useGuestRoom(joined)
   const title = room?.title ?? joined.title
   const subtitle = format(t.room.tutor, { name: room?.tutorName ?? joined.tutorName })
 
@@ -204,6 +206,13 @@ function Room({ joined, onLeave }: { joined: GuestJoined; onLeave: () => void })
             </Button>
           </div>
         </section>
+        <GuestQna
+          qna={qna}
+          liked={liked}
+          disabled={status !== 'connected'}
+          onAsk={ask}
+          onLike={(id, value) => void like(id, value)}
+        />
         <Button variant="link" onClick={onLeave} className="self-start">
           {t.room.leave}
         </Button>

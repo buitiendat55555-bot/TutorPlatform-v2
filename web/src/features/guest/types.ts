@@ -58,6 +58,41 @@ export interface GuestRoom {
   tutorName: string
   expiresAt: string
   liveQuiz: LiveQuiz | null
+  /** Đợt 17: hỏi đáp + các câu mình đã thích. */
+  qna?: QnaState | null
+  /** Vé máy chiếu (chỉ xem). */
+  presenter?: boolean
+}
+
+/** Hỏi đáp kiểu Slido (Đợt 17) — không có tên người hỏi. */
+export interface QnaQuestion {
+  id: string
+  text: string
+  likes: number
+  answered: boolean
+  fromGuest: boolean
+  createdAt: string
+}
+
+export interface Qna {
+  sessionId: string
+  questions: QnaQuestion[]
+}
+
+export interface QnaState {
+  qna: Qna
+  liked: string[]
+}
+
+/** `POST /api/classroom/guest/present` — vé máy chiếu cho `/trinh-chieu/:code`. */
+export interface GuestPresenter {
+  token: string
+  sessionId: string
+  code: string
+  title: string
+  subjectName: string
+  tutorName: string
+  expiresAt: string
 }
 
 export interface LiveQuizScores {
