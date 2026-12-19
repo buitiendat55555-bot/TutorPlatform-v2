@@ -238,6 +238,7 @@ public sealed partial class DemoSeeder
             cancellationToken
         );
 
+        items += await SeedHistoryLessonsAsync(studentId, userIds, now, cancellationToken);
         var focus = await SeedFocusAsync(studentId, now, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         LogLessonSeeded(segments, items, focus);

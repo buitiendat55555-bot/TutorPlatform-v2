@@ -91,12 +91,12 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         var second = await CountsAsync();
 
         first.Users.ShouldBe(1 + SeedData.Students.Count + SeedData.Tutors.Count);
-        first.Students.ShouldBe(3);
+        first.Students.ShouldBe(SeedData.Students.Count);
         first.Tutors.ShouldBe(SeedData.Tutors.Count);
         first.Availabilities.ShouldBeGreaterThan(0);
         first.Bookings.ShouldBe(SeedData.Bookings.Count - SoonSkipped());
         first.Sessions.ShouldBe(SeedData.Bookings.Sum(b => b.Weeks) - SoonSkipped());
-        first.Reviews.ShouldBe(6);
+        first.Reviews.ShouldBe(6 + SeedData.HistoryBookings.Count); // Đợt 18: mỗi buổi lịch sử một đánh giá
         second.ShouldBe(first);
     }
 
@@ -332,7 +332,7 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         )!;
         page.TotalCount.ShouldBe(1 + SeedData.Students.Count + SeedData.Tutors.Count);
         page.Items.Count(u => u.Roles.Contains("Tutor")).ShouldBe(SeedData.Tutors.Count);
-        page.Items.Count(u => u.Roles.Contains("Student")).ShouldBe(3);
+        page.Items.Count(u => u.Roles.Contains("Student")).ShouldBe(SeedData.Students.Count);
 
         // Học viên demo đăng nhập được bằng mật khẩu demo.
         var student = page.Items.First(u => u.Roles.Contains("Student"));
@@ -367,7 +367,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         var bookings = await db.Bookings.AsNoTracking().Include(b => b.Sessions).ToListAsync(Ct);
         var completed = bookings.Where(b => b.Status == BookingStatus.Completed).ToList();
         // 6 lịch đã học xong + đã giải ngân, 1 lịch hôm qua đang bị khiếu nại (cũng đã hoàn thành).
-        completed.Count.ShouldBe(7);
+        completed.Count.ShouldBe(
+            SeedData.Bookings.Count(b => b.Outcome is DemoBookingOutcome.Completed or DemoBookingOutcome.Disputed)
+        );
         completed
             .SelectMany(b => b.Sessions)
             .ShouldAllBe(s => s.Status == SessionStatus.Completed && s.EndsAt < now);
@@ -383,7 +385,7 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         var released = completed
             .Where(b => b.Sessions.All(s => s.PayoutStatus == PayoutStatus.Released))
             .ToList();
-        released.Count.ShouldBe(6);
+        released.Count.ShouldBe(6 + SeedData.HistoryBookings.Count);
         completed
             .Except(released)
             .Single()
@@ -516,7 +518,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         first.Payments.ShouldBe(paidBookings);
         first.Deposits.ShouldBe(paidBookings);
         // Lịch hoàn thành: Lan 3 buổi, Quân 1 buổi, Hương/Duyên/Khoa mỗi người 1 buổi.
-        first.Releases.ShouldBe(7);
+        first.Releases.ShouldBe(
+            SeedData.Bookings.Where(b => b.Outcome == DemoBookingOutcome.Completed).Sum(b => b.Weeks)
+        );
         first.OpenDisputes.ShouldBe(1);
         first.RequestedWithdrawals.ShouldBe(1);
         await Factory.ShouldHaveConsistentLedgerAsync();
@@ -544,7 +548,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
                 )
                 .Select(s => s.Amount)
                 .ToListAsync(Ct);
-            lanSessions.Count.ShouldBe(3);
+            lanSessions.Count.ShouldBe(
+                3 + SeedData.HistoryBookings.Count(b => b.TutorEmail == SeedData.Withdrawal.Email)
+            );
             var earned = lanSessions.Sum(a => a - PayoutSettings.Default.PlatformFee(a));
             await Factory.ShouldHaveBalancesAsync(
                 (LedgerAccountKey.Available(lanUserId), earned - SeedData.Withdrawal.Amount),
@@ -583,7 +589,8 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         // Lịch chờ xác nhận 3 (BookingPaid chưa đọc) + đã xác nhận 3 (BookingPaid + BookingConfirmed, đã đọc) + 4 buổi
         // đã giải ngân (đã đọc) + 3 buổi hoàn thành mới (đã đọc) + 2 thông báo của buổi sắp diễn ra (đã đọc, nếu không bị bỏ qua) + 1 khiếu nại đang mở (chưa đọc) + 1 tin nhắn gia sư chưa đọc.
         // Đợt 8: + 1 thông báo "đã có tóm tắt" của buổi Toán đã xong (chưa đọc).
-        first.Notifications.ShouldBe(17 + (2 * (1 - SoonSkipped())));
+        // Đợt 18: + 1 thông báo giải ngân (đã đọc) cho mỗi buổi lịch sử.
+        first.Notifications.ShouldBe(17 + (2 * (1 - SoonSkipped())) + SeedData.HistoryBookings.Count);
         first.Unread.ShouldBe(6);
 
         await using (var scope = Factory.CreateScope())
@@ -701,8 +708,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
     public async Task Demo_Dot12_LedgerJournalsDatedByPaymentAndPayout_BalancesFollowThatOrder()
     {
         await Factory.SeedReferenceDataAsync();
-        await RunDemoAsync(FullDemo);
+        // Đợt 18: mốc lấy TRƯỚC khi seed — bút toán "đúng giờ seed" (trùng giờ nhau, không xét thứ tự) luôn bị loại.
         var now = Factory.Time.GetUtcNow();
+        await RunDemoAsync(FullDemo);
 
         await using var scope = Factory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -727,14 +735,16 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
             }
         ).ToListAsync(Ct);
         // Bút toán lùi ngày (trước giờ seed) là phần đầu sổ của mỗi tài khoản: sắp theo ngày thì số dư cộng dồn từ 0.
-        // (Bút toán ghi đúng giờ seed trùng giờ nhau nên không xét thứ tự.)
+        // (Bút toán ghi đúng giờ seed trùng giờ nhau nên không xét thứ tự.) Đợt 18: nhiều buổi lịch sử ⇒ có lúc hai
+        // bút toán lùi ngày trùng giờ (hai buổi cùng giải ngân một lúc); trong nhóm trùng giờ thứ tự ghi không xác định
+        // được từ ngày, nên kiểm số dư sau cả nhóm là một trong các BalanceAfter của nhóm (bút toán ghi sau cùng).
         foreach (var account in entries.Where(e => e.CreatedAt < now).GroupBy(e => e.AccountId))
         {
             var balance = 0m;
-            foreach (var entry in account.OrderBy(e => e.CreatedAt))
+            foreach (var sameTime in account.GroupBy(e => e.CreatedAt).OrderBy(g => g.Key))
             {
-                balance += entry.Amount;
-                entry.BalanceAfter.ShouldBe(balance);
+                balance += sameTime.Sum(e => e.Amount);
+                sameTime.Select(e => e.BalanceAfter).ShouldContain(balance);
             }
         }
     }
@@ -751,8 +761,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         second.ShouldBe(first);
         first.Notes.ShouldBe(AiDemoData.PerStudent.Sum(s => s.Notes.Count));
         // +1: bài ôn mẫu của buổi Toán đã xong (Đợt 8, DemoSeeder.Lessons).
-        first.Quizzes.ShouldBe(SeedData.Students.Count + 1);
-        first.Decks.ShouldBe(SeedData.Students.Count + 1);
+        first.Quizzes.ShouldBe(AiDemoData.PerStudent.Count + 1);
+        // + thẻ ôn các buổi lịch sử của Minh Anh (Đợt 18, SeedData.HistoryLessons).
+        first.Decks.ShouldBe(AiDemoData.PerStudent.Count + 1 + SeedData.HistoryLessons.Count);
         await using var scope = Factory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         (

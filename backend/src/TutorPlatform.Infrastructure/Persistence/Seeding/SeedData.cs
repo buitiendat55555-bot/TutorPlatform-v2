@@ -123,7 +123,7 @@ public sealed record DemoAssignmentSeed(
 /// <summary>
 /// Toàn bộ dữ liệu seed (chuỗi tiếng Việt tập trung ở đây). Danh mục so khớp theo slug, tài khoản demo theo email.
 /// </summary>
-public static class SeedData
+public static partial class SeedData
 {
     public const string DemoEmailDomain = "demo.tutorplatform.local";
 
@@ -160,6 +160,7 @@ public static class SeedData
         new(Demo("minhanh.nguyen"), "Nguyễn Minh Anh"),
         new(Demo("giabao.tran"), "Trần Gia Bảo"),
         new(Demo("khanhlinh.le"), "Lê Khánh Linh"),
+        .. HistoryStudents,
     ];
 
     public static IReadOnlyList<DemoTutorSeed> Tutors { get; } =
@@ -503,6 +504,7 @@ public static class SeedData
             Rating: 3,
             Comment: "Nội dung ổn nhưng thầy giảng hơi nhanh, em mong có thêm bài tập sau buổi học."
         ),
+        .. HistoryBookings,
     ];
 
     /// <summary>Yêu cầu rút tiền đang chờ duyệt của gia sư Lan (trích từ tiền đã giải ngân).</summary>
