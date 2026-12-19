@@ -26,7 +26,7 @@ Người dùng test thấy lời giảng chép sai nhiều từ tiếng Việt. 
    - Có VAD: ngưỡng RMS hạ xuống 0,0005 (~-66 dBFS), chỉ chặn khúc gần như im hẳn; VAD xét phần còn lại.
    - Không có VAD: giữ 0,003 như Đợt 10.
 4. **Chọn model**:
-   - `infra/scripts/demo-local.sh` dùng `ggml-large-v3-turbo-q5_0.bin` (8 luồng CPU) khi đã tải và không chạy `--fast`/`--fast-speech`; ngược lại dùng `ggml-base`.
+   - `infra/scripts/demo-local.sh` dùng `ggml-large-v3-turbo-q5_0.bin` (8 luồng CPU) khi đã tải và không chạy `--fast-speech`; ngược lại dùng `ggml-base`. Đợt 16: `--fast` không còn kèm `--fast-speech` (demo giữ turbo), và script ưu tiên thư mục model có turbo (`--print-speech` in lựa chọn, test `infra/scripts/test-demo-local-speech.sh`).
    - Ngoài demo-local, `appsettings` vẫn mặc định base.
    - `ai/scripts/pull-whisper.{sh,ps1}` thêm tuỳ chọn `--medium`, `--large-v3-turbo`, `--vad`, có kiểm SHA-256.
 5. **Giữ** `MathTerms.Normalize` sau khi chép, như cũ.

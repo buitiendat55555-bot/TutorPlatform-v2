@@ -15,12 +15,14 @@
 #   infra/scripts/demo-local.sh --fast-review   # "Tạo bài ôn từ buổi này" dùng qwen2.5:3b-instruct (nhanh hơn, thẻ/câu hỏi kém hơn)
 #   infra/scripts/demo-local.sh --short-focus   # chế độ tập trung 60 giây thay vì 25 phút (chỉ để quay demo)
 #   infra/scripts/demo-local.sh --fast-speech   # lời giảng/giọng nói dùng Whisper base (nhanh, sai từ nhiều hơn) dù đã có model lớn
-#   infra/scripts/demo-local.sh --fast          # bật cả --fast-hints, --fast-review, --short-focus và --fast-speech
+#   infra/scripts/demo-local.sh --fast          # bật cả --fast-hints, --fast-review, --short-focus (KHÔNG gồm --fast-speech:
+#                                               # giọng nói vẫn dùng large-v3-turbo nếu đã tải — Đợt 16)
+#   infra/scripts/demo-local.sh --fast --print-speech # chỉ in model Whisper sẽ dùng rồi thoát (không cần Docker)
 #   infra/scripts/demo-local.sh --whisper-volume # chép model Whisper vào volume có tên thay vì gắn thư mục máy
 #                                               # (khi Docker Desktop báo "mkdir /run/desktop/mnt/host/c: file exists")
 #
-# Whisper: gắn thư mục model WHISPER_MODELS_DIR (mặc định C:/DoAn/TutorPlatform/ai/models nếu có ggml-base.bin,
-# không thì ai/models của repo). Đợt 15: không --fast/--fast-speech mà thư mục có ggml-large-v3-turbo-q5_0.bin
+# Whisper: gắn thư mục model WHISPER_MODELS_DIR (mặc định thư mục có large-v3-turbo: ai/models của repo rồi
+# C:/DoAn/TutorPlatform/ai/models; không có thì thư mục có ggml-base.bin). Đợt 15/16: không --fast-speech mà thư mục có ggml-large-v3-turbo-q5_0.bin
 # (ai/scripts/pull-whisper.sh --large-v3-turbo --vad) thì dùng model đó (chính xác hơn, chậm hơn — docs/BAO-CAO-DOT-15.md);
 # đặt APP_WHISPER_MODEL_FILE để chọn tay. Chat AI dùng AI_CHAT_MODEL (mặc định qwen2.5:7b-instruct).
 #
@@ -40,7 +42,7 @@ web_port="$WEB_PORT"
 ollama_url="${OLLAMA_URL:-http://localhost:11434}"
 tags_file="$(mktemp)"
 
-do_reset=false; do_pull=false; show_secrets=false; do_build=true; do_down=false; do_lan=false; start_in=""; fast_hints=false; fast_review=false; short_focus=false; whisper_volume=false; fast_speech=false
+do_reset=false; do_pull=false; show_secrets=false; do_build=true; do_down=false; do_lan=false; start_in=""; fast_hints=false; fast_review=false; short_focus=false; whisper_volume=false; fast_speech=false; print_speech=false
 while [[ $# -gt 0 ]]; do
   arg="$1"; shift
   case "$arg" in
@@ -55,8 +57,9 @@ while [[ $# -gt 0 ]]; do
     --fast-review) fast_review=true ;;
     --short-focus) short_focus=true ;;
     --fast-speech) fast_speech=true ;;
-    --fast) fast_hints=true; fast_review=true; short_focus=true; fast_speech=true ;;
+    --fast) fast_hints=true; fast_review=true; short_focus=true ;;  # Đợt 16: KHÔNG kèm --fast-speech
     --whisper-volume) whisper_volume=true ;;
+    --print-speech) print_speech=true ;;
     --reset) do_reset=true ;;
     --pull-models) do_pull=true ;;
     --show-passwords) show_secrets=true ;;
@@ -69,6 +72,55 @@ done
 export MSYS_NO_PATHCONV=1
 
 say() { printf '\n== %s\n' "$*"; }
+
+# Chọn thư mục + model Whisper (tách hàm để --print-speech kiểm được không cần Docker — Đợt 16).
+# Thư mục ứng viên: DEMO_WHISPER_CANDIDATES (cách nhau bởi dấu cách) hoặc repo rồi bản checkout chính.
+chon_whisper() {
+  local main_models="C:/DoAn/TutorPlatform/ai/models"
+  local candidates="${DEMO_WHISPER_CANDIDATES:-$repo_root/ai/models $main_models}"
+  # Whisper: ưu tiên thư mục đã có model lớn large-v3-turbo (repo này trước, rồi bản checkout chính
+  # C:/DoAn/TutorPlatform), sau đó thư mục có ggml-base.bin. Đợt 16: trước đây worktree luôn lấy bản checkout chính
+  # (chỉ có base) nên demo âm thầm chạy base dù repo đã tải turbo.
+  if [[ -z "${WHISPER_MODELS_DIR:-}" ]]; then
+    WHISPER_MODELS_DIR="${candidates%% *}"
+    for d in $candidates; do
+      if [[ -f "$d/ggml-large-v3-turbo-q5_0.bin" && -f "$d/ggml-base.bin" ]]; then WHISPER_MODELS_DIR="$d"; break; fi
+    done
+    if [[ ! -f "$WHISPER_MODELS_DIR/ggml-large-v3-turbo-q5_0.bin" && ! -f "$WHISPER_MODELS_DIR/ggml-base.bin" \
+          && -z "${DEMO_WHISPER_CANDIDATES:-}" && -f "$main_models/ggml-base.bin" ]]; then
+      WHISPER_MODELS_DIR="$main_models"
+    fi
+  fi
+  export APP_WHISPER_MODELS_DIR="$WHISPER_MODELS_DIR"
+  # Đợt 15: chọn model Whisper — lớn (large-v3-turbo q5_0) khi không chạy nhanh và đã tải, ngược lại base.
+  if [[ -z "${APP_WHISPER_MODEL_FILE:-}" ]]; then
+    if [[ "$fast_speech" != true && -f "$WHISPER_MODELS_DIR/ggml-large-v3-turbo-q5_0.bin" ]]; then
+      export APP_WHISPER_MODEL_FILE="ggml-large-v3-turbo-q5_0.bin"
+      export APP_WHISPER_THREADS="${APP_WHISPER_THREADS:-8}"
+      echo "Whisper: large-v3-turbo (chính xác hơn, chậm hơn base). Nhanh hơn: chạy lại với --fast-speech."
+    else
+      export APP_WHISPER_MODEL_FILE="ggml-base.bin"
+      if [[ "$fast_speech" == true ]]; then
+        echo "Whisper: base (DEMO NHANH, sai từ nhiều hơn). Tắt: chạy lại không có --fast-speech."
+      else
+        echo "Whisper: base vì chưa có ggml-large-v3-turbo-q5_0.bin trong $WHISPER_MODELS_DIR (sai ~43% số từ thay vì ~7%)."
+        echo "         Tải: ai/scripts/pull-whisper.sh --large-v3-turbo --vad (khoảng 550 MB), rồi chạy lại."
+      fi
+    fi
+  fi
+  if [[ -f "$WHISPER_MODELS_DIR/ggml-silero-v6.2.0.bin" ]]; then
+    echo "Whisper: có model VAD Silero (lọc tiếng ồn/khoảng lặng)."
+  else
+    echo "Whisper: chưa có model VAD — chạy ai/scripts/pull-whisper.sh --vad để lọc tiếng ồn."
+  fi
+}
+
+if [[ "$print_speech" == true ]]; then
+  chon_whisper
+  echo "APP_WHISPER_MODELS_DIR=$APP_WHISPER_MODELS_DIR"
+  echo "APP_WHISPER_MODEL_FILE=$APP_WHISPER_MODEL_FILE"
+  exit 0
+fi
 
 if [[ "$do_down" == true ]]; then
   "${compose[@]}" --profile app down
@@ -144,31 +196,7 @@ if [[ "$do_reset" == true ]]; then
 fi
 
 say "4b. Cấu hình buổi thử"
-# Whisper: ưu tiên model ở bản checkout chính (C:/DoAn/TutorPlatform), không có thì ai/models của repo này.
-if [[ -z "${WHISPER_MODELS_DIR:-}" ]]; then
-  if [[ -f "C:/DoAn/TutorPlatform/ai/models/ggml-base.bin" ]]; then
-    WHISPER_MODELS_DIR="C:/DoAn/TutorPlatform/ai/models"
-  else
-    WHISPER_MODELS_DIR="$repo_root/ai/models"
-  fi
-fi
-export APP_WHISPER_MODELS_DIR="$WHISPER_MODELS_DIR"
-# Đợt 15: chọn model Whisper — lớn (large-v3-turbo q5_0) khi không chạy nhanh và đã tải, ngược lại base.
-if [[ -z "${APP_WHISPER_MODEL_FILE:-}" ]]; then
-  if [[ "$fast_speech" != true && -f "$WHISPER_MODELS_DIR/ggml-large-v3-turbo-q5_0.bin" ]]; then
-    export APP_WHISPER_MODEL_FILE="ggml-large-v3-turbo-q5_0.bin"
-    export APP_WHISPER_THREADS="${APP_WHISPER_THREADS:-8}"
-    echo "Whisper: large-v3-turbo (chính xác hơn, chậm hơn base). Nhanh hơn: chạy lại với --fast-speech."
-  else
-    export APP_WHISPER_MODEL_FILE="ggml-base.bin"
-    [[ "$fast_speech" == true ]] && echo "Whisper: base (DEMO NHANH, sai từ nhiều hơn). Tắt: chạy lại không có --fast-speech."
-  fi
-fi
-if [[ -f "$WHISPER_MODELS_DIR/ggml-silero-v6.2.0.bin" ]]; then
-  echo "Whisper: có model VAD Silero (lọc tiếng ồn/khoảng lặng)."
-else
-  echo "Whisper: chưa có model VAD — chạy ai/scripts/pull-whisper.sh --vad để lọc tiếng ồn."
-fi
+chon_whisper
 export APP_AI_CHAT_MODEL="${AI_CHAT_MODEL:-qwen2.5:7b-instruct}"
 if [[ -f "$WHISPER_MODELS_DIR/${APP_WHISPER_MODEL_FILE:-ggml-base.bin}" ]]; then
   echo "Whisper: có model ở $WHISPER_MODELS_DIR (ghi lời giảng, hỏi bằng giọng nói)."

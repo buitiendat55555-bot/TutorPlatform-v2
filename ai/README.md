@@ -54,7 +54,7 @@ PowerShell: `./ai/scripts/pull-whisper.ps1 [-Small | -Medium | -LargeV3Turbo] [-
 Đợt 15 (lời giảng nhận sai nhiều từ): luôn ép `AI__Speech__Language=vi`; đưa **câu mồi** thuật ngữ theo môn và chủ đề buổi học
 (`WhisperPrompts`, tắt bằng `AI__Speech__PromptEnabled=false`); nếu có `ggml-silero-v6.2.0.bin` thì **lọc VAD** chỉ giữ đoạn có
 tiếng người (`AI__Speech__VadModelPath`, `VadEnabled`, `VadThreshold`); sau khi chép vẫn chạy `MathTerms.Normalize`.
-`infra/scripts/demo-local.sh` dùng large-v3-turbo khi đã tải và không chạy `--fast`/`--fast-speech`. Số đo WER và tốc độ:
+`infra/scripts/demo-local.sh` dùng large-v3-turbo khi đã tải và không chạy `--fast-speech` (Đợt 16: `--fast` không đổi model giọng nói; kiểm nhanh bằng `demo-local.sh --fast --print-speech`). Số đo WER và tốc độ:
 `docs/BAO-CAO-DOT-15.md`. Đường dẫn model: `AI__Speech__ModelPath` (mặc định `ai/models/ggml-base.bin`). Thiếu model, hoặc thư viện native không nạp được, thì `GET /api/ai/status` báo `speech=false` và `POST /api/ai/transcriptions` trả 503 `ai.speech_unavailable`; phần còn lại của trợ giảng vẫn chạy.
 
 Yêu cầu chạy native: bản CPU của `Whisper.net.Runtime` cần OpenMP. Trên Linux/Docker phải có `libgomp1` (`apt-get install -y libgomp1`; image `mcr.microsoft.com/dotnet/sdk` và `aspnet` không có sẵn) — Dockerfile triển khai ở giai đoạn 8 phải cài. Trên Windows, chính sách Application Control/Smart App Control có thể chặn `whisper.dll`: khi đó tính năng giọng nói tự tắt (hoặc chạy backend trong container Linux). Gói `Whisper.net.Runtime` phải được tham chiếu TRỰC TIẾP bởi project chạy cuối (Api, AiEvalTests) vì thư viện native chỉ được chép ra thư mục chạy bởi `build/*.targets`.

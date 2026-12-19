@@ -9,7 +9,7 @@ Giao diện app theo nhận diện **"Vở ô li"** (Đợt 11–12, ADR 0026): 
 | Việc | Lệnh / thao tác | Ghi chú |
 |---|---|---|
 | Bật Docker Desktop, Ollama | mở app | Ollama phải chạy native (không Docker) để dùng GPU |
-| Dựng toàn bộ hệ thống, dữ liệu mới | `infra/scripts/demo-local.sh --reset --lan --fast --start-in 16` | `--fast` = gợi ý bài tập 3B + bài ôn 3B + phiên tập trung 60 giây; `--start-in 16`: lớp nhóm bắt đầu đúng 16 phút nữa, buổi 1-1 ở mốc :00/:30 đầu tiên sau ≥ 16 phút (phòng mở trước 15 phút) |
+| Dựng toàn bộ hệ thống, dữ liệu mới | `infra/scripts/demo-local.sh --reset --lan --fast --start-in 16` | `--fast` = gợi ý bài tập 3B + bài ôn 3B + phiên tập trung 60 giây (giọng nói **vẫn** large-v3-turbo; chỉ `--fast-speech` mới về base — Đợt 16); `--start-in 16`: lớp nhóm bắt đầu đúng 16 phút nữa, buổi 1-1 ở mốc :00/:30 đầu tiên sau ≥ 16 phút (phòng mở trước 15 phút) |
 | Xem mật khẩu demo | `infra/scripts/demo-local.sh --show-passwords` | **Không** ghi mật khẩu vào slide/tài liệu |
 | Làm nóng model | mở app → Trợ giảng → hỏi 1 câu | Lần gọi đầu nạp model vào GPU (7B ~20–40 s) |
 | Cài APK | `GiaSuViet-test.apk` (điện thoại thật, cùng Wi-Fi) hoặc `GiaSuViet-emulator.apk` (máy ảo) | APK trỏ IP LAN in ra khi chạy `--lan`; IP đổi thì build lại APK (xem mục 5) |
