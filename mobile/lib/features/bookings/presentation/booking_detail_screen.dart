@@ -26,6 +26,7 @@ import 'package:tutorplatform/features/bookings/presentation/widgets/booking_lab
 import 'package:tutorplatform/features/bookings/presentation/widgets/cancel_sheet.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/dispute_sheet.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/review_sheet.dart';
+import 'package:tutorplatform/features/bookings/presentation/widgets/session_review_entry.dart';
 import 'package:tutorplatform/features/bookings/presentation/widgets/session_timeline.dart';
 import 'package:tutorplatform/features/chat/presentation/widgets/start_chat_button.dart';
 import 'package:tutorplatform/features/tutor_home/presentation/widgets/confirm_reject_bar.dart';
@@ -221,7 +222,9 @@ class _DetailBody extends ConsumerWidget {
                 booking: b,
                 now: now,
                 isStudent: isStudent,
-                sessionAction: isStudent ? null : tutorSessionActions(b, now),
+                sessionAction: isStudent
+                    ? studentSessionActions(b, now)
+                    : tutorSessionActions(b, now),
                 onDispute: (s) =>
                     showDisputeSheet(context, bookingId: b.id, session: s),
               ),

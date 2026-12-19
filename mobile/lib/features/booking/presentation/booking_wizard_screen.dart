@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
+import 'package:tutorplatform/core/haptics.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
@@ -105,9 +106,13 @@ class _Wizard extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        // Đợt 12: tên gia sư dài thì xuống 2 dòng (chữ nhỏ hơn) thay vì bị cắt.
+        toolbarHeight: kToolbarHeight + 16,
         title: Text(
           l10n.bookTitle(tutor.fullName),
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         leading: IconButton(
           tooltip: l10n.commonBack,
@@ -195,7 +200,10 @@ class _Wizard extends ConsumerWidget {
                           onPressed: !canContinue
                               ? null
                               : state.step == 3
-                              ? submit
+                              ? () async {
+                                  AppHaptics.important();
+                                  await submit();
+                                }
                               : controller.next,
                           child: Text(
                             state.step == 3

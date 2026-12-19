@@ -40,6 +40,10 @@ class ClassroomSessionInfo {
     required this.canJoinUntil,
     required this.canJoinNow,
     this.fallbackMeetingUrl,
+    this.isGroup = false,
+    this.groupTitle,
+    this.capacity = 1,
+    this.members = const [],
   });
 
   factory fromJson(Map<String, Object?> json) {
@@ -60,6 +64,13 @@ class ClassroomSessionInfo {
       canJoinFrom: DateTime.parse(json['canJoinFrom']! as String).toUtc(),
       canJoinUntil: DateTime.parse(json['canJoinUntil']! as String).toUtc(),
       canJoinNow: json['canJoinNow'] as bool? ?? false,
+      isGroup: json['isGroup'] as bool? ?? false,
+      groupTitle: json['groupTitle'] as String?,
+      capacity: (json['capacity'] as num?)?.toInt() ?? 1,
+      members: ((json['members'] as List?) ?? const [])
+          .whereType<Map<Object?, Object?>>()
+          .map((m) => Participant.fromJson(m.cast<String, Object?>()))
+          .toList(),
     );
   }
 
@@ -78,6 +89,16 @@ class ClassroomSessionInfo {
   final DateTime canJoinFrom;
   final DateTime canJoinUntil;
   final bool canJoinNow;
+
+  /// Buổi học nhóm (Đợt 3): phòng WebRTC mesh, `bookingId` rỗng.
+  final bool isGroup;
+  final String? groupTitle;
+  final int capacity;
+
+  /// Gia sư + học viên đang giữ chỗ (lớp nhóm); buổi 1-1 có thể rỗng.
+  final List<Participant> members;
+
+  bool get isTutor => myRole == 'Tutor';
 
   /// Học viên nhường khi va chạm offer (perfect negotiation), gia sư không.
   bool get polite => myRole != 'Tutor';
@@ -102,7 +123,11 @@ enum SignalType {
   offer,
   answer,
   ice,
-  hangup;
+  hangup,
+
+  /// Đợt 15 (lớp nhóm): báo bật/tắt camera — `{"video": false}`. Track video
+  /// đã tắt vẫn gửi khung đen nên bên nhận không tự biết được.
+  media;
 
   static SignalType? parse(Object? value) {
     for (final t in values) {
@@ -115,8 +140,45 @@ enum SignalType {
 /// Tín hiệu nhận từ đối phương.
 @immutable
 class SignalMessage {
-  const new({required this.type, this.payload});
+  const new({required this.type, this.payload, this.fromUserId});
 
   final SignalType type;
   final Object? payload;
+
+  /// Người gửi (lớp nhóm: mỗi người một phiên mesh).
+  final String? fromUserId;
+}
+
+/// Lời mời khách vào lớp học thử bằng mã QR (Đợt 16, `GuestInviteDto`).
+@immutable
+class GuestInvite {
+  const new({
+    required this.code,
+    required this.joinUrl,
+    required this.expiresAt,
+    required this.maxGuests,
+    required this.guests,
+  });
+
+  factory fromJson(Map<String, Object?> json) => GuestInvite(
+    code: json['code']! as String,
+    joinUrl: (json['joinUrl'] ?? json['joinPath'])! as String,
+    expiresAt: DateTime.parse(json['expiresAt']! as String).toUtc(),
+    maxGuests: (json['maxGuests']! as num).toInt(),
+    guests: [
+      for (final g in (json['guests'] as List<Object?>?) ?? const <Object?>[])
+        if (g is String) g,
+    ],
+  );
+
+  /// 6 chữ số.
+  final String code;
+
+  /// Link trong mã QR (`App:WebBaseUrl` + `/khach/{code}`).
+  final String joinUrl;
+  final DateTime expiresAt;
+  final int maxGuests;
+
+  /// Tên khách đã vào (theo thứ tự vào).
+  final List<String> guests;
 }

@@ -8,6 +8,7 @@ import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/format/money.dart';
+import 'package:tutorplatform/core/haptics.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
@@ -85,6 +86,7 @@ class _CheckoutBodyState extends ConsumerState<_CheckoutBody> {
   Booking get _b => widget.booking;
 
   Future<void> _pay(CheckoutState state) async {
+    AppHaptics.important();
     final controller = ref.read(checkoutProvider(_b.id).notifier);
     if (state.method == CheckoutMethod.wallet) {
       await controller.payWithWallet();

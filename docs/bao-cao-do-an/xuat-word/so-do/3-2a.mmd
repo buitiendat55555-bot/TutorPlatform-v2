@@ -1,0 +1,36 @@
+erDiagram
+    users ||--o| tutor_profiles : "là gia sư"
+    users ||--o{ bookings : "đặt (học viên)"
+    tutor_profiles ||--o{ bookings : "nhận"
+    bookings ||--|{ booking_sessions : "gồm"
+    bookings ||--o{ payments : "thanh toán"
+
+    bookings {
+        uuid id PK
+        uuid student_id FK
+        uuid tutor_profile_id FK
+        string type "Single | Recurring"
+        string status "AwaitingPayment, Pending, Confirmed..."
+        decimal total_amount
+        decimal discount_amount
+        timestamptz paid_at
+    }
+    booking_sessions {
+        uuid id PK
+        uuid booking_id FK
+        timestamptz starts_at
+        timestamptz ends_at "EXCLUDE tstzrange chống trùng"
+        decimal amount
+        string status
+        string payout_status "Unpaid, Held, ReleasePending, Released, Refunded, Disputed"
+        timestamptz release_after
+    }
+    payments {
+        uuid id PK
+        uuid booking_id FK
+        string provider "VnPay | Simulated"
+        string txn_ref UK
+        decimal amount
+        string status
+        timestamptz expires_at
+    }

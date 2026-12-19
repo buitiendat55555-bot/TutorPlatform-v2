@@ -1,5 +1,6 @@
 using TutorPlatform.Application.Ai.Structured;
 using TutorPlatform.Application.Ai.Study.Schemas;
+using TutorPlatform.Application.Ai.Text;
 
 namespace TutorPlatform.Application.Ai.Study;
 
@@ -31,13 +32,17 @@ public static class StudyJobs
             StudySchemas.QuizName,
             "Bộ câu hỏi trắc nghiệm 4 lựa chọn",
             sourceCount == 0 ? StudySchemas.QuizNoCitation : StudySchemas.Quiz,
-            StructuredValidation.FromValidator(
-                new QuizDtoValidator(
-                    sourceCount,
-                    StudyLimits.MinAccepted(count),
-                    count + StudyLimits.CountSlack
-                )
-            )
+            MathFacts.With(
+                StructuredValidation.FromValidator(
+                    new QuizDtoValidator(
+                        sourceCount,
+                        StudyLimits.MinAccepted(count),
+                        count + StudyLimits.CountSlack
+                    )
+                ),
+                MathFacts.Quiz
+            ),
+            Repair: StudyRepair.Quiz
         );
 
     public static string FlashcardsMessage(StudySources sources, string topic, int count)
@@ -52,13 +57,17 @@ public static class StudyJobs
             StudySchemas.FlashcardsName,
             "Bộ thẻ ghi nhớ mặt trước/mặt sau",
             sourceCount == 0 ? StudySchemas.FlashcardsNoCitation : StudySchemas.Flashcards,
-            StructuredValidation.FromValidator(
-                new FlashcardDeckValidator(
-                    sourceCount,
-                    StudyLimits.MinAccepted(count),
-                    count + StudyLimits.CountSlack
-                )
-            )
+            MathFacts.With(
+                StructuredValidation.FromValidator(
+                    new FlashcardDeckValidator(
+                        sourceCount,
+                        StudyLimits.MinAccepted(count),
+                        count + StudyLimits.CountSlack
+                    )
+                ),
+                MathFacts.Flashcards
+            ),
+            Repair: StudyRepair.Flashcards
         );
 
     public static string SummaryMessage(StudySources sources, string? subject)
@@ -74,7 +83,10 @@ public static class StudyJobs
             StudySchemas.SummaryName,
             "Tóm tắt buổi học",
             StudySchemas.Summary,
-            StructuredValidation.FromValidator(new SummaryDtoValidator(sourceCount))
+            MathFacts.With(
+                StructuredValidation.FromValidator(new SummaryDtoValidator(sourceCount)),
+                MathFacts.Summary
+            )
         );
 
     public static StructuredSpec<StudyPlanDto> StudyPlanSpec(int weeks) =>

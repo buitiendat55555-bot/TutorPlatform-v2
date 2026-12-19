@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
+import 'package:tutorplatform/core/auth/app_role.dart';
+import 'package:tutorplatform/core/auth/auth_controller.dart';
+import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/auth/current_user.dart';
 import 'package:tutorplatform/core/auth/safe_next.dart';
 import 'package:tutorplatform/core/clock/now.dart';
@@ -53,6 +56,9 @@ class _List extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final list = ref.watch(conversationsProvider);
+    final auth = ref.watch(authControllerProvider);
+    // Đợt 17: gia sư không "tìm gia sư" — lời nhắn và nút theo vai trò.
+    final tutor = auth is AuthAuthenticated && auth.activeRole == AppRole.tutor;
     return list.when(
       loading: () => const Padding(
         padding: EdgeInsets.all(AppSpacing.lg),
@@ -74,9 +80,9 @@ class _List extends ConsumerWidget {
           ? EmptyState(
               icon: AppIcons.chatCircle,
               title: l10n.chatEmptyTitle,
-              message: l10n.chatEmptyBody,
-              actionLabel: l10n.chatFindTutor,
-              onAction: () => context.push(AppRoutes.search),
+              message: tutor ? l10n.chatEmptyBodyTutor : l10n.chatEmptyBody,
+              actionLabel: tutor ? null : l10n.chatFindTutor,
+              onAction: tutor ? null : () => context.push(AppRoutes.search),
             )
           : PagedListView<Conversation>(
               items: d.items,

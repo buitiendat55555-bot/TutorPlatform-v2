@@ -259,6 +259,20 @@ public class CouponScenarioTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task FirstUnpaidBookingPastPaymentTimeout_DoesNotBlockCoupon_BeforeExpiryJobRuns()
+    {
+        // Đợt 10 (rà luồng cũ #2): lịch đầu quá hạn giữ chỗ nhưng job chưa chạy ⇒ không còn chặn nhầm.
+        await CreateCouponAsync(Percent("CHAOBAN10", perUserLimit: 5));
+        var student = await _s.StudentAsync();
+        var tutor2 = await _s.TutorAsync(200_000m);
+        await _s.BookAsync(student, couponCode: "CHAOBAN10");
+        Factory.Time.Advance(TimeSpan.FromMinutes(16));
+
+        await _s.BookAsync(student, _s.Start(days: 1), tutor: tutor2, couponCode: "CHAOBAN10");
+        (await CouponAsync("CHAOBAN10")).GetProperty("redeemedCount").GetInt32().ShouldBe(2);
+    }
+
+    [Fact]
     public async Task BookingWithCoupon_IsRateLimitedPerUser_AgainstCodeGuessing()
     {
         var student = await _s.StudentAsync();

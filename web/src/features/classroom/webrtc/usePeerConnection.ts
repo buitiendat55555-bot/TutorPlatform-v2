@@ -15,6 +15,8 @@ interface UsePeerConnectionOptions {
   polite: boolean
   iceServers: RTCIceServer[]
   localStream: MediaStream | null
+  /** Đổi giá trị ⇒ dựng lại phiên (đối phương chuyển thiết bị giữ video). */
+  epoch?: number
   createConnection?: (config: RTCConfiguration) => RTCPeerConnection
 }
 
@@ -24,6 +26,7 @@ export function usePeerConnection({
   polite,
   iceServers,
   localStream,
+  epoch = 0,
   createConnection,
 }: UsePeerConnectionOptions) {
   const session = useRef<PeerSession | null>(null)
@@ -31,6 +34,8 @@ export function usePeerConnection({
   const [state, setState] = useState<PeerState>('idle')
   const [hungUp, setHungUp] = useState(false)
   const [videoLost, setVideoLost] = useState(false)
+  // Video của mình chuyển sang thiết bị khác (server gửi hangup lý do "displaced").
+  const [displaced, setDisplaced] = useState(false)
   const config = useRef({ sessionId, polite, iceServers, localStream, createConnection })
   useEffect(() => {
     config.current = { sessionId, polite, iceServers, localStream, createConnection }
@@ -67,7 +72,7 @@ export function usePeerConnection({
       session.current?.hangup(false)
       session.current = null
     }
-  }, [active, hungUp, ensure])
+  }, [active, hungUp, ensure, epoch])
 
   // Rời phòng/unmount: đóng mọi phiên còn lại — kể cả phiên tạo từ offer đến khi hiệu ứng trên
   // không chạy (đối phương gọi lại sau khi gác máy).
@@ -92,6 +97,7 @@ export function usePeerConnection({
   const handleSignal = useCallback(
     async (type: SignalType, payload: unknown) => {
       if (type === 'hangup') {
+        if ((payload as { reason?: unknown } | null)?.reason === 'displaced') setDisplaced(true)
         session.current?.hangup(false)
         session.current = null
         return
@@ -101,7 +107,10 @@ export function usePeerConnection({
       // (không dựng lại một phiên "ma" gửi offer cho người đã rời).
       if (!live && type !== 'offer') return
       // Đối phương gọi lại sau khi mình/họ đã gác máy ⇒ nhận cuộc gọi mới.
-      if (type === 'offer') setHungUp(false)
+      if (type === 'offer') {
+        setHungUp(false)
+        setDisplaced(false)
+      }
       try {
         await (live ?? ensure())?.handleSignal(type, payload)
       } catch {
@@ -130,6 +139,7 @@ export function usePeerConnection({
     state,
     hungUp,
     videoLost,
+    displaced,
     handleSignal,
     hangup,
     callAgain,

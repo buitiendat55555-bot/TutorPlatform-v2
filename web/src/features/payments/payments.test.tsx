@@ -12,8 +12,9 @@ import { renderRoute } from '@/test/render'
 import { isSafePaymentUrl } from './safeUrl'
 
 vi.mock('@/lib/browser', () => ({ redirectTo: vi.fn(), copyText: vi.fn(async () => true) }))
-// Rút ngắn nhịp hỏi trạng thái (thật: 2 s / 30 s) để test chạy nhanh.
-vi.mock('./polling', () => ({ POLL_INTERVAL_MS: 20, POLL_TIMEOUT_MS: 300 }))
+// Rút ngắn nhịp hỏi trạng thái (thật: 2 s / 30 s) để test chạy nhanh. Hạn 1,5 s (trước là 300 ms):
+// máy tải nặng thì 3 lần hỏi cách 20 ms có lúc vượt 300 ms, test "poll tới Succeeded" chập chờn (Đợt 12).
+vi.mock('./polling', () => ({ POLL_INTERVAL_MS: 20, POLL_TIMEOUT_MS: 1500 }))
 
 const CHECKOUT = `/bookings/${BOOKING_ID}/thanh-toan`
 
@@ -213,7 +214,7 @@ describe('PaymentResultPage', () => {
     renderRoute('/payments/result?txnRef=TP2611070001&status=failed')
     expect(await screen.findByText('Đang xác nhận với cổng thanh toán…')).toBeInTheDocument()
     expect(
-      await screen.findByRole('heading', { name: 'Thanh toán thành công' }),
+      await screen.findByRole('heading', { name: 'Thanh toán thành công' }, { timeout: 5000 }),
     ).toBeInTheDocument()
     expect(screen.getByText(/375\.000 ₫ đã được giữ an toàn/)).toBeInTheDocument()
     expect(screen.getByText('TP2611070001')).toBeInTheDocument()

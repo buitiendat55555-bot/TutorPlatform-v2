@@ -24,7 +24,7 @@ class SelectChip extends StatelessWidget {
       selected: selected,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.control),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
           child: Center(
@@ -33,11 +33,13 @@ class SelectChip extends StatelessWidget {
               height: 40,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               decoration: BoxDecoration(
-                color: selected ? context.appColors.primarySoft : null,
-                borderRadius: BorderRadius.circular(AppRadius.control),
+                color: selected
+                    ? context.appColors.primarySoft
+                    : scheme.surface,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
                 border: Border.all(
                   color: selected ? scheme.primary : scheme.outline,
-                  width: selected ? 1.5 : 1,
+                  width: selected ? 1.6 : 1.2,
                 ),
               ),
               child: Center(
@@ -65,15 +67,14 @@ class SubjectTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 2,
+        horizontal: AppSpacing.sm + 2,
+        vertical: 3,
       ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        border: Border.all(color: scheme.outline),
+        color: context.appColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(label, style: Theme.of(context).textTheme.labelSmall),
     );

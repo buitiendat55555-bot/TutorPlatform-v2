@@ -132,7 +132,7 @@ function BalancePanel() {
           <ErrorState error={wallet.error} title={t.walletError} onRetry={() => wallet.refetch()} />
         ) : (
           <>
-            <p className="font-serif text-3xl font-semibold text-foreground">
+            <p className="font-display text-3xl font-extrabold text-foreground">
               <Money value={wallet.data.available} />
             </p>
             <p className="flex items-baseline justify-between gap-3 text-sm">

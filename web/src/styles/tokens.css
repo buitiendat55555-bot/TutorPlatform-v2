@@ -1,5 +1,6 @@
 /*
  * Token thiết kế TutorPlatform — nguồn duy nhất của màu, chữ, bo góc, bóng, chuyển động.
+ * Nhận diện "Vở ô li" (ADR 0026): giá trị màu khớp mobile/lib/core/theme/app_colors.dart.
  * Theo skill `ui-design-system` (mục 3–7), đặt tên theo quy ước shadcn/ui để component shadcn
  * dùng thẳng được. Component chỉ dùng qua tiện ích Tailwind (`bg-background`, `text-primary`,
  * `text-muted-foreground`...) hoặc var(--token); không hard-code mã màu.
@@ -8,8 +9,11 @@
  *   background, surface (= card/popover), foreground, border (= input), primary, primary-soft,
  *   success, warning, danger (= destructive) giữ nguyên tên;
  *   "muted" của skill (chữ phụ)        → --muted-foreground;
- *   "accent" của skill (cam đất nung)  → --highlight (điểm nhấn hiếm, 1–2 chỗ/màn hình);
- *   --muted  = nền trung tính nhạt;  --accent = nền hover/nhấn nhẹ (= primary-soft) theo shadcn.
+ *   "accent" của app (vàng mai)        → --highlight (chỉ làm nền/icon/vạch trang trí, KHÔNG làm
+ *                                       màu chữ: tương phản với nền sáng < 3:1);
+ *   "surfaceAlt" của app               → --muted (nền trung tính nhạt theo shadcn);
+ *   ink (mực tím), grid-line (dòng ô li), margin-line (lề đỏ của vở): hoạ tiết, 1–2 chỗ/màn hình;
+ *   --accent = nền hover/nhấn nhẹ (= primary-soft) theo shadcn.
  *
  * Chế độ màu:
  *   - mặc định: sáng;
@@ -21,21 +25,36 @@
 :root {
   color-scheme: light;
 
-  --background: #fbf8f3;
+  --background: #f4f6f3;
   --surface: #ffffff;
-  --foreground: #1b1f23;
-  --muted: #f3eee6;
-  --muted-foreground: #6b6560;
-  --border: #e8e1d6;
-  --primary: #0f5c4d;
+  --foreground: #14201b;
+  --muted: #eaefeb;
+  --muted-foreground: #566660;
+  --border: #dae2dd;
+  --primary: #0b6b55;
   --primary-foreground: #ffffff;
-  --primary-soft: #e3efeb;
-  --highlight: #e07a3f;
-  --success: #2f7d4f;
-  --warning: #b7791f;
-  --danger: #b42318;
+  --primary-soft: #ddf0e8;
+  --highlight: #f5b300;
+  --highlight-foreground: #14201b;
+  --success: #1f7a4a;
+  --warning: #a0600a;
+  --danger: #c2352b;
+  --ink: #5b3fc4;
+  --grid-line: #e2e0f0;
+  --margin-line: #f0b9b0;
 
-  --tp-shadow-soft: 0 1px 2px rgb(27 31 35 / 0.06), 0 4px 12px rgb(27 31 35 / 0.04);
+  --tp-shadow-soft: 0 1px 2px rgb(20 32 27 / 0.06), 0 4px 12px rgb(20 32 27 / 0.04);
+
+  /*
+   * Màu logo (Đợt 16, docs/brand/): cố định ở cả hai chế độ, khớp AppColors.brand* trong app.
+   * Chỉ dùng trong BrandMark; khối tối không ghi đè.
+   */
+  --brand-bg: #1e8a6e;
+  --brand-edge: #14644f;
+  --brand-page: #ffffff;
+  --brand-rule: #cfe8de;
+  --brand-sun: #f4b400;
+  --brand-dot: #14644f;
 
   /* Bí danh theo quy ước shadcn/ui — tự đổi theo chế độ màu vì tham chiếu token gốc. */
   --card: var(--surface);
@@ -56,19 +75,23 @@
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --background: #14171a;
-    --surface: #1c2024;
-    --foreground: #ece7df;
-    --muted: #22272c;
-    --muted-foreground: #a8a29a;
-    --border: #2c3238;
-    --primary: #3fb59a;
-    --primary-foreground: #14171a;
-    --primary-soft: #183a33;
-    --highlight: #f0935c;
-    --success: #5cc489;
-    --warning: #e3a845;
-    --danger: #f06a5d;
+    --background: #0e1613;
+    --surface: #15201c;
+    --foreground: #e8efea;
+    --muted: #1c2a25;
+    --muted-foreground: #9aaca4;
+    --border: #26372f;
+    --primary: #4ccfa5;
+    --primary-foreground: #04201a;
+    --primary-soft: #173a30;
+    --highlight: #ffce4a;
+    --highlight-foreground: #14201b;
+    --success: #5cd08e;
+    --warning: #f0b44c;
+    --danger: #ff7a6b;
+    --ink: #b7a4ff;
+    --grid-line: #1d2b26;
+    --margin-line: #4b2c2a;
 
     --tp-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.2);
   }
@@ -78,19 +101,23 @@
 :root.dark {
   color-scheme: dark;
 
-  --background: #14171a;
-  --surface: #1c2024;
-  --foreground: #ece7df;
-  --muted: #22272c;
-  --muted-foreground: #a8a29a;
-  --border: #2c3238;
-  --primary: #3fb59a;
-  --primary-foreground: #14171a;
-  --primary-soft: #183a33;
-  --highlight: #f0935c;
-  --success: #5cc489;
-  --warning: #e3a845;
-  --danger: #f06a5d;
+  --background: #0e1613;
+  --surface: #15201c;
+  --foreground: #e8efea;
+  --muted: #1c2a25;
+  --muted-foreground: #9aaca4;
+  --border: #26372f;
+  --primary: #4ccfa5;
+  --primary-foreground: #04201a;
+  --primary-soft: #173a30;
+  --highlight: #ffce4a;
+  --highlight-foreground: #14201b;
+  --success: #5cd08e;
+  --warning: #f0b44c;
+  --danger: #ff7a6b;
+  --ink: #b7a4ff;
+  --grid-line: #1d2b26;
+  --margin-line: #4b2c2a;
 
   --tp-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.2);
 }
@@ -125,6 +152,10 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-ink: var(--ink);
+  --color-grid-line: var(--grid-line);
+  --color-margin-line: var(--margin-line);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -139,8 +170,12 @@
 
 /* Token không đổi theo chế độ màu: font, bo góc, chuyển động, thang cỡ chữ. */
 @theme {
+  /*
+   * Một họ chữ Be Vietnam Pro cho cả nội dung lẫn tiêu đề (tiêu đề: lớp `font-display` ở index.css,
+   * đậm 800, giãn chữ -0.02em). Patrick Hand (`font-hand`) chỉ cho lời nhắn ngắn, không cho nội dung.
+   */
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'TP Dong', 'Lora Variable', 'Lora', ui-serif, Georgia, serif;
+  --font-hand: 'Patrick Hand', 'Be Vietnam Pro', ui-sans-serif, sans-serif;
 
   /* Bo góc có chủ đích (skill mục 5): nút/input 8px, thẻ 12px, ảnh đại diện 16px. */
   --radius-control: 8px;
@@ -167,4 +202,14 @@
   --text-3xl--line-height: 1.15;
   --text-4xl: 3rem;
   --text-4xl--line-height: 1.15;
+  /* Đợt 17: số lớn (đếm ngược, mã vào lớp trên máy chiếu, tiêu đề blog) — trước đây thiếu nên text-6xl/7xl/8xl
+     không sinh CSS và số hiện cỡ chữ thường. */
+  --text-5xl: 3.75rem;
+  --text-5xl--line-height: 1.1;
+  --text-6xl: 4.5rem;
+  --text-6xl--line-height: 1;
+  --text-7xl: 5.5rem;
+  --text-7xl--line-height: 1;
+  --text-8xl: 6.5rem;
+  --text-8xl--line-height: 1;
 }

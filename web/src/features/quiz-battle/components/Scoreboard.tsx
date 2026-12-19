@@ -43,7 +43,7 @@ function Side({
       >
         {player?.displayName ?? t.opponentFallback}
       </span>
-      <span className="font-serif text-3xl leading-none font-semibold text-foreground tabular-nums">
+      <span className="font-display text-3xl leading-none font-extrabold text-foreground tabular-nums">
         {formatNumber(player?.score ?? 0)}
       </span>
       {offline && !mine ? (
@@ -77,10 +77,7 @@ export function Scoreboard({ me, opponent, answering }: ScoreboardProps) {
       className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-4 rounded-card border border-border bg-surface px-4 py-3 sm:px-6"
     >
       <Side player={me} label={t.you} align="start" mine />
-      <span
-        aria-hidden="true"
-        className="self-center font-serif text-lg text-muted-foreground italic"
-      >
+      <span aria-hidden="true" className="self-center font-hand text-lg text-muted-foreground">
         vs
       </span>
       <Side

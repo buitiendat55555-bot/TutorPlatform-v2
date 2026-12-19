@@ -128,6 +128,10 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
 
         public IQueryable<WhiteboardSnapshot> WhiteboardSnapshots => inner.WhiteboardSnapshots;
 
+        public IQueryable<LectureSegment> LectureSegments => inner.LectureSegments;
+        public IQueryable<TutorPlatform.Domain.GroupClasses.GroupClass> GroupClasses =>
+            inner.GroupClasses;
+
         public IQueryable<TutorPlatform.Domain.Ai.AiConversation> AiConversations =>
             inner.AiConversations;
 
@@ -147,6 +151,9 @@ public class RegisterTransactionTests(ApiFactory factory) : DatabaseTest(factory
 
         public IQueryable<TutorPlatform.Domain.Gamification.UserBadge> UserBadges =>
             inner.UserBadges;
+
+        public IQueryable<TutorPlatform.Domain.Focus.FocusSession> FocusSessions =>
+            inner.FocusSessions;
 
         public IQueryable<TutorPlatform.Domain.QuizBattle.QuizBattleQuestion> QuizBattleQuestions =>
             inner.QuizBattleQuestions;

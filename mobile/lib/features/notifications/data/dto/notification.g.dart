@@ -86,5 +86,8 @@ const _$NotificationTypeEnumMap = {
   NotificationType.assignmentAssigned: 'AssignmentAssigned',
   NotificationType.assignmentSubmitted: 'AssignmentSubmitted',
   NotificationType.assignmentGraded: 'AssignmentGraded',
+  NotificationType.lectureSummaryReady: 'LectureSummaryReady',
+  NotificationType.sessionReviewReady: 'SessionReviewReady',
+  NotificationType.sessionReviewFailed: 'SessionReviewFailed',
   NotificationType.unknown: 'Unknown',
 };

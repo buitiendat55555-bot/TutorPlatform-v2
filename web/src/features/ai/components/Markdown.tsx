@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 
 import { parseBlocks, parseInline, type Inline } from '../markdown'
+import { MathTex } from './MathTex'
 
 /** Hiển thị markdown tối giản (xem `../markdown.ts`) bằng React element, không HTML thô. */
 export interface MarkdownProps {
@@ -39,6 +40,8 @@ function InlineNodes({
                 {n.text}
               </code>
             )
+          case 'math':
+            return <MathTex key={i} tex={n.tex} />
           case 'cite': {
             const node = renderCitation?.(n.index)
             return <Fragment key={i}>{node ?? `[${n.index}]`}</Fragment>
@@ -98,6 +101,13 @@ export function Markdown({ text, renderCitation, tail }: MarkdownProps) {
                   </li>
                 ))}
               </ol>
+            )
+          case 'math':
+            return (
+              <div key={bi} role="math" aria-label={b.tex}>
+                <MathTex tex={b.tex} display />
+                {end}
+              </div>
             )
           case 'code':
             return (

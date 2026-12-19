@@ -521,6 +521,175 @@ public class ClassroomTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task SecondDevice_TakesOverVideo_OldDeviceHungUp_TutorResets()
+    {
+        var lesson = await LessonAsync();
+        MoveTo(lesson.Session, TimeSpan.FromMinutes(1));
+        var id = lesson.Session.Id;
+        var studentToken = _s.StudentToken(lesson.Student);
+        await using var tutor = await HubAsync(_s.TutorToken());
+        await using var phone1 = await HubAsync(studentToken);
+        await JoinAsync(tutor, id);
+        await JoinAsync(phone1, id);
+        await tutor.WaitForAsync(RealtimeEventNames.PeerJoined);
+
+        await using var phone2 = await HubAsync(studentToken);
+        await JoinAsync(phone2, id);
+
+        // Gia sư bỏ phiên WebRTC cũ (hangup "từ" học viên) để nhận offer của thiết bị mới; không báo rời/vào.
+        var reset = await tutor.WaitForAsync(RealtimeEventNames.SignalReceived);
+        reset.GetProperty("type").GetString().ShouldBe("hangup");
+        reset.GetProperty("fromUserId").GetGuid().ShouldBe(lesson.Student);
+        reset.GetProperty("payload").GetProperty("reason").GetString().ShouldBe("moved");
+        await tutor.ShouldNotReceiveAsync(RealtimeEventNames.PeerLeft);
+        // Thiết bị cũ nhận hangup "từ" gia sư để đóng phiên cũ.
+        var hangup = await phone1.WaitForAsync(RealtimeEventNames.SignalReceived);
+        hangup.GetProperty("type").GetString().ShouldBe("hangup");
+        hangup.GetProperty("fromUserId").GetGuid().ShouldBe(_s.Tutor.UserId);
+        // Máy cũ biết mình bị thay (hiện "Video đang mở ở thiết bị khác").
+        hangup.GetProperty("payload").GetProperty("reason").GetString().ShouldBe("displaced");
+
+        // Tín hiệu của gia sư chỉ tới thiết bị mới; tín hiệu từ thiết bị cũ bị bỏ.
+        await tutor.Connection.InvokeAsync(
+            "SendSignal",
+            id,
+            new { type = "offer", payload = new { sdp = "v=0 offer" } },
+            Ct
+        );
+        (await phone2.WaitForAsync(RealtimeEventNames.SignalReceived))
+            .GetProperty("type")
+            .GetString()
+            .ShouldBe("offer");
+        await phone1.ShouldNotReceiveAsync(RealtimeEventNames.SignalReceived);
+        await phone1.Connection.InvokeAsync(
+            "SendSignal",
+            id,
+            new { type = "answer", payload = new { sdp = "v=0 stale" } },
+            Ct
+        );
+        await tutor.ShouldNotReceiveAsync(RealtimeEventNames.SignalReceived);
+
+        // Thiết bị mới rời ⇒ video trả về thiết bị cũ: gia sư bỏ phiên cũ rồi được báo PeerJoined để gọi lại.
+        await phone2.Connection.InvokeAsync("LeaveSession", id, Ct);
+        (await tutor.WaitForAsync(RealtimeEventNames.SignalReceived))
+            .GetProperty("type")
+            .GetString()
+            .ShouldBe("hangup");
+        (await tutor.WaitForAsync(RealtimeEventNames.PeerJoined))
+            .GetProperty("userId")
+            .GetGuid()
+            .ShouldBe(lesson.Student);
+        await tutor.ShouldNotReceiveAsync(RealtimeEventNames.PeerLeft);
+        await tutor.Connection.InvokeAsync(
+            "SendSignal",
+            id,
+            new { type = "offer", payload = new { sdp = "v=0 again" } },
+            Ct
+        );
+        (await phone1.WaitForAsync(RealtimeEventNames.SignalReceived))
+            .GetProperty("payload")
+            .GetProperty("sdp")
+            .GetString()
+            .ShouldBe("v=0 again");
+    }
+
+    [Fact]
+    public async Task BreakTimer_TutorSets_WholeRoomSynced_LateJoinerGetsIt_StudentForbidden()
+    {
+        var lesson = await LessonAsync();
+        MoveTo(lesson.Session, TimeSpan.FromMinutes(1));
+        var id = lesson.Session.Id;
+        await using var tutor = await HubAsync(_s.TutorToken());
+        await using var student = await HubAsync(_s.StudentToken(lesson.Student));
+        var joined = await JoinAsync(tutor, id);
+        joined.GetProperty("breakTimer").GetProperty("running").GetBoolean().ShouldBeFalse();
+        await JoinAsync(student, id);
+
+        var set = await tutor.Connection.InvokeAsync<JsonElement>(
+            "SetBreakTimer",
+            id,
+            new { studyMinutes = 25, breakMinutes = 5 },
+            Ct
+        );
+        set.GetProperty("running").GetBoolean().ShouldBeTrue();
+        set.GetProperty("revision").GetInt64().ShouldBe(1);
+        var pushed = await student.WaitForAsync(RealtimeEventNames.BreakTimerChanged);
+        pushed.GetProperty("studyMinutes").GetInt32().ShouldBe(25);
+        pushed.GetProperty("breakMinutes").GetInt32().ShouldBe(5);
+        pushed.GetProperty("setByUserId").GetGuid().ShouldBe(_s.Tutor.UserId);
+        pushed.TryGetProperty("serverNow", out _).ShouldBeTrue();
+        // Người gọi cũng nhận (mọi thiết bị của gia sư đồng bộ).
+        await tutor.WaitForAsync(RealtimeEventNames.BreakTimerChanged);
+
+        // Thiết bị vào sau nhận trạng thái đồng hồ trong JoinSession.
+        await using var laptop = await HubAsync(_s.StudentToken(lesson.Student));
+        (await JoinAsync(laptop, id))
+            .GetProperty("breakTimer")
+            .GetProperty("running")
+            .GetBoolean()
+            .ShouldBeTrue();
+
+        await ShouldFailAsync(
+            () => student.Connection.InvokeAsync("StopBreakTimer", id, Ct),
+            "classroom.tutor_only"
+        );
+        await ShouldFailAsync(
+            () =>
+                tutor.Connection.InvokeAsync(
+                    "SetBreakTimer",
+                    id,
+                    new { studyMinutes = 0, breakMinutes = 5 },
+                    Ct
+                ),
+            "validation_failed"
+        );
+
+        // Thiếu tham số không được hiểu thành "dừng".
+        await ShouldFailAsync(
+            () => tutor.Connection.InvokeAsync("SetBreakTimer", id, (object?)null, Ct),
+            "validation_failed"
+        );
+
+        await tutor.Connection.InvokeAsync<JsonElement>("StopBreakTimer", id, Ct);
+        (await student.WaitForAsync(RealtimeEventNames.BreakTimerChanged))
+            .GetProperty("running")
+            .GetBoolean()
+            .ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Reaction_StudentToTutor_NotEchoed_TutorOnlyLowersHand()
+    {
+        var lesson = await LessonAsync();
+        MoveTo(lesson.Session, TimeSpan.FromMinutes(1));
+        var id = lesson.Session.Id;
+        await using var tutor = await HubAsync(_s.TutorToken());
+        await using var student = await HubAsync(_s.StudentToken(lesson.Student));
+        await JoinAsync(tutor, id);
+        await JoinAsync(student, id);
+
+        await student.Connection.InvokeAsync("SendReaction", id, "raise_hand", Ct);
+        var got = await tutor.WaitForAsync(RealtimeEventNames.ReactionReceived);
+        got.GetProperty("kind").GetString().ShouldBe("raise_hand");
+        got.GetProperty("fromUserId").GetGuid().ShouldBe(lesson.Student);
+        await student.ShouldNotReceiveAsync(RealtimeEventNames.ReactionReceived);
+
+        await tutor.Connection.InvokeAsync("SendReaction", id, "lower_hand", Ct);
+        (await student.WaitForAsync(RealtimeEventNames.ReactionReceived))
+            .GetProperty("kind")
+            .GetString()
+            .ShouldBe("lower_hand");
+        await ShouldFailAsync(
+            () => tutor.Connection.InvokeAsync("SendReaction", id, "understood", Ct),
+            "classroom.reaction_not_allowed"
+        );
+        await ShouldFailAsync(
+            () => student.Connection.InvokeAsync("SendReaction", id, "bomb", Ct),
+            "validation_failed"
+        );
+    }
+
+    [Fact]
     public async Task InvalidStrokesAndSignals_Rejected_RateLimited()
     {
         var lesson = await LessonAsync();

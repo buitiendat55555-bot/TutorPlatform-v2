@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Auth.Common;
 using TutorPlatform.Application.Bookings.Actions;
 using TutorPlatform.Application.Common.Behaviors;
@@ -47,6 +48,17 @@ public static class DependencyInjection
         services.AddScoped<Classroom.ClassroomRoomGuard>();
         services.AddSingleton<Classroom.IWhiteboardStore, Classroom.WhiteboardStore>();
         services.AddSingleton<Classroom.ClassroomRateLimiter>();
+        services.AddSingleton<Classroom.ILiveQuizStore, Classroom.LiveQuizStore>();
+        services.AddSingleton<Classroom.IGuestInviteStore, Classroom.GuestInviteStore>();
+        services.AddScoped<Classroom.GuestInviteGuard>();
+        services.AddSingleton<Classroom.IClassroomQnaStore, Classroom.ClassroomQnaStore>();
+        services.AddScoped<Classroom.ClassroomQnaService>();
+        services.AddSingleton<Classroom.IClassroomPollStore, Classroom.ClassroomPollStore>();
+        services.AddScoped<Classroom.ClassroomPollService>();
+        services.AddScoped<Classroom.ClassroomQnaActorResolver>();
+        services.AddScoped<Classroom.GuestQnaActorResolver>();
+        services.TryAddSingleton<Classroom.ILectureChunkChannel, Classroom.LectureChunkChannel>();
+        services.AddScoped<Classroom.LectureExcerpts>();
         services.AddSingleton<Classroom.ClassroomAvailabilityCache>();
         services.AddScoped<
             Classroom.IClassroomAvailability,
@@ -70,9 +82,16 @@ public static class DependencyInjection
         services.AddScoped<Ai.Documents.DocumentAccess>();
         services.AddScoped<Ai.Rag.RagService>();
         services.AddScoped<Ai.Structured.StructuredGenerator>();
+        services.AddScoped<Ai.Homework.HomeworkHintsGenerator>();
         services.AddScoped<Ai.Study.SessionSourceCollector>();
         services.AddScoped<Ai.Study.StudyAccess>();
         services.AddScoped<Ai.Study.StudyContentService>();
+        services.AddScoped<Ai.Study.SessionReviewBuilder>();
+        services.AddScoped<Ai.Study.SessionReviewJobRunner>();
+        // Bài ôn chạy nền (Đợt 8): hàng đợi + trạng thái việc trong bộ nhớ (một instance, mất khi khởi động lại).
+        services.TryAddSingleton<Ai.Study.SessionReviewJobs>();
+        services.TryAddSingleton<Ai.Homework.HomeworkProgressStore>();
+        services.TryAddSingleton<Ai.Study.AutoSummaryBackoff>();
         services.AddScoped<Ai.Matching.NeedFilterExtractor>();
         services.AddScoped<Assignments.IAssignmentAiGrader, Assignments.AssignmentAiGrader>();
 

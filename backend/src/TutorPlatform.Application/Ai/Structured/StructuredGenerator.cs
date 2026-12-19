@@ -9,13 +9,18 @@ namespace TutorPlatform.Application.Ai.Structured;
 
 /// <summary>
 /// Mô tả một đầu ra có cấu trúc: tên + JSON Schema gửi cho model (<c>ChatResponseFormat.ForJsonSchema</c>, Ollama nhận qua
-/// <c>format</c>) và hàm kiểm tra nghiệp vụ trả danh sách lỗi (rỗng = hợp lệ).
+/// <c>format</c>) và hàm kiểm tra nghiệp vụ trả danh sách lỗi (rỗng = hợp lệ). <c>MaxRetries</c> (nếu có) hạ số lần thử lại của
+/// riêng spec (không vượt <see cref="StructuredGenerator.MaxRetries"/>): lượt lập mô hình của gợi ý bài tập chỉ thử lại 1 lần vì đã có
+/// đường lui.
 /// </summary>
 public sealed record StructuredSpec<T>(
     string Name,
     string Description,
     JsonElement Schema,
-    Func<T, IReadOnlyList<string>> Validate
+    Func<T, IReadOnlyList<string>> Validate,
+    int? MaxOutputTokens = null,
+    int? MaxRetries = null,
+    Func<T, T>? Repair = null
 )
     where T : class { }
 
@@ -52,7 +57,7 @@ public sealed record StructuredResult<T>(
 /// <summary>
 /// Sinh JSON có schema: gọi model (không stream) → bóc JSON → parse → kiểm tra. Lỗi parse/kiểm ⇒ thử lại tối đa
 /// <see cref="MaxRetries"/> lần, mỗi lần kèm lỗi cụ thể trong tin bổ sung; vẫn lỗi ⇒ 502 <c>ai.invalid_output</c>. Trường thừa
-/// trong JSON bị bỏ qua. Mất kết nối ⇒ báo ngắt mạch + 503; quá hạn ⇒ 503 <c>ai.timeout</c>; client huỷ ⇒ ném
+/// trong JSON bị bỏ qua. <see cref="StructuredSpec{T}.MaxOutputTokens"/> (nếu có) hạ trần token của riêng spec đó. Mất kết nối ⇒ báo ngắt mạch + 503; quá hạn ⇒ 503 <c>ai.timeout</c>; client huỷ ⇒ ném
 /// <see cref="OperationCanceledException"/>. Không bao giờ log nội dung (chỉ số lần thử, mã lỗi, token).
 /// </summary>
 public sealed partial class StructuredGenerator(
@@ -71,6 +76,9 @@ public sealed partial class StructuredGenerator(
     /// <summary>Lỗi kiểm tra của lần thử gần nhất bị từ chối (đường dẫn trường + thông điệp cố định, không có nội dung do model sinh) — chẩn đoán cho eval và log.</summary>
     public IReadOnlyList<string> LastErrors { get; private set; } = [];
 
+    /// <summary>Văn bản model trả ở lần bị loại gần nhất (chẩn đoán/eval; không ghi log vì có thể chứa nội dung học viên).</summary>
+    public string LastRejectedText { get; private set; } = string.Empty;
+
     private const int MaxEchoChars = 2500;
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -81,7 +89,8 @@ public sealed partial class StructuredGenerator(
     public async Task<Result<StructuredResult<T>>> GenerateAsync<T>(
         IReadOnlyList<ChatMessage> messages,
         StructuredSpec<T> spec,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        string? modelId = null
     )
         where T : class
     {
@@ -92,8 +101,14 @@ public sealed partial class StructuredGenerator(
         var conversation = new List<ChatMessage>(messages);
         var options = new ChatOptions
         {
+            // null = model mặc định của client (AI:ChatModel); gợi ý bài tập ở chế độ demo nhanh đặt model 3B.
+            ModelId = modelId,
             Temperature = (float)Math.Min(settings.Temperature, 0.2),
-            MaxOutputTokens = settings.StructuredMaxOutputTokens,
+            // Trần riêng của spec (vd. gợi ý bài tập 1200): một lượt model lặp vô hạn không ăn hết thời gian của các lượt thử lại.
+            MaxOutputTokens = Math.Min(
+                spec.MaxOutputTokens ?? settings.StructuredMaxOutputTokens,
+                settings.StructuredMaxOutputTokens
+            ),
             ResponseFormat = ChatResponseFormat.ForJsonSchema(
                 spec.Schema,
                 spec.Name,
@@ -101,11 +116,12 @@ public sealed partial class StructuredGenerator(
             ),
         };
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        deadline.CancelAfter(settings.RequestTimeout * (MaxRetries + 1));
+        var maxRetries = Math.Clamp(spec.MaxRetries ?? MaxRetries, 0, MaxRetries);
+        deadline.CancelAfter(settings.RequestTimeout * (maxRetries + 1));
 
         int inputTokens = 0,
             outputTokens = 0;
-        for (var attempt = 1; attempt <= MaxRetries + 1; attempt++)
+        for (var attempt = 1; attempt <= maxRetries + 1; attempt++)
         {
             ChatResponse response;
             try
@@ -153,8 +169,9 @@ public sealed partial class StructuredGenerator(
             }
 
             LastErrors = errors;
+            LastRejectedText = text;
             Log.Rejected(logger, spec.Name, attempt, errors.Count);
-            if (attempt > MaxRetries)
+            if (attempt > maxRetries)
             {
                 break;
             }
@@ -195,7 +212,19 @@ public sealed partial class StructuredGenerator(
             return (null, ["JSON rỗng."]);
         }
 
-        return (value, [.. spec.Validate(value)]);
+        var errors = spec.Validate(value);
+        // Sửa nhẹ (vd. bỏ thẻ trùng): model nhỏ hay lặp; bỏ phần lặp mà vẫn qua kiểm thì nhận, khỏi gọi lại model.
+        // Bản sửa không qua kiểm thì giữ lỗi của bản gốc — phản hồi cụ thể hơn cho lần soạn lại.
+        if (errors.Count > 0 && spec.Repair is not null)
+        {
+            var repaired = spec.Repair(value);
+            if (spec.Validate(repaired).Count == 0)
+            {
+                return (repaired, []);
+            }
+        }
+
+        return (value, [.. errors]);
     }
 
     private static string Feedback(List<string> errors) =>
@@ -213,7 +242,8 @@ public sealed partial class StructuredGenerator(
 
         var start = text.IndexOf('{', StringComparison.Ordinal);
         var end = text.LastIndexOf('}');
-        return start >= 0 && end > start ? text[start..(end + 1)] : null;
+        // Sửa LaTeX quên nhân đôi dấu gạch chéo ngược (frac thành form-feed, Delta làm parse lỗi) trước khi parse.
+        return start >= 0 && end > start ? JsonLatexRepair.Repair(text[start..(end + 1)]) : null;
     }
 
     private static partial class Log

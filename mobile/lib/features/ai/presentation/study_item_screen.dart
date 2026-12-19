@@ -59,7 +59,7 @@ class StudyItemScreen extends ConsumerWidget {
               QuizView(item: it),
             StudyItemKind.flashcards
                 when (it.flashcards?.cards.isNotEmpty ?? false) =>
-              FlashcardView(deck: it.flashcards!),
+              FlashcardView(deck: it.flashcards!, deckId: it.id),
             StudyItemKind.summary when it.summary != null => SummaryView(
               summary: it.summary!,
             ),

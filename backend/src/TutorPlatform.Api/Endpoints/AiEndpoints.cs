@@ -4,6 +4,7 @@ using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application.Ai.Chat;
 using TutorPlatform.Application.Ai.Conversations;
 using TutorPlatform.Application.Ai.Documents;
+using TutorPlatform.Application.Ai.Homework;
 using TutorPlatform.Application.Ai.Speech;
 using TutorPlatform.Application.Ai.Status;
 using TutorPlatform.Application.Common.Paging;
@@ -22,8 +23,13 @@ public sealed record RenameAiConversationRequest(string? Title);
 public sealed record SendAiMessageRequest(
     string? Content,
     AiMode? Mode,
-    IReadOnlyList<Guid>? DocumentIds = null
+    IReadOnlyList<Guid>? DocumentIds = null,
+    Guid? LectureSessionId = null
 );
+
+/// <summary>Body xin gợi ý bài tập: đề bài đã đọc từ ảnh (người dùng xem/sửa) hoặc tự gõ.</summary>
+/// <summary>Body xin gợi ý bài tập; <c>progressId</c> (Đợt 10, tuỳ chọn) để đọc tiến trình qua GET /homework/hints/progress/{id}.</summary>
+public sealed record HomeworkHintsRequest(string? Problem, Guid? ProgressId = null);
 
 /// <summary>Body tạo ghi chú học tập.</summary>
 public sealed record CreateAiNoteRequest(string? Title, string? Text, Guid? BookingId);
@@ -199,7 +205,8 @@ public sealed class AiEndpoints : IEndpointGroup
                             id,
                             request.Content ?? string.Empty,
                             request.Mode,
-                            request.DocumentIds
+                            request.DocumentIds,
+                            request.LectureSessionId
                         ),
                         ct
                     );
@@ -226,6 +233,7 @@ public sealed class AiEndpoints : IEndpointGroup
 
         MapDocuments(group);
         MapTranscriptions(group);
+        MapHomework(group);
     }
 
     private static void MapTranscriptions(RouteGroupBuilder group) =>
@@ -274,6 +282,93 @@ public sealed class AiEndpoints : IEndpointGroup
             .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+    private static void MapHomework(RouteGroupBuilder group)
+    {
+        group
+            .MapPost(
+                "/homework/read",
+                async (IFormFile? image, ISender sender, CancellationToken ct) =>
+                {
+                    var bytes = ReadOnlyMemory<byte>.Empty;
+                    if (image is { Length: > 0 })
+                    {
+                        // Ảnh chỉ nằm trong bộ nhớ (đã bị chặn bởi giới hạn thân yêu cầu): không lưu file tạm.
+                        var buffer = new byte[image.Length];
+                        await using (var content = image.OpenReadStream())
+                        {
+                            await content.ReadExactlyAsync(buffer, ct);
+                        }
+
+                        bytes = buffer;
+                    }
+
+                    return (
+                        await sender.Send(new ReadHomeworkPhotoCommand(bytes), ct)
+                    ).ToHttpResult();
+                }
+            )
+            // Xác thực bằng Bearer header, không cookie => không có CSRF.
+            .DisableAntiforgery()
+            .WithMaxRequestBodySize(RequestBodyLimit.AiHomeworkImageMaxBodyBytes)
+            .RequireRateLimiting(RateLimiting.AiTranscribePolicy)
+            .WithName("ReadHomeworkPhoto")
+            .WithSummary(
+                "Đọc đề bài từ ảnh chụp bằng model thị giác cục bộ (multipart: image JPG/PNG/WebP, <= 6 MB). Trả { problem, durationMs }"
+                    + " để người dùng xem/sửa rồi mới xin gợi ý. Không lưu ảnh. Sai ảnh => 400 ai.image_invalid; ảnh không có đề =>"
+                    + " 400 ai.homework_no_problem; chưa có model đọc ảnh => 503 ai.vision_unavailable (client cho gõ đề). Hạn mức transcribe."
+            )
+            .Accepts<IFormFile>("multipart/form-data")
+            .Produces<HomeworkPhotoDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        group
+            .MapPost(
+                "/homework/hints",
+                async (HomeworkHintsRequest request, ISender sender, CancellationToken ct) =>
+                    (
+                        await sender.Send(
+                            new GetHomeworkHintsCommand(request.Problem, request.ProgressId),
+                            ct
+                        )
+                    ).ToHttpResult()
+            )
+            .WithMaxRequestBodySize(16 * 1024)
+            .RequireRateLimiting(RateLimiting.AiGeneratePolicy)
+            .WithName("GetHomeworkHints")
+            .WithSummary(
+                "Gợi ý giải bài tập từng bước (problem 8-2000 ký tự): { problem, steps[{ title, hint }], answer, durationMs }. Client mở"
+                    + " từng bước (Gợi ý tiếp), đáp án hiện sau cùng. Không lưu. Chậm (vài chục giây). Hạn mức generate."
+            )
+            .Produces<HomeworkHintsDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status502BadGateway)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        group
+            .MapGet(
+                "/homework/hints/progress/{id:guid}",
+                async (Guid id, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(new GetHomeworkProgressQuery(id), ct)).ToHttpResult()
+            )
+            .WithName("GetHomeworkHintsProgress")
+            .WithSummary(
+                "Tiến trình xin gợi ý (Đợt 10): stage Queued|Planning|Verifying|Writing|Done|Failed, elapsedMs, stageElapsedMs, fastMode."
+                    + " App gửi progressId trong POST /homework/hints rồi đọc ở đây. Của người khác/hết hạn => 404 ai.homework_progress_not_found."
+            )
+            .Produces<HomeworkProgressDto>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+    }
 
     private static void MapDocuments(RouteGroupBuilder group)
     {

@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/core/auth/app_role.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/segment_label.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 extension AppRoleLabel on AppRole {
@@ -30,7 +32,6 @@ class RoleSwitcher extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: AppSpacing.md),
         Text(
           l10n.accountSwitchRole,
           style: Theme.of(context).textTheme.labelLarge,
@@ -40,7 +41,7 @@ class RoleSwitcher extends ConsumerWidget {
           showSelectedIcon: false,
           segments: [
             for (final role in auth.roles)
-              ButtonSegment(value: role, label: Text(role.label(l10n))),
+              ButtonSegment(value: role, label: SegmentLabel(role.label(l10n))),
           ],
           selected: {auth.activeRole},
           onSelectionChanged: (selection) async {
@@ -50,6 +51,52 @@ class RoleSwitcher extends ConsumerWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+/// Nhãn vai trò đang dùng (Đợt 12): viên bo tròn có icon, đọc là
+/// "Đang dùng vai trò …" cho trình đọc màn hình.
+class RoleChip extends StatelessWidget {
+  const new({required this.label, super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      label: context.l10n.accountCurrentRole(label),
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.primary.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm + 2,
+            vertical: AppSpacing.xs,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.xs,
+            children: [
+              Icon(AppIcons.graduationCap, size: 16, color: scheme.primary),
+              Flexible(
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

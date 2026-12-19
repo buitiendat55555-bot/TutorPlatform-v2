@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using TutorPlatform.Application.Admin.Finance;
 using TutorPlatform.Application.Bookings.Abstractions;
 using TutorPlatform.Application.Chat.Abstractions;
+using TutorPlatform.Application.Classroom;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Realtime;
 using TutorPlatform.Application.Ledger;
@@ -83,6 +84,10 @@ public static class DependencyInjection
         services.AddScoped<IUserAvatars, UserAvatars>();
         services.AddScoped<ITutorProfileRepository, TutorProfileRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
+        services.AddScoped<
+            TutorPlatform.Application.GroupClasses.IGroupClassRepository,
+            GroupClassRepository
+        >();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<TutorPlatform.Application.Coupons.ICouponRepository, CouponRepository>();
         services.AddScoped<ILedgerService, LedgerService>();
@@ -110,6 +115,15 @@ public static class DependencyInjection
             QuizBattleSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );
         services.AddHostedService<ClassroomSettingsCheck>();
+        services.AddScoped<TutorPlatform.Application.Classroom.IGuestInviteRepository, GuestInviteRepository>();
+        services.AddHostedService<GuestInviteRestorer>();
+        services.AddHostedService<FocusSettingsCheck>();
+        services.TryAddSingleton(sp =>
+            FocusSettingsFactory.Create(
+                sp.GetRequiredService<IConfiguration>(),
+                sp.GetService<Microsoft.Extensions.Hosting.IHostEnvironment>()
+            )
+        );
         services.AddPayments();
         services.TryAddSingleton(sp =>
             BookingSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
@@ -125,6 +139,11 @@ public static class DependencyInjection
             )
             .ValidateOnStart();
         services.AddHostedService<BookingMaintenanceWorker>();
+        // Hàng đợi khúc lời giảng dùng chung với Application (TryAdd: dựng riêng tầng Infrastructure vẫn đủ phụ thuộc).
+        services.TryAddSingleton<ILectureChunkChannel, LectureChunkChannel>();
+        services.AddHostedService<LectureTranscriptionWorker>();
+        services.TryAddSingleton<Application.Ai.Study.SessionReviewJobs>();
+        services.AddHostedService<SessionReviewWorker>();
 
         services.AddOptions<FileStorageOptions>().BindConfiguration(FileStorageOptions.SectionName);
         services.AddStorage();

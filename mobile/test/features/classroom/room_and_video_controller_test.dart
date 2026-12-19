@@ -509,6 +509,82 @@ void main() {
       },
     );
 
+    test('đối phương đổi thiết bị giữ video: hangup rồi offer của thiết bị mới '
+        '⇒ dựng phiên mới và trả lời', () async {
+      // Mỗi phiên một cổng WebRTC mới như thật (cổng cũ đã đóng).
+      final ports = <FakePeerPort>[];
+      final out = <OutgoingSignal>[];
+      final call = VideoCallController(
+        polite: false,
+        iceServers: const [],
+        portFactory: (_) async {
+          final p = FakePeerPort();
+          ports.add(p);
+          return p;
+        },
+        sendSignal: out.add,
+      );
+      await call.setPeerPresent(present: true);
+      await call.handleSignal(const SignalMessage(type: SignalType.hangup));
+      expect(call.hasSession, isFalse);
+      expect(call.hungUp, isFalse);
+      expect(ports.single.closed, isTrue);
+      await call.handleSignal(
+        const SignalMessage(
+          type: SignalType.offer,
+          payload: {
+            'description': {'type': 'offer', 'sdp': 'moi'},
+          },
+        ),
+      );
+      expect(ports, hasLength(2));
+      expect(ports.last.closed, isFalse);
+      expect(call.hasSession, isTrue);
+      expect(out.map((s) => s.type), contains(SignalType.answer));
+      call.dispose();
+    });
+
+    test('bị thiết bị khác của mình thay video: hangup displaced ⇒ cờ, '
+        'offer mới ⇒ hết cờ', () async {
+      final call = make();
+      await call.setPeerPresent(present: true);
+      await call.handleSignal(
+        const SignalMessage(
+          type: SignalType.hangup,
+          payload: {'reason': 'displaced'},
+        ),
+      );
+      expect(call.displaced, isTrue);
+      expect(call.hasSession, isFalse);
+      // Đối phương dừng video thường (không lý do) ⇒ không phải bị thay.
+      final other = make();
+      await other.setPeerPresent(present: true);
+      await other.handleSignal(const SignalMessage(type: SignalType.hangup));
+      expect(other.displaced, isFalse);
+      other.dispose();
+      await call.handleSignal(
+        const SignalMessage(
+          type: SignalType.offer,
+          payload: {
+            'description': {'type': 'offer', 'sdp': 's'},
+          },
+        ),
+      );
+      expect(call.displaced, isFalse);
+      call.dispose();
+    });
+
+    test('video trả về thiết bị cũ: hangup rồi PeerJoined (vẫn có mặt) '
+        '⇒ tự dựng phiên mới để gọi lại', () async {
+      final call = make();
+      await call.setPeerPresent(present: true);
+      await call.handleSignal(const SignalMessage(type: SignalType.hangup));
+      await call.setPeerPresent(present: true);
+      expect(created, 2);
+      expect(call.hasSession, isTrue);
+      call.dispose();
+    });
+
     test('callAgain dựng lại phiên', () async {
       final call = make();
       await call.setPeerPresent(present: true);
@@ -524,12 +600,15 @@ void main() {
         unawaited(call.setPeerPresent(present: true));
         async.flushMicrotasks();
         port.onConnectionState!(PeerState.disconnected);
+        expect(call.videoReconnecting, isTrue, reason: 'Đợt 10: báo ngay');
         async.elapse(const Duration(seconds: 19));
         expect(call.videoLost, isFalse);
         async.elapse(const Duration(seconds: 2));
         expect(call.videoLost, isTrue);
+        expect(call.videoReconnecting, isFalse, reason: 'đã thành mất hình');
         port.onConnectionState!(PeerState.connected);
         expect(call.videoLost, isFalse);
+        expect(call.videoReconnecting, isFalse);
         call.dispose();
       });
     });

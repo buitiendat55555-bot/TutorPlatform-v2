@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/app/router.dart';
 import 'package:tutorplatform/core/auth/app_role.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
+import 'package:tutorplatform/features/gamification/data/badge_seen_store.dart';
 import 'package:tutorplatform/features/gamification/data/dto/gamification_me.dart';
 import 'package:tutorplatform/features/notifications/data/dto/notification.dart';
 import 'package:tutorplatform/features/notifications/domain/notification_target.dart';
@@ -274,6 +275,87 @@ void main() {
       ]);
       await pumpFrames(tester);
       expect(calls.length, 2);
+    });
+  });
+
+  group('Mở khoá huy hiệu (Đợt 17)', () {
+    test(
+      'newlyEarned: lần đầu (null) không có gì; chỉ lấy đã đạt mà chưa thấy',
+      () {
+        final badges = GamificationMe.fromJson(_me()).badges;
+        String code(GamificationBadge b) => b.code;
+        bool earned(GamificationBadge b) => b.earned;
+        expect(
+          newlyEarned(badges, seen: null, code: code, earned: earned),
+          isEmpty,
+        );
+        expect(
+          newlyEarned(badges, seen: {}, code: code, earned: earned).map(code),
+          ['first-session'],
+        );
+        expect(
+          newlyEarned(
+            badges,
+            seen: {'first-session'},
+            code: code,
+            earned: earned,
+          ),
+          isEmpty,
+        );
+      },
+    );
+
+    testWidgets('lần đầu mở màn: ghi nhớ huy hiệu đã có, không chúc mừng', (
+      tester,
+    ) async {
+      final backend = _backend();
+      await pumpApp(tester, backend: backend, location: '/thanh-tich');
+      expect(find.text('Mở khoá huy hiệu mới!'), findsNothing);
+      expect(backend.badgeSeenStore.value, {'first-session'});
+    });
+
+    testWidgets('huy hiệu mới ⇒ hộp chúc mừng một lần, "Tuyệt!" đóng', (
+      tester,
+    ) async {
+      final backend = _backend()..badgeSeenStore.value = {'old-badge'};
+      await pumpApp(tester, backend: backend, location: '/thanh-tich');
+      expect(find.text('Mở khoá huy hiệu mới!'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Mở khoá huy hiệu Buổi học đầu tiên'),
+        findsOneWidget,
+      );
+      expect(backend.badgeSeenStore.value, {'old-badge', 'first-session'});
+      await tester.tap(find.text('Tuyệt!'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mở khoá huy hiệu mới!'), findsNothing);
+      expect(find.text('Đạt ngày 05/01/2030'), findsOneWidget);
+    });
+
+    testWidgets('nhiều huy hiệu mới ⇒ hiện cái đầu + "và n huy hiệu khác"', (
+      tester,
+    ) async {
+      Map<String, Object?> badge(String code, String name) => {
+        'code': code,
+        'name': name,
+        'description': 'Mô tả $name.',
+        'earned': true,
+        'awardedAt': '2030-01-05T10:00:00Z',
+      };
+      final backend = _backend(
+        me: _me(
+          badges: [
+            badge('a', 'Chăm chỉ'),
+            badge('b', 'Tập trung'),
+            badge('c', 'Ham hỏi'),
+          ],
+        ),
+      )..badgeSeenStore.value = {};
+      await pumpApp(tester, backend: backend, location: '/thanh-tich');
+      expect(find.text('Mô tả Chăm chỉ.'), findsNWidgets(2));
+      expect(
+        find.text('và 2 huy hiệu khác — xem trong lưới bên dưới.'),
+        findsOneWidget,
+      );
     });
   });
 }

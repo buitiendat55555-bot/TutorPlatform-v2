@@ -78,6 +78,22 @@ public sealed class FinanceEndpoints : IEndpointGroup
 
         finance
             .MapGet(
+                "/trend",
+                async (DateOnly? from, DateOnly? to, ISender sender, CancellationToken ct) =>
+                    (await sender.Send(new GetFinanceTrendQuery(from, to), ct)).ToHttpResult()
+            )
+            .WithName("AdminFinanceTrend")
+            .WithSummary(
+                "Xu hướng tài chính theo ngày giờ VN (mặc định 30 ngày tới hôm nay, tối đa 90 ngày) cho biểu đồ: tiền "
+                    + "vào qua cổng, đã giải ngân cho gia sư, phí nền tảng; ngày không có giao dịch trả 0."
+            )
+            .Produces<FinanceTrendDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        finance
+            .MapGet(
                 "/integrity",
                 async (ISender sender, CancellationToken ct) =>
                     (await sender.Send(new CheckLedgerIntegrityQuery(), ct)).ToHttpResult()

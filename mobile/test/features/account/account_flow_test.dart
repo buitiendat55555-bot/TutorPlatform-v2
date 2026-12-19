@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/auth/app_role.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/features/account/presentation/account_screen.dart';
+import 'package:tutorplatform/features/account/presentation/widgets/role_switcher.dart';
 
 import '../../support/fake_http.dart';
 import '../../support/pump_app.dart';
@@ -58,8 +60,17 @@ void main() {
       );
 
       expect(find.text('Nguyễn Minh Anh'), findsOneWidget);
-      expect(find.text('minh@vidu.vn'), findsOneWidget);
-      expect(find.text('Đang dùng vai trò Học viên'), findsOneWidget);
+      // Đợt 17: email hiển thị có ký tự ngắt dòng vô hình (breakableEmail).
+      expect(find.text(breakableEmail('minh@vidu.vn')), findsOneWidget);
+      // Đợt 12: vai trò là nhãn trong đầu trang, không phải thẻ như ô nhập.
+      expect(
+        find.descendant(
+          of: find.byType(RoleChip),
+          matching: find.text('Học viên'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(RoleSwitcher), findsNothing);
       expect(find.text('Đổi vai trò'), findsNothing);
     });
 
@@ -67,6 +78,9 @@ void main() {
       final backend = _signedIn(['Student']);
       final c = await pumpApp(tester, backend: backend, location: '/tai-khoan');
 
+      // Trang tài khoản dài hơn màn hình (thêm mục Lớp học nhóm): cuộn tới nút.
+      await tester.ensureVisible(find.text('Đăng xuất'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Đăng xuất'));
       await tester.pumpAndSettle();
 

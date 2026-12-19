@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/network/api_client.dart';
+import 'package:tutorplatform/features/auth/presentation/widgets/auth_layout.dart';
 
 import '../../support/fake_http.dart';
 import '../../support/pump_app.dart';
@@ -30,6 +31,26 @@ void main() {
 
       expect(currentLocation(c), '/dang-nhap?next=%2Fvi');
       expect(find.text('Đăng nhập'), findsWidgets);
+    });
+
+    testWidgets('Đợt 12: tờ giấy form chạm đáy màn hình, không lỗi viền', (
+      tester,
+    ) async {
+      await pumpApp(tester, backend: TestBackend(), location: '/dang-nhap');
+      expect(tester.takeException(), isNull);
+      final sheet = tester.widget<DecoratedBox>(
+        find.byKey(AuthLayout.sheetKey),
+      );
+      final border = (sheet.decoration as BoxDecoration).border! as Border;
+      // Không còn mép dưới cắt ngang; nền màn = màu tờ giấy nên tờ giấy
+      // liền tới đáy màn hình.
+      expect(border.bottom, BorderSide.none);
+      expect(border.left, BorderSide.none);
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(
+        scaffold.backgroundColor,
+        (sheet.decoration as BoxDecoration).color,
+      );
     });
 
     testWidgets('validate email và mật khẩu trước khi gọi mạng', (

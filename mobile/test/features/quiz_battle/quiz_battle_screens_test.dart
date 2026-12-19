@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/clock/now.dart';
+import 'package:tutorplatform/core/format/pretty_math.dart';
 import 'package:tutorplatform/features/gamification/presentation/widgets/recent_xp_list.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
@@ -481,7 +482,7 @@ void main() {
       rig.emit('QuestionStarted', questionJson());
       await _pumpAfter(tester);
 
-      expect(find.text('2 + 3 bằng bao nhiêu?'), findsOneWidget);
+      expect(find.text(prettyMath('2 + 3 bằng bao nhiêu?')), findsOneWidget);
       expect(find.text('Câu 1/5'), findsOneWidget);
       for (final label in ['4', '5', '6', '7']) {
         expect(
@@ -692,7 +693,7 @@ void main() {
       rig.emit('QuestionStarted', questionJson());
       await _pumpAfter(tester);
       expect(tester.takeException(), isNull);
-      expect(find.text('2 + 3 bằng bao nhiêu?'), findsOneWidget);
+      expect(find.text(prettyMath('2 + 3 bằng bao nhiêu?')), findsOneWidget);
     });
   });
 

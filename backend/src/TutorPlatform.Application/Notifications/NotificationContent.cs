@@ -109,6 +109,26 @@ public static class NotificationContent
                     Text(args.DocumentTitle, string.Empty)
                 )
             ),
+            NotificationType.GroupClassCancelled => (
+                Messages.NotificationGroupClassCancelledTitle,
+                F(Messages.NotificationGroupClassCancelledBody, subject, time)
+            ),
+            NotificationType.LectureSummaryReady => (
+                Messages.NotificationLectureSummaryTitle,
+                F(Messages.NotificationLectureSummaryBody, Text(args.SubjectName, string.Empty))
+            ),
+            NotificationType.SessionReviewReady => (
+                Messages.NotificationSessionReviewReadyTitle,
+                F(Messages.NotificationSessionReviewReadyBody, Text(args.SubjectName, string.Empty))
+            ),
+            NotificationType.SessionReviewFailed => (
+                Messages.NotificationSessionReviewFailedTitle,
+                F(
+                    Messages.NotificationSessionReviewFailedBody,
+                    Text(args.SubjectName, string.Empty),
+                    Text(args.Reason, string.Empty)
+                )
+            ),
             NotificationType.DocumentFailed => (
                 Messages.NotificationDocumentFailedTitle,
                 F(Messages.NotificationDocumentFailedBody, Text(args.DocumentTitle, string.Empty))

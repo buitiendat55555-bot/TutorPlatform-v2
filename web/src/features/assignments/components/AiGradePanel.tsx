@@ -57,7 +57,7 @@ export function AiGradePanel({ assignment: a }: { assignment: Assignment }) {
             className="flex items-baseline gap-2 text-foreground tabular-nums"
           >
             <span className="text-sm text-muted-foreground">{t.scoreLabel}</span>
-            <span className="font-serif text-3xl font-semibold">{formatDecimal(score)}</span>
+            <span className="font-display text-3xl font-extrabold">{formatDecimal(score)}</span>
             <span className="text-sm text-muted-foreground">{format(t.scoreOutOf, { max })}</span>
           </p>
           {a.aiFeedback && (

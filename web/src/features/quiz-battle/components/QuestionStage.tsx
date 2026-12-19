@@ -107,7 +107,7 @@ export function QuestionStage({
             total: Number(question.total),
           })}
         </p>
-        <h2 className="max-w-[60ch] font-serif text-2xl leading-snug font-semibold text-foreground md:text-3xl">
+        <h2 className="max-w-[60ch] font-display text-2xl leading-snug font-extrabold text-foreground md:text-3xl">
           {question.text}
         </h2>
         {!revealed && <Timer question={question} offsetMs={offsetMs} />}

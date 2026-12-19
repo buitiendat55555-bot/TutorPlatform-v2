@@ -61,11 +61,13 @@ void main() {
 
       expect(find.text('Toán'), findsWidgets);
       expect(find.text('Vật lý'), findsOneWidget);
+      // Khách thấy lời mời đăng nhập (ngay dưới dải đầu).
+      expect(find.text('Đăng nhập'), findsOneWidget);
+      // Đợt 11: gia sư nổi bật nằm dưới thẻ trợ giảng và lối tắt.
+      await _scrollTo(tester, find.text('Nguyễn Thị Hoa'));
       expect(find.text('Nguyễn Thị Hoa'), findsOneWidget);
       expect(queries.single['sort'], 'rating');
       expect(queries.single['pageSize'], 4);
-      // Khách thấy lời mời đăng nhập.
-      expect(find.text('Đăng nhập'), findsOneWidget);
     });
 
     testWidgets('lỗi tải gia sư nổi bật ⇒ nút Thử lại', (tester) async {
@@ -254,6 +256,14 @@ void main() {
       await _scrollTo(tester, find.text('Dạy rất dễ hiểu #24'));
       expect(find.text('Dạy rất dễ hiểu #20'), findsOneWidget);
       expect(find.text('Xem thêm đánh giá'), findsNothing);
+    });
+
+    testWidgets('Đợt 12: Giới thiệu nằm sát dưới nút Nhắn tin', (tester) async {
+      await pumpApp(tester, backend: profile(), location: '/gia-su/t-1');
+      final chat = tester.getRect(find.text('Nhắn tin'));
+      final about = tester.getRect(find.text('Giới thiệu'));
+      // Trước Đợt 12: khoảng trống ~70 dp (lề dưới đầu trang + xxl).
+      expect(about.top - chat.bottom, lessThan(48));
     });
 
     testWidgets('bio chứa <script> hiển thị nguyên chữ', (tester) async {

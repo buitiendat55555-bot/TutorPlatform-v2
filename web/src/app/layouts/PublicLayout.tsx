@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 
 import { Brand } from '@/app/layouts/Brand'
+import { PageTransition } from '@/app/layouts/PageTransition'
 import { MAIN_ID, SkipLink } from '@/app/layouts/SkipLink'
 import { HOME_BY_ROLE } from '@/app/navigation'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -204,7 +205,9 @@ export function PublicLayout() {
       <SkipLink />
       <PublicHeader />
       <main id={MAIN_ID} tabIndex={-1} className="flex-1 outline-none">
-        <Outlet />
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </main>
       <PublicFooter />
     </div>

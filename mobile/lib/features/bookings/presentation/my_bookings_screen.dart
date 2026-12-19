@@ -7,6 +7,7 @@ import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/paged_list_view.dart';
+import 'package:tutorplatform/core/widgets/scroll_hint_tab_bar.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
@@ -49,16 +50,18 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
       appBar: AppBar(
         title: Text(l10n.bookingsTitle),
         actions: const [NotificationBell()],
-        bottom: TabBar(
-          controller: _tabs,
-          isScrollable: true,
-          labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          tabs: [
-            Tab(text: l10n.bookingsTabUpcoming),
-            Tab(text: l10n.bookingsTabPending),
-            Tab(text: l10n.bookingsTabCompleted),
-            Tab(text: l10n.bookingsTabCancelled),
-          ],
+        bottom: ScrollHintTabBar(
+          tabBar: TabBar(
+            controller: _tabs,
+            isScrollable: true,
+            labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            tabs: [
+              Tab(text: l10n.bookingsTabUpcoming),
+              Tab(text: l10n.bookingsTabPending),
+              Tab(text: l10n.bookingsTabCompleted),
+              Tab(text: l10n.bookingsTabCancelled),
+            ],
+          ),
         ),
       ),
       body: SafeArea(

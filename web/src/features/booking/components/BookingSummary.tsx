@@ -66,7 +66,7 @@ export function BookingSummary({
       <div className="flex items-center gap-3">
         <Avatar id={tutorId} src={tutorAvatarUrl} size="sm" className="size-12" />
         <div className="min-w-0">
-          <p className="truncate font-serif text-lg font-semibold text-foreground">{tutorName}</p>
+          <p className="truncate font-display text-lg font-bold text-foreground">{tutorName}</p>
           {details.length > 0 && (
             <p className="text-sm text-muted-foreground">{details.join(' · ')}</p>
           )}
@@ -110,7 +110,7 @@ export function BookingSummary({
           )}
         >
           <span className="font-medium">{discount > 0 ? c.payable : t.total}</span>
-          <Money value={total - discount} className="font-serif text-2xl font-semibold" />
+          <Money value={total - discount} className="font-display text-2xl font-extrabold" />
         </p>
       </div>
       <p className="text-xs text-muted-foreground">

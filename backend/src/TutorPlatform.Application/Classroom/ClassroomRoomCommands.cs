@@ -103,8 +103,26 @@ public sealed class SweepExpiredClassroomsCommandHandler(ClassroomSweeper sweepe
     ) => await sweeper.SweepAsync(cancellationToken);
 }
 
-/// <summary>Vào phòng: kết quả có <see cref="PeerJoined"/> khi đây là kết nối đầu tiên của người này trong phòng.</summary>
-public sealed record JoinClassroomResult(PeerJoinedDto? PeerJoined);
+/// <summary>
+/// Vào phòng: kết quả có <see cref="PeerJoined"/> khi đây là kết nối đầu tiên của người này trong phòng; có
+/// <see cref="Handoff"/> khi người này đã có kết nối khác (thiết bị thứ hai) — video chuyển sang kết nối mới.
+/// </summary>
+public sealed record JoinClassroomResult(PeerJoinedDto? PeerJoined, MediaHandoff? Handoff = null);
+
+/// <summary>
+/// Video của một người (<see cref="Peer"/>) chuyển sang kết nối khác của chính họ — vào thêm thiết bị, hoặc thiết bị giữ video
+/// rời phòng trong khi còn thiết bị khác. Hub gửi <c>hangup</c> "từ" người này tới kết nối giữ video của đối phương
+/// (<see cref="CounterpartConnectionIds"/>) để họ bỏ phiên WebRTC cũ; kết nối bị thay (<see cref="DisplacedConnectionId"/>)
+/// nhận <c>hangup</c> "từ" từng người trong <see cref="DisplacedPeerIds"/> (lớp nhóm: mỗi người một phiên mesh). <see cref="AnnounceRejoin"/> ⇒ gửi thêm <c>PeerJoined</c> cho đối
+/// phương để họ chủ động gọi lại (thiết bị nhận lại video đang không có phiên nên không tự gọi).
+/// </summary>
+public sealed record MediaHandoff(
+    PeerJoinedDto Peer,
+    IReadOnlyList<string> CounterpartConnectionIds,
+    string? DisplacedConnectionId = null,
+    IReadOnlyList<Guid>? DisplacedPeerIds = null,
+    bool AnnounceRejoin = false
+);
 
 /// <summary>
 /// <c>JoinSession</c>: học viên/gia sư của booking <c>Confirmed</c>, buổi <c>Scheduled</c>, trong cửa sổ
@@ -185,6 +203,7 @@ public sealed class JoinClassroomCommandHandler(
                 break;
         }
 
+        store.RememberTutor(session.SessionId, session.TutorUserId);
         if (joined.NeedsSeed)
         {
             // Phòng được tạo lại mà chưa nạp (vừa bị gỡ giữa HasRoom và Join): nạp ảnh chụp, lần nạp đầu thắng.
@@ -194,11 +213,27 @@ public sealed class JoinClassroomCommandHandler(
             );
         }
 
-        return new JoinClassroomResult(
-            joined.FirstConnectionOfUser
-                ? new PeerJoinedDto(session.SessionId, userId, participant.FullName)
-                : null
-        );
+        var peer = new PeerJoinedDto(session.SessionId, userId, participant.FullName);
+        if (joined.FirstConnectionOfUser)
+        {
+            return new JoinClassroomResult(peer);
+        }
+
+        // Tính tuyến trong một lần giữ khoá; kết nối đã bị thiết bị vào sau thay ngay (vào gần như đồng thời) ⇒ không handoff,
+        // thiết bị vào sau tự làm handoff của nó.
+        return
+            joined.Status == JoinRoomStatus.Joined
+            && store.MediaRouteOf(session.SessionId, command.ConnectionId) is { } route
+            ? new JoinClassroomResult(
+                null,
+                new MediaHandoff(
+                    peer,
+                    route.CounterpartConnections,
+                    route.PreviousConnection,
+                    route.CounterpartUserIds
+                )
+            )
+            : new JoinClassroomResult(null);
     }
 }
 
@@ -225,14 +260,28 @@ public sealed class GetClassroomStateQueryHandler(
             || membership.UserId != currentUser.UserId
                 ? ClassroomErrors.NotJoined
             : time.GetUtcNow() > membership.JoinUntil ? ClassroomErrors.OutsideWindow
-            : store.GetState(query.SessionId) is { } state ? state
+            : store.GetState(query.SessionId) is { } state
+                ? state with
+                {
+                    BreakTimer = BreakTimerDto.From(
+                        query.SessionId,
+                        store.BreakTimerOf(query.SessionId),
+                        time.GetUtcNow(),
+                        store.BreakTimerRevisionOf(query.SessionId)
+                    ),
+                    LectureRecording = store.LectureRecordingOf(query.SessionId),
+                }
             : ClassroomErrors.NotJoined;
         return ValueTask.FromResult(result);
     }
 }
 
 /// <summary>Kết quả rời phòng: <see cref="SessionId"/> <c>null</c> nếu kết nối không ở phòng nào.</summary>
-public sealed record LeaveClassroomResult(Guid? SessionId, PeerLeftDto? PeerLeft);
+public sealed record LeaveClassroomResult(
+    Guid? SessionId,
+    PeerLeftDto? PeerLeft,
+    MediaHandoff? MediaMoved = null
+);
 
 /// <summary>
 /// <c>LeaveSession</c> / ngắt kết nối: rời phòng của kết nối (có <see cref="SessionId"/> thì phải khớp). Người cuối rời ⇒
@@ -295,7 +344,15 @@ public sealed class LeaveClassroomCommandHandler(
 
         return new LeaveClassroomResult(
             sessionId,
-            left.UserStillPresent ? null : new PeerLeftDto(sessionId, left.Membership.UserId)
+            left.UserStillPresent ? null : new PeerLeftDto(sessionId, left.Membership.UserId),
+            left.MediaMovedFor is { } moved
+            && store.MediaRouteOfUser(sessionId, moved.UserId) is { } route
+                ? new MediaHandoff(
+                    new PeerJoinedDto(sessionId, moved.UserId, moved.FullName),
+                    route.CounterpartConnections,
+                    AnnounceRejoin: true
+                )
+                : null
         );
     }
 }
@@ -528,12 +585,17 @@ public sealed record SignalDelivery(
     SignalReceivedDto Signal
 );
 
-/// <summary><c>SendSignal</c>: chuyển offer/answer/ice/hangup chỉ tới đối phương của booking trong cùng phòng.</summary>
+/// <summary>
+/// <c>SendSignal</c>: chuyển offer/answer/ice/hangup chỉ tới kết nối giữ video của đối phương trong cùng phòng. Mỗi người
+/// chỉ một kết nối giữ video (kết nối vào gần nhất): tín hiệu từ thiết bị cũ bị bỏ (không lỗi) để hai thiết bị của cùng
+/// một người không giành nhau một phiên WebRTC.
+/// </summary>
 public sealed record SendSignalCommand(
     Guid SessionId,
     string ConnectionId,
     string? Type,
-    JsonElement Payload
+    JsonElement Payload,
+    Guid? ToUserId = null
 ) : ICommand<Result<SignalDelivery>>;
 
 public sealed class SendSignalCommandValidator : AbstractValidator<SendSignalCommand>
@@ -562,7 +624,9 @@ public sealed class SendSignalCommandHandler(ClassroomRoomGuard guard, IWhiteboa
         );
         return member.IsSuccess
             ? new SignalDelivery(
-                store.PeerConnections(command.SessionId, member.Value.UserId),
+                command.ToUserId is { } to
+                    ? store.SignalRecipientsTo(command.SessionId, command.ConnectionId, to)
+                    : store.SignalRecipients(command.SessionId, command.ConnectionId),
                 new SignalReceivedDto(
                     command.SessionId,
                     member.Value.UserId,

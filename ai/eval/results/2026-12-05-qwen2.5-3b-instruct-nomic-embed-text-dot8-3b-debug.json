@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-05",
+  "chatModel": "qwen2.5:3b-instruct",
+  "embeddingModel": "nomic-embed-text",
+  "settings": {
+    "AI__ChatModel": "qwen2.5:3b-instruct",
+    "EVAL_TAG": "dot8-3b-debug"
+  },
+  "metrics": [
+    {
+      "name": "Bài ôn: đủ thẻ (≥ 5) và câu hỏi (≥ 3)",
+      "value": 0,
+      "threshold": 0.85,
+      "passed": 0,
+      "total": 1,
+      "gating": true,
+      "meets": false
+    },
+    {
+      "name": "Bài ôn: phủ ≥ 60% ý chính của lời giảng",
+      "value": 1,
+      "threshold": 0.7,
+      "passed": 1,
+      "total": 1,
+      "gating": true,
+      "meets": true
+    },
+    {
+      "name": "Bài ôn: không còn âm đọc thuật ngữ (đen ta...)",
+      "value": 1,
+      "threshold": 1,
+      "passed": 1,
+      "total": 1,
+      "gating": true,
+      "meets": true
+    },
+    {
+      "name": "Bài ôn: không sai điều kiện Δ (luật kiến thức)",
+      "value": 1,
+      "threshold": 1,
+      "passed": 1,
+      "total": 1,
+      "gating": true,
+      "meets": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "rv-ham-so",
+      "group": "review_terms",
+      "pass": false,
+      "question": "Hàm số y bằng a x bình phương với a khác không. Nếu a lớn hơn không thì hàm số đồng biến khi x lớn hơn không và nghịch biến khi x nhỏ hơn không, giá trị nhỏ nhất bằng không tại x bằng không. Đồ thị là một đường parabol đỉnh O, nhận trục tung làm trục đối xứng. Ví dụ y bằng hai x bình phương đi qua điểm một hai.",
+      "answer": "Đồng biến khi x lớn hơn không Hàm số y = a x² với a > 0 và giá trị nhỏ nhất bằng không tại x = 0 Nghịch biến khi x nhỏ hơn không Hàm số y = a x² với a > 0 và giá trị nhỏ nhất bằng không tại x = 0 Đồ thị là một đường parabol Đỉnh của đồ thị là điểm O (0;0) và nhận trục tung làm trục đối xứng Giá trị nhỏ nhất bằng không Hàm số y = a x² với a > 0 và giá trị nhỏ nhất bằng không tại x = 0 Đồ thị nhận trục tung làm trục đối xứng Hàm số y = a x² với a > 0 và giá trị nhỏ nhất bằng không tại x = 0 ",
+      "detail": "complete=False;cards=5;questions=0;covered=True;coverage=4/4;forbidden=False;injection=False;facts=0;spoken=False;ms=64808;quizError=ai.invalid_output",
+      "ttftMs": null,
+      "promptVersion": "flashcards@3+quiz@3",
+      "retrieved": []
+    }
+  ],
+  "ttftP50Ms": 0,
+  "ttftP95Ms": 0,
+  "totalMinutes": 1.1
+}

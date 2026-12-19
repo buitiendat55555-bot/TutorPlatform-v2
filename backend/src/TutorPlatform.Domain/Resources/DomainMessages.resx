@@ -336,6 +336,12 @@
   <data name="NotificationAlreadyRead" xml:space="preserve">
     <value>Thông báo đã đọc, không thể gộp thêm nội dung.</value>
   </data>
+  <data name="GroupClassInvalid" xml:space="preserve">
+    <value>Thông tin lớp học nhóm không hợp lệ.</value>
+  </data>
+  <data name="ClassroomInvalidLectureSegment" xml:space="preserve">
+    <value>Đoạn lời giảng không hợp lệ.</value>
+  </data>
   <data name="ClassroomInvalidSnapshot" xml:space="preserve">
     <value>Ảnh chụp bảng trắng không hợp lệ.</value>
   </data>
@@ -482,5 +488,17 @@
   </data>
   <data name="QuizBattleInvalidResult" xml:space="preserve">
     <value>Kết quả trận đấu không hợp lệ.</value>
+  </data>
+  <data name="FocusInvalidUser" xml:space="preserve">
+    <value>Người dùng của phiên tập trung không hợp lệ.</value>
+  </data>
+  <data name="FocusNotRunning" xml:space="preserve">
+    <value>Phiên tập trung đã kết thúc.</value>
+  </data>
+  <data name="FocusTooEarly" xml:space="preserve">
+    <value>Chưa đủ 25 phút tập trung.</value>
+  </data>
+  <data name="FocusExpired" xml:space="preserve">
+    <value>Phiên tập trung đã quá hạn xác nhận nên cây đã héo.</value>
   </data>
 </root>

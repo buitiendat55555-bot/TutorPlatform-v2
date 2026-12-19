@@ -187,10 +187,11 @@ describe('usePeerConnection', () => {
   function setup(active: boolean) {
     const pcs: FakePc[] = []
     const hook = renderHook(
-      (props: { active: boolean }) =>
+      (props: { active: boolean; epoch?: number }) =>
         usePeerConnection({
           sessionId: 's1',
           active: props.active,
+          epoch: props.epoch,
           polite: true,
           iceServers: [],
           localStream: null,
@@ -200,7 +201,7 @@ describe('usePeerConnection', () => {
             return pc as unknown as RTCPeerConnection
           },
         }),
-      { initialProps: { active } },
+      { initialProps: { active } as { active: boolean; epoch?: number } },
     )
     return { ...hook, pcs }
   }
@@ -223,6 +224,15 @@ describe('usePeerConnection', () => {
     expect(pcs[0]!.closed).toBe(true)
   })
 
+  it('epoch đổi khi đang active (đối phương đổi thiết bị giữ video) ⇒ đóng phiên cũ, dựng phiên mới', () => {
+    const { pcs, rerender } = setup(true)
+    expect(pcs).toHaveLength(1)
+    rerender({ active: true, epoch: 1 })
+    expect(pcs).toHaveLength(2)
+    expect(pcs[0]!.closed).toBe(true)
+    expect(pcs[1]!.closed).toBe(false)
+  })
+
   it('offer mở phiên; unmount ⇒ đóng cả phiên tạo từ offer khi chưa "active"', async () => {
     const { result, pcs, unmount } = setup(false)
     await act(() =>
@@ -231,5 +241,28 @@ describe('usePeerConnection', () => {
     expect(pcs).toHaveLength(1)
     unmount()
     expect(pcs[0]!.closed).toBe(true)
+  })
+})
+
+describe('usePeerConnection — thiết bị bị thay video', () => {
+  it('hangup lý do displaced ⇒ displaced; offer mới ⇒ hết', async () => {
+    const { result } = renderHook(() =>
+      usePeerConnection({
+        sessionId: 's1',
+        active: true,
+        polite: true,
+        iceServers: [],
+        localStream: null,
+        createConnection: () => new FakePc() as unknown as RTCPeerConnection,
+      }),
+    )
+    await act(() => result.current.handleSignal('hangup', { reason: 'displaced' }))
+    expect(result.current.displaced).toBe(true)
+    await act(() => result.current.handleSignal('hangup', null))
+    expect(result.current.displaced).toBe(true)
+    await act(() =>
+      result.current.handleSignal('offer', { description: { type: 'offer', sdp: 'x' } }),
+    )
+    expect(result.current.displaced).toBe(false)
   })
 })

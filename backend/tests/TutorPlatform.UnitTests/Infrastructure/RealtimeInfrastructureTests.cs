@@ -16,6 +16,7 @@ public class RealtimeContractTests
             { RealtimeHub.Notifications, typeof(INotificationHubClient) },
             { RealtimeHub.Classroom, typeof(IClassroomHubClient) },
             { RealtimeHub.QuizBattle, typeof(IQuizBattleHubClient) },
+            { RealtimeHub.ClassroomGuest, typeof(IGuestClassroomHubClient) },
         };
 
     private static IEnumerable<RealtimeEvent> AllEvents() =>

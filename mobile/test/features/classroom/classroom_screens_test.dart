@@ -39,6 +39,11 @@ void main() {
       expect(find.text('Sảnh phòng học'), findsOneWidget);
       expect(find.text('Toán · Nguyễn Thị Hoa'), findsOneWidget);
       expect(find.text('Phòng học đã mở'), findsOneWidget);
+      // Đợt 6: tiêu đề không còn đứng trơ trọi, có một dòng hướng dẫn.
+      expect(
+        find.textContaining('Bấm Vào lớp khi bạn sẵn sàng'),
+        findsOneWidget,
+      );
       expect(find.textContaining('video:local'), findsOneWidget);
       expect(h.gateway.requests, 0);
       expect(find.text('Cho phép'), findsNothing);
@@ -248,6 +253,24 @@ void main() {
       );
       expect(h.wakelockOff, greaterThanOrEqualTo(1));
     });
+
+    testApp(
+      'Đợt 10: rớt mạng ⇒ biểu ngữ đang nối lại; có mạng ⇒ "Đã kết nối lại"',
+      (tester) async {
+        final h = ClassroomHarness();
+        await _open(tester, h);
+        await _enter(tester);
+        h.hub.dropToReconnecting();
+        await pumpFrames(tester, 10);
+        expect(find.textContaining('Mạng chập chờn'), findsOneWidget);
+
+        h.hub.reconnectSucceeded();
+        await pumpFrames(tester, 10);
+        expect(find.textContaining('Mạng chập chờn'), findsNothing);
+        expect(find.text('Đã kết nối lại lớp học.'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 4));
+      },
+    );
 
     testApp('JoinSession trả classroom.outside_window ⇒ màn đã kết thúc', (
       tester,

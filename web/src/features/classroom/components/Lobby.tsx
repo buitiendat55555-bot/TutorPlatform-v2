@@ -80,12 +80,12 @@ export function Lobby({
         )}
         {canJoin ? (
           <>
-            <h1 className="text-3xl font-semibold">{t.ready}</h1>
+            <h1 className="text-3xl font-extrabold">{t.ready}</h1>
             <p className="text-muted-foreground">{t.readyBody}</p>
           </>
         ) : (
           <>
-            <h1 className="text-3xl font-semibold">
+            <h1 className="text-3xl font-extrabold">
               {format(t.opensAt, {
                 time: `${formatTime(canJoinFrom)} ${formatShortDay(canJoinFrom)}`,
               })}

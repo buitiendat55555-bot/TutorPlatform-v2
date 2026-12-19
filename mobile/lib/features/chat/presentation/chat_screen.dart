@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
@@ -185,6 +186,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               Composer(
                 counterpartName: name,
                 onSend: (text, file) {
+                  unawaited(HapticFeedback.lightImpact());
                   ref
                       .read(chatThreadProvider(_id).notifier)
                       .send(text: text, file: file);

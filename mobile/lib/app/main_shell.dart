@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/core/auth/app_role.dart';
@@ -7,6 +10,7 @@ import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
 import 'package:tutorplatform/core/realtime/hub_providers.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
+import 'package:tutorplatform/core/theme/app_transitions.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Thứ tự nhánh của `StatefulShellRoute` trong router.
@@ -75,6 +79,7 @@ class MainShell extends ConsumerWidget {
             l10n.navWallet,
             l10n.navAccount,
           ];
+    // [học viên, gia sư]; mục đang chọn dùng bản tô đặc (Đợt 11).
     const icons = [
       [AppIcons.compass, AppIcons.chalkboardTeacher],
       [AppIcons.calendarBlank, AppIcons.calendarBlank],
@@ -82,25 +87,39 @@ class MainShell extends ConsumerWidget {
       [AppIcons.wallet, AppIcons.wallet],
       [AppIcons.userCircle, AppIcons.userCircle],
     ];
+    const selectedIcons = [
+      [AppIcons.compassFill, AppIcons.chalkboardTeacherFill],
+      [AppIcons.calendarBlankFill, AppIcons.calendarBlankFill],
+      [AppIcons.chatCircleFill, AppIcons.chatCircleFill],
+      [AppIcons.walletFill, AppIcons.walletFill],
+      [AppIcons.userCircleFill, AppIcons.userCircleFill],
+    ];
 
     final selected = branches.indexOf(navigationShell.currentIndex);
     return Scaffold(
-      body: navigationShell,
+      body: TabFadeThrough(
+        index: navigationShell.currentIndex,
+        child: navigationShell,
+      ),
       bottomNavigationBar: MediaQuery.withClampedTextScaling(
         // Nhãn tab dài "Khám phá"/"Tài khoản" vỡ ở 360 dp với chữ 1.3x.
         maxScaleFactor: 1.1,
         child: NavigationBar(
-          height: 64,
+          height: 68,
           selectedIndex: selected < 0 ? 0 : selected,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          onDestinationSelected: (i) => navigationShell.goBranch(
-            branches[i],
-            initialLocation: branches[i] == navigationShell.currentIndex,
-          ),
+          onDestinationSelected: (i) {
+            unawaited(HapticFeedback.selectionClick());
+            navigationShell.goBranch(
+              branches[i],
+              initialLocation: branches[i] == navigationShell.currentIndex,
+            );
+          },
           destinations: [
             for (var i = 0; i < branches.length; i++)
               NavigationDestination(
                 icon: Icon(icons[i][isTutor ? 1 : 0]),
+                selectedIcon: Icon(selectedIcons[i][isTutor ? 1 : 0]),
                 label: labels[i],
               ),
           ],

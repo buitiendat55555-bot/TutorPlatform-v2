@@ -55,4 +55,4 @@ fi
 read -r -p 'Áp migration lên Neon thật? Gõ "neon" để tiếp tục: ' ans
 [[ "$ans" == "neon" ]] || { echo "Đã huỷ."; exit 1; }
 docker run --rm tutorplatform-migrate --connection "$conn"
-echo "Xong. Kiểm: __EFMigrationsHistory có thêm 6 migration (AddGamification ... AddDeviceTokens)."
+echo "Xong. Kiểm: dòng cuối của __EFMigrationsHistory là migration mới nhất trong backend/src/TutorPlatform.Infrastructure/Persistence/Migrations (xem docs/KE-HOACH-GOP-MAIN.md)."

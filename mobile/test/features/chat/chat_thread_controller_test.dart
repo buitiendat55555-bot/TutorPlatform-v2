@@ -6,20 +6,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/features/chat/domain/pending.dart';
 import 'package:tutorplatform/features/chat/presentation/chat_thread_controller.dart';
 
 import '../../support/fake_http.dart';
 import '../../support/fixtures.dart';
 import '../../support/test_backend.dart';
 
+/// Đợt 12: chờ theo ĐIỀU KIỆN thay vì số mili giây cố định. Trước đây test
+/// chờ 10–20 ms (và 50 vòng microtask cho đăng nhập): máy tải nặng (chạy cả
+/// bộ test song song) chưa kịp xong chuỗi dio + interceptor ⇒ lỗi chập chờn.
+Future<void> _until(
+  bool Function() done, {
+  String reason = 'điều kiện',
+  Duration timeout = const Duration(seconds: 10),
+}) async {
+  final sw = Stopwatch()..start();
+  while (!done()) {
+    if (sw.elapsed > timeout) fail('Quá ${timeout.inSeconds}s chờ $reason');
+    await Future<void>.delayed(const Duration(milliseconds: 2));
+  }
+}
+
 Future<ProviderContainer> _signedIn(TestBackend backend) async {
   final c = ProviderContainer(overrides: backend.overrides);
   addTearDown(c.dispose);
   c.read(authControllerProvider);
-  for (var i = 0; i < 50; i++) {
-    await Future<void>.delayed(Duration.zero);
-    if (c.read(authControllerProvider) is AuthAuthenticated) break;
-  }
+  await _until(
+    () => c.read(authControllerProvider) is AuthAuthenticated,
+    reason: 'đăng nhập',
+  );
   return c;
 }
 
@@ -40,9 +56,9 @@ TestBackend _backend({
     ),
   )
   ..on('POST /api/conversations/c-1/messages', (o) async {
-    await beforeSend?.call();
     final body = o.data as Map;
     sentIds?.add(body['clientMessageId'] as String);
+    await beforeSend?.call();
     return jsonBody(
       messageJson(
         id: 'srv-1',
@@ -81,11 +97,65 @@ void main() {
       expect(c.exists(chatThreadProvider('c-1')), isTrue);
 
       gate.complete();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-
-      expect(sent, hasLength(1));
       // Gửi xong ⇒ giải phóng.
-      expect(c.exists(chatThreadProvider('c-1')), isFalse);
+      await _until(
+        () => !c.exists(chatThreadProvider('c-1')),
+        reason: 'giải phóng notifier sau khi gửi',
+      );
+      expect(sent, hasLength(1));
+    },
+  );
+
+  test(
+    'Đợt 10: tin báo lỗi nhưng máy chủ đã lưu ⇒ tải lại bỏ bong bóng lỗi',
+    () async {
+      var saved = false;
+      final sent = <String>[];
+      final backend = _backend(
+        page: (_) => messagePageJson([
+          messageJson(id: 'm-1', content: 'a'),
+          if (saved)
+            messageJson(
+              id: 'srv-1',
+              senderId: testUserId,
+              content: 'xin chào',
+              clientMessageId: sent.single,
+              sentAt: '2030-01-07T11:00:00Z',
+            ),
+        ]),
+        sentIds: sent,
+        beforeSend: () async {
+          // Máy chủ lưu xong nhưng phản hồi mất giữa đường.
+          saved = true;
+          throw Exception('mất kết nối');
+        },
+      );
+      final c = await _signedIn(backend);
+      c.listen(chatThreadProvider('c-1'), (_, _) {});
+      await c.read(chatThreadProvider('c-1').future);
+      final notifier = c.read(chatThreadProvider('c-1').notifier)
+        ..send(text: 'xin chào');
+      await _until(
+        () =>
+            c
+                .read(chatThreadProvider('c-1'))
+                .value
+                ?.pending
+                .firstOrNull
+                ?.status ==
+            PendingStatus.failed,
+        reason: 'bong bóng báo lỗi',
+      );
+      expect(
+        c.read(chatThreadProvider('c-1')).requireValue.pending.single.status,
+        PendingStatus.failed,
+      );
+
+      await notifier.refresh();
+
+      final s = c.read(chatThreadProvider('c-1')).requireValue;
+      expect(s.pending, isEmpty);
+      expect(s.messages.map((m) => m.id), contains('srv-1'));
     },
   );
 

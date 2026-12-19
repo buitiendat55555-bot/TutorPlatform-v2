@@ -49,7 +49,12 @@ public sealed class GetClassroomSessionQueryHandler(
         }
 
         var meetingUrl = session.MeetingUrl;
-        if (meetingUrl is null && settings.FallbackMeetingBaseUrl is { } baseUrl)
+        // Lớp nhóm không có booking để lưu link dự phòng (Jitsi) — chỉ dùng phòng WebRTC mesh.
+        if (
+            meetingUrl is null
+            && !session.IsGroup
+            && settings.FallbackMeetingBaseUrl is { } baseUrl
+        )
         {
             meetingUrl = await AssignMeetingUrlAsync(session, baseUrl, cancellationToken);
         }
@@ -63,7 +68,7 @@ public sealed class GetClassroomSessionQueryHandler(
             session.SubjectName,
             session.StartsAt,
             session.EndsAt,
-            userId == session.StudentId ? Roles.Student : Roles.Tutor,
+            userId == session.TutorUserId ? Roles.Tutor : Roles.Student,
             new ClassroomCounterpartDto(
                 counterpartId,
                 names.GetValueOrDefault(counterpartId, string.Empty)
@@ -72,7 +77,16 @@ public sealed class GetClassroomSessionQueryHandler(
             meetingUrl,
             settings.JoinFrom(session.StartsAt),
             settings.JoinUntil(session.EndsAt),
-            access.IsWithinWindow(session, now)
+            access.IsWithinWindow(session, now),
+            session.IsGroup,
+            session.GroupTitle,
+            session.Capacity,
+            [
+                .. session.Members.Select(id => new ClassroomParticipantDto(
+                    id,
+                    names.GetValueOrDefault(id, string.Empty)
+                )),
+            ]
         );
     }
 

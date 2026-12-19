@@ -13,6 +13,21 @@ public enum ClassroomEventKind
 
     /// <summary>Lưu ảnh chụp / xoá bảng (mỗi lần ghi CSDL).</summary>
     Persist = 2,
+
+    /// <summary>Điều khiển lớp (đồng hồ giải lao).</summary>
+    Control = 3,
+
+    /// <summary>Thả cảm xúc nhanh.</summary>
+    Reaction = 4,
+
+    /// <summary>Tải khúc lời giảng.</summary>
+    Lecture = 5,
+
+    /// <summary>Kiểm tra nhanh: trả lời / lấy trạng thái — tách khỏi thả cảm xúc để bấm cảm xúc không làm trượt câu trả lời (Đợt 9).</summary>
+    LiveQuiz = 6,
+
+    /// <summary>Hỏi đáp (gửi/thích/đánh dấu) — Đợt 17.</summary>
+    Qna = 7,
 }
 
 /// <summary>
@@ -27,6 +42,21 @@ public sealed class ClassroomRateLimiter(ClassroomSettings settings, TimeProvide
     /// <summary>Số mục được giữ trước khi dọn các cửa sổ đã cũ (chặn rò bộ nhớ).</summary>
     private const int CompactThreshold = 10_000;
 
+    /// <summary>Đặt/dừng đồng hồ giải lao tối đa 2 lần/giây mỗi người mỗi phòng.</summary>
+    public const int ControlEventsPerSecond = 2;
+
+    /// <summary>Thả cảm xúc tối đa 3 lần/giây (chặn spam bay đầy màn hình gia sư).</summary>
+    public const int ReactionEventsPerSecond = 3;
+
+    /// <summary>Trả lời/lấy trạng thái kiểm tra nhanh tối đa 5 lần/giây (mỗi câu 1 lần trả lời + đồng bộ lại khi nối lại).</summary>
+    public const int LiveQuizEventsPerSecond = 5;
+
+    /// <summary>Hỏi đáp: thích/bỏ thích nhanh tối đa 4 lần/giây (gửi câu hỏi còn có khoảng chờ riêng 10 giây).</summary>
+    public const int QnaEventsPerSecond = 4;
+
+    /// <summary>Khoảng tối thiểu giữa hai khúc lời giảng (client cắt khúc 15 giây).</summary>
+    public static readonly TimeSpan LectureChunkInterval = TimeSpan.FromSeconds(3);
+
     private static readonly TimeSpan OneSecond = TimeSpan.FromSeconds(1);
 
     private readonly ConcurrentDictionary<(Guid, Guid, ClassroomEventKind), Window> _windows =
@@ -39,6 +69,11 @@ public sealed class ClassroomRateLimiter(ClassroomSettings settings, TimeProvide
             ClassroomEventKind.Draw => (settings.DrawEventsPerSecond, OneSecond),
             ClassroomEventKind.Signal => (settings.SignalEventsPerSecond, OneSecond),
             ClassroomEventKind.Persist => (1, settings.PersistInterval),
+            ClassroomEventKind.Control => (ControlEventsPerSecond, OneSecond),
+            ClassroomEventKind.Reaction => (ReactionEventsPerSecond, OneSecond),
+            ClassroomEventKind.Lecture => (1, LectureChunkInterval),
+            ClassroomEventKind.LiveQuiz => (LiveQuizEventsPerSecond, OneSecond),
+            ClassroomEventKind.Qna => (QnaEventsPerSecond, OneSecond),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
         var now = timeProvider.GetUtcNow();

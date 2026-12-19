@@ -61,7 +61,10 @@ class _Fixture {
     this.available = 1250000,
     this.withdrawals = const [],
     this.detail,
+    this.fullName = 'Nguyễn Minh Anh',
   });
+
+  String fullName;
 
   List<Map<String, Object?>> pending;
   List<Map<String, Object?>> confirmed;
@@ -75,7 +78,8 @@ class _Fixture {
 
   TestBackend build() {
     final b = TestBackend(refreshToken: 'rt', role: 'Tutor')
-      ..refreshHandler = ((o) => jsonBody(authJson(roles: ['Tutor'])))
+      ..refreshHandler = ((o) =>
+          jsonBody(authJson(roles: ['Tutor'], fullName: fullName)))
       ..on('GET /api/bookings', (o) {
         queries.add(o);
         final status = o.queryParameters['status']! as String;
@@ -176,11 +180,46 @@ void main() {
       expect(find.text('Xác nhận'), findsOneWidget);
       expect(find.text('Từ chối'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Buổi sắp tới'), 200);
-      expect(find.text('học viên Trần Văn Bình'), findsOneWidget);
+      expect(find.text('Học viên Trần Văn Bình'), findsOneWidget);
       // Tab theo vai trò gia sư.
       expect(find.text('Tổng quan'), findsWidgets);
       expect(find.text('Lịch dạy'), findsOneWidget);
       expect(find.text('Khám phá'), findsNothing);
+    });
+
+    testApp(
+      'Đợt 12: chào bằng tên; định kỳ chưa có số buổi; tên dài xuống dòng',
+      (tester) async {
+        const longName = 'Nguyễn Ngọc Khánh Linh';
+        final f = _Fixture(
+          pending: [
+            bookingSummaryJson(
+              status: 'Pending',
+              type: 'Recurring',
+              sessions: 0,
+              counterpart: longName,
+            ),
+          ],
+        );
+        await f.open(tester, '/gia-su-cua-toi');
+        // authJson mặc định: Nguyễn Minh Anh ⇒ chào bằng tên "Anh".
+        expect(find.textContaining('Chào Anh'), findsOneWidget);
+        expect(find.textContaining('Nguyễn Minh Anh'), findsNothing);
+        expect(find.textContaining('0 buổi'), findsNothing);
+        expect(find.textContaining('Định kỳ hằng tuần'), findsOneWidget);
+        // Font thử (Ahem) không đo được chỗ ngắt dòng thật: kiểm tra số dòng
+        // cho phép (trước Đợt 12 là 1 dòng + dấu …).
+        final name = tester.widget<Text>(find.text('Học viên $longName'));
+        expect(name.maxLines, greaterThanOrEqualTo(2));
+      },
+    );
+
+    testApp('Đợt 12: họ tên trống ⇒ lời chào không có dấu phẩy treo', (
+      tester,
+    ) async {
+      await _Fixture(fullName: '  ').open(tester, '/gia-su-cua-toi');
+      expect(find.text('Chào thầy cô,'), findsOneWidget);
+      expect(find.text('Chào ,'), findsNothing);
     });
 
     testApp('hồ sơ chờ duyệt / bị từ chối / chưa tạo', (tester) async {

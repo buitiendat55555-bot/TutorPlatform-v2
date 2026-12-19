@@ -1,0 +1,16 @@
+erDiagram
+    ledger_journals ||--|{ ledger_entries : "gồm"
+    ledger_accounts ||--o{ ledger_entries : "ghi vào"
+
+    ledger_journals {
+        uuid id PK
+        string type "Deposit, WalletPayment, Release, Refund, Withdrawal..."
+        timestamptz created_at
+    }
+    ledger_entries {
+        uuid id PK
+        uuid journal_id FK
+        uuid account_id FK
+        decimal amount "tổng trong journal = 0"
+        decimal balance_after
+    }

@@ -107,7 +107,7 @@ export function TutorProfilePage() {
                   <ShieldCheckIcon size={16} weight="fill" aria-hidden="true" />
                   {t.verified}
                 </p>
-                <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">
+                <h1 className="text-3xl font-extrabold text-foreground sm:text-4xl">
                   {tutor.fullName}
                 </h1>
                 <p className="text-lg text-muted-foreground">
@@ -119,7 +119,7 @@ export function TutorProfilePage() {
                 <p className="flex items-baseline gap-1 lg:hidden">
                   <Money
                     value={tutor.hourlyRate}
-                    className="font-serif text-2xl font-semibold text-foreground"
+                    className="font-display text-2xl font-extrabold text-foreground"
                   />
                   <span className="text-sm text-muted-foreground">{c.perHour}</span>
                 </p>
@@ -219,7 +219,7 @@ export function TutorProfilePage() {
                 <p className="mt-1 flex items-baseline gap-1.5">
                   <Money
                     value={tutor.hourlyRate}
-                    className="font-serif text-3xl font-semibold text-foreground"
+                    className="font-display text-3xl font-extrabold text-foreground"
                   />
                   <span className="text-sm text-muted-foreground">{c.perHour}</span>
                 </p>
@@ -244,7 +244,7 @@ export function TutorProfilePage() {
           <p className="flex min-w-0 items-baseline gap-1">
             <Money
               value={tutor.hourlyRate}
-              className="font-serif text-xl font-semibold text-foreground"
+              className="font-display text-xl font-extrabold text-foreground"
             />
             <span className="text-sm text-muted-foreground">{c.perHour}</span>
           </p>

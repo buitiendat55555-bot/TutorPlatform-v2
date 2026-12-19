@@ -68,6 +68,7 @@ Future<void> _checkout(
   TestBackend b, {
   FakeWebViewHost? web,
   DateTime Function()? now,
+  Uri? apiBase,
 }) async {
   await pumpApp(
     tester,
@@ -75,7 +76,7 @@ Future<void> _checkout(
     location: '/bookings/b-1/thanh-toan',
     settle: false,
     extra: [
-      paymentApiBaseProvider.overrideWithValue(_api),
+      paymentApiBaseProvider.overrideWithValue(apiBase ?? _api),
       ?web?.override,
       if (now != null) nowProvider.overrideWithValue(now),
     ],
@@ -120,6 +121,30 @@ void main() {
 
       expect(b.api.count('/api/bookings/b-1/payments'), 1);
       expect(web.loaded.toString(), contains('/api/payments/simulator'));
+    });
+
+    testApp('Đợt 13: máy ảo — URL giả lập "localhost" được mở qua host API', (
+      tester,
+    ) async {
+      final web = FakeWebViewHost();
+      final b = _backend(
+        paymentUrl:
+            'http://localhost:5081/api/payments/simulator?vnp_TxnRef=TXN1',
+      );
+      await _checkout(
+        tester,
+        b,
+        web: web,
+        apiBase: Uri.parse('http://10.0.2.2:5081'),
+      );
+
+      await tester.tap(find.text('Thanh toán 375.000 ₫'));
+      await pumpFrames(tester);
+
+      expect(
+        web.loaded.toString(),
+        'http://10.0.2.2:5081/api/payments/simulator?vnp_TxnRef=TXN1',
+      );
     });
 
     for (final bad in [

@@ -58,6 +58,19 @@ public sealed class FakeAiBehavior
 
     public int LastSpeechBytes { get; set; }
 
+    /// <summary>Câu mồi Whisper của lần chuyển giọng gần nhất (Đợt 15), để test kiểm lời giảng mang môn của buổi.</summary>
+    public string? LastSpeechPrompt { get; set; }
+
+    /// <summary>Chữ đọc được từ ảnh đề bài (bộ đọc ảnh giả).</summary>
+    public string ImageText { get; set; } = DefaultImageText;
+
+    /// <summary>Lỗi trả về khi đọc ảnh (vd. <c>ai.vision_unavailable</c>); <c>null</c> = đọc được.</summary>
+    public TutorPlatform.Application.Common.Results.Error? ImageError { get; set; }
+
+    public int ImageCalls { get; set; }
+
+    public const string DefaultImageText = "Bài 3. Giải phương trình: $2x^2 - 7x + 3 = 0$";
+
     /// <summary>Kết quả thăm dò giả lập.</summary>
     public bool Reachable { get; set; } = true;
 
@@ -67,6 +80,9 @@ public sealed class FakeAiBehavior
 
     /// <summary>Các tin của lần gọi chat gần nhất (để test kiểm prompt, che PII…).</summary>
     public IReadOnlyList<ChatMessage>? LastMessages { get; set; }
+
+    /// <summary>Tuỳ chọn của lần gọi chat gần nhất (để test kiểm model được chọn, định dạng JSON…).</summary>
+    public ChatOptions? LastOptions { get; set; }
 
     /// <summary>Số lần stream bị huỷ giữa chừng.</summary>
     public int CancelledCount => Volatile.Read(ref _cancelled);
@@ -88,10 +104,15 @@ public sealed class FakeAiBehavior
         SpeechText = "Đạo hàm của x bình phương bằng bao nhiêu?";
         SpeechCalls = 0;
         LastSpeechBytes = 0;
+        LastSpeechPrompt = null;
+        ImageText = DefaultImageText;
+        ImageError = null;
+        ImageCalls = 0;
         Reachable = true;
         ChatModelReady = true;
         EmbeddingModelReady = true;
         LastMessages = null;
+        LastOptions = null;
         Interlocked.Exchange(ref _cancelled, 0);
         Interlocked.Exchange(ref _calls, 0);
     }
@@ -126,6 +147,7 @@ public sealed class FakeChatClient(FakeAiBehavior behavior) : IChatClient
         ArgumentNullException.ThrowIfNull(messages);
         var list = messages.ToList();
         behavior.LastMessages = list;
+        behavior.LastOptions = options;
         behavior.NoteCall();
         if (behavior.ThrowOnStart is { } failure)
         {
@@ -324,14 +346,36 @@ public sealed class FakeSpeechToText(FakeAiBehavior behavior)
 
     public Task<TutorPlatform.Application.Common.Results.Result<string>> TranscribeAsync(
         ReadOnlyMemory<byte> pcm16,
+        string? prompt,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
         behavior.SpeechCalls++;
         behavior.LastSpeechBytes = pcm16.Length;
+        behavior.LastSpeechPrompt = prompt;
         return Task.FromResult<TutorPlatform.Application.Common.Results.Result<string>>(
             behavior.SpeechText
+        );
+    }
+}
+
+/// <summary>Bộ đọc ảnh giả: trả <see cref="FakeAiBehavior.ImageText"/> hoặc <see cref="FakeAiBehavior.ImageError"/>.</summary>
+public sealed class FakeImageTextReader(FakeAiBehavior behavior)
+    : TutorPlatform.Application.Ai.Homework.IImageTextReader
+{
+    public Task<TutorPlatform.Application.Common.Results.Result<string>> ReadAsync(
+        ReadOnlyMemory<byte> image,
+        string mediaType,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        behavior.ImageCalls++;
+        return Task.FromResult(
+            behavior.ImageError is { } error
+                ? (TutorPlatform.Application.Common.Results.Result<string>)error
+                : behavior.ImageText
         );
     }
 }

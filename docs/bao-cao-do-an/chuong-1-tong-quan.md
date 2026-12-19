@@ -1,0 +1,108 @@
+# Chương 1. Tổng quan
+
+> Bản nháp, cập nhật đến Đợt 13 (2026-12-12/13), nhánh `feat/lop-hoc-tuong-tac`. Số liệu trích từ `docs/TONG-KET-DO-AN.md`, `docs/BAO-CAO-DOT-*.md`, `docs/PROGRESS.md` và `docs/adr/`. Chỗ ghi **[Nhóm bổ sung]** là thông tin nhóm thực hiện phải tự điền.
+
+## 1.1. Lý do chọn đề tài
+
+Nhu cầu học thêm ở Việt Nam lớn và ngày càng chuyển sang hình thức trực tuyến. Tuy vậy, việc tìm một gia sư phù hợp vẫn chủ yếu dựa vào người quen, nhóm mạng xã hội hoặc trung tâm. Cách làm này có ba hạn chế:
+
+1. Học viên khó so sánh gia sư theo môn, cấp học, học phí và đánh giá thực tế.
+2. Đặt lịch, thu học phí và hoàn tiền thường làm thủ công, thiếu cơ chế bảo vệ cả hai bên khi buổi học không diễn ra như cam kết.
+3. Trong và sau buổi học, học viên ít được hỗ trợ: không ai ghi lại lời giảng, khó hỏi lại chỗ chưa hiểu, tài liệu nằm rải rác nên khó ôn tập.
+
+Trí tuệ nhân tạo tạo sinh (mô hình ngôn ngữ lớn, nhận dạng giọng nói) có thể lấp khoảng trống thứ ba. Nhưng nếu gửi lời giảng, bài làm và câu hỏi của học sinh, trong đó có nhiều em chưa thành niên, ra dịch vụ đám mây nước ngoài thì nảy sinh lo ngại về quyền riêng tư và chi phí. Mô hình mã nguồn mở cỡ nhỏ (3–7 tỉ tham số) nay đã chạy được trên một máy tính cá nhân có GPU phổ thông. Điều đó mở ra hướng **trợ giảng AI chạy cục bộ**: mọi dữ liệu học tập ở lại máy chủ của lớp.
+
+Đề tài là bản **làm lại từ đầu** của một đồ án trước. Bản cũ là ứng dụng ASP.NET MVC đơn khối, có các nhược điểm sau:
+
+- logic nghiệp vụ nằm trong controller;
+- schema CSDL bị sửa bằng `ExecuteSqlRaw` lúc khởi động;
+- trợ giảng AI gọi dịch vụ đám mây Groq;
+- không có API cho ứng dụng di động (ADR 0001, ADR 0012).
+
+Theo góp ý của giảng viên hướng dẫn, phiên bản này giữ web ở mức cơ bản và **tập trung vào ứng dụng di động Flutter và AI cục bộ trong lớp học**.
+
+## 1.2. Mục tiêu
+
+**Mục tiêu tổng quát.** Xây dựng nền tảng kết nối gia sư và học viên trực tuyến gồm:
+
+- backend API;
+- ứng dụng di động (trọng tâm);
+- web cơ bản;
+- trợ giảng AI chạy cục bộ, hỗ trợ ngay trong buổi học.
+
+Toàn bộ chạy được trên một máy cá nhân bằng Docker Compose và triển khai thử được bằng các dịch vụ miễn phí.
+
+**Mục tiêu cụ thể.**
+
+1. Tài khoản ba vai trò (học viên, gia sư, quản trị), xác thực JWT và refresh token xoay vòng, đăng nhập Google.
+2. Hồ sơ gia sư có xác minh. Tìm kiếm, lọc, phân trang. Lịch rảnh. Đặt lịch đơn lẻ và định kỳ, chống đặt trùng ngay ở tầng CSDL. Huỷ theo chính sách, đánh giá, nhắc lịch.
+3. Thanh toán qua VNPay sandbox, có cổng giả lập khi chưa có tài khoản. Ví escrow ghi sổ kép, giải ngân sau buổi học, hoàn tiền, rút tiền.
+4. Thời gian thực qua SignalR: chat, thông báo, bảng trắng. Phòng học video WebRTC 1-1 và **lớp nhóm 1 gia sư + tối đa 4 học viên**.
+5. **Công cụ trong lớp học**:
+   - đồng hồ giải lao đồng bộ cả lớp;
+   - thả cảm xúc và đo mức hiểu bài;
+   - chép lời giảng bằng Whisper, nút "Em chưa hiểu";
+   - kiểm tra nhanh do AI soạn từ lời giảng, tài liệu hoặc chữ trên bảng trắng, có xếp hạng thời gian thực;
+   - tóm tắt buổi học và bài ôn tự động.
+6. **Trợ giảng AI cục bộ**:
+   - hỏi đáp streaming ba chế độ (gợi ý, giải thích từng bước, trả lời nhanh);
+   - RAG có trích dẫn;
+   - sinh quiz, flashcard, kế hoạch học;
+   - gợi ý gia sư bằng embedding;
+   - chụp bài tập có gợi ý từng bước, kèm máy tính kiểm lại đáp án;
+   - hỏi bằng giọng nói.
+7. Hỗ trợ tự học: thẻ ôn theo hệ Leitner, phiên học tập trung 25 phút (cây héo khi rời ứng dụng), XP và huy hiệu.
+8. Kiểm thử tự động ở mọi lớp: unit, integration trên PostgreSQL thật, widget và ảnh golden, E2E Playwright cho web, integration test trên máy ảo cho kịch bản demo. Có bộ đánh giá chất lượng AI riêng.
+
+## 1.3. Phạm vi và đối tượng sử dụng
+
+| Tác nhân | Mô tả |
+|---|---|
+| Khách | Xem trang chủ, tìm và xem hồ sơ gia sư, đăng ký |
+| Học viên | Tìm gia sư, đặt lịch, thanh toán, vào lớp, chat, đánh giá, dùng trợ giảng AI, ôn tập |
+| Gia sư | Hồ sơ và xác minh, lịch rảnh, nhận hoặc từ chối lịch, dạy (1-1 và nhóm), giao bài, rút tiền |
+| Quản trị | Duyệt gia sư, quản lý người dùng, giao dịch, khiếu nại, doanh thu |
+| Trợ giảng AI | Tác nhân hệ thống chạy cục bộ (Ollama, Whisper), hỗ trợ học viên và gia sư |
+
+Phân loại chức năng theo MoSCoW lấy từ `docs/YEU-CAU.md`:
+
+- **Must**: đã cài đặt ở mức chạy được và demo được.
+- **Should**: phòng học (video, bảng trắng), bài tập (AI chấm sơ bộ, gia sư chấm cuối), mã giảm giá và gamification đều đã làm.
+- **Could**: có Quiz Battle và blog công khai; chưa làm đa ngôn ngữ.
+
+**Ngoài phạm vi**:
+
+- vận hành thương mại và thanh toán tiền thật;
+- phiên bản iOS, vì không có máy Mac;
+- lớp học quá 5 người, vì kiến trúc mesh không mở rộng được (mục 5.2);
+- mọi dịch vụ AI đám mây ở chế độ mặc định. Riêng bản demo trên cloud có cờ cấu hình tường minh `AI:Provider=Gemini` (mục 2.5.6, ADR 0021).
+
+## 1.4. Phương pháp thực hiện
+
+- **Phát triển theo giai đoạn và theo đợt.** Có 9 giai đoạn nền tảng (GĐ 0–8, `docs/ROADMAP.md`). Sau đó là 14 đợt cải tiến (Đợt 0–13) trên nhánh `feat/lop-hoc-tuong-tac`, theo góp ý của giảng viên. Mỗi đợt có kế hoạch (`docs/plans/`), tiêu chí xong và báo cáo riêng (`docs/BAO-CAO-DOT-N.md`) ghi trung thực cả phần chưa đạt.
+- **Ghi quyết định kiến trúc.** 28 ADR trong `docs/adr/`, mỗi bản nêu bối cảnh, quyết định và hệ quả.
+- **Kiểm thử đi kèm tính năng.** Handler có unit test. Endpoint có integration test chạy trên PostgreSQL thật (Testcontainers). Màn hình quan trọng có widget test và ảnh golden. Mỗi lỗi sửa đều có test tái hiện.
+- **Đo lường thay vì ước đoán.** Chất lượng AI đo bằng bộ đánh giá `ai/eval` chạy trên Ollama thật. Độ trễ token đầu tiên đo bằng script. Hiệu năng API đo bằng k6. Báo cáo chỉ trích các số đã đo và ghi rõ cấu hình máy đo.
+- **Rà soát độc lập.** Cuối mỗi giai đoạn hoặc đợt lớn có rà soát mã và rà soát bảo mật theo OWASP Top 10 (`docs/KIEM-TRA-TOAN-BO.md`).
+- **Công cụ.** Phát triển có hỗ trợ của trợ lý lập trình AI (Claude Code), theo quy tắc trong `CLAUDE.md`: không commit bí mật, schema chỉ đổi bằng migration, mỗi tính năng có test. Nhóm thực hiện xem xét mọi thay đổi.
+
+## 1.5. Khảo sát các hệ thống tương tự
+
+Các nền tảng kết nối gia sư trực tuyến hiện có thường cung cấp tìm kiếm gia sư, đặt lịch và thanh toán; một số có lớp học video tích hợp. Đề tài hướng tới các điểm khác biệt sau:
+
+1. Trợ giảng AI **chạy cục bộ**, dùng chính lời giảng và tài liệu của buổi học, có trích dẫn nguồn.
+2. Công cụ AI **ngay trong lớp học**: "Em chưa hiểu", kiểm tra nhanh, bài ôn tự động.
+3. Gợi ý giải bài có **máy tính kiểm lại** trước khi ghi "đã kiểm".
+4. Escrow ghi sổ kép với cửa sổ khiếu nại.
+5. Một API dùng chung cho web và ứng dụng di động.
+
+> **[Nhóm bổ sung]** Bảng so sánh với 3–5 sản phẩm cụ thể (tên, tính năng, mô hình thu phí, ngày khảo sát, nguồn). Bản nháp không nêu tên sản phẩm hay số liệu thị trường vì nhóm chưa khảo sát trực tiếp, để tránh đưa thông tin chưa kiểm chứng.
+
+## 1.6. Bố cục báo cáo
+
+- Chương 1: Tổng quan.
+- Chương 2: Cơ sở lý thuyết và công nghệ.
+- Chương 3: Phân tích và thiết kế, gồm tác nhân, use case, ERD, kiến trúc và sơ đồ tuần tự.
+- Chương 4: Cài đặt và kiểm thử, gồm màn hình chính, số liệu kiểm thử, đánh giá AI và CI/CD.
+- Chương 5: Kết luận và hướng phát triển.
+- Tài liệu tham khảo, phụ lục cài đặt (dùng lại `docs/bao-cao/phu-luc-cai-dat.md` và `docs/CHAY-DEMO-LOCAL.md`).

@@ -164,7 +164,7 @@ export function FlashcardDeck({ deckId, cards }: { deckId: string; cards: Flashc
       aria-hidden={side === 'front' ? flipped : !flipped}
     >
       {side === 'front' ? (
-        <span className="m-auto text-center font-serif text-xl leading-snug font-semibold text-foreground md:text-[22px]">
+        <span className="m-auto text-center font-display text-xl leading-snug font-extrabold text-foreground md:text-[22px]">
           {card.front}
         </span>
       ) : (

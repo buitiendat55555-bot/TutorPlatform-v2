@@ -12,7 +12,7 @@ interface PageHeaderProps {
   className?: string
 }
 
-/** Tiêu đề trang (thiết kế §1): serif căn trái, mô tả phụ, hành động bên phải. */
+/** Tiêu đề trang (thiết kế §1): đậm `font-display` căn trái, mô tả phụ, hành động bên phải. */
 export function PageHeader({ title, description, actions, eyebrow, className }: PageHeaderProps) {
   return (
     <header
@@ -23,7 +23,7 @@ export function PageHeader({ title, description, actions, eyebrow, className }: 
     >
       <div className="min-w-0">
         {eyebrow && <div className="mb-2 text-sm text-muted-foreground">{eyebrow}</div>}
-        <h1 className="text-2xl font-semibold text-foreground md:text-3xl">{title}</h1>
+        <h1 className="text-2xl font-extrabold text-foreground md:text-3xl">{title}</h1>
         {description && (
           <p className="mt-2 max-w-[70ch] text-base text-muted-foreground">{description}</p>
         )}

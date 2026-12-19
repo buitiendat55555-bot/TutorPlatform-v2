@@ -29,7 +29,12 @@ import '../support/test_backend.dart';
 /// Chạy (trong container Flutter, máy dev chặn flutter_tester):
 ///   flutter test --run-skipped --tags screenshots --update-goldens \
 ///     --dart-define=SHOT_STAGE=truoc test/screenshots/ui_upgrade_screenshots_test.dart
-const _out = '../../../docs/screenshots/nang-cap-ui';
+/// Đợt 10: SHOT_OUT=../../../docs/screenshots/dot-10 + --plain-name để chụp
+/// lại trước/sau các màn hội đồng thấy đầu tiên.
+const _out = String.fromEnvironment(
+  'SHOT_OUT',
+  defaultValue: '../../../docs/screenshots/nang-cap-ui',
+);
 const _stage = String.fromEnvironment('SHOT_STAGE', defaultValue: 'sau');
 
 /// Thứ Hai 31/12/2029 00:00 giờ VN (đặt lịch).

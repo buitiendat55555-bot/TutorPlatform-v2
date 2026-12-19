@@ -32,11 +32,12 @@ class VnDateTime extends StatelessWidget {
       Text(formatDateTime(time), style: style);
 }
 
-/// Kiểu chữ cho số tiền cỡ lớn: giữ cỡ của [base] nhưng dùng font thân bài vì
-/// Lora không có ký hiệu `₫`.
+/// Kiểu chữ cho số tiền cỡ lớn: giữ cỡ của [base], chữ số đều độ rộng.
 TextStyle? moneyDisplayStyle(TextStyle? base) => base?.copyWith(
   fontFamily: AppTypography.bodyFamily,
+  fontFamilyFallback: AppTypography.fallback,
   fontVariations: const [],
-  fontWeight: FontWeight.w600,
+  fontWeight: FontWeight.w800,
   letterSpacing: 0,
+  fontFeatures: AppTypography.tabular,
 );

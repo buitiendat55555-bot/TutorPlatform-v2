@@ -13,6 +13,18 @@ class AppStringsVi extends AppStrings {
   String get appName => 'Gia Sư Việt';
 
   @override
+  String get brandSlogan => 'Học đâu, hiểu đó!';
+
+  @override
+  String get authNoteLogin => 'Vào học thôi!';
+
+  @override
+  String get authNoteRegister => 'Chào bạn mới!';
+
+  @override
+  String get splashNote => 'Mở vở ra nào…';
+
+  @override
   String get homeTagline =>
       'Tìm gia sư phù hợp, đặt lịch và học cùng trợ giảng AI mọi lúc.';
 
@@ -76,6 +88,10 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get sessionChecking => 'Đang kiểm tra phiên đăng nhập…';
+
+  @override
+  String get splashTagline =>
+      'Tìm gia sư, học trực tuyến và hỏi trợ giảng AI chạy cục bộ — không gửi dữ liệu ra ngoài.';
 
   @override
   String get sessionOfflineTitle => 'Chưa kết nối được máy chủ';
@@ -343,7 +359,45 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
-  String get discoverGreeting => 'Bạn muốn học gì hôm nay?';
+  String get discoverGreeting => 'Hôm nay học gì?';
+
+  @override
+  String homeHello(String name) {
+    return 'Chào $name,';
+  }
+
+  @override
+  String get homeHelloGuest => 'Chào bạn,';
+
+  @override
+  String get homeQuickTitle => 'Học cùng trợ giảng';
+
+  @override
+  String get homeQuickHomework => 'Chụp bài';
+
+  @override
+  String get homeQuickHomeworkHint => 'Gợi ý từng bước';
+
+  @override
+  String get homeQuickVoice => 'Hỏi bằng giọng';
+
+  @override
+  String get homeQuickVoiceHint => 'Nói là hiểu';
+
+  @override
+  String get homeQuickStudy => 'Thẻ ôn';
+
+  @override
+  String get homeQuickStudyHint => 'Quiz, flashcard';
+
+  @override
+  String get homeQuickFocus => 'Tập trung';
+
+  @override
+  String get homeQuickFocusHint => '25 phút trồng cây';
+
+  @override
+  String get aiCardBadge => 'Chạy ngay trên máy, không cần mạng';
 
   @override
   String get discoverSearchHint => 'Tìm gia sư, môn học…';
@@ -1076,7 +1130,7 @@ class AppStringsVi extends AppStrings {
 
   @override
   String bookingsWithStudent(String name) {
-    return 'học viên $name';
+    return 'Học viên $name';
   }
 
   @override
@@ -1576,6 +1630,24 @@ class AppStringsVi extends AppStrings {
       'Hãy hỏi gia sư về lịch và cách học trước khi đặt.';
 
   @override
+  String get aiMatchExamplesTitle => 'Thử kể như thế này:';
+
+  @override
+  String get aiMatchExample1 =>
+      'Em lớp 9 yếu phương trình, muốn học buổi tối, dưới 300 nghìn';
+
+  @override
+  String get aiMatchExample2 =>
+      'Con lớp 3 cần gia sư Toán dạy tại nhà ở Hà Nội';
+
+  @override
+  String get aiMatchExample3 => 'Luyện IELTS Speaking online cho người đi làm';
+
+  @override
+  String get chatEmptyBodyTutor =>
+      'Học viên nhắn hỏi lịch hoặc bài học sẽ hiện ở đây. Bạn cũng có thể nhắn từ chi tiết một buổi dạy.';
+
+  @override
   String get chatFindTutor => 'Tìm gia sư';
 
   @override
@@ -1744,6 +1816,10 @@ class AppStringsVi extends AppStrings {
   String get classroomLobbyOpenTitle => 'Phòng học đã mở';
 
   @override
+  String get classroomLobbyOpenBody =>
+      'Đã đến giờ học. Bấm Vào lớp khi bạn sẵn sàng.';
+
+  @override
   String classroomOpensAt(String time) {
     return 'Mở lúc $time';
   }
@@ -1897,6 +1973,21 @@ class AppStringsVi extends AppStrings {
   String get classroomVideoConnecting => 'Đang kết nối video…';
 
   @override
+  String get classroomReconnectingBanner =>
+      'Mạng chập chờn — đang tự kết nối lại. Bảng trắng, lời giảng và kiểm tra nhanh sẽ tự đồng bộ khi có mạng.';
+
+  @override
+  String get classroomDisconnectedBanner =>
+      'Mất kết nối tới máy chủ. App vẫn đang thử lại — kiểm tra Wi-Fi hoặc bấm Thử lại.';
+
+  @override
+  String get classroomVideoReconnecting =>
+      'Hình và tiếng đang gián đoạn — đang nối lại video…';
+
+  @override
+  String get classroomReconnected => 'Đã kết nối lại lớp học.';
+
+  @override
   String get classroomVideoLost =>
       'Mất hình khá lâu. Bạn có thể thử phòng học dự phòng.';
 
@@ -1912,6 +2003,10 @@ class AppStringsVi extends AppStrings {
   @override
   String get classroomVideoUnsupported =>
       'Thiết bị không hỗ trợ video. Bạn vẫn dùng được bảng trắng.';
+
+  @override
+  String get classroomVideoElsewhere =>
+      'Video đang mở ở thiết bị khác. Máy này vẫn dùng được bảng trắng.';
 
   @override
   String get classroomYou => 'Bạn';
@@ -2034,8 +2129,14 @@ class AppStringsVi extends AppStrings {
 
   @override
   String tutorHomeGreeting(String name) {
-    return 'Chào $name';
+    return 'Chào $name,';
   }
+
+  @override
+  String get tutorHomeGreetingNoName => 'Chào thầy cô,';
+
+  @override
+  String get tutorHomeNote => 'Hôm nay dạy gì nào?';
 
   @override
   String get tutorHomeProfileApproved => 'Hồ sơ đã được duyệt';
@@ -2414,6 +2515,18 @@ class AppStringsVi extends AppStrings {
   String get aiStartChat => 'Bắt đầu hỏi';
 
   @override
+  String get aiToolsTitle => 'Công cụ học';
+
+  @override
+  String get aiChatsTitle => 'Cuộc trò chuyện';
+
+  @override
+  String get focusStamp => 'Xong!';
+
+  @override
+  String get focusNote => 'Cất điện thoại, mở vở ra!';
+
+  @override
   String get aiEntryDocuments => 'Tài liệu';
 
   @override
@@ -2443,6 +2556,10 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get aiBannerOffTitle => 'Trợ giảng đang tạm nghỉ';
+
+  @override
+  String get aiSlowFirstToken =>
+      'Trợ giảng đang chậm hơn thường lệ (máy chạy mô hình đang bận hoặc vừa nạp model). Bạn chờ thêm chút, hoặc bấm Dừng rồi hỏi ngắn hơn.';
 
   @override
   String get aiBannerOffBody =>
@@ -3958,4 +4075,1509 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get battleLeaveConfirm => 'Rời trận';
+
+  @override
+  String get breakTimerOpen => 'Đồng hồ giải lao';
+
+  @override
+  String get breakTimerSetupHint =>
+      'Cả lớp cùng thấy đồng hồ. Hết giờ học, mọi máy reo, rung và hiện bài tập mắt.';
+
+  @override
+  String get breakTimerStudy => 'Học';
+
+  @override
+  String get breakTimerRest => 'Nghỉ';
+
+  @override
+  String breakTimerMinutes(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get breakTimerPresets => 'Chu kỳ gợi ý';
+
+  @override
+  String get breakTimerPresetQuick => '1 / 1 · thử nhanh';
+
+  @override
+  String breakTimerDecrease(String label) {
+    return 'Giảm $label';
+  }
+
+  @override
+  String breakTimerIncrease(String label) {
+    return 'Tăng $label';
+  }
+
+  @override
+  String get breakTimerStart => 'Bắt đầu';
+
+  @override
+  String get breakTimerRestart => 'Đặt lại từ đầu';
+
+  @override
+  String get breakTimerStop => 'Dừng đồng hồ';
+
+  @override
+  String get breakTimerPhaseStudy => 'Đang học';
+
+  @override
+  String get breakTimerPhaseRest => 'Giải lao';
+
+  @override
+  String breakTimerChipSemantics(String phase, String time) {
+    return '$phase, còn $time. Chạm để xem, kéo để di chuyển.';
+  }
+
+  @override
+  String breakTimerStudentInfo(int study, int rest) {
+    return 'Gia sư đặt $study phút học, $rest phút nghỉ. Máy bạn sẽ reo và rung khi đổi giờ, kể cả khi app ở nền.';
+  }
+
+  @override
+  String get breakTimerStarted => 'Đã bật đồng hồ giải lao cho cả lớp';
+
+  @override
+  String get breakTimerStopped => 'Đã dừng đồng hồ giải lao';
+
+  @override
+  String get breakAlertIssuesTitle =>
+      'Chuông hết giờ có thể không reo khi bạn rời app';
+
+  @override
+  String get breakAlertIssuesHide => 'Ẩn hướng dẫn';
+
+  @override
+  String get breakAlertIssueNotifications =>
+      'Chưa cho phép thông báo: rời app hoặc tắt màn hình sẽ không có chuông.';
+
+  @override
+  String get breakAlertIssueExact =>
+      'Chưa cho phép báo thức chính xác: máy ngủ có thể reo trễ vài phút.';
+
+  @override
+  String get breakAlertIssueFullScreen =>
+      'Chưa cho phép hiện toàn màn hình: tắt màn hình chỉ có chuông, không bật màn nghỉ.';
+
+  @override
+  String get breakAlertIssueFix => 'Cho phép';
+
+  @override
+  String get breakNotifChannel => 'Đồng hồ giải lao';
+
+  @override
+  String get breakNotifChannelDesc =>
+      'Báo giờ nghỉ và giờ học lại trong phòng học';
+
+  @override
+  String get breakNotifRestTitle => 'Đến giờ giải lao';
+
+  @override
+  String get breakNotifRestBody =>
+      'Rời mắt khỏi màn hình và làm vài bài tập mắt nhé.';
+
+  @override
+  String get breakNotifStudyTitle => 'Hết giờ nghỉ';
+
+  @override
+  String get breakNotifStudyBody => 'Quay lại lớp học tiếp nào.';
+
+  @override
+  String get breakScreenTitle => 'Giải lao';
+
+  @override
+  String breakScreenRemaining(String time) {
+    return 'Còn $time rồi học tiếp';
+  }
+
+  @override
+  String breakScreenStep(int current, int total) {
+    return 'Bài $current/$total';
+  }
+
+  @override
+  String get breakScreenBack => 'Quay lại lớp';
+
+  @override
+  String get breakScreenNext => 'Bài tiếp';
+
+  @override
+  String get eyeFarTitle => 'Nhìn xa';
+
+  @override
+  String get eyeFarBody => 'Nhìn một vật cách bạn khoảng 6 mét trong 20 giây.';
+
+  @override
+  String get eyeBlinkTitle => 'Chớp mắt chậm';
+
+  @override
+  String get eyeBlinkBody => 'Chớp mắt thật chậm 10 lần cho mắt đỡ khô.';
+
+  @override
+  String get eyeFollowTitle => 'Dõi theo chấm';
+
+  @override
+  String get eyeFollowBody => 'Giữ đầu yên, chỉ đưa mắt theo chấm tròn.';
+
+  @override
+  String get eyePalmTitle => 'Ủ ấm mắt';
+
+  @override
+  String get eyePalmBody =>
+      'Xoa hai lòng bàn tay cho ấm rồi áp nhẹ lên mắt đang nhắm.';
+
+  @override
+  String get reactUnderstood => 'Đã hiểu';
+
+  @override
+  String get reactSlowDown => 'Chậm lại';
+
+  @override
+  String get reactRaiseHand => 'Giơ tay';
+
+  @override
+  String get reactLowerHand => 'Hạ tay';
+
+  @override
+  String get reactBarLabel => 'Phản hồi nhanh cho gia sư';
+
+  @override
+  String get meterTitle => 'Mức hiểu bài';
+
+  @override
+  String get meterNoSignal => 'Chưa có tín hiệu';
+
+  @override
+  String meterValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String meterCounts(int understood, int slow) {
+    return '$understood đã hiểu · $slow chậm lại (5 phút gần nhất)';
+  }
+
+  @override
+  String handRaisedBanner(String name) {
+    return '$name đang giơ tay';
+  }
+
+  @override
+  String get handRaisedMine => 'Bạn đang giơ tay — gia sư đã thấy.';
+
+  @override
+  String get accountThemeTitle => 'Giao diện';
+
+  @override
+  String get accountThemeSystem => 'Theo máy';
+
+  @override
+  String get accountThemeLight => 'Sáng';
+
+  @override
+  String get accountThemeDark => 'Tối';
+
+  @override
+  String get classToolsMenu => 'Công cụ lớp';
+
+  @override
+  String get lectureConsentTitle => 'Gia sư đang ghi lời giảng';
+
+  @override
+  String get lectureConsentBody =>
+      'Giọng của gia sư được chép thành chữ trên máy chủ của lớp để bạn bấm \"Em chưa hiểu\" và nhận tóm tắt buổi học. Giọng của bạn không được ghi, âm thanh không được lưu; phần chữ được giữ 30 ngày rồi tự xoá.';
+
+  @override
+  String get lectureConsentAccept => 'Đã hiểu, vào học';
+
+  @override
+  String get lectureConsentLeave => 'Rời lớp';
+
+  @override
+  String get lectureRecordStart => 'Ghi lời giảng';
+
+  @override
+  String get lectureRecordStop => 'Dừng ghi lời giảng';
+
+  @override
+  String get liveTranscriptTitle => 'Đang ghi lời giảng';
+
+  @override
+  String get liveTranscriptWaiting =>
+      'Chờ câu đầu tiên… (máy chủ chép mỗi khúc ~15 giây)';
+
+  @override
+  String get liveTranscriptExpand => 'Mở lời giảng trực tiếp';
+
+  @override
+  String get liveTranscriptCollapse => 'Thu gọn lời giảng';
+
+  @override
+  String get lectureRecordingBanner =>
+      'Đang ghi lời giảng — chỉ giọng gia sư, chép thành chữ trên máy chủ của lớp, không lưu âm thanh.';
+
+  @override
+  String get lectureRetrying => 'Mạng chập chờn, đang gửi lại đoạn lời giảng…';
+
+  @override
+  String get lectureMicFailed =>
+      'Máy này không mở được micro để ghi lời giảng trong lúc gọi video.';
+
+  @override
+  String get lectureStopped => 'Đã dừng ghi lời giảng.';
+
+  @override
+  String get notUnderstoodButton => 'Em chưa hiểu — nhờ trợ giảng giảng lại';
+
+  @override
+  String get notUnderstoodQuestion =>
+      'Em chưa hiểu phần thầy/cô vừa giảng. Giải thích lại giúp em từng bước nhé.';
+
+  @override
+  String get notUnderstoodNoLecture =>
+      'Gia sư chưa bật \"Ghi lời giảng\" nên trợ giảng chưa biết thầy/cô vừa giảng gì. Gia sư đã nhận tín hiệu \"Chậm lại\".';
+
+  @override
+  String get notUnderstoodWaitingLecture =>
+      'Lời giảng đang được chép (đoạn đầu cần khoảng 15–30 giây). Gia sư đã nhận tín hiệu \"Chậm lại\" — thử lại sau ít giây nhé.';
+
+  @override
+  String get notUnderstoodAskAnyway => 'Tự hỏi';
+
+  @override
+  String get lectureMicSilent =>
+      'Micro không thu được tiếng. Máy ảo Android: Extended controls › Microphone › bật \"Virtual microphone uses host audio input\".';
+
+  @override
+  String get lectureMicSilentWithSample =>
+      'Micro không thu được tiếng (máy ảo?). Dùng lời giảng ghi sẵn để demo.';
+
+  @override
+  String get lectureUseSample => 'Dùng lời giảng mẫu';
+
+  @override
+  String get lectureSampleOn =>
+      'Đang phát lời giảng mẫu thay micro — vẫn chép bằng Whisper như thật.';
+
+  @override
+  String get lectureSampleBanner =>
+      'Đang dùng lời giảng mẫu (bản ghi sẵn) thay micro.';
+
+  @override
+  String get groupMemberUnknown => 'Thành viên lớp';
+
+  @override
+  String groupRoomPeople(int count) {
+    return '$count người';
+  }
+
+  @override
+  String get groupTileCameraOff => 'Chưa bật camera';
+
+  @override
+  String get groupTileAbsent => 'Chưa vào lớp';
+
+  @override
+  String get groupTileTutor => 'Gia sư';
+
+  @override
+  String get groupTileHand => 'đang giơ tay';
+
+  @override
+  String get groupClassesTitle => 'Lớp học nhóm';
+
+  @override
+  String get groupClassesIntroStudent =>
+      'Học cùng 2–4 bạn với một gia sư. Đặt chỗ trước giờ học, đến giờ vào phòng như buổi 1-1.';
+
+  @override
+  String get groupClassesIntroTutor =>
+      'Mở lớp cho 2–4 học viên cùng lúc. Học viên đặt chỗ, bạn dạy tất cả trong một phòng chung.';
+
+  @override
+  String get groupClassesTabOpen => 'Đang mở';
+
+  @override
+  String get groupClassesTabMine => 'Lớp của tôi';
+
+  @override
+  String get groupClassesEmptyOpen => 'Chưa có lớp nhóm nào sắp diễn ra.';
+
+  @override
+  String get groupClassesEmptyMine => 'Bạn chưa có lớp nhóm nào.';
+
+  @override
+  String groupClassSeats(int left, int capacity) {
+    return 'Còn $left/$capacity chỗ';
+  }
+
+  @override
+  String get groupClassFull => 'Đã đủ chỗ';
+
+  @override
+  String groupClassPrice(String price) {
+    return '$price / học viên';
+  }
+
+  @override
+  String get groupClassFree => 'Miễn phí';
+
+  @override
+  String groupClassBy(String name) {
+    return 'Gia sư $name';
+  }
+
+  @override
+  String get groupClassEnroll => 'Đặt chỗ';
+
+  @override
+  String get groupClassLeave => 'Huỷ chỗ';
+
+  @override
+  String get groupClassJoin => 'Vào lớp';
+
+  @override
+  String get groupClassCancel => 'Huỷ lớp';
+
+  @override
+  String get groupClassCancelled => 'Đã huỷ';
+
+  @override
+  String get groupClassEnrolled =>
+      'Đã đặt chỗ. Bạn vào lớp được từ 15 phút trước giờ học.';
+
+  @override
+  String get groupClassLeft => 'Đã huỷ chỗ.';
+
+  @override
+  String get groupClassCancelTitle => 'Huỷ lớp nhóm?';
+
+  @override
+  String get groupClassCancelBody =>
+      'Học viên đã đặt chỗ sẽ nhận thông báo lớp bị huỷ.';
+
+  @override
+  String get groupClassKeep => 'Giữ lớp';
+
+  @override
+  String groupClassStudents(String names) {
+    return 'Học viên: $names';
+  }
+
+  @override
+  String get groupClassNoStudents => 'Chưa có học viên đặt chỗ.';
+
+  @override
+  String get groupClassCreate => 'Mở lớp';
+
+  @override
+  String get groupClassCreateTitle => 'Mở lớp học nhóm';
+
+  @override
+  String get groupClassFieldTitle => 'Tên lớp';
+
+  @override
+  String get groupClassFieldDescription => 'Mô tả (không bắt buộc)';
+
+  @override
+  String get groupClassFieldSubject => 'Môn học';
+
+  @override
+  String get groupClassFieldDate => 'Ngày học';
+
+  @override
+  String get groupClassFieldTime => 'Giờ bắt đầu';
+
+  @override
+  String get groupClassFieldDuration => 'Thời lượng';
+
+  @override
+  String groupClassMinutes(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get groupClassFieldCapacity => 'Số học viên tối đa';
+
+  @override
+  String get groupClassFieldPrice => 'Học phí mỗi học viên (đồng)';
+
+  @override
+  String get groupClassPriceNote =>
+      'Đợt này ứng dụng chỉ hiển thị học phí, chưa thu tiền lớp nhóm.';
+
+  @override
+  String get groupClassTitleRequired => 'Nhập tên lớp (tối đa 120 ký tự).';
+
+  @override
+  String get groupClassPriceInvalid =>
+      'Học phí là số nguyên từ 0 đến 5.000.000 đồng.';
+
+  @override
+  String get groupClassCreated => 'Đã mở lớp.';
+
+  @override
+  String groupAssistantTitle(String title) {
+    return 'Lớp nhóm: $title';
+  }
+
+  @override
+  String get liveQuizMenu => 'Kiểm tra nhanh';
+
+  @override
+  String get liveQuizTitle => 'Kiểm tra nhanh';
+
+  @override
+  String get liveQuizGenerating => 'Trợ giảng đang soạn 3 câu hỏi…';
+
+  @override
+  String get liveQuizGeneratingHint =>
+      'Lấy từ khoảng 10 phút lời giảng gần nhất (chưa ghi thì từ tài liệu buổi học). Thường mất 20–60 giây.';
+
+  @override
+  String get liveQuizGetReady => 'Chuẩn bị!';
+
+  @override
+  String get liveQuizGetReadyHint =>
+      '3 câu, mỗi câu 20 giây. Trả lời nhanh được thêm điểm.';
+
+  @override
+  String liveQuizQuestionOf(int current, int total) {
+    return 'Câu $current/$total';
+  }
+
+  @override
+  String get liveQuizSourceLecture => 'Từ lời giảng vừa rồi';
+
+  @override
+  String get liveQuizSourceMaterials => 'Từ tài liệu buổi học';
+
+  @override
+  String liveQuizAnswered(int count, int total) {
+    return '$count/$total bạn đã trả lời';
+  }
+
+  @override
+  String get liveQuizWaiting => 'Đã chọn. Chờ hết giờ để xem đáp án…';
+
+  @override
+  String liveQuizCorrect(int points) {
+    return 'Chính xác! +$points điểm';
+  }
+
+  @override
+  String get liveQuizWrong => 'Chưa đúng — xem giải thích nhé';
+
+  @override
+  String get liveQuizMissed => 'Bạn chưa kịp trả lời câu này';
+
+  @override
+  String liveQuizNextIn(int seconds) {
+    return 'Câu tiếp theo sau $seconds giây';
+  }
+
+  @override
+  String liveQuizResultIn(int seconds) {
+    return 'Xem kết quả sau $seconds giây';
+  }
+
+  @override
+  String liveQuizSecondsLeft(int seconds) {
+    return '$seconds giây';
+  }
+
+  @override
+  String get liveQuizLeaderboard => 'Bảng xếp hạng';
+
+  @override
+  String get liveQuizFinished => 'Kết quả kiểm tra nhanh';
+
+  @override
+  String get liveQuizWinnerYou => 'Bạn đứng đầu lớp!';
+
+  @override
+  String liveQuizWinner(String name) {
+    return '$name đứng đầu lớp!';
+  }
+
+  @override
+  String get liveQuizNoWinner => 'Chưa ai ghi điểm lần này.';
+
+  @override
+  String liveQuizPoints(int points) {
+    return '$points điểm';
+  }
+
+  @override
+  String liveQuizCorrectCount(int count) {
+    return '$count câu đúng';
+  }
+
+  @override
+  String get liveQuizYou => 'Bạn';
+
+  @override
+  String get liveQuizClose => 'Quay lại lớp';
+
+  @override
+  String get liveQuizStop => 'Dừng';
+
+  @override
+  String get liveQuizStopped => 'Gia sư đã dừng bài kiểm tra.';
+
+  @override
+  String get liveQuizAnswerKey => 'Đáp án đúng';
+
+  @override
+  String get liveQuizErrorTitle => 'Chưa soạn được câu hỏi';
+
+  @override
+  String get liveQuizRetry => 'Thử lại';
+
+  @override
+  String liveQuizOptionLabel(String letter, String text) {
+    return 'Đáp án $letter: $text';
+  }
+
+  @override
+  String get aiEntryHomework => 'Chụp bài tập';
+
+  @override
+  String get aiEntryHomeworkHint =>
+      'Chụp đề bài, nhận gợi ý từng bước — không đưa đáp án ngay';
+
+  @override
+  String get hwTitle => 'Chụp bài tập';
+
+  @override
+  String get hwHeadline => 'Bí bài nào, chụp lên đây';
+
+  @override
+  String get hwIntro =>
+      'Trợ giảng đọc đề trong ảnh rồi gợi ý từng bước để bạn tự giải. Đáp án chỉ hiện khi bạn đã xem hết gợi ý.';
+
+  @override
+  String get hwHow1 => 'Chụp rõ đề bài, đủ sáng, không bị nghiêng nhiều.';
+
+  @override
+  String get hwHow2 => 'Kiểm tra lại đề máy đọc được, sửa chỗ sai.';
+
+  @override
+  String get hwHow3 => 'Mở từng gợi ý, thử làm trước khi xem bước tiếp.';
+
+  @override
+  String get hwCamera => 'Chụp ảnh đề bài';
+
+  @override
+  String get hwGallery => 'Chọn ảnh có sẵn';
+
+  @override
+  String get hwTypeInstead => 'Hoặc gõ đề bài';
+
+  @override
+  String get hwPhotoLabel => 'Ảnh đề bài vừa chụp';
+
+  @override
+  String get hwReading => 'Đang đọc đề trong ảnh…';
+
+  @override
+  String get hwReadingHint =>
+      'Đọc ảnh chạy trên máy chủ của lớp, không gửi ra ngoài. Lần đầu có thể mất 20–30 giây.';
+
+  @override
+  String get hwVisionUnavailable =>
+      'Máy chủ chưa đọc được ảnh. Bạn gõ đề bài vào ô dưới đây để nhận gợi ý nhé.';
+
+  @override
+  String get hwProblemLabel => 'Đề bài';
+
+  @override
+  String hwProblemCheck(String seconds) {
+    return 'Máy đọc trong $seconds giây. Kiểm tra lại và sửa chỗ sai trước khi xin gợi ý.';
+  }
+
+  @override
+  String get hwProblemTypeHint =>
+      'Gõ đề bài, công thức có thể viết thường (x^2) hoặc trong dấu \$…\$.';
+
+  @override
+  String get hwProblemPlaceholder =>
+      'Ví dụ: Giải phương trình 2x^2 - 7x + 3 = 0';
+
+  @override
+  String get hwPreview => 'Xem trước công thức';
+
+  @override
+  String get hwSolve => 'Xin gợi ý từng bước';
+
+  @override
+  String get hwRetake => 'Chụp lại';
+
+  @override
+  String get hwPhotoInstead => 'Chụp ảnh đề thay vì gõ';
+
+  @override
+  String get hwSolving => 'Trợ giảng đang nghĩ các bước…';
+
+  @override
+  String get hwSolvingHint =>
+      'Trợ giảng lập phương trình, máy giải và thế lại kiểm tra, rồi mới viết gợi ý.';
+
+  @override
+  String get hwSolvingHintFast => 'Chế độ nhanh (model 3B): thường 10–30 giây.';
+
+  @override
+  String get hwSolvingHintFull =>
+      'Model 7B giải kỹ: thường 60–120 giây trên máy chủ của lớp.';
+
+  @override
+  String get hwSolvingSlow =>
+      'Lâu hơn thường lệ — máy chủ AI có thể đang bận. Bạn cứ chờ, hoặc quay lại thử sau.';
+
+  @override
+  String get hwPhaseQueued => 'Đang chờ tới lượt máy AI…';
+
+  @override
+  String get hwPhasePlanning => 'Lập phương trình, máy giải và thế lại';
+
+  @override
+  String get hwPhaseVerifying => 'Đối chiếu với từng câu của đề';
+
+  @override
+  String get hwPhaseWriting => 'Viết các bước gợi ý';
+
+  @override
+  String get hwPhaseDone => 'đã xong';
+
+  @override
+  String get hwPhaseActive => 'đang làm';
+
+  @override
+  String get hwPhasePending => 'chưa tới';
+
+  @override
+  String hwPhaseSeconds(int seconds) {
+    return '$seconds giây';
+  }
+
+  @override
+  String hwSolvingElapsed(int seconds) {
+    return 'Đã chờ $seconds giây';
+  }
+
+  @override
+  String get hwRequirements => 'Đề yêu cầu';
+
+  @override
+  String hwLocked(int number) {
+    return 'Bước $number · mở khi bạn cần';
+  }
+
+  @override
+  String hwNextHint(int current, int total) {
+    return 'Gợi ý tiếp ($current/$total)';
+  }
+
+  @override
+  String get hwTryFirst =>
+      'Bạn đã xem hết gợi ý. Thử tự làm ra kết quả rồi hãy đối chiếu nhé.';
+
+  @override
+  String get hwShowAnswer => 'Xem đáp án';
+
+  @override
+  String get hwAnswer => 'Đáp án';
+
+  @override
+  String get hwAnswerChecked =>
+      'Máy đã giải lại, thế số vào từng câu của đề và kiểm tra đáp số này.';
+
+  @override
+  String get hwAnswerUnchecked =>
+      'Em hãy tự kiểm tra lại: thế đáp số vào từng câu của đề xem có khớp không. Máy chưa chắc cách lập này đúng đề.';
+
+  @override
+  String hwTook(String seconds) {
+    return 'Trợ giảng soạn trong $seconds giây · chạy trên máy';
+  }
+
+  @override
+  String get hwEdit => 'Sửa đề';
+
+  @override
+  String get hwAnother => 'Bài khác';
+
+  @override
+  String get aiEntryVoice => 'Hỏi bằng giọng nói';
+
+  @override
+  String get aiEntryVoiceHint =>
+      'Giữ nút, nói câu hỏi; trợ giảng trả lời và đọc to';
+
+  @override
+  String get voiceTitle => 'Hỏi bằng giọng nói';
+
+  @override
+  String get voiceHeadline => 'Cứ nói, trợ giảng nghe';
+
+  @override
+  String get voiceIntro =>
+      'Giữ nút micro và nói câu hỏi bằng tiếng Việt, thả tay để gửi. Trợ giảng trả lời bằng chữ và đọc to từng câu. Lời nói được chép trên máy chủ của lớp, không gửi ra ngoài.';
+
+  @override
+  String get voiceModeLabel => 'Cách trả lời';
+
+  @override
+  String get voiceModeExplain => 'Giải thích';
+
+  @override
+  String get voiceModeHint => 'Chỉ gợi ý';
+
+  @override
+  String get voiceTryLabel => 'Thử hỏi';
+
+  @override
+  String get voiceExample1 =>
+      'Đạo hàm của x bình phương là gì, giải thích giúp em';
+
+  @override
+  String get voiceExample2 => 'Khi nào dùng thì hiện tại hoàn thành';
+
+  @override
+  String get voiceMissing =>
+      'Máy chưa có giọng đọc tiếng Việt nên chỉ hiện chữ. Cài thêm trong Cài đặt › Chuyển văn bản thành giọng nói.';
+
+  @override
+  String get voiceMute => 'Tắt đọc to';
+
+  @override
+  String get voiceUnmute => 'Bật đọc to';
+
+  @override
+  String get voiceYouAsked => 'Bạn hỏi';
+
+  @override
+  String get voiceThinking => 'Trợ giảng đang nghĩ…';
+
+  @override
+  String get voiceAnswering => 'Đang trả lời · giữ nút để hỏi chen';
+
+  @override
+  String get voiceTranscribing => 'Đang chép lời bạn nói…';
+
+  @override
+  String voiceListening(String time) {
+    return 'Đang nghe $time · thả tay để gửi';
+  }
+
+  @override
+  String get voiceReleaseToCancel => 'Thả tay để huỷ';
+
+  @override
+  String get voiceHold => 'Giữ nút để nói';
+
+  @override
+  String get voiceHoldButton => 'Giữ để nói câu hỏi';
+
+  @override
+  String get voiceTooShort =>
+      'Giữ nút trong lúc nói nhé, thả tay khi nói xong.';
+
+  @override
+  String get voiceNotHeard =>
+      'Chưa nghe rõ. Bạn nói gần micro hơn rồi thử lại nhé.';
+
+  @override
+  String get voiceStop => 'Dừng';
+
+  @override
+  String get voiceStopped => 'Đã dừng.';
+
+  @override
+  String get voiceStopReading => 'Dừng đọc';
+
+  @override
+  String get voiceReadAgain => 'Đọc lại';
+
+  @override
+  String voiceHeard(String seconds) {
+    return 'Nói $seconds giây';
+  }
+
+  @override
+  String voiceTranscribed(String seconds) {
+    return 'chép $seconds giây';
+  }
+
+  @override
+  String voiceFirstWord(String seconds) {
+    return 'chữ đầu sau $seconds giây';
+  }
+
+  @override
+  String get voiceMicWhy =>
+      'Trợ giảng cần micro để nghe câu hỏi. Lời nói chỉ được chép thành chữ trên máy chủ của lớp và không lưu lại.';
+
+  @override
+  String get voiceMicBlocked =>
+      'Micro đang bị chặn. Bật lại trong cài đặt của ứng dụng để hỏi bằng giọng nói.';
+
+  @override
+  String get voiceAllowMic => 'Cho phép micro';
+
+  @override
+  String get voiceOpenSettings => 'Mở cài đặt';
+
+  @override
+  String get voiceLater => 'Để sau';
+
+  @override
+  String get voiceConversationTitle => 'Hỏi bằng giọng nói';
+
+  @override
+  String get speechLexicon =>
+      'Delta=đen ta;delta=đen ta;alpha=an pha;beta=bê ta;gamma=gam ma;lambda=lam đa;theta=tê ta;pi=pi;pm=cộng trừ;mp=trừ cộng;cdot=nhân;times=nhân;mul=nhân;div=chia;leq=nhỏ hơn hoặc bằng;le=nhỏ hơn hoặc bằng;geq=lớn hơn hoặc bằng;ge=lớn hơn hoặc bằng;neq=khác;ne=khác;approx=xấp xỉ;infty=vô cùng;Rightarrow=suy ra;rightarrow=tiến tới;to=tiến tới;Leftrightarrow=tương đương;in=thuộc;sin=sin;cos=cos;tan=tang;cot=cotang;log=lốc;ln=lốc nê pe;lim=giới hạn;int=tích phân;sum=tổng;circ=độ;angle=góc;perp=vuông góc;parallel=song song;eq=bằng;plus=cộng;minus=trừ;lt=nhỏ hơn;gt=lớn hơn;frac=%a phần %b;sqrt=căn của %a;root=căn bậc %n của %a;pow=mũ %e;pow2=bình phương;pow3=lập phương';
+
+  @override
+  String get aiEntryFocus => 'Học tập trung';
+
+  @override
+  String get aiEntryFocusHint => 'Học là cây lớn dần — rời ứng dụng là cây héo';
+
+  @override
+  String get gamificationKindFocusCompleted => 'Hoàn thành phiên tập trung';
+
+  @override
+  String get focusTitle => 'Học tập trung';
+
+  @override
+  String focusHeadline(int minutes) {
+    return 'Trồng một cây trong $minutes phút';
+  }
+
+  @override
+  String get focusIntro =>
+      'Bấm bắt đầu rồi học. Cây lớn dần theo thời gian. Rời ứng dụng quá 10 giây thì cây sẽ héo; màn hình được giữ sáng suốt phiên.';
+
+  @override
+  String get focusStatToday => 'phiên hôm nay';
+
+  @override
+  String get focusStatMinutes => 'phút tập trung';
+
+  @override
+  String get focusStatXp => 'XP từ tập trung';
+
+  @override
+  String get focusStatXpToday => 'XP hôm nay';
+
+  @override
+  String get focusStatStreak => 'ngày liên tiếp';
+
+  @override
+  String focusTotals(int minutes, int xp) {
+    return 'Tổng cộng $minutes phút · $xp XP';
+  }
+
+  @override
+  String focusGardenCount(int count) {
+    return '$count cây đã trồng';
+  }
+
+  @override
+  String get focusStageSprout => 'Mầm vừa nhú…';
+
+  @override
+  String get focusStageYoung => 'Cây non đang lớn!';
+
+  @override
+  String get focusStageAlmost => 'Sắp thành cây rồi!';
+
+  @override
+  String focusTodayLine(int xp, int days) {
+    return '$xp XP hôm nay · chuỗi $days ngày';
+  }
+
+  @override
+  String focusXpLeft(int count) {
+    return 'Hôm nay còn $count phiên được cộng XP.';
+  }
+
+  @override
+  String get focusXpNone =>
+      'Hôm nay đã đủ phiên tính XP; bạn vẫn trồng cây được.';
+
+  @override
+  String focusStart(int minutes) {
+    return 'Bắt đầu $minutes phút';
+  }
+
+  @override
+  String get focusGarden => 'Khu vườn của bạn';
+
+  @override
+  String get focusGardenEmpty => 'Chưa có cây nào. Phiên đầu tiên sẽ ở đây.';
+
+  @override
+  String focusTreeCompleted(String time) {
+    return 'Cây đã lớn, $time';
+  }
+
+  @override
+  String focusTreeWilted(String time) {
+    return 'Cây héo, $time';
+  }
+
+  @override
+  String focusTimeLeft(String time) {
+    return 'Còn $time';
+  }
+
+  @override
+  String get focusGrowing => 'Cây đang lớn · đừng rời ứng dụng nhé';
+
+  @override
+  String get focusSaving => 'Đang ghi nhận…';
+
+  @override
+  String get focusGiveUp => 'Bỏ cuộc';
+
+  @override
+  String get focusGiveUpTitle => 'Bỏ cuộc?';
+
+  @override
+  String get focusGiveUpBody => 'Cây đang trồng sẽ héo và không được cộng XP.';
+
+  @override
+  String get focusGiveUpConfirm => 'Bỏ cuộc';
+
+  @override
+  String get focusKeepGoing => 'Học tiếp';
+
+  @override
+  String get focusWiltedTitle => 'Cây đã héo';
+
+  @override
+  String focusWiltedLeft(int seconds) {
+    return 'Bạn rời ứng dụng $seconds giây nên cây không chịu nổi.';
+  }
+
+  @override
+  String get focusWiltedGaveUp =>
+      'Bạn đã dừng giữa chừng. Lần sau cố thêm chút nữa nhé.';
+
+  @override
+  String get focusWiltedInterrupted =>
+      'Phiên bị gián đoạn nên cây không lớn tiếp được.';
+
+  @override
+  String get focusDoneTitle => 'Một cây mới trong vườn';
+
+  @override
+  String focusDoneXp(int xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String get focusDoneCapped =>
+      'Hôm nay đã đủ 4 phiên tính XP, nhưng cây vẫn được trồng.';
+
+  @override
+  String focusDoneToday(int count) {
+    return 'Phiên thứ $count hôm nay. Nghỉ 5 phút rồi học tiếp nhé.';
+  }
+
+  @override
+  String get focusAgain => 'Trồng cây mới';
+
+  @override
+  String get focusLoadFailed => 'Không tải được khu vườn.';
+
+  @override
+  String get focusRetry => 'Thử lại';
+
+  @override
+  String get aiCardSwipeHint => 'Vuốt phải: nhớ · trái: chưa';
+
+  @override
+  String get aiCardStampKnown => 'Nhớ rồi';
+
+  @override
+  String get aiCardStampAgain => 'Ôn lại';
+
+  @override
+  String aiCardLevel(int level, int max) {
+    return 'Mức nhớ $level/$max';
+  }
+
+  @override
+  String get aiCardLevelNew => 'Thẻ mới';
+
+  @override
+  String get aiCardNothingDue => 'Bộ thẻ này chưa đến hạn ôn';
+
+  @override
+  String get aiCardNextToday => 'Các thẻ chưa nhớ sẽ chờ bạn ở lần mở sau.';
+
+  @override
+  String get aiCardNextTomorrow => 'Lần ôn tới: ngày mai.';
+
+  @override
+  String aiCardNextIn(int days, String date) {
+    return 'Lần ôn tới: sau $days ngày ($date).';
+  }
+
+  @override
+  String aiCardReviewAll(int count) {
+    return 'Ôn tất cả $count thẻ';
+  }
+
+  @override
+  String aiCardRetryMissed(int count) {
+    return 'Ôn lại $count thẻ chưa nhớ';
+  }
+
+  @override
+  String get widgetHeading => 'Buổi học tới';
+
+  @override
+  String widgetTitle(String subject, String counterpart) {
+    return '$subject · $counterpart';
+  }
+
+  @override
+  String widgetLiveUntil(String time) {
+    return 'Đang diễn ra · đến $time';
+  }
+
+  @override
+  String widgetToday(String time) {
+    return 'Hôm nay · $time';
+  }
+
+  @override
+  String widgetTomorrow(String time) {
+    return 'Ngày mai · $time';
+  }
+
+  @override
+  String widgetOnDay(String day, String time) {
+    return '$day · $time';
+  }
+
+  @override
+  String get widgetNoneTitle => 'Chưa có buổi nào sắp tới';
+
+  @override
+  String get widgetNoneDetail => 'Chạm để xem lịch học';
+
+  @override
+  String get widgetSignedOutTitle => 'Đăng nhập để xem lịch học';
+
+  @override
+  String get widgetSignedOutDetail => 'Gia Sư Việt';
+
+  @override
+  String get lessonReviewTitle => 'Ôn lại buổi học';
+
+  @override
+  String get lessonReviewHeadline => 'Ôn lại buổi học này';
+
+  @override
+  String get lessonReviewIntro =>
+      'Trợ giảng đọc lời giảng đã ghi trong buổi (chép bằng Whisper) và bản tóm tắt, rồi soạn thẻ ghi nhớ và vài câu trắc nghiệm để bạn ôn trong năm phút.';
+
+  @override
+  String get lessonReviewGetCards => '5–10 thẻ ghi nhớ';
+
+  @override
+  String get lessonReviewGetQuiz => '3–5 câu trắc nghiệm';
+
+  @override
+  String get lessonReviewPrivacy =>
+      'Chỉ dùng nội dung của buổi học này, chạy trên máy chủ của lớp, không gửi ra ngoài.';
+
+  @override
+  String get lessonReviewCreate => 'Tạo bài ôn từ buổi này';
+
+  @override
+  String get lessonReviewGenerating => 'Trợ giảng đang soạn bài ôn…';
+
+  @override
+  String get lessonReviewGeneratingHint =>
+      'Thường mất 1–3 phút. Bạn có thể rời màn này — trợ giảng vẫn soạn và sẽ báo khi xong.';
+
+  @override
+  String get lessonReviewGeneratingHintFast =>
+      'Chế độ nhanh (model 3B): thường 10–40 giây. Bạn có thể rời màn này — trợ giảng vẫn soạn và sẽ báo khi xong.';
+
+  @override
+  String lessonReviewQueued(int count) {
+    return 'Đang chờ lượt: còn $count bài ôn trước bạn';
+  }
+
+  @override
+  String get lessonReviewStepRead => 'Đọc lời giảng và tóm tắt buổi học';
+
+  @override
+  String get lessonReviewStepCards => 'Soạn thẻ ghi nhớ';
+
+  @override
+  String get lessonReviewStepQuiz => 'Soạn câu hỏi trắc nghiệm';
+
+  @override
+  String get lessonReviewReady => 'Bài ôn đã sẵn sàng';
+
+  @override
+  String lessonReviewReadyBody(int seconds) {
+    return 'Soạn trong $seconds giây từ chính buổi học của bạn.';
+  }
+
+  @override
+  String lessonReviewCards(int count) {
+    return '$count thẻ ghi nhớ';
+  }
+
+  @override
+  String get lessonReviewCardsAction => 'Lật thẻ ôn ngay';
+
+  @override
+  String lessonReviewQuiz(int count) {
+    return '$count câu trắc nghiệm';
+  }
+
+  @override
+  String get lessonReviewQuizAction => 'Làm bài';
+
+  @override
+  String get lessonReviewQuizMissing =>
+      'Lần này trợ giảng chưa soạn được câu hỏi đạt yêu cầu. Bạn vẫn ôn được bằng thẻ ghi nhớ.';
+
+  @override
+  String get lessonReviewSaved => 'Cả hai đã lưu trong Nội dung ôn tập.';
+
+  @override
+  String get lessonReviewOpenStudy => 'Xem nội dung ôn tập';
+
+  @override
+  String get lessonReviewEntry => 'Tạo bài ôn từ buổi này';
+
+  @override
+  String get errorWidgetFallback =>
+      'Phần này tạm không hiển thị được. Hãy quay lại rồi mở lại màn hình.';
+
+  @override
+  String get breakScreenHandNote => 'Nghỉ một chút rồi học tiếp nhé!';
+
+  @override
+  String get liveQuizStampWin => 'Giỏi lắm!';
+
+  @override
+  String get liveQuizStampTop3 => 'Top 3!';
+
+  @override
+  String liveQuizTop3You(String name) {
+    return 'Bạn vào top 3! $name đứng đầu.';
+  }
+
+  @override
+  String gamificationLevelUp(String level) {
+    return 'Lên cấp $level! Giỏi lắm.';
+  }
+
+  @override
+  String get guestInviteMenu => 'Mời khách (mã QR)';
+
+  @override
+  String get guestInviteTitle => 'Mời khách xem lớp';
+
+  @override
+  String get guestInviteLead =>
+      'Khách quét mã bằng điện thoại, ghi tên là vào xem lớp, thả cảm xúc và trả lời kiểm tra nhanh. Không cần tài khoản, không có camera hay micro.';
+
+  @override
+  String get guestInviteCodeLabel => 'Mã vào lớp';
+
+  @override
+  String guestInviteQrLabel(String code) {
+    return 'Mã QR vào lớp học thử, mã $code';
+  }
+
+  @override
+  String guestInviteExpires(String time) {
+    return 'Hết hạn lúc $time';
+  }
+
+  @override
+  String guestInviteCount(int count, int max) {
+    return '$count/$max khách đã vào';
+  }
+
+  @override
+  String get guestInviteNone => 'Chưa có khách nào. Danh sách tự cập nhật.';
+
+  @override
+  String get guestInviteRenew => 'Đổi mã';
+
+  @override
+  String get guestInviteRevoke => 'Kết thúc mời';
+
+  @override
+  String get guestInviteRevoked => 'Đã kết thúc mời khách.';
+
+  @override
+  String get guestInviteHandNote => 'quét là vào!';
+
+  @override
+  String guestReactionUnderstood(String name) {
+    return '$name (khách): Đã hiểu';
+  }
+
+  @override
+  String guestReactionSlowDown(String name) {
+    return '$name (khách): Chậm lại';
+  }
+
+  @override
+  String get onboardingSkip => 'Bỏ qua';
+
+  @override
+  String get onboardingNext => 'Tiếp';
+
+  @override
+  String get onboardingDone => 'Bắt đầu học';
+
+  @override
+  String onboardingStep(int current, int total) {
+    return 'Bước $current/$total';
+  }
+
+  @override
+  String get onboarding1Title => 'Tìm gia sư hợp với em';
+
+  @override
+  String get onboarding1Note => 'Kể nhu cầu, AI gợi ý!';
+
+  @override
+  String get onboarding1Body =>
+      'Lọc theo môn, cấp học, học phí và lịch rảnh — hoặc kể bằng lời, trợ giảng AI gợi ý gia sư phù hợp.';
+
+  @override
+  String get onboarding2Title => 'Học trực tuyến như ngồi cạnh nhau';
+
+  @override
+  String get onboarding2Note => 'Có bảng trắng, có kiểm tra nhanh';
+
+  @override
+  String get onboarding2Body =>
+      'Phòng học video 1-1 hoặc nhóm tới 4 bạn, bảng trắng chung, lời giảng tự chép thành chữ, bấm \"Em chưa hiểu\" là được giải thích lại.';
+
+  @override
+  String get onboarding3Title => 'Trợ giảng AI ngay trên máy của lớp';
+
+  @override
+  String get onboarding3Note => 'Không gửi dữ liệu ra ngoài';
+
+  @override
+  String get onboarding3Body =>
+      'Hỏi bài theo từng bước, chụp bài tập để nhận gợi ý, ôn bằng thẻ ghi nhớ — AI chạy cục bộ, bài làm của em ở lại trong lớp.';
+
+  @override
+  String get qnaOpen => 'Hỏi đáp';
+
+  @override
+  String get qnaTitle => 'Hỏi đáp ẩn danh';
+
+  @override
+  String get qnaLead =>
+      'Không ai thấy tên em, kể cả gia sư. Thả tim câu em cũng muốn hỏi để đẩy lên đầu.';
+
+  @override
+  String get qnaLeadTutor =>
+      'Câu hỏi ẩn danh của học viên và khách. Nhiều tim nằm trên; trả lời xong thì đánh dấu để câu xuống cuối.';
+
+  @override
+  String get qnaLabel => 'Câu hỏi của em';
+
+  @override
+  String get qnaHint => 'VD: Vì sao Δ < 0 thì vô nghiệm?';
+
+  @override
+  String get qnaSend => 'Gửi câu hỏi';
+
+  @override
+  String get qnaSent => 'Đã gửi câu hỏi ẩn danh';
+
+  @override
+  String get qnaInvalid => 'Câu hỏi cần từ 3 đến 200 ký tự.';
+
+  @override
+  String get qnaEmpty => 'Chưa có câu nào. Em hỏi trước nhé!';
+
+  @override
+  String get qnaEmptyTutor => 'Câu hỏi của lớp sẽ hiện ở đây';
+
+  @override
+  String get qnaAnswered => 'Đã trả lời';
+
+  @override
+  String get qnaFromGuest => 'khách';
+
+  @override
+  String qnaCount(int count) {
+    return '$count câu';
+  }
+
+  @override
+  String qnaLike(int count) {
+    return 'Thả tim, đang có $count tim';
+  }
+
+  @override
+  String qnaUnlike(int count) {
+    return 'Bỏ tim, đang có $count tim';
+  }
+
+  @override
+  String qnaLikes(int count) {
+    return '$count tim';
+  }
+
+  @override
+  String get qnaMarkAnswered => 'Đánh dấu đã trả lời';
+
+  @override
+  String get qnaMarkOpen => 'Bỏ đánh dấu đã trả lời';
+
+  @override
+  String get qnaHide => 'Ẩn câu hỏi';
+
+  @override
+  String qnaBadge(int count) {
+    return 'Hỏi đáp, $count câu chưa trả lời';
+  }
+
+  @override
+  String get pollOpen => 'Bình chọn';
+
+  @override
+  String get pollTitle => 'Bình chọn nhanh';
+
+  @override
+  String get pollBadge => 'Bình chọn, có câu chờ em chọn';
+
+  @override
+  String get pollLeadStudent =>
+      'Chọn một đáp án. Em đổi được tới khi gia sư đóng bình chọn. Không ai biết em chọn gì.';
+
+  @override
+  String get pollLeadTutor =>
+      'Hỏi nhanh cả lớp và khách (trang web). Kết quả hiện ngay trên máy chiếu.';
+
+  @override
+  String get pollQuestion => 'Câu hỏi';
+
+  @override
+  String get pollQuestionHint => 'VD: Phương trình x² + 1 = 0 có mấy nghiệm?';
+
+  @override
+  String pollOption(int n) {
+    return 'Lựa chọn $n';
+  }
+
+  @override
+  String get pollAddOption => 'Thêm lựa chọn';
+
+  @override
+  String pollRemoveOption(int n) {
+    return 'Bỏ lựa chọn $n';
+  }
+
+  @override
+  String get pollStart => 'Mở bình chọn';
+
+  @override
+  String get pollStartNew => 'Bình chọn mới';
+
+  @override
+  String get pollClose => 'Đóng bình chọn';
+
+  @override
+  String get pollClosed => 'Đã đóng';
+
+  @override
+  String get pollInvalid =>
+      'Cần câu hỏi 3–120 ký tự và 2–4 lựa chọn khác nhau.';
+
+  @override
+  String pollVotes(int count) {
+    return '$count lượt chọn';
+  }
+
+  @override
+  String pollChoose(String text) {
+    return 'Chọn $text';
+  }
+
+  @override
+  String pollResult(String text, int percent, int votes) {
+    return '$text: $percent%, $votes lượt chọn';
+  }
+
+  @override
+  String get pollMine => 'Em chọn';
+
+  @override
+  String get pollEmpty => 'Gia sư chưa mở bình chọn nào';
+
+  @override
+  String get guestInvitePresent =>
+      'Màn trình chiếu (mở trên máy tính nối máy chiếu):';
+
+  @override
+  String get badgeUnlockTitle => 'Mở khoá huy hiệu mới!';
+
+  @override
+  String badgeUnlockMore(int count) {
+    return 'và $count huy hiệu khác — xem trong lưới bên dưới.';
+  }
+
+  @override
+  String get badgeUnlockOk => 'Tuyệt!';
+
+  @override
+  String badgeUnlockSemantics(String name) {
+    return 'Mở khoá huy hiệu $name';
+  }
+
+  @override
+  String focusStreakUp(int days) {
+    return 'Chuỗi $days ngày học!';
+  }
+
+  @override
+  String get focusStreakMilestone => 'Mốc mới!';
+
+  @override
+  String get focusStreakStart => 'Ngày đầu của chuỗi mới';
+
+  @override
+  String get focusStreakNext => 'Mai học tiếp để giữ lửa nhé.';
+
+  @override
+  String get classroomMathSymbols => 'Ký hiệu toán';
+
+  @override
+  String classroomMathInsert(String symbol) {
+    return 'Chèn $symbol';
+  }
+
+  @override
+  String get classroomMathHint => 'Gõ x^2 thành x², x1 thành x₁';
+
+  @override
+  String classroomMathPreview(String text) {
+    return 'Lên bảng: $text';
+  }
 }

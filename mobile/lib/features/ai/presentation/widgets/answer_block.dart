@@ -10,9 +10,12 @@ import 'package:tutorplatform/features/ai/domain/ai_chat_repository.dart';
 import 'package:tutorplatform/features/ai/domain/ai_error_text.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/features/ai/presentation/widgets/mode_selector.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/typewriter_markdown.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Câu hỏi của người dùng: dòng đề mục (chữ đậm, vạch trái 2px `primary`).
+/// Đợt 12: hiển thị như câu trả lời (`MathText`) — học sinh gõ `x^2` thì thấy
+/// `x²`, có `$…$` thì vẽ công thức.
 class QuestionLine extends StatelessWidget {
   const new({required this.text, super.key});
 
@@ -29,7 +32,7 @@ class QuestionLine extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.only(left: AppSpacing.md),
-        child: Text(
+        child: MathText(
           text,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
@@ -109,9 +112,9 @@ class AnswerBlock extends StatelessWidget {
               if (streaming && e.text.isEmpty)
                 const _Waiting()
               else if (e.text.isNotEmpty)
-                MarkdownText(
+                TypewriterMarkdown(
                   text: e.text,
-                  caret: streaming,
+                  streaming: streaming,
                   hasCitation: (i) => _citation(i) != null,
                   onCitation: (i) {
                     final c = _citation(i);
@@ -183,8 +186,34 @@ class AnswerBlock extends StatelessWidget {
   }
 }
 
-class _Waiting extends StatelessWidget {
+class _Waiting extends StatefulWidget {
   const new();
+
+  /// Đợt 10: chưa có chữ nào sau chừng này ⇒ báo chậm (máy chạy mô hình bận
+  /// hoặc đang nạp model) để người dùng không tưởng app treo.
+  static const slowAfter = Duration(seconds: 15);
+
+  @override
+  State<_Waiting> createState() => _WaitingState();
+}
+
+class _WaitingState extends State<_Waiting> {
+  Timer? _timer;
+  var _slow = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(_Waiting.slowAfter, () {
+      if (mounted) setState(() => _slow = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -199,9 +228,10 @@ class _Waiting extends StatelessWidget {
         const Skeleton(width: 160, height: 14),
         const SizedBox(height: AppSpacing.md),
         Text(
-          l10n.aiWriting,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: context.appColors.muted),
+          _slow ? l10n.aiSlowFirstToken : l10n.aiWriting,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: _slow ? context.appColors.warning : context.appColors.muted,
+          ),
         ),
       ],
     );

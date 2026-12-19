@@ -19,7 +19,7 @@ const icons = {
 const bars = { success: 'bg-success', failed: 'bg-danger', waiting: 'bg-warning' } as const
 
 /**
- * Khối kết quả (thiết kế §4.6): căn trái, cột hẹp, không confetti. Biểu tượng + tiêu đề serif +
+ * Khối kết quả (thiết kế §4.6): căn trái, cột hẹp, không confetti. Biểu tượng + tiêu đề đậm `font-display` +
  * mô tả + mã giao dịch (có nút sao chép) + hành động.
  */
 export function PaymentOutcome({
@@ -49,7 +49,7 @@ export function PaymentOutcome({
       <div aria-hidden="true" className={cn('-mx-5 mb-2 h-1 sm:-mx-8 sm:mb-3', bars[tone])} />
       {icons[tone]}
       <div>
-        <h1 id="outcome-title" className="text-2xl font-semibold text-foreground md:text-3xl">
+        <h1 id="outcome-title" className="text-2xl font-extrabold text-foreground md:text-3xl">
           {title}
         </h1>
         <p className="mt-3 text-foreground">{body}</p>

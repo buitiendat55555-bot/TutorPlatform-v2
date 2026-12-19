@@ -24,7 +24,8 @@ public sealed record SendAssistantMessageCommand(
     Guid ConversationId,
     string Content,
     AiMode? Mode,
-    IReadOnlyList<Guid>? DocumentIds = null
+    IReadOnlyList<Guid>? DocumentIds = null,
+    Guid? LectureSessionId = null
 ) : ICommand<Result<AssistantReply>>
 {
     public const int ContentMaxLength = AiMessage.UserContentMaxLength;
@@ -64,6 +65,7 @@ public sealed partial class SendAssistantMessageCommandHandler(
     IAiConcurrencyGate gate,
     PromptBuilder prompts,
     AssistantGenerator generator,
+    TutorPlatform.Application.Classroom.LectureExcerpts lectures,
     AiSettings settings,
     TimeProvider time,
     ILogger<SendAssistantMessageCommandHandler> logger
@@ -95,6 +97,30 @@ public sealed partial class SendAssistantMessageCommandHandler(
         if (conversation.IsFull)
         {
             return AiErrors.ConversationFull(AiConversation.MaxMessages);
+        }
+
+        // "Em chưa hiểu" trong phòng học: hội thoại phải gắn đúng booking của buổi (chống IDOR), lấy lời giảng 3 phút gần nhất.
+        LecturePromptInput? lecture = null;
+        if (command.LectureSessionId is { } lectureSession)
+        {
+            var excerpt = await lectures.RecentAsync(
+                lectureSession,
+                userId,
+                conversation.BookingId,
+                cancellationToken
+            );
+            if (excerpt.IsFailure)
+            {
+                return excerpt.Error;
+            }
+
+            // Đợt 10: chưa có lời giảng ⇒ báo rõ lý do thay vì để model "giải thích" khoảng trống.
+            if (string.IsNullOrWhiteSpace(excerpt.Value))
+            {
+                return TutorPlatform.Application.Classroom.ClassroomErrors.LectureEmpty;
+            }
+
+            lecture = new LecturePromptInput(excerpt.Value);
         }
 
         var mode =
@@ -198,7 +224,8 @@ public sealed partial class SendAssistantMessageCommandHandler(
                     check.Masked,
                     history,
                     subject,
-                    retrieved.Value.ScopeHasDocuments ? new RagPromptInput(chunks) : null
+                    retrieved.Value.ScopeHasDocuments ? new RagPromptInput(chunks) : null,
+                    lecture
                 )
             );
             var citations = chunks

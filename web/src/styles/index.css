@@ -3,19 +3,12 @@
 @import './tokens.css';
 
 /*
- * Ký hiệu ₫ trong chữ serif: glyph ₫ của Lora (đ gạch chân đậm) lấn át con số ở cỡ lớn, nên họ
- * `TP Dong` chỉ phủ U+20AB (và U+00A0 đứng trước nó) bằng Be Vietnam Pro (tự host) và đứng đầu
- * `--font-serif`.
+ * Tiêu đề (nhận diện "Vở ô li", ADR 0026): cùng họ Be Vietnam Pro với thân bài, giãn chữ âm nhẹ.
+ * Độ đậm đặt bằng lớp riêng ở nơi dùng (font-extrabold cho cỡ ≥ xl, font-bold cho cỡ nhỏ hơn).
  */
-@font-face {
-  font-family: 'TP Dong';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-500-normal.woff2')
-    format('woff2');
-  /* U+00A0: khoảng trắng không ngắt giữa số và ₫ — tnum của Lora làm nó rộng bằng một chữ số. */
-  unicode-range: U+00A0, U+20AB;
+@utility font-display {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
 }
 
 /*
@@ -51,9 +44,8 @@
   h1,
   h2,
   h3 {
-    @apply font-serif;
     line-height: 1.15;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -76,5 +68,97 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Công thức lỗi cú pháp (KaTeX đặt màu cứng #cc0000 inline): theo token để đủ tương phản ở cả sáng/tối. */
+.katex-error {
+  color: var(--danger) !important;
+}
+
+/* Pháo giấy khi khách vào top 3 (Đợt 16): mảnh giấy rơi + xoay, chỉ transform/opacity, một lần. */
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -2rem, 0) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0), 100dvh, 0) rotate(var(--spin, 360deg));
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  animation: confetti-fall 1400ms cubic-bezier(0.2, 0.6, 0.4, 1) both;
+}
+
+/* Cột biểu đồ mọc từ trục lên (biểu đồ dòng tiền admin); tắt khi giảm chuyển động nhờ motion-safe. */
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Con dấu "Top 3!" đóng xuống (cùng nhịp với con dấu của app). */
+@keyframes stamp-in {
+  0% {
+    transform: scale(1.6) rotate(-14deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(-8deg);
+    opacity: 1;
+  }
+}
+
+.stamp-in {
+  animation: stamp-in 320ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/*
+ * Xuất hiện so le (Đợt 17): con trực tiếp của `.stagger-in` hiện dần + trượt lên, cách nhau 50ms, tối đa 8 mục
+ * (mục sau đó hiện cùng mục 8, không chờ lâu). Chỉ transform/opacity; chỉ khi KHÔNG bật giảm chuyển động.
+ */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stagger-in > * {
+    animation: rise-in 320ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  .stagger-in > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .stagger-in > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .stagger-in > :nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .stagger-in > :nth-child(5) {
+    animation-delay: 200ms;
+  }
+  .stagger-in > :nth-child(6) {
+    animation-delay: 250ms;
+  }
+  .stagger-in > :nth-child(7) {
+    animation-delay: 300ms;
+  }
+  .stagger-in > :nth-child(n + 8) {
+    animation-delay: 350ms;
   }
 }

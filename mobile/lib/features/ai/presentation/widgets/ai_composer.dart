@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/ai/data/dto/ai_status.dart';
@@ -59,6 +60,7 @@ class _AiComposerState extends State<AiComposer> {
   void _submit() {
     if (!_canSend) return;
     final text = _controller.text;
+    unawaited(HapticFeedback.lightImpact());
     _controller.clear();
     setState(() {});
     widget.onSend(text);

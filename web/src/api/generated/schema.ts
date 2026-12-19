@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/classroom/guest/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Khách (không cần tài khoản) đổi mã 6 số + tên hiển thị lấy token cho hub /hubs/classroom-guest?guest=. Mã sai/hết hạn/thu hồi → 404 classroom.guest_invite_not_found; đủ khách → 409; tên/mã sai dạng → 400; giới hạn tần suất theo IP → 429. */
+        post: operations["JoinClassroomAsGuest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/classroom/guest/present": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trang trình chiếu (/trinh-chieu/{mã}) đổi mã 6 số lấy vé máy chiếu cho hub khách: chỉ xem (QR, bảng xếp hạng, hỏi đáp), không tính vào số khách, không gửi được gì. Mã sai/hết hạn → 404; giới hạn theo IP → 429. */
+        post: operations["PresentClassroomGuestInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/config": {
         parameters: {
             query?: never;
@@ -32,6 +66,23 @@ export interface paths {
         get: operations["AdminAiOverview"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/email/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gửi email thử tới chính địa chỉ của admin đang đăng nhập (xếp hàng đợi; lỗi SMTP xem log). Giới hạn 3 lần/10 phút. */
+        post: operations["SendTestEmail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -202,6 +253,57 @@ export interface paths {
         put?: never;
         /** Chuyển giọng nói thành chữ cục bộ (multipart: file WAV PCM 16-bit, 16 kHz, mono, <= 60 giây và 2,5 MB). Trả { text, durationMs }; văn bản điền vào ô nhập để người dùng sửa rồi mới gửi. Không lưu âm thanh. Sai định dạng => 400 ai.audio_invalid_format, quá dài => 400 ai.audio_too_long, thiếu model/thư viện => 503 ai.speech_unavailable. Tính vào hạn mức transcribe. */
         post: operations["TranscribeAiAudio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/homework/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đọc đề bài từ ảnh chụp bằng model thị giác cục bộ (multipart: image JPG/PNG/WebP, <= 6 MB). Trả { problem, durationMs } để người dùng xem/sửa rồi mới xin gợi ý. Không lưu ảnh. Sai ảnh => 400 ai.image_invalid; ảnh không có đề => 400 ai.homework_no_problem; chưa có model đọc ảnh => 503 ai.vision_unavailable (client cho gõ đề). Hạn mức transcribe. */
+        post: operations["ReadHomeworkPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/homework/hints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gợi ý giải bài tập từng bước (problem 8-2000 ký tự): { problem, steps[{ title, hint }], answer, durationMs }. Client mở từng bước (Gợi ý tiếp), đáp án hiện sau cùng. Không lưu. Chậm (vài chục giây). Hạn mức generate. */
+        post: operations["GetHomeworkHints"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/homework/hints/progress/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tiến trình xin gợi ý (Đợt 10): stage Queued|Planning|Verifying|Writing|Done|Failed, elapsedMs, stageElapsedMs, fastMode. App gửi progressId trong POST /homework/hints rồi đọc ở đây. Của người khác/hết hạn => 404 ai.homework_progress_not_found. */
+        get: operations["GetHomeworkHintsProgress"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -412,6 +514,74 @@ export interface paths {
         put?: never;
         /** Lập kế hoạch học tập (goal <= 500 ký tự, weeks 1-12, hoursPerWeek 1-20, subjectId?) kèm mục tiêu hồ sơ và giờ học sắp tới (chỉ môn + giờ). */
         post: operations["CreateAiStudyPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/session-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bài ôn sau buổi học (học viên): từ lời giảng đã chép + tóm tắt tự động, AI soạn 8 thẻ ghi nhớ rồi 4 câu trắc nghiệm (quiz null nếu không soạn đạt). Không phải học viên của buổi => 404; buổi chưa hết giờ => 409 ai.review_not_ended; chưa có lời giảng/tóm tắt => 400 ai.review_no_lecture. Chậm (1-3 phút). */
+        post: operations["CreateAiSessionReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/session-reviews/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bắt đầu soạn bài ôn sau buổi học CHẠY NỀN (học viên): kiểm quyền + gom lời giảng/tóm tắt ngay rồi xếp hàng, trả 202 kèm trạng thái (step Queued/Reading/Flashcards/Quiz/Done/Failed). Đang có việc cho buổi này => trả lại việc đó. Lỗi như POST /session-reviews (404/409/400); máy AI không sẵn sàng => 503; quá 2 việc/người => 409; hàng đợi đầy => 503 ai.busy. Trạng thái giữ trong bộ nhớ 6 giờ, mất khi API khởi động lại. */
+        post: operations["StartAiSessionReviewJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/session-reviews/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trạng thái một việc soạn bài ôn của tôi (review có khi step = Done). Của người khác/hết hạn => 404 ai.review_job_not_found. */
+        get: operations["GetAiSessionReviewJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/session-reviews/jobs/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Việc soạn bài ôn mới nhất của tôi cho buổi ?sessionId= (mở lại màn thì nối tiếp tiến trình/kết quả). Chưa có => 404. */
+        get: operations["GetLatestAiSessionReviewJob"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1052,6 +1222,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/classroom/sessions/{sessionId}/lecture/chunks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gia sư tải một khúc lời giảng (multipart: file WAV PCM 16-bit, 16 kHz, mono, ≤ 30 giây) khi đã bật ghi trong phòng. Khúc vào hàng đợi chép bằng Whisper cục bộ, âm thanh không được lưu. Trả { startedAt, endedAt } theo giờ server. Học viên → 403 classroom.lecture_tutor_only; chưa bật ghi → 400 classroom.lecture_not_recording; quá nhanh → 429 classroom.rate_limited; hàng đợi đầy → 503 ai.busy. */
+        post: operations["UploadLectureChunk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/classroom/sessions/{sessionId}/lecture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Các đoạn lời giảng đã chép của buổi (theo thứ tự nói, tối đa 800); since để lấy phần mới. Chỉ học viên/gia sư của booking, khác → 404 classroom.session_not_found. */
+        get: operations["GetLectureSegments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/classroom/sessions/{sessionId}/guest-invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lời mời khách còn hạn của buổi (mã, hạn, tên khách đã vào); chưa mời ⇒ null. Chỉ gia sư. */
+        get: operations["GetGuestInvite"];
+        put?: never;
+        /** Gia sư mời khách xem lớp: mã 6 số + đường dẫn /khach/{code} (QR). Hạn mặc định 30 phút (tối đa 120, không quá giờ đóng phòng), tối đa 10 khách (≤ 30). Tạo lại ⇒ mã mới, khách cũ bị mời ra. Học viên → 403 classroom.guest_tutor_only; không phải người của buổi → 404; ngoài giờ → 400 classroom.outside_window. */
+        post: operations["CreateGuestInvite"];
+        /** Thu hồi lời mời: mã hết dùng được, token khách hết hiệu lực ngay, khách nhận GuestSessionEnded. */
+        delete: operations["RevokeGuestInvite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/classroom/sessions/{sessionId}/live-quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gia sư bắt đầu kiểm tra nhanh 3 câu trong lớp: AI cục bộ soạn từ ~10 phút lời giảng gần nhất (chưa có thì tài liệu + bảng trắng của buổi), lưu thành học liệu của gia sư, phát LiveQuizStarted cho cả phòng. Trả quiz kèm đáp án (chỉ gia sư). Học viên → 403 classroom.live_quiz_tutor_only; đang có kiểm tra khác → 409 classroom.live_quiz_active; không có nguồn → 400 classroom.live_quiz_no_source; AI bận/tắt → 503. */
+        post: operations["StartLiveQuiz"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/conversations": {
         parameters: {
             query?: never;
@@ -1166,7 +1406,7 @@ export interface paths {
         /** Danh sách mã giảm giá, mới nhất trước; tìm theo mã, lọc theo bật/tắt. */
         get: operations["AdminListCoupons"];
         put?: never;
-        /** Tạo mã (mã chuẩn hoá chữ hoa, 3–32 ký tự A-Z0-9_-). Percent 1–100 (maxDiscount tuỳ chọn), Fixed > 0 VND nguyên. Dữ liệu sai → 400 coupon.invalid_*; mã đã có → 409 coupon.code_taken. */
+        /** Tạo mã (mã chuẩn hoá chữ hoa, 6–32 ký tự A-Z0-9_-). Percent 1–100 (maxDiscount tuỳ chọn), Fixed > 0 VND nguyên. Dữ liệu sai → 400 coupon.invalid_*; mã đã có → 409 coupon.code_taken. */
         post: operations["AdminCreateCoupon"];
         delete?: never;
         options?: never;
@@ -1203,6 +1443,24 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/push-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Đăng ký/làm mới token FCM của thiết bị (platform: android|ios; token 1–4096 ký tự). Idempotent; token đã thuộc tài khoản khác sẽ chuyển sang tài khoản hiện tại. Tối đa 20 thiết bị/người (cũ nhất bị bỏ). */
+        put: operations["RegisterPushToken"];
+        post?: never;
+        /** Gỡ token FCM của thiết bị (body {token} hoặc ?token=). Chỉ gỡ được token của mình; không có ⇒ vẫn 204. */
+        delete: operations["UnregisterPushToken"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1293,6 +1551,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/finance/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xu hướng tài chính theo ngày giờ VN (mặc định 30 ngày tới hôm nay, tối đa 90 ngày) cho biểu đồ: tiền vào qua cổng, đã giải ngân cho gia sư, phí nền tảng; ngày không có giao dịch trả 0. */
+        get: operations["AdminFinanceTrend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/finance/integrity": {
         parameters: {
             query?: never;
@@ -1310,6 +1585,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/focus/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Số phiên xong hôm nay (giờ VN) và số phiên còn được cộng XP, tổng phiên/phút/XP, phiên đang chạy, 12 cây gần nhất. */
+        get: operations["GetMyFocus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bắt đầu phiên 25 phút; phiên đang chạy trước đó (nếu có) bị tính là héo. */
+        post: operations["StartFocusSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/sessions/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xác nhận đủ 25 phút: cộng 15 XP (tối đa 4 phiên/ngày). 409 focus.too_early nếu chưa đủ giờ, focus.expired nếu quá hạn. */
+        post: operations["CompleteFocusSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/sessions/{id}/wilt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cây héo: người dùng rời app hoặc bỏ cuộc. Gọi lại thì bỏ qua. */
+        post: operations["WiltFocusSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gamification/me": {
         parameters: {
             query?: never;
@@ -1321,6 +1664,93 @@ export interface paths {
         get: operations["GetMyGamification"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/group-classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lớp học nhóm sắp diễn ra còn mở, sớm nhất trước; lọc subjectId; phân trang ?page=&pageSize=. */
+        get: operations["ListGroupClasses"];
+        put?: never;
+        /** Gia sư (hồ sơ đã duyệt, dạy môn này) mở lớp nhóm: title ≤ 120, description ≤ 1000, startsAt ở tương lai, durationMinutes 30–180, capacity 2–4, pricePerStudent 0–5.000.000 VND (chỉ hiển thị, chưa thu tiền). Trùng giờ với buổi 1-1 hoặc lớp nhóm khác của mình → 409 group_class.slot_taken. */
+        post: operations["CreateGroupClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/group-classes/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lớp nhóm của tôi (gia sư: lớp mình mở; học viên: lớp đang giữ chỗ), từ 1 ngày trước trở đi, tối đa 50. */
+        get: operations["ListMyGroupClasses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/group-classes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chi tiết lớp nhóm; danh sách học viên (students) chỉ gia sư của lớp thấy, người khác nhận mảng rỗng. */
+        get: operations["GetGroupClass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/group-classes/{id}/enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Học viên đặt chỗ: lớp mở, chưa bắt đầu, còn chỗ, không trùng giờ buổi khác của mình. Lỗi 409: group_class.full | closed | started | already_enrolled | student_conflict; tranh chỗ cuối cùng song song → 409 concurrency. */
+        post: operations["EnrollGroupClass"];
+        /** Học viên huỷ chỗ trước giờ bắt đầu (đã bắt đầu → 409 group_class.started; không có chỗ → 404). */
+        delete: operations["LeaveGroupClass"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/group-classes/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gia sư của lớp huỷ lớp trước giờ kết thúc; học viên đang giữ chỗ nhận thông báo GroupClassCancelled. Không phải lớp của mình → 404; đã huỷ/kết thúc → 409 group_class.closed. */
+        post: operations["CancelGroupClass"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2593,6 +3023,11 @@ export interface components {
             id: string;
             fullName: string;
         };
+        ClassroomParticipantDto: {
+            /** Format: uuid */
+            userId: string;
+            fullName: string;
+        };
         ClassroomSessionDto: {
             /** Format: uuid */
             sessionId: string;
@@ -2612,6 +3047,15 @@ export interface components {
             /** Format: date-time */
             canJoinUntil: string;
             canJoinNow: boolean;
+            /** @default false */
+            isGroup: boolean;
+            groupTitle?: null | string;
+            /**
+             * Format: int32
+             * @default 1
+             */
+            capacity: number | string;
+            members?: null | components["schemas"]["ClassroomParticipantDto"][];
         };
         ConfirmEmailCommand: {
             /** Format: uuid */
@@ -2735,6 +3179,10 @@ export interface components {
             /** Format: uuid */
             bookingId: null | string;
         };
+        CreateAiSessionReviewRequest: {
+            /** Format: uuid */
+            sessionId: string;
+        };
         CreateAiStudyPlanRequest: {
             goal: null | string;
             /** Format: int32 */
@@ -2765,6 +3213,26 @@ export interface components {
             /** Format: int32 */
             weeks: null | number | string;
             couponCode?: null | string;
+        };
+        CreateGroupClassRequest: {
+            title: null | string;
+            description: null | string;
+            /** Format: uuid */
+            subjectId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: int32 */
+            durationMinutes: number | string;
+            /** Format: int32 */
+            capacity: number | string;
+            /** Format: double */
+            pricePerStudent: number | string;
+        };
+        CreateGuestInviteRequest: {
+            /** Format: int32 */
+            minutes: null | number | string;
+            /** Format: int32 */
+            maxGuests: null | number | string;
         };
         CreateMatchRequest: {
             subjectKey: null | string;
@@ -2870,6 +3338,23 @@ export interface components {
              */
             promotionsFunded: number | string;
         };
+        FinanceTrendDto: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            days: components["schemas"]["FinanceTrendPointDto"][];
+        };
+        FinanceTrendPointDto: {
+            /** Format: date */
+            date: string;
+            /** Format: double */
+            gatewayInflow: number | string;
+            /** Format: double */
+            releasedToTutors: number | string;
+            /** Format: double */
+            platformFees: number | string;
+        };
         FlashcardDeckDto: {
             cards: components["schemas"]["FlashcardDto"][];
         };
@@ -2878,6 +3363,54 @@ export interface components {
             back: string;
             /** Format: int32 */
             citation?: null | number | string;
+        };
+        FocusCompletionDto: {
+            session: components["schemas"]["FocusSessionDto"];
+            /** Format: int32 */
+            xpAwarded: number | string;
+            dailyCapReached: boolean;
+            /** Format: int32 */
+            completedToday: number | string;
+        };
+        FocusGardenItemDto: {
+            status: components["schemas"]["FocusStatus"];
+            /** Format: date-time */
+            startedAt: string;
+        };
+        FocusSessionDto: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["FocusStatus"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int32 */
+            durationSeconds: number | string;
+            /** Format: int32 */
+            xpAwarded: number | string;
+        };
+        /** @enum {unknown} */
+        FocusStatus: "Running" | "Completed" | "Wilted";
+        FocusSummaryDto: {
+            /** Format: int32 */
+            completedToday: number | string;
+            /** Format: int32 */
+            xpSessionsLeftToday: number | string;
+            /** Format: int32 */
+            totalCompleted: number | string;
+            /** Format: int32 */
+            totalMinutes: number | string;
+            /** Format: int32 */
+            totalXp: number | string;
+            running: null | components["schemas"]["FocusSessionDto"];
+            garden: components["schemas"]["FocusGardenItemDto"][];
+            /** Format: int32 */
+            sessionSeconds: number | string;
+            /** Format: int32 */
+            xpToday: number | string;
+            /** Format: int32 */
+            streakDays: number | string;
         };
         ForgotPasswordCommand: {
             email: string;
@@ -2928,6 +3461,109 @@ export interface components {
             /** Format: int32 */
             sortOrder: number | string;
         };
+        GroupClassDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            description: null | string;
+            /** Format: uuid */
+            subjectId: string;
+            subjectName: string;
+            /** Format: uuid */
+            tutorProfileId: string;
+            tutorName: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: int32 */
+            capacity: number | string;
+            /** Format: int32 */
+            enrolledCount: number | string;
+            /** Format: int32 */
+            seatsLeft: number | string;
+            /** Format: double */
+            pricePerStudent: number | string;
+            status: components["schemas"]["GroupClassStatus"];
+            myRole: null | string;
+            students: components["schemas"]["GroupClassMemberDto"][];
+        };
+        GroupClassMemberDto: {
+            /** Format: uuid */
+            userId: string;
+            fullName: string;
+        };
+        /** @enum {unknown} */
+        GroupClassStatus: "Open" | "Cancelled";
+        GuestInviteDto: {
+            /** Format: uuid */
+            sessionId: string;
+            code: string;
+            joinPath: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: int32 */
+            maxGuests: number | string;
+            guests: string[];
+            joinUrl?: null | string;
+        };
+        GuestJoinedDto: {
+            token: string;
+            /** Format: uuid */
+            guestId: string;
+            name: string;
+            /** Format: uuid */
+            sessionId: string;
+            title: string;
+            subjectName: string;
+            tutorName: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        GuestPresenterDto: {
+            token: string;
+            /** Format: uuid */
+            sessionId: string;
+            code: string;
+            title: string;
+            subjectName: string;
+            tutorName: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        HomeworkHintsDto: {
+            problem: string;
+            requirements: string[];
+            steps: components["schemas"]["HomeworkStepDto"][];
+            answer: string;
+            /** Format: int64 */
+            durationMs: number | string;
+            answerChecked: boolean;
+        };
+        HomeworkHintsRequest: {
+            problem: null | string;
+            /** Format: uuid */
+            progressId?: null | string;
+        };
+        HomeworkPhotoDto: {
+            problem: string;
+            /** Format: int64 */
+            durationMs: number | string;
+        };
+        HomeworkProgressDto: {
+            stage: components["schemas"]["HomeworkStage"];
+            /** Format: int64 */
+            elapsedMs: number | string;
+            /** Format: int64 */
+            stageElapsedMs: number | string;
+            fastMode: boolean;
+        };
+        /** @enum {unknown} */
+        HomeworkStage: "Queued" | "Planning" | "Verifying" | "Writing" | "Done" | "Failed";
+        HomeworkStepDto: {
+            title: string;
+            hint: string;
+        };
         HttpValidationProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -2960,6 +3596,10 @@ export interface components {
         IpnResponse: {
             RspCode: string;
             Message: string;
+        };
+        JoinGuestRequest: {
+            code: null | string;
+            name: null | string;
         };
         JoinMatchRequest: {
             code: null | string;
@@ -3011,8 +3651,76 @@ export interface components {
             /** Format: date-time */
             processedAt: null | string;
         };
+        LectureChunkAcceptedDto: {
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string;
+        };
+        LectureSegmentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string;
+            text: string;
+        };
         /** @enum {unknown} */
         LedgerAccountType: "Available" | "Escrow" | "WithdrawalHold" | "PlatformRevenue" | "GatewayClearing" | "PayoutClearing" | "PromotionExpense";
+        LiveQuizDto: {
+            /** Format: uuid */
+            quizId: string;
+            /** Format: uuid */
+            sessionId: string;
+            source: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            serverNow: string;
+            stopped: boolean;
+            questions: components["schemas"]["LiveQuizQuestionDto"][];
+            leaderboard: components["schemas"]["LiveQuizLeaderDto"][];
+            answeredCounts: (number | string)[];
+            myAnswers: components["schemas"]["LiveQuizMyAnswerDto"][];
+        };
+        LiveQuizLeaderDto: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            /** Format: int32 */
+            score: number | string;
+            /** Format: int32 */
+            correctCount: number | string;
+            /** Format: int32 */
+            rank: number | string;
+        };
+        LiveQuizMyAnswerDto: {
+            /** Format: int32 */
+            questionIndex: number | string;
+            /** Format: int32 */
+            choice: number | string;
+            correct: boolean;
+            /** Format: int32 */
+            points: number | string;
+        };
+        LiveQuizQuestionDto: {
+            /** Format: int32 */
+            index: number | string;
+            question: string;
+            options: string[];
+            /** Format: date-time */
+            opensAt: string;
+            /** Format: date-time */
+            closesAt: string;
+            /** Format: int32 */
+            correctIndex: null | number | string;
+            explanation: null | string;
+        };
         LoginCommand: {
             email: string;
             password: string;
@@ -3139,7 +3847,7 @@ export interface components {
             isRead?: boolean;
         };
         /** @enum {unknown} */
-        NotificationType: "BookingPaid" | "BookingConfirmed" | "BookingRejected" | "BookingCancelled" | "BookingExpired" | "SessionReminder" | "SessionAutoCompleted" | "PayoutReleased" | "DisputeOpened" | "DisputeResolved" | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage" | "DocumentProcessed" | "DocumentFailed" | "BadgeEarned" | "AssignmentAssigned" | "AssignmentSubmitted" | "AssignmentGraded";
+        NotificationType: "BookingPaid" | "BookingConfirmed" | "BookingRejected" | "BookingCancelled" | "BookingExpired" | "SessionReminder" | "SessionAutoCompleted" | "PayoutReleased" | "DisputeOpened" | "DisputeResolved" | "WithdrawalPaid" | "WithdrawalRejected" | "TutorProfileApproved" | "TutorProfileRejected" | "NewMessage" | "DocumentProcessed" | "DocumentFailed" | "BadgeEarned" | "AssignmentAssigned" | "AssignmentSubmitted" | "AssignmentGraded" | "LectureSummaryReady" | "GroupClassCancelled" | "SessionReviewReady" | "SessionReviewFailed";
         OpenDisputeRequest: {
             reason: null | string;
         };
@@ -3277,6 +3985,17 @@ export interface components {
         };
         PagedResultOfDisputeDto: {
             items: components["schemas"]["DisputeDto"][];
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+        };
+        PagedResultOfGroupClassDto: {
+            items: components["schemas"]["GroupClassDto"][];
             /** Format: int32 */
             page: number | string;
             /** Format: int32 */
@@ -3436,6 +4155,9 @@ export interface components {
         };
         /** @enum {unknown} */
         PayoutStatus: "Unpaid" | "Held" | "ReleasePending" | "Released" | "Refunded" | "Disputed";
+        PresentGuestRequest: {
+            code: null | string;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -3482,6 +4204,13 @@ export interface components {
             avatarUrl?: null | string;
             /** Format: date-time */
             nextAvailableAt?: null | string;
+        };
+        PushTokenRemoveRequest: {
+            token: null | string;
+        };
+        PushTokenRequest: {
+            token: null | string;
+            platform: null | string;
         };
         QuickMatchRequest: {
             subjectKey: null | string;
@@ -3609,6 +4338,8 @@ export interface components {
             content: null | string;
             mode: null | components["schemas"]["AiMode"];
             documentIds?: null | string[];
+            /** Format: uuid */
+            lectureSessionId?: null | string;
         };
         SendMessageRequest: {
             type: null | components["schemas"]["MessageType"];
@@ -3617,6 +4348,33 @@ export interface components {
             attachmentId: null | string;
             clientMessageId: null | string;
         };
+        SessionReviewDto: {
+            flashcards: components["schemas"]["StudyItemDto"];
+            quiz: null | components["schemas"]["StudyItemDto"];
+            /** Format: int64 */
+            durationMs: number | string;
+        };
+        SessionReviewJobDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            sessionId: string;
+            step: components["schemas"]["SessionReviewStep"];
+            /** Format: int32 */
+            queuePosition: number | string;
+            review: null | components["schemas"]["SessionReviewDto"];
+            errorCode: null | string;
+            errorMessage: null | string;
+            model: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @default false */
+            fastMode: boolean;
+        };
+        /** @enum {unknown} */
+        SessionReviewStep: "Queued" | "Reading" | "Flashcards" | "Quiz" | "Done" | "Failed";
         /** @enum {unknown} */
         SessionStatus: "Scheduled" | "Completed" | "Cancelled" | "NoShow";
         SetMyTutorSubjectsCommand: {
@@ -3717,6 +4475,10 @@ export interface components {
         };
         /** @enum {unknown} */
         TeachingMode: "Online" | "Offline" | "Both";
+        TestEmailDto: {
+            to: string;
+            queued: boolean;
+        };
         TranscriptionDto: {
             text: string;
             /** Format: int64 */
@@ -3875,7 +4637,7 @@ export interface components {
         /** @enum {unknown} */
         WithdrawalStatus: "Requested" | "Paid" | "Rejected" | "Cancelled";
         /** @enum {unknown} */
-        XpKind: "SessionCompleted" | "ReviewGiven" | "AssignmentSubmitted" | "AssignmentGraded" | "QuizBattlePlayed" | "QuizBattleWon";
+        XpKind: "SessionCompleted" | "ReviewGiven" | "AssignmentSubmitted" | "AssignmentGraded" | "QuizBattlePlayed" | "QuizBattleWon" | "FocusCompleted";
     };
     responses: never;
     parameters: never;
@@ -3885,6 +4647,117 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    JoinClassroomAsGuest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["JoinGuestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestJoinedDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PresentClassroomGuestInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["PresentGuestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPresenterDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetPublicConfig: {
         parameters: {
             query?: never;
@@ -3945,6 +4818,62 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SendTestEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestEmailDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4491,6 +5420,213 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ReadHomeworkPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    image?: components["schemas"]["IFormFile"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkPhotoDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetHomeworkHints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HomeworkHintsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkHintsDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetHomeworkHintsProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeworkProgressDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5680,6 +6816,287 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateAiSessionReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAiSessionReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReviewDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    StartAiSessionReviewJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAiSessionReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReviewJobDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAiSessionReviewJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReviewJobDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetLatestAiSessionReviewJob: {
+        parameters: {
+            query: {
+                sessionId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReviewJobDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8128,6 +9545,411 @@ export interface operations {
             };
         };
     };
+    UploadLectureChunk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    file?: components["schemas"]["IFormFile"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LectureChunkAcceptedDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetLectureSegments: {
+        parameters: {
+            query?: {
+                since?: string;
+            };
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LectureSegmentDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetGuestInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestInviteDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateGuestInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["CreateGuestInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestInviteDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RevokeGuestInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    StartLiveQuiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveQuizDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListConversations: {
         parameters: {
             query?: {
@@ -8902,6 +10724,106 @@ export interface operations {
             };
         };
     };
+    RegisterPushToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UnregisterPushToken: {
+        parameters: {
+            query?: {
+                token?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["PushTokenRemoveRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     OpenSessionDispute: {
         parameters: {
             query?: never;
@@ -9208,6 +11130,56 @@ export interface operations {
             };
         };
     };
+    AdminFinanceTrend: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceTrendDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     AdminLedgerIntegrity: {
         parameters: {
             query?: never;
@@ -9246,6 +11218,243 @@ export interface operations {
             };
         };
     };
+    GetMyFocus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSummaryDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    StartFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CompleteFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusCompletionDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    WiltFocusSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetMyGamification: {
         parameters: {
             query?: never;
@@ -9266,6 +11475,491 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListGroupClasses: {
+        parameters: {
+            query?: {
+                subjectId?: string;
+                page?: number | string;
+                pageSize?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfGroupClassDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateGroupClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGroupClassRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupClassDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyGroupClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupClassDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetGroupClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupClassDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    EnrollGroupClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupClassDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    LeaveGroupClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CancelGroupClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

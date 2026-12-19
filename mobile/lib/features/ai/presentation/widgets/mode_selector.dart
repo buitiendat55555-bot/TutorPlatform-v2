@@ -17,7 +17,8 @@ extension AiModeLabels on AppStrings {
   };
 }
 
-/// Chọn chế độ trả lời: hàng `ChoiceChip` cuộn ngang + một dòng mô tả.
+/// Chọn chế độ trả lời: ba `ChoiceChip` chia đều bề ngang (Đợt 12: hết bị cắt
+/// "Trả lời nhanh" ở mép phải) + một dòng mô tả.
 class ModeSelector extends StatelessWidget {
   const new({required this.mode, required this.onChanged, super.key});
 
@@ -31,28 +32,41 @@ class ModeSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: Row(
             children: [
-              for (final m in AiMode.values) ...[
-                ChoiceChip(
-                  label: Text(l10n.aiModeLabel(m)),
-                  selected: m == mode,
-                  onSelected: (_) => onChanged(m),
-                  selectedColor: context.appColors.primarySoft,
-                  showCheckmark: false,
-                  side: BorderSide(
-                    color: m == mode
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.outline,
-                  ),
-                  labelStyle: theme.textTheme.labelLarge?.copyWith(
-                    color: m == mode ? theme.colorScheme.primary : null,
+              for (final (i, m) in AiMode.values.indexed) ...[
+                if (i > 0) const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: ChoiceChip(
+                    label: SizedBox(
+                      width: double.infinity,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(l10n.aiModeLabel(m)),
+                      ),
+                    ),
+                    selected: m == mode,
+                    onSelected: (_) => onChanged(m),
+                    selectedColor: context.appColors.primarySoft,
+                    showCheckmark: false,
+                    labelPadding: EdgeInsets.zero,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    side: BorderSide(
+                      color: m == mode
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.outline,
+                    ),
+                    labelStyle: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: m == mode ? theme.colorScheme.primary : null,
+                    ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
               ],
             ],
           ),

@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-import { buildPagesHeaders } from './build/pagesHeaders.ts'
+import { buildPagesHeaders, isLanHostTemplate } from './build/pagesHeaders.ts'
 
 /** Bản build production phải biết địa chỉ API (không mặc định localhost của người dùng). */
 function requireApiBaseUrl(): Plugin {
@@ -41,7 +41,7 @@ function cloudflarePagesHeaders(): Plugin {
       publicDir = config.publicDir
     },
     generateBundle(_options, bundle) {
-      if (!apiBaseUrl) return
+      if (!apiBaseUrl || isLanHostTemplate(apiBaseUrl)) return
       if ('404.html' in bundle || (publicDir && existsSync(join(publicDir, '404.html'))))
         this.error('404.html would disable Cloudflare Pages SPA fallback.')
       this.emitFile({

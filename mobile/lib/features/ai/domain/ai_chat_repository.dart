@@ -121,6 +121,9 @@ abstract class AiChatRepository {
     required String question,
     required AiMode mode,
     List<String> documentIds = const [],
+
+    /// Nút "Em chưa hiểu" (phòng học): server kèm 3 phút lời giảng gần nhất.
+    String? lectureSessionId,
     CancelToken? cancelToken,
   });
 }

@@ -33,6 +33,7 @@ import {
   type LocalMedia,
   type MediaProblem,
 } from '../webrtc/media'
+import { ClassTools } from '../tools/ClassTools'
 import { usePeerConnection } from '../webrtc/usePeerConnection'
 import { Whiteboard } from '../whiteboard/Whiteboard'
 
@@ -50,11 +51,19 @@ function homeFor(role: string | null) {
   return role === 'Tutor' ? '/gia-su-cua-toi/lich-day' : '/hoc-vien/lich-hoc'
 }
 
-function EndedScreen({ body, role }: { body: string; role: string | null }) {
+function EndedScreen({
+  body,
+  role,
+  title = t.ended.title,
+}: {
+  body: string
+  role: string | null
+  title?: string
+}) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col items-start justify-center gap-4 px-6">
       <FlagCheckeredIcon size={40} aria-hidden="true" className="text-primary" />
-      <h1 className="text-3xl font-semibold">{t.ended.title}</h1>
+      <h1 className="text-3xl font-extrabold">{title}</h1>
       <p className="text-muted-foreground">{body}</p>
       <Button asChild>
         <Link to={homeFor(role)}>{t.ended.back}</Link>
@@ -117,6 +126,7 @@ function Room({
   const peer = usePeerConnection({
     sessionId: info.sessionId,
     active: room.joined && room.peer !== null,
+    epoch: room.peerEpoch,
     polite: info.myRole !== 'Tutor',
     iceServers: info.iceServers.map((s) => ({
       urls: s.urls,
@@ -248,6 +258,16 @@ function Room({
     />
   )
 
+  const tools = (
+    <ClassTools
+      sessionId={info.sessionId}
+      myId={myId}
+      isTutor={info.myRole === 'Tutor'}
+      timer={room.breakTimer}
+      nameOf={(id) => (room.peer?.userId === id ? room.peer.fullName : info.counterpart.fullName)}
+    />
+  )
+
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b border-border bg-background px-2 sm:px-4">
@@ -312,7 +332,8 @@ function Room({
           {room.joined && room.peer === null && (
             <Banner tone="muted">{t.status.peerWaiting}</Banner>
           )}
-          {room.peer && !peer.hungUp && peer.state === 'connecting' && (
+          {peer.displaced && <Banner tone="muted">{t.status.videoElsewhere}</Banner>}
+          {room.peer && !peer.hungUp && !peer.displaced && peer.state === 'connecting' && (
             <Banner tone="muted">{t.status.videoConnecting}</Banner>
           )}
           {peer.videoLost && (
@@ -334,6 +355,7 @@ function Room({
           )}
           {peer.hungUp && <Banner tone="muted">{t.video.callEnded}</Banner>}
           {(!wide || aiOpen) && video}
+          {(!wide || aiOpen) && tools}
           <Whiteboard
             strokes={room.strokes}
             userId={myId}
@@ -346,7 +368,12 @@ function Room({
           />
           <p className="text-xs text-muted-foreground sm:hidden">{t.board.rotateHint}</p>
         </div>
-        {wide && !aiOpen && <aside className="flex flex-col gap-4">{video}</aside>}
+        {wide && !aiOpen && (
+          <aside className="flex flex-col gap-4">
+            {video}
+            {tools}
+          </aside>
+        )}
         {(aiOpen || !wide) && (
           <ClassroomAssistant
             id="classroom-ai"
@@ -444,6 +471,9 @@ export function ClassroomPage() {
   }
 
   const info = query.data
+  // Lớp nhóm (WebRTC mesh, lưới video) chỉ làm trên app; web là bản tối giản (ADR 0023).
+  if (info.isGroup)
+    return <EndedScreen role={activeRole} title={t.ended.groupTitle} body={t.ended.groupBody} />
   if (now > Date.parse(info.canJoinUntil))
     return <EndedScreen role={activeRole} body={windowText(info)} />
 

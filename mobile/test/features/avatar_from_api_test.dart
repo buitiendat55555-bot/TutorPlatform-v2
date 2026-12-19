@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/clock/now.dart';
-import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/widgets/app_avatar.dart';
 import 'package:tutorplatform/core/widgets/auth_avatar.dart';
+import 'package:tutorplatform/core/widgets/sketch_avatar.dart';
 
 import '../support/fake_http.dart';
 import '../support/fixtures.dart';
@@ -154,7 +154,9 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 200)),
       );
       await tester.pump();
-      expect(find.byIcon(AppIcons.user), findsWidgets);
+      // Đợt 12: ảnh lỗi rơi về chân dung vẽ tay trên ô vở (có tên) thay vì
+      // icon người chung chung.
+      expect(find.byType(SketchAvatar), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   });

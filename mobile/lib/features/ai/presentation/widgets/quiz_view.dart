@@ -7,6 +7,7 @@ import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/ai/data/ai_api.dart';
 import 'package:tutorplatform/features/ai/data/dto/study_item.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Làm quiz: một câu một màn, lựa chọn là thẻ cao 56dp, thanh tiến độ mảnh,
@@ -91,7 +92,7 @@ class _QuizViewState extends ConsumerState<QuizView> {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(q.question, style: theme.textTheme.titleLarge),
+              MathText(q.question, style: theme.textTheme.titleLarge),
               const SizedBox(height: AppSpacing.lg),
               for (var i = 0; i < q.options.length; i++)
                 Padding(
@@ -189,7 +190,9 @@ class _OptionTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
-                Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
+                Expanded(
+                  child: MathText(text, style: theme.textTheme.bodyLarge),
+                ),
               ],
             ),
           ),
@@ -293,17 +296,17 @@ class _ResultCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
+              MathText(
                 '$index. ${question.question}',
                 style: theme.textTheme.titleSmall,
               ),
               if (!result.correct && answer.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xs),
-                Text(l10n.aiQuizCorrectAnswer(answer)),
+                MathText(l10n.aiQuizCorrectAnswer(answer)),
               ],
               if (result.explanation.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xs),
-                Text(
+                MathText(
                   result.explanation,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: context.appColors.muted,

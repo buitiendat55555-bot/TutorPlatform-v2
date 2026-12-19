@@ -1,0 +1,23 @@
+erDiagram
+    direction LR
+    users ||--o{ ai_conversations : "hỏi"
+    ai_conversations ||--|{ ai_messages : "gồm"
+    users ||--o{ ai_study_items : "thẻ, quiz, tóm tắt, bài ôn"
+    users ||--o{ focus_sessions : "học tập trung"
+    learning_documents ||--|{ document_chunks : "chia đoạn"
+
+    document_chunks {
+        uuid id PK
+        uuid document_id FK
+        uuid owner_id
+        int ordinal
+        text content
+        vector embedding "768 chiều, HNSW cosine"
+    }
+    focus_sessions {
+        uuid id PK
+        uuid user_id FK
+        int duration_seconds
+        string status "Running, Completed, Wilted"
+        int xp_awarded
+    }

@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/cn'
 import { strings } from '@/lib/i18n/vi'
 
+import { FinanceTrendChart } from '../components/FinanceTrendChart'
 import { StatTiles } from '../components/StatTiles'
 import {
   useAdminDisputes,
@@ -24,7 +25,7 @@ interface Todo {
   query: UseQueryResult<{ totalCount: number | string }>
 }
 
-/** Một việc: cả hàng là link (vùng bấm lớn); số đếm serif cột trái, 0 thì chìm xuống. */
+/** Một việc: cả hàng là link (vùng bấm lớn); số đếm đậm `font-display` cột trái, 0 thì chìm xuống. */
 function TodoRow({ label, to, query }: Todo) {
   const count = query.data ? Number(query.data.totalCount) : null
   return (
@@ -41,7 +42,7 @@ function TodoRow({ label, to, query }: Todo) {
           ) : (
             <span
               className={cn(
-                'font-serif text-2xl leading-none font-semibold tabular-nums',
+                'font-display text-2xl leading-none font-extrabold tabular-nums',
                 count ? 'text-foreground' : 'text-muted-foreground',
               )}
             >
@@ -98,11 +99,12 @@ export function AdminHomePage() {
           </Link>
         </div>
       )}
+      <FinanceTrendChart />
       <section aria-labelledby="todo-title" className="flex max-w-2xl flex-col gap-3">
         <h2 id="todo-title" className="text-xl font-semibold text-foreground">
           {t.todoTitle}
         </h2>
-        <ul className="rounded-card border border-border bg-surface">
+        <ul className="stagger-in rounded-card border border-border bg-surface">
           {todos.map((todo) => (
             <TodoRow key={todo.to} {...todo} />
           ))}

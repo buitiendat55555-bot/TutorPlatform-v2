@@ -1,0 +1,14 @@
+// Kịch bản ghi âm đo WER lời giảng Toán (Đợt 15). Ghi bằng điện thoại, đọc như giảng bài; lưu WAV 16 kHz mono vào ai/models/wer-audio/toan/<id>.wav (không commit giọng nói). "noise": true = ghi khi bật quạt/tiếng ồn lớp học, im 2 giây trước và sau; dòng text rỗng = 8 giây chỉ có tiếng ồn, không nói.
+{"id":"pt-dang","file":"pt-dang.wav","text":"Hôm nay chúng ta học phương trình bậc hai. Dạng tổng quát là a x bình phương cộng b x cộng c bằng không, với hệ số a khác không.","noise":false}
+{"id":"pt-delta","file":"pt-delta.wav","text":"Để giải phương trình, đầu tiên các em tính đen ta bằng b bình phương trừ bốn a c. Nếu đen ta lớn hơn không thì phương trình có hai nghiệm phân biệt.","noise":false}
+{"id":"pt-delta-on","file":"pt-delta-on.wav","text":"Để giải phương trình, đầu tiên các em tính đen ta bằng b bình phương trừ bốn a c. Nếu đen ta lớn hơn không thì phương trình có hai nghiệm phân biệt.","noise":true}
+{"id":"pt-kep","file":"pt-kep.wav","text":"Nếu đen ta bằng không thì phương trình có nghiệm kép, x bằng trừ b chia hai a. Còn nếu đen ta nhỏ hơn không thì phương trình vô nghiệm.","noise":false}
+{"id":"vi-et","file":"vi-et.wav","text":"Theo hệ thức Vi ét, tổng hai nghiệm bằng trừ b chia a, tích hai nghiệm bằng c chia a. Các em ghi nhớ công thức này nhé.","noise":false}
+{"id":"vi-et-on","file":"vi-et-on.wav","text":"Theo hệ thức Vi ét, tổng hai nghiệm bằng trừ b chia a, tích hai nghiệm bằng c chia a. Các em ghi nhớ công thức này nhé.","noise":true}
+{"id":"dao-ham","file":"dao-ham.wav","text":"Bây giờ ta chuyển sang đạo hàm. Đạo hàm của x bình phương bằng hai x, đạo hàm của hằng số bằng không.","noise":false}
+{"id":"bien-thien","file":"bien-thien.wav","text":"Hàm số đồng biến khi đạo hàm dương và nghịch biến khi đạo hàm âm. Các em xét dấu y phẩy rồi lập bảng biến thiên.","noise":false}
+{"id":"bien-thien-on","file":"bien-thien-on.wav","text":"Hàm số đồng biến khi đạo hàm dương và nghịch biến khi đạo hàm âm. Các em xét dấu y phẩy rồi lập bảng biến thiên.","noise":true}
+{"id":"vi-du","file":"vi-du.wav","text":"Ví dụ, giải phương trình x bình phương trừ năm x cộng sáu bằng không. Ta có đen ta bằng hai mươi lăm trừ hai mươi bốn bằng một, nên phương trình có hai nghiệm là hai và ba.","noise":false}
+{"id":"vi-du-on","file":"vi-du-on.wav","text":"Ví dụ, giải phương trình x bình phương trừ năm x cộng sáu bằng không. Ta có đen ta bằng hai mươi lăm trừ hai mươi bốn bằng một, nên phương trình có hai nghiệm là hai và ba.","noise":true}
+{"id":"py-ta-go","file":"py-ta-go.wav","text":"Trong tam giác vuông, theo định lý Py ta go, bình phương cạnh huyền bằng tổng bình phương hai cạnh góc vuông.","noise":false}
+{"id":"chi-co-on","file":"chi-co-on.wav","text":"","noise":true}

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/core/clock/now.dart';
+import 'package:tutorplatform/core/haptics.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/features/booking/data/booking_api.dart';
 import 'package:tutorplatform/features/bookings/domain/booking_rules.dart';
@@ -21,7 +22,10 @@ class JoinClassButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FilledButton.icon(
-    onPressed: () => context.push(classroomPath(sessionId)),
+    onPressed: () async {
+      AppHaptics.important();
+      await context.push(classroomPath(sessionId));
+    },
     icon: const Icon(AppIcons.videoCamera, size: 18),
     label: Text(context.l10n.bookingsJoin),
   );
@@ -42,6 +46,7 @@ class _ListJoinButtonState extends ConsumerState<ListJoinButton> {
   bool _busy = false;
 
   Future<void> _join() async {
+    AppHaptics.important();
     setState(() => _busy = true);
     var target = '/bookings/${widget.bookingId}';
     try {

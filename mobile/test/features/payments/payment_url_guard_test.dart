@@ -91,4 +91,29 @@ void main() {
       );
     });
   });
+
+  group('paymentLoadUri (Đợt 13)', () {
+    test(
+      'URL giả lập theo localhost được mở bằng host của API trên máy ảo',
+      () {
+        expect(
+          paymentLoadUri(
+            'http://localhost:5080/api/payments/simulator?vnp_TxnRef=A',
+            apiBase: api,
+          ).toString(),
+          'http://10.0.2.2:5080/api/payments/simulator?vnp_TxnRef=A',
+        );
+      },
+    );
+
+    test('URL cùng host, cổng VNPay thật và cổng khác giữ nguyên', () {
+      for (final keep in [
+        'http://10.0.2.2:5080/api/payments/simulator?x=1',
+        'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?x=1',
+        'http://localhost:9999/x',
+      ]) {
+        expect(paymentLoadUri(keep, apiBase: api).toString(), keep);
+      }
+    });
+  });
 }

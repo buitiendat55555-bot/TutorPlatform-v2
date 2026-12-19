@@ -83,6 +83,12 @@ void main() {
       );
       expect(find.text('Trợ giảng đang tạm nghỉ'), findsOneWidget);
       expect(find.text('Kiểm tra lại'), findsOneWidget);
+      // Đợt 11: lịch sử nằm dưới lưới công cụ.
+      await tester.scrollUntilVisible(
+        find.text('Đạo hàm cơ bản'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Đạo hàm cơ bản'), findsOneWidget);
     });
 
@@ -139,12 +145,41 @@ void main() {
       );
       expect(find.text('Tại sao đạo hàm x²?'), findsOneWidget);
       expect(find.text('Trợ giảng · Gợi ý'), findsOneWidget);
+      // Đợt 12: hội thoại ngắn nằm sát trên, không có khoảng trống lớn phía
+      // trên câu hỏi (danh sách đảo chiều trước đây dồn xuống đáy).
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      expect(
+        tester.getTopLeft(find.text('Tại sao đạo hàm x²?')).dy,
+        lessThan(screen.height * 0.25),
+      );
       expect(find.text('Nguồn:'), findsOneWidget);
       expect(
         find.text('Trợ giảng AI · tự động lọc nội dung không phù hợp'),
         findsOneWidget,
       );
     });
+
+    testApp(
+      'Đợt 10: 15 giây chưa có chữ ⇒ báo trợ giảng chậm, vẫn bấm Dừng được',
+      (tester) async {
+        final chat = FakeAiChat();
+        await pumpApp(
+          tester,
+          backend: _thread(),
+          extra: [aiChatRepositoryProvider.overrideWithValue(chat)],
+          location: '/tro-giang/c-1',
+        );
+        await _ask(tester, 'Đạo hàm của x^2?');
+        expect(find.textContaining('chậm hơn thường lệ'), findsNothing);
+        await tester.pump(const Duration(seconds: 16));
+        expect(find.textContaining('chậm hơn thường lệ'), findsOneWidget);
+        expect(find.text('Dừng'), findsOneWidget);
+        chat.emitAll(['Xong']);
+        await chat.close();
+        await pumpFrames(tester);
+        expect(find.textContaining('chậm hơn thường lệ'), findsNothing);
+      },
+    );
 
     testApp(
       'stream: chữ đổ dần, Gửi thành Dừng, trích dẫn mở trình xem đúng đoạn',

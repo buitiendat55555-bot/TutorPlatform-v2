@@ -66,6 +66,20 @@ public class ClassroomHandlerTests
         new(_db, new EfQueryExecutor(), _time, NullLogger<WhiteboardSnapshots>.Instance, settings);
 
     [Fact]
+    public void RateLimit_ReactionsDoNotConsumeLiveQuizAnswers()
+    {
+        // Đợt 9: trả lời kiểm tra nhanh từng chung giới hạn với thả cảm xúc ⇒ bấm cảm xúc xong trả lời bị 429.
+        var user = _student.UserId;
+        for (var i = 0; i < ClassroomRateLimiter.ReactionEventsPerSecond; i++)
+        {
+            _limiter.TryAcquire(user, _session, ClassroomEventKind.Reaction).ShouldBeTrue();
+        }
+
+        _limiter.TryAcquire(user, _session, ClassroomEventKind.Reaction).ShouldBeFalse();
+        _limiter.TryAcquire(user, _session, ClassroomEventKind.LiveQuiz).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Guard_RequiresSameConnectionSameSessionSameUser()
     {
         Join("s1", _student);
@@ -133,7 +147,7 @@ public class ClassroomHandlerTests
     }
 
     [Fact]
-    public async Task SendSignal_RecipientsAreOnlyCounterpartConnections()
+    public async Task SendSignal_RecipientsAreOnlyCounterpartMediaConnection()
     {
         Join("s1", _student);
         Join("s2", _student);
@@ -147,7 +161,7 @@ public class ClassroomHandlerTests
         var fromStudent = await handler.Handle(
             new SendSignalCommand(
                 _session,
-                "s1",
+                "s2",
                 "offer",
                 JsonSerializer.SerializeToElement(new { sdp = "o" })
             ),
@@ -162,7 +176,15 @@ public class ClassroomHandlerTests
             new SendSignalCommand(_session, "t1", "hangup", default),
             Ct
         );
-        fromTutor.Value.RecipientConnectionIds.ShouldBe(["s1", "s2"], ignoreOrder: true);
+        // Hai thiết bị của học viên: chỉ thiết bị vào sau (s2) giữ video.
+        fromTutor.Value.RecipientConnectionIds.ShouldBe(["s2"]);
+
+        As(_student);
+        var fromOldDevice = await handler.Handle(
+            new SendSignalCommand(_session, "s1", "answer", default),
+            Ct
+        );
+        fromOldDevice.Value.RecipientConnectionIds.ShouldBeEmpty();
         fromTutor.Value.Signal.Payload.ShouldBeNull();
     }
 

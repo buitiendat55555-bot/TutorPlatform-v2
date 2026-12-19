@@ -111,7 +111,7 @@ function HealthCard({ data }: { data: AiOverview | undefined }) {
   )
 }
 
-/** Số lớn kiểu serif, đơn vị (ms, s) nhỏ hơn bằng chữ sans để không lệch nhịp. */
+/** Số lớn đậm `font-display`, đơn vị (ms, s) nhỏ hơn bằng chữ sans để không lệch nhịp. */
 function TileValue({ value }: { value: string }) {
   const m = /^(.*\d)\s+(ms|s)$/.exec(value)
   if (!m) return value
@@ -200,7 +200,7 @@ function Tiles({ data }: { data: AiOverview | undefined }) {
                 {tile.label}
               </dt>
               <dd className="flex flex-col gap-1">
-                <span className="font-serif text-2xl font-semibold text-foreground tabular-nums">
+                <span className="font-display text-2xl font-extrabold text-foreground tabular-nums">
                   <TileValue value={tile.value} />
                 </span>
                 <span className="text-sm text-muted-foreground tabular-nums">{tile.detail}</span>

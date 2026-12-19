@@ -32,7 +32,7 @@ public sealed class WhiteboardSnapshot : Entity
     private WhiteboardSnapshot() { }
 
     private WhiteboardSnapshot(
-        Guid bookingSessionId,
+        ClassroomRoomRef room,
         Guid createdBy,
         WhiteboardSnapshotReason reason,
         string data,
@@ -40,7 +40,8 @@ public sealed class WhiteboardSnapshot : Entity
         DateTimeOffset createdAt
     )
     {
-        BookingSessionId = bookingSessionId;
+        BookingSessionId = room.BookingSessionId;
+        GroupClassId = room.GroupClassId;
         CreatedBy = createdBy;
         Reason = reason;
         Data = data;
@@ -48,7 +49,14 @@ public sealed class WhiteboardSnapshot : Entity
         CreatedAt = createdAt;
     }
 
-    public Guid BookingSessionId { get; private set; }
+    /// <summary>Buổi 1-1 của phòng (<c>null</c> nếu là lớp nhóm).</summary>
+    public Guid? BookingSessionId { get; private set; }
+
+    /// <summary>Buổi học nhóm của phòng (<c>null</c> nếu là buổi 1-1).</summary>
+    public Guid? GroupClassId { get; private set; }
+
+    /// <summary>Id phòng học (buổi 1-1 hoặc lớp nhóm).</summary>
+    public Guid RoomId => BookingSessionId ?? GroupClassId ?? Guid.Empty;
 
     /// <summary>Id tài khoản kích hoạt việc chụp (<c>users.id</c>).</summary>
     public Guid CreatedBy { get; private set; }
@@ -62,8 +70,26 @@ public sealed class WhiteboardSnapshot : Entity
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    /// <summary>Ảnh chụp của buổi 1-1.</summary>
     public static WhiteboardSnapshot Create(
         Guid bookingSessionId,
+        Guid createdBy,
+        WhiteboardSnapshotReason reason,
+        string? data,
+        int strokeCount,
+        DateTimeOffset now
+    ) =>
+        Create(
+            ClassroomRoomRef.Session(bookingSessionId),
+            createdBy,
+            reason,
+            data,
+            strokeCount,
+            now
+        );
+
+    public static WhiteboardSnapshot Create(
+        ClassroomRoomRef room,
         Guid createdBy,
         WhiteboardSnapshotReason reason,
         string? data,
@@ -72,7 +98,7 @@ public sealed class WhiteboardSnapshot : Entity
     )
     {
         DomainGuard.NotEmpty(
-            bookingSessionId,
+            room.Id,
             "classroom.invalid_snapshot",
             DomainMessages.ClassroomInvalidSnapshot
         );
@@ -96,7 +122,7 @@ public sealed class WhiteboardSnapshot : Entity
         }
 
         return new WhiteboardSnapshot(
-            bookingSessionId,
+            room,
             createdBy,
             reason,
             data,

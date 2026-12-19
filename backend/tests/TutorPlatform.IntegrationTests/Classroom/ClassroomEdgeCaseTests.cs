@@ -180,7 +180,7 @@ public class ClassroomEdgeCaseTests(ApiFactory factory) : DatabaseTest(factory)
     // ---------- Một người nhiều kết nối ----------
 
     [Fact]
-    public async Task MultipleConnections_PeerEventsOnce_SignalsOnlyToCounterpartConnections()
+    public async Task MultipleConnections_PeerEventsOnce_SignalsOnlyToLatestCounterpartConnection()
     {
         var lesson = await LessonAsync();
         var id = lesson.Session.Id;
@@ -203,22 +203,32 @@ public class ClassroomEdgeCaseTests(ApiFactory factory) : DatabaseTest(factory)
         await JoinAsync(laptop, id);
         await tutor.ShouldNotReceiveAsync(RealtimeEventNames.PeerJoined);
 
-        // Gia sư gửi signal ⇒ cả hai kết nối của học viên nhận.
+        // Laptop vào sau giữ video: gia sư nhận hangup (bỏ phiên với điện thoại), điện thoại nhận hangup từ gia sư.
+        (await tutor.WaitForAsync(RealtimeEventNames.SignalReceived))
+            .GetProperty("type")
+            .GetString()
+            .ShouldBe("hangup");
+        (await phone.WaitForAsync(RealtimeEventNames.SignalReceived))
+            .GetProperty("fromUserId")
+            .GetGuid()
+            .ShouldBe(_s.Tutor.UserId);
+
+        // Gia sư gửi signal ⇒ chỉ kết nối giữ video (laptop) của học viên nhận.
         await tutor.Connection.InvokeAsync(
             "SendSignal",
             id,
             new { type = "offer", payload = new { sdp = "o" } },
             Ct
         );
-        (await phone.WaitForAsync(RealtimeEventNames.SignalReceived))
+        (await laptop.WaitForAsync(RealtimeEventNames.SignalReceived))
             .GetProperty("fromUserId")
             .GetGuid()
             .ShouldBe(_s.Tutor.UserId);
-        await laptop.WaitForAsync(RealtimeEventNames.SignalReceived);
+        await phone.ShouldNotReceiveAsync(RealtimeEventNames.SignalReceived);
         await tutor.ShouldNotReceiveAsync(RealtimeEventNames.SignalReceived);
 
-        // Học viên gửi từ điện thoại ⇒ chỉ gia sư nhận, laptop của chính học viên KHÔNG nhận.
-        await phone.Connection.InvokeAsync(
+        // Học viên gửi từ laptop ⇒ chỉ gia sư nhận, điện thoại của chính học viên KHÔNG nhận.
+        await laptop.Connection.InvokeAsync(
             "SendSignal",
             id,
             new { type = "ice", payload = new { candidate = "c" } },

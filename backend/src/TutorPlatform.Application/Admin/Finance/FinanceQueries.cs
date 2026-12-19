@@ -15,6 +15,7 @@ internal static class FinanceRange
 {
     public const int MaxDays = 366;
     public const int DefaultDays = 30;
+    public const int MaxTrendDays = 90;
 
     public static DateTimeOffset StartOfDayUtc(DateOnly day, TimeZoneInfo zone)
     {
@@ -143,6 +144,77 @@ public sealed class GetFinanceSummaryQueryHandler(
             t.PendingWithdrawalCount,
             t.PromotionsFunded
         );
+    }
+}
+
+// ---------- Xu hướng theo ngày ----------
+
+/// <summary>
+/// Xu hướng tài chính theo ngày giờ VN (gồm cả hai đầu, tối đa 90 ngày) cho biểu đồ tổng quan admin. Bỏ trống
+/// <c>to</c> = hôm nay, bỏ trống <c>from</c> = 30 ngày tính tới <c>to</c>. Ngày không có giao dịch trả số 0.
+/// </summary>
+public sealed record GetFinanceTrendQuery(DateOnly? From = null, DateOnly? To = null)
+    : IQuery<Result<FinanceTrendDto>>;
+
+public sealed class GetFinanceTrendQueryValidator : AbstractValidator<GetFinanceTrendQuery>
+{
+    public GetFinanceTrendQueryValidator() =>
+        RuleFor(x => x)
+            .Must(q => FinanceRange.IsValid(q.From, q.To, FinanceRange.MaxTrendDays))
+            .OverridePropertyName("to")
+            .WithMessage(FinanceRange.InvalidMessage(FinanceRange.MaxTrendDays));
+}
+
+public sealed class GetFinanceTrendQueryHandler(
+    IFinanceReadService finance,
+    BookingSettings settings,
+    TimeProvider timeProvider
+) : IQueryHandler<GetFinanceTrendQuery, Result<FinanceTrendDto>>
+{
+    public async ValueTask<Result<FinanceTrendDto>> Handle(
+        GetFinanceTrendQuery query,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var zone = settings.TimeZone;
+        var to = query.To ?? FinanceRange.Today(timeProvider, zone);
+        var from = query.From ?? to.AddDays(1 - FinanceRange.DefaultDays);
+        if (!FinanceRange.IsValid(from, to, FinanceRange.MaxTrendDays))
+        {
+            return Error.Validation(
+                new Dictionary<string, string[]>
+                {
+                    ["from"] = [FinanceRange.InvalidMessage(FinanceRange.MaxTrendDays)],
+                }
+            );
+        }
+
+        var movements = await finance.ListMovementsAsync(
+            FinanceRange.StartOfDayUtc(from, zone),
+            FinanceRange.StartOfDayUtc(to.AddDays(1), zone),
+            cancellationToken
+        );
+        var byDay = movements
+            .GroupBy(m => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(m.At, zone).DateTime))
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        var days = new List<FinanceTrendPointDto>(to.DayNumber - from.DayNumber + 1);
+        for (var d = from; d <= to; d = d.AddDays(1))
+        {
+            var list = byDay.GetValueOrDefault(d);
+            decimal Sum(FinanceMovementKind kind) =>
+                list?.Where(m => m.Kind == kind).Sum(m => m.Amount) ?? 0m;
+            days.Add(
+                new FinanceTrendPointDto(
+                    d,
+                    Sum(FinanceMovementKind.GatewayInflow),
+                    Sum(FinanceMovementKind.ReleasedToTutors),
+                    Sum(FinanceMovementKind.PlatformFees)
+                )
+            );
+        }
+        return new FinanceTrendDto(from, to, days);
     }
 }
 

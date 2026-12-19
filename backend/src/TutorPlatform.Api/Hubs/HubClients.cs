@@ -52,6 +52,36 @@ public interface IClassroomHubClient
 
     /// <summary><see cref="RealtimeEventNames.SignalReceived"/>: tín hiệu WebRTC từ đối phương.</summary>
     Task SignalReceived(SignalReceivedDto signal);
+
+    /// <summary><see cref="RealtimeEventNames.BreakTimerChanged"/>: gia sư đặt/dừng đồng hồ giải lao (tới mọi kết nối trong phòng).</summary>
+    Task BreakTimerChanged(BreakTimerDto timer);
+
+    /// <summary><see cref="RealtimeEventNames.ReactionReceived"/>: cảm xúc nhanh (không gửi lại kết nối đã gửi).</summary>
+    Task ReactionReceived(ReactionDto reaction);
+
+    /// <summary><see cref="RealtimeEventNames.LectureRecordingChanged"/>: gia sư bật/tắt ghi lời giảng.</summary>
+    Task LectureRecordingChanged(LectureRecordingDto recording);
+
+    /// <summary><see cref="RealtimeEventNames.LectureSegmentAdded"/>: đoạn lời giảng vừa chép xong (phụ đề).</summary>
+    Task LectureSegmentAdded(LectureSegmentDto segment);
+
+    /// <summary><see cref="RealtimeEventNames.LiveQuizStarted"/>: gia sư bắt đầu kiểm tra nhanh (câu hỏi không kèm đáp án).</summary>
+    Task LiveQuizStarted(LiveQuizDto quiz);
+
+    /// <summary><see cref="RealtimeEventNames.LiveQuizScoresChanged"/>: bảng xếp hạng sau mỗi câu trả lời.</summary>
+    Task LiveQuizScoresChanged(LiveQuizScoresDto scores);
+
+    /// <summary><see cref="RealtimeEventNames.LiveQuizEnded"/>: gia sư dừng kiểm tra nhanh sớm.</summary>
+    Task LiveQuizEnded(LiveQuizEndedDto ended);
+
+    /// <summary><see cref="RealtimeEventNames.GuestReactionReceived"/>: khách (mã QR) thả cảm xúc (Đợt 16).</summary>
+    Task GuestReactionReceived(GuestReactionDto reaction);
+
+    /// <summary><see cref="RealtimeEventNames.QnaChanged"/>: danh sách hỏi đáp mới (Đợt 17).</summary>
+    Task QnaChanged(QnaDto qna);
+
+    /// <summary><see cref="RealtimeEventNames.PollChanged"/>: bình chọn nhanh mới/đổi số phiếu/đóng (Đợt 17).</summary>
+    Task PollChanged(PollDto poll);
 }
 
 /// <summary>Client của <see cref="QuizBattleHub"/>.</summary>

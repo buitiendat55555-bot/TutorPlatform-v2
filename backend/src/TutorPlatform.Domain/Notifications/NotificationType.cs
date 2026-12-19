@@ -39,4 +39,16 @@ public enum NotificationType
 
     /// <summary>Học viên: gia sư đã chấm điểm cuối bài tập.</summary>
     AssignmentGraded = 20,
+
+    /// <summary>Học viên: gia sư huỷ lớp học nhóm mình đã giữ chỗ (Đợt 3).</summary>
+    GroupClassCancelled = 22,
+
+    /// <summary>Học viên: tóm tắt buổi học tự động (từ lời giảng đã chép) đã sẵn sàng (Đợt 2).</summary>
+    LectureSummaryReady = 21,
+
+    /// <summary>Học viên: bài ôn từ buổi học (soạn nền) đã xong (Đợt 8).</summary>
+    SessionReviewReady = 23,
+
+    /// <summary>Học viên: không soạn được bài ôn từ buổi học (Đợt 8) — kèm lý do.</summary>
+    SessionReviewFailed = 24,
 }
