@@ -2356,5 +2356,19 @@
   "guestReactionUnderstood": "{name} (khách): Đã hiểu",
   "@guestReactionUnderstood": {"placeholders":{"name":{"type":"String"}}},
   "guestReactionSlowDown": "{name} (khách): Chậm lại",
-  "@guestReactionSlowDown": {"placeholders":{"name":{"type":"String"}}}
+  "@guestReactionSlowDown": {"placeholders":{"name":{"type":"String"}}},
+  "onboardingSkip": "Bỏ qua",
+  "onboardingNext": "Tiếp",
+  "onboardingDone": "Bắt đầu học",
+  "onboardingStep": "Bước {current}/{total}",
+  "@onboardingStep": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "onboarding1Title": "Tìm gia sư hợp với em",
+  "onboarding1Note": "Kể nhu cầu, AI gợi ý!",
+  "onboarding1Body": "Lọc theo môn, cấp học, học phí và lịch rảnh — hoặc kể bằng lời, trợ giảng AI gợi ý gia sư phù hợp.",
+  "onboarding2Title": "Học trực tuyến như ngồi cạnh nhau",
+  "onboarding2Note": "Có bảng trắng, có kiểm tra nhanh",
+  "onboarding2Body": "Phòng học video 1-1 hoặc nhóm tới 4 bạn, bảng trắng chung, lời giảng tự chép thành chữ, bấm \"Em chưa hiểu\" là được giải thích lại.",
+  "onboarding3Title": "Trợ giảng AI ngay trên máy của lớp",
+  "onboarding3Note": "Không gửi dữ liệu ra ngoài",
+  "onboarding3Body": "Hỏi bài theo từng bước, chụp bài tập để nhận gợi ý, ôn bằng thẻ ghi nhớ — AI chạy cục bộ, bài làm của em ở lại trong lớp."
 }

@@ -9302,6 +9302,84 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'{name} (khách): Chậm lại'**
   String guestReactionSlowDown(String name);
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu học'**
+  String get onboardingDone;
+
+  /// No description provided for @onboardingStep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước {current}/{total}'**
+  String onboardingStep(int current, int total);
+
+  /// No description provided for @onboarding1Title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư hợp với em'**
+  String get onboarding1Title;
+
+  /// No description provided for @onboarding1Note.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kể nhu cầu, AI gợi ý!'**
+  String get onboarding1Note;
+
+  /// No description provided for @onboarding1Body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc theo môn, cấp học, học phí và lịch rảnh — hoặc kể bằng lời, trợ giảng AI gợi ý gia sư phù hợp.'**
+  String get onboarding1Body;
+
+  /// No description provided for @onboarding2Title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học trực tuyến như ngồi cạnh nhau'**
+  String get onboarding2Title;
+
+  /// No description provided for @onboarding2Note.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có bảng trắng, có kiểm tra nhanh'**
+  String get onboarding2Note;
+
+  /// No description provided for @onboarding2Body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phòng học video 1-1 hoặc nhóm tới 4 bạn, bảng trắng chung, lời giảng tự chép thành chữ, bấm \"Em chưa hiểu\" là được giải thích lại.'**
+  String get onboarding2Body;
+
+  /// No description provided for @onboarding3Title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng AI ngay trên máy của lớp'**
+  String get onboarding3Title;
+
+  /// No description provided for @onboarding3Note.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không gửi dữ liệu ra ngoài'**
+  String get onboarding3Note;
+
+  /// No description provided for @onboarding3Body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bài theo từng bước, chụp bài tập để nhận gợi ý, ôn bằng thẻ ghi nhớ — AI chạy cục bộ, bài làm của em ở lại trong lớp.'**
+  String get onboarding3Body;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

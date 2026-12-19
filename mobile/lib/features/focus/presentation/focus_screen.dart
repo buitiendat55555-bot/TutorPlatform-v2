@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
+import 'package:tutorplatform/core/haptics.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/ds/celebration.dart';
@@ -238,7 +239,12 @@ class _Idle extends StatelessWidget {
       _Stats(summary: sum),
       const SizedBox(height: AppSpacing.lg),
       FilledButton.icon(
-        onPressed: state.busy ? null : onStart,
+        onPressed: state.busy
+            ? null
+            : () {
+                AppHaptics.important();
+                onStart();
+              },
         icon: const Icon(AppIcons.timer, size: 20),
         label: Text(l10n.focusStart(sum.sessionMinutes)),
       ),

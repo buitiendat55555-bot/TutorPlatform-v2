@@ -5320,4 +5320,48 @@ class AppStringsVi extends AppStrings {
   String guestReactionSlowDown(String name) {
     return '$name (khách): Chậm lại';
   }
+
+  @override
+  String get onboardingSkip => 'Bỏ qua';
+
+  @override
+  String get onboardingNext => 'Tiếp';
+
+  @override
+  String get onboardingDone => 'Bắt đầu học';
+
+  @override
+  String onboardingStep(int current, int total) {
+    return 'Bước $current/$total';
+  }
+
+  @override
+  String get onboarding1Title => 'Tìm gia sư hợp với em';
+
+  @override
+  String get onboarding1Note => 'Kể nhu cầu, AI gợi ý!';
+
+  @override
+  String get onboarding1Body =>
+      'Lọc theo môn, cấp học, học phí và lịch rảnh — hoặc kể bằng lời, trợ giảng AI gợi ý gia sư phù hợp.';
+
+  @override
+  String get onboarding2Title => 'Học trực tuyến như ngồi cạnh nhau';
+
+  @override
+  String get onboarding2Note => 'Có bảng trắng, có kiểm tra nhanh';
+
+  @override
+  String get onboarding2Body =>
+      'Phòng học video 1-1 hoặc nhóm tới 4 bạn, bảng trắng chung, lời giảng tự chép thành chữ, bấm \"Em chưa hiểu\" là được giải thích lại.';
+
+  @override
+  String get onboarding3Title => 'Trợ giảng AI ngay trên máy của lớp';
+
+  @override
+  String get onboarding3Note => 'Không gửi dữ liệu ra ngoài';
+
+  @override
+  String get onboarding3Body =>
+      'Hỏi bài theo từng bước, chụp bài tập để nhận gợi ý, ôn bằng thẻ ghi nhớ — AI chạy cục bộ, bài làm của em ở lại trong lớp.';
 }

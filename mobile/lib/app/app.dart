@@ -6,6 +6,7 @@ import 'package:tutorplatform/app/router.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/theme/theme_mode_controller.dart';
 import 'package:tutorplatform/features/home_widget/presentation/home_widget_sync.dart';
+import 'package:tutorplatform/features/onboarding/presentation/onboarding_gate.dart';
 import 'package:tutorplatform/l10n/generated/app_strings.dart';
 
 class TutorPlatformApp extends ConsumerWidget {
@@ -18,7 +19,9 @@ class TutorPlatformApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: ref.watch(rootMessengerKeyProvider),
       builder: (context, child) => RealtimeGate(
-        child: HomeWidgetSync(child: child ?? const SizedBox.shrink()),
+        child: HomeWidgetSync(
+          child: OnboardingGate(child: child ?? const SizedBox.shrink()),
+        ),
       ),
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
