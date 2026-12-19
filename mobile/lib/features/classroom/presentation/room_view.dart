@@ -32,6 +32,7 @@ import 'package:tutorplatform/features/classroom/presentation/classroom_provider
 import 'package:tutorplatform/features/classroom/presentation/widgets/break_timer_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/classroom_assistant_sheet.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/group_video_grid.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/guest_invite_sheet.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/live_quiz_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/live_transcript_panel.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
@@ -190,6 +191,7 @@ class _RoomViewState extends ConsumerState<RoomView>
       },
       // Vào muộn / nối lại: lấy bài kiểm tra đang chạy (nếu có).
       onJoined: () => unawaited(_liveQuiz.refresh()),
+      onGuestReaction: _showGuestReaction,
       now: now,
     );
     _notices = _room.notices.listen(_showNotice);
@@ -276,6 +278,26 @@ class _RoomViewState extends ConsumerState<RoomView>
     }
     return context.l10n.groupMemberUnknown;
   }
+
+  /// Khách (mã QR) thả cảm xúc ⇒ gia sư thấy một dòng thông báo ngắn.
+  void _showGuestReaction(String name, String kind) {
+    if (!_isTutor || !mounted) return;
+    final l10n = context.l10n;
+    final text = kind == 'slow_down'
+        ? l10n.guestReactionSlowDown(name)
+        : l10n.guestReactionUnderstood(name);
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(text), duration: const Duration(seconds: 2)),
+      );
+  }
+
+  Future<void> _openGuestInvite() => showGuestInviteSheet(
+    context,
+    repository: ref.read(classroomRepositoryProvider),
+    sessionId: widget.info.sessionId,
+  );
 
   Future<void> _openBreakTimer() => showBreakTimerSheet(
     context,
@@ -658,6 +680,7 @@ class _RoomViewState extends ConsumerState<RoomView>
               onToggleLecture: () => unawaited(_toggleLecture()),
               onOpenBreakTimer: _openBreakTimer,
               onStartQuiz: () => unawaited(_liveQuiz.start()),
+              onInviteGuests: () => unawaited(_openGuestInvite()),
             ),
           _StatusDot(
             room: _room,
@@ -1378,12 +1401,14 @@ class _ClassToolsMenu extends StatelessWidget {
     required this.onToggleLecture,
     required this.onOpenBreakTimer,
     required this.onStartQuiz,
+    required this.onInviteGuests,
   });
 
   final LectureRecorderController lecture;
   final VoidCallback onToggleLecture;
   final VoidCallback onOpenBreakTimer;
   final VoidCallback onStartQuiz;
+  final VoidCallback onInviteGuests;
 
   @override
   Widget build(BuildContext context) {
@@ -1405,6 +1430,7 @@ class _ClassToolsMenu extends StatelessWidget {
             _ClassTool.lecture => onToggleLecture(),
             _ClassTool.breakTimer => onOpenBreakTimer(),
             _ClassTool.quiz => onStartQuiz(),
+            _ClassTool.guests => onInviteGuests(),
           },
           itemBuilder: (context) => [
             PopupMenuItem(
@@ -1436,6 +1462,14 @@ class _ClassToolsMenu extends StatelessWidget {
                 title: Text(l10n.liveQuizMenu),
               ),
             ),
+            PopupMenuItem(
+              value: _ClassTool.guests,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(AppIcons.qrCode),
+                title: Text(l10n.guestInviteMenu),
+              ),
+            ),
           ],
         );
       },
@@ -1443,7 +1477,7 @@ class _ClassToolsMenu extends StatelessWidget {
   }
 }
 
-enum _ClassTool { lecture, breakTimer, quiz }
+enum _ClassTool { lecture, breakTimer, quiz, guests }
 
 /// Chấm đỏ "đang ghi" nhấp nháy; giảm chuyển động ⇒ đứng yên.
 class _RecDot extends StatefulWidget {

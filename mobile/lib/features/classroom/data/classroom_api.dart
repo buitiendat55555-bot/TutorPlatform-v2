@@ -36,6 +36,44 @@ class ClassroomApi implements ClassroomRepository {
       throw AppException.from(e);
     }
   }
+
+  String _invitePath(String sessionId) =>
+      '/api/classroom/sessions/$sessionId/guest-invite';
+
+  @override
+  Future<GuestInvite> createGuestInvite(String sessionId) async {
+    try {
+      final res = await _dio.post<Object?>(
+        _invitePath(sessionId),
+        data: const <String, Object?>{},
+      );
+      return GuestInvite.fromJson((res.data! as Map).cast<String, Object?>());
+    } on DioException catch (e) {
+      throw AppException.from(e);
+    }
+  }
+
+  @override
+  Future<GuestInvite?> guestInvite(String sessionId) async {
+    try {
+      final res = await _dio.get<Object?>(_invitePath(sessionId));
+      final data = res.data;
+      return data is Map
+          ? GuestInvite.fromJson(data.cast<String, Object?>())
+          : null;
+    } on DioException catch (e) {
+      throw AppException.from(e);
+    }
+  }
+
+  @override
+  Future<void> revokeGuestInvite(String sessionId) async {
+    try {
+      await _dio.delete<Object?>(_invitePath(sessionId));
+    } on DioException catch (e) {
+      throw AppException.from(e);
+    }
+  }
 }
 
 final classroomRepositoryProvider = Provider<ClassroomRepository>(

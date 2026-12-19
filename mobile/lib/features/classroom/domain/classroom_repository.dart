@@ -8,4 +8,14 @@ abstract class ClassroomRepository {
   /// `POST /api/classroom/sessions/{sessionId}/live-quiz` (gia sư): AI soạn 3
   /// câu kiểm tra nhanh; trả `LiveQuizDto` thô (kèm đáp án).
   Future<Object?> startLiveQuiz(String sessionId);
+
+  /// `POST .../guest-invite` (gia sư): mã 6 số + link QR cho khách xem lớp.
+  /// Tạo lại ⇒ mã mới, khách cũ bị mời ra.
+  Future<GuestInvite> createGuestInvite(String sessionId);
+
+  /// `GET .../guest-invite`: lời mời còn hạn (null nếu chưa mời/hết hạn).
+  Future<GuestInvite?> guestInvite(String sessionId);
+
+  /// `DELETE .../guest-invite`: thu hồi, khách đang xem bị mời ra.
+  Future<void> revokeGuestInvite(String sessionId);
 }

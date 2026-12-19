@@ -46,8 +46,10 @@ class ClassroomRoomController extends ChangeNotifier {
     void Function(List<Participant> peers)? onPeersChanged,
     void Function(String event, Map<Object?, Object?> payload)? onLiveQuiz,
     void Function()? onJoined,
+    void Function(String name, String kind)? onGuestReaction,
     DateTime Function()? now,
-  }) : _onBreakTimer = onBreakTimer ?? _ignore,
+  }) : _onGuestReaction = onGuestReaction ?? _ignore2,
+       _onBreakTimer = onBreakTimer ?? _ignore,
        _onPeersChanged = onPeersChanged ?? _ignore,
        _onLiveQuiz = onLiveQuiz ?? _ignore2,
        _onJoined = onJoined ?? _ignore0,
@@ -71,6 +73,9 @@ class ClassroomRoomController extends ChangeNotifier {
   final void Function(List<Participant> peers) _onPeersChanged;
   final void Function(String event, Map<Object?, Object?> payload) _onLiveQuiz;
   final void Function() _onJoined;
+
+  /// Khách (mã QR, Đợt 16) thả cảm xúc: tên khách + `understood|slow_down`.
+  final void Function(String name, String kind) _onGuestReaction;
   final DateTime Function() _now;
 
   static void _ignore(Object? _) {}
@@ -220,6 +225,11 @@ class ClassroomRoomController extends ChangeNotifier {
       if (e['fromUserId'] == myId) return;
       final r = ClassReaction.tryParse(e, receivedAt: _now());
       if (r != null) _onReaction(r);
+    });
+    on('GuestReactionReceived', (e) {
+      final name = e['name'];
+      final kind = e['kind'];
+      if (name is String && kind is String) _onGuestReaction(name, kind);
     });
     for (final event in const [
       'LiveQuizStarted',

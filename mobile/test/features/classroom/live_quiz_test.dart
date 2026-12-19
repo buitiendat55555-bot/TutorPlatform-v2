@@ -256,6 +256,25 @@ void main() {
     c.dispose();
   });
 
+  // Đợt 16: ảnh chụp lấy TRƯỚC lúc dừng về SAU sự kiện dừng ⇒ vẫn dừng.
+  test(
+    'ảnh chụp cũ về sau LiveQuizEnded không làm kiểm tra chạy lại',
+    () async {
+      final c = make()..applyStarted(quizJson());
+      port.fetchResult = quizJson(); // server chụp lúc chưa dừng
+      c.applyEnded({
+        'quizId': 'q-1',
+        'endedAt': _t0.add(const Duration(seconds: 1)).toIso8601String(),
+      });
+      await Future<void>.delayed(Duration.zero);
+      expect(port.fetches, greaterThan(0));
+      now = _t0.add(const Duration(seconds: 2));
+      expect(c.quiz!.stopped, isTrue);
+      expect(c.phase.stage, LiveQuizStage.finished);
+      c.dispose();
+    },
+  );
+
   // Đợt 16: hạng 2–3 (điểm > 0) cũng được pháo giấy;
   // 0 điểm hay hạng 4 thì không.
   for (final (rank, score, top3) in [

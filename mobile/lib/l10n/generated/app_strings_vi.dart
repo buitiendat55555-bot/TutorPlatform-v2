@@ -5267,4 +5267,57 @@ class AppStringsVi extends AppStrings {
   String gamificationLevelUp(String level) {
     return 'Lên cấp $level! Giỏi lắm.';
   }
+
+  @override
+  String get guestInviteMenu => 'Mời khách (mã QR)';
+
+  @override
+  String get guestInviteTitle => 'Mời khách xem lớp';
+
+  @override
+  String get guestInviteLead =>
+      'Khách quét mã bằng điện thoại, ghi tên là vào xem lớp, thả cảm xúc và trả lời kiểm tra nhanh. Không cần tài khoản, không có camera hay micro.';
+
+  @override
+  String get guestInviteCodeLabel => 'Mã vào lớp';
+
+  @override
+  String guestInviteQrLabel(String code) {
+    return 'Mã QR vào lớp học thử, mã $code';
+  }
+
+  @override
+  String guestInviteExpires(String time) {
+    return 'Hết hạn lúc $time';
+  }
+
+  @override
+  String guestInviteCount(int count, int max) {
+    return '$count/$max khách đã vào';
+  }
+
+  @override
+  String get guestInviteNone => 'Chưa có khách nào. Danh sách tự cập nhật.';
+
+  @override
+  String get guestInviteRenew => 'Đổi mã';
+
+  @override
+  String get guestInviteRevoke => 'Kết thúc mời';
+
+  @override
+  String get guestInviteRevoked => 'Đã kết thúc mời khách.';
+
+  @override
+  String get guestInviteHandNote => 'quét là vào!';
+
+  @override
+  String guestReactionUnderstood(String name) {
+    return '$name (khách): Đã hiểu';
+  }
+
+  @override
+  String guestReactionSlowDown(String name) {
+    return '$name (khách): Chậm lại';
+  }
 }

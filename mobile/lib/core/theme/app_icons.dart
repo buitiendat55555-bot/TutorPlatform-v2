@@ -630,6 +630,12 @@ abstract final class AppIcons {
   );
 
   /// Lớp học nhóm (Đợt 3).
+  static const IconData qrCode = IconData(
+    0xe3e6,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
   static const IconData usersThree = IconData(
     0xe68e,
     fontFamily: _family,

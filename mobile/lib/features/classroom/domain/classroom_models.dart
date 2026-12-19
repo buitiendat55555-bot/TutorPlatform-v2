@@ -148,3 +148,37 @@ class SignalMessage {
   /// Người gửi (lớp nhóm: mỗi người một phiên mesh).
   final String? fromUserId;
 }
+
+/// Lời mời khách vào lớp học thử bằng mã QR (Đợt 16, `GuestInviteDto`).
+@immutable
+class GuestInvite {
+  const new({
+    required this.code,
+    required this.joinUrl,
+    required this.expiresAt,
+    required this.maxGuests,
+    required this.guests,
+  });
+
+  factory fromJson(Map<String, Object?> json) => GuestInvite(
+    code: json['code']! as String,
+    joinUrl: (json['joinUrl'] ?? json['joinPath'])! as String,
+    expiresAt: DateTime.parse(json['expiresAt']! as String).toUtc(),
+    maxGuests: (json['maxGuests']! as num).toInt(),
+    guests: [
+      for (final g in (json['guests'] as List<Object?>?) ?? const <Object?>[])
+        if (g is String) g,
+    ],
+  );
+
+  /// 6 chữ số.
+  final String code;
+
+  /// Link trong mã QR (`App:WebBaseUrl` + `/khach/{code}`).
+  final String joinUrl;
+  final DateTime expiresAt;
+  final int maxGuests;
+
+  /// Tên khách đã vào (theo thứ tự vào).
+  final List<String> guests;
+}

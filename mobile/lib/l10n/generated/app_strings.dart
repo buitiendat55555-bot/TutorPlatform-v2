@@ -9218,6 +9218,90 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Lên cấp {level}! Giỏi lắm.'**
   String gamificationLevelUp(String level);
+
+  /// No description provided for @guestInviteMenu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời khách (mã QR)'**
+  String get guestInviteMenu;
+
+  /// No description provided for @guestInviteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời khách xem lớp'**
+  String get guestInviteTitle;
+
+  /// No description provided for @guestInviteLead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách quét mã bằng điện thoại, ghi tên là vào xem lớp, thả cảm xúc và trả lời kiểm tra nhanh. Không cần tài khoản, không có camera hay micro.'**
+  String get guestInviteLead;
+
+  /// No description provided for @guestInviteCodeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã vào lớp'**
+  String get guestInviteCodeLabel;
+
+  /// No description provided for @guestInviteQrLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã QR vào lớp học thử, mã {code}'**
+  String guestInviteQrLabel(String code);
+
+  /// No description provided for @guestInviteExpires.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn lúc {time}'**
+  String guestInviteExpires(String time);
+
+  /// No description provided for @guestInviteCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count}/{max} khách đã vào'**
+  String guestInviteCount(int count, int max);
+
+  /// No description provided for @guestInviteNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có khách nào. Danh sách tự cập nhật.'**
+  String get guestInviteNone;
+
+  /// No description provided for @guestInviteRenew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi mã'**
+  String get guestInviteRenew;
+
+  /// No description provided for @guestInviteRevoke.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc mời'**
+  String get guestInviteRevoke;
+
+  /// No description provided for @guestInviteRevoked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết thúc mời khách.'**
+  String get guestInviteRevoked;
+
+  /// No description provided for @guestInviteHandNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'quét là vào!'**
+  String get guestInviteHandNote;
+
+  /// No description provided for @guestReactionUnderstood.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} (khách): Đã hiểu'**
+  String guestReactionUnderstood(String name);
+
+  /// No description provided for @guestReactionSlowDown.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} (khách): Chậm lại'**
+  String guestReactionSlowDown(String name);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

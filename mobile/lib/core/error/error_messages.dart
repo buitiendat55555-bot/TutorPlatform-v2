@@ -215,6 +215,7 @@ const Map<String, String> errorCodeMessages = {
   'classroom.session_unavailable': 'Buổi học đã kết thúc hoặc không còn mở.',
   'classroom.session_not_found': 'Không tìm thấy buổi học.',
   'classroom.outside_window': 'Chưa tới giờ vào lớp hoặc buổi học đã qua.',
+  'classroom.guest_tutor_only': 'Chỉ gia sư của buổi học mới mời được khách.',
   'classroom.already_in_session':
       'Bạn đang ở trong lớp trên một thiết bị khác.',
   'classroom.too_many_connections':

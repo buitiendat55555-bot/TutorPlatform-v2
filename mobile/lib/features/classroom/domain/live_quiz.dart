@@ -401,7 +401,7 @@ class LiveQuizController extends ChangeNotifier {
   void _merge(LiveQuiz parsed) {
     final current = _quiz;
     if (current != null && current.quizId == parsed.quizId) {
-      _quiz = _revealed(parsed) >= _revealed(current)
+      final merged = _revealed(parsed) >= _revealed(current)
           ? parsed
           : current.copyWith(
               endsAt: parsed.endsAt,
@@ -409,6 +409,16 @@ class LiveQuizController extends ChangeNotifier {
               leaderboard: parsed.leaderboard,
               answeredCounts: parsed.answeredCounts,
             );
+      // Đợt 16: ảnh chụp lấy trước lúc dừng có thể về SAU sự kiện dừng ⇒ đã
+      // dừng thì giữ dừng (và giữ giờ kết thúc sớm).
+      _quiz = current.stopped && !merged.stopped
+          ? merged.copyWith(
+              stopped: true,
+              endsAt: current.endsAt.isBefore(merged.endsAt)
+                  ? current.endsAt
+                  : merged.endsAt,
+            )
+          : merged;
       return;
     }
     _quiz = parsed;
