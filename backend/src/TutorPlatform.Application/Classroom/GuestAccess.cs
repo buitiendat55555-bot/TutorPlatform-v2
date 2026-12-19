@@ -31,6 +31,29 @@ public static class GuestRules
     /// <summary>Số vé máy chiếu giữ cùng lúc cho một lời mời (mở lại trang thì vé cũ nhất bị thay).</summary>
     public const int MaxPresenters = 3;
 
+    /// <summary>
+    /// Đợt 19: khoá máy chiếu — 8 ký tự ngẫu nhiên từ <see cref="PresenterKeyAlphabet"/> (~40 bit; cổng đổi vé đã giới
+    /// hạn tần suất theo IP nên không dò được). Mã 6 số in trên QR là công khai nên không đủ để xin vé máy chiếu; khoá
+    /// chỉ có trong lời mời trả cho gia sư (link màn trình chiếu, sau dấu <c>#</c>). Ngắn để gõ tay được trên laptop.
+    /// </summary>
+    public const int PresenterKeyLength = 8;
+
+    /// <summary>Chữ hoa + số, bỏ ký tự dễ nhầm (0/O, 1/I/L) khi đọc từ điện thoại rồi gõ lại.</summary>
+    public const string PresenterKeyAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+    /// <summary>Khoá máy chiếu chuẩn hoá (chữ hoa); sai độ dài/ký tự ⇒ <c>null</c>.</summary>
+    public static string? NormalizePresenterKey(string? key)
+    {
+        var upper = key?.Trim().ToUpperInvariant();
+        return upper is { Length: PresenterKeyLength } && upper.All(PresenterKeyAlphabet.Contains)
+            ? upper
+            : null;
+    }
+
+    /// <summary>Đường dẫn màn trình chiếu: khoá nằm sau <c>#</c> nên không đi vào log máy chủ/proxy.</summary>
+    public static string PresentPath(string code, string presenterKey) =>
+        $"/trinh-chieu/{code}#k={presenterKey}";
+
     /// <summary>Hậu tố tên khách trên bảng xếp hạng (phân biệt với học viên thật).</summary>
     public const string GuestSuffix = " (khách)";
 
@@ -78,7 +101,9 @@ public sealed record GuestInviteDto(
     DateTimeOffset ExpiresAt,
     int MaxGuests,
     IReadOnlyList<string> Guests,
-    string? JoinUrl = null
+    string? JoinUrl = null,
+    string? PresentPath = null,
+    string? PresentUrl = null
 );
 
 public sealed record GuestJoinedDto(
@@ -176,8 +201,12 @@ public interface IGuestInviteStore
 
     GuestJoinOutcome Join(string code, string name, DateTimeOffset now);
 
-    /// <summary>Đợt 17: vé máy chiếu theo mã (tối đa <see cref="GuestRules.MaxPresenters"/>, cũ nhất bị thay); mã sai ⇒ <c>null</c>.</summary>
-    GuestPresenterDto? Present(string code, DateTimeOffset now);
+    /// <summary>
+    /// Vé máy chiếu (Đợt 17; tối đa <see cref="GuestRules.MaxPresenters"/>, cũ nhất bị thay). Đợt 19: phải kèm khoá máy
+    /// chiếu của lời mời (chỉ gia sư có) — mã sai hoặc khoá sai ⇒ <c>null</c>, nên người chỉ biết mã QR không đẩy được
+    /// vé của máy chiếu thật ra.
+    /// </summary>
+    GuestPresenterDto? Present(string code, string presenterKey, DateTimeOffset now);
 
     /// <summary>Khách của token (còn hạn, lời mời chưa thu hồi); sai ⇒ <c>null</c>.</summary>
     GuestPass? Authenticate(string? token, DateTimeOffset now);
@@ -256,6 +285,12 @@ public sealed class GuestInviteStore : IGuestInviteStore
         public required int MaxGuests { get; init; }
         public List<(string TokenHash, GuestPass Pass)> Guests { get; } = [];
         public List<string> Presenters { get; } = [];
+
+        /// <summary>Đợt 19: khoá máy chiếu (chỉ trong bộ nhớ; API khởi động lại ⇒ khoá mới, gia sư mở lại thẻ mời).</summary>
+        public string PresenterKey { get; } = RandomNumberGenerator.GetString(
+            GuestRules.PresenterKeyAlphabet,
+            GuestRules.PresenterKeyLength
+        );
     }
 
     public GuestInviteDto Create(
@@ -346,12 +381,18 @@ public sealed class GuestInviteStore : IGuestInviteStore
         }
     }
 
-    public GuestPresenterDto? Present(string code, DateTimeOffset now)
+    public GuestPresenterDto? Present(string code, string presenterKey, DateTimeOffset now)
     {
         lock (_gate)
         {
             PurgeLocked(now);
-            if (!_byCode.TryGetValue(code, out var invite))
+            if (
+                !_byCode.TryGetValue(code, out var invite)
+                || !CryptographicOperations.FixedTimeEquals(
+                    Encoding.UTF8.GetBytes(Hash(GuestRules.NormalizePresenterKey(presenterKey) ?? string.Empty)),
+                    Encoding.UTF8.GetBytes(Hash(invite.PresenterKey))
+                )
+            )
             {
                 return null;
             }
@@ -362,7 +403,7 @@ public sealed class GuestInviteStore : IGuestInviteStore
                 invite.Presenters.RemoveAt(0);
             }
 
-            var token = Base64Url(RandomNumberGenerator.GetBytes(32));
+            var token = NewSecret();
             var hash = Hash(token);
             invite.Presenters.Add(hash);
             _byTokenHash[hash] = new GuestPass(
@@ -472,7 +513,8 @@ public sealed class GuestInviteStore : IGuestInviteStore
             GuestRules.JoinPath(invite.Code),
             invite.ExpiresAt,
             invite.MaxGuests,
-            [.. invite.Guests.Select(g => g.Pass.Name)]
+            [.. invite.Guests.Select(g => g.Pass.Name)],
+            PresentPath: GuestRules.PresentPath(invite.Code, invite.PresenterKey)
         );
 
     private bool RemoveLocked(Guid sessionId)
@@ -509,6 +551,8 @@ public sealed class GuestInviteStore : IGuestInviteStore
 
     private static string Hash(string token) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+    private static string NewSecret() => Base64Url(RandomNumberGenerator.GetBytes(32));
 
     private static string Base64Url(byte[] bytes) =>
         Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
@@ -923,9 +967,12 @@ public sealed class GuestAnswerLiveQuizCommandHandler(
 
 /// <summary>
 /// <c>POST /api/classroom/guest/present</c> (không cần đăng nhập, giới hạn tần suất như join): trang trình chiếu
-/// <c>/trinh-chieu/{mã}</c> đổi mã QR lấy vé máy chiếu để nối hub khách ở chế độ chỉ xem. Mã sai/hết hạn ⇒ 404.
+/// <c>/trinh-chieu/{mã}#k={khoá}</c> đổi mã + khoá máy chiếu lấy vé để nối hub khách ở chế độ chỉ xem. Mã sai/hết hạn hoặc
+/// khoá sai ⇒ 404. Đợt 19: khoá chỉ có trong lời mời của gia sư (trước đây chỉ cần mã QR công khai — ai có mã cũng xin
+/// được vé, quá 3 vé thì vé của máy chiếu thật bị thay).
 /// </summary>
-public sealed record PresentGuestInviteCommand(string? Code) : ICommand<Result<GuestPresenterDto>>;
+public sealed record PresentGuestInviteCommand(string? Code, string? Key = null)
+    : ICommand<Result<GuestPresenterDto>>;
 
 public sealed class PresentGuestInviteCommandValidator
     : AbstractValidator<PresentGuestInviteCommand>
@@ -937,6 +984,10 @@ public sealed class PresentGuestInviteCommandValidator
                 c is { Length: GuestRules.CodeLength } && c.All(ch => ch is >= '0' and <= '9')
             )
             .WithMessage(Messages.ClassroomGuestCodeInvalid);
+        // Đợt 19: khoá máy chiếu (link từ thẻ mời của gia sư). Thiếu/sai dạng ⇒ 400; sai khoá ⇒ 404 như mã sai.
+        RuleFor(x => x.Key)
+            .Must(k => GuestRules.NormalizePresenterKey(k) is not null)
+            .WithMessage(Messages.ClassroomGuestPresenterKeyInvalid);
     }
 }
 
@@ -949,7 +1000,7 @@ public sealed class PresentGuestInviteCommandHandler(IGuestInviteStore store, Ti
     )
     {
         ArgumentNullException.ThrowIfNull(command);
-        Result<GuestPresenterDto> result = store.Present(command.Code!, time.GetUtcNow()) is { } dto
+        Result<GuestPresenterDto> result = store.Present(command.Code!, command.Key!, time.GetUtcNow()) is { } dto
             ? dto
             : ClassroomErrors.GuestInviteNotFound;
         return ValueTask.FromResult(result);

@@ -73,6 +73,8 @@ export const guest = {
     reactions: 'Cảm xúc của lớp',
     loading: 'Đang mở màn trình chiếu…',
     invalid: 'Đường dẫn trình chiếu cần mã 6 chữ số, ví dụ /trinh-chieu/123456.',
+    noKey:
+      'Đường dẫn thiếu khoá máy chiếu. Hãy mở đúng link "Màn trình chiếu" trên thẻ mời khách trong app của gia sư.',
     notFound: 'Mã đã hết hạn hoặc gia sư đã thu hồi. Bấm "Mời khách" trong app để có mã mới.',
     retry: 'Thử lại',
     live: 'Trực tiếp',

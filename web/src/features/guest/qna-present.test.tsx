@@ -174,6 +174,8 @@ const leaderQuiz = (): LiveQuiz => ({
   myAnswers: [],
 })
 
+const PRESENT_KEY = 'K7QM2XDP'
+
 describe('Trang trình chiếu /trinh-chieu/:code', () => {
   it('đổi mã lấy vé máy chiếu, hiện QR + mã, bảng xếp hạng và câu hỏi chưa trả lời', async () => {
     let body: unknown
@@ -198,10 +200,10 @@ describe('Trang trình chiếu /trinh-chieu/:code', () => {
             },
           })
         : undefined
-    renderRoute('/trinh-chieu/123456')
+    renderRoute(`/trinh-chieu/123456#k=${PRESENT_KEY}`)
 
     expect(await screen.findByRole('heading', { name: 'Toán 9 — Vi-ét' })).toBeInTheDocument()
-    expect(body).toEqual({ code: '123456' })
+    expect(body).toEqual({ code: '123456', key: PRESENT_KEY })
     expect(hubUrl).toContain('guest=present-1')
     expect(screen.getByTestId('present-code')).toHaveTextContent('123456')
     expect(document.querySelector('svg title')?.textContent).toBe(
@@ -232,9 +234,28 @@ describe('Trang trình chiếu /trinh-chieu/:code', () => {
         ),
       ),
     )
-    renderRoute('/trinh-chieu/123456')
+    renderRoute(`/trinh-chieu/123456#k=${PRESENT_KEY}`)
     expect(await screen.findByText(/Mã đã hết hạn/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+  })
+
+  it('Đợt 19: chỉ có mã (không có khoá máy chiếu) ⇒ không xin vé, hướng dẫn mở link trên thẻ mời', async () => {
+    let called = false
+    server.use(
+      http.post(apiUrl('/api/classroom/guest/present'), () => {
+        called = true
+        return HttpResponse.json(presenter)
+      }),
+    )
+    renderRoute('/trinh-chieu/123456')
+    expect(await screen.findByText(/thiếu khoá máy chiếu/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument()
+    expect(called).toBe(false)
+  })
+
+  it('Đợt 19: khoá sai dạng ⇒ coi như thiếu khoá', async () => {
+    renderRoute('/trinh-chieu/123456#k=ngan-qua')
+    expect(await screen.findByText(/thiếu khoá máy chiếu/)).toBeInTheDocument()
   })
 
   it('đường dẫn không có mã hợp lệ', async () => {

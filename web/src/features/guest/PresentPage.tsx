@@ -1,7 +1,7 @@
 import { ArrowsOutIcon, ChartBarHorizontalIcon, ChatCircleTextIcon, TrophyIcon } from '@phosphor-icons/react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useCallback, useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
 
 import { ApiError } from '@/api/problem'
 import { BrandMark } from '@/app/layouts/Brand'
@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
 
-import { guestJoinUrl, isGuestCode, presentGuest } from './api'
+import { guestJoinUrl, isGuestCode, presentGuest, presenterKeyFromHash } from './api'
 import { PollBars } from './components/GuestPoll'
 import { QnaItem } from './components/GuestQna'
 import type { GuestPresenter, LiveQuizLeader } from './types'
@@ -202,21 +202,23 @@ function Stage({ presenter, onExpired }: { presenter: GuestPresenter; onExpired:
 /**
  * `/trinh-chieu/:code` — màn hình lớn cho máy chiếu (Đợt 17): mã QR + mã vào lớp, bảng xếp hạng
  * kiểm tra nhanh và câu hỏi ẩn danh nổi bật, cập nhật trực tiếp. Không cần đăng nhập: đổi mã lấy
- * vé máy chiếu (chỉ xem). Vé mất (API khởi động lại) ⇒ tự lấy vé mới bằng chính mã.
+ * vé máy chiếu (chỉ xem). Vé mất ⇒ tự lấy vé mới bằng chính mã + khoá. Đợt 19: cần khoá máy chiếu `#k=` từ thẻ mời
+ * của gia sư (mã QR công khai không đủ); API khởi động lại ⇒ khoá mới, gia sư mở lại thẻ mời lấy link mới.
  */
 export function PresentPage() {
   const { code: rawCode = '' } = useParams()
   const code = isGuestCode(rawCode) ? rawCode : ''
+  const key = presenterKeyFromHash(useLocation().hash)
   const [presenter, setPresenter] = useState<GuestPresenter | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'notFound' | 'error'>(
-    code ? 'loading' : 'notFound',
+    code && key ? 'loading' : 'notFound',
   )
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    if (!code) return
+    if (!code || !key) return
     let cancelled = false
-    presentGuest(code)
+    presentGuest(code, key)
       .then((p) => {
         if (cancelled) return
         setPresenter(p)
@@ -230,7 +232,7 @@ export function PresentPage() {
     return () => {
       cancelled = true
     }
-  }, [code, attempt])
+  }, [code, key, attempt])
 
   const renew = useCallback(() => {
     setPresenter(null)
@@ -251,11 +253,13 @@ export function PresentPage() {
           ? t.loading
           : !code
             ? t.invalid
-            : state === 'notFound'
+            : !key
+              ? t.noKey
+              : state === 'notFound'
               ? t.notFound
               : strings.errors.network}
       </p>
-      {code && state !== 'loading' && (
+      {code && key && state !== 'loading' && (
         <Button size="lg" onClick={renew}>
           {t.retry}
         </Button>

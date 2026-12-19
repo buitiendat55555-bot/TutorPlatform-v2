@@ -183,10 +183,11 @@ public class GuestAccessTests
     {
         var store = new GuestInviteStore();
         var invite = Invite(store, max: 1);
-        store.Present("999999" == invite.Code ? "888888" : "999999", T0).ShouldBeNull();
+        var key = KeyOf(invite);
+        store.Present("999999" == invite.Code ? "888888" : "999999", key, T0).ShouldBeNull();
         var tokens = Enumerable
             .Range(0, GuestRules.MaxPresenters + 1)
-            .Select(_ => store.Present(invite.Code, T0)!.Token)
+            .Select(_ => store.Present(invite.Code, key, T0)!.Token)
             .ToList();
         store.Authenticate(tokens[0], T0).ShouldBeNull();
         var pass = store.Authenticate(tokens[^1], T0)!;
@@ -197,5 +198,41 @@ public class GuestAccessTests
 
         store.Revoke(Session, T0);
         store.Authenticate(tokens[^1], T0).ShouldBeNull();
+    }
+
+    /// <summary>Khoá máy chiếu nằm sau "#k=" trong đường dẫn màn trình chiếu của lời mời (chỉ gia sư nhận).</summary>
+    private static string KeyOf(GuestInviteDto invite)
+    {
+        invite.PresentPath.ShouldNotBeNull();
+        invite.PresentPath.ShouldStartWith($"/trinh-chieu/{invite.Code}#k=");
+        return invite.PresentPath[(invite.PresentPath.IndexOf("#k=", StringComparison.Ordinal) + 3)..];
+    }
+
+    [Fact]
+    public void Dot19_Present_CodeAloneIsNotEnough_NeedsTutorsPresenterKey()
+    {
+        var store = new GuestInviteStore();
+        var invite = Invite(store, max: 1);
+        var key = KeyOf(invite);
+        key.Length.ShouldBe(GuestRules.PresenterKeyLength);
+        key.ShouldAllBe(c => GuestRules.PresenterKeyAlphabet.Contains(c));
+        // Gõ chữ thường trên laptop vẫn nhận (chuẩn hoá chữ hoa).
+        store.Present(invite.Code, key.ToLowerInvariant(), T0).ShouldNotBeNull();
+
+        // Người chỉ có mã QR (công khai) không xin được vé, nên không đẩy được vé của máy chiếu thật ra.
+        var real = store.Present(invite.Code, key, T0)!.Token;
+        for (var i = 0; i < GuestRules.MaxPresenters + 2; i++)
+        {
+            store.Present(invite.Code, "", T0).ShouldBeNull();
+            store.Present(invite.Code, key == "AAAAAAAA" ? "BBBBBBBB" : "AAAAAAAA", T0).ShouldBeNull();
+        }
+        store.Authenticate(real, T0)!.Presenter.ShouldBeTrue();
+
+        // Khoá ổn định trong một lời mời; tạo lại lời mời ⇒ khoá mới, khoá cũ hết dùng.
+        store.Get(Session, T0)!.PresentPath.ShouldBe(invite.PresentPath);
+        var renewed = Invite(store, max: 1);
+        KeyOf(renewed).ShouldNotBe(key);
+        store.Present(renewed.Code, key, T0).ShouldBeNull();
+        store.Present(renewed.Code, KeyOf(renewed), T0).ShouldNotBeNull();
     }
 }

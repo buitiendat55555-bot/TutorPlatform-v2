@@ -198,15 +198,16 @@ public sealed class ClassroomEndpoints : IEndpointGroup
         app.MapPost(
                 GroupPath + "/guest/present",
                 async (PresentGuestRequest? body, ISender sender, CancellationToken ct) =>
-                    (await sender.Send(new PresentGuestInviteCommand(body?.Code), ct)).ToHttpResult()
+                    (await sender.Send(new PresentGuestInviteCommand(body?.Code, body?.Key), ct)).ToHttpResult()
             )
             .WithTags("Classroom")
             .AllowAnonymous()
             .RequireRateLimiting(RateLimiting.AuthPolicy)
             .WithName("PresentClassroomGuestInvite")
             .WithSummary(
-                "Trang trình chiếu (/trinh-chieu/{mã}) đổi mã 6 số lấy vé máy chiếu cho hub khách: chỉ xem (QR, bảng xếp"
-                    + " hạng, hỏi đáp), không tính vào số khách, không gửi được gì. Mã sai/hết hạn → 404; giới hạn theo IP → 429."
+                "Trang trình chiếu (/trinh-chieu/{mã}#k={khoá}) đổi mã 6 số + khoá máy chiếu (chỉ có trong lời mời của gia sư)"
+                    + " lấy vé máy chiếu cho hub khách: chỉ xem (QR, bảng xếp hạng, hỏi đáp), không tính vào số khách, không"
+                    + " gửi được gì. Thiếu khoá → 400; mã sai/hết hạn hoặc khoá sai → 404; giới hạn theo IP → 429."
             )
             .Produces<GuestPresenterDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -218,6 +219,7 @@ public sealed class ClassroomEndpoints : IEndpointGroup
         dto with
         {
             JoinUrl = app.WebBaseUrl.TrimEnd('/') + dto.JoinPath,
+            PresentUrl = dto.PresentPath is null ? null : app.WebBaseUrl.TrimEnd('/') + dto.PresentPath,
         };
 
     private static void MapLecture(RouteGroupBuilder group)
@@ -290,4 +292,4 @@ public sealed record CreateGuestInviteRequest(int? Minutes, int? MaxGuests);
 
 public sealed record JoinGuestRequest(string? Code, string? Name);
 
-public sealed record PresentGuestRequest(string? Code);
+public sealed record PresentGuestRequest(string? Code, string? Key = null);

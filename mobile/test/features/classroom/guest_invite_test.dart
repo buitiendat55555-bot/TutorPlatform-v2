@@ -22,6 +22,7 @@ Future<void> _enterRoom(WidgetTester tester, ClassroomHarness h) async {
 }
 
 const _path = '/api/classroom/sessions/s-1/guest-invite';
+const _key = 'K7QM2XDP';
 
 Map<String, Object?> _invite({
   String code = '482913',
@@ -31,6 +32,7 @@ Map<String, Object?> _invite({
   'code': code,
   'joinPath': '/khach/$code',
   'joinUrl': 'http://192.168.1.5:5173/khach/$code',
+  'presentUrl': 'http://192.168.1.5:5173/trinh-chieu/$code#k=$_key',
   'expiresAt': DateTime.utc(2030, 1, 7, 12, 30).toIso8601String(),
   'maxGuests': 10,
   'guests': guests,
@@ -69,6 +71,12 @@ void main() {
     expect(find.text('482 913'), findsOneWidget);
     expect(find.bySemanticsLabel('4 8 2 9 1 3'), findsOneWidget);
     expect(find.text('0/10 khách đã vào'), findsOneWidget);
+    // Đợt 19: link màn trình chiếu kèm khoá máy chiếu do API trả (mã QR
+    // công khai không đủ để xin vé).
+    expect(
+      find.text('http://192.168.1.5:5173/trinh-chieu/482913#k=$_key'),
+      findsOneWidget,
+    );
 
     // Sau vài giây danh sách khách tự cập nhật.
     await tester.pump(const Duration(seconds: 5));
@@ -76,7 +84,10 @@ void main() {
     expect(find.text('2/10 khách đã vào'), findsOneWidget);
     expect(find.text('Cô Lan'), findsOneWidget);
 
-    // Đổi mã ⇒ mã mới.
+    // Đổi mã ⇒ mã mới. Bảng cuộn được: link màn trình chiếu (Đợt 19) dài hơn
+    // nên nút có thể nằm dưới mép màn 844 px.
+    await tester.ensureVisible(find.text('Đổi mã'));
+    await pumpFrames(tester);
     await tester.tap(find.text('Đổi mã'));
     await pumpFrames(tester);
     expect(posts, 2);
@@ -100,6 +111,8 @@ void main() {
     // Đã có lời mời còn hạn ⇒ dùng lại, không tạo mã mới.
     expect(find.text('482 913'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Kết thúc mời'));
+    await pumpFrames(tester);
     await tester.tap(find.text('Kết thúc mời'));
     await pumpFrames(tester, 8);
     expect(deleted, 1);

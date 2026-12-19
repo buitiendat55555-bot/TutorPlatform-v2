@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/features/classroom/domain/qna.dart';
-import 'package:tutorplatform/features/classroom/presentation/widgets/guest_invite_sheet.dart';
 
 import '../../support/classroom_harness.dart';
 import '../../support/pump_app.dart';
@@ -55,10 +54,6 @@ void main() {
     expect(list.single.likes, 2);
     expect(list.single.fromGuest, isTrue);
     expect(parseQnaQuestions('x'), isNull);
-    expect(
-      presentUrl('http://192.168.1.8:5174/khach/482913'),
-      'http://192.168.1.8:5174/trinh-chieu/482913',
-    );
   });
 
   testApp('học viên gửi câu hỏi ẩn danh, thả tim, thấy đã trả lời', (

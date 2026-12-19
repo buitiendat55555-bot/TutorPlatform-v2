@@ -30,7 +30,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Trang trình chiếu (/trinh-chieu/{mã}) đổi mã 6 số lấy vé máy chiếu cho hub khách: chỉ xem (QR, bảng xếp hạng, hỏi đáp), không tính vào số khách, không gửi được gì. Mã sai/hết hạn → 404; giới hạn theo IP → 429. */
+        /** Trang trình chiếu (/trinh-chieu/{mã}#k={khoá}) đổi mã 6 số + khoá máy chiếu (chỉ có trong lời mời của gia sư) lấy vé máy chiếu cho hub khách: chỉ xem (QR, bảng xếp hạng, hỏi đáp), không tính vào số khách, không gửi được gì. Thiếu khoá → 400; mã sai/hết hạn hoặc khoá sai → 404; giới hạn theo IP → 429. */
         post: operations["PresentClassroomGuestInvite"];
         delete?: never;
         options?: never;
@@ -3506,6 +3506,8 @@ export interface components {
             maxGuests: number | string;
             guests: string[];
             joinUrl?: null | string;
+            presentPath?: null | string;
+            presentUrl?: null | string;
         };
         GuestJoinedDto: {
             token: string;
@@ -4157,6 +4159,7 @@ export interface components {
         PayoutStatus: "Unpaid" | "Held" | "ReleasePending" | "Released" | "Refunded" | "Disputed";
         PresentGuestRequest: {
             code: null | string;
+            key?: null | string;
         };
         ProblemDetails: {
             type?: null | string;

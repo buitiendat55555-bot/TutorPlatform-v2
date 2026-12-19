@@ -110,6 +110,72 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
         }
     }
 
+    /// <summary>Đợt 19: khoá máy chiếu sau "#k=" trong <c>presentUrl</c> của lời mời (chỉ gia sư nhận được).</summary>
+    private static string PresenterKey(JsonElement invite)
+    {
+        var url = invite.GetProperty("presentUrl").GetString()!;
+        var code = invite.GetProperty("code").GetString()!;
+        url.ShouldContain($"/trinh-chieu/{code}#k=");
+        return url[(url.IndexOf("#k=", StringComparison.Ordinal) + 3)..];
+    }
+
+    [Fact]
+    public async Task Dot19_Present_NeedsTutorsPresenterKey_CodeAloneRejected()
+    {
+        var (session, student) = await LessonAsync();
+        var tutorToken = _s.TutorToken();
+        var invite = await OkJsonAsync(await InviteAsync(session.Id, tutorToken));
+        var code = invite.GetProperty("code").GetString()!;
+        var key = PresenterKey(invite);
+
+        // Chỉ có mã QR (công khai): thiếu khoá ⇒ 400, khoá đoán ⇒ 404 như mã sai.
+        await PaymentScenario.ShouldBeProblemAsync(
+            await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code }),
+            HttpStatusCode.BadRequest,
+            "validation_failed"
+        );
+        await PaymentScenario.ShouldBeProblemAsync(
+            await SendAsync(
+                HttpMethod.Post,
+                "/api/classroom/guest/present",
+                null,
+                new { code, key = key == "AAAAAAAA" ? "BBBBBBBB" : "AAAAAAAA" }
+            ),
+            HttpStatusCode.NotFound,
+            "classroom.guest_invite_not_found"
+        );
+
+        // Khoá đúng ⇒ vé máy chiếu; GET lời mời của gia sư trả cùng khoá.
+        (
+            await OkJsonAsync(
+                await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code, key })
+            )
+        )
+            .GetProperty("token")
+            .GetString()
+            .ShouldNotBeNullOrEmpty();
+        PresenterKey(
+                await OkJsonAsync(
+                    await SendAsync(
+                        HttpMethod.Get,
+                        $"/api/classroom/sessions/{session.Id}/guest-invite",
+                        tutorToken
+                    )
+                )
+            )
+            .ShouldBe(key);
+
+        // Khách và học viên không thấy khoá: phản hồi vào lớp của khách không có, học viên không xem được lời mời.
+        var joinedRaw = await (await JoinAsync(code, "Thầy Hùng")).Content.ReadAsStringAsync(Ct);
+        joinedRaw.ShouldNotContain(key);
+        using var asStudent = await SendAsync(
+            HttpMethod.Get,
+            $"/api/classroom/sessions/{session.Id}/guest-invite",
+            _s.StudentToken(student)
+        );
+        (await asStudent.Content.ReadAsStringAsync(Ct)).ShouldNotContain(key);
+    }
+
     private Task<HubClient> GuestHubAsync(string token) =>
         HubClient.ConnectAsync(
             Factory,
@@ -510,15 +576,15 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
         var (session, student) = await LessonAsync();
         var id = session.Id;
         var tutorToken = _s.TutorToken();
-        var code = (await OkJsonAsync(await InviteAsync(id, tutorToken)))
-            .GetProperty("code")
-            .GetString()!;
+        var invite = await OkJsonAsync(await InviteAsync(id, tutorToken));
+        var code = invite.GetProperty("code").GetString()!;
+        var key = PresenterKey(invite);
         var guestToken = (await OkJsonAsync(await JoinAsync(code, "Cô Dung")))
             .GetProperty("token")
             .GetString()!;
         var presenterToken = (
             await OkJsonAsync(
-                await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code })
+                await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code, key })
             )
         )
             .GetProperty("token")
@@ -627,9 +693,9 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
         var (session, student) = await LessonAsync();
         var id = session.Id;
         var tutorToken = _s.TutorToken();
-        var code = (await OkJsonAsync(await InviteAsync(id, tutorToken, new { maxGuests = 1 })))
-            .GetProperty("code")
-            .GetString()!;
+        var invite = await OkJsonAsync(await InviteAsync(id, tutorToken, new { maxGuests = 1 }));
+        var code = invite.GetProperty("code").GetString()!;
+        var key = PresenterKey(invite);
         var guestToken = (await OkJsonAsync(await JoinAsync(code, "Thầy Hùng")))
             .GetProperty("token")
             .GetString()!;
@@ -640,14 +706,14 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
                 HttpMethod.Post,
                 "/api/classroom/guest/present",
                 null,
-                new { code = "000000" == code ? "111111" : "000000" }
+                new { code = "000000" == code ? "111111" : "000000", key }
             ),
             HttpStatusCode.NotFound,
             "classroom.guest_invite_not_found"
         );
         var presenterToken = (
             await OkJsonAsync(
-                await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code })
+                await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code, key })
             )
         )
             .GetProperty("token")

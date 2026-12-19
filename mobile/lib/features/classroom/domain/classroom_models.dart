@@ -158,6 +158,7 @@ class GuestInvite {
     required this.expiresAt,
     required this.maxGuests,
     required this.guests,
+    this.presentUrl,
   });
 
   factory fromJson(Map<String, Object?> json) => GuestInvite(
@@ -169,6 +170,7 @@ class GuestInvite {
       for (final g in (json['guests'] as List<Object?>?) ?? const <Object?>[])
         if (g is String) g,
     ],
+    presentUrl: json['presentUrl'] as String?,
   );
 
   /// 6 chữ số.
@@ -181,4 +183,8 @@ class GuestInvite {
 
   /// Tên khách đã vào (theo thứ tự vào).
   final List<String> guests;
+
+  /// Link màn trình chiếu kèm khoá máy chiếu (`…/trinh-chieu/{code}#k=…`, Đợt 19). Chỉ gia sư nhận được; server cũ
+  /// không trả thì `null`.
+  final String? presentUrl;
 }

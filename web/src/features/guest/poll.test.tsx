@@ -134,7 +134,7 @@ describe('Bình chọn trên màn trình chiếu', () => {
     server.use(http.post(apiUrl('/api/classroom/guest/present'), () => HttpResponse.json(presenter)))
     hub.invokeImpl = (method) =>
       method === 'Join' ? room({ presenter: true, liveQuiz: quiz(iso(-60_000)) }) : undefined
-    renderRoute('/trinh-chieu/123456')
+    renderRoute('/trinh-chieu/123456#k=K7QM2XDP')
 
     expect(await screen.findByText('Học viên An')).toBeInTheDocument()
     act(() => hub.emit('GuestPollChanged', poll([3, 1, 0])))

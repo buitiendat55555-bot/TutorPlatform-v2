@@ -1504,6 +1504,9 @@
   <data name="ClassroomGuestCodeInvalid" xml:space="preserve">
     <value>Mã vào lớp gồm 6 chữ số.</value>
   </data>
+  <data name="ClassroomGuestPresenterKeyInvalid" xml:space="preserve">
+    <value>Hãy mở màn trình chiếu bằng đường dẫn trên thẻ mời khách của gia sư.</value>
+  </data>
   <data name="ClassroomGuestNameInvalid" xml:space="preserve">
     <value>Tên hiển thị cần 1–40 ký tự.</value>
   </data>

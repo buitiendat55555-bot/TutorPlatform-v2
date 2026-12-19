@@ -41,21 +41,30 @@ export async function joinAsGuest(code: string, name: string): Promise<GuestJoin
   return (await response.json()) as GuestJoined
 }
 
-/** `POST /api/classroom/guest/present`: đổi mã lấy vé máy chiếu (chỉ xem, không tính vào số khách). */
-export async function presentGuest(code: string): Promise<GuestPresenter> {
+/**
+ * `POST /api/classroom/guest/present`: đổi mã + khoá máy chiếu lấy vé (chỉ xem, không tính vào số khách). Đợt 19: khoá
+ * chỉ có trong link màn trình chiếu trên thẻ mời của gia sư (sau `#k=`), mã QR công khai không đủ.
+ */
+export async function presentGuest(code: string, key: string): Promise<GuestPresenter> {
   let response: Response
   try {
     response = await fetch(`${API_BASE_URL}/api/classroom/guest/present`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'omit',
-      body: JSON.stringify({ code }),
+      body: JSON.stringify({ code, key }),
     })
   } catch (cause) {
     throw networkError(cause)
   }
   if (!response.ok) throw await toApiError(response)
   return (await response.json()) as GuestPresenter
+}
+
+/** Khoá máy chiếu trong phần `#k=…` của địa chỉ (8 ký tự, như backend); không có/sai dạng ⇒ `''`. */
+export function presenterKeyFromHash(hash: string): string {
+  const key = (new URLSearchParams(hash.replace(/^#/, '')).get('k') ?? '').trim().toUpperCase()
+  return /^[A-HJKMNP-Z2-9]{8}$/.test(key) ? key : ''
 }
 
 /** Câu hỏi như backend: gộp khoảng trắng, 3–200 ký tự. */
