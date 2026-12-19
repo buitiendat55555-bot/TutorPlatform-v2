@@ -1,0 +1,513 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.DependencyInjection;
+using TutorPlatform.Api.Hubs;
+using TutorPlatform.Application.Classroom;
+using TutorPlatform.Application.Common.Realtime;
+using TutorPlatform.Domain.Bookings;
+using TutorPlatform.Domain.Classroom;
+using TutorPlatform.Infrastructure.Persistence;
+using TutorPlatform.IntegrationTests.Infrastructure;
+using TutorPlatform.IntegrationTests.Tutors;
+
+namespace TutorPlatform.IntegrationTests.Classroom;
+
+/// <summary>
+/// Khách vào lớp học thử bằng mã QR (Đợt 16): chỉ gia sư mời được; mã sai/hết hạn/thu hồi bị chặn; giới hạn số khách;
+/// token khách không dùng được cho API hay hub có đăng nhập; khách chỉ xem, thả "Đã hiểu"/"Chậm lại" và trả lời kiểm tra
+/// nhanh (điểm theo tốc độ, bảng xếp hạng trực tiếp, không lộ đáp án câu đang mở).
+/// </summary>
+public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
+{
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static readonly string[] Options = ["A", "B", "C", "D"];
+    private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
+
+    private readonly PaymentScenario _s = new(factory);
+
+    public override async ValueTask InitializeAsync()
+    {
+        await base.InitializeAsync();
+        await _s.InitializeAsync();
+        Factory.FakeAi.Reset();
+    }
+
+    public override ValueTask DisposeAsync()
+    {
+        Factory.FakeAi.Reset();
+        GC.SuppressFinalize(this);
+        return base.DisposeAsync();
+    }
+
+    private async Task<(BookingSession Session, Guid Student)> LessonAsync()
+    {
+        var student = await _s.StudentAsync("Học viên Khách");
+        var booking = await _s.BookPaidAsync(student);
+        await _s.ConfirmAsync(booking);
+        var session = (await _s.BookingAsync(booking)).Sessions.Single();
+        var target = session.StartsAt + TimeSpan.FromMinutes(5);
+        var now = Factory.Time.GetUtcNow();
+        if (target > now)
+        {
+            Factory.Time.Advance(target - now);
+        }
+
+        return (session, student);
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(
+        HttpMethod method,
+        string url,
+        string? token,
+        object? body = null
+    )
+    {
+        using var request = new HttpRequestMessage(method, url);
+        if (token is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        if (body is not null)
+        {
+            request.Content = JsonContent.Create(body);
+        }
+
+        using var client = Factory.CreateClient();
+        return await client.SendAsync(request, Ct);
+    }
+
+    private Task<HttpResponseMessage> InviteAsync(
+        Guid session,
+        string? token,
+        object? body = null
+    ) =>
+        SendAsync(
+            HttpMethod.Post,
+            $"/api/classroom/sessions/{session}/guest-invite",
+            token,
+            body ?? new { }
+        );
+
+    private Task<HttpResponseMessage> JoinAsync(string? code, string? name) =>
+        SendAsync(HttpMethod.Post, "/api/classroom/guest/join", null, new { code, name });
+
+    private static async Task<JsonElement> OkJsonAsync(HttpResponseMessage response)
+    {
+        using (response)
+        {
+            response.StatusCode.ShouldBe(
+                HttpStatusCode.OK,
+                await response.Content.ReadAsStringAsync(Ct)
+            );
+            return await TutorApi.ReadAsync(response);
+        }
+    }
+
+    private Task<HubClient> GuestHubAsync(string token) =>
+        HubClient.ConnectAsync(
+            Factory,
+            $"{GuestClassroomHub.Path}?{GuestClassroomHub.TokenQuery}={Uri.EscapeDataString(token)}",
+            null
+        );
+
+    private static string QuizJson(int correct) =>
+        JsonSerializer.Serialize(
+            new
+            {
+                questions = Enumerable
+                    .Range(1, 3)
+                    .Select(i => new
+                    {
+                        question = $"Câu {i}: tổng hai nghiệm?",
+                        options = Options,
+                        correctIndex = correct,
+                        explanation = "Hệ thức Vi-ét.",
+                    }),
+            },
+            Web
+        );
+
+    [Fact]
+    public async Task OnlyTheSessionTutor_CanInvite_StudentGets403_OutsiderGets404_Anonymous401()
+    {
+        var (session, student) = await LessonAsync();
+        var outsider = await _s.StudentAsync("Người ngoài");
+
+        using (var anon = await InviteAsync(session.Id, null))
+        {
+            anon.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        }
+
+        await PaymentScenario.ShouldBeProblemAsync(
+            await InviteAsync(session.Id, _s.StudentToken(student)),
+            HttpStatusCode.Forbidden,
+            "classroom.guest_tutor_only"
+        );
+        await PaymentScenario.ShouldBeProblemAsync(
+            await InviteAsync(session.Id, _s.StudentToken(outsider)),
+            HttpStatusCode.NotFound,
+            "classroom.session_not_found"
+        );
+        await PaymentScenario.ShouldBeProblemAsync(
+            await SendAsync(
+                HttpMethod.Get,
+                $"/api/classroom/sessions/{session.Id}/guest-invite",
+                _s.StudentToken(student)
+            ),
+            HttpStatusCode.Forbidden,
+            "classroom.guest_tutor_only"
+        );
+        await PaymentScenario.ShouldBeProblemAsync(
+            await SendAsync(
+                HttpMethod.Delete,
+                $"/api/classroom/sessions/{session.Id}/guest-invite",
+                _s.StudentToken(student)
+            ),
+            HttpStatusCode.Forbidden,
+            "classroom.guest_tutor_only"
+        );
+
+        var invite = await OkJsonAsync(await InviteAsync(session.Id, _s.TutorToken()));
+        var code = invite.GetProperty("code").GetString()!;
+        code.Length.ShouldBe(6);
+        code.ShouldAllBe(c => char.IsAsciiDigit(c));
+        invite.GetProperty("joinPath").GetString().ShouldBe($"/khach/{code}");
+        invite.GetProperty("joinUrl").GetString()!.ShouldEndWith($"/khach/{code}");
+        invite.GetProperty("joinUrl").GetString()!.ShouldStartWith("http");
+        invite.GetProperty("maxGuests").GetInt32().ShouldBe(GuestRules.DefaultMaxGuests);
+        // Hạn mặc định 30 phút.
+        invite
+            .GetProperty("expiresAt")
+            .GetDateTimeOffset()
+            .ShouldBe(Factory.Time.GetUtcNow().AddMinutes(30), TimeSpan.FromSeconds(1));
+    }
+
+    [Fact]
+    public async Task OutsideClassWindow_CannotInvite()
+    {
+        var student = await _s.StudentAsync("Học viên Sớm");
+        var booking = await _s.BookPaidAsync(student);
+        await _s.ConfirmAsync(booking);
+        var session = (await _s.BookingAsync(booking)).Sessions.Single();
+        // Buổi học chưa tới giờ (cửa sổ vào lớp chưa mở) ⇒ 400.
+        session.StartsAt.ShouldBeGreaterThan(Factory.Time.GetUtcNow().AddHours(1));
+        await PaymentScenario.ShouldBeProblemAsync(
+            await InviteAsync(session.Id, _s.TutorToken()),
+            HttpStatusCode.BadRequest,
+            "classroom.outside_window"
+        );
+    }
+
+    [Fact]
+    public async Task Join_ValidatesCodeAndName_WrongCode404_Full409_InviteCappedAtRoomClose()
+    {
+        var (session, _) = await LessonAsync();
+        // Xin 120 phút nhưng phòng đóng sớm hơn ⇒ hạn = giờ đóng phòng.
+        var invite = await OkJsonAsync(
+            await InviteAsync(session.Id, _s.TutorToken(), new { minutes = 120, maxGuests = 2 })
+        );
+        var code = invite.GetProperty("code").GetString()!;
+        var settings = Factory.Services.GetRequiredService<ClassroomSettings>();
+        invite
+            .GetProperty("expiresAt")
+            .GetDateTimeOffset()
+            .ShouldBeLessThanOrEqualTo(settings.JoinUntil(session.EndsAt));
+
+        await PaymentScenario.ShouldBeProblemAsync(
+            await JoinAsync("12ab56", "An"),
+            HttpStatusCode.BadRequest,
+            "validation_failed"
+        );
+        await PaymentScenario.ShouldBeProblemAsync(
+            await JoinAsync(code, "   "),
+            HttpStatusCode.BadRequest,
+            "validation_failed"
+        );
+        await PaymentScenario.ShouldBeProblemAsync(
+            await JoinAsync(code, new string('a', 41)),
+            HttpStatusCode.BadRequest,
+            "validation_failed"
+        );
+        await PaymentScenario.ShouldBeProblemAsync(
+            await JoinAsync(code, "An‮evil"),
+            HttpStatusCode.BadRequest,
+            "validation_failed"
+        );
+        var wrong = code == "000000" ? "000001" : "000000";
+        await PaymentScenario.ShouldBeProblemAsync(
+            await JoinAsync(wrong, "An"),
+            HttpStatusCode.NotFound,
+            "classroom.guest_invite_not_found"
+        );
+
+        var first = await OkJsonAsync(await JoinAsync(code, "  Cô   Lan  "));
+        first.GetProperty("name").GetString().ShouldBe("Cô Lan");
+        first.GetProperty("sessionId").GetGuid().ShouldBe(session.Id);
+        first.GetProperty("token").GetString()!.Length.ShouldBeGreaterThanOrEqualTo(40);
+        await OkJsonAsync(await JoinAsync(code, "Thầy Minh"));
+        await PaymentScenario.ShouldBeProblemAsync(
+            await JoinAsync(code, "Người thứ ba"),
+            HttpStatusCode.Conflict,
+            "classroom.guest_invite_full"
+        );
+
+        // Gia sư thấy danh sách khách.
+        var status = await OkJsonAsync(
+            await SendAsync(
+                HttpMethod.Get,
+                $"/api/classroom/sessions/{session.Id}/guest-invite",
+                _s.TutorToken()
+            )
+        );
+        status
+            .GetProperty("guests")
+            .EnumerateArray()
+            .Select(g => g.GetString())
+            .ShouldBe(["Cô Lan", "Thầy Minh"]);
+    }
+
+    [Fact]
+    public async Task GuestToken_IsNotAnApiOrClassroomHubCredential_BadTokenRejectedByGuestHub()
+    {
+        var (session, _) = await LessonAsync();
+        var code = (await OkJsonAsync(await InviteAsync(session.Id, _s.TutorToken())))
+            .GetProperty("code")
+            .GetString()!;
+        var token = (await OkJsonAsync(await JoinAsync(code, "Khách")))
+            .GetProperty("token")
+            .GetString()!;
+
+        using (
+            var api = await SendAsync(
+                HttpMethod.Get,
+                $"/api/classroom/sessions/{session.Id}",
+                token
+            )
+        )
+        {
+            api.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        }
+
+        await Should.ThrowAsync<Exception>(async () =>
+        {
+            await using var hub = await HubClient.ConnectAsync(Factory, ClassroomHub.Path, token);
+            await hub.Connection.InvokeAsync<JsonElement>("JoinSession", session.Id, Ct);
+        });
+
+        // Token bịa ⇒ hub khách cắt kết nối, không gọi được gì.
+        await Should.ThrowAsync<Exception>(async () =>
+        {
+            await using var hub = await GuestHubAsync("khong-phai-token-that");
+            await hub.Connection.InvokeAsync<JsonElement>("Join", Ct);
+        });
+
+        // Token thật ⇒ thông tin lớp, không có kiểm tra nhanh.
+        await using var guest = await GuestHubAsync(token);
+        var room = await guest.Connection.InvokeAsync<JsonElement>("Join", Ct);
+        room.GetProperty("sessionId").GetGuid().ShouldBe(session.Id);
+        room.GetProperty("liveQuiz").ValueKind.ShouldBe(JsonValueKind.Null);
+        room.GetProperty("tutorName").GetString().ShouldNotBeNullOrEmpty();
+    }
+
+    [Fact]
+    public async Task Expiry_And_Revoke_CutOffGuests()
+    {
+        var (session, _) = await LessonAsync();
+        var tutorToken = _s.TutorToken();
+        var code = (
+            await OkJsonAsync(await InviteAsync(session.Id, tutorToken, new { minutes = 10 }))
+        )
+            .GetProperty("code")
+            .GetString()!;
+        var token = (await OkJsonAsync(await JoinAsync(code, "Khách")))
+            .GetProperty("token")
+            .GetString()!;
+        await using (var guest = await GuestHubAsync(token))
+        {
+            await guest.Connection.InvokeAsync<JsonElement>("Join", Ct);
+            Factory.Time.Advance(TimeSpan.FromMinutes(11));
+            (
+                await Should.ThrowAsync<HubException>(() =>
+                    guest.Connection.InvokeAsync<JsonElement>("Join", Ct)
+                )
+            ).Message.ShouldContain("classroom.guest_unauthorized");
+        }
+
+        await PaymentScenario.ShouldBeProblemAsync(
+            await JoinAsync(code, "Muộn"),
+            HttpStatusCode.NotFound,
+            "classroom.guest_invite_not_found"
+        );
+
+        // Mời lại ⇒ mã mới; thu hồi ⇒ khách nhận GuestSessionEnded và token hết hiệu lực.
+        var code2 = (await OkJsonAsync(await InviteAsync(session.Id, tutorToken)))
+            .GetProperty("code")
+            .GetString()!;
+        var token2 = (await OkJsonAsync(await JoinAsync(code2, "Khách 2")))
+            .GetProperty("token")
+            .GetString()!;
+        await using var guest2 = await GuestHubAsync(token2);
+        await guest2.Connection.InvokeAsync<JsonElement>("Join", Ct);
+        var revoked = await OkJsonAsync(
+            await SendAsync(
+                HttpMethod.Delete,
+                $"/api/classroom/sessions/{session.Id}/guest-invite",
+                tutorToken
+            )
+        );
+        revoked.GetBoolean().ShouldBeTrue();
+        (await guest2.WaitForAsync(RealtimeEventNames.GuestSessionEnded))
+            .GetProperty("sessionId")
+            .GetGuid()
+            .ShouldBe(session.Id);
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                guest2.Connection.InvokeAsync<JsonElement>("Join", Ct)
+            )
+        ).Message.ShouldContain("classroom.guest_unauthorized");
+        await PaymentScenario.ShouldBeProblemAsync(
+            await JoinAsync(code2, "Muộn"),
+            HttpStatusCode.NotFound,
+            "classroom.guest_invite_not_found"
+        );
+    }
+
+    [Fact]
+    public async Task Guest_ReactsAndPlaysLiveQuiz_SpeedPoints_LeaderboardForEveryone_NoAnswerLeak()
+    {
+        var (session, student) = await LessonAsync();
+        var id = session.Id;
+        var tutorToken = _s.TutorToken();
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var now = Factory.Time.GetUtcNow();
+            db.Add(
+                LectureSegment.Create(
+                    ClassroomRoomRef.Session(id),
+                    _s.Tutor.UserId,
+                    now - TimeSpan.FromMinutes(2),
+                    now - TimeSpan.FromMinutes(1),
+                    "Hệ thức Vi-ét: tổng hai nghiệm bằng trừ b chia a.",
+                    now
+                )
+            );
+            await db.SaveChangesAsync(Ct);
+        }
+
+        await using var tutor = await HubClient.ConnectAsync(
+            Factory,
+            ClassroomHub.Path,
+            tutorToken
+        );
+        await using var learner = await HubClient.ConnectAsync(
+            Factory,
+            ClassroomHub.Path,
+            _s.StudentToken(student)
+        );
+        await tutor.Connection.InvokeAsync<JsonElement>("JoinSession", id, Ct);
+        await learner.Connection.InvokeAsync<JsonElement>("JoinSession", id, Ct);
+
+        var code = (await OkJsonAsync(await InviteAsync(id, tutorToken)))
+            .GetProperty("code")
+            .GetString()!;
+        var token = (await OkJsonAsync(await JoinAsync(code, "Hội đồng")))
+            .GetProperty("token")
+            .GetString()!;
+        await using var guest = await GuestHubAsync(token);
+        await guest.Connection.InvokeAsync<JsonElement>("Join", Ct);
+
+        // Cảm xúc: chỉ "Đã hiểu"/"Chậm lại"; gia sư nhận GuestReactionReceived.
+        await guest.Connection.InvokeAsync("SendReaction", ClassroomReactionKinds.Understood, Ct);
+        var reaction = await tutor.WaitForAsync(RealtimeEventNames.GuestReactionReceived);
+        reaction.GetProperty("name").GetString().ShouldBe("Hội đồng");
+        reaction.GetProperty("kind").GetString().ShouldBe(ClassroomReactionKinds.Understood);
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                guest.Connection.InvokeAsync("SendReaction", ClassroomReactionKinds.RaiseHand, Ct)
+            )
+        ).Message.ShouldContain("classroom.guest_reaction_not_allowed");
+
+        // Khách không gọi được phương thức của hub học viên (không tồn tại trên hub khách).
+        await Should.ThrowAsync<HubException>(() =>
+            guest.Connection.InvokeAsync("JoinSession", id, Ct)
+        );
+
+        Factory.FakeAi.Reply = QuizJson(correct: 1);
+        using (
+            var started = await SendAsync(
+                HttpMethod.Post,
+                $"/api/classroom/sessions/{id}/live-quiz",
+                tutorToken
+            )
+        )
+        {
+            started.StatusCode.ShouldBe(
+                HttpStatusCode.OK,
+                await started.Content.ReadAsStringAsync(Ct)
+            );
+        }
+
+        var pushed = await guest.WaitForAsync(RealtimeEventNames.GuestLiveQuizStarted);
+        var quizId = pushed.GetProperty("quizId").GetGuid();
+        pushed
+            .GetProperty("questions")[0]
+            .GetProperty("correctIndex")
+            .ValueKind.ShouldBe(JsonValueKind.Null);
+        pushed
+            .GetProperty("leaderboard")
+            .EnumerateArray()
+            .Select(e => e.GetProperty("name").GetString())
+            .ShouldContain("Hội đồng (khách)");
+
+        Factory.Time.Advance(LiveQuizRules.Countdown + TimeSpan.FromSeconds(5));
+        var result = await guest.Connection.InvokeAsync<JsonElement>(
+            "AnswerLiveQuiz",
+            quizId,
+            0,
+            1,
+            Ct
+        );
+        result.GetProperty("correct").GetBoolean().ShouldBeTrue();
+        result.GetProperty("points").GetInt32().ShouldBe(137);
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                guest.Connection.InvokeAsync<JsonElement>("AnswerLiveQuiz", quizId, 0, 2, Ct)
+            )
+        ).Message.ShouldContain("classroom.live_quiz_already_answered");
+
+        // Cả gia sư (hub lớp) và khách (hub khách) thấy bảng xếp hạng mới.
+        var tutorScores = await tutor.WaitForAsync(RealtimeEventNames.LiveQuizScoresChanged);
+        var leader = tutorScores.GetProperty("leaderboard")[0];
+        leader.GetProperty("name").GetString().ShouldBe("Hội đồng (khách)");
+        leader.GetProperty("score").GetInt32().ShouldBe(137);
+        await guest.WaitForAsync(RealtimeEventNames.GuestLiveQuizScoresChanged);
+
+        // Câu còn mở: khách chưa thấy đáp án; đóng rồi mới thấy.
+        var during = await guest.Connection.InvokeAsync<JsonElement>("GetLiveQuiz", Ct);
+        during
+            .GetProperty("questions")[0]
+            .GetProperty("correctIndex")
+            .ValueKind.ShouldBe(JsonValueKind.Null);
+        Factory.Time.Advance(LiveQuizRules.QuestionTime);
+        var after = await guest.Connection.InvokeAsync<JsonElement>("GetLiveQuiz", Ct);
+        after.GetProperty("questions")[0].GetProperty("correctIndex").GetInt32().ShouldBe(1);
+        after
+            .GetProperty("questions")[1]
+            .GetProperty("correctIndex")
+            .ValueKind.ShouldBe(JsonValueKind.Null);
+
+        // Gia sư dừng ⇒ khách nhận LiveQuizEnded.
+        await tutor.Connection.InvokeAsync<JsonElement>("StopLiveQuiz", id, Ct);
+        (await guest.WaitForAsync(RealtimeEventNames.GuestLiveQuizEnded))
+            .GetProperty("quizId")
+            .GetGuid()
+            .ShouldBe(quizId);
+    }
+}

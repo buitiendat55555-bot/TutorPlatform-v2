@@ -18,4 +18,5 @@ public static class RealtimeHubPaths
     public const string Notifications = "/hubs/notifications";
     public const string Classroom = "/hubs/classroom";
     public const string QuizBattle = "/hubs/quiz-battle";
+    public const string ClassroomGuest = "/hubs/classroom-guest";
 }

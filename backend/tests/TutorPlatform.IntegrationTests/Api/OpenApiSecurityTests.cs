@@ -145,6 +145,9 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/classroom/sessions/{sessionId}/lecture/chunks",
         "GET /api/classroom/sessions/{sessionId}/lecture",
         "POST /api/classroom/sessions/{sessionId}/live-quiz",
+        "POST /api/classroom/sessions/{sessionId}/guest-invite",
+        "GET /api/classroom/sessions/{sessionId}/guest-invite",
+        "DELETE /api/classroom/sessions/{sessionId}/guest-invite",
         "GET /api/quiz-battle/subjects",
         "POST /api/quiz-battle/matches",
         "POST /api/quiz-battle/matches/join",
@@ -168,6 +171,8 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/auth/refresh",
         "POST /api/auth/forgot-password",
         "POST /api/auth/reset-password",
+        // Đợt 16: khách đổi mã QR lấy token — ẩn danh, dùng chung ngân sách rate limit của nhóm xác thực.
+        "POST /api/classroom/guest/join",
     ];
 
     /// <summary>Dữ liệu công khai (danh mục) — không rate limit riêng.</summary>

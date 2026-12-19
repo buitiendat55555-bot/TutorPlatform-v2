@@ -29,6 +29,7 @@ public sealed class StartLiveQuizCommandHandler(
     LectureExcerpts lectures,
     SessionSourceCollector collector,
     ILiveQuizStore store,
+    IGuestInviteStore guests,
     AiPreconditions preconditions,
     AiQuotaService quota,
     IAiConcurrencyGate gate,
@@ -192,11 +193,23 @@ public sealed class StartLiveQuizCommandHandler(
                 now
             )
         );
+        // Đợt 16: khách đang xem lớp (mã QR) có tên trên bảng xếp hạng và nhận câu hỏi qua hub khách.
+        foreach (var guest in guests.GuestsOf(session.SessionId, now))
+        {
+            run.AddGuest(guest.GuestId, guest.Name + GuestRules.GuestSuffix);
+        }
+
         store.Start(run);
+        var startedSnapshot = run.Snapshot(Guid.Empty, viewerIsTutor: false, now);
         realtime.ToGroup(
             RealtimeGroups.ClassroomSession(session.SessionId),
             RealtimeEvents.LiveQuizStarted,
-            run.Snapshot(Guid.Empty, viewerIsTutor: false, now)
+            startedSnapshot
+        );
+        realtime.ToGroup(
+            RealtimeGroups.ClassroomGuests(session.SessionId),
+            RealtimeEvents.GuestLiveQuizStarted,
+            startedSnapshot
         );
         try
         {

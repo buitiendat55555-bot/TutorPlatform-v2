@@ -1486,4 +1486,25 @@
     <value>Bài ôn buổi {0} chưa soạn được: {1} Bạn có thể thử lại.</value>
     <comment>{0}: môn/tên lớp; {1}: lý do</comment>
   </data>
+  <data name="ClassroomGuestTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư của buổi học mới mời được khách.</value>
+  </data>
+  <data name="ClassroomGuestInviteNotFound" xml:space="preserve">
+    <value>Mã vào lớp không đúng hoặc đã hết hạn. Hỏi lại gia sư mã mới.</value>
+  </data>
+  <data name="ClassroomGuestInviteFull" xml:space="preserve">
+    <value>Lớp học thử đã đủ khách.</value>
+  </data>
+  <data name="ClassroomGuestUnauthorized" xml:space="preserve">
+    <value>Phiên khách đã hết hạn. Quét lại mã QR để vào lớp.</value>
+  </data>
+  <data name="ClassroomGuestReactionNotAllowed" xml:space="preserve">
+    <value>Khách chỉ thả được &quot;Đã hiểu&quot; hoặc &quot;Chậm lại&quot;.</value>
+  </data>
+  <data name="ClassroomGuestCodeInvalid" xml:space="preserve">
+    <value>Mã vào lớp gồm 6 chữ số.</value>
+  </data>
+  <data name="ClassroomGuestNameInvalid" xml:space="preserve">
+    <value>Tên hiển thị cần 1–40 ký tự.</value>
+  </data>
 </root>

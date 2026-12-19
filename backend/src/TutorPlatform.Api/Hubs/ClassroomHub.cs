@@ -15,8 +15,12 @@ namespace TutorPlatform.Api.Hubs;
 /// <see cref="HubException"/> chỉ mang mã (<c>classroom.*</c>, <c>validation_failed</c>). Hợp đồng: <c>docs/realtime-contract.md</c>.
 /// </summary>
 [Authorize]
-public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, CurrentUser currentUser)
-    : PresenceHub<IClassroomHubClient>(presence, RealtimeHub.Classroom)
+public sealed class ClassroomHub(
+    IPresenceTracker presence,
+    ISender sender,
+    CurrentUser currentUser,
+    IHubContext<GuestClassroomHub, IGuestClassroomHubClient> guests
+) : PresenceHub<IClassroomHubClient>(presence, RealtimeHub.Classroom)
 {
     public const string Path = RealtimeHubPaths.Classroom;
 
@@ -259,6 +263,10 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         await Clients
             .Group(RealtimeGroups.ClassroomSession(sessionId))
             .LiveQuizScoresChanged(outcome.Scores!);
+        // Đợt 16: khách xem lớp cũng thấy bảng xếp hạng trực tiếp.
+        await guests
+            .Clients.Group(RealtimeGroups.ClassroomGuests(sessionId))
+            .GuestLiveQuizScoresChanged(outcome.Scores!);
         return outcome.Result!;
     }
 
@@ -285,6 +293,9 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
             )
         );
         await Clients.Group(RealtimeGroups.ClassroomSession(sessionId)).LiveQuizEnded(ended);
+        await guests
+            .Clients.Group(RealtimeGroups.ClassroomGuests(sessionId))
+            .GuestLiveQuizEnded(ended);
         return ended;
     }
 

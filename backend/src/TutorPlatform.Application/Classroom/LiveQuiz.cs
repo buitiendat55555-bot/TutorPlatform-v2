@@ -133,6 +133,9 @@ public sealed class LiveQuizRun
     private readonly Lock _gate = new();
     private readonly Dictionary<Guid, Dictionary<int, LiveQuizMyAnswerDto>> _answers = [];
 
+    /// <summary>Khách vào lớp bằng mã QR (Đợt 16): id khách → tên hiển thị (đã gắn "(khách)").</summary>
+    private readonly Dictionary<Guid, string> _guests = [];
+
     public LiveQuizRun(
         Guid quizId,
         Guid sessionId,
@@ -164,6 +167,18 @@ public sealed class LiveQuizRun
 
     public DateTimeOffset EndsAt { get; private set; }
     public bool Stopped { get; private set; }
+
+    /// <summary>Thêm khách vào bảng xếp hạng (vào trước hoặc trong lúc kiểm tra); đã có ⇒ giữ nguyên.</summary>
+    public void AddGuest(Guid guestId, string displayName)
+    {
+        lock (_gate)
+        {
+            if (!Students.ContainsKey(guestId))
+            {
+                _guests.TryAdd(guestId, displayName);
+            }
+        }
+    }
 
     public bool IsRunning(DateTimeOffset now)
     {
@@ -197,7 +212,7 @@ public sealed class LiveQuizRun
     {
         lock (_gate)
         {
-            if (!Students.ContainsKey(userId))
+            if (!Students.ContainsKey(userId) && !_guests.ContainsKey(userId))
             {
                 return new(LiveQuizAnswerStatus.NoQuiz);
             }
@@ -301,6 +316,7 @@ public sealed class LiveQuizRun
     private LiveQuizScoresDto ScoresLocked()
     {
         var totals = Students
+            .Concat(_guests)
             .Select(s =>
             {
                 var answers = _answers.TryGetValue(s.Key, out var a) ? a.Values : null;

@@ -241,6 +241,23 @@ transceiver `recvonly` để nhận video đối phương.
 - Mã lỗi: `classroom.live_quiz_tutor_only`, `live_quiz_students_only`, `live_quiz_not_found`, `live_quiz_not_open`,
   `live_quiz_already_answered`, `live_quiz_invalid_choice`. Trạng thái chỉ trong bộ nhớ (khởi động lại API thì mất).
 
+### Khách vào lớp bằng mã QR (Đợt 16, ADR 0028) — `/hubs/classroom-guest?guest=<token>`
+
+- **REST (gia sư của buổi, trong cửa sổ giờ):** `POST|GET|DELETE /api/classroom/sessions/{id}/guest-invite`.
+  - `POST {minutes?, maxGuests?}` trả `{code, joinPath, joinUrl, expiresAt, maxGuests, guests[]}`.
+  - Học viên gọi thì nhận 403 `classroom.guest_tutor_only`; người ngoài nhận 404.
+- **REST ẩn danh:** `POST /api/classroom/guest/join {code, name}` trả `{token, guestId, name, sessionId, title, subjectName, tutorName, expiresAt}`.
+  - Mã sai, hết hạn hay đã thu hồi: 404 `classroom.guest_invite_not_found`.
+  - Đủ khách: 409 `classroom.guest_invite_full`.
+  - Tên hoặc mã sai dạng: 400. Quá nhanh: 429.
+- **Hub khách — phương thức:**
+  - `Join()` trả thông tin lớp và `liveQuiz`.
+  - `GetLiveQuiz()`.
+  - `SendReaction(kind)`, với `kind` là `understood` hoặc `slow_down`. Phòng học nhận `GuestReactionReceived {guestId, name, kind, at}`.
+  - `AnswerLiveQuiz(quizId, questionIndex, choice)`. Phòng học nhận `LiveQuizScoresChanged`, khách nhận `GuestLiveQuizScoresChanged`.
+- **Hub khách — sự kiện:** `GuestLiveQuizStarted`, `GuestLiveQuizScoresChanged`, `GuestLiveQuizEnded`, `GuestSessionEnded`.
+  - Token sai hoặc hết hạn: server cắt kết nối, hoặc lời gọi lỗi `classroom.guest_unauthorized`.
+
 ---
 
 ## 4. Quiz Battle — `/hubs/quiz-battle`

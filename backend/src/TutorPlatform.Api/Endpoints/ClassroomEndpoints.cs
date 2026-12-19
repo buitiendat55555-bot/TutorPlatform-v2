@@ -1,6 +1,11 @@
 using Mediator;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Options;
+using TutorPlatform.Api.Hubs;
 using TutorPlatform.Api.Infrastructure;
 using TutorPlatform.Application.Classroom;
+using TutorPlatform.Application.Common.Realtime;
+using TutorPlatform.Infrastructure.Email;
 
 namespace TutorPlatform.Api.Endpoints;
 
@@ -35,6 +40,7 @@ public sealed class ClassroomEndpoints : IEndpointGroup
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         MapLecture(group);
+        MapGuests(app, group);
 
         group
             .MapPost(
@@ -61,6 +67,124 @@ public sealed class ClassroomEndpoints : IEndpointGroup
     }
 
     /// <summary>Lời giảng (Đợt 2): gia sư tải khúc WAV, cả hai người xem các đoạn đã chép.</summary>
+    /// <summary>
+    /// Khách vào lớp học thử bằng mã QR (Đợt 16, ADR 0028): gia sư tạo/xem/thu hồi lời mời; khách đổi mã + tên lấy token
+    /// cho hub <c>/hubs/classroom-guest</c>. Không cần tài khoản; chỉ xem, thả cảm xúc, trả lời kiểm tra nhanh.
+    /// </summary>
+    private static void MapGuests(IEndpointRouteBuilder app, RouteGroupBuilder group)
+    {
+        group
+            .MapPost(
+                "/sessions/{sessionId:guid}/guest-invite",
+                async (
+                    Guid sessionId,
+                    CreateGuestInviteRequest? body,
+                    ISender sender,
+                    IOptions<AppOptions> appOptions,
+                    CancellationToken ct
+                ) =>
+                    (
+                        await sender.Send(
+                            new CreateGuestInviteCommand(sessionId, body?.Minutes, body?.MaxGuests),
+                            ct
+                        )
+                    ).ToHttpResult(dto => Results.Ok(WithJoinUrl(dto, appOptions.Value)))
+            )
+            .WithName("CreateGuestInvite")
+            .WithSummary(
+                "Gia sư mời khách xem lớp: mã 6 số + đường dẫn /khach/{code} (QR). Hạn mặc định 30 phút (tối đa 120, không quá"
+                    + " giờ đóng phòng), tối đa 10 khách (≤ 30). Tạo lại ⇒ mã mới, khách cũ bị mời ra. Học viên → 403"
+                    + " classroom.guest_tutor_only; không phải người của buổi → 404; ngoài giờ → 400 classroom.outside_window."
+            )
+            .Produces<GuestInviteDto>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group
+            .MapGet(
+                "/sessions/{sessionId:guid}/guest-invite",
+                async (
+                    Guid sessionId,
+                    ISender sender,
+                    IOptions<AppOptions> appOptions,
+                    CancellationToken ct
+                ) =>
+                    (await sender.Send(new GetGuestInviteQuery(sessionId), ct)).ToHttpResult(dto =>
+                        Results.Ok(dto is null ? null : WithJoinUrl(dto, appOptions.Value))
+                    )
+            )
+            .WithName("GetGuestInvite")
+            .WithSummary(
+                "Lời mời khách còn hạn của buổi (mã, hạn, tên khách đã vào); chưa mời ⇒ null. Chỉ gia sư."
+            )
+            .Produces<GuestInviteDto>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group
+            .MapDelete(
+                "/sessions/{sessionId:guid}/guest-invite",
+                async (
+                    Guid sessionId,
+                    ISender sender,
+                    IHubContext<GuestClassroomHub, IGuestClassroomHubClient> guests,
+                    CancellationToken ct
+                ) =>
+                {
+                    var revoked = await sender.Send(new RevokeGuestInviteCommand(sessionId), ct);
+                    if (revoked.IsSuccess && revoked.Value)
+                    {
+                        await guests
+                            .Clients.Group(RealtimeGroups.ClassroomGuests(sessionId))
+                            .GuestSessionEnded(new GuestSessionEndedDto(sessionId));
+                    }
+
+                    return revoked.ToHttpResult();
+                }
+            )
+            .WithName("RevokeGuestInvite")
+            .WithSummary(
+                "Thu hồi lời mời: mã hết dùng được, token khách hết hiệu lực ngay, khách nhận GuestSessionEnded."
+            )
+            .Produces<bool>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        app.MapPost(
+                GroupPath + "/guest/join",
+                async (JoinGuestRequest? body, ISender sender, CancellationToken ct) =>
+                    (
+                        await sender.Send(new JoinAsGuestCommand(body?.Code, body?.Name), ct)
+                    ).ToHttpResult()
+            )
+            .WithTags("Classroom")
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimiting.AuthPolicy)
+            .WithName("JoinClassroomAsGuest")
+            .WithSummary(
+                "Khách (không cần tài khoản) đổi mã 6 số + tên hiển thị lấy token cho hub /hubs/classroom-guest?guest=."
+                    + " Mã sai/hết hạn/thu hồi → 404 classroom.guest_invite_not_found; đủ khách → 409; tên/mã sai dạng → 400;"
+                    + " giới hạn tần suất theo IP → 429."
+            )
+            .Produces<GuestJoinedDto>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+    }
+
+    private static GuestInviteDto WithJoinUrl(GuestInviteDto dto, AppOptions app) =>
+        dto with
+        {
+            JoinUrl = app.WebBaseUrl.TrimEnd('/') + dto.JoinPath,
+        };
+
     private static void MapLecture(RouteGroupBuilder group)
     {
         group
@@ -126,3 +250,7 @@ public sealed class ClassroomEndpoints : IEndpointGroup
             .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }
+
+public sealed record CreateGuestInviteRequest(int? Minutes, int? MaxGuests);
+
+public sealed record JoinGuestRequest(string? Code, string? Name);

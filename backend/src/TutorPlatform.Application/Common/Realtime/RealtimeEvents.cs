@@ -7,6 +7,9 @@ public enum RealtimeHub
     Notifications = 1,
     Classroom = 2,
     QuizBattle = 3,
+
+    /// <summary>Hub khách vào lớp bằng mã QR (Đợt 16).</summary>
+    ClassroomGuest = 4,
 }
 
 /// <summary>Sự kiện server → client: hub đích + tên phương thức phía client.</summary>
@@ -41,6 +44,13 @@ public static class RealtimeEventNames
     public const string LiveQuizStarted = nameof(LiveQuizStarted);
     public const string LiveQuizScoresChanged = nameof(LiveQuizScoresChanged);
     public const string LiveQuizEnded = nameof(LiveQuizEnded);
+    public const string GuestReactionReceived = nameof(GuestReactionReceived);
+
+    // Hub khách (Đợt 16): tên riêng để mỗi tên sự kiện thuộc đúng một hub.
+    public const string GuestLiveQuizStarted = nameof(GuestLiveQuizStarted);
+    public const string GuestLiveQuizScoresChanged = nameof(GuestLiveQuizScoresChanged);
+    public const string GuestLiveQuizEnded = nameof(GuestLiveQuizEnded);
+    public const string GuestSessionEnded = nameof(GuestSessionEnded);
 
     // Quiz Battle (/hubs/quiz-battle)
     public const string OpponentJoined = nameof(OpponentJoined);
@@ -146,6 +156,34 @@ public static class RealtimeEvents
         RealtimeEventNames.LiveQuizEnded
     );
 
+    /// <summary>Khách (mã QR) thả cảm xúc — tới cả phòng học.</summary>
+    public static readonly RealtimeEvent GuestReactionReceived = new(
+        RealtimeHub.Classroom,
+        RealtimeEventNames.GuestReactionReceived
+    );
+
+    /// <summary>Kiểm tra nhanh bắt đầu — bản gửi khách (group khách của buổi, câu hỏi không kèm đáp án).</summary>
+    public static readonly RealtimeEvent GuestLiveQuizStarted = new(
+        RealtimeHub.ClassroomGuest,
+        RealtimeEventNames.GuestLiveQuizStarted
+    );
+
+    public static readonly RealtimeEvent GuestLiveQuizScoresChanged = new(
+        RealtimeHub.ClassroomGuest,
+        RealtimeEventNames.GuestLiveQuizScoresChanged
+    );
+
+    public static readonly RealtimeEvent GuestLiveQuizEnded = new(
+        RealtimeHub.ClassroomGuest,
+        RealtimeEventNames.GuestLiveQuizEnded
+    );
+
+    /// <summary>Gia sư thu hồi lời mời ⇒ khách bị mời ra.</summary>
+    public static readonly RealtimeEvent GuestSessionEnded = new(
+        RealtimeHub.ClassroomGuest,
+        RealtimeEventNames.GuestSessionEnded
+    );
+
     public static readonly RealtimeEvent OpponentJoined = new(
         RealtimeHub.QuizBattle,
         RealtimeEventNames.OpponentJoined
@@ -195,4 +233,7 @@ public static class RealtimeGroups
     public static string ClassroomSession(Guid sessionId) => $"classroom:{sessionId:N}";
 
     public static string QuizBattleMatch(Guid matchId) => $"quizbattle:{matchId:N}";
+
+    /// <summary>Khách của một buổi trên hub khách (Đợt 16).</summary>
+    public static string ClassroomGuests(Guid sessionId) => $"classroom-guests:{sessionId:N}";
 }

@@ -106,4 +106,24 @@ public static class ClassroomErrors
             "classroom.too_many_connections",
             Messages.ClassroomTooManyConnections
         );
+
+    // Đợt 16 — khách vào lớp bằng mã QR.
+    public static Error GuestTutorOnly { get; } =
+        Error.Forbidden("classroom.guest_tutor_only", Messages.ClassroomGuestTutorOnly);
+
+    /// <summary>Mã sai, hết hạn hoặc đã thu hồi (cùng một lỗi để không lộ mã nào đang tồn tại).</summary>
+    public static Error GuestInviteNotFound { get; } =
+        Error.NotFound("classroom.guest_invite_not_found", Messages.ClassroomGuestInviteNotFound);
+
+    public static Error GuestInviteFull { get; } =
+        Error.Conflict("classroom.guest_invite_full", Messages.ClassroomGuestInviteFull);
+
+    public static Error GuestUnauthorized { get; } =
+        Error.Unauthorized("classroom.guest_unauthorized", Messages.ClassroomGuestUnauthorized);
+
+    public static Error GuestReactionNotAllowed { get; } =
+        Error.Validation(
+            "classroom.guest_reaction_not_allowed",
+            Messages.ClassroomGuestReactionNotAllowed
+        );
 }

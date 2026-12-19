@@ -1,0 +1,127 @@
+using TutorPlatform.Application.Ai.Study.Schemas;
+using TutorPlatform.Application.Classroom;
+
+namespace TutorPlatform.UnitTests.Application.Classroom;
+
+/// <summary>Khách vào lớp bằng mã QR (Đợt 16): mã, hạn, số khách, token, chuẩn hoá tên, khách trong kiểm tra nhanh.</summary>
+public class GuestAccessTests
+{
+    private static readonly DateTimeOffset T0 = new(2026, 12, 19, 13, 0, 0, TimeSpan.Zero);
+    private static readonly Guid Session = Guid.NewGuid();
+
+    private static GuestInviteDto Invite(GuestInviteStore store, int max = 3, int minutes = 30) =>
+        store.Create(Session, "Toán 9", "Toán", "Cô Hạnh", T0.AddMinutes(minutes), max, T0);
+
+    [Theory]
+    [InlineData("  Cô   Lan ", "Cô Lan")]
+    [InlineData("Nguyễn Văn A", "Nguyễn Văn A")]
+    public void NormalizeName_CollapsesSpaces(string input, string expected) =>
+        GuestRules.NormalizeName(input).ShouldBe(expected);
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("An\u0007")]
+    [InlineData("An‮evil")]
+    [InlineData("An​")]
+    public void NormalizeName_RejectsEmptyControlAndFormatChars(string? input) =>
+        GuestRules.NormalizeName(input).ShouldBeNull();
+
+    [Fact]
+    public void NormalizeName_RejectsTooLong() =>
+        GuestRules.NormalizeName(new string('a', GuestRules.NameMaxLength + 1)).ShouldBeNull();
+
+    [Fact]
+    public void Create_SixDigitCode_JoinPath()
+    {
+        var invite = Invite(new GuestInviteStore());
+        invite.Code.Length.ShouldBe(6);
+        invite.Code.ShouldAllBe(c => char.IsAsciiDigit(c));
+        invite.JoinPath.ShouldBe($"/khach/{invite.Code}");
+        invite.Guests.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Join_IssuesOpaqueToken_Authenticates_RespectsMaxGuests()
+    {
+        var store = new GuestInviteStore();
+        var invite = Invite(store, max: 2);
+        var a = store.Join(invite.Code, "An", T0);
+        var b = store.Join(invite.Code, "Bình", T0);
+        store.Join(invite.Code, "Chi", T0).Status.ShouldBe(GuestJoinStatus.Full);
+        a.Status.ShouldBe(GuestJoinStatus.Joined);
+        a.Token.ShouldNotBe(b.Token);
+        a.Token!.Length.ShouldBeGreaterThanOrEqualTo(40);
+        store.Authenticate(a.Token, T0)!.Name.ShouldBe("An");
+        store.Authenticate(a.Token + "x", T0).ShouldBeNull();
+        store.Authenticate(null, T0).ShouldBeNull();
+        store.Authenticate(new string('a', 500), T0).ShouldBeNull();
+        store.GuestsOf(Session, T0).Select(g => g.Name).ShouldBe(["An", "Bình"]);
+        store.Get(Session, T0)!.Guests.ShouldBe(["An", "Bình"]);
+    }
+
+    [Fact]
+    public void Expiry_InvalidatesCodeAndTokens()
+    {
+        var store = new GuestInviteStore();
+        var invite = Invite(store, minutes: 10);
+        var token = store.Join(invite.Code, "An", T0).Token;
+        var later = T0.AddMinutes(10);
+        store.Authenticate(token, later).ShouldBeNull();
+        store.Join(invite.Code, "Bình", later).Status.ShouldBe(GuestJoinStatus.NotFound);
+        store.Get(Session, later).ShouldBeNull();
+        store.GuestsOf(Session, later).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Recreate_And_Revoke_KickOldGuests()
+    {
+        var store = new GuestInviteStore();
+        var first = Invite(store);
+        var token = store.Join(first.Code, "An", T0).Token;
+        var second = Invite(store);
+        store.Authenticate(token, T0).ShouldBeNull();
+        if (first.Code != second.Code)
+        {
+            store.Join(first.Code, "An", T0).Status.ShouldBe(GuestJoinStatus.NotFound);
+        }
+
+        var token2 = store.Join(second.Code, "Bình", T0).Token;
+        store.Revoke(Session, T0).ShouldBeTrue();
+        store.Revoke(Session, T0).ShouldBeFalse();
+        store.Authenticate(token2, T0).ShouldBeNull();
+        store.Join(second.Code, "Chi", T0).Status.ShouldBe(GuestJoinStatus.NotFound);
+    }
+
+    [Fact]
+    public void LiveQuiz_GuestCanAnswer_AppearsOnLeaderboard_UnknownStillRejected()
+    {
+        var student = Guid.NewGuid();
+        var guest = Guid.NewGuid();
+        var run = new LiveQuizRun(
+            Guid.NewGuid(),
+            Session,
+            LiveQuizSources.Lecture,
+            T0,
+            [
+                .. Enumerable
+                    .Range(0, 3)
+                    .Select(i => new QuizQuestionDto($"Câu {i}", ["A", "B", "C", "D"], 0, "Vì.")),
+            ],
+            new Dictionary<Guid, string> { [student] = "An" }
+        );
+        var open = LiveQuizRules.OpensAt(T0, 0);
+        run.Answer(guest, 0, 0, open).Status.ShouldBe(LiveQuizAnswerStatus.NoQuiz);
+
+        run.AddGuest(guest, "Lan (khách)");
+        run.AddGuest(guest, "Đổi tên");
+        run.AddGuest(student, "Không ghi đè học viên");
+        var outcome = run.Answer(guest, 0, 0, open);
+        outcome.Status.ShouldBe(LiveQuizAnswerStatus.Accepted);
+        outcome.Result!.Points.ShouldBe(150);
+        outcome.Scores!.Leaderboard[0].Name.ShouldBe("Lan (khách)");
+        outcome.Scores.Leaderboard.Count.ShouldBe(2);
+        outcome.Scores.Leaderboard.Single(e => e.UserId == student).Name.ShouldBe("An");
+    }
+}

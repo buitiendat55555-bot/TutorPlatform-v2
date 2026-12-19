@@ -58,7 +58,17 @@ public static class RealtimeServiceCollectionExtensions
         endpoints
             .MapHub<QuizBattleHub>(QuizBattleHub.Path, ConfigureConnection)
             .RequireAuthorization(Policies.Student);
+        // Khách vào lớp bằng mã QR (Đợt 16): không JWT, hub tự kiểm token khách ở mọi lời gọi.
+        endpoints
+            .MapHub<GuestClassroomHub>(GuestClassroomHub.Path, ConfigureGuestConnection)
+            .AllowAnonymous();
         return endpoints;
+    }
+
+    private static void ConfigureGuestConnection(HttpConnectionDispatcherOptions options)
+    {
+        options.ApplicationMaxBufferSize = MaximumReceiveMessageSize;
+        options.TransportMaxBufferSize = MaximumReceiveMessageSize;
     }
 
     private static void ConfigureConnection(HttpConnectionDispatcherOptions options)
@@ -85,7 +95,8 @@ public sealed class SignalRRealtimeTransport(
     IHubContext<ChatHub> chat,
     IHubContext<NotificationHub> notifications,
     IHubContext<ClassroomHub> classroom,
-    IHubContext<QuizBattleHub> quizBattle
+    IHubContext<QuizBattleHub> quizBattle,
+    IHubContext<GuestClassroomHub> classroomGuest
 ) : IRealtimeTransport
 {
     public Task SendToUsersAsync(
@@ -111,6 +122,7 @@ public sealed class SignalRRealtimeTransport(
             RealtimeHub.Notifications => notifications.Clients,
             RealtimeHub.Classroom => classroom.Clients,
             RealtimeHub.QuizBattle => quizBattle.Clients,
+            RealtimeHub.ClassroomGuest => classroomGuest.Clients,
             _ => throw new ArgumentOutOfRangeException(nameof(hub), hub, null),
         };
 }

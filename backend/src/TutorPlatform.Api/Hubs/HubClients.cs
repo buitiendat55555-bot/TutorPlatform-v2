@@ -73,6 +73,9 @@ public interface IClassroomHubClient
 
     /// <summary><see cref="RealtimeEventNames.LiveQuizEnded"/>: gia sư dừng kiểm tra nhanh sớm.</summary>
     Task LiveQuizEnded(LiveQuizEndedDto ended);
+
+    /// <summary><see cref="RealtimeEventNames.GuestReactionReceived"/>: khách (mã QR) thả cảm xúc (Đợt 16).</summary>
+    Task GuestReactionReceived(GuestReactionDto reaction);
 }
 
 /// <summary>Client của <see cref="QuizBattleHub"/>.</summary>
