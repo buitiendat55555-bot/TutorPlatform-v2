@@ -138,28 +138,58 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         group.StartsAt.ShouldBeGreaterThanOrEqualTo(now.AddMinutes(16));
         group.StartsAt.ShouldBeLessThan(now.AddMinutes(17));
 
-        var zone = TimeZoneInfo.FindSystemTimeZoneById(BookingPolicy.TimeZoneId);
         var soon = await db
             .Bookings.Include(b => b.Sessions)
             .Where(b => b.Status == BookingStatus.Confirmed && b.Sessions.Count == 1)
             .SelectMany(b => b.Sessions)
             .ToListAsync(Ct);
         // Đợt 17: buổi 1-1 bắt đầu đúng như lớp nhóm (không làm tròn lên mốc 30 phút). Thầy Huy rảnh 00:00–23:30.
-        // Đợt 18: mốc làm tròn lên không vừa (reset buổi tối) thì dùng mốc ngay trước; chỉ bỏ khi buổi 60 phút ở giờ
-        // chính xác vắt qua nửa đêm, hoặc cả hai mốc đều ngoài lịch rảnh.
+        // Đợt 19: giờ nào reset cũng có đúng một buổi 1-1, kể cả khi buổi vắt qua nửa đêm.
         var exact = DemoSeeder.SoonExactStart(now, 16)!.Value;
-        var step = TimeSpan.FromMinutes(30).Ticks;
-        var ceiling = new DateTimeOffset((exact.UtcTicks + step - 1) / step * step, TimeSpan.Zero);
-        var floor = new DateTimeOffset(exact.UtcTicks / step * step, TimeSpan.Zero);
-        static bool Fits(DateTimeOffset start, TimeZoneInfo z) =>
-            TimeZoneInfo.ConvertTime(start, z).TimeOfDay <= new TimeSpan(22, 30, 0);
-        var crossesMidnight =
-            TimeZoneInfo.ConvertTime(exact, zone).Date
-            != TimeZoneInfo.ConvertTime(exact.AddMinutes(60), zone).Date;
-        var expectedSkip = crossesMidnight || !(Fits(ceiling, zone) || Fits(floor, zone));
-        soon.Count.ShouldBe(expectedSkip ? 0 : 1);
+        soon.Count.ShouldBe(1);
         soon.ShouldAllBe(s => s.StartsAt == exact && s.EndsAt == exact.AddMinutes(60));
         exact.ShouldBe(group.StartsAt);
+    }
+
+    [Fact]
+    public async Task Demo_Dot19_ResetAt2352_OneToOneAndGroupClassStartIn5Minutes_CrossingMidnight()
+    {
+        await Factory.SeedReferenceDataAsync();
+        // Đồng hồ giả chỉ chạy tới: tiến tới 23:52 giờ Việt Nam kế tiếp (16:52Z).
+        var current = Factory.Time.GetUtcNow();
+        var target = new DateTimeOffset(current.Year, current.Month, current.Day, 16, 52, 0, TimeSpan.Zero);
+        if (target <= current)
+        {
+            target = target.AddDays(1);
+        }
+        Factory.Time.Advance(target - current);
+        var options = FullDemo;
+        options.SoonStartInMinutes = 5;
+        await RunDemoAsync(options);
+
+        await using var scope = Factory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var now = Factory.Time.GetUtcNow();
+        var exact = DemoSeeder.SoonExactStart(now, 5)!.Value;
+        exact.ShouldBe(target.AddMinutes(5));
+        var group = await db.GroupClasses.SingleAsync(
+            g => g.Title == DemoSeeder.DemoGroupClassTitle,
+            Ct
+        );
+        group.StartsAt.ShouldBe(exact);
+
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(BookingPolicy.TimeZoneId);
+        var soon = await db
+            .Bookings.Include(b => b.Sessions)
+            .Where(b => b.Status == BookingStatus.Confirmed && b.Sessions.Count == 1)
+            .SelectMany(b => b.Sessions)
+            .ToListAsync(Ct);
+        var session = soon.ShouldHaveSingleItem();
+        session.StartsAt.ShouldBe(exact);
+        session.EndsAt.ShouldBe(exact.AddMinutes(60));
+        // 23:57 → 00:57 hôm sau: vắt qua nửa đêm.
+        TimeZoneInfo.ConvertTime(session.EndsAt, zone).Date
+            .ShouldBe(TimeZoneInfo.ConvertTime(session.StartsAt, zone).Date.AddDays(1));
     }
 
     [Fact]

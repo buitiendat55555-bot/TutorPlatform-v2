@@ -664,10 +664,12 @@ public sealed partial class DemoSeeder(
     /// Mốc 30 phút để tạo lịch 1-1 "sắp diễn ra" qua domain (quy tắc đặt lịch chỉ nhận mốc 30 phút), hoặc <c>null</c>
     /// khi không xếp được. Không có giờ chính xác: mốc làm tròn lên của <c>now + soonMinutes</c>, phải nằm trong lịch
     /// rảnh. Có giờ chính xác (<c>Seed:SoonStartInMinutes</c>): thử mốc ngay sau rồi mốc ngay trước giờ đó (buổi sau
-    /// khi lưu được dời sang giờ chính xác, lệch dưới 30 phút); chỉ bỏ khi buổi ở giờ chính xác vắt qua nửa đêm.
+    /// khi lưu được dời sang giờ chính xác, lệch dưới 30 phút); hai mốc đó đều không hợp lệ thì lùi dần từng mốc 30 phút
+    /// (tối đa một ngày) tới mốc đầu tiên còn rảnh — buổi vẫn được dời sang giờ chính xác sau khi lưu.
     /// Đợt 18: trước đây chỉ thử mốc làm tròn lên và đòi giờ chính xác cũng nằm trong lịch rảnh, nên
     /// <c>--reset</c> sau khoảng 22:00 (giáo viên rảnh tới 23:30) mất buổi 1-1 — kịch bản demo buổi tối hỏng ở bước
-    /// "Vào lớp".
+    /// "Vào lớp". Đợt 19: buổi ở giờ chính xác được phép vắt qua nửa đêm (kéo sang ngày hôm sau) — chỉ seed demo dời
+    /// giờ sau khi lưu, quy tắc đặt lịch của người dùng thật không đổi — nên <c>--reset</c> giờ nào cũng có buổi 1-1.
     /// </summary>
     public static DateTimeOffset? SoonBookingStart(
         DateTimeOffset now,
@@ -683,26 +685,22 @@ public sealed partial class DemoSeeder(
         var step = TimeSpan.FromMinutes(30).Ticks;
         var duration = TimeSpan.FromMinutes(durationMinutes);
         var target = exactStart ?? now.AddMinutes(soonMinutes);
-        var ceiling = new DateTimeOffset(
-            (target.UtcTicks + step - 1) / step * step,
-            TimeSpan.Zero
-        );
+        var ceiling = new DateTimeOffset((target.UtcTicks + step - 1) / step * step, TimeSpan.Zero);
         if (exactStart is not { } exact)
         {
             return isAvailable(ceiling, ceiling + duration) ? ceiling : null;
         }
 
-        if (
-            TimeZoneInfo.ConvertTime(exact, timeZone).Date
-            != TimeZoneInfo.ConvertTime(exact + duration, timeZone).Date
-        )
+        var floor = new DateTimeOffset(exact.UtcTicks / step * step, TimeSpan.Zero);
+        if (isAvailable(ceiling, ceiling + duration))
         {
-            return null;
+            return ceiling;
         }
 
-        var floor = new DateTimeOffset(exact.UtcTicks / step * step, TimeSpan.Zero);
-        foreach (var candidate in new[] { ceiling, floor })
+        // Lùi từ mốc ngay trước giờ chính xác, tối đa 48 mốc (một ngày): lịch rảnh hằng tuần nào có chỗ cũng gặp.
+        for (var i = 0; i < 48; i++)
         {
+            var candidate = floor.AddMinutes(-30 * i);
             if (isAvailable(candidate, candidate + duration))
             {
                 return candidate;
