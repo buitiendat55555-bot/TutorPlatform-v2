@@ -85,6 +85,7 @@ class VideoCallController extends ChangeNotifier implements ClassCall {
   bool _displaced = false;
   bool _speakerOn = true;
   bool _disposed = false;
+  bool? _peerVideo;
   Timer? _lostTimer;
   Future<void> _queue = Future<void>.value();
 
@@ -92,6 +93,12 @@ class VideoCallController extends ChangeNotifier implements ClassCall {
   MediaStreamHandle? get localStream => _local;
   MediaStreamHandle? get remoteStream => _remote;
   PeerState get state => _state;
+
+  /// Đợt 19: đối phương có đang gửi hình không, theo tín hiệu `media` (như lớp
+  /// nhóm Đợt 15). Tắt camera chỉ tắt track nên luồng vẫn "có video" và màn
+  /// kia thấy khung đen. `null` = chưa báo (app cũ) ⇒ giữ cách cũ. Lớp nhóm
+  /// (`ownsLocalMedia == false`) do `GroupCallController` giữ, không dùng.
+  bool? get peerVideoOn => _peerVideo;
   @override
   bool get hungUp => _hungUp;
   @override
@@ -145,7 +152,9 @@ class VideoCallController extends ChangeNotifier implements ClassCall {
     _peerPresent = present;
     if (present) {
       if (!_hungUp) await _ensure();
+      _announce();
     } else {
+      _peerVideo = null;
       await _closeSession(notify: false);
     }
     _notify();
@@ -221,7 +230,15 @@ class VideoCallController extends ChangeNotifier implements ClassCall {
   /// Tín hiệu từ đối phương. Chỉ `offer` mới mở phiên: ICE/answer đến muộn sau
   /// khi gác máy hoặc đối phương rời bị bỏ qua (không dựng "phiên ma").
   Future<void> handleSignal(SignalMessage message) => _enqueue(() async {
-    if (message.type == SignalType.media) return;
+    if (message.type == SignalType.media) {
+      final payload = message.payload;
+      final video = payload is Map ? payload['video'] : null;
+      if (ownsLocalMedia && video is bool && video != _peerVideo) {
+        _peerVideo = video;
+        _notify();
+      }
+      return;
+    }
     if (message.type == SignalType.hangup) {
       final payload = message.payload;
       if (payload is Map && payload['reason'] == 'displaced') {
@@ -281,6 +298,12 @@ class VideoCallController extends ChangeNotifier implements ClassCall {
 
   // ---- Media cục bộ ----
 
+  /// Báo đối phương mình có đang gửi hình không (chỉ buổi 1-1, Đợt 19).
+  void _announce() {
+    if (!ownsLocalMedia || _disposed || !_peerPresent) return;
+    _send(OutgoingSignal(SignalType.media, {'video': hasLocalVideo && camOn}));
+  }
+
   @override
   void toggleMic() {
     final t = _local?.firstTrack(MediaKind.audio);
@@ -294,6 +317,7 @@ class VideoCallController extends ChangeNotifier implements ClassCall {
     final t = _local?.firstTrack(MediaKind.video);
     if (t == null) return;
     t.enabled = !t.enabled;
+    _announce();
     _notify();
   }
 
@@ -325,6 +349,7 @@ class VideoCallController extends ChangeNotifier implements ClassCall {
     if (ownsLocalMedia && old != null && old != stream) {
       unawaited(old.stop());
     }
+    _announce();
     _notify();
   });
 

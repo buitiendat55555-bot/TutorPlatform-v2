@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/permissions/media_permissions.dart';
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
 
 import '../../support/classroom_harness.dart';
 import '../../support/fake_http.dart';
@@ -165,6 +166,60 @@ void main() {
       h.port.onRemoteStream!(FakeStream(id: 'remote'));
       await pumpFrames(tester);
       expect(find.text('video:remote'), findsOneWidget);
+    });
+
+    // Đợt 19 (tìm ra khi quay video): buổi 1-1 đối phương tắt camera — track
+    // video vẫn còn nên trước đây màn kia hiện khung đen. Giờ theo tín hiệu
+    // media: chân dung + "Chưa bật camera"; bật lại thì hình quay về.
+    testApp('1-1: đối phương tắt camera ⇒ chân dung, không khung đen', (
+      tester,
+    ) async {
+      final h = ClassroomHarness();
+      await _open(tester, h);
+      await _enter(tester);
+      h.hub.emit('PeerJoined', [
+        {'sessionId': 's-1', 'userId': 'peer-1', 'fullName': 'Nguyễn Thị Hoa'},
+      ]);
+      await pumpFrames(tester, 10);
+      List<Object?> mediaSent() => [
+        for (final i in h.hub.invocations)
+          if (i.method == 'SendSignal' && (i.args[1] as Map)['type'] == 'media')
+            ((i.args[1] as Map)['payload']! as Map)['video'],
+      ];
+      expect(mediaSent(), [true], reason: 'báo camera của mình khi gặp nhau');
+
+      h.port.onRemoteStream!(FakeStream(id: 'remote'));
+      await pumpFrames(tester);
+      expect(find.text('video:remote'), findsOneWidget);
+
+      void media({required bool video}) => h.hub.emit('SignalReceived', [
+        {
+          'sessionId': 's-1',
+          'fromUserId': 'peer-1',
+          'type': 'media',
+          'payload': {'video': video},
+        },
+      ]);
+      media(video: false);
+      await pumpFrames(tester);
+      expect(find.text('video:remote'), findsNothing);
+      expect(find.text('Chưa bật camera'), findsOneWidget);
+      expect(find.byType(NoVideoCard), findsOneWidget);
+
+      media(video: true);
+      await pumpFrames(tester);
+      expect(find.text('video:remote'), findsOneWidget);
+      expect(find.text('Chưa bật camera'), findsNothing);
+
+      // Mình tắt camera ⇒ báo đối phương (chờ thông báo "đã vào lớp" khuất).
+      await tester.pump(const Duration(seconds: 6));
+      await pumpFrames(tester);
+      final camOff = find.byTooltip('Tắt camera');
+      await tester.ensureVisible(camOff);
+      await tester.pump();
+      await tester.tap(camOff);
+      await pumpFrames(tester);
+      expect(mediaSent(), [true, false]);
     });
 
     testApp('tab Bảng trắng: vẽ một nét ⇒ DrawStroke lên hub', (tester) async {

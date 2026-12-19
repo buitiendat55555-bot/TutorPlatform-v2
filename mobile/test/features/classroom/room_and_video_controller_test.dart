@@ -680,6 +680,102 @@ void main() {
       },
     );
 
+    group('Đợt 19: tín hiệu media buổi 1-1 (tắt camera ⇒ không khung đen)', () {
+      List<Object?> mediaSent() => [
+        for (final o in sent)
+          if (o.type == SignalType.media) (o.payload! as Map)['video'],
+      ];
+
+      test(
+        'đối phương có mặt ⇒ báo camera của mình; bật/tắt ⇒ báo lại',
+        () async {
+          final call = make(local: FakeStream());
+          await call.setPeerPresent(present: true);
+          expect(mediaSent(), [true]);
+          call.toggleCamera();
+          expect(mediaSent(), [true, false]);
+          call.toggleCamera();
+          expect(mediaSent(), [true, false, true]);
+          call.dispose();
+        },
+      );
+
+      test('vào lớp không camera ⇒ báo video: false', () async {
+        final call = make();
+        await call.setPeerPresent(present: true);
+        expect(mediaSent(), [false]);
+        call.dispose();
+      });
+
+      test('chưa có đối phương ⇒ không gửi gì khi bật/tắt camera', () {
+        final call = make(local: FakeStream())..toggleCamera();
+        expect(mediaSent(), isEmpty);
+        call.dispose();
+      });
+
+      test(
+        'nhận media của đối phương ⇒ peerVideoOn; đối phương rời ⇒ null',
+        () async {
+          final call = make();
+          var notified = 0;
+          call.addListener(() => notified++);
+          await call.setPeerPresent(present: true);
+          expect(call.peerVideoOn, isNull);
+          await call.handleSignal(
+            const SignalMessage(
+              type: SignalType.media,
+              payload: {'video': false},
+            ),
+          );
+          expect(call.peerVideoOn, isFalse);
+          final before = notified;
+          await call.handleSignal(
+            const SignalMessage(
+              type: SignalType.media,
+              payload: {'video': true},
+            ),
+          );
+          expect(call.peerVideoOn, isTrue);
+          expect(notified, greaterThan(before));
+          await call.handleSignal(
+            const SignalMessage(type: SignalType.media, payload: {'video': 1}),
+          );
+          expect(call.peerVideoOn, isTrue, reason: 'payload sai bị bỏ qua');
+          await call.setPeerPresent(present: false);
+          expect(call.peerVideoOn, isNull);
+          expect(created, 1, reason: 'media không mở phiên');
+          call.dispose();
+        },
+      );
+
+      test(
+        'phiên con của lớp nhóm (không giữ media) không tự báo/nhận',
+        () async {
+          port = FakePeerPort();
+          sent = [];
+          final call = VideoCallController(
+            polite: true,
+            iceServers: const [],
+            portFactory: (_) async => port,
+            sendSignal: sent.add,
+            localMedia: FakeStream(),
+            ownsLocalMedia: false,
+          );
+          await call.setPeerPresent(present: true);
+          call.toggleCamera();
+          await call.handleSignal(
+            const SignalMessage(
+              type: SignalType.media,
+              payload: {'video': false},
+            ),
+          );
+          expect(mediaSent(), isEmpty);
+          expect(call.peerVideoOn, isNull);
+          call.dispose();
+        },
+      );
+    });
+
     test(
       'rời lớp (close): gửi hangup, đóng PeerConnection, tắt mọi track',
       () async {

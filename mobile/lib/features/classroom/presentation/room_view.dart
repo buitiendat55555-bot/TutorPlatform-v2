@@ -1251,6 +1251,9 @@ class _VideoTab extends ConsumerWidget {
       status = l10n.classroomCallEnded;
     } else if (peer == null) {
       status = l10n.classroomPeerWaiting(info.counterpartName);
+    } else if (call.peerVideoOn == false) {
+      // Đợt 19: đối phương tắt camera ⇒ chân dung, không còn khung đen.
+      status = l10n.groupTileCameraOff;
     } else if (remote == null || !remote.hasVideo) {
       status = call.connecting || remote == null
           ? l10n.classroomVideoConnecting
@@ -1258,7 +1261,11 @@ class _VideoTab extends ConsumerWidget {
     } else {
       status = null;
     }
-    final showRemote = remote != null && remote.hasVideo && !call.hungUp;
+    final showRemote =
+        remote != null &&
+        remote.hasVideo &&
+        !call.hungUp &&
+        call.peerVideoOn != false;
 
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
