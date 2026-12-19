@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/cn'
 import { strings } from '@/lib/i18n/vi'
 
+import { FinanceTrendChart } from '../components/FinanceTrendChart'
 import { StatTiles } from '../components/StatTiles'
 import {
   useAdminDisputes,
@@ -98,6 +99,7 @@ export function AdminHomePage() {
           </Link>
         </div>
       )}
+      <FinanceTrendChart />
       <section aria-labelledby="todo-title" className="flex max-w-2xl flex-col gap-3">
         <h2 id="todo-title" className="text-xl font-semibold text-foreground">
           {t.todoTitle}

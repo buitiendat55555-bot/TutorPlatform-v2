@@ -135,6 +135,7 @@ export type AdminWithdrawal = components['schemas']['AdminWithdrawalDto']
 export type WithdrawalStatus = components['schemas']['WithdrawalStatus']
 export type FinanceSummary = components['schemas']['FinanceSummaryDto']
 export type IntegrityReport = components['schemas']['IntegrityReportDto']
+export type FinanceTrend = components['schemas']['FinanceTrendDto']
 export type DisputeAction = 'release' | 'refund'
 
 export interface PaymentFilter {
@@ -291,6 +292,14 @@ export function useRejectWithdrawal() {
       ).data!,
     meta: { silent: true },
     onSuccess: () => changed(),
+  })
+}
+
+/** Xu hướng 30 ngày (mặc định phía API) cho biểu đồ trang tổng quan. */
+export function useFinanceTrend() {
+  return useQuery({
+    queryKey: ['admin', 'finance', 'trend'] as const,
+    queryFn: async ({ signal }) => (await api.GET('/api/admin/finance/trend', { signal })).data!,
   })
 }
 

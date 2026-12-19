@@ -62,6 +62,23 @@ public class FinanceReconciliationTests(ApiFactory factory) : DatabaseTest(facto
         old.GetProperty("escrowHeld").GetDecimal().ShouldBe(Amount);
         old.GetProperty("pendingWithdrawals").GetDecimal().ShouldBe(50_000m);
 
+        // Xu hướng theo ngày: cộng các ngày bằng đúng tổng hợp 30 ngày; có đủ 30 điểm.
+        var trend = await _s.SendOkAsync(HttpMethod.Get, "/api/admin/finance/trend", admin);
+        var days = trend.GetProperty("days").EnumerateArray().ToList();
+        days.Count.ShouldBe(30);
+        days[^1].GetProperty("date").GetString().ShouldBe(Iso(today));
+        days.Sum(d => d.GetProperty("gatewayInflow").GetDecimal()).ShouldBe(2 * Amount);
+        days.Sum(d => d.GetProperty("releasedToTutors").GetDecimal())
+            .ShouldBe(PaymentScenario.TutorShare);
+        days.Sum(d => d.GetProperty("platformFees").GetDecimal()).ShouldBe(PaymentScenario.Fee);
+        (
+            await _s.SendAsync(
+                HttpMethod.Get,
+                $"/api/admin/finance/trend?from={Iso(today.AddDays(-90))}&to={Iso(today)}",
+                admin
+            )
+        ).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
         var integrity = await _s.SendOkAsync(HttpMethod.Get, "/api/admin/finance/integrity", admin);
         integrity.GetProperty("ok").GetBoolean().ShouldBeTrue(integrity.ToString());
         var checks = integrity.GetProperty("checks").EnumerateArray().ToList();

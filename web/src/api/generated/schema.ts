@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/classroom/guest/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Khách (không cần tài khoản) đổi mã 6 số + tên hiển thị lấy token cho hub /hubs/classroom-guest?guest=. Mã sai/hết hạn/thu hồi → 404 classroom.guest_invite_not_found; đủ khách → 409; tên/mã sai dạng → 400; giới hạn tần suất theo IP → 429. */
+        post: operations["JoinClassroomAsGuest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/classroom/guest/present": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trang trình chiếu (/trinh-chieu/{mã}) đổi mã 6 số lấy vé máy chiếu cho hub khách: chỉ xem (QR, bảng xếp hạng, hỏi đáp), không tính vào số khách, không gửi được gì. Mã sai/hết hạn → 404; giới hạn theo IP → 429. */
+        post: operations["PresentClassroomGuestInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/config": {
         parameters: {
             query?: never;
@@ -1222,6 +1256,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/classroom/sessions/{sessionId}/guest-invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lời mời khách còn hạn của buổi (mã, hạn, tên khách đã vào); chưa mời ⇒ null. Chỉ gia sư. */
+        get: operations["GetGuestInvite"];
+        put?: never;
+        /** Gia sư mời khách xem lớp: mã 6 số + đường dẫn /khach/{code} (QR). Hạn mặc định 30 phút (tối đa 120, không quá giờ đóng phòng), tối đa 10 khách (≤ 30). Tạo lại ⇒ mã mới, khách cũ bị mời ra. Học viên → 403 classroom.guest_tutor_only; không phải người của buổi → 404; ngoài giờ → 400 classroom.outside_window. */
+        post: operations["CreateGuestInvite"];
+        /** Thu hồi lời mời: mã hết dùng được, token khách hết hiệu lực ngay, khách nhận GuestSessionEnded. */
+        delete: operations["RevokeGuestInvite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/classroom/sessions/{sessionId}/live-quiz": {
         parameters: {
             query?: never;
@@ -1490,6 +1543,23 @@ export interface paths {
         };
         /** Tổng hợp tài chính theo khoảng ngày (mặc định 30 ngày tới hôm nay, tối đa 366 ngày): tiền vào qua cổng, trả bằng ví, đã giải ngân cho gia sư, phí nền tảng, hoàn tiền, đã rút; cùng escrow đang giữ và rút đang chờ hiện tại. */
         get: operations["AdminFinanceSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/finance/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xu hướng tài chính theo ngày giờ VN (mặc định 30 ngày tới hôm nay, tối đa 90 ngày) cho biểu đồ: tiền vào qua cổng, đã giải ngân cho gia sư, phí nền tảng; ngày không có giao dịch trả 0. */
+        get: operations["AdminFinanceTrend"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3158,6 +3228,12 @@ export interface components {
             /** Format: double */
             pricePerStudent: number | string;
         };
+        CreateGuestInviteRequest: {
+            /** Format: int32 */
+            minutes: null | number | string;
+            /** Format: int32 */
+            maxGuests: null | number | string;
+        };
         CreateMatchRequest: {
             subjectKey: null | string;
         };
@@ -3261,6 +3337,23 @@ export interface components {
              * @default 0
              */
             promotionsFunded: number | string;
+        };
+        FinanceTrendDto: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            days: components["schemas"]["FinanceTrendPointDto"][];
+        };
+        FinanceTrendPointDto: {
+            /** Format: date */
+            date: string;
+            /** Format: double */
+            gatewayInflow: number | string;
+            /** Format: double */
+            releasedToTutors: number | string;
+            /** Format: double */
+            platformFees: number | string;
         };
         FlashcardDeckDto: {
             cards: components["schemas"]["FlashcardDto"][];
@@ -3402,6 +3495,42 @@ export interface components {
         };
         /** @enum {unknown} */
         GroupClassStatus: "Open" | "Cancelled";
+        GuestInviteDto: {
+            /** Format: uuid */
+            sessionId: string;
+            code: string;
+            joinPath: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: int32 */
+            maxGuests: number | string;
+            guests: string[];
+            joinUrl?: null | string;
+        };
+        GuestJoinedDto: {
+            token: string;
+            /** Format: uuid */
+            guestId: string;
+            name: string;
+            /** Format: uuid */
+            sessionId: string;
+            title: string;
+            subjectName: string;
+            tutorName: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        GuestPresenterDto: {
+            token: string;
+            /** Format: uuid */
+            sessionId: string;
+            code: string;
+            title: string;
+            subjectName: string;
+            tutorName: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
         HomeworkHintsDto: {
             problem: string;
             requirements: string[];
@@ -3467,6 +3596,10 @@ export interface components {
         IpnResponse: {
             RspCode: string;
             Message: string;
+        };
+        JoinGuestRequest: {
+            code: null | string;
+            name: null | string;
         };
         JoinMatchRequest: {
             code: null | string;
@@ -4022,6 +4155,9 @@ export interface components {
         };
         /** @enum {unknown} */
         PayoutStatus: "Unpaid" | "Held" | "ReleasePending" | "Released" | "Refunded" | "Disputed";
+        PresentGuestRequest: {
+            code: null | string;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -4511,6 +4647,117 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    JoinClassroomAsGuest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["JoinGuestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestJoinedDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PresentClassroomGuestInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["PresentGuestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPresenterDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetPublicConfig: {
         parameters: {
             query?: never;
@@ -9431,6 +9678,184 @@ export interface operations {
             };
         };
     };
+    GetGuestInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestInviteDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateGuestInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["CreateGuestInviteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestInviteDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RevokeGuestInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     StartLiveQuiz: {
         parameters: {
             query?: never;
@@ -10674,6 +11099,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FinanceSummaryDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminFinanceTrend: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceTrendDto"];
                 };
             };
             /** @description Bad Request */

@@ -66,6 +66,7 @@ public class OpenApiSecurityTests(ApiFactory factory)
         "POST /api/admin/withdrawals/{id}/reject",
         "GET /api/admin/payments",
         "GET /api/admin/finance/summary",
+        "GET /api/admin/finance/trend",
         "GET /api/admin/finance/integrity",
         "POST /api/coupons/validate",
         "GET /api/admin/coupons",
