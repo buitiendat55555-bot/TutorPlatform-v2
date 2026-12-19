@@ -129,7 +129,11 @@ class AppColors {
     danger: Color(0xFFFF7A6B),
   );
 
-  /// Màu cố định của logo (không đổi theo sáng/tối, giống web `logo.svg`).
+  /// Màu cố định của logo (Đợt 16, `docs/brand/`): không đổi theo sáng/tối,
+  /// giống web `logo.svg` và icon Android (`ic_launcher_*.xml`).
+  static const Color brandBg = Color(0xFF1E8A6E);
+  static const Color brandEdge = Color(0xFF14644F);
   static const Color brandPage = Color(0xFFFFFFFF);
-  static const Color brandTick = Color(0xFF0B6B55);
+  static const Color brandRule = Color(0xFFCFE8DE);
+  static const Color brandSun = Color(0xFFF4B400);
 }

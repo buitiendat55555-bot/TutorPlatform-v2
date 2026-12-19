@@ -45,14 +45,15 @@
   --tp-shadow-soft: 0 1px 2px rgb(20 32 27 / 0.06), 0 4px 12px rgb(20 32 27 / 0.04);
 
   /*
-   * Màu logo: cố định ở cả hai chế độ (khớp AppColors.brandPage/brandTick, primary/primaryStrong và
-   * ink 35% của chế độ sáng trong app). Chỉ dùng trong BrandMark; khối tối không ghi đè.
+   * Màu logo (Đợt 16, docs/brand/): cố định ở cả hai chế độ, khớp AppColors.brand* trong app.
+   * Chỉ dùng trong BrandMark; khối tối không ghi đè.
    */
-  --brand-bg: #0b6b55;
-  --brand-edge: #064a3a;
+  --brand-bg: #1e8a6e;
+  --brand-edge: #14644f;
   --brand-page: #ffffff;
-  --brand-tick: #0b6b55;
-  --brand-rule: rgb(91 63 196 / 0.35);
+  --brand-rule: #cfe8de;
+  --brand-sun: #f4b400;
+  --brand-dot: #14644f;
 
   /* Bí danh theo quy ước shadcn/ui — tự đổi theo chế độ màu vì tham chiếu token gốc. */
   --card: var(--surface);

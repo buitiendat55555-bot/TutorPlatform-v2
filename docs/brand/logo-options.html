@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gia Sư Việt — 3 phương án logo (Đợt 16)</title>
+<style>
+  :root { --paper:#F4F6F3; --ink:#14201B; --muted:#566660; --line:#DAE2DD; --grid:#E2E0F0; --margin:#F0B9B0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 16px/1.55 "Be Vietnam Pro", system-ui, sans-serif; color:var(--ink);
+         background: var(--paper) repeating-linear-gradient(0deg, transparent 0 23px, var(--grid) 23px 24px); }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 64px 72px; border-left: 2px solid var(--margin); }
+  h1 { font-size: 36px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 8px; font-weight: 800; }
+  p.lead { color: var(--muted); max-width: 70ch; margin: 0 0 32px; }
+  section { background:#fff; border:1px solid var(--line); border-bottom-width:3px; border-radius:18px; padding:24px; margin-bottom:24px; }
+  section.chosen { border-color:#1E8A6E; border-bottom-color:#14644F; }
+  h2 { font-size: 22px; margin: 0 0 4px; letter-spacing:-0.01em; }
+  .tag { display:inline-block; margin-left:8px; padding:2px 10px; border-radius:999px; background:#1E8A6E; color:#fff; font-size:13px; font-weight:600; vertical-align: middle; }
+  .why { color: var(--muted); margin: 0 0 16px; max-width: 75ch; }
+  .row { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-end; }
+  figure { margin:0; text-align:center; font-size:12px; color:var(--muted); }
+  figure svg, figure .mask { display:block; margin:0 auto 6px; }
+  .dark { background:#0E1613; padding:12px; border-radius:14px; }
+  .mask { width:96px; height:96px; border-radius:50%; overflow:hidden; background:#1E8A6E; }
+  .mono { width:96px; height:96px; border-radius:50%; background:#2B2F2D; display:flex; align-items:center; justify-content:center; }
+  table { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  td, th { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align: top; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Logo Gia Sư Việt — ba phương án</h1>
+  <p class="lead">Màu xanh bảng <b>#1E8A6E</b> và vàng mai <b>#F4B400</b> của nhận diện "Vở ô li". Mỗi phương án xem ở 192, 48 và 24 px, trên nền sáng và tối,
+    trong mặt nạ tròn của icon Android (adaptive) và bản đơn sắc (Android 13 "themed icon"). Tiêu chí chọn: đọc được ở 48 px, nói đúng sản phẩm (học + trợ giảng AI), không giống logo giáo dục đại trà.</p>
+  <div id="options"></div>
+
+  <section>
+    <h2>So sánh</h2>
+    <table>
+      <tr><th></th><th>Ý nghĩa</th><th>Ở 48 px</th><th>Ở 24 px</th><th>Rủi ro</th></tr>
+      <tr><td>A. Vở mở + mũ tốt nghiệp</td><td>Học hành, đỗ đạt</td><td>Rõ</td><td>Mũ và vở dính thành khối vàng–trắng</td><td>Mũ tốt nghiệp là hình quen của hàng trăm app giáo dục; không nói gì về trợ giảng AI</td></tr>
+      <tr><td>B. Bút chì + bong bóng chat</td><td>Hỏi–đáp, viết bài</td><td>Rõ</td><td>Bút chì xoay 45° mảnh, mất đầu chì</td><td>Giống icon ứng dụng nhắn tin/ghi chú; mất "cuốn vở" — chữ ký của nhận diện</td></tr>
+      <tr><td><b>C. Vở mở + bong bóng chat</b></td><td>Cuốn vở ô li biết "trò chuyện": tài liệu buổi học + trợ giảng AI</td><td>Rõ nhất: 2 khối tách bạch (trắng dưới, vàng trên)</td><td>Vẫn đọc được vở + bóng nói</td><td>Ít; ba chấm trong bóng nói là quy ước "đang trả lời" quen thuộc</td></tr>
+    </table>
+    <p class="why" style="margin-top:12px"><b>Chọn C làm mặc định.</b> Hai khối lớn, tương phản cao, không chi tiết mảnh nên còn rõ ở 24 px; giữ cuốn vở của "Vở ô li" và thêm đúng một tín hiệu cho trợ giảng AI.
+      Bóng nói trỏ xuống gáy vở: câu trả lời đến từ chính tài liệu buổi học (RAG có trích dẫn).</p>
+  </section>
+</main>
+<script>
+const G = '#1E8A6E', E = '#14644F', Y = '#F4B400', W = '#FFFFFF', L = '#CFE8DE';
+// Mỗi phương án: glyph() vẽ trong khung 48×48 (tâm hình ở 24,23 — chừa mép dày 3px dưới).
+const book = (fill = W, lines = L) => `
+  <path d="M23.2 26C19.5 23.6 14 23.2 9 24.4V38.4C14 37.2 19.5 37.6 23.2 40Z" fill="${fill}"/>
+  <path d="M24.8 26C28.5 23.6 34 23.2 39 24.4V38.4C34 37.2 28.5 37.6 24.8 40Z" fill="${fill}"/>
+  ${lines ? `<path d="M12 29.2C15.2 28.6 18.6 28.9 21 30.2M12 33.4C15.2 32.8 18.6 33.1 21 34.4M36 29.2C32.8 28.6 29.4 28.9 27 30.2M36 33.4C32.8 32.8 29.4 33.1 27 34.4" fill="none" stroke="${lines}" stroke-width="1.3" stroke-linecap="round"/>` : ''}`;
+const options = [
+  { id: 'A', name: 'Vở mở + mũ tốt nghiệp', why: 'Gợi học hành, đỗ đạt. Mũ vàng đội trên cuốn vở trắng.',
+    glyph: (m) => `${book(m ? '#fff' : W, m ? '' : L)}
+      <path d="M15.5 14.2V19.5Q24 24 32.5 19.5V14.2L24 17.3Z" fill="${m ? '#fff' : '#D99A00'}"/>
+      <path d="M24 6L39 11.5L24 17L9 11.5Z" fill="${m ? '#fff' : Y}"/>
+      <path d="M24 11.5L35.5 15.5V20.5" fill="none" stroke="${m ? '#fff' : Y}" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="35.5" cy="21.6" r="1.7" fill="${m ? '#fff' : Y}"/>` },
+  { id: 'B', name: 'Bút chì + bong bóng chat', why: 'Hỏi bằng chữ, trợ giảng trả lời từng bước. Bút chì vàng viết trong bóng nói.',
+    glyph: (m) => `
+      <path d="M16 9H32A7 7 0 0 1 39 16V25A7 7 0 0 1 32 32H22L14 38.5V32.2A7 7 0 0 1 9 25.6V16A7 7 0 0 1 16 9Z" fill="${m ? '#fff' : W}"/>
+      <g transform="translate(24 20.5) rotate(-45)">
+        <rect x="-11.5" y="-3.2" width="3" height="6.4" rx="1" fill="${m ? '#2B2F2D' : '#F0B9B0'}"/>
+        <rect x="-8.5" y="-3.2" width="13.5" height="6.4" fill="${m ? '#2B2F2D' : Y}"/>
+        <path d="M5 -3.2L11 0L5 3.2Z" fill="${m ? '#2B2F2D' : '#F6DDB0'}"/>
+        <path d="M8.8 -1.2L11 0L8.8 1.2Z" fill="${m ? '#2B2F2D' : '#14201B'}"/>
+      </g>` },
+  { id: 'C', name: 'Vở mở + bong bóng chat', why: 'Cuốn vở ô li mở ra, bóng nói vàng mai có ba chấm "đang trả lời" trỏ xuống gáy vở: trợ giảng AI trả lời từ tài liệu buổi học.',
+    chosen: true,
+    glyph: (m) => `${book(m ? '#fff' : W, m ? '' : L)}
+      <path d="M21.5 6H26.5A6.5 6.5 0 0 1 33 12.5A6.5 6.5 0 0 1 26.5 19H26.6L24 22.6L21.4 19H21.5A6.5 6.5 0 0 1 15 12.5A6.5 6.5 0 0 1 21.5 6Z" fill="${m ? '#fff' : Y}"/>
+      <circle cx="19.6" cy="12.5" r="1.6" fill="${m ? '#2B2F2D' : E}"/><circle cx="24" cy="12.5" r="1.6" fill="${m ? '#2B2F2D' : E}"/><circle cx="28.4" cy="12.5" r="1.6" fill="${m ? '#2B2F2D' : E}"/>` },
+];
+const full = (o, px) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="${px}" height="${px}" role="img" aria-label="Phương án ${o.id}">
+  <rect width="48" height="48" rx="12" fill="${E}"/><rect width="48" height="45" rx="12" fill="${G}"/>${o.glyph(false)}</svg>`;
+// Adaptive: chỉ glyph, phóng 1.5 quanh tâm (24,23) vào khung 108 (vùng an toàn 66).
+const adaptive = (o, mono) => `<svg viewBox="0 0 108 108" width="96" height="96"><g transform="translate(18 19.5) scale(1.5)">${o.glyph(mono)}</g></svg>`;
+document.getElementById('options').innerHTML = options.map(o => `
+  <section class="${o.chosen ? 'chosen' : ''}">
+    <h2>${o.id}. ${o.name}${o.chosen ? '<span class="tag">Mặc định</span>' : ''}</h2>
+    <p class="why">${o.why}</p>
+    <div class="row">
+      <figure>${full(o, 192)}192 px</figure>
+      <figure>${full(o, 48)}48 px</figure>
+      <figure>${full(o, 24)}24 px</figure>
+      <figure class="dark">${full(o, 48)}<span style="color:#9AACA4">nền tối</span></figure>
+      <figure><div class="mask">${adaptive(o, false)}</div>adaptive (tròn)</figure>
+      <figure><div class="mono">${adaptive(o, true)}</div>đơn sắc</figure>
+    </div>
+  </section>`).join('');
+</script>
+</body>
+</html>

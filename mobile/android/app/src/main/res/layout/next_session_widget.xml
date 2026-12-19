@@ -9,14 +9,30 @@
     android:gravity="center_vertical"
     android:padding="16dp">
 
-    <TextView
-        android:id="@+id/widget_heading"
+    <!-- Đợt 16: logo vở mở + bóng nói cạnh tiêu đề để nhận ra app trên màn hình chính. -->
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/next_session_heading"
-        android:textColor="@color/tp_primary"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/widget_logo"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="6dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_brand_mark" />
+
+        <TextView
+            android:id="@+id/widget_heading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/next_session_heading"
+            android:textColor="@color/tp_primary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/widget_title"
