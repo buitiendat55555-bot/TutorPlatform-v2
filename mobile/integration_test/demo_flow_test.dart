@@ -45,6 +45,7 @@ Future<void> _login(DemoDriver d, String email) async {
     why: 'màn đầu tiên sau khi mở app',
   );
   await d.idle(3000);
+  await _skipOnboarding(d);
   if (d.exists(find.byType(NavigationBar)) && !d.exists(loginForm)) {
     await _logout(d);
   }
@@ -61,6 +62,18 @@ Future<void> _login(DemoDriver d, String email) async {
     timeout: const Duration(seconds: 45),
     why: 'thanh tab sau khi đăng nhập (sai mật khẩu hoặc API chưa chạy?)',
   );
+}
+
+/// Đợt 18: hướng dẫn nhanh 3 trang (Đợt 17) hiện ở lần mở đầu tiên sau khi
+/// cài — `flutter test` gỡ và cài lại app mỗi lần chạy nên lần nào cũng gặp;
+/// trước đây kịch bản hỏng vì hướng dẫn che form đăng nhập.
+Future<void> _skipOnboarding(DemoDriver d) async {
+  final skip = find.widgetWithText(TextButton, 'Bỏ qua');
+  if (d.exists(find.textContaining('Bước 1/3')) && d.exists(skip)) {
+    d.step('   bỏ qua hướng dẫn nhanh lần đầu');
+    await d.tap(skip);
+    await d.idle(1500);
+  }
 }
 
 Future<void> _logout(DemoDriver d) async {
@@ -165,13 +178,10 @@ Future<void> _studentFlow(DemoDriver d) async {
   d.step('4. Lịch học và phòng học 1-1');
   await d.tab('Lịch học');
   await d.waitFor(find.text('Sắp tới'), why: 'tab Lịch học');
-  final enter = find.text('Vào lớp');
-  if (d.exists(enter)) {
-    await d.tap(enter);
-    await _lobbyAndRoom(d, student: true);
-  } else {
-    d.step('   (bỏ qua: chưa tới giờ mở phòng 1-1 — dùng --start-in 16)');
-  }
+  // Đợt 18: vào lớp là bước bắt buộc của kịch bản — không còn bỏ qua khi
+  // phòng chưa mở (chạy sau `demo-local.sh --reset`, phòng mở ngay).
+  await d.tapText('Vào lớp', timeout: const Duration(seconds: 20));
+  await _lobbyAndRoom(d, student: true);
 
   d.step('5. Trợ giảng: hỏi một câu');
   await d.tab('Khám phá');
@@ -213,7 +223,12 @@ Future<void> _studentFlow(DemoDriver d) async {
 
   d.step('7. Bài ôn từ buổi học (mẫu đã seed)');
   await d.tapText('Ôn tập', scroll: true);
-  await d.tap(find.textContaining('bài ôn mẫu'), scroll: true);
+  // Đợt 18: thẻ và quiz mẫu cùng giờ tạo nên thứ tự không cố định — chọn đúng
+  // bộ thẻ, không lấy mục đầu tiên có chữ "bài ôn mẫu".
+  await d.tap(
+    find.textContaining('Thẻ ôn buổi học: Toán (bài ôn mẫu)'),
+    scroll: true,
+  );
   await d.waitFor(find.text('Chạm để lật thẻ'), why: 'thẻ ôn');
   await d.tapText('Chạm để lật thẻ');
   await d.tapText('Đã nhớ');
@@ -269,6 +284,22 @@ Future<void> _lobbyAndRoom(DemoDriver d, {required bool student}) async {
     d.step('   thả cảm xúc "Đã hiểu"');
     final understood = find.bySemanticsLabel('Đã hiểu');
     if (d.exists(understood)) await d.tap(understood);
+
+    d.step('   hỏi đáp ẩn danh: gửi một câu');
+    await _openQna(d);
+    await d.enter(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(TextField),
+      ),
+      'Vì sao Δ < 0 thì phương trình vô nghiệm ạ?',
+    );
+    await d.tap(find.byTooltip('Gửi câu hỏi'));
+    await d.waitFor(
+      find.text('Vì sao Δ < 0 thì phương trình vô nghiệm ạ?'),
+      why: 'câu hỏi ẩn danh hiện trong danh sách',
+    );
+    await d.back();
   } else {
     // Máy ảo không có micro thật ⇒ không có lời giảng; lớp nhóm không có tài
     // liệu. Như lúc demo thật, gia sư ghi đề lên bảng trắng rồi lưu bảng — AI
@@ -321,6 +352,11 @@ Future<void> _lobbyAndRoom(DemoDriver d, {required bool student}) async {
     final close = find.text('Quay lại lớp');
     if (d.exists(close)) await d.tap(close);
 
+    d.step('12b. Hỏi đáp ẩn danh (gia sư xem)');
+    await _openQna(d);
+    await d.waitFor(find.text('Hỏi đáp ẩn danh'), why: 'bảng hỏi đáp');
+    await d.back();
+
     d.step('   dừng đồng hồ giải lao');
     await d.tap(find.byTooltip('Công cụ lớp'));
     await d.tapText('Đồng hồ giải lao');
@@ -337,6 +373,16 @@ Future<void> _lobbyAndRoom(DemoDriver d, {required bool student}) async {
   );
   await d.idle(1500);
   await d.back();
+}
+
+/// Mở bảng hỏi đáp: nút trên thanh phòng học có tooltip "Hỏi đáp, n câu…".
+Future<void> _openQna(DemoDriver d) async {
+  await d.tap(
+    find.byWidgetPredicate(
+      (w) => w is Tooltip && (w.message ?? '').startsWith('Hỏi đáp'),
+    ),
+  );
+  await d.waitFor(find.text('Hỏi đáp ẩn danh'), why: 'bảng hỏi đáp');
 }
 
 /// Huỷ các lịch "Chờ thanh toán" (do lần chạy này hoặc lần trước tạo) để kịch
