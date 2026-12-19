@@ -2974,6 +2974,36 @@ abstract class AppStrings {
   /// **'Hãy hỏi gia sư về lịch và cách học trước khi đặt.'**
   String get chatEmptyBody;
 
+  /// No description provided for @aiMatchExamplesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử kể như thế này:'**
+  String get aiMatchExamplesTitle;
+
+  /// No description provided for @aiMatchExample1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em lớp 9 yếu phương trình, muốn học buổi tối, dưới 300 nghìn'**
+  String get aiMatchExample1;
+
+  /// No description provided for @aiMatchExample2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Con lớp 3 cần gia sư Toán dạy tại nhà ở Hà Nội'**
+  String get aiMatchExample2;
+
+  /// No description provided for @aiMatchExample3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Luyện IELTS Speaking online cho người đi làm'**
+  String get aiMatchExample3;
+
+  /// No description provided for @chatEmptyBodyTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên nhắn hỏi lịch hoặc bài học sẽ hiện ở đây. Bạn cũng có thể nhắn từ chi tiết một buổi dạy.'**
+  String get chatEmptyBodyTutor;
+
   /// No description provided for @chatFindTutor.
   ///
   /// In vi, this message translates to:

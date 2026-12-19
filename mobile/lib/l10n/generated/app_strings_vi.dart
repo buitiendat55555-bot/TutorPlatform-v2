@@ -1630,6 +1630,24 @@ class AppStringsVi extends AppStrings {
       'Hãy hỏi gia sư về lịch và cách học trước khi đặt.';
 
   @override
+  String get aiMatchExamplesTitle => 'Thử kể như thế này:';
+
+  @override
+  String get aiMatchExample1 =>
+      'Em lớp 9 yếu phương trình, muốn học buổi tối, dưới 300 nghìn';
+
+  @override
+  String get aiMatchExample2 =>
+      'Con lớp 3 cần gia sư Toán dạy tại nhà ở Hà Nội';
+
+  @override
+  String get aiMatchExample3 => 'Luyện IELTS Speaking online cho người đi làm';
+
+  @override
+  String get chatEmptyBodyTutor =>
+      'Học viên nhắn hỏi lịch hoặc bài học sẽ hiện ở đây. Bạn cũng có thể nhắn từ chi tiết một buổi dạy.';
+
+  @override
   String get chatFindTutor => 'Tìm gia sư';
 
   @override

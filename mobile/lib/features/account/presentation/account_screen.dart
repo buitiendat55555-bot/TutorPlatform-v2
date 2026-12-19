@@ -171,7 +171,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                               ),
                               const SizedBox(height: AppSpacing.xs),
                               Text(
-                                auth.user.email,
+                                // Đợt 17: email dài chỉ ngắt trước "@", không
+                                // ngắt giữa tên miền (sau dấu chấm).
+                                breakableEmail(auth.user.email),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: context.appColors.muted,
                                 ),
@@ -258,4 +260,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       ),
     );
   }
+}
+
+/// Email hiển thị: cho phép xuống dòng trước "@" (U+200B), cấm xuống dòng sau
+/// dấu chấm của tên miền (U+2060) — tránh "…tutorplatform.\nlocal".
+String breakableEmail(String email) {
+  final at = email.indexOf('@');
+  if (at <= 0) return email;
+  final domain = email.substring(at + 1).replaceAll('.', '.⁠');
+  return '${email.substring(0, at)}​@$domain';
 }

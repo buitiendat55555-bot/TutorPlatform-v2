@@ -9,6 +9,8 @@ import 'package:tutorplatform/core/format/money.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/illustration.dart';
+import 'package:tutorplatform/core/widgets/ds/notebook.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/features/ai/application/ai_tools_controllers.dart';
 import 'package:tutorplatform/features/ai/data/dto/tutor_recommendation.dart';
@@ -78,7 +80,7 @@ class _TutorMatchScreenState extends ConsumerState<TutorMatchScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
             ...switch (result) {
-              null => const <Widget>[],
+              null => _examples(context, loading),
               AsyncLoading() => [
                 const LinearProgressIndicator(minHeight: 3),
                 const SizedBox(height: AppSpacing.sm),
@@ -91,6 +93,36 @@ class _TutorMatchScreenState extends ConsumerState<TutorMatchScreen> {
         ),
       ),
     );
+  }
+
+  /// Đợt 17: chưa tìm lần nào ⇒ minh hoạ + câu mẫu bấm để điền (trước đây
+  /// cả nửa dưới màn trống trơn).
+  List<Widget> _examples(BuildContext context, bool loading) {
+    final l10n = context.l10n;
+    final examples = [
+      l10n.aiMatchExample1,
+      l10n.aiMatchExample2,
+      l10n.aiMatchExample3,
+    ];
+    return [
+      const Center(child: Illustration(IllustrationKind.search, size: 150)),
+      const SizedBox(height: AppSpacing.lg),
+      HandNote(l10n.aiMatchExamplesTitle),
+      const SizedBox(height: AppSpacing.sm),
+      for (final e in examples)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: ActionChip(
+            label: Text(e, softWrap: true),
+            onPressed: loading
+                ? null
+                : () => setState(() {
+                    _need.text = e;
+                    _need.selection = TextSelection.collapsed(offset: e.length);
+                  }),
+          ),
+        ),
+    ];
   }
 
   List<Widget> _error(BuildContext context, Object error) {

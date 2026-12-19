@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/auth/app_role.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/features/account/presentation/account_screen.dart';
 import 'package:tutorplatform/features/account/presentation/widgets/role_switcher.dart';
 
 import '../../support/fake_http.dart';
@@ -59,7 +60,8 @@ void main() {
       );
 
       expect(find.text('Nguyễn Minh Anh'), findsOneWidget);
-      expect(find.text('minh@vidu.vn'), findsOneWidget);
+      // Đợt 17: email hiển thị có ký tự ngắt dòng vô hình (breakableEmail).
+      expect(find.text(breakableEmail('minh@vidu.vn')), findsOneWidget);
       // Đợt 12: vai trò là nhãn trong đầu trang, không phải thẻ như ô nhập.
       expect(
         find.descendant(
