@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TutorPlatform.Api.Hubs;
 using TutorPlatform.Application.Classroom;
@@ -313,6 +314,59 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
         room.GetProperty("sessionId").GetGuid().ShouldBe(session.Id);
         room.GetProperty("liveQuiz").ValueKind.ShouldBe(JsonValueKind.Null);
         room.GetProperty("tutorName").GetString().ShouldNotBeNullOrEmpty();
+    }
+
+    /// <summary>
+    /// Đợt 17: lời mời + khách lưu ở bảng guest_invites ⇒ "khởi động lại API" (kho trong bộ nhớ mới, nạp từ DB) thì mã
+    /// và token khách vẫn dùng được; DB chỉ giữ băm token; thu hồi rồi thì không nạp lại.
+    /// </summary>
+    [Fact]
+    public async Task Invite_SurvivesApiRestart_TokenStillWorks_RevokeIsPersisted()
+    {
+        var (session, _) = await LessonAsync();
+        var tutorToken = _s.TutorToken();
+        var code = (await OkJsonAsync(await InviteAsync(session.Id, tutorToken)))
+            .GetProperty("code")
+            .GetString()!;
+        var token = (await OkJsonAsync(await JoinAsync(code, "Thầy Hùng")))
+            .GetProperty("token")
+            .GetString()!;
+
+        var now = Factory.Time.GetUtcNow();
+        var restarted = new GuestInviteStore();
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var row = await db.GuestInviteGuests.SingleAsync(Ct);
+            row.Name.ShouldBe("Thầy Hùng");
+            row.TokenHash.ShouldBe(GuestInviteStore.HashToken(token));
+            row.TokenHash.ShouldNotContain(token);
+
+            var repository = scope.ServiceProvider.GetRequiredService<IGuestInviteRepository>();
+            foreach (var invite in await repository.LoadActiveAsync(now, Ct))
+            {
+                restarted.Restore(invite, now);
+            }
+        }
+
+        restarted.Authenticate(token, now)!.Name.ShouldBe("Thầy Hùng");
+        restarted.Get(session.Id, now)!.Code.ShouldBe(code);
+        restarted.Join(code, "Cô Mai", now).Status.ShouldBe(GuestJoinStatus.Joined);
+
+        (
+            await OkJsonAsync(
+                await SendAsync(
+                    HttpMethod.Delete,
+                    $"/api/classroom/sessions/{session.Id}/guest-invite",
+                    tutorToken
+                )
+            )
+        ).GetBoolean().ShouldBeTrue();
+        await using (var scope = Factory.CreateScope())
+        {
+            var repository = scope.ServiceProvider.GetRequiredService<IGuestInviteRepository>();
+            (await repository.LoadActiveAsync(now, Ct)).ShouldBeEmpty();
+        }
     }
 
     [Fact]

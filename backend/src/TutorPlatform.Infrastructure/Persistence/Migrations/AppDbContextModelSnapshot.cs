@@ -1370,6 +1370,119 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Classroom.GuestInvite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character(6)")
+                        .HasColumnName("code")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<int>("MaxGuests")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_guests");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("SubjectName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("subject_name");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("TutorName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("tutor_name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_guest_invites");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_guest_invites_code")
+                        .HasFilter("revoked_at IS NULL");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_guest_invites_expires_at");
+
+                    b.HasIndex("SessionId", "CreatedAt")
+                        .HasDatabaseName("ix_guest_invites_session_id_created_at");
+
+                    b.ToTable("guest_invites", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_guest_invites_code", "code ~ '^[0-9]{6}$'");
+
+                            t.HasCheckConstraint("ck_guest_invites_max_guests", "max_guests BETWEEN 1 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Classroom.GuestInviteGuest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("GuestInviteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("guest_invite_id");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("joined_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("token_hash")
+                        .IsFixedLength();
+
+                    b.HasKey("Id")
+                        .HasName("pk_guest_invite_guests");
+
+                    b.HasIndex("GuestInviteId")
+                        .HasDatabaseName("ix_guest_invite_guests_guest_invite_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_guest_invite_guests_token_hash");
+
+                    b.ToTable("guest_invite_guests", (string)null);
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Classroom.LectureSegment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3547,6 +3660,16 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_messages_users_sender_id");
                 });
 
+            modelBuilder.Entity("TutorPlatform.Domain.Classroom.GuestInviteGuest", b =>
+                {
+                    b.HasOne("TutorPlatform.Domain.Classroom.GuestInvite", null)
+                        .WithMany("Guests")
+                        .HasForeignKey("GuestInviteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_guest_invite_guests_guest_invites_guest_invite_id");
+                });
+
             modelBuilder.Entity("TutorPlatform.Domain.Classroom.LectureSegment", b =>
                 {
                     b.HasOne("TutorPlatform.Domain.Bookings.BookingSession", null)
@@ -3979,6 +4102,11 @@ namespace TutorPlatform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("TutorPlatform.Domain.Chat.Conversation", b =>
                 {
                     b.Navigation("Participants");
+                });
+
+            modelBuilder.Entity("TutorPlatform.Domain.Classroom.GuestInvite", b =>
+                {
+                    b.Navigation("Guests");
                 });
 
             modelBuilder.Entity("TutorPlatform.Domain.GroupClasses.GroupClass", b =>

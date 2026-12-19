@@ -40,3 +40,12 @@ chơi kiểm tra nhanh (kiểu Kahoot) cùng học viên. Khách không được
 - (−) Khởi động lại API thì mọi lời mời mất, gia sư phải bấm "Mời khách" lại. Chạy nhiều instance API thì cần chuyển kho sang Redis/DB (hiện Render chạy 1 instance).
 - (−) Token nằm trong query string của hub. Trình duyệt bắt buộc như vậy với WebSocket, và JWT của hub thường cũng đi qua query. Log request của Serilog chỉ ghi path, không ghi query. Token sống tối đa 2 giờ và chỉ dùng được cho một buổi.
 - (−) Link trong QR là `App:WebBaseUrl` + `/khach/{mã}`. Khi demo LAN, `WebBaseUrl` phải là IP LAN của máy chạy web để điện thoại mở được.
+
+## Cập nhật Đợt 17 (2026-12-19): lời mời lưu bền
+
+- Migration `AddGuestInvites`: bảng `guest_invites` + `guest_invite_guests` (chỉ băm SHA-256 của token, không giữ token gốc).
+- Kho trong bộ nhớ vẫn là nơi đọc (hub khách, xác thực token, kiểm tra nhanh) để không đổi đường đi nóng; handler **ghi** xuống DB khi tạo lời mời (lời mời cũ của buổi bị thu hồi), thu hồi, và khi khách vào.
+- `GuestInviteRestorer` (hosted service) nạp lại lời mời còn hạn, chưa thu hồi lúc API khởi động ⇒ khởi động lại API thì mã QR và khách đang xem vẫn dùng được. Lỗi CSDL lúc nạp chỉ ghi cảnh báo, API vẫn chạy.
+- Mã 6 số duy nhất trong các lời mời chưa thu hồi (unique có điều kiện `revoked_at IS NULL`); lời mời hết hạn trùng mã bị thu hồi khi lưu lời mời mới.
+- Kiểm tra nhanh (kiểu Kahoot) vẫn chỉ nằm trong bộ nhớ (một buổi demo, ngắn); chạy nhiều instance vẫn cần kho chung.
+- Test: `Invite_SurvivesApiRestart_TokenStillWorks_RevokeIsPersisted` (integration), `Restore_ReloadsInviteAndGuests_SkipsExpired` (unit).

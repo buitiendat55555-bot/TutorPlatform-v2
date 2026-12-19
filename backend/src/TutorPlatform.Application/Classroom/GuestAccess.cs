@@ -162,6 +162,47 @@ public interface IGuestInviteStore
 
     /// <summary>Khách còn hạn của buổi (để thêm vào kiểm tra nhanh vừa bắt đầu).</summary>
     IReadOnlyList<GuestPass> GuestsOf(Guid sessionId, DateTimeOffset now);
+
+    /// <summary>Đợt 17: nạp lại lời mời đã lưu (lúc API khởi động); hết hạn thì bỏ qua.</summary>
+    void Restore(GuestInviteSnapshot invite, DateTimeOffset now);
+}
+
+/// <summary>Lời mời đã lưu + khách (băm token) để nạp lại vào <see cref="IGuestInviteStore"/>.</summary>
+public sealed record GuestInviteSnapshot(
+    Guid SessionId,
+    string Code,
+    string Title,
+    string SubjectName,
+    string TutorName,
+    DateTimeOffset ExpiresAt,
+    int MaxGuests,
+    IReadOnlyList<GuestSnapshot> Guests
+);
+
+public sealed record GuestSnapshot(Guid GuestId, string Name, string TokenHash);
+
+/// <summary>
+/// Lưu bền lời mời khách (Đợt 17, bảng <c>guest_invites</c>): ghi khi tạo/thu hồi/khách vào; kho trong bộ nhớ vẫn là
+/// nơi đọc (hub, xác thực token) và được nạp lại từ đây lúc khởi động.
+/// </summary>
+public interface IGuestInviteRepository
+{
+    /// <summary>Lưu lời mời mới của buổi; lời mời cũ còn hiệu lực của buổi đó bị thu hồi.</summary>
+    Task SaveAsync(GuestInviteSnapshot invite, DateTimeOffset now, CancellationToken cancellationToken);
+
+    Task RevokeAsync(Guid sessionId, DateTimeOffset now, CancellationToken cancellationToken);
+
+    Task AddGuestAsync(
+        Guid sessionId,
+        GuestSnapshot guest,
+        DateTimeOffset now,
+        CancellationToken cancellationToken
+    );
+
+    Task<IReadOnlyList<GuestInviteSnapshot>> LoadActiveAsync(
+        DateTimeOffset now,
+        CancellationToken cancellationToken
+    );
 }
 
 /// <inheritdoc />
@@ -297,6 +338,48 @@ public sealed class GuestInviteStore : IGuestInviteStore
         }
     }
 
+    public void Restore(GuestInviteSnapshot invite, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(invite);
+        lock (_gate)
+        {
+            PurgeLocked(now);
+            if (invite.ExpiresAt <= now || _byCode.ContainsKey(invite.Code))
+            {
+                return;
+            }
+
+            RemoveLocked(invite.SessionId);
+            var restored = new Invite
+            {
+                SessionId = invite.SessionId,
+                Code = invite.Code,
+                Title = invite.Title,
+                SubjectName = invite.SubjectName,
+                TutorName = invite.TutorName,
+                ExpiresAt = invite.ExpiresAt,
+                MaxGuests = invite.MaxGuests,
+            };
+            foreach (var g in invite.Guests)
+            {
+                var pass = new GuestPass(
+                    g.GuestId,
+                    g.Name,
+                    restored.SessionId,
+                    restored.Title,
+                    restored.SubjectName,
+                    restored.TutorName,
+                    restored.ExpiresAt
+                );
+                restored.Guests.Add((g.TokenHash, pass));
+                _byTokenHash[g.TokenHash] = pass;
+            }
+
+            _bySession[restored.SessionId] = restored;
+            _byCode[restored.Code] = restored;
+        }
+    }
+
     private static GuestInviteDto ToDto(Invite invite) =>
         new(
             invite.SessionId,
@@ -330,6 +413,9 @@ public sealed class GuestInviteStore : IGuestInviteStore
             RemoveLocked(expired.SessionId);
         }
     }
+
+    /// <summary>Băm SHA-256 (hex hoa) của token khách — dạng lưu trong DB.</summary>
+    public static string HashToken(string token) => Hash(token);
 
     private static string Hash(string token) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
@@ -409,6 +495,7 @@ public sealed class CreateGuestInviteCommandHandler(
     GuestInviteGuard guard,
     ClassroomAccess access,
     IGuestInviteStore store,
+    IGuestInviteRepository repository,
     TimeProvider time
 ) : ICommandHandler<CreateGuestInviteCommand, Result<GuestInviteDto>>
 {
@@ -429,15 +516,33 @@ public sealed class CreateGuestInviteCommandHandler(
         var wanted = now.AddMinutes(command.Minutes ?? GuestRules.DefaultMinutes);
         var closes = guard.ClosesAt(session);
         var names = await access.NamesAsync(session, cancellationToken);
-        return store.Create(
+        var title = session.GroupTitle ?? session.SubjectName;
+        var tutorName = names.TryGetValue(tutorId, out var n) ? n : string.Empty;
+        var dto = store.Create(
             session.SessionId,
-            session.GroupTitle ?? session.SubjectName,
+            title,
             session.SubjectName,
-            names.TryGetValue(tutorId, out var tutorName) ? tutorName : string.Empty,
+            tutorName,
             wanted < closes ? wanted : closes,
             command.MaxGuests ?? GuestRules.DefaultMaxGuests,
             now
         );
+        // Đợt 17: lưu bền để API khởi động lại không mất lời mời.
+        await repository.SaveAsync(
+            new GuestInviteSnapshot(
+                dto.SessionId,
+                dto.Code,
+                title,
+                session.SubjectName,
+                tutorName,
+                dto.ExpiresAt,
+                dto.MaxGuests,
+                []
+            ),
+            now,
+            cancellationToken
+        );
+        return dto;
     }
 }
 
@@ -472,6 +577,7 @@ public sealed record RevokeGuestInviteCommand(Guid SessionId) : ICommand<Result<
 public sealed class RevokeGuestInviteCommandHandler(
     GuestInviteGuard guard,
     IGuestInviteStore store,
+    IGuestInviteRepository repository,
     TimeProvider time
 ) : ICommandHandler<RevokeGuestInviteCommand, Result<bool>>
 {
@@ -487,7 +593,10 @@ public sealed class RevokeGuestInviteCommandHandler(
             return checkedTutor.Error;
         }
 
-        return store.Revoke(command.SessionId, time.GetUtcNow());
+        var now = time.GetUtcNow();
+        var revoked = store.Revoke(command.SessionId, now);
+        await repository.RevokeAsync(command.SessionId, now, cancellationToken);
+        return revoked;
     }
 }
 
@@ -515,11 +624,12 @@ public sealed class JoinAsGuestCommandValidator : AbstractValidator<JoinAsGuestC
 
 public sealed class JoinAsGuestCommandHandler(
     IGuestInviteStore store,
+    IGuestInviteRepository repository,
     ILiveQuizStore quizzes,
     TimeProvider time
 ) : ICommandHandler<JoinAsGuestCommand, Result<GuestJoinedDto>>
 {
-    public ValueTask<Result<GuestJoinedDto>> Handle(
+    public async ValueTask<Result<GuestJoinedDto>> Handle(
         JoinAsGuestCommand command,
         CancellationToken cancellationToken
     )
@@ -528,13 +638,23 @@ public sealed class JoinAsGuestCommandHandler(
         var name = GuestRules.NormalizeName(command.Name)!;
         var now = time.GetUtcNow();
         var outcome = store.Join(command.Code!, name, now);
-        Result<GuestJoinedDto> result = outcome.Status switch
+        if (outcome.Status == GuestJoinStatus.Joined)
+        {
+            var pass = outcome.Pass!;
+            await repository.AddGuestAsync(
+                pass.SessionId,
+                new GuestSnapshot(pass.GuestId, pass.Name, GuestInviteStore.HashToken(outcome.Token!)),
+                now,
+                cancellationToken
+            );
+        }
+
+        return outcome.Status switch
         {
             GuestJoinStatus.Joined => Joined(outcome, now),
             GuestJoinStatus.Full => ClassroomErrors.GuestInviteFull,
             _ => ClassroomErrors.GuestInviteNotFound,
         };
-        return ValueTask.FromResult(result);
     }
 
     private GuestJoinedDto Joined(GuestJoinOutcome outcome, DateTimeOffset now)

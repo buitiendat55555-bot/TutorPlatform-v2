@@ -124,4 +124,31 @@ public class GuestAccessTests
         outcome.Scores.Leaderboard.Count.ShouldBe(2);
         outcome.Scores.Leaderboard.Single(e => e.UserId == student).Name.ShouldBe("An");
     }
+
+    [Fact]
+    public void Restore_ReloadsInviteAndGuests_SkipsExpired()
+    {
+        var store = new GuestInviteStore();
+        var guestId = Guid.NewGuid();
+        var snapshot = new GuestInviteSnapshot(
+            Session,
+            "123456",
+            "Toán 9",
+            "Toán",
+            "Cô Hạnh",
+            T0.AddMinutes(20),
+            3,
+            [new GuestSnapshot(guestId, "An", GuestInviteStore.HashToken("tok-an"))]
+        );
+        store.Restore(snapshot, T0);
+
+        store.Authenticate("tok-an", T0)!.GuestId.ShouldBe(guestId);
+        store.Get(Session, T0)!.Guests.ShouldBe(["An"]);
+        store.Join("123456", "Bình", T0).Status.ShouldBe(GuestJoinStatus.Joined);
+
+        var expired = new GuestInviteStore();
+        expired.Restore(snapshot with { ExpiresAt = T0 }, T0);
+        expired.Get(Session, T0).ShouldBeNull();
+        expired.Authenticate("tok-an", T0).ShouldBeNull();
+    }
 }

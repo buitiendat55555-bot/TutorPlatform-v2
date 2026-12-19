@@ -110,6 +110,8 @@ public class MigrationTests(ApiFactory factory)
                 "grade_levels",
                 "group_class_enrollments",
                 "group_classes",
+                "guest_invite_guests",
+                "guest_invites",
                 "learning_documents",
                 "lecture_segments",
                 "ledger_accounts",

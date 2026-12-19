@@ -90,6 +90,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
 
     public DbSet<WhiteboardSnapshot> WhiteboardSnapshots => Set<WhiteboardSnapshot>();
+    public DbSet<GuestInvite> GuestInvites => Set<GuestInvite>();
+    public DbSet<GuestInviteGuest> GuestInviteGuests => Set<GuestInviteGuest>();
 
     public DbSet<LectureSegment> LectureSegments => Set<LectureSegment>();
 
