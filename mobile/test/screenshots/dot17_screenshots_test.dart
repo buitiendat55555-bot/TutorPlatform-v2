@@ -16,7 +16,7 @@ import '../support/test_backend.dart';
 
 /// Ảnh Đợt 17 (390x844, sáng + tối): hướng dẫn nhanh lần đầu mở app (3 trang),
 /// hỏi đáp ẩn danh và bình chọn nhanh trong phòng học (học viên + gia sư),
-/// mở khoá huy hiệu mới, chuỗi ngày học lên mốc.
+/// mở khoá huy hiệu mới, chuỗi ngày học lên mốc, ký hiệu toán trên bảng trắng.
 /// Chạy: flutter test --run-skipped --tags screenshots --update-goldens
 ///   test/screenshots/dot17_screenshots_test.dart
 const _out = '../../../docs/screenshots/dot-17';
@@ -231,6 +231,39 @@ void main() {
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('$_out/05-chuoi-ngay-$suffix.png'),
+      );
+    });
+
+    testApp('06-ky-hieu-toan $suffix', (tester) async {
+      final h = ClassroomHarness(role: 'Tutor', videoView: _video);
+      await pumpApp(
+        tester,
+        backend: h.backend,
+        location: '/phong-hoc/s-1',
+        extra: h.overrides,
+        brightness: dark ? Brightness.dark : Brightness.light,
+        settle: false,
+      );
+      await pumpFrames(tester);
+      await tester.tap(find.text('Vào lớp'));
+      await pumpFrames(tester, 10);
+      await tester.tap(find.text('Bảng trắng').first);
+      await pumpFrames(tester);
+      await tester.tap(find.byTooltip('Chữ'));
+      await pumpFrames(tester);
+      await tester.tap(find.bySemanticsLabel('Bảng trắng cộng tác'));
+      await pumpFrames(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        'x^2 - 5x + 6 = 0 ⇒ x1 = 2, x2 = 3',
+      );
+      await pumpFrames(tester, 12);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('$_out/06-ky-hieu-toan-$suffix.png'),
       );
     });
   }

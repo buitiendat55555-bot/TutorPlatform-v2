@@ -9710,6 +9710,30 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Mai học tiếp để giữ lửa nhé.'**
   String get focusStreakNext;
+
+  /// No description provided for @classroomMathSymbols.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ký hiệu toán'**
+  String get classroomMathSymbols;
+
+  /// No description provided for @classroomMathInsert.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chèn {symbol}'**
+  String classroomMathInsert(String symbol);
+
+  /// No description provided for @classroomMathHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ x^2 thành x², x1 thành x₁'**
+  String get classroomMathHint;
+
+  /// No description provided for @classroomMathPreview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lên bảng: {text}'**
+  String classroomMathPreview(String text);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

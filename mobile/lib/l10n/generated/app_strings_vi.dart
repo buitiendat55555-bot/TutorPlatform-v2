@@ -5564,4 +5564,20 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get focusStreakNext => 'Mai học tiếp để giữ lửa nhé.';
+
+  @override
+  String get classroomMathSymbols => 'Ký hiệu toán';
+
+  @override
+  String classroomMathInsert(String symbol) {
+    return 'Chèn $symbol';
+  }
+
+  @override
+  String get classroomMathHint => 'Gõ x^2 thành x², x1 thành x₁';
+
+  @override
+  String classroomMathPreview(String text) {
+    return 'Lên bảng: $text';
+  }
 }

@@ -2438,5 +2438,11 @@
   "@focusStreakUp": {"placeholders": {"days": {"type": "int"}}},
   "focusStreakMilestone": "Mốc mới!",
   "focusStreakStart": "Ngày đầu của chuỗi mới",
-  "focusStreakNext": "Mai học tiếp để giữ lửa nhé."
+  "focusStreakNext": "Mai học tiếp để giữ lửa nhé.",
+  "classroomMathSymbols": "Ký hiệu toán",
+  "classroomMathInsert": "Chèn {symbol}",
+  "@classroomMathInsert": {"placeholders": {"symbol": {"type": "String"}}},
+  "classroomMathHint": "Gõ x^2 thành x², x1 thành x₁",
+  "classroomMathPreview": "Lên bảng: {text}",
+  "@classroomMathPreview": {"placeholders": {"text": {"type": "String"}}}
 }
