@@ -515,31 +515,29 @@ public sealed partial class DemoSeeder(
             DateTimeOffset firstStart;
             if (seed.StartInMinutes is { } seedSoon)
             {
-                var soon = options.Value.SoonStartInMinutes ?? seedSoon;
-                var step = TimeSpan.FromMinutes(30).Ticks;
-                var raw = now.AddMinutes(soon).UtcTicks;
-                firstStart = new DateTimeOffset((raw + step - 1) / step * step, TimeSpan.Zero);
                 var exactStart = SoonExactStart(now, options.Value.SoonStartInMinutes);
-                var local = TimeZoneInfo.ConvertTime(exactStart ?? firstStart, timeZone);
-                var end = firstStart.AddMinutes(seed.DurationMinutes);
-                if (
-                    !tutor.IsAvailable(firstStart, end, timeZone)
-                    || (
-                        exactStart is { } exact
-                        && !tutor.IsAvailable(
-                            exact,
-                            exact.AddMinutes(seed.DurationMinutes),
-                            timeZone
-                        )
-                    )
-                )
+                var slot = SoonBookingStart(
+                    now,
+                    options.Value.SoonStartInMinutes ?? seedSoon,
+                    exactStart,
+                    seed.DurationMinutes,
+                    timeZone,
+                    (from, to) => tutor.IsAvailable(from, to, timeZone)
+                );
+                if (slot is not { } soonStart)
                 {
+                    var local = TimeZoneInfo.ConvertTime(
+                        exactStart ?? now.AddMinutes(options.Value.SoonStartInMinutes ?? seedSoon),
+                        timeZone
+                    );
                     LogSoonBookingSkipped(
                         seed.TutorEmail,
                         local.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)
                     );
                     continue;
                 }
+
+                firstStart = soonStart;
             }
             else
             {
@@ -660,6 +658,58 @@ public sealed partial class DemoSeeder(
         }
 
         LogBookingsSeeded(created, reviews);
+    }
+
+    /// <summary>
+    /// Mốc 30 phút để tạo lịch 1-1 "sắp diễn ra" qua domain (quy tắc đặt lịch chỉ nhận mốc 30 phút), hoặc <c>null</c>
+    /// khi không xếp được. Không có giờ chính xác: mốc làm tròn lên của <c>now + soonMinutes</c>, phải nằm trong lịch
+    /// rảnh. Có giờ chính xác (<c>Seed:SoonStartInMinutes</c>): thử mốc ngay sau rồi mốc ngay trước giờ đó (buổi sau
+    /// khi lưu được dời sang giờ chính xác, lệch dưới 30 phút); chỉ bỏ khi buổi ở giờ chính xác vắt qua nửa đêm.
+    /// Đợt 18: trước đây chỉ thử mốc làm tròn lên và đòi giờ chính xác cũng nằm trong lịch rảnh, nên
+    /// <c>--reset</c> sau khoảng 22:00 (giáo viên rảnh tới 23:30) mất buổi 1-1 — kịch bản demo buổi tối hỏng ở bước
+    /// "Vào lớp".
+    /// </summary>
+    public static DateTimeOffset? SoonBookingStart(
+        DateTimeOffset now,
+        int soonMinutes,
+        DateTimeOffset? exactStart,
+        int durationMinutes,
+        TimeZoneInfo timeZone,
+        Func<DateTimeOffset, DateTimeOffset, bool> isAvailable
+    )
+    {
+        ArgumentNullException.ThrowIfNull(timeZone);
+        ArgumentNullException.ThrowIfNull(isAvailable);
+        var step = TimeSpan.FromMinutes(30).Ticks;
+        var duration = TimeSpan.FromMinutes(durationMinutes);
+        var target = exactStart ?? now.AddMinutes(soonMinutes);
+        var ceiling = new DateTimeOffset(
+            (target.UtcTicks + step - 1) / step * step,
+            TimeSpan.Zero
+        );
+        if (exactStart is not { } exact)
+        {
+            return isAvailable(ceiling, ceiling + duration) ? ceiling : null;
+        }
+
+        if (
+            TimeZoneInfo.ConvertTime(exact, timeZone).Date
+            != TimeZoneInfo.ConvertTime(exact + duration, timeZone).Date
+        )
+        {
+            return null;
+        }
+
+        var floor = new DateTimeOffset(exact.UtcTicks / step * step, TimeSpan.Zero);
+        foreach (var candidate in new[] { ceiling, floor })
+        {
+            if (isAvailable(candidate, candidate + duration))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

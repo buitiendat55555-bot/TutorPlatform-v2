@@ -144,18 +144,19 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
             .Where(b => b.Status == BookingStatus.Confirmed && b.Sessions.Count == 1)
             .SelectMany(b => b.Sessions)
             .ToListAsync(Ct);
-        // Đợt 17: buổi 1-1 bắt đầu đúng như lớp nhóm (không làm tròn lên mốc 30 phút). Thầy Huy rảnh 00:00–23:30 nên
-        // chỉ bỏ qua khi buổi 60 phút (ở mốc hoặc giờ chính xác) không còn nằm trọn trong ngày.
+        // Đợt 17: buổi 1-1 bắt đầu đúng như lớp nhóm (không làm tròn lên mốc 30 phút). Thầy Huy rảnh 00:00–23:30.
+        // Đợt 18: mốc làm tròn lên không vừa (reset buổi tối) thì dùng mốc ngay trước; chỉ bỏ khi buổi 60 phút ở giờ
+        // chính xác vắt qua nửa đêm, hoặc cả hai mốc đều ngoài lịch rảnh.
         var exact = DemoSeeder.SoonExactStart(now, 16)!.Value;
-        var aligned = new DateTimeOffset(
-            (now.AddMinutes(16).UtcTicks + TimeSpan.FromMinutes(30).Ticks - 1)
-                / TimeSpan.FromMinutes(30).Ticks
-                * TimeSpan.FromMinutes(30).Ticks,
-            TimeSpan.Zero
-        );
+        var step = TimeSpan.FromMinutes(30).Ticks;
+        var ceiling = new DateTimeOffset((exact.UtcTicks + step - 1) / step * step, TimeSpan.Zero);
+        var floor = new DateTimeOffset(exact.UtcTicks / step * step, TimeSpan.Zero);
         static bool Fits(DateTimeOffset start, TimeZoneInfo z) =>
             TimeZoneInfo.ConvertTime(start, z).TimeOfDay <= new TimeSpan(22, 30, 0);
-        var expectedSkip = !Fits(exact, zone) || !Fits(aligned, zone);
+        var crossesMidnight =
+            TimeZoneInfo.ConvertTime(exact, zone).Date
+            != TimeZoneInfo.ConvertTime(exact.AddMinutes(60), zone).Date;
+        var expectedSkip = crossesMidnight || !(Fits(ceiling, zone) || Fits(floor, zone));
         soon.Count.ShouldBe(expectedSkip ? 0 : 1);
         soon.ShouldAllBe(s => s.StartsAt == exact && s.EndsAt == exact.AddMinutes(60));
         exact.ShouldBe(group.StartsAt);
