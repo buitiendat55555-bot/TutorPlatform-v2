@@ -13,7 +13,7 @@
 
 ## 2. Migration cần chạy trên Neon (theo thứ tự)
 
-Migration cuối của `main`: `20261124130616_AddStoredFiles`. Nhánh thêm **4 migration**, áp đúng thứ tự (bundle tự làm):
+Migration cuối của `main`: `20261124130616_AddStoredFiles`. Nhánh thêm **5 migration** (Đợt 18 rà lại: không có migration mới từ Đợt 17), áp đúng thứ tự (bundle tự làm):
 
 | # | Migration | Thay đổi | Ảnh hưởng dữ liệu cũ |
 |---|---|---|---|
@@ -149,3 +149,43 @@ Làm đúng thứ tự: **migration → API → web**, giống `deploy.yml`.
 ### 7.3. APK không có `release-apk.yml`
 
 Build trên máy. Dùng bản debug trỏ IP LAN cho demo (`docs/CHAY-DEMO-LOCAL.md`), hoặc bản release theo `mobile/scripts/build-release-apk.sh`. Sau đó tải tay lên GitHub Releases (*Draft a new release* → kéo thả APK). Không cần Actions.
+
+## 8. Trình tự gộp + deploy sau 1/1/2027 (Đợt 18 cập nhật)
+
+> **Đợt 18 không gộp, không deploy.** Mục này là danh sách việc cho người có quyền làm sau ngày 1/1/2027, khi GitHub
+> Actions có lại phút miễn phí của tháng mới. Trước đó làm theo mục 7 (test và deploy tay) nếu buộc phải deploy.
+
+**Danh sách migration chờ áp Neon** (Neon đang ở `20261124130616_AddStoredFiles`, kiểm lại bằng câu SELECT ở mục 2):
+
+1. `20261128073750_AddLectureSegments`
+2. `20261128160923_AddGroupClasses`
+3. `20261204164654_AddFocusSessions`
+4. `20261211165026_AddMessageClientId`
+5. `20261219081228_AddGuestInvites`
+
+Đợt 18 chỉ đổi dữ liệu seed demo (10 học viên, 42 buổi đã học có đánh giá). Seed demo chạy khi `Seed__Demo=true`; trên
+Render đang là `false` (`render.yaml`), nên deploy **không** tự thêm dữ liệu này vào Neon. Muốn có trên cloud thì phải bật
+`Seed__Demo` một lần với `Seed__DemoPassword` đặt trên Dashboard. Seed idempotent, chạy lại không nhân đôi.
+
+**Thứ tự làm:**
+
+1. **Kiểm Actions chạy lại.** Mở tab Actions, bấm *Re-run* một run cũ của `ci.yml`. Run phải có log, không hỏng sau khoảng
+   4 giây như từ 12/12.
+2. **Mở PR** `feat/lop-hoc-tuong-tac` → `main` (hoặc dùng PR nháp #43 nếu còn). Chờ `ci.yml` xanh đủ ba phần backend,
+   web, mobile. Đỏ thì sửa trên nhánh, không gộp.
+3. **Kiểm fast-forward:** `git fetch && git merge-base --is-ancestor origin/main origin/feat/lop-hoc-tuong-tac && echo ff-ok`.
+   Không ra `ff-ok` nghĩa là `main` đã có commit mới, cần rebase/merge và chạy lại CI.
+4. **Sao lưu Neon:** tạo branch Neon từ `main` (Neon Console → Branches) làm điểm quay lại.
+5. **Gộp PR** (merge commit hoặc fast-forward). `deploy.yml` chạy theo thứ tự: bundle migration (5 migration trên) → Render
+   → Cloudflare Pages. Không có `deploy.yml` thì làm tay theo mục 7.2.
+6. **Kiểm sau deploy:**
+   - `/health` trả `Healthy`; dòng cuối `__EFMigrationsHistory` là `20261219081228_AddGuestInvites`.
+   - Đăng nhập admin và một tài khoản demo trên web Pages; mở tìm gia sư, xem hồ sơ có đánh giá.
+   - Chạy `cd web && npm run e2e:pages`.
+   - Lời mời khách: trên cloud chỉ thử tạo mã (gia sư) và vào bằng mã (web). Khách cần web cùng gốc với API theo CORS
+     `Cors__AllowedOrigins__0`, nên kiểm thêm trang `/khach/<mã>` trên domain Pages.
+7. **APK:** `release-apk.yml` chạy khi có tag `v*`. Không có Actions thì build tay theo mục 7.3.
+8. **Ghi kết quả** (commit đã gộp, số test CI, thời điểm migration) vào báo cáo đợt sau và ghi chú ROADMAP giai đoạn 8.
+
+**Không làm:** force-push `main`, `dotnet ef database drop`, bật `Focus__DemoMode` hay `AI__Speech__Enabled` trên Render
+(mục 3).
