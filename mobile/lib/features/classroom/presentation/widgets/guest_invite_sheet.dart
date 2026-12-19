@@ -286,12 +286,29 @@ class _QrCard extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.guestInvitePresent,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: ink.muted),
+            ),
+            SelectableText(
+              presentUrl(invite.joinUrl),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(color: ink.ink),
+            ),
           ],
         ),
       ),
     );
   }
 }
+
+/// Đường dẫn màn trình chiếu (Đợt 17): cùng gốc web với link khách.
+String presentUrl(String joinUrl) => joinUrl.replaceFirstMapped(
+  RegExp(r'/khach/(\d+)$'),
+  (m) => '/trinh-chieu/${m.group(1)}',
+);
 
 class _GuestList extends StatelessWidget {
   const new({required this.invite});

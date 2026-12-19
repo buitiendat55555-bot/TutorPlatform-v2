@@ -812,6 +812,30 @@ abstract final class AppIcons {
     fontPackage: _package,
   );
 
+  static const IconData chatCircleText = IconData(
+    0xe16e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData heart = IconData(
+    0xe2a8,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData heartFill = IconData(
+    0xe2a8,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData projectorScreen = IconData(
+    0xe658,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
   static const IconData chatCircleFill = IconData(
     0xe168,
     fontFamily: 'PhosphorFill',

@@ -5382,4 +5382,83 @@ class AppStringsVi extends AppStrings {
   @override
   String get onboarding3Body =>
       'Hỏi bài theo từng bước, chụp bài tập để nhận gợi ý, ôn bằng thẻ ghi nhớ — AI chạy cục bộ, bài làm của em ở lại trong lớp.';
+
+  @override
+  String get qnaOpen => 'Hỏi đáp';
+
+  @override
+  String get qnaTitle => 'Hỏi đáp ẩn danh';
+
+  @override
+  String get qnaLead =>
+      'Không ai thấy tên em, kể cả gia sư. Thả tim câu em cũng muốn hỏi để đẩy lên đầu.';
+
+  @override
+  String get qnaLeadTutor =>
+      'Câu hỏi ẩn danh của học viên và khách. Nhiều tim nằm trên; trả lời xong thì đánh dấu để câu xuống cuối.';
+
+  @override
+  String get qnaLabel => 'Câu hỏi của em';
+
+  @override
+  String get qnaHint => 'VD: Vì sao Δ < 0 thì vô nghiệm?';
+
+  @override
+  String get qnaSend => 'Gửi câu hỏi';
+
+  @override
+  String get qnaSent => 'Đã gửi câu hỏi ẩn danh';
+
+  @override
+  String get qnaInvalid => 'Câu hỏi cần từ 3 đến 200 ký tự.';
+
+  @override
+  String get qnaEmpty => 'Chưa có câu nào. Em hỏi trước nhé!';
+
+  @override
+  String get qnaEmptyTutor => 'Câu hỏi của lớp sẽ hiện ở đây';
+
+  @override
+  String get qnaAnswered => 'Đã trả lời';
+
+  @override
+  String get qnaFromGuest => 'khách';
+
+  @override
+  String qnaCount(int count) {
+    return '$count câu';
+  }
+
+  @override
+  String qnaLike(int count) {
+    return 'Thả tim, đang có $count tim';
+  }
+
+  @override
+  String qnaUnlike(int count) {
+    return 'Bỏ tim, đang có $count tim';
+  }
+
+  @override
+  String qnaLikes(int count) {
+    return '$count tim';
+  }
+
+  @override
+  String get qnaMarkAnswered => 'Đánh dấu đã trả lời';
+
+  @override
+  String get qnaMarkOpen => 'Bỏ đánh dấu đã trả lời';
+
+  @override
+  String get qnaHide => 'Ẩn câu hỏi';
+
+  @override
+  String qnaBadge(int count) {
+    return 'Hỏi đáp, $count câu chưa trả lời';
+  }
+
+  @override
+  String get guestInvitePresent =>
+      'Màn trình chiếu (mở trên máy tính nối máy chiếu):';
 }

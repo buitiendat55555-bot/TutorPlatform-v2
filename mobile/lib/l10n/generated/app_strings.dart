@@ -9410,6 +9410,138 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Hỏi bài theo từng bước, chụp bài tập để nhận gợi ý, ôn bằng thẻ ghi nhớ — AI chạy cục bộ, bài làm của em ở lại trong lớp.'**
   String get onboarding3Body;
+
+  /// No description provided for @qnaOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi đáp'**
+  String get qnaOpen;
+
+  /// No description provided for @qnaTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi đáp ẩn danh'**
+  String get qnaTitle;
+
+  /// No description provided for @qnaLead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ai thấy tên em, kể cả gia sư. Thả tim câu em cũng muốn hỏi để đẩy lên đầu.'**
+  String get qnaLead;
+
+  /// No description provided for @qnaLeadTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi ẩn danh của học viên và khách. Nhiều tim nằm trên; trả lời xong thì đánh dấu để câu xuống cuối.'**
+  String get qnaLeadTutor;
+
+  /// No description provided for @qnaLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi của em'**
+  String get qnaLabel;
+
+  /// No description provided for @qnaHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: Vì sao Δ < 0 thì vô nghiệm?'**
+  String get qnaHint;
+
+  /// No description provided for @qnaSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi câu hỏi'**
+  String get qnaSend;
+
+  /// No description provided for @qnaSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi câu hỏi ẩn danh'**
+  String get qnaSent;
+
+  /// No description provided for @qnaInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi cần từ 3 đến 200 ký tự.'**
+  String get qnaInvalid;
+
+  /// No description provided for @qnaEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có câu nào. Em hỏi trước nhé!'**
+  String get qnaEmpty;
+
+  /// No description provided for @qnaEmptyTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi của lớp sẽ hiện ở đây'**
+  String get qnaEmptyTutor;
+
+  /// No description provided for @qnaAnswered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trả lời'**
+  String get qnaAnswered;
+
+  /// No description provided for @qnaFromGuest.
+  ///
+  /// In vi, this message translates to:
+  /// **'khách'**
+  String get qnaFromGuest;
+
+  /// No description provided for @qnaCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu'**
+  String qnaCount(int count);
+
+  /// No description provided for @qnaLike.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thả tim, đang có {count} tim'**
+  String qnaLike(int count);
+
+  /// No description provided for @qnaUnlike.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ tim, đang có {count} tim'**
+  String qnaUnlike(int count);
+
+  /// No description provided for @qnaLikes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} tim'**
+  String qnaLikes(int count);
+
+  /// No description provided for @qnaMarkAnswered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu đã trả lời'**
+  String get qnaMarkAnswered;
+
+  /// No description provided for @qnaMarkOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ đánh dấu đã trả lời'**
+  String get qnaMarkOpen;
+
+  /// No description provided for @qnaHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn câu hỏi'**
+  String get qnaHide;
+
+  /// No description provided for @qnaBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi đáp, {count} câu chưa trả lời'**
+  String qnaBadge(int count);
+
+  /// No description provided for @guestInvitePresent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Màn trình chiếu (mở trên máy tính nối máy chiếu):'**
+  String get guestInvitePresent;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

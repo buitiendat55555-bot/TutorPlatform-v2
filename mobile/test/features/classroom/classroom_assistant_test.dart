@@ -176,11 +176,13 @@ void main() {
         expect(call.mode, AiMode.hint);
         expect(call.documentIds, isEmpty);
         // Câu hỏi đi qua REST/SSE, không đi qua hub phòng học (chỉ có các lệnh
-        // lúc vào lớp: tham gia + đồng bộ bài kiểm tra nhanh đang chạy).
+        // lúc vào lớp: tham gia + đồng bộ bài kiểm tra nhanh đang chạy + hỏi
+        // đáp ẩn danh của Đợt 17).
         expect(
           h.hub.invocations.map((i) => i.method).toSet().difference({
             'JoinSession',
             'GetLiveQuiz',
+            'GetQna',
           }),
           isEmpty,
         );

@@ -36,6 +36,7 @@ import 'package:tutorplatform/features/classroom/presentation/widgets/guest_invi
 import 'package:tutorplatform/features/classroom/presentation/widgets/live_quiz_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/live_transcript_panel.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/qna_sheet.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/reaction_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/whiteboard_view.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
@@ -682,6 +683,24 @@ class _RoomViewState extends ConsumerState<RoomView>
               onStartQuiz: () => unawaited(_liveQuiz.start()),
               onInviteGuests: () => unawaited(_openGuestInvite()),
             ),
+          ListenableBuilder(
+            listenable: _room,
+            builder: (context, _) {
+              final open = _room.qnaOpenCount;
+              return IconButton(
+                tooltip: l10n.qnaBadge(open),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Badge(
+                  isLabelVisible: open > 0,
+                  label: Text('$open'),
+                  child: const Icon(AppIcons.chatCircleText),
+                ),
+                onPressed: () => unawaited(
+                  showQnaSheet(context, room: _room, isTutor: _isTutor),
+                ),
+              );
+            },
+          ),
           _StatusDot(
             room: _room,
             child: IconButton(

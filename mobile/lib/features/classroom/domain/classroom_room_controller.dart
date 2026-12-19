@@ -6,6 +6,7 @@ import 'package:tutorplatform/core/realtime/hub_manager.dart';
 import 'package:tutorplatform/core/realtime/realtime_errors.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
+import 'package:tutorplatform/features/classroom/domain/qna.dart';
 import 'package:tutorplatform/features/classroom/domain/reactions.dart';
 import 'package:tutorplatform/features/classroom/domain/whiteboard_state.dart';
 
@@ -96,6 +97,17 @@ class ClassroomRoomController extends ChangeNotifier {
   String? _endedCode;
   final Map<String, Participant> _peers = {};
   bool _lectureRecording = false;
+  List<QnaQuestion> _qna = const [];
+  Set<String> _qnaLiked = const {};
+
+  /// Hỏi đáp ẩn danh (Đợt 17): chưa trả lời trước, nhiều thích trước.
+  List<QnaQuestion> get qna => _qna;
+
+  /// Câu mình đã thích.
+  Set<String> get qnaLiked => _qnaLiked;
+
+  /// Số câu chưa trả lời (huy hiệu trên nút Hỏi đáp).
+  int get qnaOpenCount => _qna.where((q) => !q.answered).length;
 
   Stream<RoomNotice> get notices => _notices.stream;
   bool get joined => _joined;
@@ -226,6 +238,13 @@ class ClassroomRoomController extends ChangeNotifier {
       final r = ClassReaction.tryParse(e, receivedAt: _now());
       if (r != null) _onReaction(r);
     });
+    on('QnaChanged', (e) {
+      final list = parseQnaQuestions(e);
+      if (list != null) {
+        _qna = list;
+        _notify();
+      }
+    });
     on('GuestReactionReceived', (e) {
       final name = e['name'];
       final kind = e['kind'];
@@ -298,6 +317,7 @@ class ClassroomRoomController extends ChangeNotifier {
       _joined = true;
       _joinError = null;
       _peersChanged();
+      unawaited(refreshQna());
       _onJoined();
     } on Object catch (e) {
       if (_disposed) return;
@@ -441,6 +461,76 @@ class ClassroomRoomController extends ChangeNotifier {
     } on Object catch (e) {
       _fail(e, quiet: realtimeErrorCode(e) == 'classroom.rate_limited');
       return false;
+    }
+  }
+
+  void _applyQnaState(Object? res) {
+    if (res is! Map) return;
+    final list = parseQnaQuestions(res['qna']);
+    if (list != null) _qna = list;
+    final liked = res['liked'];
+    if (liked is List) _qnaLiked = {...liked.whereType<String>()};
+    _notify();
+  }
+
+  /// Lấy lại hỏi đáp (vào phòng/nối lại). Lỗi bỏ qua: lần sau thử lại.
+  Future<void> refreshQna() async {
+    try {
+      _applyQnaState(
+        await _hub.invoke(HubName.classroom, 'GetQna', [sessionId]),
+      );
+    } on Object catch (_) {}
+  }
+
+  /// Học viên gửi câu hỏi ẩn danh; trả câu lỗi tiếng Việt (`null` nếu gửi
+  /// được).
+  Future<String?> askQuestion(String text) async {
+    try {
+      final res = await _hub.invoke(HubName.classroom, 'AskQuestion', [
+        sessionId,
+        text,
+      ]);
+      final list = parseQnaQuestions(res);
+      if (list != null) {
+        _qna = list;
+        _notify();
+      }
+      return null;
+    } on Object catch (e) {
+      return realtimeErrorMessage(e);
+    }
+  }
+
+  /// Thích/bỏ thích; thất bại thì im lặng (danh sách tự cập nhật lại).
+  Future<void> likeQuestion(String questionId, {required bool like}) async {
+    try {
+      _applyQnaState(
+        await _hub.invoke(HubName.classroom, 'LikeQuestion', [
+          sessionId,
+          questionId,
+          like,
+        ]),
+      );
+    } on Object catch (e) {
+      _fail(e, quiet: realtimeErrorCode(e) == 'classroom.rate_limited');
+    }
+  }
+
+  /// Gia sư: đã trả lời / chưa trả lời / ẩn.
+  Future<void> moderateQuestion(String questionId, QnaAction action) async {
+    try {
+      final res = await _hub.invoke(HubName.classroom, 'ModerateQuestion', [
+        sessionId,
+        questionId,
+        action.wire,
+      ]);
+      final list = parseQnaQuestions(res);
+      if (list != null) {
+        _qna = list;
+        _notify();
+      }
+    } on Object catch (e) {
+      _fail(e);
     }
   }
 

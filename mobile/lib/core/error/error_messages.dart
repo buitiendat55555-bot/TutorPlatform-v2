@@ -216,6 +216,14 @@ const Map<String, String> errorCodeMessages = {
   'classroom.session_not_found': 'Không tìm thấy buổi học.',
   'classroom.outside_window': 'Chưa tới giờ vào lớp hoặc buổi học đã qua.',
   'classroom.guest_tutor_only': 'Chỉ gia sư của buổi học mới mời được khách.',
+  'classroom.qna_question_invalid':
+      'Câu hỏi cần 3–200 ký tự và không chứa từ ngữ không phù hợp.',
+  'classroom.qna_too_fast': 'Đợi vài giây rồi gửi câu hỏi tiếp nhé.',
+  'classroom.qna_full': 'Buổi học đã đủ 100 câu hỏi.',
+  'classroom.qna_question_not_found': 'Không tìm thấy câu hỏi.',
+  'classroom.qna_tutor_only':
+      'Chỉ gia sư của buổi được đánh dấu hoặc ẩn câu hỏi.',
+  'classroom.qna_students_only': 'Gia sư không gửi câu hỏi vào hỏi đáp.',
   'classroom.already_in_session':
       'Bạn đang ở trong lớp trên một thiết bị khác.',
   'classroom.too_many_connections':
