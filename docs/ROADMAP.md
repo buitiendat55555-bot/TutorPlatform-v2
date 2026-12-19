@@ -101,3 +101,21 @@ Ghi chú **Đợt 17** (2026-12-19, nhánh `feat/lop-hoc-tuong-tac`, hoàn thi�
 - Chưa thử trên điện thoại thật.
 
 Chi tiết ở `docs/BAO-CAO-DOT-17.md`.
+
+Ghi chú **Đợt 18** (2026-12-19, nhánh `feat/lop-hoc-tuong-tac`, chốt bản bảo vệ, không thêm tính năng):
+
+- **Dọn ổ C:** còn trống 2,5 GB → 93 GB. Nén đĩa ảo Docker 115 → 26,6 GB. Không xoá volume demo, model Ollama hay model Whisper.
+- **Rà lỗi so với `main`:**
+  - `/security-review`: không có lỗ hổng mức cao/trung bình;
+  - `/code-review high`: 3 lỗi API khách, đã sửa 2, kèm sửa ghi chú lộ tên học viên — khách của lời mời cũ/hết hạn vẫn nhận sự kiện lớp, quét lại QR chiếm thêm chỗ, bảng xếp hạng cho khách lộ id và họ tên;
+  - còn 1 mục nhỏ ghi lại: vé máy chiếu.
+- **Kịch bản demo tự động** thêm hỏi đáp ẩn danh, vào lớp 1-1 bắt buộc. **3/3 lần liên tiếp sau `--reset` đều qua.**
+- **6 video dự phòng** ở `C:\DoAn\demo-du-phong\`, không quay màn đăng nhập. Khi quay tìm ra 1 lỗi seed thật: reset sau khoảng 22:00 mất buổi 1-1. Đã sửa, có test.
+- **Seed:** 48 đánh giá (đủ Toán/Lý/Hoá/Anh/Văn), 42 buổi đã học, bài ôn buổi Hoá + IELTS.
+- **Tài liệu:** `KE-HOACH-GOP-MAIN.md` mục 8 (5 migration chờ áp Neon, trình tự sau 1/1/2027; không gộp, không deploy); slide có 10 câu hỏi tính năng mới.
+- Bảng trắng cho khách: không làm.
+- Không có migration mới.
+- **Test xanh:** Unit 2175, Integration 1148, AiEval 49, mobile 1226, web 692.
+- Chưa thử trên điện thoại thật.
+
+Chi tiết ở `docs/BAO-CAO-DOT-18.md`.

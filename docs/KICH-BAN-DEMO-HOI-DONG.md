@@ -104,6 +104,7 @@ Trợ giảng → micro → hỏi *"đạo hàm của x bình phương là gì"*
 | Whisper chưa có model | "ghi lời giảng chưa sẵn sàng" | Dùng buổi Toán **đã xong** (lời giảng seed sẵn) cho phần 4; bỏ bước 3.2 |
 | Hết giờ / quên `--start-in` | phòng chưa mở | `demo-local.sh --reset --start-in 16` (mất ~2 phút), trong lúc chờ demo phần 2, 4, 5 |
 | Dữ liệu bị bẩn do thử trước | lịch lạ, thông báo cũ | `demo-local.sh --reset` — buổi Toán đã xong, tóm tắt, bài ôn mẫu, phiên tập trung tự có lại |
+| Tập demo buổi tối, sau `--reset` không có buổi 1-1 | log API: "bỏ qua lịch \"sắp diễn ra\"" | Đợt 18: reset tới khoảng 22:55 vẫn có buổi 1-1. Sau giờ đó buổi 60 phút vắt qua nửa đêm, domain không cho, nên chờ qua 0:00 rồi reset. Lớp nhóm không bị ảnh hưởng. Video dự phòng ở `C:\DoAn\demo-du-phong\` |
 
 ## Ảnh minh hoạ (máy ảo, Đợt 12 — giao diện "Vở ô li")
 

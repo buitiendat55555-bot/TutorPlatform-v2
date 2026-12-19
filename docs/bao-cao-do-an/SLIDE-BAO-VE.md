@@ -253,3 +253,62 @@ Số liệu lần chạy cuối Đợt 17:
 - Bản iOS.
 - Chính sách quyền riêng tư cho dữ liệu trẻ vị thành niên.
 - Thử nghiệm với học sinh thật.
+
+## 10 câu hỏi về tính năng mới (Đợt 16–18) và trả lời ngắn
+
+**1. Ai quét mã QR cũng vào được lớp. Như vậy có an toàn không?**
+- Mã có 6 chữ số nhưng chỉ sống tối đa 120 phút và không quá giờ đóng phòng. Gia sư thu hồi được bất cứ lúc nào.
+- Mỗi IP chỉ thử được 10 lần mỗi phút. Trong 120 phút, một máy thử được khoảng 1 200 mã trên 1 000 000 mã, tức khoảng 0,12%.
+- Vào được thì khách nhận một token ngẫu nhiên 256 bit. Máy chủ chỉ lưu bản băm SHA-256 của token, cả trong bộ nhớ lẫn CSDL.
+- Lời mời giới hạn từ 1 đến 30 khách. Đầy thì báo `409`.
+
+**2. Khách làm được những gì, không làm được gì?**
+- Khách chỉ xem, thả "Đã hiểu"/"Chậm lại", trả lời kiểm tra nhanh, hỏi đáp ẩn danh và bình chọn.
+- Token khách không phải JWT, nên không gọi được API hay hub của học viên. Khách không có bảng trắng, video, lời giảng hay chat.
+- Đợt 18 sửa hai lỗi:
+  - Khách đã bị thu hồi hoặc hết hạn vẫn nhận sự kiện của lớp. Nay nhóm SignalR đặt theo mã mời, nên khách cũ không nhận gì nữa.
+  - Bảng xếp hạng gửi cho khách lộ họ tên đầy đủ và id của học viên. Nay khách chỉ thấy tên rút gọn, ví dụ "Minh Anh N.".
+
+**3. Hỏi đáp "ẩn danh" có thật sự ẩn danh không, gia sư có xem được ai hỏi không?**
+- Có. Dữ liệu gửi đi (`QnaQuestionDto`) không chứa id hay tên người hỏi, chỉ có cờ "khách".
+- Gia sư cũng không thấy. Máy chủ chỉ giữ người hỏi để chống gửi dồn và chặn thả tim hai lần.
+
+**4. Kiểm tra nhanh kiểu Kahoot có gian lận được không, ví dụ xem đáp án trước?**
+- Không. Đáp án chỉ gửi xuống khi câu đã đóng. Gia sư là người duy nhất thấy đáp án sớm.
+- Điểm do máy chủ tính theo giờ của máy chủ: đúng và nhanh thì nhiều điểm. Mỗi người chỉ trả lời một lần mỗi câu.
+
+**5. Vì sao AI chạy cục bộ trên máy mà không gọi dịch vụ đám mây?**
+- Dữ liệu là lời giảng, bài làm và câu hỏi của học sinh, nhiều em chưa thành niên. Chạy cục bộ thì dữ liệu không rời máy.
+- Không tốn phí theo lượt và vẫn chạy khi mất Internet.
+- Đổi lại AI chậm hơn: trên GPU 4 GB, 7B cho token đầu sau 4,6–9,3 s tuỳ lần đo. Vì vậy có chế độ demo nhanh dùng 3B.
+- Muốn dùng đám mây thì đổi cấu hình `AI:Provider`, mã không phải sửa.
+
+**6. Whisper chép lời giảng sai nhiều không?**
+- Đo trên 20 câu giọng thật tiếng Việt (bộ FLEURS): tỉ lệ lỗi từ (WER) giảm từ **58,8%** (base) xuống **7,1%**. Có ba thay đổi:
+  - dùng large-v3-turbo;
+  - thêm câu mồi thuật ngữ theo môn;
+  - lọc khoảng lặng bằng Silero VAD.
+- Đánh đổi: turbo mất khoảng 15 s cho mỗi khúc 15 s, base chỉ 1–2 s.
+- **Chưa đo trên lời giảng toán thật** trong lớp. Nhóm ghi rõ hạn chế này (ADR 0027).
+
+**7. Lớp nhóm tối đa bao nhiêu người, vì sao?**
+- 1 gia sư và 4 học viên, tổng 5 máy, nối WebRTC mesh: mỗi máy gửi và nhận tối đa 4 luồng.
+- Mesh không cần máy chủ media nên miễn phí và chạy được trên một máy. Quá 5 người thì CPU và băng thông điện thoại không chịu nổi.
+- Lớp đông hơn cần SFU (LiveKit, mediasoup). Đây là hướng phát triển (ADR 0023).
+- Chưa thử mesh 5 điện thoại thật. Test tự động dùng cổng WebRTC giả.
+
+**8. Màn trình chiếu `/trinh-chieu/<mã>` có lộ gì không?**
+- Màn trình chiếu dùng vé "máy chiếu": chỉ xem, không gửi được gì, không tính vào số khách.
+- Màn hiện QR, mã, bảng xếp hạng (tên đã rút gọn), kết quả bình chọn và câu hỏi nổi bật.
+- Hạn chế còn ghi lại: ai có mã cũng xin được vé máy chiếu. Khi quá 3 vé, vé cũ nhất bị thay, nên người cố tình có thể làm màn trình chiếu phải mở lại.
+
+**9. Dữ liệu demo có "thật" không, số đánh giá lấy ở đâu?**
+- Là dữ liệu mẫu do nhóm viết, tạo qua đúng nghiệp vụ thật: đặt lịch, thanh toán, hoàn thành, giải ngân, rồi đánh giá. Sổ cái ví vì thế khớp.
+- Có 48 đánh giá của 13 học viên mẫu, đủ Toán, Lý, Hoá, Anh và Văn. Có cả 3 và 4 sao, không phải toàn 5 sao.
+- Học viên demo có bài ôn của 3 buổi đã học (Toán, Hoá, IELTS).
+- Đây không phải đánh giá của người dùng thật. Trong báo cáo nhóm gọi đúng là dữ liệu mẫu.
+
+**10. Nếu demo trực tiếp hỏng thì sao?**
+- Trước giờ bảo vệ chạy `infra/scripts/demo-preflight.sh` để kiểm Docker, cổng, model AI và làm nóng AI.
+- Kịch bản demo có test tự động trên máy ảo. Đợt 18 chạy 3 lần liên tiếp sau `--reset` (kết quả ở `docs/BAO-CAO-DOT-18.md`).
+- Có video dự phòng từng luồng ở `C:\DoAn\demo-du-phong\`. Hỏng ở đâu thì mở video luồng đó.
