@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
@@ -139,11 +140,15 @@ class _StampPainter extends CustomPainter {
   bool shouldRepaint(_StampPainter old) => old.color != color;
 }
 
-/// Giấy màu rơi một lần (không lặp) quanh khoảnh khắc hoàn thành.
-/// Giảm chuyển động ⇒ không vẽ gì.
+/// Pháo giấy bắn một lần (không lặp) quanh khoảnh khắc hoàn thành — đúng
+/// quiz, xong phiên tập trung, lên cấp, top 3. Đợt 16: dùng gói `confetti`
+/// (vật lý rơi + xoay thật), mảnh giấy hình chữ nhật/tròn theo bảng màu Vở ô
+/// li (xanh bảng, vàng mai, mực tím, bút đỏ). Bắn từ mép trên giữa của vùng.
+/// Giảm chuyển động ⇒ không bắn.
 class ConfettiBurst extends StatefulWidget {
   const new({this.pieces = 36, this.child, super.key});
 
+  /// Tổng số mảnh giấy (xấp xỉ).
   final int pieces;
   final Widget? child;
 
@@ -151,45 +156,39 @@ class ConfettiBurst extends StatefulWidget {
   State<ConfettiBurst> createState() => _ConfettiBurstState();
 }
 
-class _ConfettiBurstState extends State<ConfettiBurst>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-  final _rng = math.Random(7);
-  late final List<_Piece> _pieces = List.generate(
-    widget.pieces,
-    (i) => _Piece(
-      x: _rng.nextDouble(),
-      drift: (_rng.nextDouble() - 0.5) * 0.3,
-      delay: _rng.nextDouble() * 0.25,
-      spin: (_rng.nextDouble() - 0.5) * 8,
-      kind: i % 4,
-    ),
-  );
+class _ConfettiBurstState extends State<ConfettiBurst> {
+  /// Thời gian bắn; mảnh giấy rơi tiếp tới khi ra khỏi vùng.
+  static const _emit = Duration(milliseconds: 450);
+  final _controller = ConfettiController(duration: _emit);
   bool _reduce = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduce = MediaQuery.disableAnimationsOf(context);
-    if (!_reduce && _c.status == AnimationStatus.dismissed) {
-      _c.forward();
+    if (!_reduce && _controller.state == ConfettiControllerState.stopped) {
+      _controller.play();
     }
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _controller.dispose();
     super.dispose();
+  }
+
+  static Path _piece(Size size) {
+    // Mảnh tròn thỉnh thoảng (chấm giấy đục lỗ), còn lại là dải giấy.
+    if (size.width < size.height * 1.4) {
+      return Path()..addOval(Rect.fromLTWH(0, 0, size.height, size.height));
+    }
+    return Path()..addRect(Offset.zero & size);
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final colors = context.appColors;
-    final palette = [scheme.primary, colors.accent, colors.ink, scheme.error];
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -197,66 +196,32 @@ class _ConfettiBurstState extends State<ConfettiBurst>
         if (!_reduce)
           Positioned.fill(
             child: IgnorePointer(
-              child: AnimatedBuilder(
-                animation: _c,
-                builder: (context, _) => _c.isCompleted
-                    ? const SizedBox.shrink()
-                    : CustomPaint(
-                        painter: _ConfettiPainter(_pieces, _c.value, palette),
-                      ),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConfettiWidget(
+                  confettiController: _controller,
+                  blastDirectionality: BlastDirectionality.explosive,
+                  // Bắn đủ ~[pieces] mảnh trong thời gian bắn (~27 khung).
+                  emissionFrequency: 0.35,
+                  numberOfParticles: math.max(1, widget.pieces ~/ 9),
+                  maxBlastForce: 22,
+                  minBlastForce: 8,
+                  gravity: 0.25,
+                  particleDrag: 0.06,
+                  minimumSize: const Size(6, 6),
+                  maximumSize: const Size(14, 7),
+                  createParticlePath: _piece,
+                  colors: [
+                    scheme.primary,
+                    colors.accent,
+                    colors.ink,
+                    scheme.error,
+                  ],
+                ),
               ),
             ),
           ),
       ],
     );
   }
-}
-
-class _Piece {
-  const new({
-    required this.x,
-    required this.drift,
-    required this.delay,
-    required this.spin,
-    required this.kind,
-  });
-
-  final double x;
-  final double drift;
-  final double delay;
-  final double spin;
-  final int kind;
-}
-
-class _ConfettiPainter extends CustomPainter {
-  new(this.pieces, this.t, this.palette);
-
-  final List<_Piece> pieces;
-  final double t;
-  final List<Color> palette;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (final p in pieces) {
-      final local = ((t - p.delay) / (1 - p.delay)).clamp(0.0, 1.0);
-      if (local <= 0) continue;
-      final y = -20 + local * local * (size.height + 40);
-      final x = (p.x + p.drift * local) * size.width;
-      final paint = Paint()
-        ..color = palette[p.kind].withValues(alpha: 1 - local * 0.6);
-      canvas
-        ..save()
-        ..translate(x, y)
-        ..rotate(p.spin * local);
-      if (p.kind.isEven) {
-        canvas.drawRect(const Rect.fromLTWH(-4, -2, 8, 4), paint);
-      } else {
-        canvas.drawCircle(Offset.zero, 3, paint);
-      }
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ConfettiPainter old) => old.t != t;
 }

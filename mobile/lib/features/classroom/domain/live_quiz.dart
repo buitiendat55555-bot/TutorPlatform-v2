@@ -344,6 +344,15 @@ class LiveQuizController extends ChangeNotifier {
 
   bool get iWon => winner?.userId == myId;
 
+  /// Đợt 16: mình nằm trong top 3 (điểm > 0) khi đã kết thúc ⇒ pháo giấy.
+  bool get iAmTop3 {
+    final q = _quiz;
+    if (q == null || phase.stage != LiveQuizStage.finished) return false;
+    return q.leaderboard.any(
+      (l) => l.userId == myId && l.score > 0 && l.rank <= 3,
+    );
+  }
+
   LiveQuizMyAnswer? myAnswer(int questionIndex) =>
       _quiz?.myAnswers[questionIndex];
 

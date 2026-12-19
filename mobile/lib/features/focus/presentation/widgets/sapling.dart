@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 
 /// Cây con vẽ tay: [progress] 0..1 quyết định thân cao, số lá, tán; [wilted]
@@ -40,6 +41,41 @@ class Sapling extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Cây đang lớn trong phiên tập trung (Đợt 16): tiến độ thay đổi được nội suy
+/// mượt (không nhảy từng giây) và tán cây đung đưa nhẹ quanh gốc như có gió
+/// (±1,6°, chu kỳ 3,2 giây). "Giảm chuyển động" ⇒ cây đứng yên, lớn theo
+/// từng bước như cũ.
+class GrowingSapling extends StatelessWidget {
+  const new({required this.progress, this.size = 220, super.key});
+
+  final double progress;
+  final double size;
+
+  /// Biên độ đung đưa (radian).
+  static const double swayAngle = 0.028;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return Sapling(progress: progress, size: size);
+    }
+    return TweenAnimationBuilder<double>(
+          tween: Tween(end: progress.clamp(0, 1)),
+          duration: const Duration(milliseconds: 900),
+          curve: Curves.easeOutCubic,
+          builder: (context, p, _) => Sapling(progress: p, size: size),
+        )
+        .animate(onPlay: (c) => c.repeat(reverse: true))
+        .rotate(
+          begin: -swayAngle / (2 * math.pi),
+          end: swayAngle / (2 * math.pi),
+          alignment: const Alignment(0, 0.72),
+          duration: const Duration(milliseconds: 1600),
+          curve: Curves.easeInOutSine,
+        );
   }
 }
 

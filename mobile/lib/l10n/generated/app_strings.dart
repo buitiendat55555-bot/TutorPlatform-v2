@@ -9200,6 +9200,24 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Giỏi lắm!'**
   String get liveQuizStampWin;
+
+  /// No description provided for @liveQuizStampTop3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Top 3!'**
+  String get liveQuizStampTop3;
+
+  /// No description provided for @liveQuizTop3You.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn vào top 3! {name} đứng đầu.'**
+  String liveQuizTop3You(String name);
+
+  /// No description provided for @gamificationLevelUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lên cấp {level}! Giỏi lắm.'**
+  String gamificationLevelUp(String level);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

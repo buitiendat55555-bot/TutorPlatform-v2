@@ -6,6 +6,7 @@ import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/ds/celebration.dart';
 import 'package:tutorplatform/core/widgets/ds/illustration.dart';
+import 'package:tutorplatform/core/widgets/ds/motion.dart';
 import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/core/widgets/ds/pressable.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
@@ -529,9 +530,13 @@ class _Feedback extends StatelessWidget {
             l10n.liveQuizCorrect(answer.points),
           )
         : (AppIcons.warningCircle, theme.colorScheme.error, l10n.liveQuizWrong);
-    return Row(
+    final row = Row(
       children: [
-        Icon(icon, color: color),
+        // Đợt 16: trả lời đúng ⇒ dấu tích vẽ nét (Lottie) + pháo giấy nhỏ.
+        if (answer?.correct ?? false)
+          SuccessCheck(size: 24, color: color)
+        else
+          Icon(icon, color: color),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
@@ -541,6 +546,9 @@ class _Feedback extends StatelessWidget {
         ),
       ],
     );
+    return (answer?.correct ?? false)
+        ? ConfettiBurst(pieces: 18, child: row)
+        : row;
   }
 }
 
@@ -654,6 +662,8 @@ class _Results extends StatelessWidget {
         ? l10n.liveQuizNoWinner
         : quiz.iWon
         ? l10n.liveQuizWinnerYou
+        : quiz.iAmTop3
+        ? l10n.liveQuizTop3You(winner.name)
         : l10n.liveQuizWinner(winner.name);
     return ListView(
       children: [
@@ -664,6 +674,16 @@ class _Results extends StatelessWidget {
               height: 136,
               child: Center(
                 child: CelebrationStamp(label: l10n.liveQuizStampWin),
+              ),
+            ),
+          )
+        else if (quiz.iAmTop3)
+          // Đợt 16: hạng 2–3 cũng có pháo giấy.
+          ConfettiBurst(
+            child: SizedBox(
+              height: 136,
+              child: Center(
+                child: CelebrationStamp(label: l10n.liveQuizStampTop3),
               ),
             ),
           )

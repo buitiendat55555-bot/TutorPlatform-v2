@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/motion.dart';
 
 /// Danh sách cuộn vô hạn có kéo-để-làm-mới. Gọi [onLoadMore] khi cuộn gần
 /// cuối và [hasMore]. Trạng thái rỗng/lỗi do màn hình quyết định.
@@ -36,6 +37,9 @@ class PagedListView<T> extends StatefulWidget {
 }
 
 class _PagedListViewState<T> extends State<PagedListView<T>> {
+  /// Chỉ số thẻ đã chạy hiệu ứng xuất hiện.
+  final _shown = <int>{};
+
   final _controller = ScrollController();
 
   @override
@@ -89,7 +93,11 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
               ),
             );
           }
-          return widget.itemBuilder(context, widget.items[index]);
+          // Đợt 16: trang đầu xuất hiện so le, mỗi thẻ chỉ một lần (cuộn đi
+          // cuộn lại hay tải thêm không chạy lại).
+          final item = widget.itemBuilder(context, widget.items[index]);
+          if (index >= Motion.staggerMax + 2) return item;
+          return StaggerIn(index: index, play: _shown.add(index), child: item);
         },
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/motion.dart';
 import 'package:tutorplatform/features/gamification/data/dto/gamification_me.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
@@ -60,9 +61,12 @@ class LevelCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  '${l10n.gamificationTotalXpLabel}: '
-                  '${l10n.gamificationTotalXp(formatXp(data.totalXp))}',
+                // Đợt 16: tổng XP đếm lên.
+                CountUpText(
+                  value: data.totalXp,
+                  format: (v) =>
+                      '${l10n.gamificationTotalXpLabel}: '
+                      '${l10n.gamificationTotalXp(formatXp(v))}',
                   style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: AppSpacing.lg),

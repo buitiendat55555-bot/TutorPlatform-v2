@@ -11,6 +11,7 @@ import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/ds/ds_misc.dart';
 import 'package:tutorplatform/core/widgets/ds/illustration.dart';
+import 'package:tutorplatform/core/widgets/ds/motion.dart';
 import 'package:tutorplatform/core/widgets/ds/notebook.dart';
 import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/core/widgets/ds/subject_style.dart';
@@ -88,7 +89,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-            children: [
+            children: <Widget>[
               NotebookBackground(
                 margin: 12,
                 child: SafeArea(
@@ -248,7 +249,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               const Padding(padding: page, child: BlogEntry()),
-            ],
+            ].staggered(),
           ),
         ),
       ),

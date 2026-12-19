@@ -7,6 +7,7 @@ import 'package:tutorplatform/core/auth/auth_state.dart';
 import 'package:tutorplatform/core/format/name_initial.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/motion.dart';
 import 'package:tutorplatform/core/widgets/ds/notebook.dart';
 import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
@@ -64,7 +65,7 @@ class TutorHomeScreen extends ConsumerWidget {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-            children: [
+            children: <Widget>[
               NotebookBackground(
                 margin: 12,
                 child: SafeArea(
@@ -109,7 +110,7 @@ class TutorHomeScreen extends ConsumerWidget {
               const Padding(padding: page, child: _PendingSection()),
               const SizedBox(height: AppSpacing.xl),
               const Padding(padding: page, child: _UpcomingSection()),
-            ],
+            ].staggered(),
           ),
         ),
       ),

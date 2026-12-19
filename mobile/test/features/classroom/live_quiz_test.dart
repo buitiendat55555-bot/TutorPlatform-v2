@@ -256,6 +256,49 @@ void main() {
     c.dispose();
   });
 
+  // Đợt 16: hạng 2–3 (điểm > 0) cũng được pháo giấy;
+  // 0 điểm hay hạng 4 thì không.
+  for (final (rank, score, top3) in [
+    (2, 120, true),
+    (3, 60, true),
+    (4, 40, false),
+    (2, 0, false),
+  ]) {
+    test('top 3: hạng $rank, $score điểm ⇒ $top3', () {
+      final c = make()
+        ..applyStarted(quizJson())
+        ..applyScores({
+          'quizId': 'q-1',
+          'leaderboard': [
+            {
+              'userId': 'a',
+              'name': 'An',
+              'score': 200,
+              'correctCount': 2,
+              'rank': 1,
+            },
+            {
+              'userId': 'me',
+              'name': 'Tôi',
+              'score': score,
+              'correctCount': 1,
+              'rank': rank,
+            },
+          ],
+          'answeredCounts': [2, 0, 0],
+        });
+      expect(c.iAmTop3, isFalse, reason: 'chưa kết thúc');
+      c.applyEnded({
+        'quizId': 'q-1',
+        'endedAt': _t0.add(const Duration(seconds: 1)).toIso8601String(),
+      });
+      now = _t0.add(const Duration(seconds: 2));
+      expect(c.iAmTop3, top3);
+      expect(c.iWon, isFalse);
+      c.dispose();
+    });
+  }
+
   test('vào muộn: refresh chỉ bật lớp phủ khi bài còn chạy', () async {
     final c = make();
     port.fetchResult = quizJson(serverNow: _t0.add(const Duration(minutes: 5)));

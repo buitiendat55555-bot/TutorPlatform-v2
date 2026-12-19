@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:tutorplatform/core/format/money.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/motion.dart';
 import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/core/widgets/money.dart';
 import 'package:tutorplatform/features/wallet/data/dto/wallet_balance.dart';
@@ -45,8 +47,10 @@ class BalanceCard extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Money(
-                wallet.available,
+              // Đợt 16: số dư đếm lên khi mở ví.
+              child: CountUpText(
+                value: wallet.available,
+                format: formatVnd,
                 style: moneyDisplayStyle(theme.textTheme.displaySmall)
                     ?.copyWith(color: on),
               ),

@@ -2332,5 +2332,10 @@
   "lessonReviewEntry": "Tạo bài ôn từ buổi này",
   "errorWidgetFallback": "Phần này tạm không hiển thị được. Hãy quay lại rồi mở lại màn hình.",
   "breakScreenHandNote": "Nghỉ một chút rồi học tiếp nhé!",
-  "liveQuizStampWin": "Giỏi lắm!"
+  "liveQuizStampWin": "Giỏi lắm!",
+  "liveQuizStampTop3": "Top 3!",
+  "liveQuizTop3You": "Bạn vào top 3! {name} đứng đầu.",
+  "@liveQuizTop3You": {"placeholders": {"name": {"type": "String"}}},
+  "gamificationLevelUp": "Lên cấp {level}! Giỏi lắm.",
+  "@gamificationLevelUp": {"placeholders": {"level": {"type": "String"}}}
 }

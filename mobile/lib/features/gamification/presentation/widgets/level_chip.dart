@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/celebration.dart';
 import 'package:tutorplatform/core/widgets/ds/entry_row.dart';
 import 'package:tutorplatform/features/gamification/data/gamification_api.dart';
 import 'package:tutorplatform/features/gamification/presentation/widgets/level_card.dart';
@@ -11,11 +12,38 @@ import 'package:tutorplatform/l10n/l10n.dart';
 
 /// Hàng "Thành tích" ở tab Tài khoản: chip "Cấp N · X XP" (chỉ hiện khi đã
 /// tải được) và đi tới màn thành tích. Đang tải/lỗi: vẫn bấm được, không chip.
-class LevelChip extends ConsumerWidget {
+/// Đợt 16: khi số liệu tải lại cho cấp cao hơn (vd. sau phiên tập trung) ⇒
+/// pháo giấy quanh chip + thông báo "Lên cấp N!".
+class LevelChip extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LevelChip> createState() => _LevelChipState();
+}
+
+class _LevelChipState extends ConsumerState<LevelChip> {
+  /// Tăng mỗi lần lên cấp ⇒ key mới cho ConfettiBurst (bắn lại).
+  int _celebrations = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(gamificationMeProvider, (prev, next) {
+      final before = prev?.value?.level;
+      final after = next.value?.level;
+      if (before != null && after != null && after > before) {
+        setState(() => _celebrations++);
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(context.l10n.gamificationLevelUp('$after'))),
+        );
+      }
+    });
+    final row = _row(context);
+    return _celebrations == 0
+        ? row
+        : ConfettiBurst(key: ValueKey(_celebrations), child: row);
+  }
+
+  Widget _row(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colors = context.appColors;

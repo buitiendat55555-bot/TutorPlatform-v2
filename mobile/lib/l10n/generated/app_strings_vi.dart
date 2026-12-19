@@ -5254,4 +5254,17 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get liveQuizStampWin => 'Giỏi lắm!';
+
+  @override
+  String get liveQuizStampTop3 => 'Top 3!';
+
+  @override
+  String liveQuizTop3You(String name) {
+    return 'Bạn vào top 3! $name đứng đầu.';
+  }
+
+  @override
+  String gamificationLevelUp(String level) {
+    return 'Lên cấp $level! Giỏi lắm.';
+  }
 }

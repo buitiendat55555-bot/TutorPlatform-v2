@@ -7,6 +7,7 @@ import 'package:tutorplatform/core/format/vn_time.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/ds/celebration.dart';
+import 'package:tutorplatform/core/widgets/ds/motion.dart';
 import 'package:tutorplatform/core/widgets/ds/notebook.dart';
 import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
@@ -16,6 +17,7 @@ import 'package:tutorplatform/core/widgets/stage_switcher.dart';
 import 'package:tutorplatform/features/focus/data/focus_api.dart';
 import 'package:tutorplatform/features/focus/domain/focus.dart';
 import 'package:tutorplatform/features/focus/presentation/widgets/sapling.dart';
+import 'package:tutorplatform/features/gamification/data/gamification_api.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// `/tap-trung`: Pomodoro 25 phút — cây lớn dần theo thời gian, rời app quá
@@ -36,11 +38,24 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
     now: ref.read(focusClockProvider),
   );
 
+  var _xpRefreshed = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _controller.addListener(_refreshXpOnDone);
     unawaited(_controller.load());
+  }
+
+  /// Đợt 16: xong phiên có cộng XP ⇒ tải lại thành tích (chip cấp ở tab Tài
+  /// khoản thấy lên cấp và bắn pháo giấy).
+  void _refreshXpOnDone() {
+    final s = _controller.state;
+    if (_xpRefreshed || s.stage != FocusStage.done) return;
+    if ((s.completion?.xpAwarded ?? 0) <= 0) return;
+    _xpRefreshed = true;
+    ref.invalidate(gamificationMeProvider);
   }
 
   @override
@@ -59,7 +74,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _controller.dispose();
+    _controller
+      ..removeListener(_refreshXpOnDone)
+      ..dispose();
     super.dispose();
   }
 
@@ -255,32 +272,30 @@ class _Stats extends StatelessWidget {
     final numbers = theme.textTheme.titleLarge?.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    Widget cell(IconData icon, Color tint, String value, String label) =>
-        Expanded(
-          child: Semantics(
-            label: '$value $label',
-            excludeSemantics: true,
-            child: Column(
+    Widget cell(IconData icon, Color tint, int value, String label) => Expanded(
+      child: Semantics(
+        label: '$value $label',
+        excludeSemantics: true,
+        child: Column(
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: AppSpacing.xs,
-                  children: [
-                    Icon(icon, size: 18, color: tint),
-                    Text(value, style: numbers),
-                  ],
-                ),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.muted,
-                  ),
-                ),
+                Icon(icon, size: 18, color: tint),
+                // Đợt 16: số thống kê đếm lên.
+                CountUpText(value: value, format: (v) => '$v', style: numbers),
               ],
             ),
-          ),
-        );
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
+          ],
+        ),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -297,21 +312,21 @@ class _Stats extends StatelessWidget {
                 cell(
                   AppIcons.lightning,
                   colors.accent,
-                  '${summary.xpToday}',
+                  summary.xpToday,
                   l10n.focusStatXpToday,
                 ),
                 const VerticalDivider(width: 1),
                 cell(
                   AppIcons.fire,
                   theme.colorScheme.error,
-                  '${summary.streakDays}',
+                  summary.streakDays,
                   l10n.focusStatStreak,
                 ),
                 const VerticalDivider(width: 1),
                 cell(
                   AppIcons.plant,
                   theme.colorScheme.primary,
-                  '${summary.completedToday}',
+                  summary.completedToday,
                   l10n.focusStatToday,
                 ),
               ],
@@ -463,7 +478,10 @@ class _Growing extends StatelessWidget {
                 FocusRing(
                   progress: state.progress,
                   size: ring,
-                  child: Sapling(progress: state.progress, size: ring * 0.72),
+                  child: GrowingSapling(
+                    progress: state.progress,
+                    size: ring * 0.72,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Semantics(
