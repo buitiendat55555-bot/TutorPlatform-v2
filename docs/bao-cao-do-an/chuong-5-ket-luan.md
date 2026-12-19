@@ -18,7 +18,9 @@
 - lời giảng chép bằng Whisper ngay trong lúc dạy;
 - nút "Em chưa hiểu": trợ giảng giải thích lại dựa trên chính lời gia sư vừa nói;
 - kiểm tra nhanh do AI soạn từ lời giảng, tài liệu hoặc chữ trên bảng trắng, có bảng xếp hạng thời gian thực;
-- tóm tắt và bài ôn tự động sau buổi học.
+- tóm tắt và bài ôn tự động sau buổi học;
+- lớp mở cho khách: người xem quét mã QR để vào lớp trên trình duyệt, không cần tài khoản, chơi kiểm tra nhanh kiểu Kahoot, gửi câu hỏi ẩn danh kiểu Slido, bình chọn nhanh; màn trình chiếu cho máy chiếu hiện mã QR, bảng xếp hạng hoặc kết quả bình chọn và câu hỏi nổi bật (Đợt 16–17);
+- hoàn thiện giao diện: hướng dẫn lần đầu mở app, hiệu ứng mở khoá huy hiệu và chuỗi ngày học, ký hiệu toán trên bảng trắng, biểu đồ dòng tiền trang quản trị, hiệu ứng chuyển trang web (Đợt 17).
 
 **Về trợ giảng AI cục bộ.**
 
@@ -31,8 +33,8 @@
 
 **Về chất lượng phần mềm.**
 
-- Kiến trúc Clean Architecture, có 26 ADR ghi lại quyết định kiến trúc.
-- 5 059 test tự động và 332 ảnh golden ở lần chạy cuối Đợt 13: Unit 2092, Integration 1137, AiEval 37, mobile 1143, web 650. Thêm một kịch bản demo chạy tự động trên máy ảo bằng một lệnh, đi qua 12 bước; kịch bản này đã tìm ra 4 lỗi mà widget test bỏ sót.
+- Kiến trúc Clean Architecture, có 28 ADR ghi lại quyết định kiến trúc.
+- 5271 test tự động và 350 ảnh golden ở lần chạy cuối Đợt 17: Unit 2159, Integration 1147, AiEval 49, mobile 1226, web 690. Thêm một kịch bản demo chạy tự động trên máy ảo bằng một lệnh, đi qua 12 bước; kịch bản này đã tìm ra 4 lỗi mà widget test bỏ sót.
 - Rà soát bảo mật không còn lỗ hổng mức cao hoặc trung bình.
 - API có p95 ≤ 38,4 ms.
 - Toàn bộ chạy được bằng Docker Compose, không cần tài khoản đám mây.
@@ -44,11 +46,11 @@
 3. **Kiểm thử trên thiết bị thật còn ít.** Mới có một buổi thử (11/12), phát hiện 5 lỗi, đã sửa nhưng chưa thử lại trên máy thật. Đợt 13 bù một phần bằng kịch bản tự động và bản release chạy trên máy ảo x86_64; bản arm64 cho điện thoại mới được build, chưa chạy thử. Lớp (c) của tiêu chí offline, tắt Wi-Fi thật, chưa làm.
 4. **Khả năng mở rộng.**
    - Lớp nhóm dùng mesh nên giới hạn 5 người.
-   - Trạng thái kiểm tra nhanh, hàng đợi bài ôn và Quiz Battle nằm trong bộ nhớ, nên chỉ chạy đúng với một instance API.
+   - Trạng thái kiểm tra nhanh, hỏi đáp ẩn danh, bình chọn, hàng đợi bài ôn và Quiz Battle nằm trong bộ nhớ, nên chỉ chạy đúng với một instance API. Lời mời khách đã lưu CSDL từ Đợt 17.
    - Hàng đợi sinh AI từ chối bớt khi nhiều người hỏi cùng lúc.
-5. **Nhận dạng giọng nói.** Whisper `base` còn nghe nhầm thuật ngữ. Bảng chuẩn hoá mới phủ môn Toán.
+5. **Nhận dạng giọng nói.** Whisper large-v3-turbo với câu mồi theo môn đã giảm WER từ 58,8% xuống 7,1% trên 20 câu giọng thật, nhưng chậm (~15 s cho mỗi khúc 15 s trên GPU 4 GB) và chưa đo trên lời giảng toán thật. Bảng chuẩn hoá mới phủ môn Toán.
 6. **Triển khai.**
-   - Nhánh Đợt 1–13 chưa triển khai lên cloud.
+   - Nhánh Đợt 1–17 chưa triển khai lên cloud; migration `AddFocusSessions`, `AddMessageClientId`, `AddGuestInvites` chưa áp lên Neon.
    - Bản cloud dùng Gemini (cờ tường minh) thay cho Ollama, vì chưa có Cloudflare Tunnel.
    - Chưa khai IPN VNPay ở merchant thật.
    - CI trên GitHub tạm bị chặn vì vấn đề thanh toán của tài khoản (mục 4.6).

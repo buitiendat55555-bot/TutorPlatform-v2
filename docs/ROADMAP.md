@@ -88,3 +88,16 @@ Ghi chú **Đợt 16** (2026-12-19, nhánh `feat/lop-hoc-tuong-tac`):
 - Chưa thử trên điện thoại thật.
 
 Chi tiết ở `docs/BAO-CAO-DOT-16.md`.
+
+Ghi chú **Đợt 17** (2026-12-19, nhánh `feat/lop-hoc-tuong-tac`, hoàn thiện để bảo vệ):
+
+- **Demo chắc chắn:** `infra/scripts/demo-preflight.sh` kiểm Docker, cổng, tường lửa, IP LAN, model Ollama + Whisper large-v3-turbo rồi làm nóng AI; `--reset` cho lớp 1-1 và lớp nhóm bắt đầu sau 5 phút; 14 gia sư có ảnh đại diện.
+- **Rà giao diện app:** tour chụp 47 màn × sáng/tối trên máy ảo, hướng dẫn nhanh 3 trang lần đầu mở app, rung nhẹ nút quan trọng, sửa lỗi tìm được.
+- **Tương tác cho hội đồng:** hỏi đáp ẩn danh kiểu Slido, bình chọn nhanh, màn trình chiếu `/trinh-chieu/<mã>`, ký hiệu toán trên bảng trắng, hiệu ứng mở khoá huy hiệu + chuỗi ngày học. Khách **chưa** xem được bảng trắng.
+- **Web:** biểu đồ dòng tiền 30 ngày ở trang quản trị, hiệu ứng chuyển trang/xuất hiện so le; sửa lỗi CORS làm trang khách không nối được hub (có từ Đợt 16).
+- **Migration mới `AddGuestInvites`** (lời mời khách lưu CSDL, nạp lại khi API khởi động), **chưa áp Neon**.
+- APK `GiaSuViet-test.apk` theo IP `192.168.1.8` + `GiaSuViet-emulator.apk`; báo cáo xuất `C:\DoAn\BaoCao-GiaSuViet-v2.docx`.
+- **Test xanh:** Unit 2159, Integration 1147, AiEval 49, mobile 1226 + 350 ảnh golden, web 690.
+- Chưa thử trên điện thoại thật.
+
+Chi tiết ở `docs/BAO-CAO-DOT-17.md`.

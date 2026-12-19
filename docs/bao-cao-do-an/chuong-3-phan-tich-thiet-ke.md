@@ -29,6 +29,7 @@ Danh sách đầy đủ theo MoSCoW ở `docs/YEU-CAU.md`. Bảng dưới gom th
 | Thanh toán | VNPay sandbox và cổng giả lập, ví escrow sổ kép, giải ngân, hoàn tiền, rút tiền, mã giảm giá | Đã làm; VNPay thật chưa khai IPN |
 | Thời gian thực | Chat 1-1 (văn bản, ảnh, tệp), thông báo, bảng trắng | Đã làm |
 | Lớp học | Video 1-1; lớp nhóm tối đa 5 người; giải lao đồng bộ; cảm xúc và mức hiểu bài; lời giảng Whisper; "Em chưa hiểu"; kiểm tra nhanh; tóm tắt và bài ôn | Đã làm |
+| Lớp mở cho khách | Khách vào lớp học thử bằng mã QR, không cần tài khoản; kiểm tra nhanh kiểu Kahoot; hỏi đáp ẩn danh kiểu Slido (thả tim, gia sư đánh dấu đã trả lời hoặc ẩn); màn trình chiếu `/trinh-chieu/<mã>` cho máy chiếu | Đã làm (Đợt 16–17) |
 | Trợ giảng AI | Hỏi đáp streaming 3 chế độ; RAG có trích dẫn; quiz/flashcard/kế hoạch; gợi ý gia sư; chụp bài tập + gợi ý từng bước có máy kiểm; hỏi bằng giọng nói | Đã làm |
 | Tự học | Thẻ ôn Leitner, học tập trung 25 phút, XP, huy hiệu, Quiz Battle | Đã làm |
 | Quản trị | Duyệt gia sư, người dùng, giao dịch, khiếu nại, thống kê | Đã làm (web) |
@@ -111,7 +112,7 @@ flowchart LR
 
 ## 3.3. Thiết kế cơ sở dữ liệu
 
-CSDL có 54 bảng (kể cả bảng Identity), tạo bằng 30 migration EF Core (từ `InitialSchema` đến `AddMessageClientId`). Sơ đồ dưới chỉ giữ các thực thể của luồng đặt lịch, thanh toán, lớp học và trợ giảng. Cột lấy đúng từ các lớp trong `TutorPlatform.Domain`. ERD đầy đủ ở `docs/diagrams/erd.md`.
+CSDL có 56 bảng (kể cả bảng Identity), tạo bằng 31 migration EF Core (từ `InitialSchema` đến `AddGuestInvites`). Migration cuối (Đợt 17) chỉ thêm hai bảng `guest_invites` và `guest_invite_guests`, để lời mời khách không mất khi khởi động lại API. Sơ đồ dưới chỉ giữ các thực thể của luồng đặt lịch, thanh toán, lớp học và trợ giảng. Cột lấy đúng từ các lớp trong `TutorPlatform.Domain`. ERD đầy đủ ở `docs/diagrams/erd.md`.
 
 ```mermaid
 erDiagram
@@ -278,6 +279,8 @@ flowchart TB
 | RAG trên pgvector | Một CSDL cho quan hệ và vector, lọc quyền trong cùng câu SQL | 0013 |
 | Máy kiểm đáp án trước khi ghi "đã kiểm" | Mô hình nhỏ hay tính sai | 0024, 0025 |
 | Nhận diện "Vở ô li" | Giao diện gần gũi học sinh Việt Nam, khác biệt | 0026 |
+| Whisper large-v3-turbo + câu mồi theo môn + lọc VAD | Lời giảng chép đúng thuật ngữ, bỏ đoạn im lặng | 0027 |
+| Khách vào lớp bằng mã QR, chỉ giữ băm SHA-256 của vé | Hội đồng thử ngay trên điện thoại, không cần tài khoản; lộ CSDL không lộ vé | 0028 |
 
 ## 3.5. Sơ đồ tuần tự
 

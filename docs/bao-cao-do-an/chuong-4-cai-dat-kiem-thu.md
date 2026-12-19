@@ -66,6 +66,61 @@ Nhánh `feat/lop-hoc-tuong-tac` (Đợt 1–13) **chưa** triển khai lên clou
 
 Ảnh chế độ tối (bảng đen) dùng hậu tố `-toi-sau`. Ảnh trước/sau từng màn ở `docs/BAO-CAO-DOT-11.md` và `docs/BAO-CAO-DOT-12.md`.
 
+### 4.2.4. Lớp học mở cho khách: mã QR, hỏi đáp ẩn danh, bình chọn và màn trình chiếu (Đợt 16–17)
+
+Gia sư bấm "Mời khách (mã QR)" trong lớp. Người xem (ví dụ thành viên hội đồng) quét mã bằng điện thoại, ghi tên rồi vào trang web `/khach/<mã>`, không cần tài khoản. Khách không có camera hay micro. Khách làm được bốn việc: thả cảm xúc, trả lời kiểm tra nhanh kiểu Kahoot, gửi câu hỏi ẩn danh và bình chọn.
+
+Hỏi đáp ẩn danh hoạt động giống Slido:
+
+- Học viên (trên app) và khách (trên web) gửi câu hỏi 3–200 ký tự, cách nhau ít nhất 10 giây. Câu hỏi qua bộ lọc từ cấm.
+- Mỗi người thả tim một lần cho mỗi câu; danh sách xếp câu chưa trả lời lên trước, rồi theo số tim.
+- Chỉ gia sư được đánh dấu "đã trả lời" hoặc ẩn câu hỏi. Người xem không biết ai hỏi, chỉ thấy câu đó từ học viên hay từ khách.
+
+Bình chọn nhanh: gia sư mở một câu hỏi với 2–4 lựa chọn từ "Công cụ lớp". Học viên (app) và khách (web) chọn một đáp án và được đổi ý tới khi gia sư đóng bình chọn. Kết quả là các thanh phần trăm cập nhật theo từng phiếu; sự kiện gửi đi chỉ có số phiếu, không có ai chọn gì. Mỗi buổi có một bình chọn; mở bình chọn mới thì thay bình chọn cũ.
+
+Màn trình chiếu `/trinh-chieu/<mã>` dành cho máy chiếu. Màn này hiện mã QR và mã 6 số cỡ lớn, bảng xếp hạng kiểm tra nhanh (5 người đầu) hoặc kết quả bình chọn (cái nào mở sau thì hiện), và 5 câu hỏi nổi bật, tất cả cập nhật trực tiếp qua SignalR. Màn chỉ dùng vé "trình chiếu" chỉ đọc: không tính vào số khách, không gửi được gì vào lớp, mỗi lời mời giữ tối đa 3 vé.
+
+Từ Đợt 17, lời mời và danh sách khách lưu trong CSDL (chỉ giữ băm SHA-256 của vé). Khởi động lại API thì lời mời còn hạn được nạp lại và khách đang xem không phải quét lại.
+
+| Hỏi đáp (học viên, app) | Hỏi đáp (gia sư, app) | Trang khách (web, điện thoại) |
+|---|---|---|
+| ![](../screenshots/dot-17/02-hoi-dap-hoc-vien-sang.png) | ![](../screenshots/dot-17/02-hoi-dap-gia-su-sang.png) | ![](../screenshots/dot-17/web/khach-hoi-dap-390-sang.png) |
+
+> Hình 4.4. Hỏi đáp ẩn danh. Học viên hỏi và thả tim; gia sư có thêm nút đánh dấu đã trả lời và ẩn câu hỏi; khách hỏi từ trình duyệt điện thoại.
+
+| Màn trình chiếu (1920 × 1080) |
+|---|
+| ![](../screenshots/dot-17/web/trinh-chieu-1920-sang.png) |
+
+> Hình 4.5. Màn trình chiếu cho máy chiếu (1920 × 1080): mã QR và mã vào lớp, bảng xếp hạng kiểm tra nhanh, câu hỏi nổi bật. Ảnh chụp trên bộ demo thật; bản tối và bản màn hẹp ở `docs/screenshots/dot-17/web/`.
+
+| Bình chọn (gia sư, app) | Bình chọn (học viên, app) | Khách chọn (web) |
+|---|---|---|
+| ![](../screenshots/dot-17/03-binh-chon-gia-su-sang.png) | ![](../screenshots/dot-17/03-binh-chon-hoc-vien-sang.png) | ![](../screenshots/dot-17/web/khach-binh-chon-390-sang.png) |
+
+> Hình 4.6. Bình chọn nhanh. Gia sư xem kết quả, đóng hoặc mở bình chọn mới; học viên thấy dấu ở lựa chọn của mình; khách chọn trên trình duyệt điện thoại. Kết quả hiện cùng lúc trên màn trình chiếu.
+
+Lần đầu mở app có hướng dẫn nhanh 3 trang (Đợt 17); các nút quan trọng (vào lớp, gửi câu hỏi, nộp câu trả lời) rung nhẹ khi bấm.
+
+### 4.2.5. Hoàn thiện giao diện Đợt 17
+
+- **Mở khoá huy hiệu và chuỗi ngày học (app):** huy hiệu vừa đạt hiện một lần trong hộp chúc mừng, kèm huy chương bật lên, vòng sáng và pháo giấy. Lần đầu mở màn Thành tích, app chỉ ghi nhớ huy hiệu đã có để không chúc mừng huy hiệu cũ. Khi phiên học tập trung làm chuỗi ngày tăng, ngọn lửa "mở khoá" hiện ra; các mốc 3/7/14/21/30/50/100 ngày có thêm chữ "Mốc mới!". Mọi hiệu ứng tắt khi máy bật giảm chuyển động.
+- **Ký hiệu toán trên bảng trắng (app):** hộp nhập chữ có 20 ký hiệu chèn tại con trỏ (², √, Δ, ≥, π, x₁…). Gõ `x^2` thì lên bảng thành `x²`, gõ `x1` thì thành `x₁`. Chữ vẫn là Unicode nên hai bên đồng bộ như cũ, không đổi giao thức bảng trắng.
+- **Trang quản trị (web):** biểu đồ cột dòng tiền 30 ngày, chọn được tiền vào cổng, đã giải ngân hoặc phí nền tảng. Biểu đồ có tooltip khi trỏ chuột hoặc Tab và có bảng thay thế cho trình đọc màn hình. Số liệu lấy từ sổ cái kép (`GET /api/admin/finance/trend`), gom theo ngày giờ Việt Nam; test tích hợp kiểm tổng các ngày bằng số tổng hợp.
+- **Chuyển trang (web):** nội dung hiện dần khi đổi trang, danh sách gia sư xuất hiện so le; hiệu ứng không gắn lại component nên không mất dữ liệu đang nhập.
+
+| Huy hiệu mới (app) | Chuỗi 7 ngày (app) | Ký hiệu toán (app) |
+|---|---|---|
+| ![](../screenshots/dot-17/04-huy-hieu-moi-sang.png) | ![](../screenshots/dot-17/05-chuoi-ngay-sang.png) | ![](../screenshots/dot-17/06-ky-hieu-toan-sang.png) |
+
+> Hình 4.7. Hiệu ứng mở khoá huy hiệu, chuỗi ngày học lên mốc 7 ngày, và hộp chèn ký hiệu toán của bảng trắng.
+
+| Biểu đồ dòng tiền (quản trị, 1440 px) |
+|---|
+| ![](../screenshots/dot-17/web/quan-tri-bieu-do-1440-sang.png) |
+
+> Hình 4.8. Trang tổng quan quản trị với biểu đồ dòng tiền 30 ngày, chụp trên bộ demo thật.
+
 ## 4.3. Kiểm thử phần mềm
 
 ### 4.3.1. Chiến lược
@@ -93,6 +148,9 @@ Quy tắc dự án: mỗi tính năng có test; mỗi lỗi sửa có test tái 
 | Đợt 12 | **2092** | **1137** | **37** | **1125 + 332** | **650** |
 | Đợt 13 | **2092** | **1137** | **37** | **1143 + 332** (+ 1 kịch bản trên máy ảo) | **650** |
 | Đợt 14 | 2092¹ | 1137¹ | 37¹ | **1173** + 332¹ | **651** |
+| Đợt 15 | **2118** | 1137 | **49** | **1176** + 332 | 651 |
+| Đợt 16 | **2133** | **1143** | 49 | **1201** + 334 | **671** |
+| Đợt 17 | **2159** | **1147** | 49 | **1226** + 350 | **690** |
 
 ¹ Đợt 14 không sửa backend và giao diện mobile nên không chạy lại backend và ảnh golden; số giữ từ Đợt 13. Mobile tăng 30 test nhờ đợt tăng độ phủ: phủ dòng của `lib` từ 89,5% lên 90,2%, nhóm tệp sửa ở Đợt 10–13 từ 89,9% lên 91,2% (`docs/BAO-CAO-DOT-14.md`).
 
@@ -226,7 +284,7 @@ Ngoài ra có `deploy.yml` (triển khai Render và Cloudflare Pages) và `relea
 1. TTFT < 3 s chưa đạt với 7B trên GPU 4 GB (4,6 s).
 2. "Em chưa hiểu" với 3B đạt 0,78, dưới ngưỡng 0,80. Gợi ý bài lời văn ở chế độ nhanh 3B chỉ đúng 9–10/15, đổi lại nhanh.
 3. Chưa thử lại trên điện thoại thật sau Đợt 10. Lần thử thật duy nhất (11/12) phát hiện 5 lỗi, đã sửa.
-4. Trạng thái tạm (kiểm tra nhanh, hàng đợi bài ôn, Quiz Battle) nằm trong bộ nhớ, nên chỉ đúng với một instance API.
+4. Trạng thái tạm (kiểm tra nhanh, hỏi đáp ẩn danh, hàng đợi bài ôn, Quiz Battle) nằm trong bộ nhớ, nên chỉ đúng với một instance API và mất khi khởi động lại. Riêng lời mời khách đã lưu CSDL (Đợt 17).
 5. Lớp nhóm dùng mesh, không mở rộng quá 5 người.
-6. Whisper `base` còn nghe nhầm. Bảng chuẩn hoá thuật ngữ mới phủ môn Toán.
+6. Whisper: từ Đợt 15 dùng large-v3-turbo + câu mồi theo môn, WER trên 20 câu giọng thật (FLEURS) giảm 58,8% → 7,1%; đổi lại mỗi khúc 15 s cần ~15 s để chép. Chưa đo trên lời giảng toán thật. Bảng chuẩn hoá thuật ngữ mới phủ môn Toán.
 7. Bản cloud: Render Free ngủ sau 15 phút; chưa khai IPN VNPay thật; chưa có Cloudflare Tunnel tới Ollama.

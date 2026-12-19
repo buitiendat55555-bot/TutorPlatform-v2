@@ -80,8 +80,8 @@ void main() {
     expect(find.text('Lên bảng: x² = 4 ⇒ x = 2'), findsOneWidget);
 
     // Đặt con trỏ ngay sau "x = " rồi chèn "±".
-    final controller = tester.widget<TextField>(field).controller!;
-    controller.selection = const TextSelection.collapsed(offset: 14);
+    final controller = tester.widget<TextField>(field).controller!
+      ..selection = const TextSelection.collapsed(offset: 14);
     await tester.tap(find.bySemanticsLabel('Chèn ±'));
     await tester.pump();
     expect(controller.text, 'x^2 = 4 ⇒ x = ±2');

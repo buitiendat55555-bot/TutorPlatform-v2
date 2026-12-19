@@ -8,7 +8,6 @@ import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
 import '../support/classroom_harness.dart';
 import '../support/fake_ai.dart';
 import '../support/fake_http.dart';
-import '../support/fixtures.dart';
 import '../support/focus_fixtures.dart';
 import '../support/fonts.dart';
 import '../support/pump_app.dart';

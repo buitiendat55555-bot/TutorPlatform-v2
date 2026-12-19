@@ -58,6 +58,15 @@ Năm công cụ trong lớp:
 
 Hết buổi, hệ thống tự tạo tóm tắt và bài ôn (8 thẻ + 4 câu).
 
+**Lớp mở cho hội đồng (Đợt 16–17).** Người xem quét mã QR trên máy chiếu là vào lớp trên trình duyệt, không cần tài khoản, chỉ có quyền xem:
+
+- chơi kiểm tra nhanh kiểu Kahoot;
+- gửi câu hỏi ẩn danh và thả tim kiểu Slido; gia sư đánh dấu đã trả lời hoặc ẩn;
+- bình chọn nhanh 2–4 lựa chọn, thanh phần trăm nhích theo từng phiếu;
+- màn trình chiếu `/trinh-chieu/<mã>` hiện mã QR, bảng xếp hạng hoặc kết quả bình chọn và câu hỏi nổi bật, cập nhật trực tiếp.
+
+- **Hình gợi ý:** `docs/screenshots/dot-17/web/trinh-chieu-1920-sang.png` cạnh `docs/screenshots/dot-17/02-hoi-dap-gia-su-sang.png`.
+
 - **Hình gợi ý:** ảnh lớp nhóm (`gs-10-lop-nhom-trong-phong-sang-sau.png`) cạnh ảnh golden kiểm tra nhanh, kèm sơ đồ tuần tự rút gọn (mục 3.5.1).
 
 ## Slide 6. "Máy tính kiểm, mô hình không tự tính"
@@ -80,12 +89,13 @@ Theo `docs/KICH-BAN-DEMO-HOI-DONG.md`:
 1. Đăng nhập học viên.
 2. Gợi ý gia sư bằng câu tự nhiên.
 3. Vào lớp nhóm: gia sư ghi lời giảng, học viên bấm "Em chưa hiểu".
-4. Kiểm tra nhanh.
+4. Kiểm tra nhanh: mời hội đồng quét mã QR trên màn trình chiếu, cùng chơi, gửi câu hỏi ẩn danh và bình chọn (mục 3b của kịch bản).
 5. Chụp bài.
 6. Bài ôn và học tập trung.
 
 Phương án dự phòng khi mạng hoặc AI chậm:
 
+- chạy `infra/scripts/demo-preflight.sh` trước giờ bảo vệ: kiểm tra Docker, cổng, tường lửa, IP LAN, model, rồi làm nóng AI để lần gọi đầu không chậm;
 - chế độ `--fast` (3B);
 - video quay sẵn **[Nhóm bổ sung]**;
 - kịch bản tự động `mobile/scripts/demo-e2e.sh` để chứng minh luồng chạy.
@@ -114,21 +124,22 @@ Phương án dự phòng khi mạng hoặc AI chậm:
 
 ## Slide 11. Kiểm thử
 
-Số liệu lần chạy cuối Đợt 13:
+Số liệu lần chạy cuối Đợt 17:
 
 | Bộ test | Số lượng |
 |---|---|
-| Unit | 2092 |
-| Integration (PostgreSQL thật) | 1137 |
-| AiEval | 37 |
-| Mobile | 1143 + 332 ảnh golden |
-| Kịch bản demo trên máy ảo (integration_test) | 12 bước, xanh |
-| Web | 650 |
+| Unit | 2159 |
+| Integration (PostgreSQL thật) | 1147 |
+| AiEval | 49 |
+| Mobile | 1226 + 350 ảnh golden |
+| Kịch bản demo trên máy ảo (integration_test) | 12 bước, xanh (Đợt 13) |
+| Web | 690 |
 
 - Kịch bản demo chạy tự động trên máy ảo (Đợt 13) tìm ra 4 lỗi thật mà widget test không bắt được (WebView thanh toán ×2, icon app, màn đỏ khi thêm chữ lên bảng); cả 4 đã sửa và có test.
 - APK cho điện thoại arm64: 109,7 MB → 19,6 MB (tách ABI, R8, nén thư viện native).
 - API p95 ≤ 38,4 ms (mục tiêu < 300 ms).
-- **Hình gợi ý:** biểu đồ số test tăng qua các đợt (Đợt 5 → 12) và một ảnh golden sáng/tối.
+- Chạy thử trên bộ demo thật ở Đợt 17 tìm ra lỗi trang khách không nối được hub vì CORS (trình duyệt gửi cookie, API không cho), đã sửa và có test.
+- **Hình gợi ý:** biểu đồ số test tăng qua các đợt (Đợt 5 → 17) và một ảnh golden sáng/tối.
 
 ## Slide 12. Bảo mật và riêng tư
 
