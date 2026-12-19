@@ -106,7 +106,9 @@ const defaultFactory: GuestHubFactory = (url) => {
   const pending: ((c: HubConnectionLike) => void)[] = []
   const load = import('@microsoft/signalr').then(({ HubConnectionBuilder, LogLevel }) => {
     real = new HubConnectionBuilder()
-      .withUrl(url)
+      // Khách xác thực bằng token trên URL, không dùng cookie. API không bật AllowCredentials
+      // nên để mặc định (true) thì trình duyệt chặn negotiate vì CORS (lỗi thật Đợt 16, tìm ra Đợt 17).
+      .withUrl(url, { withCredentials: false })
       .withAutomaticReconnect([0, 2000, 5000, 10000, 20000])
       .configureLogging(LogLevel.Warning)
       .build() as unknown as HubConnectionLike

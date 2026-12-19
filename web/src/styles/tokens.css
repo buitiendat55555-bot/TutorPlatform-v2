@@ -202,4 +202,14 @@
   --text-3xl--line-height: 1.15;
   --text-4xl: 3rem;
   --text-4xl--line-height: 1.15;
+  /* Đợt 17: số lớn (đếm ngược, mã vào lớp trên máy chiếu, tiêu đề blog) — trước đây thiếu nên text-6xl/7xl/8xl
+     không sinh CSS và số hiện cỡ chữ thường. */
+  --text-5xl: 3.75rem;
+  --text-5xl--line-height: 1.1;
+  --text-6xl: 4.5rem;
+  --text-6xl--line-height: 1;
+  --text-7xl: 5.5rem;
+  --text-7xl--line-height: 1;
+  --text-8xl: 6.5rem;
+  --text-8xl--line-height: 1;
 }

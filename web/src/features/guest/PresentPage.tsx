@@ -33,7 +33,7 @@ function Panel({
     <section
       aria-label={title}
       className={cn(
-        'flex min-h-0 flex-col gap-4 rounded-[22px] border-2 border-b-[6px] border-border bg-surface p-6',
+        'flex min-h-0 min-w-0 flex-col gap-4 rounded-[22px] border-2 border-b-[6px] border-border bg-surface p-4 sm:p-6',
         className,
       )}
     >
@@ -91,10 +91,10 @@ function Stage({ presenter, onExpired }: { presenter: GuestPresenter; onExpired:
 
   return (
     <div className="flex min-h-dvh flex-col bg-background bg-ruled">
-      <header className="flex items-center gap-4 border-b-2 border-margin-line bg-surface px-8 py-4">
+      <header className="flex items-center gap-3 border-b-2 border-margin-line bg-surface px-4 py-3 sm:gap-4 sm:px-8 sm:py-4">
         <BrandMark size={44} />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-3xl font-extrabold text-foreground">{title}</h1>
+          <h1 className="truncate font-display text-2xl sm:text-3xl font-extrabold text-foreground">{title}</h1>
           <p className="truncate text-lg text-muted-foreground">
             {format(strings.guest.room.tutor, { name: tutor })}
           </p>
@@ -127,32 +127,32 @@ function Stage({ presenter, onExpired }: { presenter: GuestPresenter; onExpired:
         </Button>
       </header>
 
-      <main className="grid flex-1 gap-6 p-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)_minmax(0,1fr)]">
+      <main className="grid flex-1 grid-cols-1 gap-4 p-4 sm:gap-6 sm:p-8 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)_minmax(0,1fr)]">
         <section
           aria-label={t.scan}
-          className="flex flex-col items-center gap-5 rounded-[22px] border-2 border-b-[6px] border-primary bg-surface p-6 text-center"
+          className="flex min-w-0 flex-col items-center gap-5 rounded-[22px] border-2 border-b-[6px] border-primary bg-surface p-4 text-center sm:p-6"
         >
           <p className="font-hand text-3xl text-primary">{t.scan}</p>
           <div className="rounded-2xl bg-white p-4">
             <QRCodeSVG
               value={joinUrl}
-              size={300}
+              size={380}
               level="M"
               marginSize={2}
               title={joinUrl}
-              className="h-auto w-full max-w-[300px]"
+              className="h-auto w-full max-w-[380px]"
             />
           </div>
           <div>
             <p className="text-lg text-muted-foreground">{t.code}</p>
             <p
               data-testid="present-code"
-              className="text-7xl font-display font-extrabold tracking-[0.15em] text-foreground tabular-nums"
+              className="text-6xl xl:text-7xl font-display font-extrabold tracking-[0.12em] text-foreground tabular-nums"
             >
               {presenter.code}
             </p>
           </div>
-          <p className="text-base break-all text-muted-foreground">
+          <p className="text-base [overflow-wrap:anywhere] text-muted-foreground">
             {format(t.orOpen, { url: joinUrl.replace(/\/khach\/\d+$/, '/khach') })}
           </p>
           <p className="mt-auto text-base text-muted-foreground tabular-nums">

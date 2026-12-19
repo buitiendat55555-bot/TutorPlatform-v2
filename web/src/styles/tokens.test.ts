@@ -169,3 +169,11 @@ describe('tokens.css — quy ước tên shadcn/ui', () => {
     }
   })
 })
+
+describe('thang cỡ chữ (Đợt 17)', () => {
+  it('có đủ bậc tới 8xl — lớp text-6xl/7xl/8xl đang được dùng cho số lớn', () => {
+    for (const step of ['5xl', '6xl', '7xl', '8xl']) {
+      expect(tokensCss).toMatch(new RegExp(`--text-${step}:\\s*[\\d.]+rem`))
+    }
+  })
+})
