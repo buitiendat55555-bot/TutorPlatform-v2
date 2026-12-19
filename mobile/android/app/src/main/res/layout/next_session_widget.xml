@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget "Buổi học tới": nền giấy ngà, viền 1px, chữ theo token ui-design-system. -->
+<!-- Widget "Buổi học tới": nền giấy ngà, viền 1px, chữ theo token ui-design-system.
+     Đợt 19: mặc định cao 2 ô (110dp) — 1 ô (~80dp) cắt mất dòng giờ học. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -7,7 +8,7 @@
     android:background="@drawable/next_session_widget_bg"
     android:orientation="vertical"
     android:gravity="center_vertical"
-    android:padding="16dp">
+    android:padding="14dp">
 
     <!-- Đợt 16: logo vở mở + bóng nói cạnh tiêu đề để nhận ra app trên màn hình chính. -->
     <LinearLayout

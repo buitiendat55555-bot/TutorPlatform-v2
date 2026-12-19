@@ -21,6 +21,24 @@ final rootMessengerKeyProvider = Provider<GlobalKey<ScaffoldMessengerState>>(
   (ref) => GlobalKey<ScaffoldMessengerState>(),
 );
 
+/// Snackbar báo có thông báo mới, tự ẩn sau 5 giây kể cả khi có nút "Xem".
+///
+/// Đợt 19: Flutter giữ mãi snackbar có nút (`persist` mặc định `true` khi có
+/// `action`) ⇒ "Bài ôn đã sẵn sàng · Xem" nằm đè nút "Gợi ý tiếp" ở đáy màn
+/// chụp bài tập tới khi người dùng bấm "Xem".
+SnackBar notificationSnackBar({
+  required String title,
+  required String viewLabel,
+  VoidCallback? onView,
+}) => SnackBar(
+  content: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+  duration: const Duration(seconds: 5),
+  persist: false,
+  action: onView == null
+      ? null
+      : SnackBarAction(label: viewLabel, onPressed: onView),
+);
+
 /// Ngắt hub sau chừng này khi app ở nền (Android giết socket nền, tiết kiệm
 /// pin); quay lại thì nối lại + tải lại.
 final hubPauseDelayProvider = Provider<Duration>(
@@ -125,22 +143,19 @@ class _RealtimeGateState extends ConsumerState<RealtimeGate>
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(n.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-          duration: const Duration(seconds: 5),
-          action: target == null
+        notificationSnackBar(
+          title: n.title,
+          viewLabel: l10n.notificationsView,
+          onView: target == null
               ? null
-              : SnackBarAction(
-                  label: l10n.notificationsView,
-                  onPressed: () {
-                    unawaited(
-                      ref.read(notificationsProvider.notifier).markRead(n.id),
-                    );
-                    unawaited(
-                      openLocation<void>(ref.read(routerProvider), target),
-                    );
-                  },
-                ),
+              : () {
+                  unawaited(
+                    ref.read(notificationsProvider.notifier).markRead(n.id),
+                  );
+                  unawaited(
+                    openLocation<void>(ref.read(routerProvider), target),
+                  );
+                },
         ),
       );
   }
