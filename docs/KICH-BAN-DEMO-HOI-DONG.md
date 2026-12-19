@@ -45,6 +45,28 @@ Thiết bị: **Máy ảo Android trên laptop** (app, đăng nhập **gia sư c
 
 **Nói:** "Âm thanh không lưu, chỉ lưu chữ; Whisper chạy trên máy."
 
+## 3b. Mời hội đồng vào lớp bằng mã QR + kiểm tra nhanh kiểu Kahoot — 3 phút (Đợt 16)
+Hội đồng **tự cầm điện thoại** tham gia, không cần tài khoản, không cài app (chỉ mở trình duyệt). Cần stack chạy với `--lan` (in ra dòng `Khách (QR): http://<IP LAN>:5174/khach/<mã>`) và Windows Firewall mở cổng web **5174** + API **5081** (mạng Private). Thiết kế, giới hạn và bảo mật: ADR 0028.
+
+1. Máy ảo (cô Lan, đang trong lớp nhóm) → **Công cụ lớp** → **"Mời khách (mã QR)"** → hiện mã QR trên thẻ giấy trắng (quét được cả ở chế độ tối), mã 6 số (ví dụ `482 913`), giờ hết hạn (mặc định 30 phút, không quá giờ đóng phòng), tối đa 10 khách.
+2. **Nói:** "Mời thầy cô quét mã." Hội đồng quét QR bằng camera điện thoại → trang `/khach/<mã>` mở sẵn mã → ghi tên (ví dụ *"Thầy Hùng"*) → **Vào lớp**. Không quét được: mở `http://<IP LAN>:5174/khach` rồi gõ 6 số.
+3. Bảng mời trên máy ảo tự cập nhật **"n/10 khách đã vào"** kèm tên (mỗi 5 giây).
+4. Khách bấm **"Đã hiểu"** / **"Chậm lại"** → máy cô Lan hiện thông báo ngắn *"Thầy Hùng (khách): Chậm lại"*.
+5. Công cụ lớp → **Kiểm tra nhanh** → AI soạn câu từ lời giảng (hoặc chờ ~1 phút với 7B; `--fast` không ảnh hưởng bước này):
+   - Điện thoại khách: **đếm ngược 5 giây** → câu hỏi + thanh thời gian 20 giây → 4 ô A/B/C/D (mỗi ô một hình ●■▲◆, không chỉ dựa vào màu).
+   - **Điểm theo tốc độ**: đúng được 100 + tối đa 50 điểm thưởng, trả lời càng nhanh càng nhiều; sai 0 điểm.
+   - Hết giờ: hiện đáp án đúng + giải thích, **bảng xếp hạng trực tiếp** chung học viên và khách (tên khách có đuôi "(khách)").
+   - Kết thúc: ai trong **top 3** thấy con dấu **"Top 3!"** + pháo giấy (trên web và trên app). Máy bật "giảm chuyển động" thì không có pháo giấy.
+6. Kết thúc: **"Kết thúc mời"** trên bảng mời → điện thoại khách báo lớp đã kết thúc; mã cũ không dùng lại được.
+
+**Nói:** "Khách chỉ xem thông tin lớp, thả cảm xúc và trả lời kiểm tra nhanh — không có camera, micro, chat hay lời giảng; token khách không mở được bất kỳ API nào khác (có test bảo mật)."
+
+| Sự cố | Xử lý |
+|---|---|
+| Điện thoại khách không mở được trang | Kiểm tra cùng Wi-Fi, Firewall mở 5174 + 5081; mạng hội trường chặn thiết bị nhìn nhau ⇒ bật hotspot điện thoại, chạy lại `demo-local.sh --lan` |
+| "Lớp đã đủ khách" | Mặc định 10 khách; bấm **Đổi mã** không tăng giới hạn — nhờ người đã xong bấm Rời lớp, hoặc demo với ít người hơn |
+| "Mã đã hết hạn" | Bấm **Đổi mã** để lấy mã mới (QR mới) |
+
 ## 4. Sau buổi học: bài ôn từ chính buổi học — 3 phút
 **Bấm (điện thoại, đăng xuất rồi đăng nhập Minh Anh):** Lịch học → buổi **Toán với cô Lan (đã hoàn thành)** → "Tạo bài ôn từ buổi này".
 - Màn hiện **từng bước thật**: đọc lời giảng ✓ → soạn thẻ (đang làm) → soạn quiz.
@@ -88,6 +110,8 @@ Trợ giảng → micro → hỏi *"đạo hàm của x bình phương là gì"*
 | Hồ sơ gia sư, đặt lịch | <img src="screenshots/dot-12/may-ao/hs-16-ho-so-gia-su-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-18-dat-lich-sang-sau.png" width="150"> |
 | 3. Lớp nhóm: sảnh, trong phòng, công cụ lớp | <img src="screenshots/dot-12/may-ao/gs-09-sanh-phong-hoc-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/gs-10-lop-nhom-trong-phong-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/gs-12-cong-cu-lop-sang-sau.png" width="150"> |
 | 3. Giải lao, lời giảng, kiểm tra nhanh (golden 360dp) | <img src="screenshots/dot-12/sau/15b-phong-hoc-giai-lao-sang.png" width="150"> <img src="screenshots/dot-12/sau/16-phong-hoc-loi-giang-sang.png" width="150"> <img src="screenshots/dot-12/sau/17-kiem-tra-nhanh-sang.png" width="150"> |
+| 3b. Mời khách (app gia sư, Đợt 16) | <img src="screenshots/dot-16/20-moi-khach-qr-sang.png" width="150"> <img src="screenshots/dot-16/20-moi-khach-qr-toi.png" width="150"> |
+| 3b. Khách trên điện thoại: nhập tên, đếm ngược, trả lời, đáp án, top 3 | <img src="screenshots/dot-16/10-khach-nhap-ten-dt-sang.png" width="120"> <img src="screenshots/dot-16/12-khach-dem-nguoc-dt-sang.png" width="120"> <img src="screenshots/dot-16/13-khach-tra-loi-dt-toi.png" width="120"> <img src="screenshots/dot-16/14-khach-xem-dap-an-dt-toi.png" width="120"> <img src="screenshots/dot-16/15-khach-top3-phao-giay-dt-sang.png" width="120"> |
 | 4. Bài ôn từ buổi học, thẻ ôn, quiz | <img src="screenshots/dot-12/may-ao/hs-07-bai-on-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-10-the-on-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-11-bai-on-quiz-sang-sau.png" width="150"> |
 | 5–6. Hội thoại trợ giảng, học tập trung | <img src="screenshots/dot-12/may-ao/hs-15-tro-giang-hoi-thoai-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-13-tap-trung-sang-sau.png" width="150"> |
 

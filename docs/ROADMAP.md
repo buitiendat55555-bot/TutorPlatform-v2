@@ -76,3 +76,15 @@ Ghi chú **Đợt 15** (2026-12-14, nhánh `feat/lop-hoc-tuong-tac`):
 - Chưa thử trên điện thoại thật.
 
 Chi tiết ở `docs/BAO-CAO-DOT-15.md`.
+
+Ghi chú **Đợt 16** (2026-12-19, nhánh `feat/lop-hoc-tuong-tac`):
+
+- `--fast` không còn ép Whisper về base; demo dùng large-v3-turbo, chỉ `--fast-speech` dùng base.
+- **Logo mới** (vở mở + bóng nói trợ giảng AI, chọn 1 trong 3 phương án ở `docs/brand/logo-options.html`): icon Android adaptive + monochrome, màn khởi động, favicon/logo web, widget.
+- **Hiệu ứng** (flutter_animate, lottie, confetti, animations): chuyển màn, thẻ so le, shimmer, số đếm chạy, pháo giấy (quiz, tập trung, lên cấp, top 3), cây đung đưa; tắt khi giảm chuyển động. Khởi động nguội trung vị 1246 → 1210 ms.
+- **Khách vào lớp bằng mã QR** (web `/khach/:code`, không tài khoản, chỉ xem/thả cảm xúc/trả lời kiểm tra nhanh, giới hạn thời gian + số khách, test bảo mật; ADR 0028) và **kiểm tra nhanh kiểu Kahoot** cho cả khách trên web. Sửa 1 lỗi thật: ảnh chụp kiểm tra nhanh cũ làm bài đã dừng chạy lại (web + app).
+- `demo-local.sh --lan` mở cả web cho khách quét QR; kịch bản demo có mục 3b.
+- Không có migration mới. Test xanh: Unit 2133, Integration 1143, AiEval 49, mobile 1201 + 334 ảnh golden, web 671.
+- Chưa thử trên điện thoại thật.
+
+Chi tiết ở `docs/BAO-CAO-DOT-16.md`.

@@ -10,7 +10,7 @@
 #   infra/scripts/demo-local.sh --down          # dừng và gỡ container app (giữ dữ liệu)
 #   infra/scripts/demo-local.sh --start-in 16   # (kèm --reset) lớp nhóm demo bắt đầu đúng 16 phút nữa, buổi 1-1 ở mốc
 #                                               # :00/:30 đầu tiên sau >= 16 phút (quy tắc đặt lịch bội 30 phút)
-#   infra/scripts/demo-local.sh --lan           # mở API cho điện thoại cùng Wi-Fi (0.0.0.0:5081), in IP LAN
+#   infra/scripts/demo-local.sh --lan           # mở API + web cho điện thoại cùng Wi-Fi (0.0.0.0:5081, :5174 cho khách quét QR), in IP LAN
 #   infra/scripts/demo-local.sh --fast-hints    # gợi ý bài tập chụp ảnh dùng qwen2.5:3b-instruct (nhanh, dễ sai bước hơn)
 #   infra/scripts/demo-local.sh --fast-review   # "Tạo bài ôn từ buổi này" dùng qwen2.5:3b-instruct (nhanh hơn, thẻ/câu hỏi kém hơn)
 #   infra/scripts/demo-local.sh --short-focus   # chế độ tập trung 60 giây thay vì 25 phút (chỉ để quay demo)
@@ -235,8 +235,9 @@ if [[ "$do_lan" == true ]]; then
   if [[ -z "$lan_ip" ]]; then
     echo "Không tự tìm được IP LAN; đặt LAN_IP=192.168.x.y rồi chạy lại." >&2; exit 1
   fi
-  export API_BIND=0.0.0.0 APP_PUBLIC_HOST="$lan_ip"
+  export API_BIND=0.0.0.0 WEB_BIND=0.0.0.0 APP_PUBLIC_HOST="$lan_ip"
   echo "API mở cho mạng LAN: http://$lan_ip:$api_port (cần mở cổng $api_port trên Windows Firewall, mạng Private)."
+  echo "Web mở cho mạng LAN: http://$lan_ip:$web_port — khách quét mã QR \"Mời khách\" vào /khach/<mã> (mở cổng $web_port trên Firewall)."
   # #16 Kiểm tra toàn bộ (Đợt 9): stack demo có tài khoản mẫu + cổng thanh toán giả lập.
   echo "CẢNH BÁO: mọi máy cùng mạng gọi được API demo (tài khoản mẫu, thanh toán giả lập). Chỉ dùng --lan ở mạng tin cậy (Wi-Fi nhà/điểm phát của bạn), tắt bằng --down sau buổi demo." >&2
 fi
@@ -278,7 +279,10 @@ say "SẴN SÀNG"
 echo "Web:      http://localhost:$web_port"
 echo "API:      http://localhost:$api_port   (health: /health)"
 echo "Mailpit:  http://localhost:$MAILPIT_UI_PORT        (email xác nhận/quên mật khẩu)"
-if [[ -n "$lan_ip" ]]; then echo "Điện thoại: APK trỏ http://$lan_ip:$api_port (cùng Wi-Fi với máy này)"; fi
+if [[ -n "$lan_ip" ]]; then
+  echo "Điện thoại: APK trỏ http://$lan_ip:$api_port (cùng Wi-Fi với máy này)"
+  echo "Khách (QR): http://$lan_ip:$web_port/khach/<mã 6 số>"
+fi
 echo "Admin:    admin@tutorplatform.local"
 echo "Học viên: minhanh.nguyen@demo.tutorplatform.local, giabao.tran@demo.tutorplatform.local, khanhlinh.le@demo.tutorplatform.local"
 echo "Gia sư:   lan.nguyen@demo.tutorplatform.local, quan.tran@demo.tutorplatform.local, phuc.le@demo.tutorplatform.local ..."
