@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { apiOrigins, buildCsp, buildPagesHeaders, PAGES_LINE_LIMIT } from './pagesHeaders.ts'
+import {
+  apiOrigins,
+  buildCsp,
+  buildPagesHeaders,
+  isLanHostTemplate,
+  PAGES_LINE_LIMIT,
+} from './pagesHeaders.ts'
 
 const directive = (csp: string, name: string) =>
   csp
@@ -99,5 +105,13 @@ describe('CSP cho đăng nhập Google (GIS)', () => {
     expect(buildPagesHeaders(options)).toContain(
       'Cross-Origin-Opener-Policy: same-origin-allow-popups',
     )
+  })
+})
+
+describe('isLanHostTemplate (Đợt 17)', () => {
+  it('nhận URL mẫu {host} của stack demo LAN, không nhận URL thật', () => {
+    expect(isLanHostTemplate('http://{host}:5081')).toBe(true)
+    expect(isLanHostTemplate('https://api.example.com')).toBe(false)
+    expect(isLanHostTemplate('http://localhost:5080')).toBe(false)
   })
 })

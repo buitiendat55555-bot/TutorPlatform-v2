@@ -3,13 +3,14 @@
 # web (nginx trong Docker), kiểm Ollama + model, dữ liệu demo (seed tự chạy lúc API khởi động).
 #
 #   infra/scripts/demo-local.sh                 # dựng (build lại image nếu mã đổi) rồi chờ sẵn sàng
-#   infra/scripts/demo-local.sh --reset         # XOÁ dữ liệu của stack demo (project tpdemo), seed lại dữ liệu mới
+#   infra/scripts/demo-local.sh --reset         # XOÁ dữ liệu của stack demo (project tpdemo), seed lại dữ liệu mới;
+#                                               # Đợt 17: mặc định lớp nhóm + buổi 1-1 bắt đầu sau 5 phút (đổi bằng --start-in)
 #   infra/scripts/demo-local.sh --pull-models   # tải model Ollama còn thiếu (qwen2.5:7b-instruct, nomic-embed-text; kèm 3B nếu --fast-hints)
 #   infra/scripts/demo-local.sh --show-passwords# in thông tin đăng nhập admin/demo (mặc định KHÔNG in)
 #   infra/scripts/demo-local.sh --no-build      # dùng image cũ, không build lại
 #   infra/scripts/demo-local.sh --down          # dừng và gỡ container app (giữ dữ liệu)
-#   infra/scripts/demo-local.sh --start-in 16   # (kèm --reset) lớp nhóm demo bắt đầu đúng 16 phút nữa, buổi 1-1 ở mốc
-#                                               # :00/:30 đầu tiên sau >= 16 phút (quy tắc đặt lịch bội 30 phút)
+#   infra/scripts/demo-local.sh --start-in 16   # (kèm --reset) lớp nhóm demo và buổi 1-1 bắt đầu đúng 16 phút nữa
+#                                               # (Đợt 17: buổi 1-1 không còn làm tròn lên mốc :00/:30)
 #   infra/scripts/demo-local.sh --lan           # mở API + web cho điện thoại cùng Wi-Fi (0.0.0.0:5081, :5174 cho khách quét QR), in IP LAN
 #   infra/scripts/demo-local.sh --fast-hints    # gợi ý bài tập chụp ảnh dùng qwen2.5:3b-instruct (nhanh, dễ sai bước hơn)
 #   infra/scripts/demo-local.sh --fast-review   # "Tạo bài ôn từ buổi này" dùng qwen2.5:3b-instruct (nhanh hơn, thẻ/câu hỏi kém hơn)
@@ -219,9 +220,11 @@ if [[ "$short_focus" == true ]]; then
   echo "Chế độ tập trung: DEMO 60 giây (app ghi \"Bắt đầu 1 phút\"). Tắt: chạy lại không có --short-focus."
 fi
 
+# Đợt 17: --reset không kèm --start-in => cả lớp nhóm lẫn buổi 1-1 bắt đầu sau 5 phút (phòng mở ngay vì mở trước 15 phút).
+if [[ "$do_reset" == true && -z "$start_in" ]]; then start_in=5; fi
 export APP_SEED_SOON_MINUTES="$start_in"
 if [[ -n "$start_in" ]]; then
-  echo "Lớp nhóm demo bắt đầu sau $start_in phút; buổi 1-1 ở mốc :00/:30 đầu tiên sau >= $start_in phút."
+  echo "Lớp nhóm demo và buổi 1-1 (thầy Huy - Minh Anh) bắt đầu sau $start_in phút."
   echo "Phòng học mở 15 phút trước giờ bắt đầu."
 fi
 

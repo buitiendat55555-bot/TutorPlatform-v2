@@ -9,9 +9,10 @@ Giao diện app theo nhận diện **"Vở ô li"** (Đợt 11–12, ADR 0026): 
 | Việc | Lệnh / thao tác | Ghi chú |
 |---|---|---|
 | Bật Docker Desktop, Ollama | mở app | Ollama phải chạy native (không Docker) để dùng GPU |
-| Dựng toàn bộ hệ thống, dữ liệu mới | `infra/scripts/demo-local.sh --reset --lan --fast --start-in 16` | `--fast` = gợi ý bài tập 3B + bài ôn 3B + phiên tập trung 60 giây (giọng nói **vẫn** large-v3-turbo; chỉ `--fast-speech` mới về base — Đợt 16); `--start-in 16`: lớp nhóm bắt đầu đúng 16 phút nữa, buổi 1-1 ở mốc :00/:30 đầu tiên sau ≥ 16 phút (phòng mở trước 15 phút) |
+| Dựng toàn bộ hệ thống, dữ liệu mới | `infra/scripts/demo-local.sh --reset --lan --fast` | `--fast` = gợi ý bài tập 3B + bài ôn 3B + phiên tập trung 60 giây (giọng nói **vẫn** large-v3-turbo; chỉ `--fast-speech` mới về base — Đợt 16). **Đợt 17:** `--reset` mặc định cho **lớp nhóm và buổi 1-1 (thầy Huy – Minh Anh) cùng bắt đầu sau 5 phút** (phòng mở trước 15 phút ⇒ vào được ngay); muốn khác thì `--start-in <phút>`. Gia sư demo có ảnh đại diện (chân dung vẽ tay, giống nhau trên web và app) |
+| **Kiểm tra + làm nóng AI** (Đợt 17) | `infra/scripts/demo-preflight.sh --lan` | Kiểm Docker, cổng 5081/5174, tường lửa, IP LAN (so với IP của APK), Ollama + model, Whisper large-v3-turbo; rồi nạp model vào GPU và gọi thử **1 gợi ý bài tập + 1 lần chép lời** để lần bấm đầu trước hội đồng không chậm. In `SẴN SÀNG DEMO` hoặc các mục `[LỖI]` kèm cách sửa |
 | Xem mật khẩu demo | `infra/scripts/demo-local.sh --show-passwords` | **Không** ghi mật khẩu vào slide/tài liệu |
-| Làm nóng model | mở app → Trợ giảng → hỏi 1 câu | Lần gọi đầu nạp model vào GPU (7B ~20–40 s) |
+| Làm nóng model | `demo-preflight.sh` đã làm (hoặc mở app → Trợ giảng → hỏi 1 câu) | Ollama giữ model 30–60 phút; nếu nghỉ lâu hơn thì chạy lại preflight ngay trước khi vào phòng |
 | Cài APK | `GiaSuViet-test.apk` (điện thoại thật, cùng Wi-Fi) hoặc `GiaSuViet-emulator.apk` (máy ảo) | APK trỏ IP LAN in ra khi chạy `--lan`; IP đổi thì build lại APK (xem mục 5) |
 | Kiểm tra nhanh | `curl http://localhost:5081/health` → `Healthy` | Web: http://localhost:5174 |
 | Chạy thử cả kịch bản (tuỳ chọn, ~10 phút) | `mobile/scripts/demo-e2e.sh` (stack `--lan` thì thêm `--api http://<IP>:5081 --health http://<IP>:5081/health`) | Máy ảo tự đi hết các bước dưới; log `▶ KỊCH BẢN: …`; hỏng thì in chữ trên màn lúc hỏng |

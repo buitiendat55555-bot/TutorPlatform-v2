@@ -120,7 +120,7 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
-    public async Task Demo_SoonStartOverride_GroupClassExactMinutes_OneToOneOnNextHalfHour()
+    public async Task Demo_SoonStartOverride_GroupClassAndOneToOneExactMinutes()
     {
         await Factory.SeedReferenceDataAsync();
         var options = FullDemo;
@@ -144,20 +144,21 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
             .Where(b => b.Status == BookingStatus.Confirmed && b.Sessions.Count == 1)
             .SelectMany(b => b.Sessions)
             .ToListAsync(Ct);
-        var expectedSkip =
-            TimeZoneInfo
-                .ConvertTime(
-                    new DateTimeOffset(
-                        (now.AddMinutes(16).UtcTicks + TimeSpan.FromMinutes(30).Ticks - 1)
-                            / TimeSpan.FromMinutes(30).Ticks
-                            * TimeSpan.FromMinutes(30).Ticks,
-                        TimeSpan.Zero
-                    ),
-                    zone
-                )
-                .TimeOfDay > new TimeSpan(22, 30, 0);
+        // Đợt 17: buổi 1-1 bắt đầu đúng như lớp nhóm (không làm tròn lên mốc 30 phút). Thầy Huy rảnh 00:00–23:30 nên
+        // chỉ bỏ qua khi buổi 60 phút (ở mốc hoặc giờ chính xác) không còn nằm trọn trong ngày.
+        var exact = DemoSeeder.SoonExactStart(now, 16)!.Value;
+        var aligned = new DateTimeOffset(
+            (now.AddMinutes(16).UtcTicks + TimeSpan.FromMinutes(30).Ticks - 1)
+                / TimeSpan.FromMinutes(30).Ticks
+                * TimeSpan.FromMinutes(30).Ticks,
+            TimeSpan.Zero
+        );
+        static bool Fits(DateTimeOffset start, TimeZoneInfo z) =>
+            TimeZoneInfo.ConvertTime(start, z).TimeOfDay <= new TimeSpan(22, 30, 0);
+        var expectedSkip = !Fits(exact, zone) || !Fits(aligned, zone);
         soon.Count.ShouldBe(expectedSkip ? 0 : 1);
-        soon.ShouldAllBe(s => s.StartsAt >= now.AddMinutes(16) && s.StartsAt < now.AddMinutes(46));
+        soon.ShouldAllBe(s => s.StartsAt == exact && s.EndsAt == exact.AddMinutes(60));
+        exact.ShouldBe(group.StartsAt);
     }
 
     [Fact]
@@ -170,6 +171,10 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         DemoSeeder
             .DemoGroupClassStart(now, 16)
             .ShouldBe(new DateTimeOffset(2026, 12, 4, 13, 24, 0, TimeSpan.Zero));
+        DemoSeeder.SoonExactStart(now, null).ShouldBeNull();
+        DemoSeeder
+            .SoonExactStart(now, 5)
+            .ShouldBe(new DateTimeOffset(2026, 12, 4, 13, 13, 0, TimeSpan.Zero));
     }
 
     [Fact]
@@ -192,6 +197,55 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         tutors.ShouldAllBe(t => t.Subjects.Count >= 1 && t.Subjects.Count <= 3);
         tutors.ShouldAllBe(t => t.HourlyRate >= 150_000m && t.HourlyRate <= 500_000m);
         tutors.Where(t => t.TeachingMode != TeachingMode.Online).ShouldAllBe(t => t.Area != null);
+    }
+
+    [Fact]
+    public async Task Demo_TutorsGetEmbeddedAvatar_ServedAsPng_AndRerunKeepsKey()
+    {
+        await Factory.SeedReferenceDataAsync();
+        await RunDemoAsync(FullDemo);
+
+        Guid profileId;
+        string? firstKey;
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var tutorEmails = SeedData.Tutors.Select(t => t.Email.ToUpperInvariant()).ToList();
+            var keys = await db
+                .Users.Where(u => tutorEmails.Contains(u.NormalizedEmail!))
+                .Select(u => u.AvatarKey)
+                .ToListAsync(Ct);
+            keys.Count.ShouldBe(SeedData.Tutors.Count);
+            keys.ShouldAllBe(k => k != null && k.StartsWith("avatars/") && k.EndsWith(".png"));
+            var lan = await db.Users.SingleAsync(
+                u => u.NormalizedEmail == "LAN.NGUYEN@DEMO.TUTORPLATFORM.LOCAL",
+                Ct
+            );
+            firstKey = lan.AvatarKey;
+            profileId = (await db.TutorProfiles.SingleAsync(p => p.UserId == lan.Id, Ct)).Id;
+        }
+
+        using var response = await Factory
+            .CreateClient()
+            .GetAsync($"/api/tutors/{profileId}/avatar", Ct);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var bytes = await response.Content.ReadAsByteArrayAsync(Ct);
+        bytes
+            .AsSpan(0, 8)
+            .ToArray()
+            .ShouldBe(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
+
+        await RunDemoAsync(FullDemo);
+        await using (var scope = Factory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (
+                await db
+                    .Users.Where(u => u.NormalizedEmail == "LAN.NGUYEN@DEMO.TUTORPLATFORM.LOCAL")
+                    .Select(u => u.AvatarKey)
+                    .SingleAsync(Ct)
+            ).ShouldBe(firstKey);
+        }
     }
 
     [Fact]
