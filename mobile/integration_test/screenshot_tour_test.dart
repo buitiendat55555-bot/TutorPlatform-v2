@@ -17,6 +17,10 @@ import 'support/demo_driver.dart';
 /// Chỉ chụp màn có tên chứa chuỗi này (rỗng = tất cả), để chụp lại vài màn.
 const String only = String.fromEnvironment('TOUR_ONLY');
 
+/// Widget riêng tư theo tên lớp (vd. `_ConversationTile`).
+Finder _tile(String type) =>
+    find.byWidgetPredicate((w) => w.runtimeType.toString() == type);
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -165,7 +169,8 @@ class _Tour {
   }) async {
     try {
       await d.tap(finder, timeout: const Duration(seconds: 8), scroll: scroll);
-    } on TestFailure {
+      // TestFailure (hết giờ chờ) hoặc StateError (danh sách rỗng): bỏ qua màn.
+    } on Object {
       debugPrint('⚠ TOUR: bỏ qua $name (không thấy mục để mở)');
       return;
     }
@@ -188,12 +193,14 @@ class _Tour {
     await go('/hoc-vien/lich-hoc', 'hs-05-lich-hoc');
     await openFirst(find.textContaining('Toán'), 'hs-06-chi-tiet-buoi');
     await go('/tin-nhan', 'hs-07-tin-nhan');
-    await openFirst(find.byType(ListTile), 'hs-08-hoi-thoai');
+    // Ô hội thoại là widget riêng (không phải ListTile) — tìm theo tên lớp.
+    await openFirst(_tile('_ConversationTile'), 'hs-08-hoi-thoai');
     await go('/thong-bao', 'hs-09-thong-bao');
     await go('/tro-giang', 'hs-10-tro-giang');
     await openFirst(
-      find.textContaining('phương trình'),
+      _tile('_ConversationTile'),
       'hs-11-tro-giang-hoi-thoai',
+      scroll: true,
     );
     await go('/tro-giang/chup-bai', 'hs-12-chup-bai');
     await go('/tro-giang/hoi-bang-giong', 'hs-13-hoi-bang-giong');
