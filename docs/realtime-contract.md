@@ -266,6 +266,14 @@ transceiver `recvonly` để nhận video đối phương.
 - **Giới hạn:** câu 3–200 ký tự, lọc từ ngữ không phù hợp (`classroom.qna_question_invalid`), mỗi người 1 câu / 10 giây (`classroom.qna_too_fast`), tối đa 100 câu mỗi buổi (`classroom.qna_full`), 4 thao tác/giây.
 - **Máy chiếu:** `POST /api/classroom/guest/present {code}` (ẩn danh, rate limit như join) trả `{token, sessionId, code, title, subjectName, tutorName, expiresAt}`. Vé nối hub khách ở chế độ chỉ xem: không tính vào số khách, không lên bảng xếp hạng, gọi `AskQuestion`/`LikeQuestion`/`SendReaction`/`AnswerLiveQuiz` ⇒ `classroom.guest_unauthorized`. Tối đa 3 vé mỗi lời mời; thu hồi lời mời là vé hết. Vé không lưu DB — trang trình chiếu tự lấy vé mới bằng mã.
 
+### Bình chọn nhanh (Đợt 17)
+
+- **Phòng học — phương thức:** `StartPoll(sessionId, question, options[])` (chỉ gia sư ⇒ `classroom.poll_tutor_only`; mở mới thay bình chọn đang có), `VotePoll(sessionId, pollId, index)` (học viên; gia sư ⇒ `classroom.poll_students_only`; đổi được khi còn mở), `ClosePoll(sessionId, pollId)` (gia sư), `GetPoll(sessionId)`. Mọi phương thức trả `PollStateDto {sessionId, poll, myVote}` (`poll` = `null` khi chưa mở).
+- **Hub khách — phương thức:** `VotePoll(pollId, index)`; `Join()` trả thêm `poll: PollStateDto`. Vé máy chiếu gọi `VotePoll` ⇒ `classroom.guest_unauthorized`.
+- **Sự kiện:** phòng học nhận `PollChanged`, khách + máy chiếu nhận `GuestPollChanged`, cùng `PollDto {sessionId, pollId, question, options[{index, text, votes}], totalVotes, closed, createdAt}` — **không có ai chọn gì**. Client giữ `myVote` của mình từ kết quả `VotePoll`/`GetPoll`; `pollId` đổi ⇒ bỏ `myVote` cũ.
+- **Giới hạn:** câu hỏi 3–120 ký tự, 2–4 lựa chọn khác nhau (không phân biệt hoa thường), mỗi lựa chọn ≤ 60 ký tự, lọc từ ngữ không phù hợp (`classroom.poll_invalid`); sai `pollId`/chỉ số ⇒ `classroom.poll_not_found`; đã đóng ⇒ `classroom.poll_closed`; chung giới hạn 4 thao tác/giây với hỏi đáp. Nằm trong bộ nhớ, dọn sau 6 giờ không hoạt động.
+- **Máy chiếu:** cột giữa hiện hoạt động mới nhất — bình chọn mở sau kiểm tra nhanh thì hiện kết quả bình chọn, kiểm tra nhanh mới hơn thì hiện bảng xếp hạng.
+
 ---
 
 ## 4. Quiz Battle — `/hubs/quiz-battle`

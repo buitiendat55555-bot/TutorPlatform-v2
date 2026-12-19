@@ -79,6 +79,9 @@ public interface IClassroomHubClient
 
     /// <summary><see cref="RealtimeEventNames.QnaChanged"/>: danh sách hỏi đáp mới (Đợt 17).</summary>
     Task QnaChanged(QnaDto qna);
+
+    /// <summary><see cref="RealtimeEventNames.PollChanged"/>: bình chọn nhanh mới/đổi số phiếu/đóng (Đợt 17).</summary>
+    Task PollChanged(PollDto poll);
 }
 
 /// <summary>Client của <see cref="QuizBattleHub"/>.</summary>

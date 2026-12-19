@@ -51,6 +51,15 @@ export const guest = {
     fromGuest: 'khách',
     count: '{count} câu hỏi',
   },
+  poll: {
+    title: 'Bình chọn nhanh',
+    lead: 'Chọn một đáp án. Bạn đổi được cho tới khi gia sư đóng bình chọn.',
+    closed: 'Đã đóng',
+    votes: '{count} lượt chọn',
+    option: '{text}: {percent}%, {votes} lượt chọn',
+    choose: 'Chọn: {text}',
+    mine: 'Bạn chọn',
+  },
   present: {
     title: 'Trình chiếu lớp học',
     scan: 'Quét mã để vào lớp',
@@ -59,6 +68,7 @@ export const guest = {
     leaderboard: 'Bảng xếp hạng kiểm tra nhanh',
     noQuiz: 'Bảng xếp hạng hiện khi gia sư bắt đầu kiểm tra nhanh.',
     qna: 'Câu hỏi nổi bật',
+    poll: 'Bình chọn nhanh',
     noQna: 'Câu hỏi ẩn danh của học viên và khách sẽ hiện ở đây.',
     reactions: 'Cảm xúc của lớp',
     loading: 'Đang mở màn trình chiếu…',

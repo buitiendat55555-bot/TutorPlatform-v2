@@ -45,9 +45,7 @@ void main() {
     expect(draws.last.args.toString(), contains('Δ = b² − 4ac'));
   });
 
-  testApp('bấm "Huỷ": đóng hộp thoại không lỗi, không vẽ gì', (
-    tester,
-  ) async {
+  testApp('bấm "Huỷ": đóng hộp thoại không lỗi, không vẽ gì', (tester) async {
     final h = await enterRoom(tester, role: 'Tutor');
     await openTextDialog(tester);
 

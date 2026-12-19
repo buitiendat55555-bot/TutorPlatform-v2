@@ -14,6 +14,8 @@ import type {
   LiveQuizAnswerResult,
   LiveQuizEnded,
   LiveQuizScores,
+  Poll,
+  PollState,
   Qna,
   QnaState,
 } from './types'
@@ -34,6 +36,8 @@ export function useGuestRoom(joined: { token: string }) {
   const [offsetMs, setOffsetMs] = useState(0)
   const [qna, setQna] = useState<Qna | null>(null)
   const [liked, setLiked] = useState<ReadonlySet<string>>(new Set())
+  const [poll, setPoll] = useState<Poll | null>(null)
+  const [myVote, setMyVote] = useState<number | null>(null)
   const hubRef = useRef<HubConnectionLike | null>(null)
   const finalRef = useRef(false)
 
@@ -61,6 +65,13 @@ export function useGuestRoom(joined: { token: string }) {
         q && q.quizId === ended.quizId ? { ...q, stopped: true, endsAt: ended.endedAt } : q,
       )) as never)
     hub.on('GuestQnaChanged', ((next: Qna) => setQna(next)) as never)
+    hub.on('GuestPollChanged', ((next: Poll) => {
+      // Bình chọn mới ⇒ bỏ lựa chọn cũ (thuộc bình chọn trước).
+      setPoll((current) => {
+        if (current?.pollId !== next.pollId) setMyVote(null)
+        return next
+      })
+    }) as never)
     hub.on('GuestSessionEnded', (() => {
       finish('ended')
       void hub.stop()
@@ -74,6 +85,7 @@ export function useGuestRoom(joined: { token: string }) {
         .then((r) => {
           setRoom(r)
           applyQnaState(r.qna)
+          applyPollState(r.poll)
           takeSnapshot(r.liveQuiz)
           setStatus('connected')
         })
@@ -90,6 +102,7 @@ export function useGuestRoom(joined: { token: string }) {
         if (disposed) return
         setRoom(r)
         applyQnaState(r.qna)
+        applyPollState(r.poll)
         takeSnapshot(r.liveQuiz)
         setStatus('connected')
       } catch {
@@ -101,6 +114,12 @@ export function useGuestRoom(joined: { token: string }) {
       if (!state) return
       setQna(state.qna)
       setLiked(new Set(state.liked))
+    }
+
+    function applyPollState(state: PollState | null | undefined) {
+      if (!state) return
+      setPoll(state.poll)
+      setMyVote(state.myVote)
     }
 
     return () => {
@@ -192,5 +211,36 @@ export function useGuestRoom(joined: { token: string }) {
     }
   }, [])
 
-  return { status, room, quiz, offsetMs, answer, react, refresh, qna, liked, ask, like }
+  /** Chọn một lựa chọn (đổi được khi bình chọn còn mở). */
+  const vote = useCallback(
+    async (index: number) => {
+      const hub = hubRef.current
+      if (!hub || !poll) return
+      try {
+        const state = await hub.invoke<PollState>('VotePoll', poll.pollId, index)
+        setPoll(state.poll)
+        setMyVote(state.myVote)
+      } catch (error) {
+        toast.error(getRealtimeErrorMessage(error), { id: 'guest-poll' })
+      }
+    },
+    [poll],
+  )
+
+  return {
+    status,
+    room,
+    quiz,
+    offsetMs,
+    answer,
+    react,
+    refresh,
+    qna,
+    liked,
+    ask,
+    like,
+    poll,
+    myVote,
+    vote,
+  }
 }

@@ -53,6 +53,8 @@ public static class DependencyInjection
         services.AddScoped<Classroom.GuestInviteGuard>();
         services.AddSingleton<Classroom.IClassroomQnaStore, Classroom.ClassroomQnaStore>();
         services.AddScoped<Classroom.ClassroomQnaService>();
+        services.AddSingleton<Classroom.IClassroomPollStore, Classroom.ClassroomPollStore>();
+        services.AddScoped<Classroom.ClassroomPollService>();
         services.AddScoped<Classroom.ClassroomQnaActorResolver>();
         services.AddScoped<Classroom.GuestQnaActorResolver>();
         services.TryAddSingleton<Classroom.ILectureChunkChannel, Classroom.LectureChunkChannel>();

@@ -6,6 +6,7 @@ import 'package:tutorplatform/core/realtime/hub_manager.dart';
 import 'package:tutorplatform/core/realtime/realtime_errors.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
+import 'package:tutorplatform/features/classroom/domain/poll.dart';
 import 'package:tutorplatform/features/classroom/domain/qna.dart';
 import 'package:tutorplatform/features/classroom/domain/reactions.dart';
 import 'package:tutorplatform/features/classroom/domain/whiteboard_state.dart';
@@ -99,6 +100,8 @@ class ClassroomRoomController extends ChangeNotifier {
   bool _lectureRecording = false;
   List<QnaQuestion> _qna = const [];
   Set<String> _qnaLiked = const {};
+  ClassPoll? _poll;
+  int? _myVote;
 
   /// Hỏi đáp ẩn danh (Đợt 17): chưa trả lời trước, nhiều thích trước.
   List<QnaQuestion> get qna => _qna;
@@ -108,6 +111,15 @@ class ClassroomRoomController extends ChangeNotifier {
 
   /// Số câu chưa trả lời (huy hiệu trên nút Hỏi đáp).
   int get qnaOpenCount => _qna.where((q) => !q.answered).length;
+
+  /// Bình chọn nhanh hiện hành (Đợt 17), `null` nếu gia sư chưa mở.
+  ClassPoll? get poll => _poll;
+
+  /// Lựa chọn của mình trong bình chọn hiện hành.
+  int? get myVote => _myVote;
+
+  /// Có bình chọn đang mở mà mình (học viên) chưa chọn — chấm trên nút.
+  bool get pollNeedsVote => _poll != null && !_poll!.closed && _myVote == null;
 
   Stream<RoomNotice> get notices => _notices.stream;
   bool get joined => _joined;
@@ -245,6 +257,14 @@ class ClassroomRoomController extends ChangeNotifier {
         _notify();
       }
     });
+    on('PollChanged', (e) {
+      final next = ClassPoll.tryParse(e);
+      if (next == null) return;
+      // Bình chọn mới ⇒ lựa chọn cũ không còn giá trị.
+      if (_poll?.pollId != next.pollId) _myVote = null;
+      _poll = next;
+      _notify();
+    });
     on('GuestReactionReceived', (e) {
       final name = e['name'];
       final kind = e['kind'];
@@ -318,6 +338,7 @@ class ClassroomRoomController extends ChangeNotifier {
       _joinError = null;
       _peersChanged();
       unawaited(refreshQna());
+      unawaited(refreshPoll());
       _onJoined();
     } on Object catch (e) {
       if (_disposed) return;
@@ -529,6 +550,72 @@ class ClassroomRoomController extends ChangeNotifier {
         _qna = list;
         _notify();
       }
+    } on Object catch (e) {
+      _fail(e);
+    }
+  }
+
+  void _applyPollState(Object? res) {
+    if (res is! Map) return;
+    _poll = ClassPoll.tryParse(res['poll']);
+    final mine = res['myVote'];
+    _myVote = mine is num ? mine.toInt() : null;
+    _notify();
+  }
+
+  /// Lấy lại bình chọn (vào phòng/nối lại). Lỗi bỏ qua.
+  Future<void> refreshPoll() async {
+    try {
+      _applyPollState(
+        await _hub.invoke(HubName.classroom, 'GetPoll', [sessionId]),
+      );
+    } on Object catch (_) {}
+  }
+
+  /// Gia sư mở bình chọn; trả câu lỗi tiếng Việt (`null` nếu mở được).
+  Future<String?> startPoll(String question, List<String> options) async {
+    try {
+      _applyPollState(
+        await _hub.invoke(HubName.classroom, 'StartPoll', [
+          sessionId,
+          question,
+          options,
+        ]),
+      );
+      return null;
+    } on Object catch (e) {
+      return realtimeErrorMessage(e);
+    }
+  }
+
+  /// Học viên chọn/đổi lựa chọn.
+  Future<void> votePoll(int index) async {
+    final current = _poll;
+    if (current == null) return;
+    try {
+      _applyPollState(
+        await _hub.invoke(HubName.classroom, 'VotePoll', [
+          sessionId,
+          current.pollId,
+          index,
+        ]),
+      );
+    } on Object catch (e) {
+      _fail(e, quiet: realtimeErrorCode(e) == 'classroom.rate_limited');
+    }
+  }
+
+  /// Gia sư đóng bình chọn (kết quả giữ trên màn).
+  Future<void> closePoll() async {
+    final current = _poll;
+    if (current == null) return;
+    try {
+      _applyPollState(
+        await _hub.invoke(HubName.classroom, 'ClosePoll', [
+          sessionId,
+          current.pollId,
+        ]),
+      );
     } on Object catch (e) {
       _fail(e);
     }

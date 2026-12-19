@@ -830,6 +830,13 @@ abstract final class AppIcons {
     fontPackage: _package,
   );
 
+  /// Bình chọn nhanh (Đợt 17).
+  static const IconData chartBarHorizontal = IconData(
+    0xe152,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
   static const IconData projectorScreen = IconData(
     0xe658,
     fontFamily: _family,

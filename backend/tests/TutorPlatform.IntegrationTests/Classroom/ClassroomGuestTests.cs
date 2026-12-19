@@ -436,6 +436,123 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
     /// Đợt 17 — hỏi đáp kiểu Slido + máy chiếu: học viên và khách gửi câu hỏi ẩn danh, thích để đẩy lên, gia sư đánh dấu
     /// đã trả lời/ẩn; máy chiếu (vé theo mã) nhận mọi thay đổi nhưng không gửi/thích được và không tính vào số khách.
     /// </summary>
+    private static readonly string[] YesNo = ["Rồi", "Chưa"];
+    private static readonly string[] DuplicateOptions = ["Rồi", " rồi "];
+    private static readonly string[] RootCounts = ["0", "1", "2"];
+
+    [Fact]
+    public async Task Poll_TutorStarts_StudentAndGuestVote_ResultsLive_CloseStopsVotes()
+    {
+        var (session, student) = await LessonAsync();
+        var id = session.Id;
+        var tutorToken = _s.TutorToken();
+        var code = (await OkJsonAsync(await InviteAsync(id, tutorToken)))
+            .GetProperty("code")
+            .GetString()!;
+        var guestToken = (await OkJsonAsync(await JoinAsync(code, "Cô Dung")))
+            .GetProperty("token")
+            .GetString()!;
+        var presenterToken = (
+            await OkJsonAsync(
+                await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code })
+            )
+        )
+            .GetProperty("token")
+            .GetString()!;
+
+        await using var tutor = await HubClient.ConnectAsync(Factory, ClassroomHub.Path, tutorToken);
+        await using var learner = await HubClient.ConnectAsync(
+            Factory,
+            ClassroomHub.Path,
+            _s.StudentToken(student)
+        );
+        await tutor.Connection.InvokeAsync<JsonElement>("JoinSession", id, Ct);
+        await learner.Connection.InvokeAsync<JsonElement>("JoinSession", id, Ct);
+        await using var guest = await GuestHubAsync(guestToken);
+        await using var projector = await GuestHubAsync(presenterToken);
+        (await projector.Connection.InvokeAsync<JsonElement>("Join", Ct))
+            .GetProperty("poll")
+            .GetProperty("poll")
+            .ValueKind.ShouldBe(JsonValueKind.Null);
+
+        // Học viên không mở được; lựa chọn trùng ⇒ không hợp lệ.
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                learner.Connection.InvokeAsync<JsonElement>(
+                    "StartPoll",
+                    id,
+                    "Bạn hiểu bài chưa?",
+                    YesNo,
+                    Ct
+                )
+            )
+        ).Message.ShouldContain("classroom.poll_tutor_only");
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                tutor.Connection.InvokeAsync<JsonElement>(
+                    "StartPoll",
+                    id,
+                    "Bạn hiểu bài chưa?",
+                    DuplicateOptions,
+                    Ct
+                )
+            )
+        ).Message.ShouldContain("classroom.poll_invalid");
+
+        var started = await tutor.Connection.InvokeAsync<JsonElement>(
+            "StartPoll",
+            id,
+            "Phương trình x² + 1 = 0 có mấy nghiệm?",
+            RootCounts,
+            Ct
+        );
+        var pollId = started.GetProperty("poll").GetProperty("pollId").GetGuid();
+        (await projector.WaitForAsync(RealtimeEventNames.GuestPollChanged))
+            .GetProperty("options")
+            .GetArrayLength()
+            .ShouldBe(3);
+        await learner.WaitForAsync(RealtimeEventNames.PollChanged);
+
+        // Học viên chọn rồi đổi ý; khách chọn; gia sư không bình chọn; máy chiếu chỉ xem.
+        await learner.Connection.InvokeAsync<JsonElement>("VotePoll", id, pollId, 1, Ct);
+        var mine = await learner.Connection.InvokeAsync<JsonElement>("VotePoll", id, pollId, 0, Ct);
+        mine.GetProperty("myVote").GetInt32().ShouldBe(0);
+        var afterGuest = await guest.Connection.InvokeAsync<JsonElement>("VotePoll", pollId, 0, Ct);
+        var poll = afterGuest.GetProperty("poll");
+        poll.GetProperty("totalVotes").GetInt32().ShouldBe(2);
+        poll.GetProperty("options")[0].GetProperty("votes").GetInt32().ShouldBe(2);
+        poll.GetProperty("options")[1].GetProperty("votes").GetInt32().ShouldBe(0);
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                tutor.Connection.InvokeAsync<JsonElement>("VotePoll", id, pollId, 0, Ct)
+            )
+        ).Message.ShouldContain("classroom.poll_students_only");
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                projector.Connection.InvokeAsync<JsonElement>("VotePoll", pollId, 2, Ct)
+            )
+        ).Message.ShouldContain("classroom.guest_unauthorized");
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                guest.Connection.InvokeAsync<JsonElement>("VotePoll", pollId, 7, Ct)
+            )
+        ).Message.ShouldContain("classroom.poll_not_found");
+
+        // Vào lại: thấy lựa chọn của mình. Gia sư đóng ⇒ không chọn được nữa, kết quả giữ nguyên.
+        (await learner.Connection.InvokeAsync<JsonElement>("GetPoll", id, Ct))
+            .GetProperty("myVote")
+            .GetInt32()
+            .ShouldBe(0);
+        var closed = await tutor.Connection.InvokeAsync<JsonElement>("ClosePoll", id, pollId, Ct);
+        closed.GetProperty("poll").GetProperty("closed").GetBoolean().ShouldBeTrue();
+        closed.GetProperty("poll").GetProperty("totalVotes").GetInt32().ShouldBe(2);
+        (
+            await Should.ThrowAsync<HubException>(() =>
+                guest.Connection.InvokeAsync<JsonElement>("VotePoll", pollId, 1, Ct)
+            )
+        ).Message.ShouldContain("classroom.poll_closed");
+    }
+
     [Fact]
     public async Task Qna_StudentsAndGuestsAskAndLike_TutorModerates_PresenterReadOnly()
     {

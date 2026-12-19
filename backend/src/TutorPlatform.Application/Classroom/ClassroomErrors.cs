@@ -144,4 +144,19 @@ public static class ClassroomErrors
 
     public static Error QnaStudentsOnly { get; } =
         Error.Forbidden("classroom.qna_students_only", Messages.ClassroomQnaStudentsOnly);
+
+    public static Error PollInvalid { get; } =
+        Error.Validation("classroom.poll_invalid", Messages.ClassroomPollInvalid);
+
+    public static Error PollNotFound { get; } =
+        Error.NotFound("classroom.poll_not_found", Messages.ClassroomPollNotFound);
+
+    public static Error PollClosed { get; } =
+        Error.Conflict("classroom.poll_closed", Messages.ClassroomPollClosed);
+
+    public static Error PollTutorOnly { get; } =
+        Error.Forbidden("classroom.poll_tutor_only", Messages.ClassroomPollTutorOnly);
+
+    public static Error PollStudentsOnly { get; } =
+        Error.Forbidden("classroom.poll_students_only", Messages.ClassroomPollStudentsOnly);
 }

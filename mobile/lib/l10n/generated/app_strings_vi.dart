@@ -5459,6 +5459,79 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
+  String get pollOpen => 'Bình chọn';
+
+  @override
+  String get pollTitle => 'Bình chọn nhanh';
+
+  @override
+  String get pollBadge => 'Bình chọn, có câu chờ em chọn';
+
+  @override
+  String get pollLeadStudent =>
+      'Chọn một đáp án. Em đổi được tới khi gia sư đóng bình chọn. Không ai biết em chọn gì.';
+
+  @override
+  String get pollLeadTutor =>
+      'Hỏi nhanh cả lớp và khách (trang web). Kết quả hiện ngay trên máy chiếu.';
+
+  @override
+  String get pollQuestion => 'Câu hỏi';
+
+  @override
+  String get pollQuestionHint => 'VD: Phương trình x² + 1 = 0 có mấy nghiệm?';
+
+  @override
+  String pollOption(int n) {
+    return 'Lựa chọn $n';
+  }
+
+  @override
+  String get pollAddOption => 'Thêm lựa chọn';
+
+  @override
+  String pollRemoveOption(int n) {
+    return 'Bỏ lựa chọn $n';
+  }
+
+  @override
+  String get pollStart => 'Mở bình chọn';
+
+  @override
+  String get pollStartNew => 'Bình chọn mới';
+
+  @override
+  String get pollClose => 'Đóng bình chọn';
+
+  @override
+  String get pollClosed => 'Đã đóng';
+
+  @override
+  String get pollInvalid =>
+      'Cần câu hỏi 3–120 ký tự và 2–4 lựa chọn khác nhau.';
+
+  @override
+  String pollVotes(int count) {
+    return '$count lượt chọn';
+  }
+
+  @override
+  String pollChoose(String text) {
+    return 'Chọn $text';
+  }
+
+  @override
+  String pollResult(String text, int percent, int votes) {
+    return '$text: $percent%, $votes lượt chọn';
+  }
+
+  @override
+  String get pollMine => 'Em chọn';
+
+  @override
+  String get pollEmpty => 'Gia sư chưa mở bình chọn nào';
+
+  @override
   String get guestInvitePresent =>
       'Màn trình chiếu (mở trên máy tính nối máy chiếu):';
 }

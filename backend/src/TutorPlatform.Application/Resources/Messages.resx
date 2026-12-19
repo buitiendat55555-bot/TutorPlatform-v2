@@ -1525,4 +1525,19 @@
   <data name="ClassroomQnaStudentsOnly" xml:space="preserve">
     <value>Gia sư không gửi câu hỏi vào hỏi đáp.</value>
   </data>
+  <data name="ClassroomPollInvalid" xml:space="preserve">
+    <value>Bình chọn cần câu hỏi 3–120 ký tự và 2–4 lựa chọn khác nhau, mỗi lựa chọn tối đa 60 ký tự.</value>
+  </data>
+  <data name="ClassroomPollNotFound" xml:space="preserve">
+    <value>Bình chọn không còn hoặc lựa chọn không hợp lệ.</value>
+  </data>
+  <data name="ClassroomPollClosed" xml:space="preserve">
+    <value>Bình chọn đã đóng.</value>
+  </data>
+  <data name="ClassroomPollTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư được mở hoặc đóng bình chọn.</value>
+  </data>
+  <data name="ClassroomPollStudentsOnly" xml:space="preserve">
+    <value>Gia sư không tham gia bình chọn.</value>
+  </data>
 </root>

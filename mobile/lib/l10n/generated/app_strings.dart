@@ -9537,6 +9537,126 @@ abstract class AppStrings {
   /// **'Hỏi đáp, {count} câu chưa trả lời'**
   String qnaBadge(int count);
 
+  /// No description provided for @pollOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình chọn'**
+  String get pollOpen;
+
+  /// No description provided for @pollTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình chọn nhanh'**
+  String get pollTitle;
+
+  /// No description provided for @pollBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình chọn, có câu chờ em chọn'**
+  String get pollBadge;
+
+  /// No description provided for @pollLeadStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một đáp án. Em đổi được tới khi gia sư đóng bình chọn. Không ai biết em chọn gì.'**
+  String get pollLeadStudent;
+
+  /// No description provided for @pollLeadTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi nhanh cả lớp và khách (trang web). Kết quả hiện ngay trên máy chiếu.'**
+  String get pollLeadTutor;
+
+  /// No description provided for @pollQuestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi'**
+  String get pollQuestion;
+
+  /// No description provided for @pollQuestionHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: Phương trình x² + 1 = 0 có mấy nghiệm?'**
+  String get pollQuestionHint;
+
+  /// No description provided for @pollOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lựa chọn {n}'**
+  String pollOption(int n);
+
+  /// No description provided for @pollAddOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm lựa chọn'**
+  String get pollAddOption;
+
+  /// No description provided for @pollRemoveOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ lựa chọn {n}'**
+  String pollRemoveOption(int n);
+
+  /// No description provided for @pollStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bình chọn'**
+  String get pollStart;
+
+  /// No description provided for @pollStartNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình chọn mới'**
+  String get pollStartNew;
+
+  /// No description provided for @pollClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng bình chọn'**
+  String get pollClose;
+
+  /// No description provided for @pollClosed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đóng'**
+  String get pollClosed;
+
+  /// No description provided for @pollInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần câu hỏi 3–120 ký tự và 2–4 lựa chọn khác nhau.'**
+  String get pollInvalid;
+
+  /// No description provided for @pollVotes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lượt chọn'**
+  String pollVotes(int count);
+
+  /// No description provided for @pollChoose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn {text}'**
+  String pollChoose(String text);
+
+  /// No description provided for @pollResult.
+  ///
+  /// In vi, this message translates to:
+  /// **'{text}: {percent}%, {votes} lượt chọn'**
+  String pollResult(String text, int percent, int votes);
+
+  /// No description provided for @pollMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em chọn'**
+  String get pollMine;
+
+  /// No description provided for @pollEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư chưa mở bình chọn nào'**
+  String get pollEmpty;
+
   /// No description provided for @guestInvitePresent.
   ///
   /// In vi, this message translates to:

@@ -1,4 +1,4 @@
-import { ArrowsOutIcon, ChatCircleTextIcon, TrophyIcon } from '@phosphor-icons/react'
+import { ArrowsOutIcon, ChartBarHorizontalIcon, ChatCircleTextIcon, TrophyIcon } from '@phosphor-icons/react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router'
@@ -11,6 +11,7 @@ import { formatTime } from '@/lib/format'
 import { format, strings } from '@/lib/i18n/vi'
 
 import { guestJoinUrl, isGuestCode, presentGuest } from './api'
+import { PollBars } from './components/GuestPoll'
 import { QnaItem } from './components/GuestQna'
 import type { GuestPresenter, LiveQuizLeader } from './types'
 import { useGuestRoom } from './useGuestRoom'
@@ -79,7 +80,9 @@ function Leaderboard({ leaders }: { leaders: LiveQuizLeader[] }) {
 }
 
 function Stage({ presenter, onExpired }: { presenter: GuestPresenter; onExpired: () => void }) {
-  const { status, room, quiz, qna } = useGuestRoom(presenter)
+  const { status, room, quiz, qna, poll } = useGuestRoom(presenter)
+  // Cột giữa: hoạt động mới nhất — bình chọn mở sau kiểm tra nhanh thì hiện bình chọn, và ngược lại.
+  const showPoll = !!poll && (!quiz || Date.parse(poll.createdAt) >= Date.parse(quiz.startsAt))
   useEffect(() => {
     if (status === 'expired' || status === 'ended') onExpired()
   }, [status, onExpired])
@@ -160,13 +163,25 @@ function Stage({ presenter, onExpired }: { presenter: GuestPresenter; onExpired:
           </p>
         </section>
 
-        <Panel icon={<TrophyIcon size={32} weight="fill" />} title={t.leaderboard}>
-          {quiz && quiz.leaderboard.length > 0 ? (
-            <Leaderboard leaders={quiz.leaderboard} />
-          ) : (
-            <p className="text-2xl text-muted-foreground">{t.noQuiz}</p>
-          )}
-        </Panel>
+        {showPoll && poll ? (
+          <Panel icon={<ChartBarHorizontalIcon size={32} weight="fill" />} title={t.poll}>
+            <p className="text-3xl leading-snug font-semibold break-words text-foreground">{poll.question}</p>
+            <PollBars poll={poll} large />
+            <p className="text-xl text-muted-foreground">
+              {poll.closed
+                ? strings.guest.poll.closed
+                : format(strings.guest.poll.votes, { count: poll.totalVotes })}
+            </p>
+          </Panel>
+        ) : (
+          <Panel icon={<TrophyIcon size={32} weight="fill" />} title={t.leaderboard}>
+            {quiz && quiz.leaderboard.length > 0 ? (
+              <Leaderboard leaders={quiz.leaderboard} />
+            ) : (
+              <p className="text-2xl text-muted-foreground">{t.noQuiz}</p>
+            )}
+          </Panel>
+        )}
 
         <Panel icon={<ChatCircleTextIcon size={32} weight="fill" />} title={t.qna}>
           {questions.length > 0 ? (

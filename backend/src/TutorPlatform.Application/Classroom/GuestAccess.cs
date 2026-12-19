@@ -102,7 +102,8 @@ public sealed record GuestRoomDto(
     DateTimeOffset ExpiresAt,
     LiveQuizDto? LiveQuiz,
     QnaStateDto? Qna = null,
-    bool Presenter = false
+    bool Presenter = false,
+    PollStateDto? Poll = null
 );
 
 /// <summary>Sự kiện <c>GuestReactionReceived</c> tới phòng học (gia sư/học viên thấy khách thả cảm xúc).</summary>
@@ -751,6 +752,7 @@ public sealed class GetGuestRoomQueryHandler(
     IGuestInviteStore store,
     ILiveQuizStore quizzes,
     IClassroomQnaStore qna,
+    IClassroomPollStore polls,
     TimeProvider time
 ) : IQueryHandler<GetGuestRoomQuery, Result<GuestRoomDto>>
 {
@@ -783,7 +785,8 @@ public sealed class GetGuestRoomQueryHandler(
                 pass.ExpiresAt,
                 run?.Snapshot(pass.GuestId, viewerIsTutor: false, now),
                 qna.State(pass.SessionId, pass.GuestId, now),
-                pass.Presenter
+                pass.Presenter,
+                polls.State(pass.SessionId, pass.GuestId, now)
             )
         );
     }

@@ -336,6 +336,45 @@ public sealed class ClassroomHub(
         );
     }
 
+    /// <summary>Đợt 17: gia sư mở bình chọn nhanh 2–4 lựa chọn (thay bình chọn đang có).</summary>
+    public Task<PollStateDto> StartPoll(Guid sessionId, string? question, string?[]? options) =>
+        PollAsync(new StartPollCommand(sessionId, Context.ConnectionId, question, options));
+
+    /// <summary>Học viên chọn/đổi lựa chọn.</summary>
+    public Task<PollStateDto> VotePoll(Guid sessionId, Guid pollId, int index) =>
+        PollAsync(new VotePollCommand(sessionId, Context.ConnectionId, pollId, index));
+
+    /// <summary>Gia sư đóng bình chọn (giữ kết quả trên màn).</summary>
+    public Task<PollStateDto> ClosePoll(Guid sessionId, Guid pollId) =>
+        PollAsync(new ClosePollCommand(sessionId, Context.ConnectionId, pollId));
+
+    /// <summary>Bình chọn hiện hành + lựa chọn của mình (vào muộn/nối lại).</summary>
+    public async Task<PollStateDto> GetPoll(Guid sessionId)
+    {
+        BindCaller();
+        return Unwrap(
+            await sender.Send(
+                new GetPollQuery(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+    }
+
+    private async Task<PollStateDto> PollAsync(ICommand<Result<PollStateDto>> command)
+    {
+        BindCaller();
+        var state = Unwrap(await sender.Send(command, Context.ConnectionAborted));
+        if (state.Poll is { } poll)
+        {
+            await Clients.Group(RealtimeGroups.ClassroomSession(poll.SessionId)).PollChanged(poll);
+            await guests
+                .Clients.Group(RealtimeGroups.ClassroomGuests(poll.SessionId))
+                .GuestPollChanged(poll);
+        }
+
+        return state;
+    }
+
     private async Task BroadcastQnaAsync(QnaDto qna)
     {
         await Clients.Group(RealtimeGroups.ClassroomSession(qna.SessionId)).QnaChanged(qna);

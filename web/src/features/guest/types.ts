@@ -62,6 +62,8 @@ export interface GuestRoom {
   qna?: QnaState | null
   /** Vé máy chiếu (chỉ xem). */
   presenter?: boolean
+  /** Đợt 17: bình chọn nhanh hiện hành + lựa chọn của mình. */
+  poll?: PollState | null
 }
 
 /** Hỏi đáp kiểu Slido (Đợt 17) — không có tên người hỏi. */
@@ -82,6 +84,29 @@ export interface Qna {
 export interface QnaState {
   qna: Qna
   liked: string[]
+}
+
+/** Bình chọn nhanh (Đợt 17): 2–4 lựa chọn, ẩn danh, đổi được khi còn mở. */
+export interface PollOption {
+  index: number
+  text: string
+  votes: number
+}
+
+export interface Poll {
+  sessionId: string
+  pollId: string
+  question: string
+  options: PollOption[]
+  totalVotes: number
+  closed: boolean
+  createdAt: string
+}
+
+export interface PollState {
+  sessionId: string
+  poll: Poll | null
+  myVote: number | null
 }
 
 /** `POST /api/classroom/guest/present` — vé máy chiếu cho `/trinh-chieu/:code`. */

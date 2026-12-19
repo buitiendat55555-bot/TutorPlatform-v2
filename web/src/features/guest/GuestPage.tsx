@@ -19,6 +19,7 @@ import {
   normalizeGuestName,
   saveGuestSession,
 } from './api'
+import { GuestPoll } from './components/GuestPoll'
 import { GuestQna } from './components/GuestQna'
 import { GuestQuiz } from './components/GuestQuiz'
 import type { GuestJoined } from './types'
@@ -123,7 +124,7 @@ function JoinForm({
 }
 
 function Room({ joined, onLeave }: { joined: GuestJoined; onLeave: () => void }) {
-  const { status, room, quiz, offsetMs, answer, react, refresh, qna, liked, ask, like } =
+  const { status, room, quiz, offsetMs, answer, react, refresh, qna, liked, ask, like, poll, myVote, vote } =
     useGuestRoom(joined)
   const title = room?.title ?? joined.title
   const subtitle = format(t.room.tutor, { name: room?.tutorName ?? joined.tutorName })
@@ -206,6 +207,7 @@ function Room({ joined, onLeave }: { joined: GuestJoined; onLeave: () => void })
             </Button>
           </div>
         </section>
+        {poll && <GuestPoll poll={poll} myVote={myVote} onVote={(i) => void vote(i)} />}
         <GuestQna
           qna={qna}
           liked={liked}

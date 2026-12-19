@@ -36,6 +36,7 @@ import 'package:tutorplatform/features/classroom/presentation/widgets/guest_invi
 import 'package:tutorplatform/features/classroom/presentation/widgets/live_quiz_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/live_transcript_panel.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/media_widgets.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/poll_sheet.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/qna_sheet.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/reaction_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/whiteboard_view.dart';
@@ -682,6 +683,33 @@ class _RoomViewState extends ConsumerState<RoomView>
               onOpenBreakTimer: _openBreakTimer,
               onStartQuiz: () => unawaited(_liveQuiz.start()),
               onInviteGuests: () => unawaited(_openGuestInvite()),
+              onOpenPoll: () => unawaited(
+                showPollSheet(context, room: _room, isTutor: _isTutor),
+              ),
+            ),
+          // Học viên: nút bình chọn chỉ hiện khi gia sư đã mở bình chọn; chấm
+          // xanh khi còn mở mà em chưa chọn.
+          if (!_isTutor)
+            ListenableBuilder(
+              listenable: _room,
+              builder: (context, _) {
+                if (_room.poll == null) return const SizedBox.shrink();
+                return IconButton(
+                  tooltip: _room.pollNeedsVote ? l10n.pollBadge : l10n.pollOpen,
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  icon: Badge(
+                    isLabelVisible: _room.pollNeedsVote,
+                    smallSize: 8,
+                    child: const Icon(AppIcons.chartBarHorizontal),
+                  ),
+                  onPressed: () => unawaited(
+                    showPollSheet(context, room: _room, isTutor: false),
+                  ),
+                );
+              },
             ),
           ListenableBuilder(
             listenable: _room,
@@ -1421,6 +1449,7 @@ class _ClassToolsMenu extends StatelessWidget {
     required this.onOpenBreakTimer,
     required this.onStartQuiz,
     required this.onInviteGuests,
+    required this.onOpenPoll,
   });
 
   final LectureRecorderController lecture;
@@ -1428,6 +1457,7 @@ class _ClassToolsMenu extends StatelessWidget {
   final VoidCallback onOpenBreakTimer;
   final VoidCallback onStartQuiz;
   final VoidCallback onInviteGuests;
+  final VoidCallback onOpenPoll;
 
   @override
   Widget build(BuildContext context) {
@@ -1450,6 +1480,7 @@ class _ClassToolsMenu extends StatelessWidget {
             _ClassTool.breakTimer => onOpenBreakTimer(),
             _ClassTool.quiz => onStartQuiz(),
             _ClassTool.guests => onInviteGuests(),
+            _ClassTool.poll => onOpenPoll(),
           },
           itemBuilder: (context) => [
             PopupMenuItem(
@@ -1482,6 +1513,14 @@ class _ClassToolsMenu extends StatelessWidget {
               ),
             ),
             PopupMenuItem(
+              value: _ClassTool.poll,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(AppIcons.chartBarHorizontal),
+                title: Text(l10n.pollTitle),
+              ),
+            ),
+            PopupMenuItem(
               value: _ClassTool.guests,
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -1496,7 +1535,7 @@ class _ClassToolsMenu extends StatelessWidget {
   }
 }
 
-enum _ClassTool { lecture, breakTimer, quiz, guests }
+enum _ClassTool { lecture, breakTimer, quiz, poll, guests }
 
 /// Chấm đỏ "đang ghi" nhấp nháy; giảm chuyển động ⇒ đứng yên.
 class _RecDot extends StatefulWidget {

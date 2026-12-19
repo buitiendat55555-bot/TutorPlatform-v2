@@ -11,7 +11,7 @@ import '../support/pump_app.dart';
 import '../support/test_backend.dart';
 
 /// Ảnh Đợt 17 (390x844, sáng + tối): hướng dẫn nhanh lần đầu mở app (3 trang),
-/// hỏi đáp ẩn danh trong phòng học (học viên + gia sư).
+/// hỏi đáp ẩn danh và bình chọn nhanh trong phòng học (học viên + gia sư).
 /// Chạy: flutter test --run-skipped --tags screenshots --update-goldens
 ///   test/screenshots/dot17_screenshots_test.dart
 const _out = '../../../docs/screenshots/dot-17';
@@ -54,6 +54,20 @@ final Map<String, Object?> _qna = {
   ],
 };
 
+final Map<String, Object?> _poll = {
+  'sessionId': 's-1',
+  'pollId': 'p1',
+  'question': 'Phương trình x² + 1 = 0 có mấy nghiệm thực?',
+  'options': [
+    {'index': 0, 'text': 'Vô nghiệm', 'votes': 9},
+    {'index': 1, 'text': 'Một nghiệm kép', 'votes': 2},
+    {'index': 2, 'text': 'Hai nghiệm phân biệt', 'votes': 1},
+  ],
+  'totalVotes': 12,
+  'closed': false,
+  'createdAt': DateTime.utc(2030).toIso8601String(),
+};
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -84,7 +98,12 @@ void main() {
       testApp('02-hoi-dap-$who $suffix', (tester) async {
         final h = ClassroomHarness(role: role, videoView: _video);
         h.backend.hubs.onCreate = (hub) => hub.onInvoke = (method, args) =>
-            method == 'GetQna' ? {'qna': _qna, 'liked': ['q2']} : null;
+            method == 'GetQna'
+            ? {
+                'qna': _qna,
+                'liked': ['q2'],
+              }
+            : null;
         await pumpApp(
           tester,
           backend: h.backend,
@@ -101,6 +120,42 @@ void main() {
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile('$_out/02-hoi-dap-$who-$suffix.png'),
+        );
+      });
+    }
+
+    for (final role in ['Student', 'Tutor']) {
+      final who = role == 'Tutor' ? 'gia-su' : 'hoc-vien';
+      testApp('03-binh-chon-$who $suffix', (tester) async {
+        final h = ClassroomHarness(role: role, videoView: _video);
+        h.backend.hubs.onCreate = (hub) => hub.onInvoke = (method, args) =>
+            method == 'GetPoll'
+            ? {
+                'sessionId': 's-1',
+                'poll': _poll,
+                'myVote': role == 'Tutor' ? null : 0,
+              }
+            : null;
+        await pumpApp(
+          tester,
+          backend: h.backend,
+          location: '/phong-hoc/s-1',
+          extra: h.overrides,
+          brightness: dark ? Brightness.dark : Brightness.light,
+          settle: false,
+        );
+        await pumpFrames(tester);
+        await tester.tap(find.text('Vào lớp'));
+        await pumpFrames(tester, 10);
+        if (role == 'Tutor') {
+          await openClassTool(tester, 'Bình chọn nhanh');
+        } else {
+          await tester.tap(find.byTooltip('Bình chọn'));
+        }
+        await pumpFrames(tester, 20);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('$_out/03-binh-chon-$who-$suffix.png'),
         );
       });
     }

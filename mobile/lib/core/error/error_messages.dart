@@ -224,6 +224,12 @@ const Map<String, String> errorCodeMessages = {
   'classroom.qna_tutor_only':
       'Chỉ gia sư của buổi được đánh dấu hoặc ẩn câu hỏi.',
   'classroom.qna_students_only': 'Gia sư không gửi câu hỏi vào hỏi đáp.',
+  'classroom.poll_invalid':
+      'Bình chọn cần câu hỏi 3–120 ký tự và 2–4 lựa chọn khác nhau.',
+  'classroom.poll_not_found': 'Bình chọn không còn. Kéo xuống để tải lại.',
+  'classroom.poll_closed': 'Bình chọn đã đóng.',
+  'classroom.poll_tutor_only': 'Chỉ gia sư được mở hoặc đóng bình chọn.',
+  'classroom.poll_students_only': 'Gia sư không tham gia bình chọn.',
   'classroom.already_in_session':
       'Bạn đang ở trong lớp trên một thiết bị khác.',
   'classroom.too_many_connections':

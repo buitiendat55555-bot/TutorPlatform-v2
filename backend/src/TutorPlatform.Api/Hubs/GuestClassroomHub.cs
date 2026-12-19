@@ -24,6 +24,9 @@ public interface IGuestClassroomHubClient
 
     /// <summary>Hỏi đáp thay đổi (Đợt 17).</summary>
     Task GuestQnaChanged(QnaDto qna);
+
+    /// <summary>Bình chọn nhanh thay đổi (Đợt 17).</summary>
+    Task GuestPollChanged(PollDto poll);
 }
 
 /// <summary>
@@ -124,6 +127,24 @@ public sealed class GuestClassroomHub(
             )
         );
         await BroadcastQnaAsync(state.Qna);
+        return state;
+    }
+
+    /// <summary>Đợt 17: chọn một lựa chọn của bình chọn nhanh (đổi được khi còn mở).</summary>
+    public async Task<PollStateDto> VotePoll(Guid pollId, int index)
+    {
+        var state = Unwrap(
+            await sender.Send(
+                new GuestVotePollCommand(Token(), pollId, index),
+                Context.ConnectionAborted
+            )
+        );
+        if (state.Poll is { } poll)
+        {
+            await classroom.Clients.Group(RealtimeGroups.ClassroomSession(poll.SessionId)).PollChanged(poll);
+            await Clients.Group(RealtimeGroups.ClassroomGuests(poll.SessionId)).GuestPollChanged(poll);
+        }
+
         return state;
     }
 

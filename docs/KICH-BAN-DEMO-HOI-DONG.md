@@ -58,9 +58,12 @@ Hội đồng **tự cầm điện thoại** tham gia, không cần tài khoản
    - **Điểm theo tốc độ**: đúng được 100 + tối đa 50 điểm thưởng, trả lời càng nhanh càng nhiều; sai 0 điểm.
    - Hết giờ: hiện đáp án đúng + giải thích, **bảng xếp hạng trực tiếp** chung học viên và khách (tên khách có đuôi "(khách)").
    - Kết thúc: ai trong **top 3** thấy con dấu **"Top 3!"** + pháo giấy (trên web và trên app). Máy bật "giảm chuyển động" thì không có pháo giấy.
-6. Kết thúc: **"Kết thúc mời"** trên bảng mời → điện thoại khách báo lớp đã kết thúc; mã cũ không dùng lại được.
+6. **Máy chiếu (Đợt 17):** thẻ mời có dòng **"Màn trình chiếu"** `http://<IP LAN>:5174/trinh-chieu/<mã>` → mở trên laptop nối máy chiếu, bấm nút toàn màn hình. Màn hiện QR + mã 6 số cỡ lớn, bảng xếp hạng kiểm tra nhanh và câu hỏi nổi bật, cập nhật trực tiếp. Mở màn này **trước bước 2** để hội đồng quét QR ngay trên màn chiếu.
+7. **Hỏi đáp ẩn danh (Đợt 17):** khách gõ câu hỏi ở trang khách (học viên dùng nút 💬 trên app), mọi người thả tim để đẩy câu lên; câu nhiều tim nhất hiện trên máy chiếu. Gia sư mở 💬 trên app → **Đánh dấu đã trả lời** (câu xuống cuối) hoặc **Ẩn**. **Nói:** "Không ai thấy tên người hỏi, kể cả gia sư."
+8. **Bình chọn nhanh (Đợt 17):** Công cụ lớp → **Bình chọn nhanh** → gõ câu (ví dụ *"x² + 1 = 0 có mấy nghiệm thực?"*) + 2–4 lựa chọn → **Mở bình chọn**. Khách bấm chọn trên điện thoại (đổi ý được), thanh phần trăm trên máy chiếu nhích theo từng phiếu. **Đóng bình chọn** để chốt kết quả.
+9. Kết thúc: **"Kết thúc mời"** trên bảng mời → điện thoại khách báo lớp đã kết thúc; mã cũ không dùng lại được.
 
-**Nói:** "Khách chỉ xem thông tin lớp, thả cảm xúc và trả lời kiểm tra nhanh — không có camera, micro, chat hay lời giảng; token khách không mở được bất kỳ API nào khác (có test bảo mật)."
+**Nói:** "Khách chỉ xem thông tin lớp, thả cảm xúc, trả lời kiểm tra nhanh, hỏi ẩn danh và bình chọn — không có camera, micro, chat hay lời giảng; token khách không mở được bất kỳ API nào khác (có test bảo mật)."
 
 | Sự cố | Xử lý |
 |---|---|
@@ -113,6 +116,7 @@ Trợ giảng → micro → hỏi *"đạo hàm của x bình phương là gì"*
 | 3. Giải lao, lời giảng, kiểm tra nhanh (golden 360dp) | <img src="screenshots/dot-12/sau/15b-phong-hoc-giai-lao-sang.png" width="150"> <img src="screenshots/dot-12/sau/16-phong-hoc-loi-giang-sang.png" width="150"> <img src="screenshots/dot-12/sau/17-kiem-tra-nhanh-sang.png" width="150"> |
 | 3b. Mời khách (app gia sư, Đợt 16) | <img src="screenshots/dot-16/20-moi-khach-qr-sang.png" width="150"> <img src="screenshots/dot-16/20-moi-khach-qr-toi.png" width="150"> |
 | 3b. Khách trên điện thoại: nhập tên, đếm ngược, trả lời, đáp án, top 3 | <img src="screenshots/dot-16/10-khach-nhap-ten-dt-sang.png" width="120"> <img src="screenshots/dot-16/12-khach-dem-nguoc-dt-sang.png" width="120"> <img src="screenshots/dot-16/13-khach-tra-loi-dt-toi.png" width="120"> <img src="screenshots/dot-16/14-khach-xem-dap-an-dt-toi.png" width="120"> <img src="screenshots/dot-16/15-khach-top3-phao-giay-dt-sang.png" width="120"> |
+| 3b. Màn trình chiếu, hỏi đáp và bình chọn (Đợt 17) | <img src="screenshots/dot-17/web/trinh-chieu-1920-sang.png" width="260"> <img src="screenshots/dot-17/web/trinh-chieu-binh-chon-1920-toi.png" width="260"> <img src="screenshots/dot-17/web/khach-binh-chon-390-sang.png" width="120"> <img src="screenshots/dot-17/02-hoi-dap-gia-su-sang.png" width="120"> |
 | 4. Bài ôn từ buổi học, thẻ ôn, quiz | <img src="screenshots/dot-12/may-ao/hs-07-bai-on-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-10-the-on-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-11-bai-on-quiz-sang-sau.png" width="150"> |
 | 5–6. Hội thoại trợ giảng, học tập trung | <img src="screenshots/dot-12/may-ao/hs-15-tro-giang-hoi-thoai-sang-sau.png" width="150"> <img src="screenshots/dot-12/may-ao/hs-13-tap-trung-sang-sau.png" width="150"> |
 
