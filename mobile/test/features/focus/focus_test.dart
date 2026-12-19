@@ -45,6 +45,9 @@ void main() {
         expect(c.state.stage, FocusStage.done);
         expect(c.state.completion!.xpAwarded, 15);
         expect(c.state.summary.completedToday, 1);
+        // Đợt 17: chuỗi 0 → 1 ngày ⇒ màn kết quả có hiệu ứng mở khoá.
+        expect(c.state.streakBefore, 0);
+        expect(c.state.streakGrew, isTrue);
         expect(rig.repository.completed, ['f-1']);
         expect(rig.screenOn.last, isFalse);
         expect(rig.haptics, [FocusHaptic.start, FocusHaptic.done]);
@@ -87,6 +90,18 @@ void main() {
       expect(rig.repository.completed, isEmpty);
       await c.appReturned();
       expect(c.state.stage, FocusStage.wilted);
+    });
+
+    test('Đợt 17: phiên thứ hai trong ngày không tăng chuỗi', () async {
+      rig.repository.streakDays = 3;
+      await c.load();
+      await c.start();
+      rig.clock.advance(const Duration(minutes: 25));
+      c.tick();
+      await pumpEventQueue();
+      expect(c.state.stage, FocusStage.done);
+      expect(c.state.streakBefore, 3);
+      expect(c.state.streakGrew, isFalse);
     });
 
     test('bỏ cuộc', () async {
@@ -337,6 +352,50 @@ void main() {
         findsNWidgets(2),
       );
       semantics.dispose();
+    });
+
+    testApp('Đợt 17: chuỗi lên mốc 7 ngày ⇒ ngọn lửa mở khoá + "Mốc mới!"', (
+      tester,
+    ) async {
+      final rig = FocusRig()
+        ..repository.sessionSeconds = 60
+        ..repository.streakDays = 6
+        ..repository.streakGrows = true;
+      await open(tester, rig);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bắt đầu 1 phút'));
+      await tester.pumpAndSettle();
+      rig.clock.advance(const Duration(seconds: 60));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Chuỗi 7 ngày học!'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Chuỗi 7 ngày học!'), findsOneWidget);
+      expect(find.text('Mốc mới!'), findsOneWidget);
+      expect(find.text('Mai học tiếp để giữ lửa nhé.'), findsOneWidget);
+    });
+
+    testApp('Đợt 17: phiên đầu tiên ⇒ "Ngày đầu của chuỗi mới", chưa có mốc', (
+      tester,
+    ) async {
+      final rig = FocusRig()..repository.sessionSeconds = 60;
+      await open(tester, rig);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bắt đầu 1 phút'));
+      await tester.pumpAndSettle();
+      rig.clock.advance(const Duration(seconds: 60));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Chuỗi 1 ngày học!'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Ngày đầu của chuỗi mới'), findsOneWidget);
+      expect(find.text('Mốc mới!'), findsNothing);
     });
   });
 }

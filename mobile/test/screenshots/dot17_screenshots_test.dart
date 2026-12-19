@@ -6,12 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
 
 import '../support/classroom_harness.dart';
+import '../support/fake_ai.dart';
+import '../support/fake_http.dart';
+import '../support/fixtures.dart';
+import '../support/focus_fixtures.dart';
 import '../support/fonts.dart';
 import '../support/pump_app.dart';
 import '../support/test_backend.dart';
 
 /// Ảnh Đợt 17 (390x844, sáng + tối): hướng dẫn nhanh lần đầu mở app (3 trang),
-/// hỏi đáp ẩn danh và bình chọn nhanh trong phòng học (học viên + gia sư).
+/// hỏi đáp ẩn danh và bình chọn nhanh trong phòng học (học viên + gia sư),
+/// mở khoá huy hiệu mới, chuỗi ngày học lên mốc.
 /// Chạy: flutter test --run-skipped --tags screenshots --update-goldens
 ///   test/screenshots/dot17_screenshots_test.dart
 const _out = '../../../docs/screenshots/dot-17';
@@ -159,5 +164,74 @@ void main() {
         );
       });
     }
+
+    testApp('04-huy-hieu-moi $suffix', (tester) async {
+      Map<String, Object?> badge(String code, String name, String how) => {
+        'code': code,
+        'name': name,
+        'description': how,
+        'earned': true,
+        'awardedAt': '2030-01-05T10:00:00Z',
+      };
+      final backend = TestBackend(refreshToken: 'rt')
+        ..refreshHandler = ((o) => jsonBody(authJson()))
+        ..on(
+          'GET /api/gamification/me',
+          (_) => jsonBody({
+            'totalXp': 340,
+            'level': 3,
+            'xpIntoLevel': 40,
+            'xpForNextLevel': 160,
+            'badges': [
+              badge(
+                'focus-7',
+                'Bền bỉ 7 ngày',
+                'Học tập trung 7 ngày liên tiếp.',
+              ),
+              badge('first', 'Buổi học đầu tiên', 'Hoàn thành buổi đầu.'),
+            ],
+            'recent': <Object?>[],
+          }),
+        )
+        ..badgeSeenStore.value = {'first'};
+      await pumpApp(
+        tester,
+        backend: backend,
+        location: '/thanh-tich',
+        brightness: dark ? Brightness.dark : Brightness.light,
+      );
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('$_out/04-huy-hieu-moi-$suffix.png'),
+      );
+    });
+
+    testApp('05-chuoi-ngay $suffix', (tester) async {
+      final rig = FocusRig(
+        repository: FakeFocusRepository(garden: sampleGarden(), xpLeft: 3),
+      );
+      rig.repository
+        ..sessionSeconds = 60
+        ..streakDays = 6
+        ..streakGrows = true;
+      await pumpApp(
+        tester,
+        backend: aiBackend(),
+        location: '/tap-trung',
+        extra: rig.overrides,
+        brightness: dark ? Brightness.dark : Brightness.light,
+      );
+      await tester.tap(find.text('Bắt đầu 1 phút'));
+      await tester.pump();
+      rig.clock.advance(const Duration(seconds: 60));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -260));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('$_out/05-chuoi-ngay-$suffix.png'),
+      );
+    });
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,20 +8,63 @@ import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
+import 'package:tutorplatform/features/gamification/data/badge_seen_store.dart';
 import 'package:tutorplatform/features/gamification/data/dto/gamification_me.dart';
 import 'package:tutorplatform/features/gamification/data/gamification_api.dart';
 import 'package:tutorplatform/features/gamification/presentation/widgets/badge_grid.dart';
+import 'package:tutorplatform/features/gamification/presentation/widgets/badge_unlock_dialog.dart';
 import 'package:tutorplatform/features/gamification/presentation/widgets/level_card.dart';
 import 'package:tutorplatform/features/gamification/presentation/widgets/recent_xp_list.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 /// `/thanh-tich`: thẻ cấp độ + tiến độ XP, lưới huy hiệu (gồm chưa đạt) và
 /// "Hoạt động gần đây". Một truy vấn duy nhất `GET /api/gamification/me`.
-class AchievementsScreen extends ConsumerWidget {
+/// Đợt 17: huy hiệu vừa đạt mà chưa thấy ⇒ hộp chúc mừng một lần.
+class AchievementsScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AchievementsScreen> createState() => _AchievementsState();
+}
+
+class _AchievementsState extends ConsumerState<AchievementsScreen> {
+  bool _checking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(gamificationMeProvider, (_, next) {
+      final data = next.value;
+      if (data != null) unawaited(_celebrate(data));
+    }, fireImmediately: true);
+  }
+
+  Future<void> _celebrate(GamificationMe data) async {
+    if (_checking) return;
+    _checking = true;
+    try {
+      final store = ref.read(badgeSeenStoreProvider);
+      final seen = await store.seen();
+      final fresh = newlyEarned(
+        data.badges,
+        seen: seen,
+        code: (b) => b.code,
+        earned: (b) => b.earned,
+      );
+      final earned = {
+        ...?seen,
+        for (final b in data.badges)
+          if (b.earned) b.code,
+      };
+      if (seen == null || fresh.isNotEmpty) await store.save(earned);
+      if (fresh.isNotEmpty && mounted) await showBadgeUnlock(context, fresh);
+    } finally {
+      _checking = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final me = ref.watch(gamificationMeProvider);
 

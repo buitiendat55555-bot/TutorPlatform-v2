@@ -9662,6 +9662,54 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Màn trình chiếu (mở trên máy tính nối máy chiếu):'**
   String get guestInvitePresent;
+
+  /// No description provided for @badgeUnlockTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá huy hiệu mới!'**
+  String get badgeUnlockTitle;
+
+  /// No description provided for @badgeUnlockMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'và {count} huy hiệu khác — xem trong lưới bên dưới.'**
+  String badgeUnlockMore(int count);
+
+  /// No description provided for @badgeUnlockOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuyệt!'**
+  String get badgeUnlockOk;
+
+  /// No description provided for @badgeUnlockSemantics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá huy hiệu {name}'**
+  String badgeUnlockSemantics(String name);
+
+  /// No description provided for @focusStreakUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuỗi {days} ngày học!'**
+  String focusStreakUp(int days);
+
+  /// No description provided for @focusStreakMilestone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mốc mới!'**
+  String get focusStreakMilestone;
+
+  /// No description provided for @focusStreakStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày đầu của chuỗi mới'**
+  String get focusStreakStart;
+
+  /// No description provided for @focusStreakNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mai học tiếp để giữ lửa nhé.'**
+  String get focusStreakNext;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

@@ -588,6 +588,10 @@ class _Result extends StatelessWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
             ),
+            if (state.streakGrew) ...[
+              const SizedBox(height: AppSpacing.lg),
+              StreakUnlock(days: state.summary.streakDays),
+            ],
           ]
         : [
             Text(
@@ -713,6 +717,63 @@ class _Loading extends StatelessWidget {
           Row(children: [stat(), stat(), stat()]),
           const SizedBox(height: AppSpacing.lg),
           const Skeleton(height: 48, radius: AppRadius.control),
+        ],
+      ),
+    );
+  }
+}
+
+/// Mốc chuỗi ngày học có thêm chữ "Mốc mới!".
+const streakMilestones = {3, 7, 14, 21, 30, 50, 100};
+
+/// Chuỗi ngày học vừa tăng (Đợt 17): ngọn lửa bật lên + vòng sáng, số ngày,
+/// lời nhắn viết tay; mốc 3/7/14/… có thêm "Mốc mới!".
+class StreakUnlock extends StatelessWidget {
+  const new({required this.days, super.key});
+
+  final int days;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+    final flame = theme.colorScheme.error;
+    final milestone = streakMilestones.contains(days);
+    return PaperCard(
+      tone: PaperTone.raised,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          UnlockReveal(
+            size: 72,
+            glowColor: flame,
+            delay: const Duration(milliseconds: 700),
+            child: Icon(AppIcons.fire, size: 44, color: flame),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.focusStreakUp(days),
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  days == 1 ? l10n.focusStreakStart : l10n.focusStreakNext,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.muted,
+                  ),
+                ),
+                if (milestone) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  HandNote(l10n.focusStreakMilestone, color: flame),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );

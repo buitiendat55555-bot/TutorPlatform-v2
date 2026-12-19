@@ -225,3 +225,107 @@ class _ConfettiBurstState extends State<ConfettiBurst> {
     );
   }
 }
+
+/// Hiệu ứng "mở khoá" (Đợt 17) cho huy hiệu mới và chuỗi ngày học: biểu tượng
+/// bật lên (nhỏ → hơi to → vừa, xoay nhẹ) sau một vòng sáng lan ra rồi tắt,
+/// kèm rung nhẹ. Giảm chuyển động ⇒ hiện ngay, không vòng sáng, không rung.
+class UnlockReveal extends StatefulWidget {
+  const new({
+    required this.child,
+    this.glowColor,
+    this.size = 120,
+    this.delay = Duration.zero,
+    this.haptic = true,
+    super.key,
+  });
+
+  final Widget child;
+  final Color? glowColor;
+
+  /// Cạnh vùng vòng sáng (child đặt giữa).
+  final double size;
+  final Duration delay;
+  final bool haptic;
+
+  @override
+  State<UnlockReveal> createState() => _UnlockRevealState();
+}
+
+class _UnlockRevealState extends State<UnlockReveal>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+  Timer? _delay;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c.status != AnimationStatus.dismissed || _delay != null) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.value = 1;
+      return;
+    }
+    _delay = Timer(widget.delay, () {
+      if (!mounted) return;
+      if (widget.haptic) unawaited(HapticFeedback.lightImpact());
+      _c.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _delay?.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final glow = widget.glowColor ?? Theme.of(context).colorScheme.primary;
+    final pop = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 0.3, end: 1.18), weight: 55),
+      TweenSequenceItem(tween: Tween(begin: 1.18, end: 1), weight: 45),
+    ]).animate(CurvedAnimation(parent: _c, curve: Curves.easeOutCubic));
+    final ring = CurvedAnimation(
+      parent: _c,
+      curve: const Interval(0.1, 1, curve: Curves.easeOut),
+    );
+    return SizedBox.square(
+      dimension: widget.size,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, child) => Stack(
+          alignment: Alignment.center,
+          children: [
+            if (_c.value > 0 && _c.value < 1)
+              Opacity(
+                opacity: (1 - ring.value).clamp(0, 1),
+                child: Container(
+                  width: widget.size * (0.4 + 0.6 * ring.value),
+                  height: widget.size * (0.4 + 0.6 * ring.value),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: glow.withValues(alpha: 0.7),
+                      width: 3,
+                    ),
+                    color: glow.withValues(alpha: 0.12),
+                  ),
+                ),
+              ),
+            Opacity(
+              opacity: _c.value < 0.15 ? _c.value / 0.15 : 1,
+              child: Transform.rotate(
+                angle: (1 - _c.value) * -0.35,
+                child: Transform.scale(scale: pop.value, child: child),
+              ),
+            ),
+          ],
+        ),
+        child: widget.child,
+      ),
+    );
+  }
+}

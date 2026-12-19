@@ -155,6 +155,7 @@ class FocusState {
     this.completion,
     this.error,
     this.busy = false,
+    this.streakBefore = 0,
   });
 
   final FocusStage stage;
@@ -172,6 +173,14 @@ class FocusState {
   /// Đang gọi máy chủ (bắt đầu / xác nhận).
   final bool busy;
 
+  /// Chuỗi ngày học trước phiên vừa xong (Đợt 17): để màn kết quả biết chuỗi
+  /// vừa tăng và chạy hiệu ứng "mở khoá" ngày mới.
+  final int streakBefore;
+
+  /// Phiên vừa xong làm chuỗi ngày học tăng (ngày đầu tiên trong ngày).
+  bool get streakGrew =>
+      stage == FocusStage.done && summary.streakDays > streakBefore;
+
   /// Tiến độ 0..1 của cây.
   double get progress => total.inMilliseconds == 0
       ? 0
@@ -188,6 +197,7 @@ class FocusState {
     FocusCompletion? Function()? completion,
     Object? Function()? error,
     bool? busy,
+    int? streakBefore,
   }) => FocusState(
     stage: stage ?? this.stage,
     summary: summary ?? this.summary,
@@ -199,6 +209,7 @@ class FocusState {
     completion: completion == null ? this.completion : completion(),
     error: error == null ? this.error : error(),
     busy: busy ?? this.busy,
+    streakBefore: streakBefore ?? this.streakBefore,
   );
 }
 
@@ -307,6 +318,7 @@ class FocusController extends ChangeNotifier {
     if (_completing) return;
     _completing = true;
     final session = _state.session!;
+    final streakBefore = _state.summary.streakDays;
     try {
       final c = await _repository.complete(session.id);
       if (_disposed) return;
@@ -318,6 +330,7 @@ class FocusController extends ChangeNotifier {
           stage: FocusStage.done,
           completion: () => c,
           summary: summary,
+          streakBefore: streakBefore,
         ),
       );
     } on AppException catch (e) {

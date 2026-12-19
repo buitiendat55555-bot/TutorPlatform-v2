@@ -5534,4 +5534,34 @@ class AppStringsVi extends AppStrings {
   @override
   String get guestInvitePresent =>
       'Màn trình chiếu (mở trên máy tính nối máy chiếu):';
+
+  @override
+  String get badgeUnlockTitle => 'Mở khoá huy hiệu mới!';
+
+  @override
+  String badgeUnlockMore(int count) {
+    return 'và $count huy hiệu khác — xem trong lưới bên dưới.';
+  }
+
+  @override
+  String get badgeUnlockOk => 'Tuyệt!';
+
+  @override
+  String badgeUnlockSemantics(String name) {
+    return 'Mở khoá huy hiệu $name';
+  }
+
+  @override
+  String focusStreakUp(int days) {
+    return 'Chuỗi $days ngày học!';
+  }
+
+  @override
+  String get focusStreakMilestone => 'Mốc mới!';
+
+  @override
+  String get focusStreakStart => 'Ngày đầu của chuỗi mới';
+
+  @override
+  String get focusStreakNext => 'Mai học tiếp để giữ lửa nhé.';
 }

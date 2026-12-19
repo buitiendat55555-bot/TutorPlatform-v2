@@ -10,6 +10,7 @@ import 'package:tutorplatform/core/realtime/hub_providers.dart';
 import 'package:tutorplatform/core/theme/theme_mode_controller.dart';
 import 'package:tutorplatform/features/ai/data/flashcard_memory_store.dart';
 import 'package:tutorplatform/features/ai/domain/spaced_repetition.dart';
+import 'package:tutorplatform/features/gamification/data/badge_seen_store.dart';
 import 'package:tutorplatform/features/home_widget/data/plugin_home_widget_gateway.dart';
 import 'package:tutorplatform/features/home_widget/domain/next_session_widget.dart';
 import 'package:tutorplatform/features/onboarding/data/onboarding_store.dart';
@@ -53,6 +54,7 @@ class TestBackend {
   /// Lựa chọn sáng/tối trong bộ nhớ (thay flutter_secure_storage).
   final MemoryThemeStore themeStore = MemoryThemeStore();
   final MemoryOnboardingStore onboardingStore = MemoryOnboardingStore();
+  final MemoryBadgeSeenStore badgeSeenStore = MemoryBadgeSeenStore();
   final MemoryFlashcardStore flashcardStore = MemoryFlashcardStore();
 
   /// Widget màn hình chính; `null` (mặc định) ⇒ không đồng bộ.
@@ -63,6 +65,7 @@ class TestBackend {
     tokenStoreProvider.overrideWithValue(store as TokenStore),
     themePreferenceStoreProvider.overrideWithValue(themeStore),
     onboardingStoreProvider.overrideWithValue(onboardingStore),
+    badgeSeenStoreProvider.overrideWithValue(badgeSeenStore),
     flashcardMemoryStoreProvider.overrideWithValue(flashcardStore),
     // Widget màn hình chính: tắt mặc định, test riêng bật bằng bản giả.
     homeWidgetGatewayProvider.overrideWithValue(homeWidget),

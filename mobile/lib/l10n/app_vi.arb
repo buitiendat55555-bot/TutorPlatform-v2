@@ -2427,5 +2427,16 @@
   "@pollResult": {"placeholders": {"text": {"type": "String"}, "percent": {"type": "int"}, "votes": {"type": "int"}}},
   "pollMine": "Em chọn",
   "pollEmpty": "Gia sư chưa mở bình chọn nào",
-  "guestInvitePresent": "Màn trình chiếu (mở trên máy tính nối máy chiếu):"
+  "guestInvitePresent": "Màn trình chiếu (mở trên máy tính nối máy chiếu):",
+  "badgeUnlockTitle": "Mở khoá huy hiệu mới!",
+  "badgeUnlockMore": "và {count} huy hiệu khác — xem trong lưới bên dưới.",
+  "@badgeUnlockMore": {"placeholders": {"count": {"type": "int"}}},
+  "badgeUnlockOk": "Tuyệt!",
+  "badgeUnlockSemantics": "Mở khoá huy hiệu {name}",
+  "@badgeUnlockSemantics": {"placeholders": {"name": {"type": "String"}}},
+  "focusStreakUp": "Chuỗi {days} ngày học!",
+  "@focusStreakUp": {"placeholders": {"days": {"type": "int"}}},
+  "focusStreakMilestone": "Mốc mới!",
+  "focusStreakStart": "Ngày đầu của chuỗi mới",
+  "focusStreakNext": "Mai học tiếp để giữ lửa nhé."
 }
