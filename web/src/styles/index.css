@@ -75,3 +75,38 @@
 .katex-error {
   color: var(--danger) !important;
 }
+
+/* Pháo giấy khi khách vào top 3 (Đợt 16): mảnh giấy rơi + xoay, chỉ transform/opacity, một lần. */
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -2rem, 0) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0), 100dvh, 0) rotate(var(--spin, 360deg));
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  animation: confetti-fall 1400ms cubic-bezier(0.2, 0.6, 0.4, 1) both;
+}
+
+/* Con dấu "Top 3!" đóng xuống (cùng nhịp với con dấu của app). */
+@keyframes stamp-in {
+  0% {
+    transform: scale(1.6) rotate(-14deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(-8deg);
+    opacity: 1;
+  }
+}
+
+.stamp-in {
+  animation: stamp-in 320ms cubic-bezier(0.2, 0, 0, 1) both;
+}

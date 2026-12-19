@@ -166,6 +166,10 @@ const ResetPasswordRoute = page(async () => ({
   Component: (await import('@/features/auth/pages/ResetPasswordPage')).ResetPasswordPage,
 }))
 
+const GuestRoute = page(async () => ({
+  Component: (await import('@/features/guest/GuestPage')).GuestPage,
+}))
+
 /** Trang chỉ có ở môi trường phát triển (W15). */
 const devRoutes: RouteObject[] = import.meta.env.DEV
   ? [
@@ -317,6 +321,11 @@ export const routes: RouteObject[] = [
         // Phòng học toàn màn hình, không shell (W10).
         Component: FullscreenLayout,
         children: [
+          {
+            // Khách quét mã QR vào lớp học thử (Đợt 16): công khai, không cần đăng nhập.
+            ErrorBoundary: RouteError,
+            children: [{ path: '/khach/:code?', lazy: GuestRoute }],
+          },
           {
             ErrorBoundary: RouteError,
             element: <RequireAuth roles={['Student', 'Tutor']} />,

@@ -23,6 +23,7 @@ const SKILL_LIGHT = {
   'primary-foreground': '#ffffff',
   'primary-soft': '#ddf0e8',
   highlight: '#f5b300',
+  'highlight-foreground': '#14201b',
   success: '#1f7a4a',
   warning: '#a0600a',
   danger: '#c2352b',
@@ -42,6 +43,7 @@ const SKILL_DARK = {
   'primary-foreground': '#04201a',
   'primary-soft': '#173a30',
   highlight: '#ffce4a',
+  'highlight-foreground': '#14201b',
   success: '#5cd08e',
   warning: '#f0b44c',
   danger: '#ff7a6b',
@@ -105,6 +107,13 @@ function contrast(a: string, b: string): number {
 }
 
 describe('tokens.css — quy ước tên shadcn/ui', () => {
+  it.each([
+    ['sáng', lightVars],
+    ['tối', systemDarkVars],
+  ])('chế độ %s: chữ trên nền vàng mai (--highlight-foreground) đạt ≥ 4.5:1', (_, vars) => {
+    expect(contrast(vars['highlight-foreground']!, vars['highlight']!)).toBeGreaterThanOrEqual(4.5)
+  })
+
   it.each([
     ['sáng', lightVars],
     ['tối', systemDarkVars],
