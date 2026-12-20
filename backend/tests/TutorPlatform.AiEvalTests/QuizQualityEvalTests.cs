@@ -52,7 +52,7 @@ public sealed class QuizQualityEvalTests
             ? n
             : 20;
         var transcripts = EvalData.Load<LectureCase>("live-quiz.jsonl");
-        Assert.Equal(3, transcripts.Count);
+        Assert.Equal(4, transcripts.Count);
 
         await using var host = new EvalHost();
         await host.StartAsync();

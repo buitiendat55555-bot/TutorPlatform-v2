@@ -23,6 +23,8 @@ public class QuizQualityTests
     [Theory]
     [InlineData("Phương trình bậc hai có nghiệm khi Δ ≥")] // lỗi thật Đợt 19
     [InlineData("Phương trình bậc hai có nghiệm khi Δ ≥ ?")]
+    [InlineData("Phương trình bậc hai x² + 2x + 1 = 0 có nghiệm khi Δ ≥ không?")] // lỗi thật Đợt 21 (quay video)
+    [InlineData("Phương trình vô nghiệm khi Δ < thì sao?")]
     [InlineData("Giá trị của Δ = b^2 -")]
     [InlineData("Phương trình có hai nghiệm phân biệt khi")]
     [InlineData("Phương trình vô nghiệm khi Δ < 0 và")]
@@ -38,6 +40,10 @@ public class QuizQualityTests
     [InlineData("Nghiệm của phương trình x^2 - 4 = 0 là:")]
     [InlineData("Giá trị của x bằng?")]
     [InlineData("Δ ≥ 0")]
+    [InlineData("Nếu Δ ≥ 0 thì phương trình có nghiệm không?")]
+    [InlineData("Phương trình x² − 4 = 0 có bao nhiêu nghiệm?")]
+    [InlineData("Phương trình x² + 3x + 2 = 0 có nghiệm khi Δ ≥ bao nhiêu?")] // câu hợp lệ (Đợt 21: không chặn nhầm)
+    [InlineData("Δ = b² − 4ac, đúng không?")]
     [InlineData("x ∈ [0; 1)")]
     [InlineData("(x - 1)(x - 2) = 0")]
     [InlineData("$x = \\frac{-b}{2a}$")]

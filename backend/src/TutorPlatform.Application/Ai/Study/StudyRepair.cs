@@ -119,6 +119,7 @@ public static partial class StudyRepair
                 .. quiz
                     .Questions.Select(Unpack)
                     .Select(StripLabels)
+                    .Select(QuizQuality.FixDanglingComparison)
                     .Select(QuizQuality.FixAnswer)
                     .Where(q =>
                         q?.Question is null

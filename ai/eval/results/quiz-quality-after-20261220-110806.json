@@ -1,0 +1,353 @@
+{
+  "mode": "after",
+  "chatModel": "qwen2.5:3b-instruct",
+  "prompt": "quiz@4",
+  "runs": 16,
+  "succeeded": 9,
+  "failed": 7,
+  "questions": 27,
+  "defectiveQuestions": 0,
+  "defectiveRate": 0,
+  "runsWithDefect": 0,
+  "labeledQuestions": 0,
+  "regenerated": 1,
+  "medianMs": 7796,
+  "results": [
+    {
+      "no": 1,
+      "case": "lq-video-dot19",
+      "ok": false,
+      "attempts": 3,
+      "ms": 29210,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[0].question: câu hỏi bị cụt (\"…-3, c = 2, bằng b² − 4ac là b² − 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].question: câu hỏi bị cụt (\"… 3, c = 1, bằng b² − 4ac là b² − 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].question: câu hỏi bị cụt (\"… 4, c = 4, bằng b² − 4ac là b² − 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [],
+      "lastRejected": "{\n  \"questions\": [\n    {\n      \"question\": \"Δ của phương trình bậc hai x² − 3x + 2 = 0, với a = 1, b = -3, c = 2, bằng b² − 4ac là b² − 4ac = ?\",\n      \"options\": [\n        \"{0} 1\",\n        \"{1} 4\",\n        \"{2} 5\",\n        \"{3} 6\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = b² − 4ac = (-3)² − 4(1)(2) = 9 − 8 = 1. Vì Δ = 1 > 0 nên phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Δ của phương trình bậc hai 2x² + 3x + 1 = 0, với a = 2, b = 3, c = 1, bằng b² − 4ac là b² − 4ac = ?\",\n      \"options\": [\n        \"{0} 1\",\n        \"{1} 2\",\n        \"{2} 3\",\n        \"{3} 4\"\n      ],\n      \"correctIndex\": 2,\n      \"explanation\": \"Δ = b² − 4ac = 3² − 4(2)(1) = 9 − 8 = 1. Vì Δ = 1 > 0 nên phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Δ của phương trình bậc hai x² + 4x + 4 = 0, với a = 1, b = 4, c = 4, bằng b² − 4ac là b² − 4ac = ?\",\n      \"options\": [\n        \"{0} 0\",\n        \"{1} 1\",\n        \"{2} 2\",\n        \"{3} 3\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = b² − 4ac = 4² − 4(1)(4) = 16 − 16 = 0. Vì Δ = 0 nên phương trình có nghiệm kép.\"\n    }\n  ]\n}",
+      "lastRejectedErrors": [
+        "questions[0].question: câu hỏi bị cụt (\"…-3, c = 2, bằng b² − 4ac là b² − 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].question: câu hỏi bị cụt (\"… 3, c = 1, bằng b² − 4ac là b² − 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].question: câu hỏi bị cụt (\"… 4, c = 4, bằng b² − 4ac là b² − 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ]
+    },
+    {
+      "no": 2,
+      "case": "lq-dk-co-nghiem",
+      "ok": false,
+      "attempts": 3,
+      "ms": 28976,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1]: lời giải thích nói đáp án là options[1] nhưng correctIndex là 0. Sửa correctIndex hoặc sửa lựa chọn để đáp án đúng có trong 4 lựa chọn.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [],
+      "lastRejected": "{\n  \"questions\": [\n    {\n      \"question\": \"Phương trình x² − 4x + 4 = 0 có nghiệm kép hay không? Các lựa chọn: {A} Có nghiệm kép, {B} Có hai nghiệm phân biệt, {C} Vô nghiệm, {D} Δ không xác định\",\n      \"options\": [\n        \"{A} Có nghiệm kép\",\n        \"{B} Có hai nghiệm phân biệt\",\n        \"{C} Vô nghiệm\",\n        \"{D} Δ không xác định\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = b² − 4ac = (-4)² − 4·1·4 = 16 − 16 = 0. Δ bằng không nên phương trình có nghiệm kép.\"\n    },\n    {\n      \"question\": \"Phương trình 2x² + 3x + 1 = 0 có nghiệm kép hay không? Các lựa chọn: {A} Có nghiệm kép, {B} Có hai nghiệm phân biệt, {C} Vô nghiệm, {D} Δ không xác định\",\n      \"options\": [\n        \"{A} Có nghiệm kép\",\n        \"{B} Có hai nghiệm phân biệt\",\n        \"{C} Vô nghiệm\",\n        \"{D} Δ không xác định\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = b² − 4ac = 3² − 4·2·1 = 9 − 8 = 1. Δ lớn hơn không nên phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Phương trình 3x² − 5x + 2 = 0 có nghiệm kép hay không? Các lựa chọn: {A} Có nghiệm kép, {B} Có hai nghiệm phân biệt, {C} Vô nghiệm, {D} Δ không xác định\",\n      \"options\": [\n        \"{A} Có nghiệm kép\",\n        \"{B} Có hai nghiệm phân biệt\",\n        \"{C} Vô nghiệm\",\n        \"{D} Δ không xác định\"\n      ],\n      \"correctIndex\": 1,\n      \"explanation\": \"Δ = b² − 4ac = (-5)² − 4·3·2 = 25 − 24 = 1. Δ lớn hơn không nên phương trình có hai nghiệm phân biệt.\"\n    }\n  ]\n}",
+      "lastRejectedErrors": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1]: lời giải thích nói đáp án là options[1] nhưng correctIndex là 0. Sửa correctIndex hoặc sửa lựa chọn để đáp án đúng có trong 4 lựa chọn.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ]
+    },
+    {
+      "no": 3,
+      "case": "lq-vi-du-so",
+      "ok": true,
+      "attempts": 1,
+      "ms": 7013,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình x² − 7x + 3 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=2",
+        "Phương trình 2x² + x + 5 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=3",
+        "Phương trình 3x² − 6x + 3 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=1"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 4,
+      "case": "lq-whisper-dot21",
+      "ok": true,
+      "attempts": 1,
+      "ms": 9208,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình bậc hai x² + 3x + 2 = 0 có nghiệm khi Δ ≥ 0? Các lựa chọn là: {A} 1; {B} 0; {C} -1; {D} 2. || 1 | 0 | -1 | 2 || đúng=0",
+        "Phương trình bậc hai 2x² - 3x + 1 = 0 có nghiệm khi Δ ≥ 0? Các lựa chọn là: {A} 1; {B} 0; {C} -1; {D} 2. || 1 | 0 | -1 | 2 || đúng=0",
+        "Phương trình bậc hai x² - 4x + 4 = 0 có nghiệm khi Δ ≥ 0? Các lựa chọn là: {A} 1; {B} 0; {C} -1; {D} 2. || 1 | 0 | -1 | 2 || đúng=1"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 5,
+      "case": "lq-video-dot19",
+      "ok": false,
+      "attempts": 3,
+      "ms": 25504,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1]: thiếu đáp án đúng: Δ = b² − 4ac = 25 nhưng không lựa chọn nào bằng 25. Tính lại Δ, đặt 25 vào một lựa chọn và sửa correctIndex.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [],
+      "lastRejected": "{\n  \"questions\": [\n    {\n      \"question\": \"Phương trình bậc hai x² - 3x + 2 = 0 có nghiệm khi Δ ≥ 0. Δ của phương trình này bằng bao nhiêu?\",\n      \"options\": [\n        \"{0} Δ = 1\",\n        \"{1} Δ = 2\",\n        \"{2} Δ = 3\",\n        \"{3} Δ = 5\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = b² - 4ac = (-3)² - 4(1)(2) = 9 - 8 = 1. Vì Δ > 0 nên phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Phương trình bậc hai 2x² + 3x - 2 = 0 có nghiệm khi Δ ≥ 0. Δ của phương trình này bằng bao nhiêu?\",\n      \"options\": [\n        \"{0} Δ = -1\",\n        \"{1} Δ = 1\",\n        \"{2} Δ = 5\",\n        \"{3} Δ = 7\"\n      ],\n      \"correctIndex\": 1,\n      \"explanation\": \"Δ = b² - 4ac = 3² - 4(2)(-2) = 9 + 16 = 25. Vì Δ > 0 nên phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Phương trình bậc hai x² + 4x + 4 = 0 có nghiệm kép khi Δ bằng bao nhiêu?\",\n      \"options\": [\n        \"{0} Δ = 0\",\n        \"{1} Δ = 4\",\n        \"{2} Δ = 8\",\n        \"{3} Δ = 12\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = b² - 4ac = 4² - 4(1)(4) = 16 - 16 = 0. Vì Δ = 0 nên phương trình có nghiệm kép.\"\n    }\n  ]\n}",
+      "lastRejectedErrors": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1]: thiếu đáp án đúng: Δ = b² − 4ac = 25 nhưng không lựa chọn nào bằng 25. Tính lại Δ, đặt 25 vào một lựa chọn và sửa correctIndex.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ]
+    },
+    {
+      "no": 6,
+      "case": "lq-dk-co-nghiem",
+      "ok": false,
+      "attempts": 3,
+      "ms": 27330,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1]: lời giải thích nói đáp án là options[1] nhưng correctIndex là 0. Sửa correctIndex hoặc sửa lựa chọn để đáp án đúng có trong 4 lựa chọn.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2]: lời giải thích nói đáp án là options[1] nhưng correctIndex là 0. Sửa correctIndex hoặc sửa lựa chọn để đáp án đúng có trong 4 lựa chọn."
+      ],
+      "questions": [],
+      "lastRejected": "{\n  \"questions\": [\n    {\n      \"question\": \"Phương trình x² − 4x + 4 = 0 có nghiệm kép hay không? Các lựa chọn: {A} Có nghiệm kép, {B} Có hai nghiệm phân biệt, {C} Vô nghiệm, {D} Δ không xác định\",\n      \"options\": [\n        \"{A} Có nghiệm kép\",\n        \"{B} Có hai nghiệm phân biệt\",\n        \"{C} Vô nghiệm\",\n        \"{D} Δ không xác định\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = (-4)² - 4(1)(4) = 16 - 16 = 0. Phương trình có nghiệm kép.\"\n    },\n    {\n      \"question\": \"Phương trình 2x² + 3x + 1 = 0 có nghiệm kép hay không? Các lựa chọn: {A} Có nghiệm kép, {B} Có hai nghiệm phân biệt, {C} Vô nghiệm, {D} Δ không xác định\",\n      \"options\": [\n        \"{A} Có nghiệm kép\",\n        \"{B} Có hai nghiệm phân biệt\",\n        \"{C} Vô nghiệm\",\n        \"{D} Δ không xác định\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = 3² - 4(2)(1) = 9 - 8 = 1. Phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Phương trình 3x² − 5x + 2 = 0 có nghiệm kép hay không? Các lựa chọn: {A} Có nghiệm kép, {B} Có hai nghiệm phân biệt, {C} Vô nghiệm, {D} Δ không xác định\",\n      \"options\": [\n        \"{A} Có nghiệm kép\",\n        \"{B} Có hai nghiệm phân biệt\",\n        \"{C} Vô nghiệm\",\n        \"{D} Δ không xác định\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = (-5)² - 4(3)(2) = 25 - 24 = 1. Phương trình có hai nghiệm phân biệt.\"\n    }\n  ]\n}",
+      "lastRejectedErrors": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1]: lời giải thích nói đáp án là options[1] nhưng correctIndex là 0. Sửa correctIndex hoặc sửa lựa chọn để đáp án đúng có trong 4 lựa chọn.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2]: lời giải thích nói đáp án là options[1] nhưng correctIndex là 0. Sửa correctIndex hoặc sửa lựa chọn để đáp án đúng có trong 4 lựa chọn."
+      ]
+    },
+    {
+      "no": 7,
+      "case": "lq-vi-du-so",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6203,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình x² - 7x + 3 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=2",
+        "Phương trình 2x² + x + 5 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=3",
+        "Phương trình 3x² - 12x + 11 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=2"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 8,
+      "case": "lq-whisper-dot21",
+      "ok": false,
+      "attempts": 3,
+      "ms": 27886,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[0].question: câu hỏi bị cụt (\"…. Δ của phương trình này là b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].question: câu hỏi bị cụt (\"…. Δ của phương trình này là b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].question: câu hỏi bị cụt (\"…. Δ của phương trình này là b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [],
+      "lastRejected": "{\n  \"questions\": [\n    {\n      \"question\": \"Phương trình bậc hai x² + 3x + 2 = 0 có nghiệm khi Δ ≥ 0, với Δ bằng b² - 4ac. Δ của phương trình này là b² - 4ac = ?\",\n      \"options\": [\n        \"{0} 5\",\n        \"{1} 7\",\n        \"{2} 8\",\n        \"{3} 6\"\n      ],\n      \"correctIndex\": 3,\n      \"explanation\": \"Δ = 3² - 4*1*2 = 9 - 8 = 1. Δ = 1 > 0 nên phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Phương trình bậc hai 2x² - 3x + 1 = 0 có nghiệm khi Δ ≥ 0, với Δ bằng b² - 4ac. Δ của phương trình này là b² - 4ac = ?\",\n      \"options\": [\n        \"{0} 1\",\n        \"{1} 2\",\n        \"{2} 3\",\n        \"{3} 4\"\n      ],\n      \"correctIndex\": 2,\n      \"explanation\": \"Δ = (-3)² - 4*2*1 = 9 - 8 = 1. Δ = 1 > 0 nên phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Phương trình bậc hai 3x² + 2x - 5 = 0 có nghiệm khi Δ ≥ 0, với Δ bằng b² - 4ac. Δ của phương trình này là b² - 4ac = ?\",\n      \"options\": [\n        \"{0} -13\",\n        \"{1} -11\",\n        \"{2} -12\",\n        \"{3} -14\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = 2² - 4*3*(-5) = 4 + 60 = 64. Δ = 64 > 0 nên phương trình có hai nghiệm phân biệt.\"\n    }\n  ]\n}",
+      "lastRejectedErrors": [
+        "questions[0].question: câu hỏi bị cụt (\"…. Δ của phương trình này là b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].question: câu hỏi bị cụt (\"…. Δ của phương trình này là b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].question: câu hỏi bị cụt (\"…. Δ của phương trình này là b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ]
+    },
+    {
+      "no": 9,
+      "case": "lq-video-dot19",
+      "ok": true,
+      "attempts": 2,
+      "ms": 16784,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình bậc hai x² - 3x + 2 = 0 có nghiệm khi Δ ≥ 0. Δ bằng b² - 4ac, với a, b, c là các số nào trong các số sau? Δ = 1, 2, 3, 4 || 1 | 2 | 3 | 4 || đúng=2",
+        "Phương trình bậc hai 2x² + 3x + 1 = 0 có nghiệm khi Δ ≥ 0. Δ bằng b² - 4ac, với a, b, c là các số nào trong các số sau? Δ = 1, 2, 3, 4 || 1 | 2 | 3 | 4 || đúng=1",
+        "Phương trình bậc hai x² + 4x + 4 = 0 có nghiệm khi Δ ≥ 0. Δ bằng b² - 4ac, với a, b, c là các số nào trong các số sau? Δ = 0, 1, 2, 3 || 0 | 1 | 2 | 3 || đúng=0"
+      ],
+      "lastRejected": "{\n  \"questions\": [\n    {\n      \"question\": \"Phương trình bậc hai x² - 3x + 2 = 0 có nghiệm khi Δ ≥ 0. Δ bằng b² - 4ac, với a, b, c là các số nào trong các số sau? Δ = {0}, {1}, {2}, {3}\",\n      \"options\": [\n        \"{0}\",\n        \"{1}\",\n        \"{2}\",\n        \"{3}\"\n      ],\n      \"correctIndex\": 2,\n      \"explanation\": \"Δ = (-3)² - 4(1)(2) = 9 - 8 = 1. Vì Δ > 0 nên phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Phương trình bậc hai 2x² + 3x + 1 = 0 có nghiệm khi Δ ≥ 0. Δ bằng b² - 4ac, với a, b, c là các số nào trong các số sau? Δ = {0}, {1}, {2}, {3}\",\n      \"options\": [\n        \"{0}\",\n        \"{1}\",\n        \"{2}\",\n        \"{3}\"\n      ],\n      \"correctIndex\": 1,\n      \"explanation\": \"Δ = 3² - 4(2)(1) = 9 - 8 = 1. Vì Δ > 0 nên phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Phương trình bậc hai x² + 4x + 4 = 0 có nghiệm khi Δ ≥ 0. Δ bằng b² - 4ac, với a, b, c là các số nào trong các số sau? Δ = {0}, {1}, {2}, {3}\",\n      \"options\": [\n        \"{0}\",\n        \"{1}\",\n        \"{2}\",\n        \"{3}\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = 4² - 4(1)(4) = 16 - 16 = 0. Vì Δ = 0 nên phương trình có nghiệm kép.\"\n    }\n  ]\n}",
+      "lastRejectedErrors": [
+        "questions[0].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời.",
+        "questions[1].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời.",
+        "questions[2].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời."
+      ]
+    },
+    {
+      "no": 10,
+      "case": "lq-dk-co-nghiem",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6725,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình x² − 4x + 4 = 0 có bao nhiêu nghiệm? || 0 nghiệm | 1 nghiệm | 2 nghiệm kép | 2 nghiệm phân biệt || đúng=2",
+        "Phương trình 2x² + 3x + 1 = 0 có nghiệm không? || Có nghiệm kép | Có hai nghiệm phân biệt | Vô nghiệm | Có một nghiệm || đúng=1",
+        "Phương trình x² - 5x + 6 = 0 có bao nhiêu nghiệm? || 0 nghiệm | 1 nghiệm | 2 nghiệm kép | 2 nghiệm phân biệt || đúng=3"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 11,
+      "case": "lq-vi-du-so",
+      "ok": true,
+      "attempts": 1,
+      "ms": 8503,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình x² - 7x + 3 = 0 có bao nhiêu nghiệm? Các lựa chọn: {A} 2 nghiệm phân biệt, {B} 1 nghiệm kép, {C} 0 nghiệm, {D} 3 nghiệm. || 2 nghiệm phân biệt | 1 nghiệm kép | 0 nghiệm | 3 nghiệm || đúng=0",
+        "Phương trình 2x² + x + 5 = 0 có bao nhiêu nghiệm? Các lựa chọn: {A} 2 nghiệm phân biệt, {B} 1 nghiệm kép, {C} 0 nghiệm, {D} 3 nghiệm. || 2 nghiệm phân biệt | 1 nghiệm kép | 0 nghiệm | 3 nghiệm || đúng=2",
+        "Phương trình x² - 3x + 2 = 0 có bao nhiêu nghiệm? Các lựa chọn: {A} 2 nghiệm phân biệt, {B} 1 nghiệm kép, {C} 0 nghiệm, {D} 3 nghiệm. || 2 nghiệm phân biệt | 1 nghiệm kép | 0 nghiệm | 3 nghiệm || đúng=0"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 12,
+      "case": "lq-whisper-dot21",
+      "ok": false,
+      "attempts": 3,
+      "ms": 40010,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[0].options: hai lựa chọn có cùng nội dung. 4 lựa chọn phải khác nhau.",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: hai lựa chọn có cùng nội dung. 4 lựa chọn phải khác nhau.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].options: hai lựa chọn có cùng nội dung. 4 lựa chọn phải khác nhau."
+      ],
+      "questions": [],
+      "lastRejected": "{\n  \"questions\": [\n    {\n      \"question\": \"Phương trình bậc hai x² + 3x + 2 = 0 có nghiệm khi Δ ≥ 0? Các lựa chọn là: {A} 0, {B} 1, {C} 2, {D} 3\",\n      \"options\": [\n        \"{A} Δ = 3² - 4·1·2 = 1 > 0 nên phương trình có hai nghiệm phân biệt.\",\n        \"{B} Δ = 3² - 4·1·2 = 1 > 0 nên phương trình có hai nghiệm phân biệt.\",\n        \"{C} Δ = 3² - 4·1·2 = 1 > 0 nên phương trình có hai nghiệm phân biệt.\",\n        \"{D} Δ = 3² - 4·1·2 = 1 > 0 nên phương trình có hai nghiệm phân biệt.\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = 3² - 4·1·2 = 1 > 0, vì vậy phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Phương trình bậc hai 2x² + 3x + 1 = 0 có nghiệm khi Δ ≥ 0? Các lựa chọn là: {A} 0, {B} 1, {C} 2, {D} 3\",\n      \"options\": [\n        \"{A} Δ = 3² - 4·2·1 = -1 < 0 nên phương trình vô nghiệm.\",\n        \"{B} Δ = 3² - 4·2·1 = -1 < 0 nên phương trình vô nghiệm.\",\n        \"{C} Δ = 3² - 4·2·1 = -1 < 0 nên phương trình vô nghiệm.\",\n        \"{D} Δ = 3² - 4·2·1 = -1 < 0 nên phương trình vô nghiệm.\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = 3² - 4·2·1 = -1 < 0, vì vậy phương trình vô nghiệm.\"\n    },\n    {\n      \"question\": \"Phương trình bậc hai x² + 4x + 4 = 0 có nghiệm khi Δ ≥ 0? Các lựa chọn là: {A} 0, {B} 1, {C} 2, {D} 3\",\n      \"options\": [\n        \"{A} Δ = 4² - 4·1·4 = 0 nên phương trình có nghiệm kép.\",\n        \"{B} Δ = 4² - 4·1·4 = 0 nên phương trình có nghiệm kép.\",\n        \"{C} Δ = 4² - 4·1·4 = 0 nên phương trình có nghiệm kép.\",\n        \"{D} Δ = 4² - 4·1·4 = 0 nên phương trình có nghiệm kép.\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = 4² - 4·1·4 = 0, vì vậy phương trình có nghiệm kép.\"\n    }\n  ]\n}",
+      "lastRejectedErrors": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[0].options: hai lựa chọn có cùng nội dung. 4 lựa chọn phải khác nhau.",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: hai lựa chọn có cùng nội dung. 4 lựa chọn phải khác nhau.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].options: hai lựa chọn có cùng nội dung. 4 lựa chọn phải khác nhau."
+      ]
+    },
+    {
+      "no": 13,
+      "case": "lq-video-dot19",
+      "ok": true,
+      "attempts": 1,
+      "ms": 7796,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình bậc hai 2x² + 3x - 2 = 0 có nghiệm khi Δ ≥ 0 khi nào? || Khi Δ = 13 | Khi Δ = 1 | Khi Δ = -13 | Khi Δ = 0 || đúng=3",
+        "Phương trình bậc hai x² - 4x + 4 = 0 có nghiệm kép khi nào? || Khi Δ = 0 | Khi Δ > 0 | Khi Δ < 0 | Khi Δ = 4 || đúng=0",
+        "Phương trình bậc hai 3x² - 5x + 2 = 0 có nghiệm khi nào? || Khi Δ ≥ 0 | Khi Δ > 0 | Khi Δ < 0 | Khi Δ = 0 || đúng=0"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 14,
+      "case": "lq-dk-co-nghiem",
+      "ok": true,
+      "attempts": 1,
+      "ms": 9528,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình x² − 4x + 4 = 0 có nghiệm kép hay không? Các lựa chọn: {A} Có nghiệm kép, {B} Có hai nghiệm phân biệt, {C} Vô nghiệm, {D} Δ không xác định || Có nghiệm kép | Có hai nghiệm phân biệt | Vô nghiệm | Δ không xác định || đúng=0",
+        "Phương trình 2x² + 3x + 1 = 0 có nghiệm kép khi nào? Các lựa chọn: {A} Δ > 0, {B} Δ = 0, {C} Δ < 0, {D} Δ không xác định || Δ > 0 | Δ = 0 | Δ < 0 | Δ không xác định || đúng=1",
+        "Phương trình x² - 5x + 6 = 0 có nghiệm kép khi nào? Các lựa chọn: {A} Δ > 0, {B} Δ = 0, {C} Δ < 0, {D} Δ không xác định || Δ > 0 | Δ = 0 | Δ < 0 | Δ không xác định || đúng=1"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 15,
+      "case": "lq-vi-du-so",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6084,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình x² - 7x + 3 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=2",
+        "Phương trình 2x² + x + 5 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=3",
+        "Phương trình x² - 3x + 2 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=2"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 16,
+      "case": "lq-whisper-dot21",
+      "ok": false,
+      "attempts": 3,
+      "ms": 28198,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[0].question: câu hỏi bị cụt (\"…Δ của phương trình này bằng b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].question: câu hỏi bị cụt (\"…Δ của phương trình này bằng b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].question: câu hỏi bị cụt (\"…Δ của phương trình này bằng b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [],
+      "lastRejected": "{\n  \"questions\": [\n    {\n      \"question\": \"Phương trình bậc hai x² + 3x + 2 = 0 có nghiệm khi Δ ≥ 0, với Δ bằng b² - 4ac. Δ của phương trình này bằng b² - 4ac = ?\",\n      \"options\": [\n        \"{0} 1\",\n        \"{1} 5\",\n        \"{2} 7\",\n        \"{3} 0\"\n      ],\n      \"correctIndex\": 3,\n      \"explanation\": \"Δ = 3² - 4*1*2 = 9 - 8 = 1. Vì Δ = 1 > 0, phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Phương trình bậc hai 2x² - 3x + 1 = 0 có nghiệm khi Δ ≥ 0, với Δ bằng b² - 4ac. Δ của phương trình này bằng b² - 4ac = ?\",\n      \"options\": [\n        \"{0} 1\",\n        \"{1} 5\",\n        \"{2} 9\",\n        \"{3} 10\"\n      ],\n      \"correctIndex\": 0,\n      \"explanation\": \"Δ = (-3)² - 4*2*1 = 9 - 8 = 1. Vì Δ = 1 > 0, phương trình có hai nghiệm phân biệt.\"\n    },\n    {\n      \"question\": \"Phương trình bậc hai 3x² + 2x - 1 = 0 có nghiệm khi Δ ≥ 0, với Δ bằng b² - 4ac. Δ của phương trình này bằng b² - 4ac = ?\",\n      \"options\": [\n        \"{0} -1\",\n        \"{1} 1\",\n        \"{2} 5\",\n        \"{3} 7\"\n      ],\n      \"correctIndex\": 1,\n      \"explanation\": \"Δ = 2² - 4*3*(-1) = 4 + 12 = 16. Vì Δ = 16 > 0, phương trình có hai nghiệm phân biệt.\"\n    }\n  ]\n}",
+      "lastRejectedErrors": [
+        "questions[0].question: câu hỏi bị cụt (\"…Δ của phương trình này bằng b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].question: câu hỏi bị cụt (\"…Δ của phương trình này bằng b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].question: câu hỏi bị cụt (\"…Δ của phương trình này bằng b² - 4ac = ?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ]
+    }
+  ]
+}

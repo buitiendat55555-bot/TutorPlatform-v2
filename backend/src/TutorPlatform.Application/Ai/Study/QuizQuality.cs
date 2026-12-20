@@ -168,6 +168,13 @@ public static partial class QuizQuality
             return true;
         }
 
+        // Đợt 21 (lỗi thật khi quay video): "…có nghiệm khi Δ ≥ không?" — dấu so sánh thiếu vế phải, chữ đi ngay sau
+        // là từ để hỏi/từ nối nên EndsWithOperator không bắt được.
+        if (ComparisonMissingOperand().IsMatch(text))
+        {
+            return true;
+        }
+
         // "Phương trình có nghiệm khi?" là câu hỏi ngắn hợp lệ; chữ dừng ở từ nối mà KHÔNG có dấu hỏi/hai chấm mới là cụt.
         var closed = text.TrimEnd().EndsWith('?') || text.TrimEnd().EndsWith(':');
         var lastWord = LastWord().Match(t);
@@ -345,6 +352,33 @@ public static partial class QuizQuality
 
         return null;
     }
+
+    /// <summary>
+    /// Sửa nhẹ (Đợt 21, chạy trong <c>StudyRepair.Quiz</c>): qwen2.5:3b hay viết "…có nghiệm khi Δ ≥ không?" (thiếu vế phải) và lặp
+    /// lại dù được báo lỗi. Khi ít nhất hai lựa chọn là một điều kiện so sánh (Δ ≥ 0, Δ &gt; 0…) thì vế phải nằm sẵn ở lựa chọn ⇒
+    /// đổi đuôi câu thành "khi nào?". Không khớp thì giữ nguyên để bước kiểm chặn và model sinh lại.
+    /// </summary>
+    public static QuizQuestionDto FixDanglingComparison(QuizQuestionDto q)
+    {
+        if (q?.Question is null || q.Options is null)
+        {
+            return q!;
+        }
+
+        if (q.Options.Count(o => o is not null && Comparison().IsMatch(o)) < 2)
+        {
+            return q;
+        }
+
+        var fixedText = DanglingWhen().Replace(q.Question, "khi nào?");
+        return fixedText == q.Question ? q : q with { Question = fixedText };
+    }
+
+    [GeneratedRegex(@"khi\s+\S{1,8}\s*[=<>≥≤≠]\s*không\s*\?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 200)]
+    private static partial Regex DanglingWhen();
+
+    [GeneratedRegex(@"[=<>≥≤≠]\s*-?\d", RegexOptions.CultureInvariant, 200)]
+    private static partial Regex Comparison();
 
     /// <summary>
     /// Sửa nhẹ (chạy trong <c>StudyRepair.Quiz</c>): câu về một phương trình cụ thể mà correctIndex sai trong khi ĐÚNG MỘT lựa chọn
@@ -558,6 +592,14 @@ public static partial class QuizQuality
     private static partial Regex BareLabel();
 
     /// <summary>Nhãn nằm trong lựa chọn: "{A} a > 0, {B} a < 0…".</summary>
+    /// <summary>Dấu so sánh mà ngay sau là từ để hỏi/từ nối thay cho vế phải ("Δ ≥ không?", "x = thì").</summary>
+    [GeneratedRegex(
+        @"[=<>≥≤≠]\s*(?:không|thì|khi|và|hoặc|hay)(?!\w)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+        200
+    )]
+    private static partial Regex ComparisonMissingOperand();
+
     [GeneratedRegex(@"\{[A-Da-d0-4]\}", RegexOptions.CultureInvariant, 200)]
     private static partial Regex PackedLabel();
 

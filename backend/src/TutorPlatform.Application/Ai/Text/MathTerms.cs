@@ -48,6 +48,9 @@ public static class MathTerms
             @"(?<![\p{L}])(?:nhỏ|nho|bé|be)\s+(?:hơn|hon)\s+(?:hoặc|hoac)\s+(?:bằng|bang)(?![\p{L}])",
             "≤"
         ),
+        // Đợt 21: "không" đọc thay số 0 ngay sau dấu so sánh ("đen ta lớn hơn hoặc bằng không" → "Δ ≥ không" → "Δ ≥ 0").
+        // Không đổi thì câu hỏi quiz sinh từ lời giảng thành "…có nghiệm khi Δ ≥ không?" (lỗi thật khi quay video).
+        (@"(?<op>[≥≤<>=])\s*(?:không|khong)(?![\p{L}])", "${op} 0"),
         // Tên riêng hay bị chép rời.
         (@"(?<![\p{L}])vi[\s-]?(?:ét|et|ếch)(?![\p{L}])", "Vi-ét"),
         (@"(?<![\p{L}])(?:py|pi)[\s-]?ta[\s-]?(?:go|gô)(?![\p{L}])", "Py-ta-go"),
