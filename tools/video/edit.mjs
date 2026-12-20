@@ -245,7 +245,7 @@ function cardBody(name) {
 function cardTimeline(scene) {
   let t = 0.8
   const beats = scene.beats.map((b, i) => {
-    const dur = durations[`${scene.id}/${i}`] ?? 0
+    const dur = (durations[`${scene.id}/${i}`] ?? 0) / TEMPO
     const x = { i, say: b.say, card: b.card ?? scene.card, start: t, speechStart: t, speechDur: dur, waits: [], highlights: [] }
     t += dur + 0.55 + (b.hold ?? 0)
     x.end = t
@@ -255,6 +255,9 @@ function cardTimeline(scene) {
 }
 
 /** Các mốc âm thanh (trục giờ máy). */
+const TEMPO = Number(process.env.VIDEO_TEMPO ?? 1.07)
+/** Độ dài lời đọc của một nhịp sau khi tăng tốc (theo tệp mp3 hiện có, không theo lúc quay). */
+const speechLen = (scene, b) => (durations[b.variant != null ? `${scene.id}/${b.i}#${b.variant}` : `${scene.id}/${b.i}`] ?? b.speechDur ?? 0) / TEMPO
 function audioEvents(scene, tl, { narration }) {
   const ev = []
   tl.beats.forEach((b, i) => {
@@ -266,7 +269,9 @@ function audioEvents(scene, tl, { narration }) {
       ev.push({ file: join(out, 'media', `${name}.mp3`), at, dur: durations[`media/${name}`] ?? 0, media: true })
     } else if (narration && b.say) {
       const f = files[b.variant != null ? `${scene.id}/${i}#${b.variant}` : `${scene.id}/${i}`]
-      if (f) ev.push({ file: f, at: b.speechStart, dur: durations[b.variant != null ? `${scene.id}/${i}#${b.variant}` : `${scene.id}/${i}`] ?? b.speechDur })
+      // Lời đọc phát nhanh hơn TEMPO lần khi dựng (giữ cao độ), để video gọn 9–10 phút mà không phải đọc lại.
+      const d = durations[b.variant != null ? `${scene.id}/${i}#${b.variant}` : `${scene.id}/${i}`] ?? b.speechDur
+      if (f) ev.push({ file: f, at: b.speechStart, dur: d / TEMPO })
     }
   })
   return ev
@@ -274,11 +279,11 @@ function audioEvents(scene, tl, { narration }) {
 
 /** Khoảng giữ lại sau khi cắt khoảng lặng (> MAX_GAP s không lời đọc): giữ KEEP_A s sau câu (thấy bấm) và KEEP_B s
  *  trước câu kế (thấy kết quả). Đoạn chờ AI chỉ còn ~2 s kèm chữ "AI đang xử lý…", ghi thời gian thật. */
-const MAX_GAP = Number(process.env.VIDEO_MAX_GAP ?? 2.2)
-const KEEP_A = Number(process.env.VIDEO_KEEP_A ?? 0.8)
-const KEEP_B = Number(process.env.VIDEO_KEEP_B ?? 0.8)
-const TAP_PRE = 0.5
-const TAP_POST = 0.9
+const MAX_GAP = Number(process.env.VIDEO_MAX_GAP ?? 1.2)
+const KEEP_A = Number(process.env.VIDEO_KEEP_A ?? 0.25)
+const KEEP_B = Number(process.env.VIDEO_KEEP_B ?? 0.25)
+const TAP_PRE = Number(process.env.VIDEO_TAP_PRE ?? 0.3)
+const TAP_POST = Number(process.env.VIDEO_TAP_POST ?? 0.7)
 function keepSegments(scene, tl, t0, t1) {
   const speech = audioEvents(scene, tl, { narration: true })
     .map((e) => [e.at, e.at + e.dur])
@@ -358,14 +363,14 @@ async function buildScene(scene, index) {
   for (const b of tl.beats) {
     if (!b.say) continue
     const from = b.speechStart - t0
-    const to = from + (b.speechDur ?? 0) + 0.25
+    const to = from + speechLen(scene, b) + 0.25
     const f = await render(`sub-${scene.id}-${b.i}`, `<div class="sub"><div>${esc(b.say)}</div></div>`, { transparent: true })
     subs.push({ ...f, from, to, sub: true, text: b.say })
   }
   for (const b of tl.beats) {
     if (b.caption) {
       const f = await render(`cap-${scene.id}-${b.i}`, `<div class="tag" style="top:112px">${esc(b.caption)}</div>`, { transparent: true })
-      overlays.push({ ...f, from: (b.speechStart ?? b.start) - t0, to: (b.speechStart ?? b.start) - t0 + Math.max(4, b.speechDur ?? 0) })
+      overlays.push({ ...f, from: (b.speechStart ?? b.start) - t0, to: (b.speechStart ?? b.start) - t0 + Math.max(4, speechLen(scene, b)) })
     }
   }
   const { segs, cuts } = keepSegments(scene, tl, t0, t1)
@@ -504,7 +509,7 @@ async function buildScene(scene, index) {
       const idx = add(['-i', e.file])
       const id = n++
       const ms = Math.max(0, Math.round((e.at - t0) * 1000))
-      lines.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${e.media ? 0.85 : 1.0},adelay=${ms}|${ms}[a${id}]`)
+      lines.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,${e.media ? 'volume=0.85' : `atempo=${TEMPO}`},adelay=${ms}|${ms}[a${id}]`)
       parts.push(`[a${id}]`)
     }
     lines.push(`${parts.join('')}amix=inputs=${parts.length}:normalize=0:dropout_transition=0,apad,atrim=0:${f3(D)}[${tag}]`)

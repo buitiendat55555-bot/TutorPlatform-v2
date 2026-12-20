@@ -1,7 +1,27 @@
-# Đợt 19 — Tiến độ quay video giới thiệu (cập nhật 2026-12-20, ~09:30)
+# Đợt 19 — Tiến độ quay video giới thiệu (tạm dừng 2026-12-20, ~11:00)
 
-**Lượt quay thứ hai đang dừng giữa chừng**: từ 09:14 Android Studio (người dùng mở lúc 08:43) chạy AVD `GiaSuViet` ở chế độ nhúng; máy ảo riêng `-memory 2048` của bộ quay không khởi động được ("Another emulator instance is running"), cảnh 02 đứt ở nhịp 5 khi máy ảo của Studio khởi động lại (09:20). Không tắt máy ảo/Studio của người dùng.
-Video, ảnh và tệp tạm nằm trong `tools/video/out/` (đã gitignore, không commit).
+Tạm dừng theo yêu cầu (tắt máy). Video, ảnh, tệp tạm nằm trong `tools/video/out/` (gitignore, không commit).
+
+## 0. Tóm tắt lượt ba (20/12, sau khi đóng Android Studio)
+
+- **Đã quay đủ 12 cảnh.** Cảnh 02 quay lại thành công (16/16 nhịp, stack **không** `--lan`).
+- **Đã có một bản thành phẩm** ở `C:\DoAn\video-gioi-thieu\`: `GiaSuViet-gioi-thieu.mp4` 23,3 MB, `GiaSuViet-khong-tieng.mp4` 14,1 MB, `.srt`; dài **10,01 phút**.
+  Bản này **chưa phải bản cuối**: soát từng 5 giây thấy 2 lỗi (mục dưới). Không giao bản này.
+- **Rút độ dài 11,9 → 10,0 phút**: lời đọc TTS `+6%` (`NARRATOR.rate`, đọc lại toàn bộ, ~8:26) + khi dựng phát nhanh thêm `VIDEO_TEMPO=1.07` (atempo, giữ cao độ); khoảng lặng > 1,2 s chỉ giữ 0,25 s hai đầu + 0,3/0,7 s quanh lúc bấm; chờ AI dài > 8 s hiện chữ "AI đang xử lý… · thời gian thật N giây". Đồng thời sửa phụ đề: trước đây lấy độ dài lời đọc lúc quay (dài hơn), nay theo tệp mp3 hiện tại.
+- **Lỗi bộ quay đã sửa**: `webTap` (cổng thanh toán) gọi adb đồng bộ làm vòng ghi khung bị chặn, dồn hàng trăm khung vào ffmpeg → vỡ ống ghi, đạo diễn sập ở nhịp 13 cảnh 02. Nay adb bất đồng bộ, ống ghi giới hạn 64 MB.
+
+### Lỗi còn lại trong bản 10,01 phút → đang sửa khi tạm dừng
+
+1. **Khung hỏng (sọc chéo) còn lọt** ở máy gia sư (vd. 3:45). Bộ lọc mới (`clean-rec.mjs`: chia 3 cột, ảnh xám 90×400, ≥ 24 lần chuyển đen/không đen) bắt đủ 8/8 khung mẫu, 0 khung nhầm trên mọi bản quay máy học viên (gồm giao diện tối). Đang dựng lại cả bộ bằng bộ lọc mới thì tạm dừng: **đã xong 00–07**, còn 08–11 và ghép. Bản sạch lưu cạnh bản quay (`*.clean.mp4`, tự dùng lại).
+2. **Cảnh 09, câu widget** không có widget trên hình (ghi đè lên màn Thành tích). Đã ghim widget của app học viên lên màn hình chính (kiểm bằng `dumpsys appwidget`: provider `vn.edu.tutorplatform.va/...NextSessionWidgetProvider`), `showWidget` đổi sang adb bất đồng bộ. **Chưa quay lại 09.**
+
+### Làm tiếp (theo thứ tự)
+
+1. Bật máy ảo (lệnh mục 2), `demo-local.sh --reset --fast-review --fast-quiz --short-focus --whisper-volume --no-build` (không `--lan`), `emulator-up.sh --no-boot`, đạo diễn, đăng nhập A = Minh Anh (`minhanh.nguyen@…`), B = cô Lan.
+2. **Ghim lại widget bằng tay** (máy ảo chạy `-read-only` nên mỗi lần bật lại là mất): trên màn 0 giữ nền màn hình chính → *Widgets* → *Browse* → cuộn tới các mục "Gia Sư Việt" (có 3: app chính, va, vb) → chạm mục đầu để mở → kéo hình xem trước lên màn hình chính (`adb shell input draganddrop 540 1000 540 650 3000`). Kiểm tra bằng `adb shell dumpsys appwidget | grep provider=` phải thấy `vn.edu.tutorplatform.va`; nếu là gói khác thì gỡ, thử mục kế.
+3. `node tools/video/ctl.mjs scene 09-tap-trung-the-on`.
+4. `node tools/video/edit.mjs` (cả bộ, ~20 phút; 00–07 đã có bản sạch nên nhanh hơn) → `node tools/video/review.mjs` → soát 8 tờ ảnh: không sọc, không lộ khoá trình chiếu (cảnh 07 đã kiểm từng 0,5 s), phụ đề khớp, câu widget có widget.
+5. Viết `docs/BAO-CAO-DOT-19.md`, ghi chú ROADMAP. Sau đó làm **Đợt 20** (5 việc người dùng giao ngày 20/12: kiểm câu quiz 3B, chọn bài chụp "đã kiểm" nhanh nhất, 12 ảnh cho slide, cập nhật báo cáo v2, chạy lại test + diễn tập 2 lần, `BAO-CAO-DOT-20.md`).
 
 ## 1. Cảnh đã có gì
 

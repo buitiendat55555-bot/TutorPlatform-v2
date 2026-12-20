@@ -8,23 +8,29 @@ import { fileURLToPath } from 'node:url'
 
 const FFMPEG = process.env.FFMPEG || 'ffmpeg'
 const W = 90
-const H = 200
+const H = 400
 
-/** Khung hỏng: ≥ 15 hàng đen tuyền (sáng nhất < 16) xen kẽ nội dung, ≥ 20 lần chuyển đen/không đen theo chiều dọc.
+/** Khung hỏng: các dải đen tuyền (sáng nhất < 16) xen kẽ nội dung, thường cắt chéo nên chỉ phủ một phần chiều ngang.
+ *  Chia khung thành 3 cột; cột nào có ≥ 24 lần chuyển đen/không đen theo chiều dọc là hỏng.
  *  Giao diện tối (nền ~30) không có hàng đen tuyền; màn đen hẳn không có lần chuyển nào. */
 export function isStriped(gray, w = W, h = H) {
-  let pure = 0
-  let flips = 0
-  let prev = null
-  for (let y = 0; y < h; y++) {
-    let max = 0
-    for (let x = 0; x < w; x++) if (gray[y * w + x] > max) max = gray[y * w + x]
-    const d = max < 16
-    if (d) pure++
-    if (prev !== null && d !== prev) flips++
-    prev = d
+  const cols = 3
+  const cw = Math.floor(w / cols)
+  for (let c = 0; c < cols; c++) {
+    let flips = 0
+    let pure = 0
+    let prev = null
+    for (let y = 0; y < h; y++) {
+      let max = 0
+      for (let x = c * cw; x < (c + 1) * cw; x++) if (gray[y * w + x] > max) max = gray[y * w + x]
+      const d = max < 16
+      if (d) pure++
+      if (prev !== null && d !== prev) flips++
+      prev = d
+    }
+    if (flips >= 24 && pure >= 12) return true
   }
-  return pure >= 15 && flips >= 20
+  return false
 }
 
 export function findBadFrames(file) {

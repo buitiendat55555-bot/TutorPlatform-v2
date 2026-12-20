@@ -1,10 +1,10 @@
 # Lời thoại video giới thiệu Gia Sư Việt (Đợt 19)
 
 > Tệp này **sinh tự động** từ `tools/video/scenes.mjs` (`node tools/video/loi-thoai.mjs`) — sửa lời ở đó rồi xuất lại.
-> Giọng đọc: `vi-VN-NamMinhNeural` (-4%), edge-tts. Mỗi câu gắn một bước thao tác: nói xong câu mới bấm.
+> Giọng đọc: `vi-VN-NamMinhNeural` (+6%), edge-tts. Mỗi câu gắn một bước thao tác: nói xong câu mới bấm.
 > Trình tự mỗi tính năng: vấn đề → đang bấm gì → kết quả hiện ra → điểm khác biệt.
 
-## 00-mo-dau — Gia Sư Việt (~0:41 lời đọc)
+## 00-mo-dau — Gia Sư Việt (~0:37 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
@@ -18,7 +18,7 @@
 | 8 | Điểm khác biệt lớn nhất: trợ giảng AI, kể cả nhận dạng giọng nói, chạy ngay trên máy của lớp học, dữ liệu của học sinh không ra Internet. | thẻ chữ `diff` |
 | 9 | Mời thầy cô cùng xem ứng dụng hoạt động. | thẻ chữ `diff` |
 
-## 01-giao-dien — Giao diện "Vở ô li" sáng và tối (~0:36 lời đọc)
+## 01-giao-dien — Giao diện "Vở ô li" sáng và tối (~0:32 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
@@ -30,7 +30,7 @@
 | 6 | Cả ứng dụng chuyển sang kiểu bảng đen phấn trắng, nhận diện riêng của nhóm. | học viên về trang chủ |
 | 7 | Chuyển lại chế độ sáng để tiếp tục. | học viên mở tab «Tài khoản»; khoanh «Sáng» (học viên); → sau câu: học viên bấm «Sáng» |
 
-## 02-tim-dat-thanh-toan — Tìm gia sư bằng câu tự nhiên, đặt lịch, thanh toán (~1:22 lời đọc)
+## 02-tim-dat-thanh-toan — Tìm gia sư bằng câu tự nhiên, đặt lịch, thanh toán (~1:15 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
@@ -51,7 +51,7 @@
 | 15 | Bản demo dùng cổng giả lập thay cho VNPay sandbox, không có tiền thật được chuyển. Em bấm Thanh toán thành công. | (trước) chờ «Cổng thanh toán»; → sau câu: học viên bấm «Thanh toán thành công» (cổng giả lập) |
 | 16 | Thanh toán xong. Tiền được giữ trong ví ký quỹ, chỉ giải ngân khi buổi học hoàn thành; huỷ đúng chính sách thì được hoàn. | (trước) chờ «Thanh toán thành công»; khoanh «Thanh toán thành công» (học viên) |
 
-## 03-phong-hoc-1-1 — Phòng học 1-1: mức hiểu bài, bảng trắng, giải lao (~1:03 lời đọc)
+## 03-phong-hoc-1-1 — Phòng học 1-1: mức hiểu bài, bảng trắng, giải lao (~0:57 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
@@ -68,7 +68,7 @@
 | 11 | Bài Nhìn xa: nhìn một vật cách sáu mét trong hai mươi giây. | (trước) chờ «Nhìn xa»; (trước) học viên: recCut; khoanh «Nhìn xa» (học viên) |
 | 12 | Thầy cho cả lớp quay lại học. | học viên bấm «Quay lại lớp»; khoanh «Quay lại lớp» (gia sư); → sau câu: gia sư bấm «Quay lại lớp» |
 
-## 04-loi-giang-whisper — Lời giảng thành chữ bằng Whisper, "Em chưa hiểu", kiểm tra nhanh (~0:58 lời đọc)
+## 04-loi-giang-whisper — Lời giảng thành chữ bằng Whisper, "Em chưa hiểu", kiểm tra nhanh (~0:53 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
@@ -85,7 +85,7 @@
 | 11 | Minh Anh chọn đáp án. | khoanh «A» (học viên); → sau câu: học viên bấm «A» |
 | 12 | Thầy bấm Dừng. Điểm chấm ngay, bảng xếp hạng hiện trên cả hai máy. | khoanh «Dừng» (gia sư); → sau câu: gia sư bấm «Dừng» |
 
-## 05-bai-on — Tạo bài ôn từ chính buổi học (~0:41 lời đọc)
+## 05-bai-on — Tạo bài ôn từ chính buổi học (~0:37 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
@@ -97,7 +97,7 @@
 | 6 | Bài ôn gồm tóm tắt, tám thẻ ghi nhớ và bốn câu trắc nghiệm, soạn từ chính lời giảng. | (trước) chờ «Lật thẻ ôn ngay»; khoanh «Lật thẻ ôn ngay» (học viên); → sau câu: học viên bấm «Lật thẻ ôn ngay» |
 | 7 | Nội dung có luật kiểm kiến thức, ví dụ điều kiện có nghiệm luôn là Δ lớn hơn hoặc bằng không. | khoanh «Chạm để lật thẻ» (học viên); → sau câu: học viên bấm «Chạm để lật thẻ» |
 
-## 06-lop-nhom — Lớp học nhóm: 1 gia sư, tối đa 4 học viên (~0:32 lời đọc)
+## 06-lop-nhom — Lớp học nhóm: 1 gia sư, tối đa 4 học viên (~0:29 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
@@ -108,7 +108,7 @@
 | 5 | Lời giảng hiện trên máy mọi học viên trong nhóm. | (trước) chờ «Δ»; khoanh «Δ» (học viên) |
 | 6 | Video nối trực tiếp giữa các máy theo mô hình mesh, tối đa năm người. | gia sư bấm «Công cụ lớp»; gia sư bấm «Dừng ghi lời giảng» |
 
-## 07-khach-qr — Mời khách bằng mã QR: kiểm tra nhanh, hỏi đáp, bình chọn, màn trình chiếu (~1:20 lời đọc)
+## 07-khach-qr — Mời khách bằng mã QR: kiểm tra nhanh, hỏi đáp, bình chọn, màn trình chiếu (~1:13 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
@@ -128,7 +128,7 @@
 | 14 | Khách bấm chọn, thanh phần trăm trên máy chiếu nhích lên theo từng phiếu. | (trước) khách: waitPoll; khoanh «poll1» (khách); → sau câu: khách bấm «poll1» |
 | 15 | Khách chỉ xem, thả cảm xúc, trả lời, hỏi và bình chọn; không có camera, micro hay chat. | gia sư: closePoll |
 
-## 08-tro-giang-ai — Trợ giảng AI: chụp bài tập, hỏi bằng giọng nói (~0:54 lời đọc)
+## 08-tro-giang-ai — Trợ giảng AI: chụp bài tập, hỏi bằng giọng nói (~0:49 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
@@ -144,7 +144,7 @@
 | 10 | *(âm thanh mẫu: Khi nào phương trình bậc hai có nghiệm kép?)* | học viên giữ «Giữ để nói câu hỏi» |
 | 11 | Whisper chép câu hỏi thành chữ, trợ giảng trả lời từng bước và đọc to. | (trước) chờ «nghiệm kép»; (trước) học viên: waitGone |
 
-## 09-tap-trung-the-on — Học tập trung, thẻ ôn, huy hiệu và widget (~0:34 lời đọc)
+## 09-tap-trung-the-on — Học tập trung, thẻ ôn, huy hiệu và widget (~0:31 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
@@ -156,7 +156,7 @@
 | 6 | Điểm kinh nghiệm, cấp độ và huy hiệu ghi nhận việc học đều đặn. | học viên mở tab «Tài khoản»; học viên bấm «Thành tích» |
 | 7 | Ngoài màn hình chính, widget Buổi học tới nhắc lịch mà không cần mở ứng dụng. | học viên: showWidget |
 
-## 10-kiem-thu — Kiểm thử (~0:25 lời đọc)
+## 10-kiem-thu — Kiểm thử (~0:23 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
@@ -164,14 +164,14 @@
 | 2 | Backend có 2190 kiểm thử đơn vị, 1151 kiểm thử tích hợp trên PostgreSQL thật, và 49 kiểm thử đánh giá AI. | thẻ chữ `tests` |
 | 3 | Ứng dụng di động có 1235 kiểm thử, web có 694. Toàn bộ kịch bản demo còn chạy tự động trên máy ảo Android. | thẻ chữ `tests` |
 
-## 11-ket — Gia Sư Việt (~0:13 lời đọc)
+## 11-ket — Gia Sư Việt (~0:11 lời đọc)
 
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
 | 1 | Tóm lại, Gia Sư Việt kết nối học viên với gia sư, quản lý lịch học và thanh toán an toàn, và đưa trợ giảng AI chạy cục bộ vào ngay trong buổi học. | thẻ chữ `end` |
 | 2 | Cảm ơn thầy cô và các bạn đã theo dõi. | thẻ chữ `end` |
 
-**Tổng lời đọc:** ~9:18 (chưa tính thời gian thao tác và chờ AI; phần chờ AI dài được tua nhanh khi dựng, có ghi thời gian thật).
+**Tổng lời đọc:** ~8:26 (chưa tính thời gian thao tác và chờ AI; phần chờ AI dài được tua nhanh khi dựng, có ghi thời gian thật).
 
 ## Âm thanh mẫu (chỉ ở chế độ quay video)
 

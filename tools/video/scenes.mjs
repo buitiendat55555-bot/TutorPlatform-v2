@@ -769,4 +769,4 @@ export const MEDIA_SPEECH = {
 }
 
 /** Giọng đọc lời thoại. */
-export const NARRATOR = { voice: 'vi-VN-NamMinhNeural', rate: '-4%' }
+export const NARRATOR = { voice: 'vi-VN-NamMinhNeural', rate: '+6%' }

@@ -428,9 +428,10 @@ const macros = {
   },
   async showWidget(dev) {
     // Widget đã ghim sẵn trước khi quay (hộp xác nhận của launcher là tiếng Anh): về màn hình chính rồi quay lại app.
-    adbSync(dev, 'shell', 'input', '-d', '0', 'keyevent', 'KEYCODE_HOME')
-    await sleep(5000)
-    adbSync(dev, 'shell', 'am', 'start', '--display', '0', '-n', `${PACKAGES[dev]}/vn.edu.tutorplatform.MainActivity`)
+    // Ghim bằng tay một lần sau mỗi lần bật máy ảo: giữ nền màn hình chính → Widgets → "Gia Sư Việt" của app học viên.
+    await adbAsync(dev, 'shell', 'input', '-d', '0', 'keyevent', 'KEYCODE_HOME')
+    await sleep(Number(5000))
+    await adbAsync(dev, 'shell', 'am', 'start', '--display', '0', '-n', `${PACKAGES[dev]}/vn.edu.tutorplatform.MainActivity`)
     return {}
   },
   async closeQuiz(dev) {
