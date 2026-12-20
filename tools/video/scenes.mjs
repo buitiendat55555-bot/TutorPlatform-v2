@@ -648,7 +648,7 @@ export const scenes = [
         tap: true,
       },
       {
-        say: 'Em chọn ảnh đề bài có sẵn: một bài phương trình bậc hai.',
+        say: 'Em chọn ảnh đề bài có sẵn: một bài toán hình chữ nhật lớp 8.',
         show: A('locate', { target: t('Chọn ảnh có sẵn') }),
         tap: true,
       },

@@ -9,8 +9,8 @@ Ngày 2026-12-20, nhánh `feat/lop-hoc-tuong-tac`. Không đụng `main`, Deploy
 | 1 | Phụ đề hiện 2 lớp chồng nhau | ☑ Nguyên nhân: trình phát tự nạp tệp `.srt` **cùng tên** cạnh mp4, chồng lên phụ đề đã đốt vào hình. Nay chỉ còn **một lớp đốt vào hình**; mp4 không có luồng phụ đề (`-sn`); `.srt` đổi tên và để riêng ở `phu-de-rieng\GiaSuViet-loi-doc.srt` |
 | 2 | Giọng đọc thử | ☑ 10 tệp ở `C:\DoAn\video-gioi-thieu\giong-thu\` (edge-tts HoaiMy/NamMinh × 2–3 thông số, Piper × 3, viXTTS × 2) + `DOC-TRUOC.md` ghi giấy phép. **Video chưa đổi giọng**, chờ chọn |
 | 3 | Bỏ tô vàng che nút | ☑ Chấm chạm + gợn sóng đúng chỗ chạm, viền mảnh bo góc không tô nền, phóng nhẹ 115% vào vùng đang nói rồi trả lại |
-| 4 | Đối chiếu tính năng | ☑ `docs/video/DOI-CHIEU.md` (24 mục). Quay thêm 03b (Chậm lại, Giơ tay, ký hiệu toán), 09b (web quản trị); quay lại 04 (quiz không cụt). **Cảnh 08 chưa quay lại được** (mục 4.3) |
-| 5 | Dựng lại + soát | ☑ `GiaSuViet-gioi-thieu.mp4` **10,75 phút** (645 s, 28,8 MB) + bản không lời, giọng cũ. Soát 130 khung (mỗi 5 s): một lớp phụ đề, không che nút, không lộ bí mật. Khi soát tìm và sửa 3 lỗi của bộ dựng (mục 5) |
+| 4 | Đối chiếu tính năng | ☑ `docs/video/DOI-CHIEU.md` (24 mục). Quay thêm 03b (Chậm lại, Giơ tay, ký hiệu toán), 09b (web quản trị); quay lại 04 (quiz không cụt) và 08 (bài hình chữ nhật, nhãn "đã kiểm", mục 4.3). Đủ 24/24 mục |
+| 5 | Dựng lại + soát | ☑ `GiaSuViet-gioi-thieu.mp4` **10,84 phút** (650,6 s, 29,0 MB) + bản không lời, giọng cũ. Soát 131 khung (mỗi 5 s): một lớp phụ đề, không che nút, không lộ bí mật. Khi soát tìm và sửa 3 lỗi của bộ dựng (mục 5) |
 
 Có sửa backend (gốc lỗi câu quiz cụt, mục 4.2; commit `2644561`). Không có migration mới.
 
@@ -81,17 +81,29 @@ Bảng đầy đủ: `docs/video/DOI-CHIEU.md`.
 - Bộ quay thêm macro `waitQuiz`: nếu app gia sư báo lỗi soạn thì bấm "Thử lại" (tối đa 4 lần) và ghi log.
 - **Bản dùng trong video quay bằng 7B mặc định** (stack không `--fast-quiz`): soạn đạt lần đầu, 64 s (được tua, ghi thời gian thật). Câu hỏi: "Phương trình x² − 6x + 9 = 0 có nghiệm khi nào?", 4 lựa chọn đủ ý. Bản 3B quay trước đó (câu kèm lời giải trong đề) cất ở `out/bak-04-3b/`, không dùng.
 
-### 4.3. Cảnh 08: chưa quay lại
+### 4.3. Cảnh 08: quay lại bằng bài hình chữ nhật
 
 - Lần quay lại đầu dừng ở nhịp 2/11 vì máy tắt giữa chừng.
-- Sau khi máy bật lại, **ổ D: không còn** (chỉ còn SSD 256 GB). Ổ D: chứa model Ollama (`OLLAMA_MODELS=D:\ollama\models`) và máy ảo GiaSuViet (`D:\Android\avd`), nên không chạy được AI hay máy ảo.
-- Video dùng lại **bản quay cảnh 08 của Đợt 19** (ảnh phương trình bậc hai, 7B, nhãn "Máy chưa chắc"; lời đọc giữ câu cũ). Mục "đã kiểm" trong bảng đối chiếu **vẫn thiếu**.
-- Làm tiếp khi cắm lại ổ D: `demo-local.sh --reset --fast-review --fast-hints --short-focus --whisper-volume --no-build`, bật máy ảo, đăng nhập, đổi câu đọc cảnh 08 sang "bài toán hình chữ nhật lớp 8", `node tools/video/tts.mjs`, `node tools/video/ctl.mjs scene 08-tro-giang-ai`, `node tools/video/edit.mjs 08-tro-giang-ai`.
+- **Ổ D: biến mất sau khi khởi động lại.** Ổ này chứa model Ollama (`OLLAMA_MODELS=D:\ollama\models`) và máy ảo GiaSuViet (`ANDROID_AVD_HOME=D:\Android\avd`).
+  - Lúc đó Windows chỉ thấy một đĩa (NVMe 256 GB, ổ C:) cùng hai phân vùng hệ thống không có chữ ổ; `subst` trống.
+  - D: là **SSD thứ hai** (không phải ổ ảo `subst`/VHD). Máy không nhận ổ ở lần khởi động đó; **tắt hẳn rồi bật lại thì nhận lại**, dữ liệu còn nguyên.
+  - Cách xử lý: không chuyển model hay máy ảo sang C:, giữ nguyên hai biến môi trường. Sau khi ổ về, kiểm `ls D:\ollama D:\Android\avd` và `curl localhost:11434/api/tags` (đủ 4 model) rồi chạy `infra/scripts/demo-preflight.sh`.
+  - Nếu lặp lại: tắt hẳn máy (Shut down, không Restart), bật lại rồi xem ổ có trong `Get-Disk` không. Không cần tạo lại dữ liệu.
+- **Quay lại (20/12, 23:38):**
+  1. `demo-local.sh --reset --fast-review --fast-hints --short-focus --whisper-volume --no-build`.
+  2. Chạy `demo-preflight.sh`: 0 lỗi, 2 cảnh báo về LAN/APK. Hai cảnh báo này không liên quan vì video quay trên máy ảo, không qua LAN.
+  3. Bật máy ảo `-memory 2048 -grpc 8554`, chạy `emulator-up.sh --no-boot` để đẩy `hinh-chu-nhat.jpg`, mở bộ đạo diễn, đăng nhập Minh Anh bằng lệnh `login` của tác tử (không quay).
+  4. Đổi lời đọc nhịp 2 thành "…một bài toán hình chữ nhật lớp 8.", chạy `tts.mjs` (chỉ đọc lại câu này, giọng cũ), quay cảnh, dựng cảnh.
+- **Kết quả:**
+  - Quay đủ 11/11 nhịp. Nhịp đáp án đi nhánh 0 "Máy đã giải lại".
+  - Đề: chu vi 30 cm, dài hơn rộng 3 cm. Đáp án **54 cm²** (6 × 9), dòng dưới đáp án là **"Máy đã giải lại, thế số vào từng câu của đề và kiểm tra đáp số này."**
+  - 3B (`--fast-hints`) soạn trong 26 s. Bản quay dài 166,4 s, dựng còn 62,2 s; cắt 15 khoảng lặng, đoạn chờ AI ghi đúng thời gian thật.
+- Chỗ chưa đẹp, giữ nguyên: trong gợi ý, phép nhân hiện dạng `(x + y) * 2`, không thành `×`. Đây là chữ AI viết, app chưa đổi `*`; để Đợt sau.
 
 ## 5. Dựng lại và soát
 
 Tệp ở `C:\DoAn\video-gioi-thieu\`:
-- `GiaSuViet-gioi-thieu.mp4`: 1920×1080, **chỉ 2 luồng** (h264 + aac, không có luồng phụ đề), 645,5 s = **10,75 phút**;
+- `GiaSuViet-gioi-thieu.mp4`: 1920×1080, **chỉ 2 luồng** (h264 + aac, không có luồng phụ đề), 650,6 s = **10,84 phút**, 29,0 MB;
 - `GiaSuViet-khong-tieng.mp4`;
 - `phu-de-rieng\GiaSuViet-loi-doc.srt`.
 
@@ -99,7 +111,7 @@ Tệp ở `C:\DoAn\video-gioi-thieu\`:
 |---|---|---|---|
 | 00 Mở đầu | 40,4 | 06 Lớp nhóm | 31,5 |
 | 01 Giao diện | 37,3 | 07 Khách QR | 79,9 |
-| 02 Tìm → đặt → thanh toán | 86,4 | 08 Trợ giảng AI | 57,1 |
+| 02 Tìm → đặt → thanh toán | 86,4 | 08 Trợ giảng AI | 62,2 |
 | 03 Phòng học 1-1 | 66,0 | 09 Tập trung, thẻ ôn | 35,9 |
 | 03b Chậm lại, Giơ tay, ký hiệu | 26,8 | 09b Quản trị web | 16,6 |
 | 04 Lời giảng, quiz | 87,3 | 10 Kiểm thử | 23,6 |
@@ -115,7 +127,7 @@ Tệp ở `C:\DoAn\video-gioi-thieu\`:
    - Số khung bỏ: 03-B 265, 03b-B 106, 04-B 640, 06-B 135, 07-B 341.
 4. **Công cụ soát bỏ sót** 9:20–10:05 (cảnh 09, 09b): `review.mjs` dùng `fps=1/5,tile` một lượt nên tờ cuối mất ô. Nay trích từng khung bằng tua chính xác: 130 khung, 9 tờ.
 
-### 5.2. Kết quả soát (130 khung, mỗi 5 s)
+### 5.2. Kết quả soát (131 khung, mỗi 5 s; soát lại toàn bộ sau khi thay cảnh 08)
 - **Phụ đề:**
   - một lớp, tối đa 2 dòng, luôn dưới khung máy;
   - trình phát không còn tự nạp `.srt` vì đã đổi tên.
@@ -128,6 +140,7 @@ Tệp ở `C:\DoAn\video-gioi-thieu\`:
   - khoá máy chiếu ở cảnh 07 luôn bị làm mờ, kể cả lúc phóng, vì làm mờ trước bước phóng;
   - trang quản trị chỉ có số liệu demo.
 - **Quiz cảnh 04:** câu đủ ý ("…có nghiệm khi nào?").
+- **Cảnh 08 (8:20–9:22):** ảnh bài hình chữ nhật, gợi ý mở dần, nhãn "Máy đã giải lại…" ở 8:55–9:00, lời đọc khớp hình; xem khung 8:57 cỡ đầy đủ, đọc rõ.
 - **Chỗ chưa đẹp, giữ nguyên:**
   - cảnh 07 bố cục 3 máy: nhãn "Gia sư · cô Nguyễn Thị Lan" nằm sát dưới logo;
   - khi phóng, mép nội dung bị cắt theo khung màn máy (chủ ý).
@@ -140,11 +153,11 @@ Tệp ở `C:\DoAn\video-gioi-thieu\`:
   - AiEval **49/49**;
   - 0 lỗi.
 - **Mobile, web:** không sửa nên không chạy lại (Đợt 20: 1235, 694).
-- **Eval quiz 3B** (cần Ollama): số liệu ở mục 4.2. Không chạy lại sau khi mất ổ D:.
+- **Eval quiz 3B** (cần Ollama): số liệu ở mục 4.2. Không chạy lại.
+- **`demo-preflight.sh`** sau khi ổ D: về: 0 lỗi (Ollama đủ 4 model, Whisper large-v3-turbo, gợi ý bài tập 28 s, chép lời 3 s).
 - **Công cụ video** (`tools/video/`, không có test tự động): kiểm bằng dựng thật và soát ảnh, như trên.
 
 ## 7. Còn lại
 
 - Chọn giọng đọc (mục 2). Video chưa đổi giọng.
-- Quay lại cảnh 08 với bài hình chữ nhật khi có ổ D: (mục 4.3).
 - Chưa thử trên điện thoại thật.

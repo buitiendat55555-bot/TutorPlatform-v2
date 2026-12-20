@@ -142,10 +142,10 @@ Ghi chú **Đợt 21** (2026-12-20, nhánh `feat/lop-hoc-tuong-tac`, sửa video
 - **Đối chiếu tính năng** ở `docs/video/DOI-CHIEU.md`:
   - quay thêm 03b (Chậm lại, Giơ tay, ký hiệu toán) và 09b (web quản trị);
   - quay lại cảnh 04 bằng quiz 7B, không còn câu cụt;
-  - **cảnh 08 chưa quay lại** vì mất ổ D: (model Ollama + máy ảo).
+  - quay lại cảnh 08 bằng bài hình chữ nhật, ra nhãn "đã kiểm"; đủ 24/24 mục.
 - **Gốc lỗi quiz cụt:** Whisper chép "≥ không" → chuẩn hoá thành "≥ 0", bộ kiểm chặn, tự sửa "khi nào?", có test.
 - **Giọng thử:** 10 tệp ở `C:\DoAn\video-gioi-thieu\giong-thu\`, chờ chọn; video vẫn giọng cũ.
-- Video dài **10,75 phút**.
+- Video dài **10,84 phút**.
 - Không có migration mới.
 - **Test backend xanh:** Unit 2247, Integration 1151, AiEval 49.
 

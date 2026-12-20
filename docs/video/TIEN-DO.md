@@ -1,4 +1,4 @@
-# Đợt 21 — Sửa video giới thiệu (XONG trừ cảnh 08, 2026-12-20)
+# Đợt 21 — Sửa video giới thiệu (XONG, 2026-12-20)
 
 | Việc | Trạng thái |
 |---|---|
@@ -9,12 +9,12 @@
 | Cảnh mới 03b (Chậm lại/Giơ tay, ký hiệu toán) | Đã quay 6/6 |
 | Cảnh mới 09b (quản trị web) | Đã quay 3/3 |
 | Cảnh 04 quay lại (quiz 7B, không câu cụt) | Đã quay 12/12, câu "…có nghiệm khi nào?" đủ ý; bản 3B cất ở `out/bak-04-3b/` |
-| Cảnh 08 quay lại (chụp bài hình chữ nhật) | **Chưa quay được**: lần 1 dở ở nhịp 2 vì máy tắt; bật lại thì **mất ổ D:** (model Ollama + máy ảo). Dùng lại bản quay Đợt 19 (lời đọc giữ câu cũ) |
+| Cảnh 08 quay lại (chụp bài hình chữ nhật) | **Đã quay 11/11** (23:38): lần 1 dở vì máy tắt, máy không nhận SSD D: một lần khởi động; tắt/bật lại thì nhận. Bài hình chữ nhật, 3B 26 s, nhãn "Máy đã giải lại", đáp án 54 cm² |
 | Test backend (Docker) | Xanh: Unit 2247, Integration 1151, AiEval 49; commit `2644561` |
 | Bộ lọc khung hỏng | Sửa `clean-rec.mjs`: biểu thức select quá dài (04-B bỏ 623 khung) → chia nhiều select nối nhau |
-| Dựng lại + soát 5 giây + `BAO-CAO-DOT-21.md` | Xong: 10,75 phút; soát 130 khung; sửa phóng (chỉ trong màn máy), chấm chạm nửa trong suốt, ngưỡng khung hỏng 12/8, `review.mjs` trích từng khung |
+| Dựng lại + soát 5 giây + `BAO-CAO-DOT-21.md` | Xong: 10,84 phút (sau khi thay cảnh 08); soát 131 khung; sửa phóng (chỉ trong màn máy), chấm chạm nửa trong suốt, ngưỡng khung hỏng 12/8, `review.mjs` trích từng khung |
 
-**Làm tiếp khi cắm lại ổ D:** quay lại cảnh 08 (bài hình chữ nhật). Xem `docs/BAO-CAO-DOT-21.md` mục 4.3. Chọn giọng xong thì sửa `tts.mjs` và đọc lại cả bộ.
+**Còn lại:** chọn giọng xong thì sửa `tts.mjs` và đọc lại cả bộ. Nếu máy không nhận ổ D: (SSD thứ hai): tắt hẳn rồi bật lại, không chuyển dữ liệu sang C: (`docs/BAO-CAO-DOT-21.md` mục 4.3).
 
 ---
 

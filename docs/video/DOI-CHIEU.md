@@ -21,7 +21,7 @@ Cột "Trước Đợt 21" là bản 10,01 phút của Đợt 19. Cột "Đợt 
 | 14 | Hỏi đáp ẩn danh | Có | Giữ | 07 |
 | 15 | Bình chọn nhanh | Có | Giữ | 07 |
 | 16 | Màn trình chiếu | Có | Giữ | 07 |
-| 17 | Chụp bài, gợi ý từng bước, nhãn **"đã kiểm"** | Thiếu ý chính: ảnh phương trình bậc hai luôn ra "chưa chắc" | **Vẫn thiếu**: định quay lại bằng bài hình chữ nhật nhưng máy mất ổ D: (model Ollama + máy ảo) giữa chừng. Video dùng bản quay Đợt 19 (nhãn "Máy chưa chắc") | 08 |
+| 17 | Chụp bài, gợi ý từng bước, nhãn **"đã kiểm"** | Thiếu ý chính: ảnh phương trình bậc hai luôn ra "chưa chắc" | **Đã quay lại** (11/11 nhịp) bằng bài hình chữ nhật, 3B: đáp án 54 cm², nhãn "Máy đã giải lại, thế số vào từng câu của đề…" (8:55) | 08 |
 | 18 | Hỏi bằng giọng nói | Có | Giữ (bản Đợt 19) | 08 |
 | 19 | Học tập trung | Có | Giữ | 09 |
 | 20 | Thẻ ôn (Leitner) | Có | Giữ | 09 |
@@ -32,6 +32,6 @@ Cột "Trước Đợt 21" là bản 10,01 phút của Đợt 19. Cột "Đợt 
 
 ## Kết quả (2026-12-20)
 
-- Đủ **23/24** mục. Còn thiếu mục 17 (nhãn "đã kiểm"), chờ cắm lại ổ D: để quay lại cảnh 08.
-- Video dài **10,75 phút** (≤ 11 phút), 14 cảnh, 11 bước.
+- Đủ **24/24** mục (mục 17 có sau khi quay lại cảnh 08).
+- Video dài **10,84 phút** (≤ 11 phút), 14 cảnh, 11 bước.
 - Chi tiết: `docs/BAO-CAO-DOT-21.md`.
