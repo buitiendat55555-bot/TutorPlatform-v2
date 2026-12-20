@@ -134,3 +134,19 @@ Ghi chú **Đợt 20** (2026-12-20, nhánh `feat/lop-hoc-tuong-tac`, không thê
 - Chưa thử trên điện thoại thật.
 
 Chi tiết ở `docs/BAO-CAO-DOT-20.md`.
+
+Ghi chú **Đợt 21** (2026-12-20, nhánh `feat/lop-hoc-tuong-tac`, sửa video giới thiệu):
+
+- **Phụ đề:** chỉ còn một lớp đốt vào hình, tối đa 2 dòng, nằm dưới khung máy. `.srt` đổi tên, để riêng ở `phu-de-rieng\`, mp4 không có luồng phụ đề.
+- **Hiệu ứng:** bỏ tô vàng. Thay bằng chấm chạm có gợn sóng, viền mảnh, phóng 115% chỉ bên trong màn hình máy.
+- **Đối chiếu tính năng** ở `docs/video/DOI-CHIEU.md`:
+  - quay thêm 03b (Chậm lại, Giơ tay, ký hiệu toán) và 09b (web quản trị);
+  - quay lại cảnh 04 bằng quiz 7B, không còn câu cụt;
+  - **cảnh 08 chưa quay lại** vì mất ổ D: (model Ollama + máy ảo).
+- **Gốc lỗi quiz cụt:** Whisper chép "≥ không" → chuẩn hoá thành "≥ 0", bộ kiểm chặn, tự sửa "khi nào?", có test.
+- **Giọng thử:** 10 tệp ở `C:\DoAn\video-gioi-thieu\giong-thu\`, chờ chọn; video vẫn giọng cũ.
+- Video dài **10,75 phút**.
+- Không có migration mới.
+- **Test backend xanh:** Unit 2247, Integration 1151, AiEval 49.
+
+Chi tiết ở `docs/BAO-CAO-DOT-21.md`.

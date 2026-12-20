@@ -1,3 +1,23 @@
+# Đợt 21 — Sửa video giới thiệu (XONG trừ cảnh 08, 2026-12-20)
+
+| Việc | Trạng thái |
+|---|---|
+| Phụ đề một lớp (đốt vào hình, ≤ 2 dòng, nền mờ, nằm ngoài khung điện thoại; `.srt` đổi tên sang `phu-de-rieng/`) | Xong trong `edit.mjs` |
+| Giọng thử `C:\DoAn\video-gioi-thieu\giong-thu\` (edge-tts ×5, Piper ×3, viXTTS ×2, `DOC-TRUOC.md`) | Xong, chờ người dùng chọn |
+| Bỏ tô vàng → chấm chạm + gợn sóng, viền mảnh, phóng 115% | Xong trong `edit.mjs` |
+| Đối chiếu tính năng `docs/video/DOI-CHIEU.md` | Xong bảng; cập nhật kết quả cuối |
+| Cảnh mới 03b (Chậm lại/Giơ tay, ký hiệu toán) | Đã quay 6/6 |
+| Cảnh mới 09b (quản trị web) | Đã quay 3/3 |
+| Cảnh 04 quay lại (quiz 7B, không câu cụt) | Đã quay 12/12, câu "…có nghiệm khi nào?" đủ ý; bản 3B cất ở `out/bak-04-3b/` |
+| Cảnh 08 quay lại (chụp bài hình chữ nhật) | **Chưa quay được**: lần 1 dở ở nhịp 2 vì máy tắt; bật lại thì **mất ổ D:** (model Ollama + máy ảo). Dùng lại bản quay Đợt 19 (lời đọc giữ câu cũ) |
+| Test backend (Docker) | Xanh: Unit 2247, Integration 1151, AiEval 49; commit `2644561` |
+| Bộ lọc khung hỏng | Sửa `clean-rec.mjs`: biểu thức select quá dài (04-B bỏ 623 khung) → chia nhiều select nối nhau |
+| Dựng lại + soát 5 giây + `BAO-CAO-DOT-21.md` | Xong: 10,75 phút; soát 130 khung; sửa phóng (chỉ trong màn máy), chấm chạm nửa trong suốt, ngưỡng khung hỏng 12/8, `review.mjs` trích từng khung |
+
+**Làm tiếp khi cắm lại ổ D:** quay lại cảnh 08 (bài hình chữ nhật). Xem `docs/BAO-CAO-DOT-21.md` mục 4.3. Chọn giọng xong thì sửa `tts.mjs` và đọc lại cả bộ.
+
+---
+
 # Đợt 19 — Tiến độ quay video giới thiệu
 
 ## XONG (2026-12-20)
