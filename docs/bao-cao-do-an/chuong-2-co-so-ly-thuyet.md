@@ -6,7 +6,7 @@ Chương này trình bày các khái niệm và công nghệ nền tảng. Cuố
 
 ### 2.1.1. Clean Architecture
 
-Clean Architecture [1] tổ chức mã thành các vòng đồng tâm. Phụ thuộc mã nguồn chỉ hướng vào trong: quy tắc nghiệp vụ không biết gì về cơ sở dữ liệu, giao diện hay framework. Nhờ vậy có thể kiểm thử nghiệp vụ độc lập và thay hạ tầng (CSDL, nhà cung cấp AI, cổng thanh toán) mà không sửa lõi.
+Clean Architecture [8] tổ chức mã thành các vòng đồng tâm. Phụ thuộc mã nguồn chỉ hướng vào trong: quy tắc nghiệp vụ không biết gì về cơ sở dữ liệu, giao diện hay framework. Nhờ vậy có thể kiểm thử nghiệp vụ độc lập và thay hạ tầng (CSDL, nhà cung cấp AI, cổng thanh toán) mà không sửa lõi.
 
 **Áp dụng trong đề tài.** Backend có bốn dự án, chiều phụ thuộc là `Domain ← Application ← Infrastructure, Api`:
 
@@ -31,7 +31,7 @@ ASP.NET Core là framework web mã nguồn mở, đa nền tảng của .NET. Mi
 
 ### 2.1.4. Xác thực: Identity, JWT và refresh token xoay vòng
 
-JSON Web Token (JWT, RFC 7519) [2] là token tự chứa, có chữ ký, mang các claim. Đề tài dùng ASP.NET Core Identity để băm mật khẩu, khoá tài khoản khi nhập sai và sinh mã xác nhận email.
+JSON Web Token (JWT, RFC 7519) [4] là token tự chứa, có chữ ký, mang các claim. Đề tài dùng ASP.NET Core Identity để băm mật khẩu, khoá tài khoản khi nhập sai và sinh mã xác nhận email.
 
 - **Access token**: JWT có hạn 15 phút.
 - **Refresh token**: chuỗi ngẫu nhiên, chỉ lưu bản băm trong CSDL. Token **xoay vòng** sau mỗi lần dùng. Các token cùng một phiên tạo thành "họ token"; khi một token cũ bị dùng lại (dấu hiệu bị đánh cắp), cả họ bị thu hồi (ADR 0002).
@@ -43,7 +43,7 @@ JSON Web Token (JWT, RFC 7519) [2] là token tự chứa, có chữ ký, mang c�
 
 PostgreSQL là hệ quản trị CSDL quan hệ mã nguồn mở. Đề tài truy cập qua EF Core (Npgsql) và dùng thêm các tính năng sau:
 
-- **Exclusion constraint** trên kiểu khoảng thời gian `tstzrange` [8]: CSDL đảm bảo hai buổi học của cùng một gia sư (hoặc học viên) không chồng giờ. Đây là chốt chặn cuối khi hai yêu cầu đặt lịch đồng thời cùng qua bước kiểm tra trong mã (ADR 0004).
+- **Exclusion constraint** trên kiểu khoảng thời gian `tstzrange` [16]: CSDL đảm bảo hai buổi học của cùng một gia sư (hoặc học viên) không chồng giờ. Đây là chốt chặn cuối khi hai yêu cầu đặt lịch đồng thời cùng qua bước kiểm tra trong mã (ADR 0004).
 - **Concurrency token `xmin`** để phát hiện sửa đồng thời.
 - **Khoá dòng** (`FOR UPDATE`) và advisory lock cho IPN thanh toán lặp và thao tác song song trên ví.
 - **Migration là con đường duy nhất để đổi schema.** Dự án cấm `ExecuteSqlRaw` để ALTER TABLE lúc khởi động (lỗi của bản cũ).
@@ -52,7 +52,7 @@ Dữ liệu thời gian lưu UTC (`DateTimeOffset`) và hiển thị theo múi g
 
 ### 2.2.2. Tìm kiếm vector với pgvector và HNSW
 
-pgvector [9] là extension của PostgreSQL, thêm kiểu `vector` và các toán tử khoảng cách (L2, cosine, tích vô hướng). Chỉ mục HNSW (Hierarchical Navigable Small World) [10] là một đồ thị nhiều tầng, cho phép tìm k lân cận gần đúng với độ phức tạp xấp xỉ logarit.
+pgvector [14] là extension của PostgreSQL, thêm kiểu `vector` và các toán tử khoảng cách (L2, cosine, tích vô hướng). Chỉ mục HNSW (Hierarchical Navigable Small World) [7] là một đồ thị nhiều tầng, cho phép tìm k lân cận gần đúng với độ phức tạp xấp xỉ logarit.
 
 **Áp dụng trong đề tài.** Embedding 768 chiều được lưu trong bảng `document_chunks`, chỉ mục HNSW `vector_cosine_ops` tạo bằng migration (ADR 0013). Vì vector nằm chung PostgreSQL, bộ lọc phân quyền ("tài liệu của ai") và truy vấn vector nằm trong cùng một câu SQL, không cần CSDL vector riêng. Gợi ý gia sư bằng ngôn ngữ tự nhiên cũng dùng embedding hồ sơ gia sư theo cách này.
 
@@ -60,7 +60,7 @@ pgvector [9] là extension của PostgreSQL, thêm kiểu `vector` và các toá
 
 ### 2.3.1. SignalR
 
-SignalR là thư viện của ASP.NET Core cho giao tiếp hai chiều thời gian thực. Nó tự chọn phương thức truyền tốt nhất: WebSocket, Server-Sent Events hoặc long polling [11].
+SignalR là thư viện của ASP.NET Core cho giao tiếp hai chiều thời gian thực. Nó tự chọn phương thức truyền tốt nhất: WebSocket, Server-Sent Events hoặc long polling [10].
 
 **Áp dụng trong đề tài.** Có các hub có kiểu `/hubs/chat`, `/hubs/notifications` và `/hubs/classroom`. Web dùng thư viện `@microsoft/signalr`, ứng dụng Flutter dùng `signalr_netcore`, và cả hai dùng chung hub. Nguyên tắc **lưu trước, phát sau commit**: handler chỉ xếp sự kiện vào hàng đợi, interceptor của EF Core phát chúng khi giao dịch commit thành công, nên không bao giờ phát sự kiện cho dữ liệu đã rollback (ADR 0008).
 
@@ -74,7 +74,7 @@ Trong lớp học, hub `/hubs/classroom` mang những việc sau:
 
 ### 2.3.2. WebRTC: P2P và mesh
 
-WebRTC [12] truyền âm thanh, video và dữ liệu trực tiếp giữa các thiết bị. Hai đầu trao đổi *offer*, *answer* và *ứng viên ICE* qua một kênh báo hiệu do ứng dụng tự cung cấp. STUN giúp tìm địa chỉ công khai; TURN chuyển tiếp media khi hai đầu không nối thẳng được.
+WebRTC [22] truyền âm thanh, video và dữ liệu trực tiếp giữa các thiết bị. Hai đầu trao đổi *offer*, *answer* và *ứng viên ICE* qua một kênh báo hiệu do ứng dụng tự cung cấp. STUN giúp tìm địa chỉ công khai; TURN chuyển tiếp media khi hai đầu không nối thẳng được.
 
 **Áp dụng trong đề tài.**
 
@@ -89,7 +89,7 @@ Câu trả lời của trợ giảng được đẩy về client dạng luồng 
 
 ### 2.4.1. Flutter
 
-Flutter [14] là bộ công cụ giao diện đa nền tảng của Google, viết bằng Dart. Flutter tự vẽ toàn bộ giao diện bằng engine riêng, không dùng widget gốc của hệ điều hành, nên giao diện giống hệt nhau trên mọi máy và kiểm thử được bằng ảnh golden.
+Flutter [1] là bộ công cụ giao diện đa nền tảng của Google, viết bằng Dart. Flutter tự vẽ toàn bộ giao diện bằng engine riêng, không dùng widget gốc của hệ điều hành, nên giao diện giống hệt nhau trên mọi máy và kiểm thử được bằng ảnh golden.
 
 **Áp dụng trong đề tài** (ứng dụng "Gia Sư Việt", trọng tâm của đồ án):
 
@@ -110,27 +110,27 @@ Kiểm thử gồm unit/widget test, ảnh golden ở 360 dp cho hai chế độ
 
 ### 2.4.2. React và TypeScript
 
-Web dùng React 19 + TypeScript, Vite, TanStack Query (dữ liệu máy chủ), React Router, Tailwind CSS và shadcn/ui [13]. Theo góp ý của giảng viên, web giữ mức cơ bản: trang công khai, học viên, trang tối giản cho gia sư và trang quản trị. Từ Đợt 11, web chỉ đồng bộ màu, font và logo với ứng dụng. Kiểm thử gồm Vitest, MSW (giả lập API) và Playwright (E2E kèm kiểm tra khả năng truy cập bằng axe).
+Web dùng React 19 + TypeScript, Vite, TanStack Query (dữ liệu máy chủ), React Router, Tailwind CSS và shadcn/ui [9]. Theo góp ý của giảng viên, web giữ mức cơ bản: trang công khai, học viên, trang tối giản cho gia sư và trang quản trị. Từ Đợt 11, web chỉ đồng bộ màu, font và logo với ứng dụng. Kiểm thử gồm Vitest, MSW (giả lập API) và Playwright (E2E kèm kiểm tra khả năng truy cập bằng axe).
 
 ## 2.5. Trí tuệ nhân tạo chạy cục bộ
 
 ### 2.5.1. Mô hình ngôn ngữ lớn
 
-Mô hình ngôn ngữ lớn (LLM) dựa trên kiến trúc Transformer [3] và dự đoán token kế tiếp từ ngữ cảnh. Hai đại lượng quyết định trải nghiệm:
+Mô hình ngôn ngữ lớn (LLM) dựa trên kiến trúc Transformer [20] và dự đoán token kế tiếp từ ngữ cảnh. Hai đại lượng quyết định trải nghiệm:
 
 - **Thời gian tới token đầu tiên (TTFT).** Phụ thuộc chủ yếu vào bước xử lý toàn bộ prompt (*prefill*), nên tăng theo số token đầu vào. Vì vậy số đoạn tài liệu RAG đưa vào prompt ảnh hưởng mạnh tới TTFT (ADR 0020).
 - **Tốc độ sinh.** Phụ thuộc băng thông bộ nhớ và việc mô hình nằm hoàn toàn trên GPU hay một phần trên CPU. Máy dev có GPU 4 GB, nên mô hình 7B không vừa trọn GPU (ADR 0014).
 
 ### 2.5.2. Ollama, lượng tử hoá và Microsoft.Extensions.AI
 
-Ollama [17] chạy LLM cục bộ, cung cấp API HTTP và quản lý mô hình ở dạng **lượng tử hoá**: giảm độ chính xác trọng số, ví dụ 4 bit, để mô hình vừa bộ nhớ. Đề tài dùng các mô hình sau:
+Ollama [12] chạy LLM cục bộ, cung cấp API HTTP và quản lý mô hình ở dạng **lượng tử hoá**: giảm độ chính xác trọng số, ví dụ 4 bit, để mô hình vừa bộ nhớ. Đề tài dùng các mô hình sau:
 
 | Mô hình | Vai trò |
 |---|---|
-| `qwen2.5:7b-instruct` [4] | Chat mặc định: trợ giảng, RAG, bài ôn, gợi ý bài tập |
+| `qwen2.5:7b-instruct` [23] | Chat mặc định: trợ giảng, RAG, bài ôn, gợi ý bài tập |
 | `qwen2.5:3b-instruct` | Chế độ demo nhanh (`--fast`) |
 | `qwen2.5vl:3b` | Đọc ảnh bài tập |
-| `nomic-embed-text` [5] | Embedding 768 chiều |
+| `nomic-embed-text` [11] | Embedding 768 chiều |
 
 Phía .NET, tầng Application chỉ phụ thuộc `Microsoft.Extensions.AI.Abstractions`, gồm `IChatClient` và `IEmbeddingGenerator`. Cờ `AI:Provider` chọn `Ollama` (mặc định), `Fake` (cho test và CI), `Disabled` hoặc `Gemini` (mục 2.5.6). `LocalOnlyGuardHandler` chặn mọi yêu cầu HTTP tới địa chỉ khác endpoint AI đã cấu hình (ADR 0012). Trên GPU nhỏ, hệ thống chỉ giữ một mô hình chat trong bộ nhớ và dỡ mô hình thị giác ngay sau khi đọc ảnh (Đợt 10).
 
@@ -146,7 +146,7 @@ Lời giảng do Whisper chép trong buổi học được dùng làm nguồn ng
 
 ### 2.5.4. Nhận dạng giọng nói với Whisper
 
-Whisper [7] là mô hình nhận dạng giọng nói đa ngôn ngữ, huấn luyện giám sát yếu trên lượng âm thanh lớn. Đề tài dùng **Whisper.net**, bản .NET của whisper.cpp, với mô hình ggml `base`, chạy cục bộ cho hai việc:
+Whisper [19] là mô hình nhận dạng giọng nói đa ngôn ngữ, huấn luyện giám sát yếu trên lượng âm thanh lớn. Đề tài dùng **Whisper.net**, bản .NET của whisper.cpp, với mô hình ggml `base`, chạy cục bộ cho hai việc:
 
 1. **Chép lời giảng**: ứng dụng gia sư ghi PCM 16 kHz theo từng đoạn và gửi lên máy chủ.
 2. **Hỏi bằng giọng nói**: câu trả lời được đọc to bằng TTS của thiết bị.
@@ -203,7 +203,7 @@ VNPay cung cấp cổng thanh toán có môi trường sandbox. Quy trình gồm
 2. Người dùng thanh toán trên cổng.
 3. Cổng gọi **IPN** (Instant Payment Notification) tới máy chủ.
 
-IPN mới là nguồn sự thật về kết quả; return URL chỉ để hiển thị [15]. IPN có thể bị gọi lặp nên xử lý phải *idempotent*. Đề tài khoá theo dòng thanh toán và trả mã theo đặc tả. Return URL cũng chốt được giao dịch bằng đúng luồng IPN, phòng khi IPN không về (ADR 0007, 0021).
+IPN mới là nguồn sự thật về kết quả; return URL chỉ để hiển thị [21]. IPN có thể bị gọi lặp nên xử lý phải *idempotent*. Đề tài khoá theo dòng thanh toán và trả mã theo đặc tả. Return URL cũng chốt được giao dịch bằng đúng luồng IPN, phòng khi IPN không về (ADR 0007, 0021).
 
 Khi không có tài khoản merchant, **cổng giả lập** chạy ngay trên API, tạo cùng định dạng URL và chữ ký. Nhờ đó luồng thanh toán chạy được hoàn toàn offline, cả trong integration test và trên máy ảo.
 
@@ -222,8 +222,8 @@ Tiền của từng buổi học đi qua các trạng thái: chưa trả → gi�
 - **Docker Compose** dựng PostgreSQL + pgvector, Ollama, Mailpit (SMTP giả), API và web. Script `infra/scripts/demo-local.sh` dựng stack demo có dữ liệu mẫu và hẹn giờ mở phòng học.
 - **Testcontainers** tạo PostgreSQL thật cho integration test, tránh khác biệt giữa CSDL giả và thật.
 - **Bộ đánh giá AI** (`ai/eval`) chạy câu hỏi mẫu trên Ollama thật và chấm theo ngưỡng: recall, trích dẫn hợp lệ, chống injection, đúng đáp án.
-- **k6** [18] đo độ trễ API ở các phân vị p50, p95, p99.
+- **k6** [3] đo độ trễ API ở các phân vị p50, p95, p99.
 - **GitHub Actions** chạy build, test và lint cho cả ba phần. Có workflow triển khai và phát hành APK.
-- **OWASP Top 10** [16] là cơ sở của các đợt rà soát bảo mật.
+- **OWASP Top 10** [13] là cơ sở của các đợt rà soát bảo mật.
 
 Mọi dịch vụ ngoài đều nằm sau interface (`IFileStorage`, `IEmailSender`, `IPushSender`, `IPaymentGateway`, `IChatClient`) và có bản cài cục bộ, nên `docker compose up` chạy được khi không có tài khoản đám mây nào (ADR 0019).

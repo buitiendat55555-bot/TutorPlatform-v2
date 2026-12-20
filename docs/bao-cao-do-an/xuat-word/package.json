@@ -5,7 +5,8 @@
   "description": "Gộp các chương docs/bao-cao-do-an/*.md thành một tệp Word theo định dạng đồ án HUTECH",
   "scripts": {
     "so-do": "node ve-so-do.mjs",
-    "build": "node xuat-word.mjs"
+    "build": "node xuat-word.mjs",
+    "bia": "python -I ghep-bia.py"
   },
   "dependencies": {
     "docx": "^9.5.1",

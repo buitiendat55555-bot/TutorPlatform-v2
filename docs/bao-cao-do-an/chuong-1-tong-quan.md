@@ -54,6 +54,8 @@ Toàn bộ chạy được trên một máy cá nhân bằng Docker Compose và 
 7. Hỗ trợ tự học: thẻ ôn theo hệ Leitner, phiên học tập trung 25 phút (cây héo khi rời ứng dụng), XP và huy hiệu.
 8. Kiểm thử tự động ở mọi lớp: unit, integration trên PostgreSQL thật, widget và ảnh golden, E2E Playwright cho web, integration test trên máy ảo cho kịch bản demo. Có bộ đánh giá chất lượng AI riêng.
 
+**Ý nghĩa khoa học và thực tiễn.** Về khoa học, đề tài kiểm chứng bằng số đo rằng mô hình ngôn ngữ cỡ nhỏ (3B–7B) chạy cục bộ có thể hỗ trợ dạy học khi kết hợp RAG có trích dẫn và cơ chế để máy tính kiểm phần tính toán thay vì tin mô hình. Về thực tiễn, sản phẩm giúp gia sư dạy nhóm nhỏ trực tuyến có công cụ nắm mức hiểu bài của học viên ngay trong buổi, giúp học viên ôn tập sau buổi học, trong khi dữ liệu học tập không rời khỏi máy chủ của lớp và chi phí hạ tầng bằng 0.
+
 ## 1.3. Phạm vi và đối tượng sử dụng
 
 | Tác nhân | Mô tả |
@@ -100,10 +102,10 @@ Bảng dưới so sánh bốn sản phẩm hiện có với đề tài, khảo s
 
 | Sản phẩm | Tìm và đặt gia sư | Lớp học trực tuyến | AI hỗ trợ học | Thu phí |
 |---|---|---|---|---|
-| Preply [19], [20] | Có: chợ gia sư, đặt buổi học thử 25 hoặc 50 phút, trả định kỳ mỗi 28 ngày trên nền tảng | Có: Preply Classroom | Lesson Insights (nhận xét sau buổi), Daily Exercises; nơi chạy AI: không nêu | Hoa hồng thu từ gia sư: buổi học thử đầu tiên với học viên mới 100%, các buổi sau 18–33% (gia sư mới 33%) |
-| Zoom Workplace [21] | Không: công cụ họp trực tuyến | Có: gói Basic miễn phí tối đa 40 phút mỗi cuộc họp, 100 người | Tóm tắt cuộc họp, ghi chú bằng AI (gói Basic: 3 cuộc họp mỗi tháng) | Basic 0 USD; Pro 16,99 USD/người/tháng (trả theo tháng) |
-| Photomath [22], [23] | Không | Không | Quét đề bằng camera, lời giải từng bước; gói Plus thêm hướng dẫn hoạt hình bằng AI và gợi ý theo ngữ cảnh | Lời giải từng bước miễn phí; Plus 9,99 USD/tháng, mua trong ứng dụng |
-| Khanmigo [24] | Không | Không | Trợ giảng AI dẫn dắt người học tự tìm đáp án, không đưa thẳng đáp án | Miễn phí cho giáo viên; người học, phụ huynh trả theo tháng hoặc năm (chỉ tại Mỹ, trang không nêu giá) |
+| Preply [17], [18] | Có: chợ gia sư, đặt buổi học thử 25 hoặc 50 phút, trả định kỳ mỗi 28 ngày trên nền tảng | Có: Preply Classroom | Lesson Insights (nhận xét sau buổi), Daily Exercises; nơi chạy AI: không nêu | Hoa hồng thu từ gia sư: buổi học thử đầu tiên với học viên mới 100%, các buổi sau 18–33% (gia sư mới 33%) |
+| Zoom Workplace [24] | Không: công cụ họp trực tuyến | Có: gói Basic miễn phí tối đa 40 phút mỗi cuộc họp, 100 người | Tóm tắt cuộc họp, ghi chú bằng AI (gói Basic: 3 cuộc họp mỗi tháng) | Basic 0 USD; Pro 16,99 USD/người/tháng (trả theo tháng) |
+| Photomath [2], [15] | Không | Không | Quét đề bằng camera, lời giải từng bước; gói Plus thêm hướng dẫn hoạt hình bằng AI và gợi ý theo ngữ cảnh | Lời giải từng bước miễn phí; Plus 9,99 USD/tháng, mua trong ứng dụng |
+| Khanmigo [5] | Không | Không | Trợ giảng AI dẫn dắt người học tự tìm đáp án, không đưa thẳng đáp án | Miễn phí cho giáo viên; người học, phụ huynh trả theo tháng hoặc năm (chỉ tại Mỹ, trang không nêu giá) |
 | **Gia Sư Việt (đề tài)** | Có: tìm theo môn, cấp học, giá, đặt buổi lẻ và định kỳ; ví escrow | Có: WebRTC 1-1 và lớp nhóm, bảng trắng cộng tác | Chạy **cục bộ** (Ollama, Whisper): hỏi đáp có trích dẫn, gợi ý giải bài có máy kiểm lại, công cụ trong lớp học | Đồ án, chưa thu phí; thanh toán qua VNPay sandbox |
 
 Nhận xét: Preply gần đề tài nhất về mô hình chợ gia sư và lớp học riêng, nhưng trang của Preply không nói AI chạy ở đâu. Photomath và Khanmigo là công cụ AI học tập, không kết nối gia sư. Zoom là công cụ họp chung. Theo khảo sát này, điểm khác của đề tài là gộp kết nối gia sư, lớp học và trợ giảng AI chạy ngay trên máy của lớp, kèm cơ chế máy tính kiểm lại đáp án.
@@ -112,11 +114,13 @@ Hai nhóm không đưa vào bảng:
 - **Nhóm Facebook, Zalo tìm gia sư:** không có trang chính thức mô tả cách vận hành.
 - **Google Meet:** không đọc được nguyên văn giới hạn thời gian của gói miễn phí trên trang chính thức.
 
-## 1.6. Bố cục báo cáo
+## 1.6. Cấu trúc đồ án
 
-- Chương 1: Tổng quan.
-- Chương 2: Cơ sở lý thuyết và công nghệ.
-- Chương 3: Phân tích và thiết kế, gồm tác nhân, use case, ERD, kiến trúc và sơ đồ tuần tự.
-- Chương 4: Cài đặt và kiểm thử, gồm màn hình chính, số liệu kiểm thử, đánh giá AI và CI/CD.
-- Chương 5: Kết luận và hướng phát triển.
-- Tài liệu tham khảo, phụ lục cài đặt (dùng lại `docs/bao-cao/phu-luc-cai-dat.md` và `docs/CHAY-DEMO-LOCAL.md`).
+Ngoài phần mở đầu, tài liệu tham khảo và phụ lục, đồ án gồm năm chương:
+
+- **Chương 1. Tổng quan:** lý do chọn đề tài, mục tiêu, phạm vi, phương pháp và khảo sát các sản phẩm tương tự.
+- **Chương 2. Cơ sở lý thuyết và công nghệ:** kiến trúc, xác thực, CSDL và tìm kiếm vector, thời gian thực, mô hình ngôn ngữ, RAG, nhận dạng giọng nói, thanh toán và kiểm thử.
+- **Chương 3. Phân tích và thiết kế hệ thống:** tác nhân, yêu cầu, use case, ERD, kiến trúc, sơ đồ tuần tự, thiết kế giao diện và bảo mật.
+- **Chương 4. Cài đặt và kiểm thử:** màn hình chính, số liệu kiểm thử, đánh giá trợ giảng AI, hiệu năng và CI/CD.
+- **Chương 5. Kết luận và kiến nghị:** kết quả đạt được, hạn chế và hướng phát triển.
+- **Phụ lục A** hướng dẫn cài đặt và chạy hệ thống; **Phụ lục B** chứa các mô tả chi tiết, bảng số liệu và ảnh chụp bổ sung cho Chương 3–4.

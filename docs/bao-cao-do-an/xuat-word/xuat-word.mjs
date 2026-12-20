@@ -70,7 +70,7 @@ const edits = [
   ],
   [" Mọi sơ đồ viết bằng Mermaid; tên bảng", " Tên bảng"],
   ["Mermaid không có loại sơ đồ use case riêng nên dùng `flowchart`. Hình bo tròn là tác nhân, hình chữ nhật bo góc là use case. ", "Hình 3.1 vẽ theo ký hiệu UML: hình người là tác nhân, hình ellipse là use case. "],
-  ["Sơ đồ dưới chỉ giữ các thực thể", "Các sơ đồ dưới, chia bốn phần cho dễ đọc khi in, chỉ giữ các thực thể"],
+  ["Sơ đồ dưới chỉ giữ các thực thể", "Các sơ đồ, chia nhỏ cho dễ đọc khi in, chỉ giữ các thực thể"],
   [" Đường dẫn ảnh tính từ thư mục `docs/bao-cao-do-an/`.", ""],
   [
     "- Tài liệu tham khảo, phụ lục cài đặt (dùng lại `docs/bao-cao/phu-luc-cai-dat.md` và `docs/CHAY-DEMO-LOCAL.md`).",
@@ -147,15 +147,18 @@ const tableCaptions = {
     "Môi trường cài đặt và đo",
     "Chiến lược kiểm thử theo lớp",
     "Số lượng test tự động qua các đợt",
-    "Bốn lỗi do kịch bản demo trên máy ảo tìm ra",
-    "Dung lượng APK theo cách build",
     "Kết quả đánh giá chất lượng trợ giảng AI",
     "Độ trễ token đầu tiên trước và sau tối ưu",
-    "Các job CI trên GitHub Actions",
     "Kết quả chạy test trên máy dev thay cho CI (lần chạy cuối)",
   ],
   5: [],
-  P: ["Công cụ cần có để chạy hệ thống"],
+  A: ["Công cụ cần có để chạy hệ thống"],
+  B: [
+    "Số lượng test tự động qua từng đợt (đầy đủ)",
+    "Bốn lỗi do kịch bản demo trên máy ảo tìm ra",
+    "Dung lượng APK theo cách build",
+    "Các job CI trên GitHub Actions",
+  ],
 };
 // Sơ đồ (khối mermaid thứ i của chương) → ảnh trong ../hinh và tên hình.
 const diagramCaptions = {
@@ -163,8 +166,6 @@ const diagramCaptions = {
   "3-2": [
     ["so-do-3-2a.png", "Sơ đồ thực thể – liên kết (rút gọn): đặt lịch và thanh toán"],
     ["so-do-3-2b.png", "Sơ đồ thực thể – liên kết (rút gọn): sổ cái của ví escrow"],
-    ["so-do-3-2c.png", "Sơ đồ thực thể – liên kết (rút gọn): lớp nhóm và lời giảng"],
-    ["so-do-3-2d.png", "Sơ đồ thực thể – liên kết (rút gọn): trợ giảng AI và tự học"],
   ],
   "3-3": [["so-do-3-3.png", "Kiến trúc tổng thể của hệ thống"]],
   "3-4": [["so-do-3-4.png", "Sơ đồ tuần tự: lớp học (lời giảng, “Em chưa hiểu”, giải lao, kiểm tra nhanh)"]],
@@ -432,19 +433,43 @@ function convert(md, { chapter, tables, appendix = false }) {
   let tableIdx = 0;
   let mermaidIdx = 0;
   let pendingGrid = null; // bảng ảnh chờ chú thích "Hình x.y." ở khối trích dẫn ngay sau
+  // Hướng dẫn khoa: khi đề cập tới bảng/hình phải nêu rõ số. Số do bộ xuất tự đánh, nên lời dẫn cũng tự chèn:
+  // đoạn văn ngay trước có "bảng dưới"/"sơ đồ dưới"... thì thay bằng số; không thì thêm "(Bảng x.y)" cuối câu;
+  // ngay trước không phải đoạn văn (tiêu đề, danh sách, bảng khác) thì thêm một câu dẫn ngắn.
+  let lastPara = null; // { idx, raw } của đoạn văn vừa đẩy vào out
+  const nextLabel = (kind, k = 1) => `${kind} ${chapterLabel}.${(kind === "Hình" ? counters.fig : counters.tab) + k}`;
+  const renderPara = (raw) => bodyParagraph(inlineRuns(markTokens(marked.lexer(raw)[0].tokens)));
+  function refer(labels, kind, caption) {
+    const lab = labels.join(" và ");
+    if (lastPara && !labels.some((l) => lastPara.raw.includes(l))) {
+      let raw = lastPara.raw.trimEnd();
+      const re = kind === "Bảng" ? /\b[Bb]ảng (dưới|sau)( đây)?/ : /\b([Ss]ơ đồ|[Hh]ình|[Ảả]nh) (dưới|sau)( đây)?/;
+      if (re.test(raw)) raw = raw.replace(re, lab);
+      else if (/[.:]\**$/.test(raw)) raw = raw.replace(/([.:])(\**)$/, ` (${lab})$1$2`);
+      else raw = `${raw} (${lab}).`;
+      out[lastPara.idx] = renderPara(raw);
+    } else if (!lastPara) {
+      const c = caption.replace(/[.\s]+$/, "");
+      const lead = `${lab} ${kind === "Bảng" ? "trình bày" : "minh hoạ"} ${c.charAt(0).toLowerCase()}${c.slice(1)}.`;
+      out.push(bodyParagraph(textRuns(markCanDien(lead))));
+    }
+    lastPara = null;
+  }
   for (const tok of tokens) {
+    if (!(["paragraph", "space", "table"].includes(tok.type) || (tok.type === "code" && tok.lang === "mermaid"))) lastPara = null;
     switch (tok.type) {
       case "heading": {
         const text = decode(tok.text).replace(/[*`]/g, "");
         if (tok.depth === 1) {
           let title;
-          if (appendix) title = text.replace(/^Phụ lục\.\s*/, "PHỤ LỤC: ").toUpperCase();
+          if (appendix) title = text.replace(/^Phụ lục( [A-Z])?\.\s*/, (_, l) => `PHỤ LỤC${l ?? ""}. `).toUpperCase();
           else title = text.replace(/^Chương (\d+)\.\s*/, "CHƯƠNG $1. ").toUpperCase();
           out.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(title)] }));
         } else {
           out.push(
             new Paragraph({
-              heading: tok.depth === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3,
+              heading:
+                tok.depth === 2 ? HeadingLevel.HEADING_2 : tok.depth === 3 ? HeadingLevel.HEADING_3 : HeadingLevel.HEADING_4,
               children: [new TextRun(text)],
             }),
           );
@@ -453,8 +478,10 @@ function convert(md, { chapter, tables, appendix = false }) {
       }
       case "paragraph": {
         out.push(bodyParagraph(inlineRuns(markTokens(tok.tokens))));
+        lastPara = { idx: out.length - 1, raw: tok.raw };
         for (const f of extraFigures) {
           if (tok.raw.includes(f.after)) {
+            refer([nextLabel("Hình")], "Hình", f.caption);
             out.push(screenshotGrid(f.images.map(([p, l]) => [join(docsDir, p), l])), figureCaption(f.caption));
             f.used = true;
           }
@@ -471,11 +498,17 @@ function convert(md, { chapter, tables, appendix = false }) {
             const img = c.tokens.find((t) => t.type === "image");
             return [resolve(baoCao, img.href), cellText(tok.header[i])];
           });
+          // Câu dẫn lấy theo chú thích "> Hình x.y. ..." ngay sau lưới ảnh (bỏ phần sau dấu chấm đầu tiên).
+          const capTok = tokens.slice(tokens.indexOf(tok) + 1).find((t) => t.type !== "space");
+          const capText = capTok?.type === "blockquote" ? (capTok.tokens.find((t) => t.type === "paragraph")?.text ?? "") : "";
+          const capShort = capText.replace(/^Hình (?:\d+|[A-Z])\.\d+\.\s*/, "").split(/\.\s/)[0].replace(/`/g, "");
+          refer([nextLabel("Hình")], "Hình", capShort || items.map(([, l]) => l).join(", "));
           pendingGrid = screenshotGrid(items);
           out.push(pendingGrid);
         } else {
           const caption = tables[tableIdx++];
           if (!caption) throw new Error(`thiếu tên bảng thứ ${tableIdx} của chương ${chapter}`);
+          refer([nextLabel("Bảng")], "Bảng", caption);
           out.push(tableCaption(caption), dataTable(tok), new Paragraph({ style: "AfterTable", children: [] }));
         }
         break;
@@ -483,7 +516,7 @@ function convert(md, { chapter, tables, appendix = false }) {
       case "blockquote": {
         const inner = tok.tokens.filter((t) => t.type !== "space");
         const first = inner[0];
-        const capMatch = first?.type === "paragraph" && first.text.match(/^Hình (?:\d+|P)\.\d+\.\s*(.*)$/s);
+        const capMatch = first?.type === "paragraph" && first.text.match(/^Hình (?:\d+|[A-Z])\.\d+\.\s*(.*)$/s);
         if (pendingGrid && capMatch) {
           out.push(figureCaption(capMatch[1]));
           for (const t of inner.slice(1)) {
@@ -507,6 +540,7 @@ function convert(md, { chapter, tables, appendix = false }) {
           mermaidIdx += 1;
           const imgs = diagramCaptions[`${chapter}-${mermaidIdx}`];
           if (!imgs) throw new Error(`thiếu ảnh cho sơ đồ ${chapter}-${mermaidIdx}`);
+          refer(imgs.map((_, k) => nextLabel("Hình", k + 1)), "Hình", imgs.map(([, c]) => c).join("; "));
           for (const [file, cap] of imgs) out.push(diagramParagraph(file), figureCaption(cap));
         } else {
           const lines = tok.text.split("\n");
@@ -540,35 +574,6 @@ const center = (text, opts = {}) =>
     spacing: { before: opts.before ?? 0, after: opts.after ?? 0, line: 300 },
     children: Array.isArray(text) ? text : [new TextRun({ text, bold: opts.bold, size: opts.size ?? BODY, allCaps: opts.caps })],
   });
-
-function coverPage() {
-  const info = (label, note) =>
-    new Paragraph({
-      spacing: { before: 60, after: 60, line: 300 },
-      indent: { left: cm(1.5) },
-      tabStops: [{ type: TabStopType.LEFT, position: cm(7) }],
-      children: [new TextRun({ text: `${label}:`, bold: true }), new TextRun({ children: [new Tab()] }), canDien(note)],
-    });
-  return [
-    center("BỘ GIÁO DỤC VÀ ĐÀO TẠO", { size: 28 }),
-    center("TRƯỜNG ĐẠI HỌC CÔNG NGHỆ TP. HỒ CHÍ MINH", { bold: true, size: 28 }),
-    center([canDien("tên khoa, ví dụ KHOA CÔNG NGHỆ THÔNG TIN")], { before: 60 }),
-    center("———————————", { before: 60 }),
-    center([canDien("logo HUTECH")], { before: 600, after: 600 }),
-    center("ĐỒ ÁN CHUYÊN NGÀNH", { bold: true, size: 36, after: 360 }),
-    center("NỀN TẢNG KẾT NỐI GIA SƯ TRỰC TUYẾN TÍCH HỢP ỨNG DỤNG DI ĐỘNG VÀ TRỢ GIẢNG AI CHẠY CỤC BỘ", {
-      bold: true,
-      size: 32,
-      after: 120,
-    }),
-    center("(Ứng dụng “Gia Sư Việt”)", { size: 28, after: 900 }),
-    info("Ngành", "Công nghệ thông tin"),
-    info("Chuyên ngành", "tên chuyên ngành"),
-    info("Giảng viên hướng dẫn", "học hàm, học vị, họ tên"),
-    info("Sinh viên thực hiện", "họ tên — MSSV — lớp (mỗi người một dòng)"),
-    center([new TextRun("TP. Hồ Chí Minh, "), canDien("tháng/năm")], { before: 1400 }),
-  ];
-}
 
 const frontHeading = (text) =>
   new Paragraph({ style: "FrontHeading", children: [new TextRun(text)] });
@@ -647,18 +652,67 @@ function abbreviationTable() {
   return new Table({
     width: { size: TEXT_WIDTH, type: WidthType.DXA },
     columnWidths: widths,
-    rows: [row("Viết tắt", "Ý nghĩa", true), ...abbreviations.map(([a, b]) => row(a, b, false))],
+    rows: [row("Viết tắt", "Ý nghĩa", true), ...[...abbreviations].sort(([a], [b]) => a.localeCompare(b, "vi", { sensitivity: "base" })).map(([a, b]) => row(a, b, false))],
   });
 }
+
+const rightLine = (text, o = {}) =>
+  new Paragraph({
+    alignment: AlignmentType.RIGHT,
+    spacing: { before: o.before ?? 0, after: 0, ...LINE_15 },
+    children: [new TextRun({ text, italics: o.italics, bold: o.bold })],
+  });
+
+/** Ba ô ký tên ngang hàng: chừa khoảng trống để ký, họ tên ở dưới. */
+function signatureTable(names) {
+  const w = Math.floor(TEXT_WIDTH / names.length);
+  return new Table({
+    width: { size: w * names.length, type: WidthType.DXA },
+    columnWidths: names.map(() => w),
+    borders: noBorders,
+    rows: [
+      new TableRow({
+        children: names.map(
+          (n) =>
+            new TableCell({
+              width: { size: w, type: WidthType.DXA },
+              borders: noBorders,
+              children: [
+                new Paragraph({ spacing: { before: 1200, after: 0, ...LINE_15 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: n, bold: true })] }),
+              ],
+            }),
+        ),
+      }),
+    ],
+  });
+}
+
+const LOI_CAM_ON = [
+  "Để hoàn thành đồ án chuyên ngành này, nhóm chúng tôi xin gửi lời cảm ơn chân thành tới Ban Giám hiệu Trường Đại học Công nghệ TP. Hồ Chí Minh (HUTECH) và quý thầy cô Khoa Công nghệ Thông tin đã truyền đạt kiến thức nền tảng và tạo điều kiện để nhóm được học tập, nghiên cứu trong suốt thời gian qua.",
+  "Đặc biệt, nhóm xin bày tỏ lòng biết ơn sâu sắc tới ThS. Võ Phạm Thành Luân, người đã tận tình hướng dẫn, định hướng đề tài và góp ý cho nhóm trong từng giai đoạn. Những nhận xét của thầy đã giúp nhóm tập trung vào ứng dụng di động và trợ giảng AI chạy cục bộ, đồng thời rèn cho nhóm thói quen đo đạc, kiểm thử và trình bày trung thực kết quả.",
+  "Nhóm cũng xin cảm ơn gia đình và bạn bè đã luôn động viên, dành thời gian dùng thử ứng dụng và góp ý về giao diện, cách dùng, giúp sản phẩm ngày càng hoàn thiện hơn.",
+  "Do thời gian và kinh nghiệm còn hạn chế, đồ án khó tránh khỏi những thiếu sót. Nhóm rất mong nhận được ý kiến đóng góp của quý thầy cô để đề tài được hoàn thiện hơn.",
+  "Nhóm xin chân thành cảm ơn!",
+];
 
 function frontMatter() {
   const pb = () => new Paragraph({ children: [new PageBreak()] });
   return [
     frontHeading("LỜI CAM ĐOAN"),
-    bodyParagraph([canDien("lời cam đoan theo mẫu của khoa, nếu khoa yêu cầu; ký và ghi rõ họ tên")]),
+    bodyParagraph([
+      new TextRun(
+        "Chúng tôi xin cam đoan đồ án chuyên ngành “Xây dựng nền tảng kết nối gia sư trực tuyến tích hợp ứng dụng di động và trợ giảng AI chạy cục bộ” là kết quả thực hiện của nhóm dưới sự hướng dẫn của ThS. Võ Phạm Thành Luân. Các số liệu, kết quả trong đồ án là trung thực, các tài liệu tham khảo đều được trích dẫn rõ nguồn. Nếu có sai phạm, chúng tôi xin chịu hoàn toàn trách nhiệm.",
+      ),
+    ]),
+    rightLine("TP. Hồ Chí Minh, ngày …… tháng …… năm 2026", { italics: true, before: 360 }),
+    rightLine("Nhóm sinh viên thực hiện", { bold: true }),
+    rightLine("(Ký và ghi rõ họ tên)", { italics: true }),
+    signatureTable(["Bùi Tiến Đạt", "Võ Minh Huân", "Nguyễn Nhật Minh Khang"]),
     pb(),
     frontHeading("LỜI CẢM ƠN"),
-    bodyParagraph([canDien("lời cảm ơn của nhóm gửi giảng viên hướng dẫn, khoa và những người đã hỗ trợ")]),
+    ...LOI_CAM_ON.map((t) => bodyParagraph([new TextRun(t)])),
+    rightLine("TP. Hồ Chí Minh, ngày …… tháng …… năm 2026", { italics: true, before: 240 }),
+    rightLine("Nhóm thực hiện", { bold: true }),
     pb(),
     frontHeading("NHẬN XÉT CỦA GIẢNG VIÊN HƯỚNG DẪN"),
     ...dottedLines(16),
@@ -679,18 +733,28 @@ function frontMatter() {
       indent: { right: cm(0.6) },
       children: [new TextRun({ text: "(Ký và ghi rõ họ tên)", italics: true })],
     }),
-    pb(),
+  ];
+}
+
+/** Mục lục và các danh mục: theo mẫu bố cục của khoa, đánh số trang Ả Rập từ 1 bắt đầu ở Mục lục, liền mạch tới hết. */
+function listsMatter() {
+  const pb = () => new Paragraph({ children: [new PageBreak()] });
+  return [
     frontHeading("MỤC LỤC"),
-    new TableOfContents("Mục lục", { hyperlink: true, headingStyleRange: "1-3" }),
+    // Word không nhận các style tiêu đề do thư viện docx sinh là "heading 1–3" dựng sẵn khi chỉ dùng \\o, nên chỉ rõ tên style (\\t).
+    new TableOfContents("Mục lục", {
+      hyperlink: true,
+      stylesWithLevels: [new StyleLevel("Heading 1", 1), new StyleLevel("Heading 2", 2), new StyleLevel("Heading 3", 3)],
+    }),
     pb(),
-    frontHeadingToc("DANH MỤC TỪ VIẾT TẮT"),
+    frontHeadingToc("DANH MỤC CHỮ VIẾT TẮT"),
     abbreviationTable(),
-    pb(),
-    frontHeadingToc("DANH MỤC HÌNH"),
-    new TableOfContents("Danh mục hình", { hyperlink: true, stylesWithLevels: [new StyleLevel("CaptionHinh", 1)] }),
     pb(),
     frontHeadingToc("DANH MỤC BẢNG"),
     new TableOfContents("Danh mục bảng", { hyperlink: true, stylesWithLevels: [new StyleLevel("CaptionBang", 1)] }),
+    pb(),
+    frontHeadingToc("DANH MỤC HÌNH"),
+    new TableOfContents("Danh mục hình", { hyperlink: true, stylesWithLevels: [new StyleLevel("CaptionHinh", 1)] }),
   ];
 }
 
@@ -719,11 +783,16 @@ for (const s of sources) {
   body.push(...convert(s.md, { chapter: s.chapter, tables: tableCaptions[s.chapter] }));
 }
 body.push(...references());
-chapterLabel = "P";
-counters.fig = 0;
-counters.tab = 0;
-const appendixMd = readFileSync(join(docsDir, "bao-cao/phu-luc-cai-dat.md"), "utf8");
-body.push(...convert(appendixMd, { chapter: "P", tables: tableCaptions.P, appendix: true }));
+// Phụ lục A: hướng dẫn cài đặt; Phụ lục B: chi tiết đã chuyển khỏi phần chính (Chương 3–4) để phần chính 40–50 trang.
+for (const [label, file] of [
+  ["A", join(docsDir, "bao-cao/phu-luc-cai-dat.md")],
+  ["B", join(baoCao, "phu-luc-b-chi-tiet.md")],
+]) {
+  chapterLabel = label;
+  counters.fig = 0;
+  counters.tab = 0;
+  body.push(...convert(readFileSync(file, "utf8"), { chapter: label, tables: tableCaptions[label], appendix: true }));
+}
 for (const f of extraFigures) if (!f.used) throw new Error(`không tìm thấy chỗ chèn hình: ${f.after}`);
 
 const fontFiles = ["times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf", "cour.ttf", "courbd.ttf", "couri.ttf"]
@@ -744,7 +813,7 @@ const pageFooter = () =>
 const pageProps = (extra = {}) => ({
   page: {
     size: { width: cm(21), height: cm(29.7) },
-    margin: { top: cm(2), bottom: cm(2), left: cm(3), right: cm(2), header: cm(1.2), footer: cm(1.2) },
+    margin: { top: cm(2), bottom: cm(2.5), left: cm(3), right: cm(2), header: cm(1.2), footer: cm(1.2) },
     ...extra,
   },
 });
@@ -758,17 +827,22 @@ const doc = new Document({
   styles: {
     default: {
       document: { run: { font: FONT, size: BODY }, paragraph: { spacing: { ...LINE_15 } } },
+      // Hướng dẫn khoa: chương 16 đậm, mục 14 đậm, tiểu mục 14 nghiêng, tiểu mục con 13 gạch chân.
       heading1: {
-        run: { font: FONT, size: 28, bold: true, color: "000000" },
+        run: { font: FONT, size: 32, bold: true, color: "000000" },
         paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 360, ...LINE_15 }, keepNext: true, pageBreakBefore: true },
       },
       heading2: {
-        run: { font: FONT, size: BODY, bold: true, color: "000000" },
+        run: { font: FONT, size: 28, bold: true, color: "000000" },
         paragraph: { spacing: { before: 240, after: 120, ...LINE_15 }, keepNext: true, keepLines: true },
       },
       heading3: {
-        run: { font: FONT, size: BODY, bold: true, italics: true, color: "000000" },
+        run: { font: FONT, size: 28, bold: false, italics: true, color: "000000" },
         paragraph: { spacing: { before: 180, after: 60, ...LINE_15 }, keepNext: true, keepLines: true },
+      },
+      heading4: {
+        run: { font: FONT, size: BODY, bold: false, italics: false, underline: { type: "single" }, color: "000000" },
+        paragraph: { spacing: { before: 120, after: 60, ...LINE_15 }, keepNext: true, keepLines: true },
       },
     },
     paragraphStyles: [
@@ -805,21 +879,21 @@ const doc = new Document({
         id: "CaptionHinh",
         name: "CaptionHinh",
         basedOn: "Normal",
-        run: { font: FONT, size: 24, italics: true },
+        run: { font: FONT, size: BODY, italics: true },
         paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 60, after: 240, line: 276 } },
       },
       {
         id: "CaptionBang",
         name: "CaptionBang",
         basedOn: "Normal",
-        run: { font: FONT, size: 24, italics: true },
+        run: { font: FONT, size: BODY, italics: true },
         paragraph: { alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 120, after: 60, line: 276 } },
       },
       {
         id: "FrontHeading",
         name: "Front Heading",
         basedOn: "Normal",
-        run: { font: FONT, size: 28, bold: true },
+        run: { font: FONT, size: 32, bold: true },
         paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 360, ...LINE_15 } },
       },
       {
@@ -870,26 +944,19 @@ const doc = new Document({
     ],
   },
   sections: [
-    {
-      properties: {
-        ...pageProps({
-          borders: {
-            pageBorderTop: { style: BorderStyle.DOUBLE, size: 12, color: "000000", space: 24 },
-            pageBorderBottom: { style: BorderStyle.DOUBLE, size: 12, color: "000000", space: 24 },
-            pageBorderLeft: { style: BorderStyle.DOUBLE, size: 12, color: "000000", space: 24 },
-            pageBorderRight: { style: BorderStyle.DOUBLE, size: 12, color: "000000", space: 24 },
-          },
-        }),
-      },
-      children: coverPage(),
-    },
-    {
-      properties: { ...pageProps({ pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } }) },
-      footers: { default: pageFooter() },
-      children: frontMatter(),
-    },
+    // Bìa và phụ bìa: chỉ để dấu; ghep-bia.mjs thay bằng nguyên văn mẫu C:/DoAn/bieu-mau/Trang-bia-DACN.docx
+    // (cả thuộc tính trang và viền của mẫu).
+    { properties: { ...pageProps() }, children: [new Paragraph({ children: [new TextRun("§BIA_MAU_1§")] })] },
+    { properties: { ...pageProps() }, children: [new Paragraph({ children: [new TextRun("§BIA_MAU_2§")] })] },
+    // Lời cam đoan, lời cảm ơn, nhận xét: không đánh số trang (hướng dẫn khoa không dùng số La Mã).
+    { properties: { ...pageProps() }, footers: { default: new Footer({ children: [new Paragraph("")] }) }, children: frontMatter() },
     {
       properties: { ...pageProps({ pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } }) },
+      footers: { default: pageFooter() },
+      children: listsMatter(),
+    },
+    {
+      properties: { ...pageProps({ pageNumbers: { formatType: NumberFormat.DECIMAL } }) },
       footers: { default: pageFooter() },
       children: body,
     },

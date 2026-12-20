@@ -112,7 +112,7 @@ flowchart LR
 
 ## 3.3. Thiết kế cơ sở dữ liệu
 
-CSDL có 56 bảng (kể cả bảng Identity), tạo bằng 31 migration EF Core (từ `InitialSchema` đến `AddGuestInvites`). Migration cuối (Đợt 17) chỉ thêm hai bảng `guest_invites` và `guest_invite_guests`, để lời mời khách không mất khi khởi động lại API. Sơ đồ dưới chỉ giữ các thực thể của luồng đặt lịch, thanh toán, lớp học và trợ giảng. Cột lấy đúng từ các lớp trong `TutorPlatform.Domain`. ERD đầy đủ ở `docs/diagrams/erd.md`.
+CSDL có 56 bảng (kể cả bảng Identity), tạo bằng 31 migration EF Core (từ `InitialSchema` đến `AddGuestInvites`). Migration cuối (Đợt 17) chỉ thêm hai bảng `guest_invites` và `guest_invite_guests`, để lời mời khách không mất khi khởi động lại API. Sơ đồ dưới chỉ giữ các thực thể của luồng đặt lịch, thanh toán, lớp học và trợ giảng. Cột lấy đúng từ các lớp trong `TutorPlatform.Domain`. Phần chính giữ hai sơ đồ của luồng đặt lịch, thanh toán và sổ cái ví; hai sơ đồ lớp nhóm – lời giảng và trợ giảng AI – tự học ở Phụ lục B (mục B.7). ERD đầy đủ ở `docs/diagrams/erd.md`.
 
 ```mermaid
 erDiagram

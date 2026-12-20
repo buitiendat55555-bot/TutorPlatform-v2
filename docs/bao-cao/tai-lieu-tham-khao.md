@@ -1,51 +1,51 @@
 # Tài liệu tham khảo
 
-Định dạng IEEE. Chỉ liệt kê nguồn có thật. Nguồn trực tuyến ghi ngày truy cập; mọi đường dẫn đã được mở thử ngày 21/12/2026. Năm, tập, số trang của [1]–[7], [10] đã đối chiếu với trang của nhà xuất bản hoặc kỷ yếu (Pearson, RFC Editor, arXiv, NeurIPS, PMLR, Crossref).
+Trình bày theo hướng dẫn của khoa: đánh số theo thứ tự từ điển của tác giả hoặc tổ chức; sách ghi "Tác giả (năm). Tên sách. Nhà xuất bản"; bài tạp chí ghi "Tác giả (năm). Tên bài. Tên tạp chí, số, trang đầu – trang cuối"; bài hội nghị ghi "Tác giả (năm). Tên bài. Tên hội nghị, pp."; tài liệu trên mạng ghi địa chỉ dẫn đường và ngày truy cập (năm chỉ ghi khi trang có nêu). Mọi đường dẫn đã mở thử ngày 21/12/2026; năm, tập, số trang của sách và bài báo đã đối chiếu với trang nhà xuất bản hoặc kỷ yếu (Pearson, RFC Editor, arXiv, NeurIPS, PMLR, Crossref).
 
-[1] R. C. Martin, *Clean Architecture: A Craftsman's Guide to Software Structure and Design*. Upper Saddle River, NJ, USA: Prentice Hall, 2017.
+[1] Google. *Flutter documentation*. Địa chỉ: https://docs.flutter.dev, truy cập ngày 21/12/2026.
 
-[2] M. Jones, J. Bradley, and N. Sakimura, "JSON Web Token (JWT)," Internet Engineering Task Force, RFC 7519, May 2015, doi: 10.17487/RFC7519.
+[2] Google. *Photomath Plus*. Photomath Help. Địa chỉ: https://support.google.com/photomath/answer/14330572?hl=en, truy cập ngày 21/12/2026.
 
-[3] A. Vaswani *et al.*, "Attention is all you need," in *Proc. Adv. Neural Inf. Process. Syst. (NIPS)*, vol. 30, 2017.
+[3] Grafana Labs. *Grafana k6 documentation*. Địa chỉ: https://grafana.com/docs/k6/, truy cập ngày 21/12/2026.
 
-[4] A. Yang *et al.* (Qwen Team), "Qwen2.5 technical report," arXiv:2412.15115, Dec. 2024.
+[4] Jones, M., Bradley, J. & Sakimura, N. (2015). *JSON Web Token (JWT)*. RFC 7519, Internet Engineering Task Force (IETF).
 
-[5] Z. Nussbaum, J. X. Morris, B. Duderstadt, and A. Mulyar, "Nomic Embed: Training a reproducible long context text embedder," arXiv:2402.01613, Feb. 2024.
+[5] Khan Academy. *Khanmigo*. Địa chỉ: https://www.khanmigo.ai/, truy cập ngày 21/12/2026.
 
-[6] P. Lewis *et al.*, "Retrieval-augmented generation for knowledge-intensive NLP tasks," in *Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)*, vol. 33, 2020, pp. 9459–9474.
+[6] Lewis, P. và cộng sự (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. In *Advances in Neural Information Processing Systems 33 (NeurIPS 2020)*, pp. 9459–9474.
 
-[7] A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey, and I. Sutskever, "Robust speech recognition via large-scale weak supervision," in *Proc. 40th Int. Conf. Mach. Learn. (ICML)*, PMLR vol. 202, 2023, pp. 28492–28518.
+[7] Malkov, Y. A. & Yashunin, D. A. (2020). Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 42(4), 824 – 836.
 
-[8] The PostgreSQL Global Development Group, "PostgreSQL 17 documentation, Sec. 5.5: Constraints (Exclusion constraints)." [Online]. Available: https://www.postgresql.org/docs/17/ddl-constraints.html. Accessed: Dec. 21, 2026.
+[8] Martin, R. C. (2017). *Clean Architecture: A Craftsman's Guide to Software Structure and Design*. Prentice Hall.
 
-[9] pgvector contributors, "pgvector: Open-source vector similarity search for Postgres." [Online]. Available: https://github.com/pgvector/pgvector. Accessed: Dec. 21, 2026.
+[9] Meta Platforms, Inc. *React documentation*. Địa chỉ: https://react.dev, truy cập ngày 21/12/2026.
 
-[10] Y. A. Malkov and D. A. Yashunin, "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs," *IEEE Trans. Pattern Anal. Mach. Intell.*, vol. 42, no. 4, pp. 824–836, Apr. 2020, doi: 10.1109/TPAMI.2018.2889473.
+[10] Microsoft. *Overview of ASP.NET Core SignalR*. Microsoft Learn. Địa chỉ: https://learn.microsoft.com/aspnet/core/signalr/introduction, truy cập ngày 21/12/2026.
 
-[11] Microsoft, "Overview of ASP.NET Core SignalR," Microsoft Learn. [Online]. Available: https://learn.microsoft.com/aspnet/core/signalr/introduction. Accessed: Dec. 21, 2026.
+[11] Nussbaum, Z., Morris, J. X., Duderstadt, B. & Mulyar, A. (2024). Nomic Embed: Training a reproducible long context text embedder. *arXiv preprint*, arXiv:2402.01613.
 
-[12] W3C, "WebRTC: Real-Time Communication in Browsers," W3C Recommendation. [Online]. Available: https://www.w3.org/TR/webrtc/. Accessed: Dec. 21, 2026.
+[12] Ollama. *Ollama* (kho mã nguồn GitHub). Địa chỉ: https://github.com/ollama/ollama, truy cập ngày 21/12/2026.
 
-[13] Meta Platforms, Inc., "React documentation." [Online]. Available: https://react.dev. Accessed: Dec. 21, 2026.
+[13] OWASP Foundation (2021). *OWASP Top 10:2021*. Địa chỉ: https://owasp.org/Top10/2021/, truy cập ngày 21/12/2026.
 
-[14] Google, "Flutter documentation." [Online]. Available: https://docs.flutter.dev. Accessed: Dec. 21, 2026.
+[14] pgvector contributors. *pgvector: Open-source vector similarity search for Postgres*. Địa chỉ: https://github.com/pgvector/pgvector, truy cập ngày 21/12/2026.
 
-[15] VNPAY, "Kết nối Cổng thanh toán VNPAY (môi trường sandbox)." [Online]. Available: https://sandbox.vnpayment.vn/apis/. Accessed: Dec. 21, 2026.
+[15] Photomath. *Photomath*. Địa chỉ: https://photomath.com/, truy cập ngày 21/12/2026.
 
-[16] OWASP Foundation, "OWASP Top 10:2021." [Online]. Available: https://owasp.org/Top10/2021/. Accessed: Dec. 21, 2026.
+[16] PostgreSQL Global Development Group. *PostgreSQL 17 documentation, mục 5.5: Constraints (Exclusion constraints)*. Địa chỉ: https://www.postgresql.org/docs/17/ddl-constraints.html, truy cập ngày 21/12/2026.
 
-[17] Ollama, "Ollama." GitHub repository. [Online]. Available: https://github.com/ollama/ollama. Accessed: Dec. 21, 2026.
+[17] Preply. *How Preply works*. Địa chỉ: https://preply.com/en/how-it-works, truy cập ngày 21/12/2026.
 
-[18] Grafana Labs, "Grafana k6 documentation." [Online]. Available: https://grafana.com/docs/k6/. Accessed: Dec. 21, 2026.
+[18] Preply Help Center (2024). *Preply commission model*. Địa chỉ: https://help.preply.com/en/articles/4171383-preply-commission-model, truy cập ngày 21/12/2026.
 
-[19] Preply, "How Preply works." [Online]. Available: https://preply.com/en/how-it-works. Accessed: Dec. 21, 2026.
+[19] Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C. & Sutskever, I. (2023). Robust speech recognition via large-scale weak supervision. In *Proceedings of the 40th International Conference on Machine Learning (ICML 2023)*, PMLR 202, pp. 28492–28518.
 
-[20] Preply Help Center, "Preply commission model." [Online]. Available: https://help.preply.com/en/articles/4171383-preply-commission-model. Accessed: Dec. 21, 2026.
+[20] Vaswani, A. và cộng sự (2017). Attention is all you need. In *Advances in Neural Information Processing Systems 30 (NIPS 2017)*.
 
-[21] Zoom Communications, "Plans & pricing." [Online]. Available: https://zoom.us/pricing. Accessed: Dec. 21, 2026.
+[21] VNPAY. *Kết nối Cổng thanh toán VNPAY (môi trường sandbox)*. Địa chỉ: https://sandbox.vnpayment.vn/apis/, truy cập ngày 21/12/2026.
 
-[22] Photomath, "Photomath." [Online]. Available: https://photomath.com/. Accessed: Dec. 21, 2026.
+[22] W3C. *WebRTC: Real-Time Communication in Browsers* (W3C Recommendation). Địa chỉ: https://www.w3.org/TR/webrtc/, truy cập ngày 21/12/2026.
 
-[23] Google, "Photomath Plus," Photomath Help. [Online]. Available: https://support.google.com/photomath/answer/14330572?hl=en. Accessed: Dec. 21, 2026.
+[23] Yang, A. và cộng sự (Qwen Team) (2024). Qwen2.5 technical report. *arXiv preprint*, arXiv:2412.15115.
 
-[24] Khan Academy, "Khanmigo." [Online]. Available: https://www.khanmigo.ai/. Accessed: Dec. 21, 2026.
+[24] Zoom Communications. *Plans & pricing*. Địa chỉ: https://zoom.us/pricing, truy cập ngày 21/12/2026.
