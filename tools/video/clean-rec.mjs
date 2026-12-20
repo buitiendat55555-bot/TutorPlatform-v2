@@ -7,14 +7,14 @@ import { existsSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const FFMPEG = process.env.FFMPEG || 'ffmpeg'
-const W = 90
-const H = 400
+const W = 180
+const H = 800
 
 /** Khung hỏng: các dải đen tuyền (sáng nhất < 16) xen kẽ nội dung, thường cắt chéo nên chỉ phủ một phần chiều ngang.
- *  Chia khung thành 3 cột; cột nào có ≥ 24 lần chuyển đen/không đen theo chiều dọc là hỏng.
+ *  Chia khung thành 6 cột; cột nào có ≥ 24 lần chuyển đen/không đen theo chiều dọc là hỏng.
  *  Giao diện tối (nền ~30) không có hàng đen tuyền; màn đen hẳn không có lần chuyển nào. */
 export function isStriped(gray, w = W, h = H) {
-  const cols = 3
+  const cols = 6
   const cw = Math.floor(w / cols)
   for (let c = 0; c < cols; c++) {
     let flips = 0
@@ -28,7 +28,9 @@ export function isStriped(gray, w = W, h = H) {
       if (prev !== null && d !== prev) flips++
       prev = d
     }
-    if (flips >= 24 && pure >= 12) return true
+    if (flips >= 40 && pure >= 24) return true
+    // Khung gần như đen hẳn với vài vệt nội dung (máy ảo mới vẽ được vài dòng): app gia sư không có màn nào đen > 60%.
+    if (pure >= h * 0.6 && flips >= 10) return true
   }
   return false
 }

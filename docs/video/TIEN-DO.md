@@ -1,4 +1,14 @@
-# Đợt 19 — Tiến độ quay video giới thiệu (tạm dừng 2026-12-20, ~11:00)
+# Đợt 19 — Tiến độ quay video giới thiệu
+
+## XONG (2026-12-20)
+- Dựng xong: `C:\DoAn\video-gioi-thieu\GiaSuViet-gioi-thieu.mp4` (10,01 phút, 22,8 MB), `GiaSuViet-khong-tieng.mp4` (13,7 MB), `.srt`.
+- Cảnh 09 quay lại có widget; bộ lọc khung hỏng 6 cột + luật khung gần đen, chỉ áp cho máy gia sư.
+- Soát ảnh mỗi 5 giây toàn video + quét khung hỏng: sạch. Báo cáo: `docs/BAO-CAO-DOT-19.md`.
+- Dựng lại: `node tools/video/edit.mjs` (cả video) hoặc `node tools/video/edit.mjs <id-cảnh>` (một cảnh rồi ghép).
+
+---
+(Ghi chép cũ khi tạm dừng bên dưới.)
+
 
 Tạm dừng theo yêu cầu (tắt máy). Video, ảnh, tệp tạm nằm trong `tools/video/out/` (gitignore, không commit).
 

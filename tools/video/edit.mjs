@@ -432,7 +432,8 @@ async function buildScene(scene, index) {
   let n = 0
   // Bản quay máy ảo (A/B) có thể lẫn khung vẽ dở khi máy thiếu RAM: thay bằng khung tốt liền trước.
   for (const [dev, info] of Object.entries(tl.devices ?? {})) {
-    if (dev !== 'A' && dev !== 'B') continue
+    // Chỉ màn ảo của gia sư (B) bị khung vẽ dở; màn học viên chưa từng gặp, mà nền launcher tối dễ bị nhận nhầm.
+    if (dev !== 'B') continue
     for (const c of info.chunks) if (existsSync(c.file) && c.file.endsWith('.mp4')) c.file = await cleanRec(c.file)
   }
   for (const [dev, info] of Object.entries(tl.devices ?? {})) {

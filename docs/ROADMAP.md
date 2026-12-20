@@ -119,3 +119,5 @@ Ghi chú **Đợt 18** (2026-12-19, nhánh `feat/lop-hoc-tuong-tac`, chốt bả
 - Chưa thử trên điện thoại thật.
 
 Chi tiết ở `docs/BAO-CAO-DOT-18.md`.
+
+Ghi chú **Đợt 19** (2026-12-20, nhánh `feat/lop-hoc-tuong-tac`): **video giới thiệu** 10,01 phút, 1080p, lời đọc tiếng Việt (edge-tts) + phụ đề + bản không lời, ở `C:\DoAn\video-gioi-thieu\` (không vào git). Quay tự động trên máy ảo (gRPC, hai màn gia sư | học viên), dựng bằng ffmpeg. Đoạn chờ AI dài bị cắt nhưng ghi đúng thời gian thật. Khi quay tìm ra và sửa 4 lỗi thật (seed qua nửa đêm, vé máy chiếu, chân dung buổi 1-1, thông báo bài ôn che nút + widget cắt dòng), có test. Thêm `AI:LiveQuiz:FastDemo` (`--fast-quiz`, kiểm tra nhanh bằng 3B), mặc định vẫn 7B. Không có migration mới. Test xanh: Unit 2190, Integration 1151, AiEval 49, mobile 1235. Chi tiết `docs/BAO-CAO-DOT-19.md`.
