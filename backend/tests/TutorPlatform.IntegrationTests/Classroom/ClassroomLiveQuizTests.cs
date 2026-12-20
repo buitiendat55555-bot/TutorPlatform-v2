@@ -3,14 +3,20 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using TutorPlatform.Api.Hubs;
+using TutorPlatform.Application.Ai;
 using TutorPlatform.Application.Classroom;
 using TutorPlatform.Application.Common.Realtime;
 using TutorPlatform.Domain.Ai;
 using TutorPlatform.Domain.Bookings;
 using TutorPlatform.Domain.Classroom;
+using TutorPlatform.Infrastructure.Ai;
+using TutorPlatform.Infrastructure.Ai.Fake;
 using TutorPlatform.Infrastructure.Persistence;
 using TutorPlatform.IntegrationTests.Infrastructure;
 using TutorPlatform.IntegrationTests.Tutors;
@@ -110,6 +116,50 @@ public class ClassroomLiveQuizTests(ApiFactory factory) : DatabaseTest(factory)
     private Task<HubClient> HubAsync(string token) =>
         HubClient.ConnectAsync(Factory, ClassroomHub.Path, token);
 
+    /// <summary>
+    /// Đợt 19 — chế độ demo nhanh: <c>AI:LiveQuiz:FastDemo</c> (chỉ Ollama) đặt <see cref="AiSettings.LiveQuizModel"/>;
+    /// câu hỏi được soạn bằng model đó (3B) thay cho model chat.
+    /// </summary>
+    [Fact]
+    public async Task Start_FastDemoModel_UsedForQuiz()
+    {
+        var (session, _) = await LessonAsync();
+        await AddLectureAsync(
+            session.Id,
+            _s.Tutor.UserId,
+            TimeSpan.FromMinutes(2),
+            "Biệt thức delta bằng b bình phương trừ bốn a c."
+        );
+        using var host = Factory.WithWebHostBuilder(b =>
+            b.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<AiSettings>();
+                services.AddSingleton(sp =>
+                    sp.GetRequiredService<IOptions<AiOptions>>().Value.ToSettings() with
+                    {
+                        LiveQuizModel = "qwen2.5:3b-instruct",
+                    }
+                );
+            })
+        );
+        var fake = host.Services.GetRequiredService<FakeAiBehavior>();
+        fake.Reply = QuizJson();
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            $"/api/classroom/sessions/{session.Id}/live-quiz"
+        );
+        request.Headers.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            _s.TutorToken()
+        );
+        using var client = host.CreateClient();
+
+        using var response = await client.SendAsync(request, Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync(Ct));
+        fake.LastOptions.ShouldNotBeNull().ModelId.ShouldBe("qwen2.5:3b-instruct");
+    }
+
     [Fact]
     public async Task TutorStarts_FromRecentLecture_StudentAnswers_LeaderboardBroadcast_AnswerRevealedAfterClose()
     {
@@ -158,6 +208,8 @@ public class ClassroomLiveQuizTests(ApiFactory factory) : DatabaseTest(factory)
         var prompt = string.Join("\n", Factory.FakeAi.LastMessages!.Select(m => m.Text));
         prompt.ShouldContain("Biệt thức Δ bằng b² trừ bốn a c"); // chuẩn hoá thuật ngữ (Đợt 8)
         prompt.ShouldNotContain("hình học không gian");
+        // Mặc định (AI:LiveQuiz:FastDemo tắt): không đổi model, client dùng AI:ChatModel.
+        Factory.FakeAi.LastOptions.ShouldNotBeNull().ModelId.ShouldBeNull();
 
         // Học viên nhận sự kiện KHÔNG kèm đáp án.
         var pushed = await learner.WaitForAsync(RealtimeEventNames.LiveQuizStarted);

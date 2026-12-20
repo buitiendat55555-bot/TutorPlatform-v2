@@ -147,7 +147,9 @@ public sealed class StartLiveQuizCommandHandler(
                     ),
                 ],
                 StudyJobs.QuizSpec(sources.Value.Count, LiveQuizRules.QuestionCount),
-                cancellationToken
+                cancellationToken,
+                // Chế độ demo nhanh (AI:LiveQuiz:FastDemo): model 3B; null = model chat mặc định.
+                settings.LiveQuizModel
             );
         }
 

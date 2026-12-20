@@ -108,7 +108,7 @@ say "4. Ollama và model"
 fast=false
 if docker inspect "${project}-api-1" >/dev/null 2>&1; then
   docker inspect "${project}-api-1" --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null \
-    | grep -qi '^AI__Homework__FastDemo=true$' && fast=true
+    | grep -Eqi '^AI__(Homework|Review|LiveQuiz)__FastDemo=true$' && fast=true  # mọi chế độ demo nhanh đều cần 3B
 fi
 if curl -fsS -m 5 "$ollama_url/api/tags" >"$tmp/tags" 2>/dev/null; then
   ok "Ollama trả lời ở $ollama_url."

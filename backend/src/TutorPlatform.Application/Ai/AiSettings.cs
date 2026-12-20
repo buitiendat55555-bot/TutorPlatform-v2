@@ -80,6 +80,12 @@ public sealed record AiSettings
 
     /// <summary>Model riêng cho "Tạo bài ôn từ buổi này" (Đợt 8, chế độ demo nhanh 3B); <c>null</c> = dùng <see cref="ChatModel"/>.</summary>
     public string? SessionReviewModel { get; init; }
+
+    /// <summary>
+    /// Model riêng cho kiểm tra nhanh trong lớp (Đợt 19, chế độ demo nhanh 3B: 7B soạn câu mất 98–150 s trên GPU 4 GB,
+    /// app gia sư bỏ chờ ở 150 s); <c>null</c> = dùng <see cref="ChatModel"/>.
+    /// </summary>
+    public string? LiveQuizModel { get; init; }
 }
 
 /// <summary>Đọc ảnh đề bài bằng model thị giác cục bộ (Đợt 4: chụp bài tập → gợi ý từng bước).</summary>

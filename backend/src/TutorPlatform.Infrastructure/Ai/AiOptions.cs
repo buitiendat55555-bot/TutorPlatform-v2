@@ -112,6 +112,8 @@ public sealed class AiOptions
 
     public AiReviewOptions Review { get; set; } = new();
 
+    public AiLiveQuizOptions LiveQuiz { get; set; } = new();
+
     public AiFakeOptions Fake { get; set; } = new();
 
     public AiGeminiOptions Gemini { get; set; } = new();
@@ -146,6 +148,10 @@ public sealed class AiOptions
             SessionReviewModel =
                 Review.FastDemo && GetProviderKind() == AiProviderKind.Ollama
                     ? Review.FastModel
+                    : null,
+            LiveQuizModel =
+                LiveQuiz.FastDemo && GetProviderKind() == AiProviderKind.Ollama
+                    ? LiveQuiz.FastModel
                     : null,
             Documents = new AiDocumentSettings
             {
@@ -264,6 +270,13 @@ public sealed class AiOptionsValidator : IValidateOptions<AiOptions>
         {
             return ValidateOptionsResult.Fail(
                 "AI:Review:FastModel là bắt buộc khi AI:Review:FastDemo=true."
+            );
+        }
+
+        if (options.LiveQuiz.FastDemo && string.IsNullOrWhiteSpace(options.LiveQuiz.FastModel))
+        {
+            return ValidateOptionsResult.Fail(
+                "AI:LiveQuiz:FastModel là bắt buộc khi AI:LiveQuiz:FastDemo=true."
             );
         }
 
@@ -516,6 +529,19 @@ public sealed class AiHomeworkOptions
 /// (3B) thay cho <c>AI:ChatModel</c> (7B): nhanh hơn nhiều trên GPU 4 GB, đổi lại thẻ/câu hỏi kém hơn. Chỉ có tác dụng với Ollama.
 /// </summary>
 public sealed class AiReviewOptions
+{
+    public bool FastDemo { get; set; }
+
+    [Required]
+    public string FastModel { get; set; } = "qwen2.5:3b-instruct";
+}
+
+/// <summary>
+/// Kiểm tra nhanh trong lớp (<c>AI:LiveQuiz</c>, Đợt 19). <see cref="FastDemo"/> = true ⇒ AI soạn câu hỏi bằng
+/// <see cref="FastModel"/> (3B) thay cho <c>AI:ChatModel</c> (7B): nhanh hơn nhiều trên GPU 4 GB, câu hỏi kém hơn.
+/// Chỉ có tác dụng với Ollama; chỉ bật ở stack demo local (<c>demo-local.sh --fast-quiz</c>).
+/// </summary>
+public sealed class AiLiveQuizOptions
 {
     public bool FastDemo { get; set; }
 

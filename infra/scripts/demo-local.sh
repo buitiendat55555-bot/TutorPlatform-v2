@@ -14,9 +14,10 @@
 #   infra/scripts/demo-local.sh --lan           # mở API + web cho điện thoại cùng Wi-Fi (0.0.0.0:5081, :5174 cho khách quét QR), in IP LAN
 #   infra/scripts/demo-local.sh --fast-hints    # gợi ý bài tập chụp ảnh dùng qwen2.5:3b-instruct (nhanh, dễ sai bước hơn)
 #   infra/scripts/demo-local.sh --fast-review   # "Tạo bài ôn từ buổi này" dùng qwen2.5:3b-instruct (nhanh hơn, thẻ/câu hỏi kém hơn)
+#   infra/scripts/demo-local.sh --fast-quiz     # kiểm tra nhanh trong lớp soạn câu bằng qwen2.5:3b-instruct (7B mất 98–150 s trên GPU 4 GB)
 #   infra/scripts/demo-local.sh --short-focus   # chế độ tập trung 60 giây thay vì 25 phút (chỉ để quay demo)
 #   infra/scripts/demo-local.sh --fast-speech   # lời giảng/giọng nói dùng Whisper base (nhanh, sai từ nhiều hơn) dù đã có model lớn
-#   infra/scripts/demo-local.sh --fast          # bật cả --fast-hints, --fast-review, --short-focus (KHÔNG gồm --fast-speech:
+#   infra/scripts/demo-local.sh --fast          # bật cả --fast-hints, --fast-review, --fast-quiz, --short-focus (KHÔNG gồm --fast-speech:
 #                                               # giọng nói vẫn dùng large-v3-turbo nếu đã tải — Đợt 16)
 #   infra/scripts/demo-local.sh --fast --print-speech # chỉ in model Whisper sẽ dùng rồi thoát (không cần Docker)
 #   infra/scripts/demo-local.sh --whisper-volume # chép model Whisper vào volume có tên thay vì gắn thư mục máy
@@ -43,7 +44,7 @@ web_port="$WEB_PORT"
 ollama_url="${OLLAMA_URL:-http://localhost:11434}"
 tags_file="$(mktemp)"
 
-do_reset=false; do_pull=false; show_secrets=false; do_build=true; do_down=false; do_lan=false; start_in=""; fast_hints=false; fast_review=false; short_focus=false; whisper_volume=false; fast_speech=false; print_speech=false
+do_reset=false; do_pull=false; show_secrets=false; do_build=true; do_down=false; do_lan=false; start_in=""; fast_hints=false; fast_review=false; fast_quiz=false; short_focus=false; whisper_volume=false; fast_speech=false; print_speech=false
 while [[ $# -gt 0 ]]; do
   arg="$1"; shift
   case "$arg" in
@@ -56,9 +57,10 @@ while [[ $# -gt 0 ]]; do
     --lan) do_lan=true ;;
     --fast-hints) fast_hints=true ;;
     --fast-review) fast_review=true ;;
+    --fast-quiz) fast_quiz=true ;;
     --short-focus) short_focus=true ;;
     --fast-speech) fast_speech=true ;;
-    --fast) fast_hints=true; fast_review=true; short_focus=true ;;  # Đợt 16: KHÔNG kèm --fast-speech
+    --fast) fast_hints=true; fast_review=true; fast_quiz=true; short_focus=true ;;  # Đợt 16: KHÔNG kèm --fast-speech
     --whisper-volume) whisper_volume=true ;;
     --print-speech) print_speech=true ;;
     --reset) do_reset=true ;;
@@ -173,7 +175,7 @@ ai_ok=true
 if [[ -s "$tags_file" ]]; then
   echo "Ollama đang chạy ở $ollama_url."
   models=(qwen2.5:7b-instruct nomic-embed-text)
-  [[ "$fast_hints" == true || "$fast_review" == true ]] && models+=(qwen2.5:3b-instruct)
+  [[ "$fast_hints" == true || "$fast_review" == true || "$fast_quiz" == true ]] && models+=(qwen2.5:3b-instruct)
   for model in "${models[@]}"; do
     if grep -q "\"$model" "$tags_file"; then
       echo "Model $model: có."
@@ -205,7 +207,12 @@ else
   echo "Whisper: KHÔNG thấy $WHISPER_MODELS_DIR/${APP_WHISPER_MODEL_FILE:-ggml-base.bin} — ghi lời giảng sẽ báo chưa sẵn sàng."
 fi
 echo "Model chat: $APP_AI_CHAT_MODEL."
-export APP_AI_HOMEWORK_FAST="$fast_hints" APP_AI_REVIEW_FAST="$fast_review" APP_FOCUS_DEMO="$short_focus"
+export APP_AI_HOMEWORK_FAST="$fast_hints" APP_AI_REVIEW_FAST="$fast_review" APP_AI_LIVEQUIZ_FAST="$fast_quiz" APP_FOCUS_DEMO="$short_focus"
+if [[ "$fast_quiz" == true ]]; then
+  echo "Kiểm tra nhanh trong lớp: DEMO NHANH (qwen2.5:3b-instruct). Tắt: chạy lại không có --fast-quiz."
+else
+  echo "Kiểm tra nhanh trong lớp: qwen2.5:7b-instruct (mặc định, ~100-150 s trên GPU 4 GB)."
+fi
 if [[ "$fast_review" == true ]]; then
   echo "Bài ôn từ buổi học: DEMO NHANH (qwen2.5:3b-instruct). Tắt: chạy lại không có --fast-review."
 else

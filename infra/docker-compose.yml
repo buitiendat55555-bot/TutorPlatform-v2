@@ -95,6 +95,8 @@ services:
       AI__Homework__FastDemo: ${APP_AI_HOMEWORK_FAST:-false}
       # demo-local.sh --fast-review: "Tạo bài ôn từ buổi này" dùng 3B (nhanh hơn, chất lượng kém hơn); mặc định 7B.
       AI__Review__FastDemo: ${APP_AI_REVIEW_FAST:-false}
+      # demo-local.sh --fast-quiz: kiểm tra nhanh trong lớp soạn câu bằng 3B (7B mất 98–150 s trên GPU 4 GB); mặc định 7B.
+      AI__LiveQuiz__FastDemo: ${APP_AI_LIVEQUIZ_FAST:-false}
       # demo-local.sh --short-focus: phiên tập trung 60 giây thay vì 25 phút (chỉ stack local; Production bật thì API dừng).
       Focus__DemoMode: ${APP_FOCUS_DEMO:-false}
       Smtp__Host: mailpit
