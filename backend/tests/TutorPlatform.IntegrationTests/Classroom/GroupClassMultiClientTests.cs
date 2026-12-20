@@ -27,7 +27,8 @@ public class GroupClassMultiClientTests(ApiFactory factory) : DatabaseTest(facto
 
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
-    private static readonly string[] Options = ["A", "B", "C", "D"];
+    // Lựa chọn có nội dung: lựa chọn trơn "A".."D" bị QuizQuality (Đợt 20) chặn như đầu ra lỗi của model.
+    private static readonly string[] Options = ["x = 1", "x = 2", "x = 3", "x = 4"];
 
     private static readonly int[] Choices = [1, 0, 1, 3];
 

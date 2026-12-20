@@ -32,7 +32,8 @@ public class ClassroomLiveQuizTests(ApiFactory factory) : DatabaseTest(factory)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static readonly string[] Options = ["A", "B", "C", "D"];
+    // Lựa chọn có nội dung: lựa chọn trơn "A".."D" bị QuizQuality (Đợt 20) chặn như đầu ra lỗi của model.
+    private static readonly string[] Options = ["x = 1", "x = 2", "x = 3", "x = 4"];
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     private readonly PaymentScenario _s = new(factory);
@@ -148,15 +149,15 @@ public class ClassroomLiveQuizTests(ApiFactory factory) : DatabaseTest(factory)
             HttpMethod.Post,
             $"/api/classroom/sessions/{session.Id}/live-quiz"
         );
-        request.Headers.Authorization = new AuthenticationHeaderValue(
-            "Bearer",
-            _s.TutorToken()
-        );
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _s.TutorToken());
         using var client = host.CreateClient();
 
         using var response = await client.SendAsync(request, Ct);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync(Ct));
+        response.StatusCode.ShouldBe(
+            HttpStatusCode.OK,
+            await response.Content.ReadAsStringAsync(Ct)
+        );
         fake.LastOptions.ShouldNotBeNull().ModelId.ShouldBe("qwen2.5:3b-instruct");
     }
 

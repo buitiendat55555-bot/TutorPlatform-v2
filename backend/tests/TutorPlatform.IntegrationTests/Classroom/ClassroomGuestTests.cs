@@ -26,7 +26,8 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static readonly string[] Options = ["A", "B", "C", "D"];
+    // Lựa chọn có nội dung: lựa chọn trơn "A".."D" bị QuizQuality (Đợt 20) chặn như đầu ra lỗi của model.
+    private static readonly string[] Options = ["x = 1", "x = 2", "x = 3", "x = 4"];
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     private readonly PaymentScenario _s = new(factory);
@@ -148,7 +149,12 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
         // Khoá đúng ⇒ vé máy chiếu; GET lời mời của gia sư trả cùng khoá.
         (
             await OkJsonAsync(
-                await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code, key })
+                await SendAsync(
+                    HttpMethod.Post,
+                    "/api/classroom/guest/present",
+                    null,
+                    new { code, key }
+                )
             )
         )
             .GetProperty("token")
@@ -584,7 +590,12 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
             .GetString()!;
         var presenterToken = (
             await OkJsonAsync(
-                await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code, key })
+                await SendAsync(
+                    HttpMethod.Post,
+                    "/api/classroom/guest/present",
+                    null,
+                    new { code, key }
+                )
             )
         )
             .GetProperty("token")
@@ -713,7 +724,12 @@ public class ClassroomGuestTests(ApiFactory factory) : DatabaseTest(factory)
         );
         var presenterToken = (
             await OkJsonAsync(
-                await SendAsync(HttpMethod.Post, "/api/classroom/guest/present", null, new { code, key })
+                await SendAsync(
+                    HttpMethod.Post,
+                    "/api/classroom/guest/present",
+                    null,
+                    new { code, key }
+                )
             )
         )
             .GetProperty("token")
