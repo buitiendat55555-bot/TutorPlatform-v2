@@ -142,6 +142,12 @@ function adbArgs(dev, ...args) {
 function adbSync(dev, ...args) {
   return execFileSync(adb, adbArgs(dev, ...args), { stdio: ['ignore', 'pipe', 'pipe'] }).toString()
 }
+/** Bản bất đồng bộ: dùng khi đang quay, để vòng lặp không bị chặn (bộ quay gRPC phải ghi khung đều 30 fps). */
+function adbAsync(dev, ...args) {
+  return new Promise((resolve, reject) =>
+    execFile(adb, adbArgs(dev, ...args), { maxBuffer: 1 << 24 }, (e, out) => (e ? reject(e) : resolve(String(out)))),
+  )
+}
 
 // ───────────────────────────── Web (Playwright) ─────────────────────────────
 
@@ -330,16 +336,16 @@ const macros = {
     const deadline = now() + (cmd.timeout ?? 30)
     while (now() < deadline) {
       // uiautomator chỉ dump cửa sổ đang focus: chạm một chỗ trống (nền trắng dưới các nút) cho màn này focus.
-      adbSync(dev, 'shell', 'input', '-d', String(display), 'tap', '540', String(cmd.focusY ?? 1900))
+      await adbAsync(dev, 'shell', 'input', '-d', String(display), 'tap', '540', String(cmd.focusY ?? 1900))
       await sleep(600)
-      adbSync(dev, 'shell', 'uiautomator', 'dump', '/data/local/tmp/ui.xml')
-      const xml = adbSync(dev, 'shell', 'cat', '/data/local/tmp/ui.xml')
+      await adbAsync(dev, 'shell', 'uiautomator', 'dump', '/data/local/tmp/ui.xml')
+      const xml = await adbAsync(dev, 'shell', 'cat', '/data/local/tmp/ui.xml')
       const esc = cmd.text.replace(/[.*+?^${}()|[\]\\]/g, (c) => '\\' + c)
       const m = xml.match(new RegExp(`(?:text|content-desc)="${esc}"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))
       if (m) {
         const [x1, y1, x2, y2] = m.slice(1).map(Number)
         const at = now()
-        adbSync(dev, 'shell', 'input', '-d', String(display), 'tap', String((x1 + x2) >> 1), String((y1 + y2) >> 1))
+        await adbAsync(dev, 'shell', 'input', '-d', String(display), 'tap', String((x1 + x2) >> 1), String((y1 + y2) >> 1))
         return { rect: { x: x1, y: y1, w: x2 - x1, h: y2 - y1 }, actHost: at }
       }
       await sleep(1500)
@@ -642,6 +648,8 @@ class GrpcRecorder {
       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', this.file,
     ], { stdio: ['pipe', 'ignore', 'pipe'] })
     this.ff.stderr.on('data', (d) => log(`  ffmpeg ${this.dev}: ${String(d).trim()}`))
+    this.ff.stdin.on('error', (e) => log(`  ! ffmpeg ${this.dev} ống ghi: ${e.message}`))
+    this.ff.on('exit', (code) => code && log(`  ! ffmpeg ${this.dev} thoát mã ${code}`))
     this.done = new Promise((r) => this.ff.on('exit', r))
     this.call = grpcConn.client.streamScreenshot({ format: 'RGB888', width: w, height: h, display: GRPC_DISPLAY[this.dev] }, grpcConn.meta())
     this.call.on('data', (img) => {
@@ -659,7 +667,9 @@ class GrpcRecorder {
           resolve()
         }
         const want = Math.floor((now() - this.t0) * 30) + 1
-        while (this.frames < want) {
+        // Ống tới ffmpeg đang ứ (> 64 MB) thì chờ tick sau; số khung vẫn bù theo thời gian thật.
+        if (this.ff.stdin.writableLength > 64 << 20) return
+        while (this.frames < want && this.ff.stdin.writableLength <= 64 << 20) {
           this.ff.stdin.write(this.last)
           this.frames++
         }

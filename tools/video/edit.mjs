@@ -266,25 +266,44 @@ function audioEvents(scene, tl, { narration }) {
       ev.push({ file: join(out, 'media', `${name}.mp3`), at, dur: durations[`media/${name}`] ?? 0, media: true })
     } else if (narration && b.say) {
       const f = files[b.variant != null ? `${scene.id}/${i}#${b.variant}` : `${scene.id}/${i}`]
-      if (f) ev.push({ file: f, at: b.speechStart, dur: b.speechDur ?? durations[`${scene.id}/${i}`] })
+      if (f) ev.push({ file: f, at: b.speechStart, dur: durations[b.variant != null ? `${scene.id}/${i}#${b.variant}` : `${scene.id}/${i}`] ?? b.speechDur })
     }
   })
   return ev
 }
 
-/** Khoảng giữ lại sau khi cắt khoảng lặng dài (> 7 s không lời đọc). */
+/** Khoảng giữ lại sau khi cắt khoảng lặng (> MAX_GAP s không lời đọc): giữ KEEP_A s sau câu (thấy bấm) và KEEP_B s
+ *  trước câu kế (thấy kết quả). Đoạn chờ AI chỉ còn ~2 s kèm chữ "AI đang xử lý…", ghi thời gian thật. */
+const MAX_GAP = Number(process.env.VIDEO_MAX_GAP ?? 2.2)
+const KEEP_A = Number(process.env.VIDEO_KEEP_A ?? 0.8)
+const KEEP_B = Number(process.env.VIDEO_KEEP_B ?? 0.8)
+const TAP_PRE = 0.5
+const TAP_POST = 0.9
 function keepSegments(scene, tl, t0, t1) {
   const speech = audioEvents(scene, tl, { narration: true })
     .map((e) => [e.at, e.at + e.dur])
     .sort((a, b) => a[0] - b[0])
   const cuts = []
   let cursor = t0
-  const MAX_GAP = 7
-  const KEEP = 1.8
   for (const [s, e] of [...speech, [t1, t1]]) {
     if (s - cursor > MAX_GAP) {
-      const wait = tl.beats.flatMap((b) => b.waits).find((w) => w.to > cursor + 1 && w.from < s - 1)
-      cuts.push({ from: cursor + KEEP, to: s - KEEP, real: s - cursor, label: wait?.label ?? '' })
+      const wait = tl.beats.flatMap((b) => b.waits ?? []).find((w) => w.to > cursor + 1 && w.from < s - 1)
+      // Giữ lại khoảnh khắc bấm (vòng chạm + phản hồi) nếu nó rơi vào giữa khoảng cắt.
+      const from = cursor + KEEP_A
+      const to = s - KEEP_B
+      const taps = tl.beats.map((b) => b.tapAt).filter((x) => typeof x === 'number' && x - TAP_PRE > from + 0.3 && x + TAP_POST < to - 0.3).sort((x, y) => x - y)
+      const keepIn = []
+      for (const x of taps) {
+        const last = keepIn.at(-1)
+        if (last && x - TAP_PRE <= last[1]) last[1] = x + TAP_POST
+        else keepIn.push([x - TAP_PRE, x + TAP_POST])
+      }
+      let f = from
+      for (const [ka, kb] of keepIn) {
+        cuts.push({ from: f, to: ka, real: ka - f, label: '', ai: false })
+        f = kb
+      }
+      cuts.push({ from: f, to, real: s - cursor, label: wait?.label ?? '', ai: !!wait })
     }
     cursor = Math.max(cursor, e)
   }
@@ -351,9 +370,14 @@ async function buildScene(scene, index) {
   }
   const { segs, cuts } = keepSegments(scene, tl, t0, t1)
   for (const [k, c] of cuts.entries()) {
-    const text = `Tua nhanh · thời gian thật ${Math.round(c.real)} giây${c.label ? ` · ${c.label}` : ''}`
+    // Chỉ đoạn chờ AI (> 8 s) mới có chữ; khoảng lặng ngắn giữa các thao tác cắt thẳng.
+    if (!c.ai || c.real < 8) continue
+    const isAi = /AI|Whisper|model|Mô hình|Trợ giảng/.test(c.label)
+    const text = isAi
+      ? `AI đang xử lý… · thời gian thật ${Math.round(c.real)} giây · ${c.label}`
+      : `Tua nhanh · thời gian thật ${Math.round(c.real)} giây${c.label ? ` · ${c.label}` : ''}`
     const f = await render(`cut-${scene.id}-${k}`, `<div class="tag">${esc(text)}</div>`, { transparent: true })
-    overlays.push({ ...f, from: c.from - t0 - 1.6, to: c.to - t0 + 1.6 })
+    overlays.push({ ...f, from: c.from - t0 - KEEP_A + 0.3, to: c.to - t0 + 0.6 })
   }
 
   // Khung highlight (trục cảnh).
