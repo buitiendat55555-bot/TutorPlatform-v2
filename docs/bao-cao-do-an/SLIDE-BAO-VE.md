@@ -67,7 +67,7 @@ Hết buổi, hệ thống tự tạo tóm tắt và bài ôn (8 thẻ + 4 câu)
 
 - **Hình gợi ý:** `docs/screenshots/dot-17/web/trinh-chieu-1920-sang.png` cạnh `docs/screenshots/dot-17/02-hoi-dap-gia-su-sang.png`.
 
-- **Hình gợi ý:** ảnh lớp nhóm (`gs-10-lop-nhom-trong-phong-sang-sau.png`) cạnh ảnh golden kiểm tra nhanh, kèm sơ đồ tuần tự rút gọn (mục 3.5.1).
+- **Hình gợi ý:** ảnh lớp nhóm (`gs-10-lop-nhom-trong-phong-sang-sau.png`) cạnh ảnh golden kiểm tra nhanh, kèm sơ đồ tuần tự rút gọn (mục 3.7.1).
 
 ## Slide 6. "Máy tính kiểm, mô hình không tự tính"
 
@@ -114,7 +114,7 @@ Phương án dự phòng khi mạng hoặc AI chậm:
 - Sổ cái ghi sổ kép: tổng mỗi bút toán bằng 0, số dư không âm.
 - IPN là nguồn sự thật và xử lý idempotent. Cổng giả lập giúp chạy offline.
 - Chống đặt trùng lịch bằng exclusion constraint ở CSDL.
-- **Hình gợi ý:** sơ đồ tuần tự thanh toán (mục 3.5.3) và sơ đồ trạng thái tiền của buổi học.
+- **Hình gợi ý:** sơ đồ tuần tự thanh toán (Phụ lục B, mục B.8) và sơ đồ trạng thái tiền của buổi học.
 
 ## Slide 10. Chất lượng AI (số đo thật)
 

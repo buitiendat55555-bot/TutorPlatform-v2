@@ -129,7 +129,7 @@ Phần lớn dung lượng là thư viện native: WebRTC khoảng 12–15 MB v�
 |---|---|
 | Backend (.NET) | Restore, kiểm định dạng CSharpier, build (cảnh báo là lỗi), unit + integration (Testcontainers) |
 | Web (React) | Lint, kiểm kiểu, Vitest, build |
-| E2E (Playwright) | Dựng backend thật, chạy luồng tìm, đặt, thanh toán; kiểm CSP và header của bản build |
+| E2E (Playwright) | Dựng backend thật, chạy luồng tìm, đặt, thanh toán; kiểm CSP (Content Security Policy) và header của bản build |
 | Mobile (Flutter) | `flutter analyze`, kiểm file sinh (build_runner) khớp mã nguồn, `flutter test` |
 | Infra | Kiểm cú pháp compose, lint workflow (actionlint) |
 | Docker images | Build image API và web (không push) |
@@ -149,3 +149,17 @@ Hai sơ đồ rút gọn còn lại của mục 3.3, cột lấy đúng từ cá
 | ![](hinh/so-do-3-2d.png) |
 
 > Hình B.8. Sơ đồ thực thể – liên kết (rút gọn): trợ giảng AI và tự học.
+
+## B.8. Sơ đồ tuần tự thanh toán: VNPay, IPN và ví escrow
+
+Luồng thanh toán (cơ sở lý thuyết ở mục 2.6) được tóm trong sơ đồ dưới. Ứng dụng **không tin** tham số `status` trên URL trả về. App chỉ tin kết quả đọc từ API, vì kết quả đó đã được IPN hoặc return URL chốt bằng cùng một luồng có kiểm chữ ký.
+
+| Thanh toán VNPay, IPN và ví escrow |
+|---|
+| ![](hinh/so-do-3-6.png) |
+
+> Hình B.9. Sơ đồ tuần tự: thanh toán VNPay, IPN và ví escrow.
+
+## B.9. Ảnh golden các công cụ trong lớp học
+
+Ảnh golden 360 dp của đồng hồ giải lao, lời giảng trực tiếp, kiểm tra nhanh và bảng xếp hạng nằm ở `docs/screenshots/dot-12/sau/` (15–17).

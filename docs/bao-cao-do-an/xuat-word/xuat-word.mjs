@@ -164,13 +164,12 @@ const tableCaptions = {
 const diagramCaptions = {
   "3-1": [["so-do-3-1.png", "Sơ đồ use case tổng quát của hệ thống"]],
   "3-2": [
-    ["so-do-3-2a.png", "Sơ đồ thực thể – liên kết (rút gọn): đặt lịch và thanh toán"],
+    ["so-do-3-2a.png", "Sơ đồ thực thể – liên kết (rút gọn): đặt lịch và thanh toán", 330],
     ["so-do-3-2b.png", "Sơ đồ thực thể – liên kết (rút gọn): sổ cái của ví escrow"],
   ],
-  "3-3": [["so-do-3-3.png", "Kiến trúc tổng thể của hệ thống"]],
-  "3-4": [["so-do-3-4.png", "Sơ đồ tuần tự: lớp học (lời giảng, “Em chưa hiểu”, giải lao, kiểm tra nhanh)"]],
+  "3-3": [["so-do-3-3.png", "Kiến trúc tổng thể của hệ thống", 470]],
+  "3-4": [["so-do-3-4.png", "Sơ đồ tuần tự: lớp học (lời giảng, “Em chưa hiểu”, giải lao, kiểm tra nhanh)", 590]],
   "3-5": [["so-do-3-5.png", "Sơ đồ tuần tự: hỏi trợ giảng có RAG và gợi ý bài tập có máy kiểm"]],
-  "3-6": [["so-do-3-6.png", "Sơ đồ tuần tự: thanh toán VNPay, IPN và ví escrow"]],
 };
 
 // ---------- Tiện ích dựng đoạn văn ----------
@@ -273,10 +272,10 @@ function readImage(path) {
 }
 
 /** Ảnh sơ đồ: rộng tối đa 16 cm, cao tối đa 23 cm, không phóng to quá cỡ vẽ (ảnh vẽ ở 3x). */
-function diagramParagraph(file) {
+function diagramParagraph(file, maxHeight) {
   const img = readImage(join(baoCao, "hinh", file));
   const maxW = 605; // 16 cm ở 96 dpi
-  const maxH = 870; // 23 cm, chừa chỗ cho tên hình
+  const maxH = maxHeight ?? 870; // 23 cm, chừa chỗ cho tên hình; một số sơ đồ đặt thấp hơn để không đẩy sang trang sau, để lại khoảng trống
   let w = Math.min(maxW, img.width / 3);
   let h = (w * img.height) / img.width;
   if (h > maxH) {
@@ -477,6 +476,21 @@ function convert(md, { chapter, tables, appendix = false }) {
         break;
       }
       case "paragraph": {
+        // Phương trình: "EQ: <công thức> | (2.1)" → công thức giữa dòng, số trong ngoặc đơn sát lề phải (hướng dẫn khoa 2.3).
+        const eq = tok.raw.trim().match(/^EQ: (.+) \| \((\d+\.\d+)\)$/);
+        if (eq) {
+          out.push(
+            new Paragraph({
+              spacing: { before: 60, after: 60, ...LINE_15 },
+              tabStops: [
+                { type: TabStopType.CENTER, position: Math.round(TEXT_WIDTH / 2) },
+                { type: TabStopType.RIGHT, position: TEXT_WIDTH },
+              ],
+              children: [new TextRun({ children: [new Tab()] }), new TextRun(decode(eq[1])), new TextRun({ children: [new Tab(), `(${eq[2]})`] })],
+            }),
+          );
+          break;
+        }
         out.push(bodyParagraph(inlineRuns(markTokens(tok.tokens))));
         lastPara = { idx: out.length - 1, raw: tok.raw };
         for (const f of extraFigures) {
@@ -541,7 +555,7 @@ function convert(md, { chapter, tables, appendix = false }) {
           const imgs = diagramCaptions[`${chapter}-${mermaidIdx}`];
           if (!imgs) throw new Error(`thiếu ảnh cho sơ đồ ${chapter}-${mermaidIdx}`);
           refer(imgs.map((_, k) => nextLabel("Hình", k + 1)), "Hình", imgs.map(([, c]) => c).join("; "));
-          for (const [file, cap] of imgs) out.push(diagramParagraph(file), figureCaption(cap));
+          for (const [file, cap, maxH] of imgs) out.push(diagramParagraph(file, maxH), figureCaption(cap));
         } else {
           const lines = tok.text.split("\n");
           lines.forEach((l, i) =>
@@ -593,37 +607,79 @@ function dottedLines(n) {
 }
 
 const abbreviations = [
-  ["ABI", "Application Binary Interface — kiến trúc tập lệnh mà APK nhắm tới (arm64-v8a, x86_64…)"],
+  ["ABI", "Application Binary Interface — giao diện nhị phân ứng dụng (arm64-v8a, x86_64…)"],
   ["ADR", "Architecture Decision Record — bản ghi quyết định kiến trúc"],
   ["AI", "Artificial Intelligence — trí tuệ nhân tạo"],
+  ["ANN", "Approximate Nearest Neighbor — tìm lân cận gần đúng"],
+  ["AOT", "Ahead-Of-Time — biên dịch trước"],
   ["API", "Application Programming Interface — giao diện lập trình ứng dụng"],
   ["APK", "Android Package — tệp cài đặt ứng dụng Android"],
   ["CI/CD", "Continuous Integration / Continuous Delivery — tích hợp và triển khai liên tục"],
+  ["CORS", "Cross-Origin Resource Sharing — chia sẻ tài nguyên khác nguồn"],
+  ["CPU", "Central Processing Unit — bộ xử lý trung tâm"],
   ["CQRS", "Command Query Responsibility Segregation — tách lệnh ghi và truy vấn đọc"],
   ["CSDL", "Cơ sở dữ liệu"],
+  ["CSP", "Content Security Policy — chính sách bảo mật nội dung"],
+  ["DLL", "Dynamic-Link Library — thư viện liên kết động"],
+  ["DOM", "Document Object Model — mô hình đối tượng tài liệu"],
+  ["DTLS-SRTP", "Datagram Transport Layer Security – Secure Real-time Transport Protocol"],
   ["DTO", "Data Transfer Object — đối tượng truyền dữ liệu"],
   ["E2E", "End-to-End — kiểm thử đầu cuối"],
+  ["EF Core", "Entity Framework Core — thư viện ánh xạ đối tượng – quan hệ của .NET"],
   ["ERD", "Entity–Relationship Diagram — sơ đồ thực thể – liên kết"],
+  ["FCM", "Firebase Cloud Messaging — dịch vụ đẩy thông báo"],
+  ["FLEURS", "Few-shot Learning Evaluation of Universal Representations of Speech — bộ dữ liệu giọng nói"],
   ["GPU", "Graphics Processing Unit — bộ xử lý đồ hoạ"],
+  ["HMAC", "Hash-based Message Authentication Code — mã xác thực thông điệp dựa trên hàm băm"],
   ["HNSW", "Hierarchical Navigable Small World — chỉ mục tìm lân cận gần đúng"],
+  ["HTTP/HTTPS", "Hypertext Transfer Protocol / HTTP Secure — giao thức truyền siêu văn bản"],
   ["ICE", "Interactive Connectivity Establishment — cơ chế tìm đường kết nối của WebRTC"],
   ["IDOR", "Insecure Direct Object Reference — truy cập trực tiếp tài nguyên không kiểm quyền"],
-  ["IPN", "Instant Payment Notification — thông báo kết quả thanh toán từ cổng"],
+  ["IETF", "Internet Engineering Task Force — tổ chức chuẩn hoá Internet"],
+  ["IP", "Internet Protocol — giao thức Internet"],
+  ["IPN", "Instant Payment Notification — thông báo kết quả thanh toán tức thời"],
+  ["JIT", "Just-In-Time — biên dịch tức thời"],
+  ["JSON", "JavaScript Object Notation — định dạng dữ liệu văn bản"],
   ["JWT", "JSON Web Token"],
+  ["LAN", "Local Area Network — mạng nội bộ"],
   ["LLM", "Large Language Model — mô hình ngôn ngữ lớn"],
+  ["LTS", "Long-Term Support — phiên bản hỗ trợ dài hạn"],
+  ["MSW", "Mock Service Worker — thư viện giả lập API khi kiểm thử web"],
+  ["MVC", "Model–View–Controller"],
+  ["NAT", "Network Address Translation — chuyển đổi địa chỉ mạng"],
+  ["NDK", "Native Development Kit — bộ công cụ mã gốc Android"],
   ["OWASP", "Open Worldwide Application Security Project"],
-  ["PII", "Personally Identifiable Information — thông tin định danh cá nhân"],
-  ["RAG", "Retrieval-Augmented Generation — sinh văn bản có truy xuất tài liệu"],
+  ["P2P", "Peer-to-Peer — kết nối ngang hàng"],
+  ["PCM", "Pulse-Code Modulation — điều chế mã xung (âm thanh thô)"],
+  ["PR", "Pull Request — yêu cầu hợp nhất mã"],
+  ["QR", "Quick Response — mã vạch hai chiều"],
+  ["RAG", "Retrieval-Augmented Generation — truy xuất tăng cường sinh"],
+  ["RAM", "Random Access Memory — bộ nhớ trong"],
+  ["REST", "Representational State Transfer"],
+  ["RFC", "Request for Comments — loạt tài liệu chuẩn của IETF"],
+  ["RPC", "Remote Procedure Call — gọi hàm từ xa"],
+  ["SDK", "Software Development Kit — bộ công cụ phát triển"],
+  ["SDP", "Session Description Protocol — giao thức mô tả phiên"],
   ["SFU", "Selective Forwarding Unit — máy chủ chuyển tiếp media"],
+  ["SHA", "Secure Hash Algorithm — họ hàm băm an toàn"],
+  ["SMTP", "Simple Mail Transfer Protocol — giao thức gửi thư"],
+  ["SQL", "Structured Query Language — ngôn ngữ truy vấn có cấu trúc"],
   ["SSE", "Server-Sent Events — luồng sự kiện từ máy chủ"],
+  ["SSRF", "Server-Side Request Forgery — giả mạo yêu cầu phía máy chủ"],
   ["STT", "Speech-to-Text — nhận dạng giọng nói thành văn bản"],
-  ["STUN/TURN", "Giao thức hỗ trợ kết nối WebRTC qua NAT / chuyển tiếp media"],
+  ["STUN", "Session Traversal Utilities for NAT"],
+  ["TCP", "Transmission Control Protocol"],
   ["TTFT", "Time To First Token — thời gian tới token đầu tiên"],
-  ["TTS", "Text-to-Speech — đọc văn bản thành giọng nói"],
+  ["TTS", "Text-to-Speech — chuyển văn bản thành giọng nói"],
+  ["TURN", "Traversal Using Relays around NAT"],
+  ["URI/URL", "Uniform Resource Identifier / Locator — định danh, đường dẫn tài nguyên"],
+  ["UTC", "Coordinated Universal Time — giờ phối hợp quốc tế"],
+  ["VAD", "Voice Activity Detection — phát hiện có giọng nói"],
   ["VRAM", "Video RAM — bộ nhớ của GPU"],
   ["VU", "Virtual User — người dùng ảo khi đo tải bằng k6"],
   ["WebRTC", "Web Real-Time Communication — truyền âm thanh, video thời gian thực"],
-  ["XP", "Experience Points — điểm kinh nghiệm (gamification)"],
+  ["WER", "Word Error Rate — tỉ lệ lỗi từ"],
+  ["XP", "Experience Points — điểm kinh nghiệm"],
 ];
 function abbreviationTable() {
   const widths = [cm(3), TEXT_WIDTH - cm(3)];

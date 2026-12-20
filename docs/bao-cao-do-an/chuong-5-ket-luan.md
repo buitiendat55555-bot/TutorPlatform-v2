@@ -23,4 +23,4 @@ Về chất lượng phần mềm: kiến trúc Clean Architecture với 29 ADR;
 1. Chuyển lớp nhóm sang SFU (LiveKit hoặc mediasoup) để vượt 5 người; đưa trạng thái lớp vào CSDL hoặc Redis kèm SignalR backplane để chạy nhiều instance.
 2. Thử GPU 8 GB để chạy trọn 7B (kỳ vọng TTFT < 3 s, cần đo), mô hình tiếng Việt chuyên biệt; mở rộng bộ giải sang bất phương trình, hệ phương trình, hình học toạ độ và bảng chuẩn hoá thuật ngữ sang Vật lý, Hoá học.
 3. Học thích ứng: dùng dữ liệu Leitner, kết quả kiểm tra nhanh và mức hiểu bài để đề xuất lộ trình ôn tập cá nhân.
-4. Hoàn tất triển khai (Cloudflare Tunnel cho Ollama, IPN VNPay thật, FCM, TURN, phát hành APK arm64 khoảng 20 MB) và thử nghiệm với nhóm học sinh thật; khi có máy Mac thì làm bản iOS.
+4. Hoàn tất triển khai (Cloudflare Tunnel cho Ollama, IPN VNPay thật, Firebase Cloud Messaging (FCM), TURN, phát hành APK arm64 khoảng 20 MB) và thử nghiệm với nhóm học sinh thật; khi có máy Mac thì làm bản iOS.

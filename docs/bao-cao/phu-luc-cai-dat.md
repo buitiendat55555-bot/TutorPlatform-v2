@@ -7,9 +7,9 @@ Tóm tắt từ `docs/HUONG-DAN-CHAY.md` (bản đầy đủ, gồm cả xử l�
 | Công cụ | Phiên bản đã dùng | Dùng cho |
 |---|---|---|
 | Docker Desktop (Compose v2) | 29 | PostgreSQL + pgvector, Mailpit, chạy test trong container |
-| .NET SDK | 10.0.1xx (`global.json`) | backend |
-| Node.js | 24 LTS (`web/.nvmrc`) | web |
-| Flutter | 3.47 (stable), Android SDK, NDK 30.0.16248370 | mobile |
+| .NET SDK (Software Development Kit) | 10.0.1xx (`global.json`) | backend |
+| Node.js | 24 LTS (Long-Term Support) (`web/.nvmrc`) | web |
+| Flutter | 3.47 (stable), Android SDK, NDK (Native Development Kit) 30.0.16248370 | mobile |
 | Ollama | 0.40.x, cài trực tiếp | trợ giảng AI |
 
 ## A.2. Chạy môi trường phát triển
@@ -89,7 +89,7 @@ API_BASE_URL=https://<api-cua-ban> GOOGLE_SERVER_CLIENT_ID=<client-id-web-tuy-ch
 |---|
 | ![](../screenshots/phu-luc/p2-apksigner.png) |
 
-> Hình A.2. Kết quả apksigner verify -v --print-certs của APK release TutorPlatform.apk (build ngày 24/11/2026), ký bằng keystore riêng của nhóm (CN=TutorPlatform), lược đồ chữ ký v2. Chỉ in chứng chỉ công khai, không in mật khẩu.
+> Hình A.2. Kết quả apksigner verify -v --print-certs của APK release TutorPlatform.apk (build ngày 24/11/2026), ký bằng keystore riêng của nhóm (`CN=TutorPlatform`), lược đồ chữ ký v2. Chỉ in chứng chỉ công khai, không in mật khẩu.
 
 Trạng thái: keystore đã tạo và kiểm bằng `keytool`; **chưa build lại APK ký sau các tính năng mới** và chưa phát hành qua GitHub Releases.
 

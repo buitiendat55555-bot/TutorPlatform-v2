@@ -29,7 +29,7 @@ Danh sách đầy đủ theo MoSCoW ở `docs/YEU-CAU.md`. Bảng dưới gom th
 | Thanh toán | VNPay sandbox và cổng giả lập, ví escrow sổ kép, giải ngân, hoàn tiền, rút tiền, mã giảm giá | Đã làm; VNPay thật chưa khai IPN |
 | Thời gian thực | Chat 1-1 (văn bản, ảnh, tệp), thông báo, bảng trắng | Đã làm |
 | Lớp học | Video 1-1; lớp nhóm tối đa 5 người; giải lao đồng bộ; cảm xúc và mức hiểu bài; lời giảng Whisper; "Em chưa hiểu"; kiểm tra nhanh; tóm tắt và bài ôn | Đã làm |
-| Lớp mở cho khách | Khách vào lớp học thử bằng mã QR, không cần tài khoản; kiểm tra nhanh kiểu Kahoot; hỏi đáp ẩn danh kiểu Slido (thả tim, gia sư đánh dấu đã trả lời hoặc ẩn); màn trình chiếu `/trinh-chieu/<mã>` cho máy chiếu | Đã làm (Đợt 16–17) |
+| Lớp mở cho khách | Khách vào lớp học thử bằng mã QR (Quick Response), không cần tài khoản; kiểm tra nhanh kiểu Kahoot; hỏi đáp ẩn danh kiểu Slido (thả tim, gia sư đánh dấu đã trả lời hoặc ẩn); màn trình chiếu `/trinh-chieu/<mã>` cho máy chiếu | Đã làm (Đợt 16–17) |
 | Trợ giảng AI | Hỏi đáp streaming 3 chế độ; RAG có trích dẫn; quiz/flashcard/kế hoạch; gợi ý gia sư; chụp bài tập + gợi ý từng bước có máy kiểm; hỏi bằng giọng nói | Đã làm |
 | Tự học | Thẻ ôn Leitner, học tập trung 25 phút, XP, huy hiệu, Quiz Battle | Đã làm |
 | Quản trị | Duyệt gia sư, người dùng, giao dịch, khiếu nại, thống kê | Đã làm (web) |
@@ -38,7 +38,7 @@ Danh sách đầy đủ theo MoSCoW ở `docs/YEU-CAU.md`. Bảng dưới gom th
 
 | Yêu cầu | Chỉ tiêu | Kết quả đo (Chương 4) |
 |---|---|---|
-| Hiệu năng API | p95 < 300 ms (trừ AI) | p95 ≤ 38,4 ms (k6, 20 VU) |
+| Hiệu năng API | p95 < 300 ms (trừ AI) | p95 ≤ 38,4 ms (k6, 20 người dùng ảo – Virtual User, VU) |
 | AI | Token đầu tiên < 3 s | 3B: 1,80 s; 7B: 4,60 s (GPU 4 GB, chưa đạt với 7B) |
 | Riêng tư | AI chạy offline, không gửi dữ liệu ra ngoài | Đạt ở chế độ mặc định; Gemini chỉ khi bật cờ |
 | Bảo mật | OWASP Top 10, rate limit, chống IDOR, không commit bí mật | `/security-review` Đợt 9: không có lỗ hổng cao/trung bình |
@@ -113,6 +113,16 @@ flowchart LR
 ## 3.3. Thiết kế cơ sở dữ liệu
 
 CSDL có 56 bảng (kể cả bảng Identity), tạo bằng 31 migration EF Core (từ `InitialSchema` đến `AddGuestInvites`). Migration cuối (Đợt 17) chỉ thêm hai bảng `guest_invites` và `guest_invite_guests`, để lời mời khách không mất khi khởi động lại API. Sơ đồ dưới chỉ giữ các thực thể của luồng đặt lịch, thanh toán, lớp học và trợ giảng. Cột lấy đúng từ các lớp trong `TutorPlatform.Domain`. Phần chính giữ hai sơ đồ của luồng đặt lịch, thanh toán và sổ cái ví; hai sơ đồ lớp nhóm – lời giảng và trợ giảng AI – tự học ở Phụ lục B (mục B.7). ERD đầy đủ ở `docs/diagrams/erd.md`.
+
+**Ràng buộc đáng chú ý.**
+
+1. `booking_sessions` có exclusion constraint `tstzrange` theo gia sư và theo học viên, chống đặt trùng giờ kể cả khi có yêu cầu đồng thời (ADR 0004).
+2. Mỗi `ledger_journals` có tổng `ledger_entries.amount` bằng 0. Số dư tài khoản người dùng có ràng buộc `CHECK` ≥ 0 (ADR 0006).
+3. `payments.txn_ref` là duy nhất, nên IPN lặp không ghi sổ hai lần.
+
+Trạng thái kiểm tra nhanh, đồng hồ giải lao và hàng đợi bài ôn được giữ **trong bộ nhớ** của tiến trình API (`LiveQuizStore`…). Cách này đơn giản và đủ cho một instance, nhưng là hạn chế khi mở rộng (mục 5.2).
+
+ERD rút gọn của luồng đặt lịch – thanh toán và của sổ cái ví được vẽ ở các sơ đồ dưới.
 
 ```mermaid
 erDiagram
@@ -206,14 +216,6 @@ erDiagram
     }
 ```
 
-**Ràng buộc đáng chú ý.**
-
-1. `booking_sessions` có exclusion constraint `tstzrange` theo gia sư và theo học viên, chống đặt trùng giờ kể cả khi có yêu cầu đồng thời (ADR 0004).
-2. Mỗi `ledger_journals` có tổng `ledger_entries.amount` bằng 0. Số dư tài khoản người dùng có CHECK ≥ 0 (ADR 0006).
-3. `payments.txn_ref` là duy nhất, nên IPN lặp không ghi sổ hai lần.
-
-Trạng thái kiểm tra nhanh, đồng hồ giải lao và hàng đợi bài ôn được giữ **trong bộ nhớ** của tiến trình API (`LiveQuizStore`…). Cách này đơn giản và đủ cho một instance, nhưng là hạn chế khi mở rộng (mục 5.2).
-
 ## 3.4. Kiến trúc hệ thống
 
 ### 3.4.1. Kiến trúc tổng thể
@@ -282,9 +284,34 @@ flowchart TB
 | Whisper large-v3-turbo + câu mồi theo môn + lọc VAD | Lời giảng chép đúng thuật ngữ, bỏ đoạn im lặng | 0027 |
 | Khách vào lớp bằng mã QR, chỉ giữ băm SHA-256 của vé | Hội đồng thử ngay trên điện thoại, không cần tài khoản; lộ CSDL không lộ vé | 0028 |
 
-## 3.5. Sơ đồ tuần tự
+## 3.5. Thiết kế giao diện ứng dụng
 
-### 3.5.1. Lớp học: lời giảng, "Em chưa hiểu", giải lao, kiểm tra nhanh
+Nhận diện **"Vở ô li"** (ADR 0026, Đợt 11–12) lấy cảm hứng từ cuốn vở của học sinh Việt Nam:
+
+- nền giấy kẻ ô có lề đỏ; chế độ tối là "bảng đen";
+- lời nhắn viết tay mực tím (Patrick Hand); xanh bảng làm màu chính, vàng mai làm điểm nhấn;
+- một họ chữ Be Vietnam Pro;
+- thẻ và nút có "mép dày" thay cho bóng mờ;
+- đồ vật giấy làm điểm nhớ: lịch bloc, vé học có đường xé, thẻ ghi nhớ lật 3D, con dấu "lời phê" và pháo giấy.
+
+Mọi token màu, chữ và khoảng cách nằm ở `mobile/lib/core/theme/`. Font và minh hoạ đóng gói offline. Giao diện được kiểm bằng 332 ảnh golden (360 dp, sáng/tối, chữ phóng 1.3). Web chỉ đồng bộ màu, font và logo.
+
+## 3.6. Thiết kế bảo mật
+
+| Rủi ro (OWASP) | Biện pháp |
+|---|---|
+| A01 Kiểm soát truy cập | `RequireAuthorization` + policy theo vai trò; handler kiểm quyền sở hữu (chống IDOR); hub kiểm người trong buổi học |
+| A02 Mật mã | Mật khẩu băm bằng Identity; refresh token chỉ lưu băm; HMAC-SHA512 cho thanh toán |
+| A03 Injection | EF Core tham số hoá; prompt bọc dữ liệu người dùng trong thẻ; `AiInputGuard` |
+| A04 Thiết kế | Exclusion constraint, sổ kép, IPN idempotent |
+| A05 Cấu hình | Bí mật qua user-secrets và biến môi trường, không commit; chính sách chia sẻ tài nguyên khác nguồn (Cross-Origin Resource Sharing, CORS) chặt; Production chặn cờ demo |
+| A07 Xác thực | JWT 15 phút, refresh xoay vòng phát hiện dùng lại; thu hồi khi khoá tài khoản |
+| A10 SSRF (Server-Side Request Forgery) | `LocalOnlyGuardHandler` chỉ cho AI gọi endpoint đã cấu hình |
+| Ứng dụng di động | Token trong kho khoá hệ điều hành; WebView thanh toán chỉ mở host cho phép; bản release bắt buộc HTTPS (HTTP Secure). Ngoại lệ duy nhất là bản thử trong mạng nội bộ (Local Area Network, LAN) (cờ `LAN_TEST`, package `.lan`): chỉ cho HTTP thường tới IPv4 nội bộ đã khai báo lúc build (Đợt 13) |
+
+## 3.7. Sơ đồ tuần tự
+
+### 3.7.1. Lớp học: lời giảng, "Em chưa hiểu", giải lao, kiểm tra nhanh
 
 Các phương thức hub lấy từ `Api/Hubs/ClassroomHub.cs`. Endpoint lấy từ `Api/Endpoints/ClassroomEndpoints.cs` và `docs/ai-contract.md`.
 
@@ -349,7 +376,7 @@ sequenceDiagram
     end
 ```
 
-### 3.5.2. Trợ giảng: hỏi có RAG và gợi ý bài tập có máy kiểm
+### 3.7.2. Trợ giảng: hỏi có RAG và gợi ý bài tập có máy kiểm
 
 ```mermaid
 sequenceDiagram
@@ -390,62 +417,3 @@ sequenceDiagram
         EP-->>U: gợi ý không mang nhãn, nhắc học viên tự thế số kiểm tra
     end
 ```
-
-### 3.5.3. Thanh toán: VNPay, IPN và ví escrow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor HV as Học viên (app)
-    participant API as API
-    participant WV as WebView trong app
-    participant VN as VNPay / cổng giả lập
-    participant DB as PostgreSQL
-    participant L as ILedgerService
-
-    HV->>API: POST /api/bookings (giữ chỗ 15 phút, AwaitingPayment)
-    alt trả bằng ví đủ số dư
-        HV->>API: POST /api/bookings/{id}/pay-with-wallet
-        API->>L: chuyển Available, Escrow (journal cân bằng)
-        API-->>HV: Thanh toán thành công
-    else cổng thanh toán
-        HV->>API: POST /api/bookings/{id}/payments
-        API-->>HV: paymentUrl (ký HMAC-SHA512)
-        HV->>WV: mở URL (chỉ host VNPay hoặc cùng origin API)
-        WV->>VN: thanh toán
-        VN->>API: IPN (nguồn sự thật)
-        API->>DB: SELECT payment FOR UPDATE, kiểm chữ ký, số tiền, trạng thái
-        API->>L: Deposit vào Escrow, booking.MarkPaid
-        API->>DB: COMMIT, thông báo gia sư sau commit
-        VN-->>WV: chuyển về /payments/result
-        WV-->>HV: app chặn trang đó, tự hỏi GET /api/payments/{txnRef}
-    end
-    Note over API,L: Sau buổi học: ReleasePending, hết cửa sổ khiếu nại thì Release cho gia sư.<br/>Huỷ hợp lệ: Refund về ví học viên.
-```
-
-Ứng dụng **không tin** tham số `status` trên URL trả về. App chỉ tin kết quả đọc từ API, vì kết quả đó đã được IPN hoặc return URL chốt bằng cùng một luồng có kiểm chữ ký.
-
-## 3.6. Thiết kế giao diện ứng dụng
-
-Nhận diện **"Vở ô li"** (ADR 0026, Đợt 11–12) lấy cảm hứng từ cuốn vở của học sinh Việt Nam:
-
-- nền giấy kẻ ô có lề đỏ; chế độ tối là "bảng đen";
-- lời nhắn viết tay mực tím (Patrick Hand); xanh bảng làm màu chính, vàng mai làm điểm nhấn;
-- một họ chữ Be Vietnam Pro;
-- thẻ và nút có "mép dày" thay cho bóng mờ;
-- đồ vật giấy làm điểm nhớ: lịch bloc, vé học có đường xé, thẻ ghi nhớ lật 3D, con dấu "lời phê" và pháo giấy.
-
-Mọi token màu, chữ và khoảng cách nằm ở `mobile/lib/core/theme/`. Font và minh hoạ đóng gói offline. Giao diện được kiểm bằng 332 ảnh golden (360 dp, sáng/tối, chữ phóng 1.3). Web chỉ đồng bộ màu, font và logo.
-
-## 3.7. Thiết kế bảo mật
-
-| Rủi ro (OWASP) | Biện pháp |
-|---|---|
-| A01 Kiểm soát truy cập | `RequireAuthorization` + policy theo vai trò; handler kiểm quyền sở hữu (chống IDOR); hub kiểm người trong buổi học |
-| A02 Mật mã | Mật khẩu băm bằng Identity; refresh token chỉ lưu băm; HMAC-SHA512 cho thanh toán |
-| A03 Injection | EF Core tham số hoá; prompt bọc dữ liệu người dùng trong thẻ; `AiInputGuard` |
-| A04 Thiết kế | Exclusion constraint, sổ kép, IPN idempotent |
-| A05 Cấu hình | Bí mật qua user-secrets và biến môi trường, không commit; CORS chặt; Production chặn cờ demo |
-| A07 Xác thực | JWT 15 phút, refresh xoay vòng phát hiện dùng lại; thu hồi khi khoá tài khoản |
-| A10 SSRF | `LocalOnlyGuardHandler` chỉ cho AI gọi endpoint đã cấu hình |
-| Ứng dụng di động | Token trong kho khoá hệ điều hành; WebView thanh toán chỉ mở host cho phép; bản release bắt buộc HTTPS. Ngoại lệ duy nhất là bản thử LAN (cờ `LAN_TEST`, package `.lan`): chỉ cho HTTP thường tới IPv4 nội bộ đã khai báo lúc build (Đợt 13) |
