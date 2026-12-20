@@ -236,7 +236,8 @@ async function rippleFrames() {
 }
 
 /** Phóng to nhẹ (115 %) vào vùng đang nói rồi trả về; hai vùng sát nhau thì lia thẳng, không lùi về 100 %. */
-const ZOOM = Number(process.env.VIDEO_ZOOM ?? 1.15)
+// Đợt 21 (sau góp ý): bỏ phóng, khung hình đứng yên; chỉ còn chấm gợn sóng + viền mảnh. VIDEO_ZOOM=1.15 để bật lại.
+const ZOOM = Number(process.env.VIDEO_ZOOM ?? 1)
 const RAMP = 0.45
 function zoomKeyframes(boxes, D) {
   const ev = boxes
@@ -646,7 +647,7 @@ async function buildScene(scene, index) {
   }
   // Đợt 21: phóng nhẹ CHỈ BÊN TRONG màn hình của máy đang được nói tới (như kính lúp): viền máy, nền giấy, logo,
   // tiêu đề, số bước và phụ đề đứng yên; nội dung phóng không bao giờ tràn ra ngoài màn hình máy.
-  for (const [dev, q] of Object.entries(sl)) {
+  for (const [dev, q] of ZOOM > 1 ? Object.entries(sl) : []) {
     if (!tl.devices?.[dev]) continue
     const mine = boxes.filter((b) => {
       const cx = b.x + b.w / 2

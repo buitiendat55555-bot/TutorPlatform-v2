@@ -138,15 +138,16 @@ Chi tiết ở `docs/BAO-CAO-DOT-20.md`.
 Ghi chú **Đợt 21** (2026-12-20, nhánh `feat/lop-hoc-tuong-tac`, sửa video giới thiệu):
 
 - **Phụ đề:** chỉ còn một lớp đốt vào hình, tối đa 2 dòng, nằm dưới khung máy. `.srt` đổi tên, để riêng ở `phu-de-rieng\`, mp4 không có luồng phụ đề.
-- **Hiệu ứng:** bỏ tô vàng. Thay bằng chấm chạm có gợn sóng, viền mảnh, phóng 115% chỉ bên trong màn hình máy.
+- **Hiệu ứng:** bỏ tô vàng. Thay bằng chấm chạm có gợn sóng và viền mảnh; khung hình đứng yên (đã thử phóng 115%, bỏ theo góp ý).
 - **Đối chiếu tính năng** ở `docs/video/DOI-CHIEU.md`:
   - quay thêm 03b (Chậm lại, Giơ tay, ký hiệu toán) và 09b (web quản trị);
   - quay lại cảnh 04 bằng quiz 7B, không còn câu cụt;
   - quay lại cảnh 08 bằng bài hình chữ nhật, ra nhãn "đã kiểm"; đủ 24/24 mục.
 - **Gốc lỗi quiz cụt:** Whisper chép "≥ không" → chuẩn hoá thành "≥ 0", bộ kiểm chặn, tự sửa "khi nào?", có test.
-- **Giọng thử:** 10 tệp ở `C:\DoAn\video-gioi-thieu\giong-thu\`, chờ chọn; video vẫn giọng cũ.
+- **Giọng:** giữ giọng cũ (10 tệp giọng thử ở `C:\DoAn\video-gioi-thieu\giong-thu\` chỉ để tham khảo).
+- **Hiển thị phép nhân:** `*` giữa hai vế hiện thành `×` trong gợi ý và câu trả lời AI (app + web), có test.
 - Video dài **10,84 phút**.
 - Không có migration mới.
-- **Test backend xanh:** Unit 2247, Integration 1151, AiEval 49.
+- **Test xanh:** Unit 2247, Integration 1151, AiEval 49, mobile 1238, web 696. Báo cáo Word v2 xuất lại với số test mới.
 
 Chi tiết ở `docs/BAO-CAO-DOT-21.md`.

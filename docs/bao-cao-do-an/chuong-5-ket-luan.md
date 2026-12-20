@@ -21,7 +21,7 @@
 - tóm tắt và bài ôn tự động sau buổi học;
 - lớp mở cho khách: người xem quét mã QR để vào lớp trên trình duyệt, không cần tài khoản, chơi kiểm tra nhanh kiểu Kahoot, gửi câu hỏi ẩn danh kiểu Slido, bình chọn nhanh; màn trình chiếu cho máy chiếu hiện mã QR, bảng xếp hạng hoặc kết quả bình chọn và câu hỏi nổi bật (Đợt 16–17);
 - hoàn thiện giao diện: hướng dẫn lần đầu mở app, hiệu ứng mở khoá huy hiệu và chuỗi ngày học, ký hiệu toán trên bảng trắng, biểu đồ dòng tiền trang quản trị, hiệu ứng chuyển trang web (Đợt 17);
-- video giới thiệu 10 phút quay tự động trên máy ảo, có lời đọc và phụ đề tiếng Việt (Đợt 19); chọn sẵn bài chụp ra "đã kiểm" nhanh nhất cho buổi bảo vệ (Đợt 20).
+- video giới thiệu gần 11 phút quay tự động trên máy ảo, có lời đọc và phụ đề tiếng Việt, đủ 24/24 tính năng chính (Đợt 19, 21); chọn sẵn bài chụp ra "đã kiểm" nhanh nhất cho buổi bảo vệ (Đợt 20).
 
 **Về trợ giảng AI cục bộ.**
 
@@ -35,7 +35,7 @@
 **Về chất lượng phần mềm.**
 
 - Kiến trúc Clean Architecture, có 29 ADR ghi lại quyết định kiến trúc.
-- 5365 test tự động và 350 ảnh golden ở lần chạy cuối Đợt 20: Unit 2236, Integration 1151, AiEval 49, mobile 1235, web 694. Thêm một kịch bản demo chạy tự động trên máy ảo bằng một lệnh, đi qua 12 bước; kịch bản này đã tìm ra 4 lỗi mà widget test bỏ sót.
+- 5381 test tự động và 350 ảnh golden ở lần chạy cuối Đợt 21: Unit 2247, Integration 1151, AiEval 49, mobile 1238, web 696. Thêm một kịch bản demo chạy tự động trên máy ảo bằng một lệnh, đi qua 12 bước; kịch bản này đã tìm ra 4 lỗi mà widget test bỏ sót.
 - Rà soát bảo mật không còn lỗ hổng mức cao hoặc trung bình.
 - API có p95 ≤ 38,4 ms.
 - Toàn bộ chạy được bằng Docker Compose, không cần tài khoản đám mây.

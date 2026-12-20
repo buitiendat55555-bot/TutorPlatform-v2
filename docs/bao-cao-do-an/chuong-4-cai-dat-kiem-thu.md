@@ -153,7 +153,10 @@ Quy tắc dự án: mỗi tính năng có test; mỗi lỗi sửa có test tái 
 | Đợt 17 | **2159** | **1147** | 49 | **1226** + 350 | **690** |
 | Đợt 18 | **2175** | **1148** | 49 | 1226 + 350 | **692** |
 | Đợt 19 | **2190** | **1151** | 49 | **1235** + 350 | 692² |
-| Đợt 20 (lần chạy cuối) | **2236** | **1151** | **49** | **1235** + 350 | **694** |
+| Đợt 20 | **2236** | **1151** | **49** | **1235** + 350 | **694** |
+| Đợt 21 (lần chạy cuối) | **2247** | 1151 | 49 | **1238** + 350³ | **696** |
+
+³ Đợt 21 không sửa giao diện nên không chạy lại ảnh golden; số giữ từ Đợt 20. Test mới của Đợt 21: chuẩn hoá "≥ không" của Whisper và chặn câu quiz so sánh thiếu vế (backend), hiển thị phép nhân `*` thành `×` trong gợi ý AI (app + web).
 
 ² Đợt 19 không sửa web nên không chạy lại; số giữ từ Đợt 18.
 

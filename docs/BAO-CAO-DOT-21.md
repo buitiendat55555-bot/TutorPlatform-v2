@@ -7,10 +7,10 @@ Ngày 2026-12-20, nhánh `feat/lop-hoc-tuong-tac`. Không đụng `main`, Deploy
 | # | Việc | Kết quả |
 |---|---|---|
 | 1 | Phụ đề hiện 2 lớp chồng nhau | ☑ Nguyên nhân: trình phát tự nạp tệp `.srt` **cùng tên** cạnh mp4, chồng lên phụ đề đã đốt vào hình. Nay chỉ còn **một lớp đốt vào hình**; mp4 không có luồng phụ đề (`-sn`); `.srt` đổi tên và để riêng ở `phu-de-rieng\GiaSuViet-loi-doc.srt` |
-| 2 | Giọng đọc thử | ☑ 10 tệp ở `C:\DoAn\video-gioi-thieu\giong-thu\` (edge-tts HoaiMy/NamMinh × 2–3 thông số, Piper × 3, viXTTS × 2) + `DOC-TRUOC.md` ghi giấy phép. **Video chưa đổi giọng**, chờ chọn |
-| 3 | Bỏ tô vàng che nút | ☑ Chấm chạm + gợn sóng đúng chỗ chạm, viền mảnh bo góc không tô nền, phóng nhẹ 115% vào vùng đang nói rồi trả lại |
+| 2 | Giọng đọc thử | ☑ 10 tệp ở `C:\DoAn\video-gioi-thieu\giong-thu\` (edge-tts HoaiMy/NamMinh × 2–3 thông số, Piper × 3, viXTTS × 2) + `DOC-TRUOC.md` ghi giấy phép. Người dùng chốt **giữ giọng cũ** |
+| 3 | Bỏ tô vàng che nút | ☑ Chấm chạm + gợn sóng đúng chỗ chạm, viền mảnh bo góc không tô nền. Có thử phóng 115% nhưng **đã bỏ theo góp ý**: khung hình đứng yên (mục 3) |
 | 4 | Đối chiếu tính năng | ☑ `docs/video/DOI-CHIEU.md` (24 mục). Quay thêm 03b (Chậm lại, Giơ tay, ký hiệu toán), 09b (web quản trị); quay lại 04 (quiz không cụt) và 08 (bài hình chữ nhật, nhãn "đã kiểm", mục 4.3). Đủ 24/24 mục |
-| 5 | Dựng lại + soát | ☑ `GiaSuViet-gioi-thieu.mp4` **10,84 phút** (650,6 s, 29,0 MB) + bản không lời, giọng cũ. Soát 131 khung (mỗi 5 s): một lớp phụ đề, không che nút, không lộ bí mật. Khi soát tìm và sửa 3 lỗi của bộ dựng (mục 5) |
+| 5 | Dựng lại + soát | ☑ `GiaSuViet-gioi-thieu.mp4` **10,84 phút** (650,6 s, 25,1 MB) + bản không lời, giọng cũ, **không phóng**. Soát 131 khung (mỗi 5 s): một lớp phụ đề, không che nút, không lộ bí mật. Khi soát tìm và sửa 3 lỗi của bộ dựng (mục 5) |
 
 Có sửa backend (gốc lỗi câu quiz cụt, mục 4.2; commit `2644561`). Không có migration mới.
 
@@ -42,7 +42,7 @@ Trong `tools/video/edit.mjs`, thay `drawbox` tô vàng bằng:
 
 - **Chấm chạm + gợn sóng**: chuỗi 24 ảnh PNG (Playwright vẽ), chấm tím `#5B3FC4` và vòng loang, đặt đúng toạ độ chạm.
 - **Viền mảnh**: viền 3 px bo góc 14 px, quầng trắng mỏng cho dễ thấy trên nền tối, **không tô nền**.
-- **Phóng nhẹ**:
+- **Phóng nhẹ: đã bỏ.** Sau khi xem bản dựng, người dùng yêu cầu khung hình đứng yên. `VIDEO_ZOOM` mặc định nay là 1, nên bộ dựng không thêm `zoompan`. Mọi cảnh dựng lại từ bản quay có sẵn, giọng và lời thoại cũ. Muốn bật lại thì đặt `VIDEO_ZOOM=1.15`. Cách phóng cũ, giữ để tham khảo:
   - `zoompan` theo từng khung, phóng 1,15 lần (biến `VIDEO_ZOOM`) vào vùng đang nói, chuyển mượt 0,45 s rồi trả về;
   - hai vùng gần nhau thì lia thay vì thu ra rồi phóng vào;
   - chỉ phóng **bên trong màn hình của máy chứa vùng đó**; viền máy, nền, logo, tiêu đề, chú thích và phụ đề đứng yên (mục 5.1).
@@ -103,7 +103,7 @@ Bảng đầy đủ: `docs/video/DOI-CHIEU.md`.
 ## 5. Dựng lại và soát
 
 Tệp ở `C:\DoAn\video-gioi-thieu\`:
-- `GiaSuViet-gioi-thieu.mp4`: 1920×1080, **chỉ 2 luồng** (h264 + aac, không có luồng phụ đề), 650,6 s = **10,84 phút**, 29,0 MB;
+- `GiaSuViet-gioi-thieu.mp4`: 1920×1080, **chỉ 2 luồng** (h264 + aac, không có luồng phụ đề), 650,6 s = **10,84 phút**, 25,1 MB (bản cuối, không phóng; bản không lời 15,2 MB);
 - `GiaSuViet-khong-tieng.mp4`;
 - `phu-de-rieng\GiaSuViet-loi-doc.srt`.
 
@@ -128,6 +128,13 @@ Tệp ở `C:\DoAn\video-gioi-thieu\`:
 4. **Công cụ soát bỏ sót** 9:20–10:05 (cảnh 09, 09b): `review.mjs` dùng `fps=1/5,tile` một lượt nên tờ cuối mất ô. Nay trích từng khung bằng tua chính xác: 130 khung, 9 tờ.
 
 ### 5.2. Kết quả soát (131 khung, mỗi 5 s; soát lại toàn bộ sau khi thay cảnh 08)
+
+**Bản cuối (bỏ phóng, 21/12):**
+- Dựng lại cả 14 cảnh từ bản quay có sẵn. Không quay lại cảnh nào; giọng và lời thoại giữ nguyên.
+- 14/14 tệp `out/edit/*.filter` không còn `zoompan`.
+- Soát 4 khung liên tiếp 8:55–9:01 quanh viền "Máy đã giải lại": màn máy giữ nguyên tỉ lệ, viền vẫn hiện.
+- Soát các tờ 1:20–2:35 và 6:40–7:55: chấm gợn sóng ở chỗ chạm, một lớp phụ đề dưới khung máy, khoá trình chiếu ở cảnh 07 vẫn bị làm mờ.
+- Các ghi chú về phóng ở dưới thuộc bản trước đó.
 - **Phụ đề:**
   - một lớp, tối đa 2 dòng, luôn dưới khung máy;
   - trình phát không còn tự nạp `.srt` vì đã đổi tên.
@@ -152,12 +159,15 @@ Tệp ở `C:\DoAn\video-gioi-thieu\`:
   - Integration **1151/1151**;
   - AiEval **49/49**;
   - 0 lỗi.
-- **Mobile, web:** không sửa nên không chạy lại (Đợt 20: 1235, 694).
+- **Hiển thị phép nhân** (sửa sau khi soát cảnh 08: gợi ý ghi `(x + y) * 2`). Dấu `*` giữa hai vế hiện thành `×` ở app (`prettyMath`, dùng cho gợi ý chụp bài, câu trả lời, thẻ, quiz) và web (`parseInline` của câu trả lời trợ giảng). Chỉ đổi lúc hiển thị, dữ liệu giữ nguyên. Các trường hợp giữ nguyên: `**đậm**`, `*` đầu dòng, `a*b` viết liền giữa hai chữ, mã, URL và LaTeX. Commit `fix(ai)` có test.
+  - **Mobile:** `bash mobile/scripts/test.sh` **1238 qua**, 35 bỏ qua (nhóm ảnh golden, không chạy lại vì không đổi giao diện). Có thêm 3 test: 2 cho `prettyMath`, 1 widget `MarkdownText`. `flutter analyze` sạch trên các tệp sửa.
+  - **Web:** `vitest` **696/696**, có thêm 2 test. `eslint` sạch.
+  - Lần chạy web đầu có 1 test đỏ, khi đó cả bộ test mobile đang chạy song song. Chạy lại cả bộ thì 696/696 qua. Tôi không ghi lại tên test đỏ.
 - **Eval quiz 3B** (cần Ollama): số liệu ở mục 4.2. Không chạy lại.
 - **`demo-preflight.sh`** sau khi ổ D: về: 0 lỗi (Ollama đủ 4 model, Whisper large-v3-turbo, gợi ý bài tập 28 s, chép lời 3 s).
 - **Công cụ video** (`tools/video/`, không có test tự động): kiểm bằng dựng thật và soát ảnh, như trên.
 
 ## 7. Còn lại
 
-- Chọn giọng đọc (mục 2). Video chưa đổi giọng.
+- Giọng đọc: người dùng chốt **giữ giọng cũ** (edge-tts như Đợt 19), không đổi. Tệp giọng thử chỉ để tham khảo.
 - Chưa thử trên điện thoại thật.

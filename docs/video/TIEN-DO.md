@@ -4,7 +4,7 @@
 |---|---|
 | Phụ đề một lớp (đốt vào hình, ≤ 2 dòng, nền mờ, nằm ngoài khung điện thoại; `.srt` đổi tên sang `phu-de-rieng/`) | Xong trong `edit.mjs` |
 | Giọng thử `C:\DoAn\video-gioi-thieu\giong-thu\` (edge-tts ×5, Piper ×3, viXTTS ×2, `DOC-TRUOC.md`) | Xong, chờ người dùng chọn |
-| Bỏ tô vàng → chấm chạm + gợn sóng, viền mảnh, phóng 115% | Xong trong `edit.mjs` |
+| Bỏ tô vàng → chấm chạm + gợn sóng, viền mảnh; phóng 115% **đã bỏ** theo góp ý (`VIDEO_ZOOM` mặc định 1) | Xong, dựng lại cả bộ 21/12 (giọng cũ, không quay lại) |
 | Đối chiếu tính năng `docs/video/DOI-CHIEU.md` | Xong bảng; cập nhật kết quả cuối |
 | Cảnh mới 03b (Chậm lại/Giơ tay, ký hiệu toán) | Đã quay 6/6 |
 | Cảnh mới 09b (quản trị web) | Đã quay 3/3 |
