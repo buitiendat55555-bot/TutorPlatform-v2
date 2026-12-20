@@ -26,6 +26,7 @@ const A = (op, o = {}) => ({ dev: 'A', op, ...o })
 const B = (op, o = {}) => ({ dev: 'B', op, ...o })
 const G = (op, o = {}) => ({ dev: 'G', op, ...o })
 const P = (op, o = {}) => ({ dev: 'P', op, ...o })
+const W = (op, o = {}) => ({ dev: 'W', op, ...o })
 
 export const TEAM = ['Bùi Tiến Đạt', 'Võ Minh Huân', 'Nguyễn Nhật Minh Khang']
 
@@ -36,9 +37,9 @@ export const ACCOUNTS = {
   lan: 'lan.nguyen@demo.tutorplatform.local',
 }
 
-/** Số kiểm thử mới nhất (Đợt 19, chạy trên máy dev) — điền theo kết quả thật trong BAO-CAO-DOT-19.md. */
+/** Số kiểm thử mới nhất (Đợt 21, chạy trên máy dev) — điền theo kết quả thật trong BAO-CAO-DOT-21.md (mobile, web: Đợt 20, không sửa). */
 export const TESTS = {
-  unit: 2190,
+  unit: 2247,
   integration: 1151,
   aiEval: 49,
   mobile: 1235,
@@ -300,6 +301,60 @@ export const scenes = [
     ],
   },
 
+  // ───── 3b (Đợt 21). Chậm lại, Giơ tay, ký hiệu toán trên bảng trắng (cùng phòng 1-1, quay ngay trước 04) ─────
+  {
+    id: '03b-phan-hoi-ky-hieu',
+    title: 'Chậm lại, Giơ tay và bảng ký hiệu toán',
+    layout: 'two',
+    devices: ['B', 'A'],
+    setup: [B('ensureInClass'), A('ensureInClass'), B('stopBreak')],
+    beats: [
+      {
+        say: 'Ngoài Đã hiểu, Minh Anh còn có nút Chậm lại khi thầy giảng nhanh.',
+        show: A('locate', { target: t('Chậm lại') }),
+        tap: true,
+      },
+      {
+        say: 'Máy thầy Huy đếm ngay số lần xin chậm lại.',
+        show: B('locate', { target: tc('chậm lại (5 phút') }),
+        hold: 0.8,
+      },
+      {
+        say: 'Muốn hỏi thì em bấm Giơ tay.',
+        show: A('locate', { target: t('Giơ tay') }),
+        tap: true,
+      },
+      {
+        say: 'Thầy thấy tên người đang giơ tay để mời phát biểu.',
+        show: B('locate', { target: tc('đang giơ tay') }),
+        hold: 0.8,
+      },
+      {
+        say: 'Trên bảng trắng, thầy chèn ký hiệu toán từ bảng ký hiệu, không cần bàn phím đặc biệt.',
+        run: [
+          B('tap', { target: t('Bảng trắng') }),
+          A('tap', { target: t('Bảng trắng') }),
+          B('tap', { target: tip('Chữ') }),
+          B('tap', { target: sem('Bảng trắng cộng tác') }),
+          B('wait', { any: [t('Nhập chữ')] }),
+          B('tap', { target: t('Δ', { inDialog: true }) }),
+          B('type', { target: { by: 'type', value: 'TextField', inDialog: true }, text: 'Δ ', charMs: 150 }),
+          B('tap', { target: t('≥', { inDialog: true }) }),
+          B('type', { target: { by: 'type', value: 'TextField', inDialog: true }, text: 'Δ ≥ 0 thì có nghiệm', charMs: 90 }),
+        ],
+        show: B('locate', { target: t('√', { inDialog: true }) }),
+        tap: B('tap', { target: t('Thêm') }),
+        hold: 1.5,
+      },
+      {
+        say: 'Chữ và ký hiệu hiện ngay trên máy học viên.',
+        show: A('locate', { target: sem('Bảng trắng cộng tác') }),
+        hold: 1,
+        then: [B('tap', { target: t('Video') }), A('tap', { target: t('Video') })],
+      },
+    ],
+  },
+
   // ─────────── 4. Lời giảng Whisper + "Em chưa hiểu" + kiểm tra nhanh (cùng phòng 1-1) ───────────
   {
     id: '04-loi-giang-whisper',
@@ -359,18 +414,17 @@ export const scenes = [
       },
       {
         // --fast-quiz: nạp 3B trước (vừa dùng 7B cho "Em chưa hiểu"); đoạn chờ này được tua nhanh khi dựng.
-        pre: [B('warmModel', { model: 'qwen2.5:3b-instruct' })],
-        wait: 'Nạp model nhanh 3B cho kiểm tra nhanh',
+        // Đợt 21: quay bằng 7B mặc định (stack không --fast-quiz), model đã nạp sẵn từ "Em chưa hiểu".
         say: 'Muốn biết cả lớp hiểu đến đâu, thầy mở Kiểm tra nhanh.',
         run: [A('tap', { target: tip('Đóng trợ giảng') }), B('tap', { target: tip('Công cụ lớp') })],
         show: B('locate', { target: t('Kiểm tra nhanh') }),
         tap: true,
       },
       {
-        pre: [B('wait', { any: [tc('Câu 1/')], timeout: 400 }), A('wait', { any: [tc('Câu 1/')], timeout: 400 })], // 7B soạn câu hỏi mất tới ~100 s
-        wait: 'AI cục bộ đang soạn câu hỏi từ lời giảng',
+        pre: [B('waitQuiz', { timeout: 400 }), A('wait', { any: [tc('Câu 1/')], timeout: 120 })], // Đợt 21: 3B hỏng ~1/4 lượt → gia sư bấm Thử lại
+        wait: 'AI cục bộ đang soạn câu hỏi từ lời giảng (kể cả lần gia sư bấm Thử lại)',
         // Bản quay chạy demo-local.sh --fast-quiz (3B): 7B mất 98–150 s trên GPU 4 GB. Ghi rõ trên hình.
-        caption: 'Bản quay dùng model nhanh 3B (--fast-quiz); mặc định 7B chậm hơn',
+        caption: 'Model mặc định qwen2.5 7B, GPU 4 GB: đoạn chờ được tua, ghi thời gian thật',
         say: 'AI soạn câu trắc nghiệm từ chính lời giảng vừa rồi, hiện ngay trên máy học viên.',
         show: A('locate', { target: t('Từ lời giảng vừa rồi') }),
       },
@@ -710,6 +764,33 @@ export const scenes = [
         say: 'Ngoài màn hình chính, widget Buổi học tới nhắc lịch mà không cần mở ứng dụng.',
         run: [A('showWidget')],
         hold: 2,
+      },
+    ],
+  },
+
+  // ───────────── 9b (Đợt 21). Web quản trị (desktop, đã đăng nhập sẵn ngoài lúc quay) ─────────────
+  {
+    id: '09b-quan-tri-web',
+    title: 'Trang quản trị trên web',
+    layout: 'desk',
+    devices: ['W'],
+    beats: [
+      {
+        say: 'Phía quản trị dùng trang web. Trang tổng quan gom việc cần làm và dòng tiền ba mươi ngày.',
+        run: [W('goto', { path: '/quan-tri' }), W('idle', { ms: 1500 })],
+        show: W('locate', { target: 'chart' }),
+        hold: 0.6,
+      },
+      {
+        say: 'Hồ sơ gia sư mới được quản trị xem bằng cấp rồi mới duyệt.',
+        run: [W('goto', { path: '/quan-tri/gia-su' }), W('idle', { ms: 1200 })],
+        show: W('locate', { target: 'firstRow' }),
+        hold: 0.6,
+      },
+      {
+        say: 'Thanh toán, khiếu nại, rút tiền và mã giảm giá đều đối soát tại đây.',
+        run: [W('goto', { path: '/quan-tri/tai-chinh' }), W('idle', { ms: 1500 })],
+        hold: 0.8,
       },
     ],
   },

@@ -154,13 +154,14 @@ function adbAsync(dev, ...args) {
 const requireWeb = createRequire(join(root, 'web', 'package.json'))
 const { chromium } = requireWeb('playwright')
 let browser = null
-const web = { G: null, P: null } // { context, page, t0, dsf, file }
+const web = { G: null, P: null, W: null } // { context, page, t0, dsf, file }
 const state = { invite: null } // { code, joinUrl, presentUrl }
 
 async function openWeb(dev, sceneId) {
   browser ??= await chromium.launch({ headless: true })
   const phone = dev === 'G'
-  const viewport = phone ? { width: 390, height: 844 } : { width: 1920, height: 1080 }
+  // W (Đợt 21) = web quản trị trên máy tính: phiên đăng nhập nạp từ ADMIN_STATE (đăng nhập ngoài lúc quay, không quay màn đăng nhập).
+  const viewport = phone ? { width: 390, height: 844 } : dev === 'W' ? { width: 1600, height: 900 } : { width: 1920, height: 1080 }
   const dsf = phone ? 2 : 1
   const dir = join(out, 'rec', sceneId, dev)
   mkdirSync(dir, { recursive: true })
@@ -172,8 +173,17 @@ async function openWeb(dev, sceneId) {
     locale: 'vi-VN',
     timezoneId: 'Asia/Ho_Chi_Minh',
     colorScheme: 'light',
+    ...(dev === 'W' ? { storageState: process.env.ADMIN_STATE } : {}),
     recordVideo: { dir, size: { width: viewport.width * dsf, height: viewport.height * dsf } },
   })
+  if (process.env.VIDEO_API_REWRITE) {
+    // Đợt 21: image web demo build trỏ API :5080 (dev) → chuyển sang API demo (vd. 5080=5081).
+    const [from, to] = process.env.VIDEO_API_REWRITE.split('=')
+    await context.route(new RegExp(`^http://localhost:${from}/`), async (route) => {
+      const res = await route.fetch({ url: route.request().url().replace(`localhost:${from}`, `localhost:${to}`) })
+      await route.fulfill({ response: res })
+    })
+  }
   const page = await context.newPage()
   web[dev] = { context, page, t0: now(), dsf }
   await page.goto(`${WEB}/`, { waitUntil: 'domcontentloaded' }).catch(() => {})
@@ -184,6 +194,8 @@ async function closeWeb(dev) {
   const w = web[dev]
   if (!w) return null
   const video = w.page.video()
+  // Refresh token xoay vòng: lưu lại phiên mới cho lần quay sau.
+  if (dev === 'W' && process.env.ADMIN_STATE) await w.context.storageState({ path: process.env.ADMIN_STATE }).catch(() => {})
   await w.context.close()
   const file = await video.path()
   web[dev] = null
@@ -210,6 +222,10 @@ function webTarget(dev, name) {
       return p.getByRole('button', { name: /Gửi/ })
     case 'poll1':
       return p.getByRole('radio').first()
+    case 'chart':
+      return p.locator('section:has(svg[role=img])').first()
+    case 'firstRow':
+      return p.locator('main a[href*="/quan-tri/gia-su/"], table tbody tr').first()
     default:
       return p.getByText(name, { exact: false })
   }
@@ -227,6 +243,10 @@ async function webOp(cmd) {
   const t0 = now()
   const res = { ok: true, sentAt: t0 }
   switch (cmd.op) {
+    case 'goto':
+      await p.goto(`${WEB}${cmd.path}`, { waitUntil: 'networkidle' }).catch(() => {})
+      if (new URL(p.url()).pathname.startsWith('/dang-nhap')) throw new Error('phiên quản trị hết hạn: chạy lại admin-login.mjs (không quay màn đăng nhập)')
+      break
     case 'openPresenter':
       await p.goto(state.invite.presentUrl, { waitUntil: 'networkidle' })
       break
@@ -403,6 +423,17 @@ const macros = {
     await agentOp({ dev, op: 'tap', target: { by: 'buttonText', value: 'Vào lớp', last: true } })
     return agentOp({ dev, op: 'wait', any: [{ by: 'text', value: 'Bảng trắng' }], timeout: 60 })
   },
+  async waitQuiz(dev, cmd) {
+    // Đợt 21: 3B soạn kiểm tra nhanh hỏng khoảng 1/4 số lượt ("Chưa soạn được câu hỏi"). Gia sư bấm Thử lại như người dùng
+    // thật; đoạn chờ này được tua khi dựng và nhãn ghi tổng thời gian thật (gồm cả các lần thử lại).
+    for (let i = 0; i < (cmd.tries ?? 4); i++) {
+      const r = await agentOp({ dev, op: 'wait', any: [{ by: 'textContains', value: 'Câu 1/' }, tx('Thử lại')], timeout: cmd.timeout ?? 300 })
+      if ((await agentOp({ dev, op: 'exists', target: { by: 'textContains', value: 'Câu 1/' } })).exists) return r
+      log(`  kiểm tra nhanh: AI chưa soạn được, bấm Thử lại (lần ${i + 1})`)
+      await agentOp({ dev, op: 'tap', target: tx('Thử lại') })
+    }
+    throw new Error('kiểm tra nhanh: hết số lần thử lại')
+  },
   async stopBreak(dev) {
     // Tắt đồng hồ giải lao (chu kỳ 1/1 cứ lặp, sẽ che cảnh sau) — làm trước khi quay.
     await agentOp({ dev, op: 'tap', target: tip('Công cụ lớp') })
@@ -454,7 +485,7 @@ const macros = {
 
 async function exec(cmd) {
   if (!cmd) return null
-  if (cmd.dev === 'G' || cmd.dev === 'P') return webOp(cmd)
+  if (cmd.dev === 'G' || cmd.dev === 'P' || cmd.dev === 'W') return webOp(cmd)
   if (macros[cmd.op]) return macros[cmd.op](cmd.dev, cmd)
   return agentOp(cmd)
 }
@@ -703,7 +734,7 @@ async function recordScene(id) {
   // Máy ảo gửi ngay một khung lúc mở luồng, sau đó chỉ khi hình đổi.
   await Promise.all(recs.map((r) => r.start()))
   activeRecs = Object.fromEntries(recs.map((r) => [r.dev, r]))
-  for (const d of (scene.devices ?? []).filter((x) => x === 'G' || x === 'P')) await openWeb(d, id)
+  for (const d of (scene.devices ?? []).filter((x) => x === 'G' || x === 'P' || x === 'W')) await openWeb(d, id)
   await sleep(2500)
   const timeline = { scene: id, start: now(), beats: [] }
 
@@ -776,7 +807,7 @@ async function recordScene(id) {
     timeline.end = now()
     timeline.devices = {}
     for (const r of recs) timeline.devices[r.dev] = { chunks: await r.stop() }
-    for (const d of ['G', 'P']) {
+    for (const d of ['G', 'P', 'W']) {
       const w = await closeWeb(d)
       if (w) timeline.devices[d] = { chunks: [{ file: w.file, t0: w.t0 }], dsf: w.dsf }
     }

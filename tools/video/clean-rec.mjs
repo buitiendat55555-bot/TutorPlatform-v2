@@ -11,7 +11,7 @@ const W = 180
 const H = 800
 
 /** Khung hỏng: các dải đen tuyền (sáng nhất < 16) xen kẽ nội dung, thường cắt chéo nên chỉ phủ một phần chiều ngang.
- *  Chia khung thành 6 cột; cột nào có ≥ 24 lần chuyển đen/không đen theo chiều dọc là hỏng.
+ *  Chia khung thành 6 cột; cột nào có ≥ 12 lần chuyển đen/không đen theo chiều dọc (và ≥ 8 hàng đen tuyền) là hỏng.
  *  Giao diện tối (nền ~30) không có hàng đen tuyền; màn đen hẳn không có lần chuyển nào. */
 export function isStriped(gray, w = W, h = H) {
   const cols = 6
@@ -28,7 +28,9 @@ export function isStriped(gray, w = W, h = H) {
       if (prev !== null && d !== prev) flips++
       prev = d
     }
-    if (flips >= 40 && pure >= 24) return true
+    // Đợt 21: hạ 40/24 → 12/8. Soát video thấy khung hỏng ít vệt (vệt mảnh, chỉ nửa trái) lọt qua; đo mọi bản quay
+    // máy gia sư: mọi khung có 12–39 lần chuyển đều là khung hỏng (xem tận mắt), khung thường không có hàng đen tuyền.
+    if (flips >= 12 && pure >= 8) return true
     // Khung gần như đen hẳn với vài vệt nội dung (máy ảo mới vẽ được vài dòng): app gia sư không có màn nào đen > 60%.
     if (pure >= h * 0.6 && flips >= 10) return true
   }
@@ -67,9 +69,17 @@ export async function cleanRec(file) {
     if (r && i === r[1] + 1) r[1] = i
     else ranges.push([i, i])
   }
-  const expr = ranges.map(([a, b]) => (a === b ? `eq(n\\,${a})` : `between(n\\,${a}\\,${b})`)).join('+')
+  // Đợt 21: một biểu thức quá dài (vd. 04-B bản 7B) làm ffmpeg báo "Cannot allocate memory". Chia thành nhiều
+  // select nối nhau, mỗi cái ≤ 30 đoạn; đánh số khung vào pts (setpts=N) vì n của select sau đã lệch khi select
+  // trước bỏ khung, còn pts thì giữ nguyên. Cuối cùng đổi pts (số khung gốc) về thời gian gốc để fps lặp khung bù chỗ trống, giữ khớp tiếng như bản cũ.
   const fps = execFileSync(FFMPEG.replace(/ffmpeg(\.exe)?$/i, 'ffprobe$1'), ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', file]).toString().trim()
-  execFileSync(FFMPEG, ['-v', 'error', '-y', '-i', file, '-vf', `select='not(${expr})',fps=${fps}`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', out])
+  const selects = []
+  for (let k = 0; k < ranges.length; k += 30) {
+    const expr = ranges.slice(k, k + 30).map(([a, b]) => (a === b ? `eq(pts\\,${a})` : `between(pts\\,${a}\\,${b})`)).join('+')
+    selects.push(`select='not(${expr})'`)
+  }
+  const vf = ['setpts=N', ...selects, `setpts=PTS/(${fps})/TB`, `fps=${fps}`].join(',')
+  execFileSync(FFMPEG, ['-v', 'error', '-y', '-i', file, '-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', out])
   console.log(`  ${file.split(/[\\/]/).pop()}: bỏ ${bad.length}/${total} khung hỏng`)
   return out
 }

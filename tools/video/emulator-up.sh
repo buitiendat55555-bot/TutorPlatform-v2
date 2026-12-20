@@ -46,7 +46,7 @@ echo "Màn hình phụ: $display_b"
 
 "$adb" -s $serial push "$(cygpath -w "$here/out/media/loi-giang.wav")" /data/local/tmp/loi-giang.wav >/dev/null
 "$adb" -s $serial push "$(cygpath -w "$here/out/media/cau-hoi.wav")" /data/local/tmp/cau-hoi.wav >/dev/null
-"$adb" -s $serial push "$(cygpath -w "$repo/ai/samples/homework/phuong-trinh-bac-hai.jpg")" /data/local/tmp/bai-tap.jpg >/dev/null
+"$adb" -s $serial push "$(cygpath -w "$repo/ai/samples/homework/hinh-chu-nhat.jpg")" /data/local/tmp/bai-tap.jpg >/dev/null
 "$adb" -s $serial shell chmod 644 /data/local/tmp/loi-giang.wav /data/local/tmp/cau-hoi.wav /data/local/tmp/bai-tap.jpg
 for v in va vb; do
   pkg="vn.edu.tutorplatform.$v"
