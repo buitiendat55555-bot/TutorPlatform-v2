@@ -20,21 +20,22 @@
 - kiểm tra nhanh do AI soạn từ lời giảng, tài liệu hoặc chữ trên bảng trắng, có bảng xếp hạng thời gian thực;
 - tóm tắt và bài ôn tự động sau buổi học;
 - lớp mở cho khách: người xem quét mã QR để vào lớp trên trình duyệt, không cần tài khoản, chơi kiểm tra nhanh kiểu Kahoot, gửi câu hỏi ẩn danh kiểu Slido, bình chọn nhanh; màn trình chiếu cho máy chiếu hiện mã QR, bảng xếp hạng hoặc kết quả bình chọn và câu hỏi nổi bật (Đợt 16–17);
-- hoàn thiện giao diện: hướng dẫn lần đầu mở app, hiệu ứng mở khoá huy hiệu và chuỗi ngày học, ký hiệu toán trên bảng trắng, biểu đồ dòng tiền trang quản trị, hiệu ứng chuyển trang web (Đợt 17).
+- hoàn thiện giao diện: hướng dẫn lần đầu mở app, hiệu ứng mở khoá huy hiệu và chuỗi ngày học, ký hiệu toán trên bảng trắng, biểu đồ dòng tiền trang quản trị, hiệu ứng chuyển trang web (Đợt 17);
+- video giới thiệu 10 phút quay tự động trên máy ảo, có lời đọc và phụ đề tiếng Việt (Đợt 19); chọn sẵn bài chụp ra "đã kiểm" nhanh nhất cho buổi bảo vệ (Đợt 20).
 
 **Về trợ giảng AI cục bộ.**
 
 - Hỏi đáp streaming ba chế độ.
 - RAG trên pgvector, mọi ngưỡng chất lượng đều đạt với mô hình 7B: Recall@5 0,97, trích dẫn hợp lệ 1,00, không bịa nguồn 1,00, chống chèn lệnh 1,00.
 - Gợi ý gia sư bằng embedding.
-- Chụp bài tập kèm gợi ý từng bước. Đây là đóng góp đáng chú ý nhất: cơ chế **"máy tính kiểm, mô hình không tự tính"**. Mô hình chỉ lập phương trình và viết phép thế số; bộ giải C# giải và chấm. Trên 15 bài lời văn, không có trường hợp nào đáp án sai mà vẫn mang nhãn "đã kiểm", cả với 7B lẫn 3B (ADR 0024, 0025).
+- Chụp bài tập kèm gợi ý từng bước. Đây là đóng góp đáng chú ý nhất: cơ chế **"máy tính kiểm, mô hình không tự tính"**. Mô hình chỉ lập phương trình và viết phép thế số; bộ giải C# giải và chấm. Trên 15 bài lời văn, không có trường hợp nào đáp án sai mà vẫn mang nhãn "đã kiểm", cả với 7B lẫn 3B (ADR 0024, 0025). Kiểm tra nhanh trong lớp áp cùng cách: máy kiểm từng câu mô hình soạn và tự tính Δ để đối chiếu đáp án. Câu lỗi của 3B giảm từ 14/54 xuống 0/57 (ADR 0029, Đợt 20).
 
 **Về giao diện.** Nhận diện "Vở ô li" (ADR 0026) cho ứng dụng một bản sắc gần gũi với học sinh Việt Nam, có đủ chế độ sáng và tối, kiểm bằng 332 ảnh golden.
 
 **Về chất lượng phần mềm.**
 
-- Kiến trúc Clean Architecture, có 28 ADR ghi lại quyết định kiến trúc.
-- 5271 test tự động và 350 ảnh golden ở lần chạy cuối Đợt 17: Unit 2159, Integration 1147, AiEval 49, mobile 1226, web 690. Thêm một kịch bản demo chạy tự động trên máy ảo bằng một lệnh, đi qua 12 bước; kịch bản này đã tìm ra 4 lỗi mà widget test bỏ sót.
+- Kiến trúc Clean Architecture, có 29 ADR ghi lại quyết định kiến trúc.
+- 5365 test tự động và 350 ảnh golden ở lần chạy cuối Đợt 20: Unit 2236, Integration 1151, AiEval 49, mobile 1235, web 694. Thêm một kịch bản demo chạy tự động trên máy ảo bằng một lệnh, đi qua 12 bước; kịch bản này đã tìm ra 4 lỗi mà widget test bỏ sót.
 - Rà soát bảo mật không còn lỗ hổng mức cao hoặc trung bình.
 - API có p95 ≤ 38,4 ms.
 - Toàn bộ chạy được bằng Docker Compose, không cần tài khoản đám mây.
@@ -50,7 +51,7 @@
    - Hàng đợi sinh AI từ chối bớt khi nhiều người hỏi cùng lúc.
 5. **Nhận dạng giọng nói.** Whisper large-v3-turbo với câu mồi theo môn đã giảm WER từ 58,8% xuống 7,1% trên 20 câu giọng thật, nhưng chậm (~15 s cho mỗi khúc 15 s trên GPU 4 GB) và chưa đo trên lời giảng toán thật. Bảng chuẩn hoá mới phủ môn Toán.
 6. **Triển khai.**
-   - Nhánh Đợt 1–17 chưa triển khai lên cloud; migration `AddFocusSessions`, `AddMessageClientId`, `AddGuestInvites` chưa áp lên Neon.
+   - Nhánh Đợt 1–20 chưa triển khai lên cloud; migration `AddFocusSessions`, `AddMessageClientId`, `AddGuestInvites` chưa áp lên Neon.
    - Bản cloud dùng Gemini (cờ tường minh) thay cho Ollama, vì chưa có Cloudflare Tunnel.
    - Chưa khai IPN VNPay ở merchant thật.
    - CI trên GitHub tạm bị chặn vì vấn đề thanh toán của tài khoản (mục 4.6).

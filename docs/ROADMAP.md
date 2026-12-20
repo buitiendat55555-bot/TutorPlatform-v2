@@ -121,3 +121,16 @@ Ghi chú **Đợt 18** (2026-12-19, nhánh `feat/lop-hoc-tuong-tac`, chốt bả
 Chi tiết ở `docs/BAO-CAO-DOT-18.md`.
 
 Ghi chú **Đợt 19** (2026-12-20, nhánh `feat/lop-hoc-tuong-tac`): **video giới thiệu** 10,01 phút, 1080p, lời đọc tiếng Việt (edge-tts) + phụ đề + bản không lời, ở `C:\DoAn\video-gioi-thieu\` (không vào git). Quay tự động trên máy ảo (gRPC, hai màn gia sư | học viên), dựng bằng ffmpeg. Đoạn chờ AI dài bị cắt nhưng ghi đúng thời gian thật. Khi quay tìm ra và sửa 4 lỗi thật (seed qua nửa đêm, vé máy chiếu, chân dung buổi 1-1, thông báo bài ôn che nút + widget cắt dòng), có test. Thêm `AI:LiveQuiz:FastDemo` (`--fast-quiz`, kiểm tra nhanh bằng 3B), mặc định vẫn 7B. Không có migration mới. Test xanh: Unit 2190, Integration 1151, AiEval 49, mobile 1235. Chi tiết `docs/BAO-CAO-DOT-19.md`.
+
+Ghi chú **Đợt 20** (2026-12-20, nhánh `feat/lop-hoc-tuong-tac`, không thêm tính năng):
+
+- **Câu quiz bị cụt:** thêm bước kiểm từng câu quiz sinh ra. Câu bị cụt, trùng, thừa nhãn hoặc thiếu đáp án đúng đều bị chặn; câu về phương trình bậc hai thì máy tự tính Δ để đối chiếu. Câu lỗi được sinh lại tối đa 2 lần, sau 3 lần thì gom các câu đạt. Dùng prompt `quiz` v4 (ADR 0029). Đo trên 3B với 20 lần soạn: câu lỗi **14/54 → 0/57**.
+- **Chụp bài:** đo 5 bài của kịch bản demo và 1 ảnh mới. Chọn **bài hình chữ nhật** cho buổi bảo vệ: với 3B ra "đã kiểm" 4/4 lần, mỗi lần 10–12 s. Đã ghi vào `KICH-BAN-DEMO-HOI-DONG.md`, mục 5.
+- **Ảnh cho slide:** 12 ảnh ở `C:\DoAn\anh-cho-slide\`.
+- **Báo cáo:** xuất lại `C:\DoAn\BaoCao-GiaSuViet-v2.docx`.
+- Không có migration mới.
+- **Test xanh:** Unit 2236, Integration 1151, AiEval 49, mobile 1235, web 694.
+- **Diễn tập demo tự động:** 2/2 lần sau `--reset` đều qua.
+- Chưa thử trên điện thoại thật.
+
+Chi tiết ở `docs/BAO-CAO-DOT-20.md`.

@@ -46,7 +46,7 @@ npm run build     # ghi C:\DoAn\BaoCao-GiaSuViet.docx; truyền đường dẫn 
   - nhận diện sáng/tối ở §3.6;
   - công cụ lớp học ở §4.2.2;
   - chụp bài, tóm tắt, bài ôn ở §4.2.3;
-  - bản release LAN ở §4.3.4.
+  - bản release LAN ở §4.3.5.
 - **Thêm danh mục từ viết tắt.**
 
 ## Kiểm tra bản in

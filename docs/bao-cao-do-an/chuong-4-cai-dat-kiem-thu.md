@@ -151,6 +151,11 @@ Quy tắc dự án: mỗi tính năng có test; mỗi lỗi sửa có test tái 
 | Đợt 15 | **2118** | 1137 | **49** | **1176** + 332 | 651 |
 | Đợt 16 | **2133** | **1143** | 49 | **1201** + 334 | **671** |
 | Đợt 17 | **2159** | **1147** | 49 | **1226** + 350 | **690** |
+| Đợt 18 | **2175** | **1148** | 49 | 1226 + 350 | **692** |
+| Đợt 19 | **2190** | **1151** | 49 | **1235** + 350 | 692² |
+| Đợt 20 (lần chạy cuối) | **2236** | **1151** | **49** | **1235** + 350 | **694** |
+
+² Đợt 19 không sửa web nên không chạy lại; số giữ từ Đợt 18.
 
 ¹ Đợt 14 không sửa backend và giao diện mobile nên không chạy lại backend và ảnh golden; số giữ từ Đợt 13. Mobile tăng 30 test nhờ đợt tăng độ phủ: phủ dòng của `lib` từ 89,5% lên 90,2%, nhóm tệp sửa ở Đợt 10–13 từ 89,9% lên 91,2% (`docs/BAO-CAO-DOT-14.md`).
 
@@ -190,7 +195,19 @@ Trước khi xanh, kịch bản đã chạy khoảng 19 lượt và tìm ra **4 
 
 Kịch bản cũng cho thấy một giới hạn của môi trường thử. Máy ảo không có micro thật, nên lớp nhóm không có lời giảng; khi không có lời giảng, tài liệu hay chữ trên bảng, kiểm tra nhanh trả "Chưa soạn được câu hỏi". Đây là hành vi đúng. Kịch bản xử lý bằng cách cho gia sư ghi đề lên bảng trắng trước, đúng như cách làm lúc demo.
 
-### 4.3.4. Bản release Android và dung lượng APK (Đợt 13)
+### 4.3.4. Diễn tập demo và video giới thiệu (Đợt 18–20)
+
+- **Đợt 18.** Kịch bản demo tự động thêm bước hỏi đáp ẩn danh và bắt buộc vào lớp 1-1. Chạy **3/3 lần liên tiếp sau `--reset` đều qua** (440–503 s).
+- **Đợt 19.** Quay tự động video giới thiệu 10 phút (1080p, lời đọc tiếng Việt, phụ đề) trên máy ảo, hai màn gia sư và học viên cạnh nhau. Khi quay tìm ra **4 lỗi thật**, đã sửa và có test:
+  - `--reset` buổi tối (qua nửa đêm) làm mất buổi 1-1;
+  - vé màn trình chiếu chỉ cần mã QR công khai;
+  - buổi 1-1 hiện khung đen khi đối phương tắt camera;
+  - thông báo "Bài ôn đã sẵn sàng" che nút, và widget "Buổi học tới" bị cắt dòng.
+
+  Kiểm tra nhanh bằng 7B mất 98–150 s trên GPU 4 GB, nên thêm chế độ demo `--fast-quiz` (3B); mặc định vẫn 7B.
+- **Đợt 20.** Chạy lại toàn bộ test (mục 4.3.2) và diễn tập kịch bản demo tự động 2 lần sau `--reset` với mã mới: **2/2 lần liên tiếp sau `--reset` đều qua** (kịch bản 6 phút 27 giây và 5 phút 15 giây); kiểm tra nhanh 3B đạt ngay lần soạn đầu (8,1–8,7 s), gợi ý bài chụp 3B 10,7–11,3 s.
+
+### 4.3.5. Bản release Android và dung lượng APK (Đợt 13)
 
 Bản release được thử trên máy ảo. Bản này trỏ IP LAN, có package riêng `vn.edu.tutorplatform.lan`, và chỉ cho HTTP thường tới đúng IP nội bộ được khai báo. Không build bản trỏ cloud. Các luồng đã thử trên bản release:
 
@@ -212,9 +229,10 @@ Logcat không có crash, không có `ClassNotFoundException` do R8, không có m
 
 Phần lớn dung lượng là thư viện native: WebRTC khoảng 12–15 MB và mã Dart AOT khoảng 12–14 MB cho mỗi ABI, cùng engine Flutter. Vì vậy tách theo ABI và nén `.so` là hai bước giảm nhiều nhất. Với điện thoại arm64 phổ biến, APK giảm từ 109,7 MB xuống 19,6 MB, tức giảm khoảng 82 %.
 
-### 4.3.5. Rà soát mã và bảo mật
+### 4.3.6. Rà soát mã và bảo mật
 
 - **Đợt 9.** Chạy `/security-review` toàn nhánh: không có lỗ hổng mức cao hoặc trung bình. Rà soát mã mức cao cùng rà trường hợp biên và hiệu năng ra 18 mục: 0 nghiêm trọng, 6 trung bình (đã sửa), 5 nhỏ (đã sửa), 7 nhỏ (ghi lại). Chi tiết ở `docs/KIEM-TRA-TOAN-BO.md`.
+- **Đợt 18.** `/security-review` trên phần khác với `main`: không có lỗ hổng mức cao hoặc trung bình. `/code-review high` tìm ra 3 lỗi ở API khách. Hai lỗi quan trọng đã sửa ngay, có test: khách của lời mời cũ hoặc hết hạn vẫn nhận sự kiện lớp, và mỗi lần quét lại mã QR chiếm thêm một chỗ khách. Rà bảo mật có thêm một ghi chú mức thấp, cũng đã sửa: bảng xếp hạng gửi cho khách lộ id và họ tên học viên. Lỗi nhỏ còn lại (ai có mã cũng xin được vé màn trình chiếu) sửa ở Đợt 19: vé cần khoá riêng của gia sư.
 - **Đợt 10.** Rà từng dòng mã chỉ có trên `main`. Sửa lỗi chat gửi lại tạo tin trùng (migration `AddMessageClientId`) và lỗi mã giảm giá chặn nhầm. Nâng hai gói NuGet có lỗ hổng đã công bố.
 
 ## 4.4. Đánh giá trợ giảng AI
@@ -232,6 +250,10 @@ Phần lớn dung lượng là thư viện native: WebRTC khoảng 12–15 MB v�
 | Bài lời văn 15 bài (Đợt 7) | 7B | Đúng 14/15; 13 nhãn "đã kiểm" đều đúng; trung vị 81 s | BAO-CAO-DOT-7 |
 | Bài lời văn 15 bài (Đợt 10) | 3B (nhanh) | Đúng 9/15; **6 nhãn "đã kiểm" đều đúng**; 5–18,5 s mỗi bài | BAO-CAO-DOT-10 |
 | Bài ôn từ buổi học, 10 ca | 7B / 3B | Đủ bộ 9/10 (120 s) / 8/10 (20 s) | BAO-CAO-DOT-8 |
+| Câu kiểm tra nhanh, 20 lần soạn × 3 câu (Đợt 20) | 3B | Câu lỗi (cụt, trùng, sai hoặc thiếu đáp án đúng) **14/54 → 0/57**; lần hỏng hẳn 2/20 → 1/20; trung vị 6,5 s | ADR 0029 |
+| Chụp bài: 5 bài của kịch bản demo + 1 ảnh mới (Đợt 20) | 3B / 7B | Bài hình chữ nhật gõ đề: "đã kiểm" 4/4 trong 10–12 s (3B); 4 bài gõ đề với 7B đều "đã kiểm" (56–83 s); ảnh phương trình bậc hai luôn "chưa chắc" | KICH-BAN-DEMO mục 5 |
+
+Kiểm tra nhanh (Đợt 20) dùng cùng tinh thần "máy kiểm": mỗi câu do mô hình soạn được kiểm cụt, trùng và nhãn thừa. Với câu về một phương trình bậc hai cụ thể, máy tự tính Δ để đối chiếu đáp án. Câu lỗi được gửi lại mô hình sinh lại (tối đa 2 lần). Sai chỗ mà máy tính chắc chắn thì tự sửa. Sau 3 lần vẫn lỗi thì gom các câu đạt từ cả 3 lần. Lỗi gặp khi quay video, câu cụt "…có nghiệm khi Δ ≥", đã tái hiện được và bị bắt.
 
 Điểm nhấn của thiết kế: **không có trường hợp nào đáp án sai mà vẫn mang nhãn "đã kiểm"**, ở cả 7B lẫn 3B. Bài sai không mang nhãn, và ứng dụng nhắc học viên tự thế số kiểm tra.
 
