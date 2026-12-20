@@ -45,6 +45,47 @@ public static partial class StudyRepair
             : q;
     }
 
+    /// <summary>"{A} Một nghiệm", "B. Hai nghiệm"… (Đợt 20, 3B): bỏ nhãn khi CẢ 4 lựa chọn có nhãn A, B, C, D đúng thứ tự.</summary>
+    private static readonly string[] LabelSequences = ["ABCD", "0123", "1234"];
+
+    /// <summary>Bỏ nhãn thừa "{A} …", "B. …", "{0} …", "(1) …" khi CẢ 4 lựa chọn có nhãn đúng thứ tự (A–D, 0–3 hoặc 1–4).</summary>
+    public static QuizQuestionDto StripLabels(QuizQuestionDto q) =>
+        LabelLengths(q) is { } lengths
+            ? q with
+            {
+                Options = [.. q.Options.Select((o, i) => o[lengths[i]..].Trim())],
+            }
+            : q;
+
+    /// <summary>Cả 4 lựa chọn mở đầu bằng nhãn đúng thứ tự (ứng dụng đã tự đánh nhãn nên nhãn này là thừa).</summary>
+    public static bool HasOptionLabels(QuizQuestionDto q) => LabelLengths(q) is not null;
+
+    private static int[]? LabelLengths(QuizQuestionDto q)
+    {
+        if (q?.Options is not { Count: 4 } options || options.Any(o => o is null))
+        {
+            return null;
+        }
+
+        var matches = options.Select(o => OptionLabel().Match(o)).ToList();
+        if (matches.Any(m => !m.Success))
+        {
+            return null;
+        }
+
+        var labels = matches.Select(m => char.ToUpperInvariant(m.Groups["l"].Value[0])).ToArray();
+        var ordered = LabelSequences.Any(seq => seq.SequenceEqual(labels));
+        return ordered ? [.. matches.Select(m => m.Length)] : null;
+    }
+
+    /// <summary>Chữ cái: "{A}", "(A)", "A.", "A)", "A:"; chữ số chỉ khi có ngoặc ("{0}", "(1)", "2)") để không cắt nhầm số "1.5".</summary>
+    [GeneratedRegex(
+        @"^\s*(?:[{(\[]?(?<l>[A-Da-d])[})\].:]|\{(?<l>[0-4])\}|\((?<l>[0-4])\)|(?<l>[0-4])\))\s*(?=\S)",
+        RegexOptions.CultureInvariant,
+        200
+    )]
+    private static partial Regex OptionLabel();
+
     private static string Key(string? text) => (text ?? string.Empty).Trim().ToLowerInvariant();
 
     /// <summary>Bỏ thẻ trùng mặt trước (giữ thẻ đầu).</summary>
@@ -77,6 +118,8 @@ public static partial class StudyRepair
             [
                 .. quiz
                     .Questions.Select(Unpack)
+                    .Select(StripLabels)
+                    .Select(QuizQuality.FixAnswer)
                     .Where(q =>
                         q?.Question is null
                         || q.Options is null

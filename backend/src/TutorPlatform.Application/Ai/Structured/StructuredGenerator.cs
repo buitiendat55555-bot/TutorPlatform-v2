@@ -11,7 +11,8 @@ namespace TutorPlatform.Application.Ai.Structured;
 /// Mô tả một đầu ra có cấu trúc: tên + JSON Schema gửi cho model (<c>ChatResponseFormat.ForJsonSchema</c>, Ollama nhận qua
 /// <c>format</c>) và hàm kiểm tra nghiệp vụ trả danh sách lỗi (rỗng = hợp lệ). <c>MaxRetries</c> (nếu có) hạ số lần thử lại của
 /// riêng spec (không vượt <see cref="StructuredGenerator.MaxRetries"/>): lượt lập mô hình của gợi ý bài tập chỉ thử lại 1 lần vì đã có
-/// đường lui.
+/// đường lui. <c>Salvage</c> (nếu có) chạy SAU lần thử cuối vẫn lỗi: nhận mọi kết quả đã parse được của các lần thử (mới nhất
+/// trước) và ghép phần đạt thành một kết quả; kết quả ghép phải qua <c>Validate</c> mới được nhận (quiz Đợt 20: gom câu đạt).
 /// </summary>
 public sealed record StructuredSpec<T>(
     string Name,
@@ -20,7 +21,8 @@ public sealed record StructuredSpec<T>(
     Func<T, IReadOnlyList<string>> Validate,
     int? MaxOutputTokens = null,
     int? MaxRetries = null,
-    Func<T, T>? Repair = null
+    Func<T, T>? Repair = null,
+    Func<IReadOnlyList<T>, T?>? Salvage = null
 )
     where T : class { }
 
@@ -121,6 +123,7 @@ public sealed partial class StructuredGenerator(
 
         int inputTokens = 0,
             outputTokens = 0;
+        var parsed = new List<T>();
         for (var attempt = 1; attempt <= maxRetries + 1; attempt++)
         {
             ChatResponse response;
@@ -154,6 +157,11 @@ public sealed partial class StructuredGenerator(
             }
 
             var (value, errors) = Parse(text, spec);
+            if (value is not null)
+            {
+                parsed.Insert(0, value);
+            }
+
             if (value is not null && errors.Count == 0)
             {
                 var elapsed = (long)time.GetElapsedTime(started).TotalMilliseconds;
@@ -183,6 +191,20 @@ public sealed partial class StructuredGenerator(
                 )
             );
             conversation.Add(new ChatMessage(ChatRole.User, Feedback(errors)));
+        }
+
+        if (spec.Salvage?.Invoke(parsed) is { } salvaged && spec.Validate(salvaged).Count == 0)
+        {
+            var elapsed = (long)time.GetElapsedTime(started).TotalMilliseconds;
+            Log.Salvaged(logger, spec.Name, parsed.Count);
+            return new StructuredResult<T>(
+                salvaged,
+                JsonSerializer.Serialize(salvaged, Json),
+                maxRetries + 1,
+                inputTokens,
+                outputTokens,
+                elapsed
+            );
         }
 
         return AiErrors.InvalidOutput;
@@ -276,6 +298,12 @@ public sealed partial class StructuredGenerator(
             Message = "Sinh JSON quá hạn: schema={Schema} lanThu={Attempt}"
         )]
         public static partial void TimedOut(ILogger logger, string schema, int attempt);
+
+        [LoggerMessage(
+            Level = LogLevel.Information,
+            Message = "Ghép kết quả đạt từ các lần thử: schema={Schema} soLanParse={Parsed}"
+        )]
+        public static partial void Salvaged(ILogger logger, string schema, int parsed);
 
         [LoggerMessage(
             Level = LogLevel.Warning,

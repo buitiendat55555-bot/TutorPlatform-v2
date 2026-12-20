@@ -40,10 +40,53 @@ public static class StudyJobs
                         count + StudyLimits.CountSlack
                     )
                 ),
-                MathFacts.Quiz
+                // Đợt 20: luật kiến thức + kiểm câu cụt/trùng/thiếu đáp án đúng (lỗi ⇒ model sinh lại, tối đa 2 lần).
+                quiz => [.. MathFacts.Quiz(quiz), .. QuizQuality.Check(quiz)]
             ),
-            Repair: StudyRepair.Quiz
+            Repair: StudyRepair.Quiz,
+            Salvage: attempts => SalvageQuiz(attempts, sourceCount, count)
         );
+
+    /// <summary>
+    /// Sau 3 lần soạn vẫn có câu lỗi (3B hay sai một câu mỗi lần): gom các câu ĐẠT mọi luật từ các lần thử (lần mới nhất trước), bỏ
+    /// câu trùng, lấy tối đa <paramref name="count"/> câu. Không đủ số câu tối thiểu thì trả null (vẫn báo lỗi như trước).
+    /// </summary>
+    public static QuizDto? SalvageQuiz(IReadOnlyList<QuizDto> attempts, int sourceCount, int count)
+    {
+        ArgumentNullException.ThrowIfNull(attempts);
+        var single = new QuizQuestionValidator(sourceCount);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var good = new List<QuizQuestionDto>();
+        foreach (var attempt in attempts)
+        {
+            if (attempt?.Questions is null)
+            {
+                continue;
+            }
+
+            foreach (var raw in StudyRepair.Quiz(attempt).Questions)
+            {
+                if (raw is null || good.Count >= count)
+                {
+                    continue;
+                }
+
+                var q = StudyRepair.StripLabels(raw);
+                var alone = new QuizDto([q]);
+                if (
+                    single.Validate(q).IsValid
+                    && MathFacts.Quiz(alone).Count == 0
+                    && QuizQuality.Check(alone).Count == 0
+                    && seen.Add(QuizQuality.QuestionKey(q.Question))
+                )
+                {
+                    good.Add(q);
+                }
+            }
+        }
+
+        return good.Count >= StudyLimits.MinAccepted(count) ? new QuizDto(good) : null;
+    }
 
     public static string FlashcardsMessage(StudySources sources, string topic, int count)
     {

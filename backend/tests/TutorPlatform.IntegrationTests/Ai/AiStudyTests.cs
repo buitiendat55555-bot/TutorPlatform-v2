@@ -161,7 +161,7 @@ public class AiStudyTests(ApiFactory factory) : AiTestBase(factory)
 
         created.GetProperty("kind").GetString().ShouldBe("Quiz");
         created.GetProperty("isMine").GetBoolean().ShouldBeTrue();
-        created.GetProperty("promptVersion").GetString().ShouldBe("quiz@3");
+        created.GetProperty("promptVersion").GetString().ShouldBe("quiz@4");
         created.GetProperty("sourceDocumentIds").GetArrayLength().ShouldBe(1);
         var questions = created.GetProperty("quiz").GetProperty("questions");
         questions.GetArrayLength().ShouldBe(5);
