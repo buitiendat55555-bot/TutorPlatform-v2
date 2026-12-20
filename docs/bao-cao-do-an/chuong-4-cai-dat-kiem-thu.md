@@ -156,7 +156,7 @@ Quy tắc dự án: mỗi tính năng có test; mỗi lỗi sửa có test tái 
 | Đợt 20 | **2236** | **1151** | **49** | **1235** + 350 | **694** |
 | Đợt 21 (lần chạy cuối) | **2247** | 1151 | 49 | **1238** + 350³ | **696** |
 
-³ Đợt 21 không sửa giao diện nên không chạy lại ảnh golden; số giữ từ Đợt 20. Test mới của Đợt 21: chuẩn hoá "≥ không" của Whisper và chặn câu quiz so sánh thiếu vế (backend), hiển thị phép nhân `*` thành `×` trong gợi ý AI (app + web).
+³ Đợt 21 không sửa giao diện nên không chạy lại ảnh golden (tag `screenshots` chạy riêng); số giữ từ Đợt 20. Test mới của Đợt 21: chuẩn hoá "≥ không" của Whisper và chặn câu quiz so sánh thiếu vế (backend), hiển thị phép nhân `*` thành `×` trong gợi ý AI (app + web).
 
 ² Đợt 19 không sửa web nên không chạy lại; số giữ từ Đợt 18.
 
@@ -302,7 +302,19 @@ Còn ba việc **chưa đo**:
 
 Ngoài ra có `deploy.yml` (triển khai Render và Cloudflare Pages) và `release-apk.yml` (phát hành APK qua GitHub Releases).
 
-**Trạng thái thật:** PR nháp #43 của nhánh dùng để CI chạy, không merge. Lần xanh gần nhất là run 48954611848 (commit `4198837`, giữa Đợt 12). Từ chiều 12/12, GitHub từ chối khởi động mọi job vì lý do thanh toán của tài khoản: job đỏ sau 2–5 giây, chưa chạy dòng mã nào. Các commit sau đó được kiểm bằng toàn bộ test chạy trên máy (mục 4.3.2). **[Nhóm bổ sung]** kết quả CI sau khi chủ tài khoản xử lý Billing.
+**Trạng thái thật:**
+- PR nháp #43 của nhánh dùng để CI chạy, không merge.
+- Lần CI xanh gần nhất là run 48954611848 (commit `4198837`, giữa Đợt 12).
+- Từ chiều 12/12/2026, tài khoản đã dùng hết số phút GitHub Actions của gói Free. GitHub không khởi động job nào: mỗi job đỏ sau 2–5 giây, chưa chạy dòng mã nào. Số phút được cấp lại ngày 1/1/2027.
+- Trong thời gian đó, mọi thay đổi được kiểm bằng các lệnh test giống các job CI, chạy trên máy dev. Kết quả lần chạy cuối:
+
+| Phần | Lệnh chạy trên máy | Kết quả |
+|---|---|---|
+| Backend (.NET), 20/12/2026 | `backend/scripts/test-in-docker.sh` (chạy trong Docker vì Smart App Control chặn DLL test trên Windows) | Unit **2247/2247**, Integration **1151/1151** (PostgreSQL thật qua Testcontainers), AiEval **49/49**; 0 lỗi |
+| Mobile (Flutter), 21/12/2026 | `mobile/scripts/test.sh`; `flutter analyze` trên các tệp sửa | **1238 qua**, 0 lỗi; 35 test bỏ qua theo cấu hình như CI (tag `screenshots` ảnh golden, `contract` cần backend thật, `tool`); analyze sạch |
+| Web (React), 21/12/2026 | `npx vitest run`, `npm run lint` | **696/696**, eslint sạch |
+
+Các job E2E (Playwright), Infra và Docker images không chạy lại trên máy trong lần này. Khi có lại phút CI, cần đẩy lại nhánh để CI chạy đủ 6 job.
 
 ## 4.7. Hạn chế đã biết
 

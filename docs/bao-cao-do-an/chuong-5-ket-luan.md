@@ -54,7 +54,7 @@
    - Nhánh Đợt 1–20 chưa triển khai lên cloud; migration `AddFocusSessions`, `AddMessageClientId`, `AddGuestInvites` chưa áp lên Neon.
    - Bản cloud dùng Gemini (cờ tường minh) thay cho Ollama, vì chưa có Cloudflare Tunnel.
    - Chưa khai IPN VNPay ở merchant thật.
-   - CI trên GitHub tạm bị chặn vì vấn đề thanh toán của tài khoản (mục 4.6).
+   - CI trên GitHub tạm dừng vì đã hết phút GitHub Actions của gói Free, có lại từ 1/1/2027; trong thời gian đó test chạy trên máy (mục 4.6).
 7. **Nền tảng.** Chưa có bản iOS, vì không có máy Mac.
 
 ## 5.3. Hướng phát triển

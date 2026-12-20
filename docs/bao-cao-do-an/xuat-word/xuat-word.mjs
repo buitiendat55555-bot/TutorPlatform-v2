@@ -129,7 +129,7 @@ const extraFigures = [
 
 // Tên bảng theo thứ tự xuất hiện trong từng chương (bảng ảnh chụp màn hình không tính).
 const tableCaptions = {
-  1: ["Tác nhân và phạm vi sử dụng"],
+  1: ["Tác nhân và phạm vi sử dụng", "So sánh với một số sản phẩm hiện có (khảo sát ngày 21/12/2026)"],
   2: [
     "Bốn dự án backend theo Clean Architecture",
     "Thư viện chính của ứng dụng Flutter",
@@ -152,6 +152,7 @@ const tableCaptions = {
     "Kết quả đánh giá chất lượng trợ giảng AI",
     "Độ trễ token đầu tiên trước và sau tối ưu",
     "Các job CI trên GitHub Actions",
+    "Kết quả chạy test trên máy dev thay cho CI (lần chạy cuối)",
   ],
   5: [],
   P: ["Công cụ cần có để chạy hệ thống"],
@@ -482,7 +483,7 @@ function convert(md, { chapter, tables, appendix = false }) {
       case "blockquote": {
         const inner = tok.tokens.filter((t) => t.type !== "space");
         const first = inner[0];
-        const capMatch = first?.type === "paragraph" && first.text.match(/^Hình \d+\.\d+\.\s*(.*)$/s);
+        const capMatch = first?.type === "paragraph" && first.text.match(/^Hình (?:\d+|P)\.\d+\.\s*(.*)$/s);
         if (pendingGrid && capMatch) {
           out.push(figureCaption(capMatch[1]));
           for (const t of inner.slice(1)) {
@@ -701,19 +702,11 @@ function references() {
   for (const e of entries) {
     const tokens = marked.lexer(e)[0].tokens;
     const runs = inlineRuns(tokens);
-    if (e.includes("[Online]")) runs.push(new TextRun(" Accessed: "), canDien("ngày truy cập"), new TextRun("."));
+    // Nguồn trực tuyến chưa ghi ngày truy cập thì để chỗ tô vàng cho nhóm điền.
+    if (e.includes("[Online]") && !e.includes("Accessed:"))
+      runs.push(new TextRun(" Accessed: "), canDien("ngày truy cập"), new TextRun("."));
     out.push(new Paragraph({ style: "Reference", children: runs }));
   }
-  out.push(
-    bodyParagraph(
-      [
-        canDien(
-          "đối chiếu số trang, năm của [1]–[7], [10]; kiểm tra khoa có bắt buộc kiểu trích dẫn IEEE không",
-        ),
-      ],
-      { spacing: { before: 240 } },
-    ),
-  );
   return out;
 }
 

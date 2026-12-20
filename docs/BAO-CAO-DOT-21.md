@@ -160,7 +160,7 @@ Tệp ở `C:\DoAn\video-gioi-thieu\`:
   - AiEval **49/49**;
   - 0 lỗi.
 - **Hiển thị phép nhân** (sửa sau khi soát cảnh 08: gợi ý ghi `(x + y) * 2`). Dấu `*` giữa hai vế hiện thành `×` ở app (`prettyMath`, dùng cho gợi ý chụp bài, câu trả lời, thẻ, quiz) và web (`parseInline` của câu trả lời trợ giảng). Chỉ đổi lúc hiển thị, dữ liệu giữ nguyên. Các trường hợp giữ nguyên: `**đậm**`, `*` đầu dòng, `a*b` viết liền giữa hai chữ, mã, URL và LaTeX. Commit `fix(ai)` có test.
-  - **Mobile:** `bash mobile/scripts/test.sh` **1238 qua**, 35 bỏ qua (nhóm ảnh golden, không chạy lại vì không đổi giao diện). Có thêm 3 test: 2 cho `prettyMath`, 1 widget `MarkdownText`. `flutter analyze` sạch trên các tệp sửa.
+  - **Mobile:** `bash mobile/scripts/test.sh` **1238 qua**, 35 bỏ qua theo cấu hình `dart_test.yaml` (tag `screenshots` ảnh golden, `contract` cần backend thật, `tool`). Có thêm 3 test: 2 cho `prettyMath`, 1 widget `MarkdownText`. `flutter analyze` sạch trên các tệp sửa.
   - **Web:** `vitest` **696/696**, có thêm 2 test. `eslint` sạch.
   - Lần chạy web đầu có 1 test đỏ, khi đó cả bộ test mobile đang chạy song song. Chạy lại cả bộ thì 696/696 qua. Tôi không ghi lại tên test đỏ.
 - **Eval quiz 3B** (cần Ollama): số liệu ở mục 4.2. Không chạy lại.

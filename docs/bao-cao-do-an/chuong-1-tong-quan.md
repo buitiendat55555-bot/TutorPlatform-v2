@@ -96,7 +96,21 @@ Các nền tảng kết nối gia sư trực tuyến hiện có thường cung c
 4. Escrow ghi sổ kép với cửa sổ khiếu nại.
 5. Một API dùng chung cho web và ứng dụng di động.
 
-> **[Nhóm bổ sung]** Bảng so sánh với 3–5 sản phẩm cụ thể (tên, tính năng, mô hình thu phí, ngày khảo sát, nguồn). Bản nháp không nêu tên sản phẩm hay số liệu thị trường vì nhóm chưa khảo sát trực tiếp, để tránh đưa thông tin chưa kiểm chứng.
+Bảng dưới so sánh bốn sản phẩm hiện có với đề tài, khảo sát ngày 21/12/2026. Bảng chỉ ghi điều mà trang chính thức của sản phẩm nêu rõ. Ô ghi "không nêu" là trang không nói tới, không có nghĩa là sản phẩm không có. Giá ghi theo trang tại ngày khảo sát.
+
+| Sản phẩm | Tìm và đặt gia sư | Lớp học trực tuyến | AI hỗ trợ học | Thu phí |
+|---|---|---|---|---|
+| Preply [19], [20] | Có: chợ gia sư, đặt buổi học thử 25 hoặc 50 phút, trả định kỳ mỗi 28 ngày trên nền tảng | Có: Preply Classroom | Lesson Insights (nhận xét sau buổi), Daily Exercises; nơi chạy AI: không nêu | Hoa hồng thu từ gia sư: buổi học thử đầu tiên với học viên mới 100%, các buổi sau 18–33% (gia sư mới 33%) |
+| Zoom Workplace [21] | Không: công cụ họp trực tuyến | Có: gói Basic miễn phí tối đa 40 phút mỗi cuộc họp, 100 người | Tóm tắt cuộc họp, ghi chú bằng AI (gói Basic: 3 cuộc họp mỗi tháng) | Basic 0 USD; Pro 16,99 USD/người/tháng (trả theo tháng) |
+| Photomath [22], [23] | Không | Không | Quét đề bằng camera, lời giải từng bước; gói Plus thêm hướng dẫn hoạt hình bằng AI và gợi ý theo ngữ cảnh | Lời giải từng bước miễn phí; Plus 9,99 USD/tháng, mua trong ứng dụng |
+| Khanmigo [24] | Không | Không | Trợ giảng AI dẫn dắt người học tự tìm đáp án, không đưa thẳng đáp án | Miễn phí cho giáo viên; người học, phụ huynh trả theo tháng hoặc năm (chỉ tại Mỹ, trang không nêu giá) |
+| **Gia Sư Việt (đề tài)** | Có: tìm theo môn, cấp học, giá, đặt buổi lẻ và định kỳ; ví escrow | Có: WebRTC 1-1 và lớp nhóm, bảng trắng cộng tác | Chạy **cục bộ** (Ollama, Whisper): hỏi đáp có trích dẫn, gợi ý giải bài có máy kiểm lại, công cụ trong lớp học | Đồ án, chưa thu phí; thanh toán qua VNPay sandbox |
+
+Nhận xét: Preply gần đề tài nhất về mô hình chợ gia sư và lớp học riêng, nhưng trang của Preply không nói AI chạy ở đâu. Photomath và Khanmigo là công cụ AI học tập, không kết nối gia sư. Zoom là công cụ họp chung. Theo khảo sát này, điểm khác của đề tài là gộp kết nối gia sư, lớp học và trợ giảng AI chạy ngay trên máy của lớp, kèm cơ chế máy tính kiểm lại đáp án.
+
+Hai nhóm không đưa vào bảng:
+- **Nhóm Facebook, Zalo tìm gia sư:** không có trang chính thức mô tả cách vận hành.
+- **Google Meet:** không đọc được nguyên văn giới hạn thời gian của gói miễn phí trên trang chính thức.
 
 ## 1.6. Bố cục báo cáo
 

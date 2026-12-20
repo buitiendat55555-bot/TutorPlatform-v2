@@ -68,7 +68,11 @@ bash infra/scripts/demo-local.sh --pull-models   # lần đầu
 bash infra/scripts/demo-local.sh                 # các lần sau; --reset để seed lại, --down để dừng
 ```
 
-> [Hình P.1: Đầu ra của `infra/scripts/demo-local.sh` khi dựng xong và trang web trên cổng 5174] — tệp: CHƯA CÓ (cần chụp, xem danh-sach-hinh-can-chen.md mục 6)
+| Đầu ra của script | Trang web cổng 5174 |
+|---|---|
+| ![](../screenshots/phu-luc/p1-demo-local.png) | ![](../screenshots/phu-luc/p1-web-5174.png) |
+
+> Hình P.1. Đầu ra của infra/scripts/demo-local.sh khi dựng xong (chụp ngày 21/12/2026) và trang chủ web trên cổng 5174. Script chỉ in đường dẫn tới tệp bí mật, không in mật khẩu.
 
 Web http://localhost:5174, API http://localhost:5081, Mailpit http://localhost:8126. Bí mật sinh ngẫu nhiên một lần và lưu ngoài repo (`C:\DoAn\keys\demo-local.env`); thanh toán dùng cổng giả lập. Trên máy GPU 4 GB nên dùng model 3B (xem ADR 0014).
 
@@ -81,7 +85,11 @@ API_BASE_URL=https://<api-cua-ban> GOOGLE_SERVER_CLIENT_ID=<client-id-web-tuy-ch
   mobile/scripts/build-release-apk.sh [duong/dan/ra/file.apk]
 ```
 
-> [Hình P.2: Kết quả `apksigner verify --print-certs` của APK release đã ký] — tệp: CHƯA CÓ (cần build và chụp, xem danh-sach-hinh-can-chen.md mục 7)
+| Kết quả kiểm chữ ký |
+|---|
+| ![](../screenshots/phu-luc/p2-apksigner.png) |
+
+> Hình P.2. Kết quả apksigner verify -v --print-certs của APK release TutorPlatform.apk (build ngày 24/11/2026), ký bằng keystore riêng của nhóm (CN=TutorPlatform), lược đồ chữ ký v2. Chỉ in chứng chỉ công khai, không in mật khẩu.
 
 Trạng thái: keystore đã tạo và kiểm bằng `keytool`; **chưa build lại APK ký sau các tính năng mới** và chưa phát hành qua GitHub Releases.
 
