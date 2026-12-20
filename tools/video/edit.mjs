@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync, copyFileS
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { scenes, TEAM, TESTS } from './scenes.mjs'
+import { cleanRec } from './clean-rec.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..', '..')
@@ -111,7 +112,7 @@ body.transparent { background: transparent }
 .margin { position: absolute; top: 0; bottom: 0; left: 132px; width: 3px; background: #F0B9B0 }
 .brand { position: absolute; left: 40px; top: 30px; display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 30px; color: #0B6B55 }
 .brand svg { width: 58px; height: 58px }
-.title { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-weight: 800; font-size: 46px; letter-spacing: -0.5px }
+.title { position: absolute; left: 330px; right: 200px; top: 36px; text-align: center; font-weight: 800; font-size: 42px; white-space: nowrap; letter-spacing: -0.5px }
 .title span { background: linear-gradient(transparent 62%, #FFE28A 62%); padding: 0 10px }
 .step { position: absolute; right: 48px; top: 40px; font-family: Hand; font-size: 34px; color: #5B3FC4 }
 .phone { position: absolute; border-radius: 34px; background: #14201B; box-shadow: 0 18px 40px rgba(20,32,27,.25) }
@@ -193,13 +194,15 @@ async function renderSceneBg(scene, index) {
       if (dev === 'P') style = `left:${s.x}px;width:${s.w}px;top:${s.y + s.h + 30}px;text-align:center`
       else if (dev === 'G') style = `left:${sl.P.x}px;width:${sl.P.w}px;top:${sl.P.y + sl.P.h + 92}px;text-align:center`
       else if (right && devs.length > 1) style = `left:${s.x + s.w + 40}px;width:440px;top:${s.y + 30}px;text-align:left`
+      // Không đủ chỗ bên trái (bố cục 3 khung): đặt nhãn ngay trên máy.
+      else if (s.x - 480 < 10) style = `left:${s.x - 60}px;width:${s.w + 120}px;top:${s.y - 64}px;text-align:center`
       else style = `left:${s.x - 480}px;width:440px;top:${s.y + 30}px;text-align:right`
       frames += `<div class="label" style="${style}"><b>${esc(dev === 'G' ? '← ' + lab : lab)}</b></div>`
     }
   }
   return (await render(
     `bg-${scene.id}`,
-    `${paper}${brand}<div class="title"><span>${esc(scene.title)}</span></div><div class="step">${index}/9</div>${frames}`,
+    `${paper}${brand}<div class="title"${scene.title.length > 52 ? ' style="font-size:35px;top:42px"' : ''}><span>${esc(scene.title)}</span></div><div class="step">${index}/9</div>${frames}`,
   )).file
 }
 
@@ -398,6 +401,11 @@ async function buildScene(scene, index) {
   lines.push(`${last}format=yuv420p,setsar=1[bg0]`)
   last = '[bg0]'
   let n = 0
+  // Bản quay máy ảo (A/B) có thể lẫn khung vẽ dở khi máy thiếu RAM: thay bằng khung tốt liền trước.
+  for (const [dev, info] of Object.entries(tl.devices ?? {})) {
+    if (dev !== 'A' && dev !== 'B') continue
+    for (const c of info.chunks) if (existsSync(c.file) && c.file.endsWith('.mp4')) c.file = await cleanRec(c.file)
+  }
   for (const [dev, info] of Object.entries(tl.devices ?? {})) {
     const s = sl[dev]
     if (!s) continue
@@ -412,15 +420,15 @@ async function buildScene(scene, index) {
       const idx = add(['-itsoffset', f3(off), '-i', c.file])
       const id = n++
       lines.push(
-        `[${idx}:v]crop=iw:ih-ih*${CROP_TOP[dev]}/${sh}:0:ih*${CROP_TOP[dev]}/${sh},scale=${s.w}:${s.h}:flags=lanczos,setsar=1,fps=${FPS}[c${id}]`,
+        `[${idx}:v]${dev === 'G' ? 'crop=iw/2:ih/2:0:0,' : ''}crop=iw:ih-ih*${CROP_TOP[dev]}/${sh}:0:ih*${CROP_TOP[dev]}/${sh},scale=${s.w}:${s.h}:flags=lanczos,setsar=1,fps=${FPS}[c${id}]`,
       )
       lines.push(`${devLast}[c${id}]overlay=0:0:eof_action=repeat:repeatlast=1[o${id}]`)
       devLast = `[o${id}]`
     }
     for (const bl of blurs.filter((x) => x.dev === dev)) {
       const k = s.w / sw
-      const y = Math.max(0, Math.round((bl.rect.y - CROP_TOP[dev]) * k) - 30)
-      const h = Math.min(s.h - y, Math.round(bl.rect.h * k) + 60)
+      const y = Math.max(0, Math.round((bl.rect.y - CROP_TOP[dev]) * k) - 60) // rộng hơn phần tử: hộp thoại xê dịch khi có khách vào
+      const h = Math.min(s.h - y, Math.round(bl.rect.h * k) + 120)
       const id = n++
       lines.push(`${devLast}split[bs${id}][bt${id}]`)
       lines.push(`[bt${id}]crop=${s.w}:${h}:0:${y},boxblur=18:3[bb${id}]`)
