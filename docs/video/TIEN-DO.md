@@ -1,22 +1,23 @@
-# Đợt 19 — Tiến độ quay video giới thiệu (tạm dừng 2026-12-20, ~06:15)
+# Đợt 19 — Tiến độ quay video giới thiệu (cập nhật 2026-12-20, ~09:30)
 
-Tạm dừng theo yêu cầu (tắt máy). **Chưa có video thành phẩm**: `C:\DoAn\video-gioi-thieu\` chưa được tạo.
+**Lượt quay thứ hai đang dừng giữa chừng**: từ 09:14 Android Studio (người dùng mở lúc 08:43) chạy AVD `GiaSuViet` ở chế độ nhúng; máy ảo riêng `-memory 2048` của bộ quay không khởi động được ("Another emulator instance is running"), cảnh 02 đứt ở nhịp 5 khi máy ảo của Studio khởi động lại (09:20). Không tắt máy ảo/Studio của người dùng.
 Video, ảnh và tệp tạm nằm trong `tools/video/out/` (đã gitignore, không commit).
 
 ## 1. Cảnh đã có gì
 
 | Cảnh | Trạng thái | Tệp |
 |---|---|---|
-| 00 Mở đầu (thẻ giới thiệu, nhóm, GVHD) | Đã dựng (chỉ ảnh + lời) | `tools/video/out/edit/00-mo-dau.mp4`, `-khong-tieng.mp4` |
-| 01 Giao diện | Có bản tập, đã dựng thử (bộ quay cũ) | `out/rec/01-giao-dien/`, `out/edit/01-giao-dien.mp4` — **quay lại** ở lượt cuối |
-| 02 Tìm → đặt → thanh toán | Chỉ tập; lần cuối hỏng vì "quá nhiều lịch chờ" (dữ liệu tập dồn lại) | quay lại sau `--reset` |
-| 03 Phòng học 1-1 | **Đã quay thật** (12/12 nhịp, bộ quay gRPC, 05:31) — **chưa dựng** bản này | `out/rec/03-phong-hoc-1-1/{A,B}/*.mp4` + `out/timeline/03-phong-hoc-1-1.json`. `out/edit/03-…mp4` là bản dựng của lần TẬP cũ, bỏ |
-| 04 Lời giảng Whisper, "Em chưa hiểu", kiểm tra nhanh | Chưa xong: nhịp 0–8 chạy được, hỏng ở kiểm tra nhanh (mục 3) | quay lại |
-| 05 Bài ôn | Đã thử tay từng bước; chưa quay thật | — |
-| 06 Lớp nhóm, 07 Khách QR | **Chưa tập lần nào** | — |
-| 08 Trợ giảng AI | Tập chạy hết; câu đáp án tự chọn lời theo màn ("đã kiểm"/"chưa chắc") | quay lại |
-| 09 Tập trung, thẻ ôn | Quay + dựng bằng bộ quay gRPC (54 s), hình tốt | `out/rec/09-…`, `out/edit/09-tap-trung-the-on.mp4`; quay lại nếu cần widget (máy ảo khởi động lại mất widget đã ghim) |
-| 10 Kiểm thử + kết | Thẻ đã có; số test mobile cần cập nhật sau khi chạy đủ bộ | — |
+| 00 Mở đầu | Đã dựng (ảnh + lời) | `out/edit/00-mo-dau.mp4` |
+| 01 Giao diện | **Đã quay** (7/7, 09:0x, sau reset) | `out/rec/01-giao-dien/` |
+| 02 Tìm → đặt → thanh toán | **Chưa xong**: lần 1 hỏng vì API ở chế độ `--lan` trả URL cổng giả lập theo IP LAN, app chặn ("Đường dẫn thanh toán không an toàn"); lần 2 "quá nhiều lịch chờ"; lần 3 máy ảo bị Studio khởi động lại giữa cảnh | quay lại: `demo-local.sh --reset` **không** `--lan` |
+| 03 Phòng học 1-1 | Đã quay (12/12) | `out/rec/03-phong-hoc-1-1/` |
+| 04 Lời giảng, "Em chưa hiểu", kiểm tra nhanh | **Đã quay** (12/12). Kiểm tra nhanh bằng 3B (`--fast-quiz`): đổi model 12,8 s + soạn 20 s, lần đầu đạt | `out/rec/04-loi-giang-whisper/` |
+| 05 Bài ôn | **Đã quay** (7/7) | `out/rec/05-bai-on/` |
+| 06 Lớp nhóm | **Đã quay** (6/6, cô Lan + Gia Bảo) | `out/rec/06-lop-nhom/` |
+| 07 Khách QR | **Đã quay** (15/15) — khi dựng phải che khoá trình chiếu | `out/rec/07-khach-qr/` |
+| 08 Trợ giảng AI | **Đã quay** (11/11); chụp bài 7B mất 135 s (tua nhanh khi dựng), đáp án "chưa chắc" | `out/rec/08-tro-giang-ai/` |
+| 09 Tập trung, thẻ ôn | Bản gRPC cũ (54 s) dùng được; chưa quay lại kèm widget | `out/rec/09-…` |
+| 10 Kiểm thử + kết | Thẻ; cập nhật số test mobile | — |
 
 Lời thoại: `docs/video/loi-thoai.md` (~9:19), mp3 trong `out/tts/` (băm theo câu, sửa câu nào đọc lại câu đó).
 
@@ -45,14 +46,19 @@ FFMPEG="$LOCALAPPDATA\Microsoft\WinGet\Links\ffmpeg.exe" nohup node tools/video/
 5. **"Mất hình khá lâu"** trên máy học viên: logic app đúng (kết nối WebRTC thật sự rớt > 20 s, không phải do tắt camera); xảy ra sau khi dừng ngang một lần quay. Xử lý: rời lớp rồi vào lại trước khi quay.
 6. Tác tử: sau khi khởi động lại máy ảo, hai app có lúc không mở → `am start` lại. Sau `--reset` phải đăng nhập lại (rời lớp trước nếu đang ở phòng học).
 
+## 3b. Thêm trong lượt hai
+
+- **`--fast-quiz`** (commit 25dfe28): kiểm tra nhanh trong lớp dùng 3B khi bật cờ; mặc định vẫn 7B. Cảnh 04 thêm bước nạp sẵn 3B (`warmModel`) vì GPU 4 GB không giữ cả 7B lẫn 3B: không nạp trước thì 3B trả JSON hỏng hai lần + đổi model, app hết 150 s.
+- **Đạo diễn treo giữa nhịp**: phản hồi long-poll tới tác tử bị rớt khi máy thiếu RAM → lệnh mất, đạo diễn chờ mãi. Sửa: lệnh đã gửi mà quá 3 s chưa có `/done` thì gửi lại ở lần hỏi kế tiếp (đã xảy ra 1 lần ở cảnh 07, cảnh vẫn chạy tiếp).
+- **Máy ảo của Android Studio** đòi JWT: `emu-grpc.mjs` ghi khoá dạng JWK set, chờ máy ảo nạp vào `active.jwk`, header không có `typ`.
+- **Không dùng `--lan` khi quay cảnh thanh toán** (xem cảnh 02).
+
 ## 4. Làm tiếp theo thứ tự
 
-1. Bật máy ảo (lệnh mục 2), `demo-local.sh --reset --fast-review --short-focus --whisper-volume --no-build`, `demo-preflight.sh`, đăng nhập A = Minh Anh, B = thầy Huy (không quay màn đăng nhập).
-2. Vào lớp 1-1 (setup `toLobby` + bấm Vào lớp), quay **04** một lần.
-3. Đổi B = cô Lan, A = Gia Bảo: tập rồi quay **06**, **07** (lớp nhóm cùng lượt reset).
-4. Reset, quay **05**, rồi **01, 02, 08, 09** (Minh Anh); ghim widget trước 09.
-5. `node tools/video/edit.mjs` (cả bộ) → `review.mjs` từng cảnh: không lộ mật khẩu/khoá trình chiếu, phụ đề khớp, mỗi tệp < 300 MB.
-6. Chạy đủ `bash mobile/scripts/test.sh` + `flutter analyze`, cập nhật `TESTS` trong `scenes.mjs`, đọc lại lời cảnh 10, viết `docs/BAO-CAO-DOT-19.md`, ghi chú ROADMAP.
+1. Đóng máy ảo trong Android Studio (hoặc đóng Studio), bật máy ảo riêng (lệnh mục 2), `demo-local.sh --reset --fast-review --fast-quiz --short-focus --whisper-volume --no-build` (không `--lan`), đăng nhập A = Minh Anh, B = cô Lan.
+2. Quay **02**; ghim widget rồi quay lại **09** nếu muốn có widget.
+3. `node tools/video/edit.mjs` (cả bộ) → `review.mjs` từng cảnh: không lộ mật khẩu/khoá trình chiếu, phụ đề khớp, mỗi tệp < 300 MB.
+4. Chạy đủ `bash mobile/scripts/test.sh` + `flutter analyze`, cập nhật `TESTS` trong `scenes.mjs`, đọc lại lời cảnh 10, viết `docs/BAO-CAO-DOT-19.md`, ghi chú ROADMAP.
 
 ## 5. Lỗi thật đã sửa trong đợt (có test)
 

@@ -47,11 +47,13 @@ export function connect(serialPort = 5554) {
   const jwk = { ...publicKey.export({ format: 'jwk' }), kid, alg: 'ES256', use: 'sig' }
   // Máy ảo chạy với -grpc <cổng> không kèm jwks: không cần token (chỉ nghe 127.0.0.1).
   const jwkFile = info['grpc.jwks'] ? join(info['grpc.jwks'], `${kid}.jwk`) : null
-  if (jwkFile) writeFileSync(jwkFile, JSON.stringify(jwk))
+  // Máy ảo gộp mọi *.jwk (dạng JWK set) trong thư mục vào active.jwk; chỉ nhận token khi khoá đã có trong đó.
+  if (jwkFile) writeFileSync(jwkFile, JSON.stringify({ keys: [jwk] }))
+  const activeFile = info['grpc.jwk_active']
 
   const token = () => {
     const now = Math.floor(Date.now() / 1000)
-    const head = b64u(JSON.stringify({ alg: 'ES256', kid, typ: 'JWT' }))
+    const head = b64u(JSON.stringify({ alg: 'ES256', kid }))
     const body = b64u(JSON.stringify({ iss: 'android-studio', aud: ['android.emulation.control.EmulatorController'], iat: now, exp: now + 3600 }))
     const s = createSign('SHA256')
     s.update(`${head}.${body}`)
@@ -75,9 +77,21 @@ export function connect(serialPort = 5554) {
     if (jwkFile) m.set('authorization', `Bearer ${token()}`)
     return m
   }
+  /** Chờ máy ảo nạp khoá (tối đa 15 s). */
+  const ready = async () => {
+    if (!jwkFile || !activeFile) return
+    for (let i = 0; i < 60; i++) {
+      try {
+        if (readFileSync(activeFile, 'utf8').includes(kid)) return
+      } catch {}
+      await new Promise((r) => setTimeout(r, 250))
+    }
+    throw new Error('máy ảo chưa nạp khoá JWK sau 15 s')
+  }
   return {
     client,
     meta,
+    ready,
     close() {
       client.close()
       if (jwkFile) rmSync(jwkFile, { force: true })
@@ -91,7 +105,7 @@ if (process.argv[1]?.endsWith('emu-grpc.mjs')) {
   const secs = Number(process.argv[3] ?? 4)
   // Máy ảo cần vài trăm ms để thấy tệp JWK mới.
   const c = connect()
-  await new Promise((r) => setTimeout(r, 1500))
+  await c.ready()
   let n = 0
   let w = 0
   const call = c.client.streamScreenshot({ format: 'RGB888', width: 540, height: 1200, display }, c.meta())

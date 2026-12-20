@@ -307,7 +307,8 @@ export const scenes = [
     layout: 'two',
     devices: ['B', 'A'],
     labels: { B: 'Gia sư — thầy Huy', A: 'Học viên — Minh Anh' },
-    setup: [B('stopBreak')],
+    // Quay riêng sau --reset (prompt kiểm tra nhanh ngắn) hoặc ngay sau cảnh 03: cả hai cách đều vào lớp trước.
+    setup: [B('ensureInClass'), A('ensureInClass'), B('stopBreak')],
     beats: [
       {
         say: 'Vấn đề tiếp theo: học sinh hay lỡ mất một đoạn giảng, và thường ngại hỏi lại.',
@@ -357,6 +358,9 @@ export const scenes = [
         hold: 1.5,
       },
       {
+        // --fast-quiz: nạp 3B trước (vừa dùng 7B cho "Em chưa hiểu"); đoạn chờ này được tua nhanh khi dựng.
+        pre: [B('warmModel', { model: 'qwen2.5:3b-instruct' })],
+        wait: 'Nạp model nhanh 3B cho kiểm tra nhanh',
         say: 'Muốn biết cả lớp hiểu đến đâu, thầy mở Kiểm tra nhanh.',
         run: [A('tap', { target: tip('Đóng trợ giảng') }), B('tap', { target: tip('Công cụ lớp') })],
         show: B('locate', { target: t('Kiểm tra nhanh') }),
@@ -365,6 +369,8 @@ export const scenes = [
       {
         pre: [B('wait', { any: [tc('Câu 1/')], timeout: 400 }), A('wait', { any: [tc('Câu 1/')], timeout: 400 })], // 7B soạn câu hỏi mất tới ~100 s
         wait: 'AI cục bộ đang soạn câu hỏi từ lời giảng',
+        // Bản quay chạy demo-local.sh --fast-quiz (3B): 7B mất 98–150 s trên GPU 4 GB. Ghi rõ trên hình.
+        caption: 'Bản quay dùng model nhanh 3B (--fast-quiz); mặc định 7B chậm hơn',
         say: 'AI soạn câu trắc nghiệm từ chính lời giảng vừa rồi, hiện ngay trên máy học viên.',
         show: A('locate', { target: t('Từ lời giảng vừa rồi') }),
       },

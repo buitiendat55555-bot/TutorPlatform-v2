@@ -44,6 +44,7 @@ class Agent {
     this.queue = []
     this.waiter = null // { res, timer } của GET /cmd đang chờ
     this.pending = new Map() // id → { resolve, sentAt }
+    this.inflight = null // lệnh đã gửi, chưa có /done
     this.lastSeen = 0
     this.seq = 0
   }
@@ -53,6 +54,14 @@ class Agent {
       this.lastSeen = now()
       if (req.method === 'GET' && url.pathname === '/cmd') {
         if (this.waiter) this.flush(this.waiter.res, null)
+        // Tác tử làm từng lệnh một và chỉ hỏi lệnh mới khi đã xong lệnh cũ. Còn lệnh đã gửi mà chưa có /done
+        // nghĩa là phản hồi long-poll bị rớt (máy thiếu RAM) và tác tử chưa nhận: gửi lại, không thì đạo diễn chờ mãi.
+        // Chờ 3 s để /done tới muộn hơn lần hỏi kế tiếp không làm chạy lệnh hai lần.
+        const sent = this.inflight && this.pending.get(this.inflight.id)?.sentAt
+        if (sent && now() - sent > 3) {
+          log(`  ! máy ${this.name}: gửi lại lệnh ${this.inflight.id} (${this.inflight.op}) — lần gửi trước bị rớt`)
+          return this.flush(res, this.inflight)
+        }
         if (this.queue.length) return this.deliver(res)
         const timer = setTimeout(() => {
           if (this.waiter?.res === res) {
@@ -72,6 +81,7 @@ class Agent {
           const p = this.pending.get(r.id)
           if (!p) return
           this.pending.delete(r.id)
+          if (this.inflight?.id === r.id) this.inflight = null
           r.sentAt = p.sentAt
           r.doneAt = now()
           if (typeof r.actAt === 'number') r.actHost = p.sentAt + r.actAt / 1000
@@ -91,6 +101,7 @@ class Agent {
 
   deliver(res) {
     const cmd = this.queue.shift()
+    this.inflight = cmd
     this.pending.get(cmd.id).sentAt = now()
     this.flush(res, cmd)
   }
@@ -367,6 +378,25 @@ const macros = {
     await tap({ by: 'tooltip', value: 'Tắt camera' })
     return agentOp({ dev, op: 'idle', ms: 800 })
   },
+  async warmModel(dev, cmd) {
+    // Nạp sẵn model vào VRAM (như demo-preflight): GPU 4 GB không giữ được cả 7B lẫn 3B, đổi model giữa chừng
+    // dưới áp lực RAM mất 60–70 s và làm app gia sư hết 150 s chờ. Chỉ nạp, không sinh chữ (prompt rỗng).
+    const t0 = now()
+    const r = await fetch('http://localhost:11434/api/generate', {
+      method: 'POST',
+      body: JSON.stringify({ model: cmd.model, prompt: '', keep_alive: '30m' }),
+    })
+    await r.text()
+    log(`  nạp ${cmd.model}: ${(now() - t0).toFixed(1)} s`)
+    return agentOp({ dev, op: 'idle', ms: 200 })
+  },
+  async ensureInClass(dev, cmd = {}) {
+    // Đã ở phòng học (thấy tab Bảng trắng) thì thôi; chưa thì vào sảnh (tắt camera) rồi bấm Vào lớp. Làm trước khi quay.
+    if ((await agentOp({ dev, op: 'exists', target: { by: 'text', value: 'Bảng trắng' } })).exists) return { ok: true }
+    await macros.toLobby(dev, cmd)
+    await agentOp({ dev, op: 'tap', target: { by: 'buttonText', value: 'Vào lớp', last: true } })
+    return agentOp({ dev, op: 'wait', any: [{ by: 'text', value: 'Bảng trắng' }], timeout: 60 })
+  },
   async stopBreak(dev) {
     // Tắt đồng hồ giải lao (chu kỳ 1/1 cứ lặp, sẽ che cảnh sau) — làm trước khi quay.
     await agentOp({ dev, op: 'tap', target: tip('Công cụ lớp') })
@@ -603,7 +633,7 @@ class GrpcRecorder {
     if (!grpcConn) {
       const { connect } = await import('./emu-grpc.mjs')
       grpcConn = connect()
-      await sleep(1500)
+      await grpcConn.ready()
     }
     const [w, h] = GRPC_SIZE
     this.ff = spawn(process.env.FFMPEG ?? 'ffmpeg', [
