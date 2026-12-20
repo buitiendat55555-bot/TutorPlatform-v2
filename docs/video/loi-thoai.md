@@ -65,7 +65,7 @@
 | 8 | Học lâu dễ mất tập trung, nên thầy mở Công cụ lớp, chọn Đồng hồ giải lao. | gia sư bấm «Video»; học viên bấm «Video»; gia sư bấm «Công cụ lớp»; khoanh «Đồng hồ giải lao» (gia sư); → sau câu: gia sư bấm «Đồng hồ giải lao» |
 | 9 | Chọn một phút học, một phút nghỉ để thử nhanh, rồi bấm Bắt đầu. | gia sư bấm «1 / 1 · thử nhanh»; khoanh «Bắt đầu» (gia sư); → sau câu: gia sư bấm «Bắt đầu» |
 | 10 | Đồng hồ chạy đồng bộ trên hai máy. Hết giờ học, máy reo, rung và hiện bài tập cho mắt. | (trước) chờ «Đang học»; khoanh «Đang học» (học viên) |
-| 11 | Bài Nhìn xa: nhìn một vật cách sáu mét trong hai mươi giây. | (trước) chờ «Nhìn xa»; khoanh «Nhìn xa» (học viên) |
+| 11 | Bài Nhìn xa: nhìn một vật cách sáu mét trong hai mươi giây. | (trước) chờ «Nhìn xa»; (trước) học viên: recCut; khoanh «Nhìn xa» (học viên) |
 | 12 | Thầy cho cả lớp quay lại học. | học viên bấm «Quay lại lớp»; khoanh «Quay lại lớp» (gia sư); → sau câu: gia sư bấm «Quay lại lớp» |
 
 ## 04-loi-giang-whisper — Lời giảng thành chữ bằng Whisper, "Em chưa hiểu", kiểm tra nhanh (~0:58 lời đọc)
@@ -75,12 +75,12 @@
 | 1 | Vấn đề tiếp theo: học sinh hay lỡ mất một đoạn giảng, và thường ngại hỏi lại. |  |
 | 2 | Giọng giảng trong video là bản ghi mẫu đưa vào luồng ghi âm; phần chép thành chữ vẫn chạy thật qua Whisper trên máy chủ của lớp. |  |
 | 3 | Thầy Huy mở Công cụ lớp, chọn Ghi lời giảng. | gia sư bấm «Công cụ lớp»; khoanh «Ghi lời giảng» (gia sư); → sau câu: gia sư bấm «Ghi lời giảng» |
-| 4 | *(âm thanh mẫu: Các em chú ý nhé. Với phương trình bậc hai a x bình phương cộng b x cộng c bằng không, ta tính đen ta bằng b bình phương trừ bốn a c. Nếu đen ta lớn hơn không, phương trình có hai nghiệm phân biệt. Nếu đen ta bằng không, phương trình có nghiệm kép. Còn nếu đen ta nhỏ hơn không thì phương trình vô nghiệm. Vậy phương trình có nghiệm khi đen ta lớn hơn hoặc bằng không.)* | học viên bấm «Đã hiểu, vào học» |
+| 4 | *(âm thanh mẫu: Các em chú ý nhé. Với phương trình bậc hai a x bình phương cộng b x cộng c bằng không, ta tính đen ta bằng b bình phương trừ bốn a c. Nếu đen ta lớn hơn không, phương trình có hai nghiệm phân biệt. Nếu đen ta bằng không, phương trình có nghiệm kép. Còn nếu đen ta nhỏ hơn không thì phương trình vô nghiệm. Vậy phương trình có nghiệm khi đen ta lớn hơn hoặc bằng không.)* | học viên: tapIf |
 | 5 | Lời giảng hiện dần thành chữ trên máy học viên, ký hiệu toán được chuẩn hoá: Δ, số mũ hai. | (trước) chờ «Δ»; khoanh «Δ» (học viên) |
 | 6 | Ứng dụng chỉ giữ chữ, không lưu âm thanh. Thầy dừng ghi. | gia sư bấm «Công cụ lớp»; khoanh «Dừng ghi lời giảng» (gia sư); → sau câu: gia sư bấm «Dừng ghi lời giảng» |
 | 7 | Minh Anh chưa hiểu đoạn vừa giảng, nên bấm Em chưa hiểu. | khoanh «Em chưa hiểu» (học viên); → sau câu: học viên bấm «Em chưa hiểu» |
-| 8 | Trợ giảng đọc lời giảng gần nhất rồi giải thích lại từng bước, riêng cho em, cả lớp không bị gián đoạn. | (trước) chờ «Vậy»; khoanh «Trợ giảng · Buổi này» (học viên) |
-| 9 | Muốn biết cả lớp hiểu đến đâu, thầy mở Kiểm tra nhanh. | học viên bấm «Đóng trợ giảng»; gia sư bấm «Công cụ lớp»; khoanh «Kiểm tra nhanh» (gia sư); → sau câu: gia sư bấm «Kiểm tra nhanh» |
+| 8 | Trợ giảng đọc lời giảng gần nhất rồi giải thích lại từng bước, riêng cho em, cả lớp không bị gián đoạn. | (trước) chờ «Sao chép»; khoanh «Trợ giảng · Buổi này» (học viên) |
+| 9 | Muốn biết cả lớp hiểu đến đâu, thầy mở Kiểm tra nhanh. | (trước) gia sư: warmModel; học viên bấm «Đóng trợ giảng»; gia sư bấm «Công cụ lớp»; khoanh «Kiểm tra nhanh» (gia sư); → sau câu: gia sư bấm «Kiểm tra nhanh» |
 | 10 | AI soạn câu trắc nghiệm từ chính lời giảng vừa rồi, hiện ngay trên máy học viên. | (trước) chờ «Câu 1/»; (trước) chờ «Câu 1/»; khoanh «Từ lời giảng vừa rồi» (học viên) |
 | 11 | Minh Anh chọn đáp án. | khoanh «A» (học viên); → sau câu: học viên bấm «A» |
 | 12 | Thầy bấm Dừng. Điểm chấm ngay, bảng xếp hạng hiện trên cả hai máy. | khoanh «Dừng» (gia sư); → sau câu: gia sư bấm «Dừng» |
@@ -161,8 +161,8 @@
 | # | Lời thoại | Thao tác trên màn hình |
 |---|---|---|
 | 1 | Mỗi tính năng đều có kiểm thử tự động, chạy lại sau mỗi đợt sửa. | thẻ chữ `tests` |
-| 2 | Backend có 2182 kiểm thử đơn vị, 1149 kiểm thử tích hợp trên PostgreSQL thật, và 49 kiểm thử đánh giá AI. | thẻ chữ `tests` |
-| 3 | Ứng dụng di động có 1226 kiểm thử, web có 694. Toàn bộ kịch bản demo còn chạy tự động trên máy ảo Android. | thẻ chữ `tests` |
+| 2 | Backend có 2190 kiểm thử đơn vị, 1151 kiểm thử tích hợp trên PostgreSQL thật, và 49 kiểm thử đánh giá AI. | thẻ chữ `tests` |
+| 3 | Ứng dụng di động có 1235 kiểm thử, web có 694. Toàn bộ kịch bản demo còn chạy tự động trên máy ảo Android. | thẻ chữ `tests` |
 
 ## 11-ket — Gia Sư Việt (~0:13 lời đọc)
 
@@ -171,7 +171,7 @@
 | 1 | Tóm lại, Gia Sư Việt kết nối học viên với gia sư, quản lý lịch học và thanh toán an toàn, và đưa trợ giảng AI chạy cục bộ vào ngay trong buổi học. | thẻ chữ `end` |
 | 2 | Cảm ơn thầy cô và các bạn đã theo dõi. | thẻ chữ `end` |
 
-**Tổng lời đọc:** ~9:19 (chưa tính thời gian thao tác và chờ AI; phần chờ AI dài được tua nhanh khi dựng, có ghi thời gian thật).
+**Tổng lời đọc:** ~9:18 (chưa tính thời gian thao tác và chờ AI; phần chờ AI dài được tua nhanh khi dựng, có ghi thời gian thật).
 
 ## Âm thanh mẫu (chỉ ở chế độ quay video)
 

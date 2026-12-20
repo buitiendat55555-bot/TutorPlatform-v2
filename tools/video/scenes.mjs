@@ -38,10 +38,10 @@ export const ACCOUNTS = {
 
 /** Số kiểm thử mới nhất (Đợt 19, chạy trên máy dev) — điền theo kết quả thật trong BAO-CAO-DOT-19.md. */
 export const TESTS = {
-  unit: 2182,
-  integration: 1149,
+  unit: 2190,
+  integration: 1151,
   aiEval: 49,
-  mobile: 1226,
+  mobile: 1235,
   web: 694,
 }
 

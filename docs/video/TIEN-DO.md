@@ -16,8 +16,10 @@ Video, ảnh và tệp tạm nằm trong `tools/video/out/` (đã gitignore, kh�
 | 06 Lớp nhóm | **Đã quay** (6/6, cô Lan + Gia Bảo) | `out/rec/06-lop-nhom/` |
 | 07 Khách QR | **Đã quay** (15/15) — khi dựng phải che khoá trình chiếu | `out/rec/07-khach-qr/` |
 | 08 Trợ giảng AI | **Đã quay** (11/11); chụp bài 7B mất 135 s (tua nhanh khi dựng), đáp án "chưa chắc" | `out/rec/08-tro-giang-ai/` |
-| 09 Tập trung, thẻ ôn | Bản gRPC cũ (54 s) dùng được; chưa quay lại kèm widget | `out/rec/09-…` |
-| 10 Kiểm thử + kết | Thẻ; cập nhật số test mobile | — |
+| 09 Tập trung, thẻ ôn | Bản gRPC (54 s), đã dựng lại theo bố cục mới; chưa có widget | `out/edit/09-…` |
+| 10 Kiểm thử, 11 Kết | Đã dựng; số test: Unit 2190, Integration 1151, AiEval 49, mobile 1235 (đủ bộ 20/12, `flutter analyze` sạch), web 694 | `out/edit/10-…`, `11-…` |
+
+**Đã dựng mọi cảnh trừ 02** (`out/edit/*.mp4`, tự soát bằng `review.mjs`: khoá trình chiếu được che suốt lúc hộp thoại mở, khung hỏng đã bỏ). `edit.mjs` chỉ ghép thành phẩm khi đủ cảnh → còn thiếu 02. Độ dài hiện có ≈ 12,3 phút (chưa có 02), dài hơn mục tiêu 8 phút vì các đoạn chờ AI chỉ tua nhanh chứ không cắt hẳn.
 
 Lời thoại: `docs/video/loi-thoai.md` (~9:19), mp3 trong `out/tts/` (băm theo câu, sửa câu nào đọc lại câu đó).
 
