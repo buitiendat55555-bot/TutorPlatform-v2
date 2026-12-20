@@ -80,7 +80,23 @@ Hội đồng **tự cầm điện thoại** tham gia, không cần tài khoản
 Thời gian đo (Đợt 8): chế độ nhanh 3B và 7B — xem bảng ở `docs/BAO-CAO-DOT-8.md` mục 2.
 
 ## 5. Chụp bài tập + gợi ý từng bước — 2 phút
-**Bấm:** Trợ giảng → ô **Chụp bài tập** → chọn ảnh `ai/samples/homework/phuong-trinh-bac-hai.jpg` (chép sẵn vào điện thoại) → sửa đề nếu cần → gợi ý từng bước → "Xem đáp án".
+**Chọn sẵn bài (Đợt 20, đo trên stack demo, xem bảng dưới):** dùng **bài hình chữ nhật** — nhanh nhất mà vẫn ra nhãn **"đã kiểm"**.
+- Cách nhanh nhất (stack `--fast`, model 3B): Trợ giảng → **Chụp bài tập** → **"Hoặc gõ đề bài"** → gõ *"Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật."* → gợi ý từng bước → "Xem đáp án" (54 cm², **đã kiểm**, ~10–12 s).
+- Muốn khoe đọc ảnh: chọn ảnh `ai/samples/homework/hinh-chu-nhat.jpg` (chép sẵn vào điện thoại) → đọc đề ~26 s → gợi ý ~30 s (GPU 4 GB phải đổi model thị giác sang 3B) → "đã kiểm" 3/4 lần.
+- **Không dùng** ảnh `phuong-trinh-bac-hai.jpg` trước hội đồng: câu b "tổng hai nghiệm" máy không thế lại kiểm được nên luôn "chưa chắc" (7B mất ~145 s), và 3B còn ra sai (5/2 thay vì 7/2).
+
+| Bài (5 bài của kịch bản + 1 ảnh mới) | 3B `--fast` (thời gian gợi ý, nhãn) | 7B mặc định |
+|---|---|---|
+| **Gõ đề hình chữ nhật chu vi 30 cm** | **10–12 s, đã kiểm 4/4** (54 cm²) | 74–83 s, đã kiểm 2/2 |
+| Ảnh `hinh-chu-nhat.jpg` (mới) | đọc 25–27 s + gợi ý 29–36 s, đã kiểm 3/4 | — |
+| Gõ đề chuyển động (50/40 km/h, 9 giờ) | 15–18 s, đã kiểm 1/6 | **56–58 s, đã kiểm 2/2** |
+| Gõ đề x² − 5x + 6 = 0 | 12–15 s, chưa chắc 0/6 | 71–80 s, đã kiểm 2/2 |
+| Gõ đề gà chó (36 con, 100 chân) | 4 s, **sai** (24/12) | 76 s, đã kiểm 2/2 |
+| Ảnh `phuong-trinh-bac-hai.jpg` | đọc ~30 s + 31–33 s, chưa chắc, 3B sai | đọc 25–27 s + 118–122 s, chưa chắc |
+
+Số đo: `node infra/scripts/demo-homework-pick.mjs` (kết quả `docs/demo/chon-bai-chup-*.json`). Mỗi học viên có giới hạn 10 lần gọi AI/phút và hạn mức trong ngày: tập dượt nhiều thì `--reset` lại trước giờ bảo vệ.
+
+**Bấm (cũ, vẫn dùng được):** Trợ giảng → ô **Chụp bài tập** → chọn ảnh → sửa đề nếu cần → gợi ý từng bước → "Xem đáp án".
 Không có ảnh: bấm **"Hoặc gõ đề bài"**. Bài lời văn: gõ đề ở bước sửa đề (ví dụ bài chuyển động lớp 8). Nhãn **"đã kiểm"** chỉ hiện khi máy tính thế số kiểm lại khớp đề.
 **Nói:** "Model thị giác + model ngôn ngữ cục bộ; đáp số được kiểm bằng bộ giải C#, không tin mù model."
 

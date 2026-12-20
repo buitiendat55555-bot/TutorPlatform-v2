@@ -1,0 +1,129 @@
+{
+  "api": "http://localhost:5081",
+  "runs": 2,
+  "at": "2026-12-20T07:12:40.994Z",
+  "results": [
+    {
+      "id": "anh-pt-bac-hai",
+      "run": 1,
+      "note": "ảnh mẫu trong kịch bản (đọc ảnh + gợi ý)",
+      "readMs": 32361,
+      "problem": "Bài 3. Giải phương trình:\n$$2x^2 - 7x + 3 = 0$$\nb) Tính tổng hai nghiệm $x_1 + x_2$",
+      "status": 200,
+      "hintsMs": 32737,
+      "totalMs": 65098,
+      "checked": false,
+      "answer": "Các nghiệm của phương trình là $x_1 = 1$ và $x_2 = \\frac{3}{2}$. Tổng hai nghiệm là $x_1 + x_2 = \\frac{5}{2}$. Đáp án: $x_1 + x_2 = \\frac{5}{2}$.",
+      "steps": 6
+    },
+    {
+      "id": "pt-x2-5x-6",
+      "run": 1,
+      "note": "bài làm nóng của demo-preflight",
+      "problem": "Giải phương trình x^2 - 5x + 6 = 0",
+      "status": 200,
+      "hintsMs": 13362,
+      "totalMs": 13362,
+      "checked": false,
+      "answer": "Đáp án: 2 và 3. Thêm vào đó, tổng hai nghiệm là 5. Thêm nghiệm vào phương trình kiểm tra: $2^2 - 5*2 + 6 = 0$ và $3^2 - 5*3 + 6 = 0$ đều đúng.",
+      "steps": 4
+    },
+    {
+      "id": "chuyen-dong",
+      "run": 1,
+      "note": "bài lời văn chuyển động lớp 8 (kịch bản mục 5)",
+      "problem": "Một ô tô đi từ A đến B với vận tốc 50 km/h, lúc về đi với vận tốc 40 km/h. Tổng thời gian cả đi và về là 9 giờ. Tính quãng đường AB.",
+      "status": 200,
+      "hintsMs": 17197,
+      "totalMs": 17197,
+      "checked": false,
+      "answer": "Quãng đường AB = 200 km ✓",
+      "steps": 5
+    },
+    {
+      "id": "ga-cho",
+      "run": 1,
+      "note": "bài lời văn lớp 8",
+      "problem": "Vừa gà vừa chó có tất cả 36 con, đếm được 100 chân. Hỏi có bao nhiêu con gà, bao nhiêu con chó?",
+      "status": 200,
+      "hintsMs": 4311,
+      "totalMs": 4311,
+      "checked": false,
+      "answer": "Gà: 24, Chó: 12. Thêm vào đề kiểm tra lại bằng cách tính tổng số chân của 24 con gà và 12 con chó.",
+      "steps": 2
+    },
+    {
+      "id": "hcn-chu-vi",
+      "run": 1,
+      "note": "bài lời văn lớp 8",
+      "problem": "Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "status": 200,
+      "hintsMs": 11903,
+      "totalMs": 11903,
+      "checked": true,
+      "answer": "Diện tích hình chữ nhật = 54 cm²",
+      "steps": 4
+    },
+    {
+      "id": "anh-pt-bac-hai",
+      "run": 2,
+      "note": "ảnh mẫu trong kịch bản (đọc ảnh + gợi ý)",
+      "readMs": 27522,
+      "problem": "Bài 3. Giải phương trình:\n$$2x^2 - 7x + 3 = 0$$\nb) Tính tổng hai nghiệm $x_1 + x_2$",
+      "status": 200,
+      "hintsMs": 30609,
+      "totalMs": 58131,
+      "checked": false,
+      "answer": "Các nghiệm của phương trình là $x = \\frac{7 \\pm \\sqrt{41}}{4}$ và tổng hai nghiệm là $\\frac{7}{2}$. Thêm vào đó, bạn có thể kiểm tra kết quả bằng cách thế nghiệm vào phương trình ban đầu.",
+      "steps": 5
+    },
+    {
+      "id": "pt-x2-5x-6",
+      "run": 2,
+      "note": "bài làm nóng của demo-preflight",
+      "problem": "Giải phương trình x^2 - 5x + 6 = 0",
+      "status": 200,
+      "hintsMs": 14716,
+      "totalMs": 14716,
+      "checked": false,
+      "answer": "Tổng hai nghiệm là 5. Thật vậy, $2 + 3 = 5$.",
+      "steps": 4
+    },
+    {
+      "id": "chuyen-dong",
+      "run": 2,
+      "note": "bài lời văn chuyển động lớp 8 (kịch bản mục 5)",
+      "problem": "Một ô tô đi từ A đến B với vận tốc 50 km/h, lúc về đi với vận tốc 40 km/h. Tổng thời gian cả đi và về là 9 giờ. Tính quãng đường AB.",
+      "status": 200,
+      "hintsMs": 17262,
+      "totalMs": 17262,
+      "checked": false,
+      "answer": "Quãng đường AB = 200 km ✓",
+      "steps": 5
+    },
+    {
+      "id": "ga-cho",
+      "run": 2,
+      "note": "bài lời văn lớp 8",
+      "problem": "Vừa gà vừa chó có tất cả 36 con, đếm được 100 chân. Hỏi có bao nhiêu con gà, bao nhiêu con chó?",
+      "status": 200,
+      "hintsMs": 3628,
+      "totalMs": 3628,
+      "checked": false,
+      "answer": "Giải phương trình và trả lời số con gà và chó. Bạn sẽ kiểm tra đáp án của mình vào đề bài.",
+      "steps": 2
+    },
+    {
+      "id": "hcn-chu-vi",
+      "run": 2,
+      "note": "bài lời văn lớp 8",
+      "problem": "Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "status": 429,
+      "hintsMs": 11,
+      "totalMs": 11,
+      "checked": null,
+      "answer": "ai.rate_limited",
+      "steps": 0
+    }
+  ]
+}

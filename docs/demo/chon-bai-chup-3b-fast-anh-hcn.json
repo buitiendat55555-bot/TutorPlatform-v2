@@ -1,0 +1,59 @@
+{
+  "api": "http://localhost:5081",
+  "runs": 4,
+  "at": "2026-12-20T07:22:07.884Z",
+  "results": [
+    {
+      "id": "anh-hinh-chu-nhat",
+      "run": 1,
+      "note": "Đợt 20: ảnh đề bài hình chữ nhật (bài lời văn máy thế lại kiểm được)",
+      "readMs": 27336,
+      "problem": "Bài 4. Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "status": 200,
+      "hintsMs": 29132,
+      "totalMs": 56468,
+      "checked": true,
+      "answer": "Diện tích hình chữ nhật là 54 cm²",
+      "steps": 4
+    },
+    {
+      "id": "anh-hinh-chu-nhat",
+      "run": 2,
+      "note": "Đợt 20: ảnh đề bài hình chữ nhật (bài lời văn máy thế lại kiểm được)",
+      "readMs": 27154,
+      "problem": "Bài 4. Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "status": 200,
+      "hintsMs": 30077,
+      "totalMs": 57231,
+      "checked": true,
+      "answer": "Diện tích hình chữ nhật là 54 cm²",
+      "steps": 4
+    },
+    {
+      "id": "anh-hinh-chu-nhat",
+      "run": 3,
+      "note": "Đợt 20: ảnh đề bài hình chữ nhật (bài lời văn máy thế lại kiểm được)",
+      "readMs": 25173,
+      "problem": "Bài 4. Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "status": 200,
+      "hintsMs": 30111,
+      "totalMs": 55284,
+      "checked": true,
+      "answer": "Diện tích hình chữ nhật là 54 cm². Thêm vào đó, kiểm tra: (6 + 9) * 2 = 30 ✓; 9 = 6 + 3 ✓",
+      "steps": 4
+    },
+    {
+      "id": "anh-hinh-chu-nhat",
+      "run": 4,
+      "note": "Đợt 20: ảnh đề bài hình chữ nhật (bài lời văn máy thế lại kiểm được)",
+      "readMs": 25885,
+      "problem": "Bài 4. Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "status": 200,
+      "hintsMs": 35482,
+      "totalMs": 61367,
+      "checked": false,
+      "answer": "Diện tích hình chữ nhật là 54 cm²",
+      "steps": 4
+    }
+  ]
+}
