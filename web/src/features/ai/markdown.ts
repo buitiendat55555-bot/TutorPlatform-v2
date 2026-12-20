@@ -111,7 +111,7 @@ export function parseInline(text: string): Inline[] {
   let last = 0
   for (const m of text.matchAll(TOKEN)) {
     const at = m.index
-    if (at > last) pushText(out, text.slice(last, at))
+    if (at > last) pushText(out, prettyTimes(text.slice(last, at)))
     if (m[1]) out.push({ kind: 'code', text: m[1].slice(1, -1) })
     else if (m[2]) out.push({ kind: 'strong', children: parseInline(m[2].slice(2, -2)) })
     else if (m[3]) out.push({ kind: 'cite', index: Number(m[4]) })
@@ -119,8 +119,22 @@ export function parseInline(text: string): Inline[] {
     else out.push({ kind: 'math', tex: (m[6] ?? m[7]!).trim() })
     last = at + m[0].length
   }
-  if (last < text.length) pushText(out, text.slice(last))
+  if (last < text.length) pushText(out, prettyTimes(text.slice(last)))
   return out
+}
+
+/**
+ * Đợt 21: phép nhân viết kiểu lập trình (`(x + y) * 2`) hiện thành `×`, giống app (`prettyMath`). Chỉ đổi lúc hiển
+ * thị, câu trả lời gốc giữ nguyên. Có cách hai bên: vế trái chữ/số/ngoặc đóng/số mũ, vế phải chữ/số/ngoặc mở/dấu
+ * trừ/căn. Viết liền chỉ khi vế trái là số hoặc ngoặc đóng (`2*3`, `(a+b)*(a-b)`). `**`, `*` đầu dòng, URL, mã và
+ * công thức LaTeX giữ nguyên (URL/mã/công thức không đi qua hàm này).
+ */
+const TIMES_SPACED = /([\p{L}\d)\]⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]) +\*(?!\*) +(?=[\p{L}\d([√\-−])/gu
+const TIMES_TIGHT = /([\d)\]⁰¹²³⁴⁵⁶⁷⁸⁹])(?<!\*)\*(?!\*)(?=[\p{L}\d([√])/gu
+
+export function prettyTimes(text: string): string {
+  if (!text.includes('*')) return text
+  return text.replace(TIMES_SPACED, '$1 × ').replace(TIMES_TIGHT, '$1×')
 }
 
 /** Gộp chữ liền kề (URL nằm giữa câu ⇒ một node chữ duy nhất). */

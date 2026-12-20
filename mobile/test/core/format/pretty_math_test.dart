@@ -64,5 +64,41 @@ void main() {
       );
       expect(prettyMath(r'giá $5 và x^2'), r'giá $5 và x²');
     });
+
+    test('Đợt 21: dấu * làm phép nhân hiện thành ×, chỉ lúc hiển thị', () {
+      expect(
+        prettyMath('Điều kiện: (x + y) * 2 = 30'),
+        'Điều kiện: (x$_n+${_n}y)$_n×${_n}2$_n=${_n}30',
+      );
+      expect(
+        prettyMath('Diện tích 6 * 9 = 54'),
+        'Diện tích 6$_n×${_n}9$_n=${_n}54',
+      );
+      expect(prettyMath('a * b'), 'a$_n×${_n}b');
+      expect(prettyMath('x² * 3'), 'x²$_n×${_n}3');
+      expect(prettyMath('2 * -3'), '2$_n×$_n-3');
+      // Viết liền: vế trái là số hoặc ngoặc đóng.
+      expect(
+        prettyMath('2*3 và 3*x và (a+b)*(a-b)'),
+        '2×3 và 3×x và (a+b)×(a-b)',
+      );
+      // Đoạn LaTeX giữ nguyên.
+      expect(prettyMath(r'$2 * 3$'), r'$2 * 3$');
+    });
+
+    test('Đợt 21: dấu * không phải phép nhân giữ nguyên', () {
+      const unchanged = [
+        '* gạch đầu dòng',
+        '**in đậm**',
+        'a**b',
+        'Lưu ý *',
+        'mật khẩu a*b',
+        'ghi chú (*) ở dưới',
+        '5 ** 2',
+      ];
+      for (final s in unchanged) {
+        expect(prettyMath(s), s, reason: s);
+      }
+    });
   });
 }

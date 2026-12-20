@@ -151,5 +151,22 @@ void main() {
       expect(t.data, isNot(contains('^')));
       expect(t.maxLines, 1);
     });
+
+    testWidgets(
+      'Đợt 21: gợi ý có (x + y) * 2 ⇒ hiện ×, giữ in đậm, gạch đầu dòng',
+      (tester) async {
+        const hint =
+            '**Lập phương trình:** chu vi là (x + y) * 2 = 30.\n'
+            '* Diện tích bằng 6 * 9.';
+        await tester.pumpWidget(_host(const MarkdownText(text: hint)));
+
+        final text = _visible(tester);
+        expect(text, contains('Lập phương trình:'));
+        expect(text, isNot(contains('**')));
+        expect(text, contains('(x\u00A0+\u00A0y)\u00A0×\u00A02'));
+        expect(text, contains('6\u00A0×\u00A09'));
+        expect(text, isNot(contains(' * ')));
+      },
+    );
   });
 }
