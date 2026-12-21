@@ -106,10 +106,14 @@ export function useAssistantStream(options: { onRejected?: (error: unknown) => v
   }, [flush])
 
   const refresh = useCallback(
-    (conversationId: string) => {
+    async (conversationId: string) => {
       void queryClient.invalidateQueries({ queryKey: aiKeys.conversations() })
       void queryClient.invalidateQueries({ queryKey: aiKeys.status() })
-      return queryClient.invalidateQueries({ queryKey: aiKeys.messages(conversationId) })
+      const queryKey = aiKeys.messages(conversationId)
+      // Lần tải lịch sử ĐẦU TIÊN còn dở thì `invalidateQueries` dùng lại nó (chưa có dữ liệu để
+      // thay) ⇒ cache giữ bản đọc trước khi có câu hỏi và coi là mới. Huỷ nó rồi mới tải lại.
+      await queryClient.cancelQueries({ queryKey })
+      await queryClient.invalidateQueries({ queryKey })
     },
     [queryClient],
   )
