@@ -358,6 +358,13 @@ abstract final class AppIcons {
     matchTextDirection: true,
   );
 
+  static const IconData camera = IconData(
+    0xe10e,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
   static const IconData cameraRotate = IconData(
     0xe7a4,
     fontFamily: _family,
@@ -367,6 +374,20 @@ abstract final class AppIcons {
 
   static const IconData speakerHigh = IconData(
     0xe44a,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData speakerSlash = IconData(
+    0xe45a,
+    fontFamily: _family,
+    fontPackage: _package,
+    matchTextDirection: true,
+  );
+
+  static const IconData waveform = IconData(
+    0xe802,
     fontFamily: _family,
     fontPackage: _package,
     matchTextDirection: true,
@@ -594,5 +615,267 @@ abstract final class AppIcons {
     fontFamily: _family,
     fontPackage: _package,
     matchTextDirection: true,
+  );
+
+  static const IconData hand = IconData(
+    0xe298,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData caretDown = IconData(
+    0xe136,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  /// Lớp học nhóm (Đợt 3).
+  static const IconData qrCode = IconData(
+    0xe3e6,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData usersThree = IconData(
+    0xe68e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData handPalm = IconData(
+    0xe57e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData coffee = IconData(
+    0xe1c2,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData moon = IconData(
+    0xe330,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData sun = IconData(
+    0xe472,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData circleHalf = IconData(
+    0xe18c,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData thumbsUp = IconData(
+    0xe48e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData eyes = IconData(
+    0xee5c,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  // Đợt 11: icon môn học, lối tắt và bản tô đặc cho thanh điều hướng.
+
+  static const IconData atom = IconData(
+    0xe5e4,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData flask = IconData(
+    0xe79e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData translate = IconData(
+    0xe4a2,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData penNib = IconData(
+    0xe3ac,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData mathOperations = IconData(
+    0xe31e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData plant = IconData(
+    0xebae,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData leaf = IconData(
+    0xe2da,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData dna = IconData(
+    0xe924,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData globeHemisphereEast = IconData(
+    0xe28a,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData musicNotes = IconData(
+    0xe340,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData code = IconData(
+    0xe1bc,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData tree = IconData(
+    0xe6da,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData scroll = IconData(
+    0xeb7a,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData exam = IconData(
+    0xe742,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData sealCheck = IconData(
+    0xe606,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData arrowRight = IconData(
+    0xe06c,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData fire = IconData(
+    0xe242,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData calculator = IconData(
+    0xe538,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData house = IconData(
+    0xe2c2,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData compassFill = IconData(
+    0xe1c8,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData calendarBlankFill = IconData(
+    0xe10a,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData chatCircleText = IconData(
+    0xe16e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData heart = IconData(
+    0xe2a8,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData heartFill = IconData(
+    0xe2a8,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  /// Bình chọn nhanh (Đợt 17).
+  static const IconData chartBarHorizontal = IconData(
+    0xe152,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData projectorScreen = IconData(
+    0xe658,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  static const IconData chatCircleFill = IconData(
+    0xe168,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData walletFill = IconData(
+    0xe68a,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData userCircleFill = IconData(
+    0xe4c4,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData chalkboardTeacherFill = IconData(
+    0xe600,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData sparkleFill = IconData(
+    0xe6a2,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
+  );
+
+  static const IconData fireFill = IconData(
+    0xe242,
+    fontFamily: 'PhosphorFill',
+    fontPackage: _package,
   );
 }

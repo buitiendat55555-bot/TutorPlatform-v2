@@ -47,7 +47,8 @@ public sealed record GenerationPlan<T>(
     string PromptId,
     string UserMessage,
     StructuredSpec<T> Spec,
-    Func<T, T>? Normalize = null
+    Func<T, T>? Normalize = null,
+    string? ModelId = null
 )
     where T : class;
 
@@ -114,7 +115,8 @@ public sealed class StudyContentService(
                 new ChatMessage(ChatRole.User, plan.UserMessage),
             ],
             plan.Spec,
-            cancellationToken
+            cancellationToken,
+            plan.ModelId
         );
 
         if (generated.IsFailure)
@@ -138,7 +140,7 @@ public sealed class StudyContentService(
             plan.Title,
             StudyItemMapper.Serialize(value),
             prompt.Label,
-            settings.ChatModel,
+            plan.ModelId ?? settings.ChatModel,
             time.GetUtcNow()
         );
         db.Add(item);

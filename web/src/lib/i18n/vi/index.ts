@@ -15,6 +15,7 @@ import { coupons } from './coupons'
 import { design } from './design'
 import { errors } from './errors'
 import { gamification } from './gamification'
+import { guest } from './guest'
 import { legal } from './legal'
 import { notifications } from './notifications'
 import { publicPages } from './public'
@@ -47,6 +48,7 @@ export const strings = {
   coupons,
   blog,
   quizBattle,
+  guest,
 } as const
 
 /** Thay `{ten}` trong mẫu câu bằng giá trị tương ứng; biến thiếu giữ nguyên. */

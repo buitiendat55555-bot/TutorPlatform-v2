@@ -80,6 +80,10 @@ public class AiSpeechTests(ApiFactory factory) : AiTestBase(factory)
         json.GetProperty("durationMs").GetInt64().ShouldBe(3000);
         Factory.FakeAi.SpeechCalls.ShouldBe(1);
         Factory.FakeAi.LastSpeechBytes.ShouldBe(96_000);
+        // Đợt 15: câu hỏi bằng giọng nói có câu mồi thuật ngữ (không biết môn ⇒ thuật ngữ Toán).
+        Factory.FakeAi.LastSpeechPrompt.ShouldBe(
+            TutorPlatform.Application.Ai.Speech.WhisperPrompts.ForQuestion()
+        );
         (await QuotaAsync(student.Id)).TranscribeRemaining.ShouldBe(
             (await QuotaAsync(student.Id)).TranscribeLimit - 1
         );

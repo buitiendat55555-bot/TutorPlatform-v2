@@ -16,7 +16,8 @@ mkdir -p "$repo_root/ai/eval/results"
 
 env_args=(-e "AI__Endpoint=${AI__Endpoint:-http://host.docker.internal:11434}" -e RUN_AI_TESTS=1 -e EVAL_PROGRESS=/results/progress.log)
 for name in AI__ChatModel AI__EmbeddingModel AI__EmbeddingDimensions AI__Temperature AI__Rag__MaxDistance AI__Rag__TopK \
-  AI__Rag__Hybrid AI__Rag__MaxContextChars AI__Rag__ChunkChars AI__Rag__OverlapChars EVAL_TAG EVAL_ONLY EVAL_FILTER EVAL_CASES; do
+  AI__Rag__Hybrid AI__Rag__MaxContextChars AI__Rag__ChunkChars AI__Rag__OverlapChars EVAL_TAG EVAL_ONLY EVAL_FILTER EVAL_CASES \
+  AI__Speech__Threads EVAL_WER_CONFIGS QUIZ_QUALITY_MODE QUIZ_RUNS; do
   if [[ -n "${!name:-}" ]]; then
     env_args+=(-e "$name=${!name}")
   fi

@@ -39,6 +39,7 @@ export const gamification = {
       AssignmentGraded: 'Bài tập được chấm',
       QuizBattlePlayed: 'Chơi hết một trận Đấu trí',
       QuizBattleWon: 'Thắng trận Đấu trí',
+      FocusCompleted: 'Hoàn thành phiên tập trung',
     },
     kindFallback: 'Cộng điểm',
   },

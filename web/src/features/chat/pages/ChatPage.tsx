@@ -64,7 +64,7 @@ export function ChatPage() {
           conversationId ? 'hidden' : 'flex',
         )}
       >
-        <h1 className="px-4 pt-5 pb-3 text-2xl font-semibold text-foreground">{t.title}</h1>
+        <h1 className="px-4 pt-5 pb-3 text-2xl font-extrabold text-foreground">{t.title}</h1>
         {conversations.isPending ? (
           <ListSkeleton />
         ) : conversations.isError ? (
@@ -123,7 +123,7 @@ export function ChatPage() {
           <div className="hidden h-full flex-col items-center justify-center gap-5 px-12 text-center md:flex">
             <NotesExchangeIllustration />
             <div className="flex flex-col gap-2">
-              <h2 className="text-2xl font-semibold">{t.pickTitle}</h2>
+              <h2 className="text-2xl font-extrabold">{t.pickTitle}</h2>
               <p className="max-w-[44ch] text-muted-foreground">{t.pickBody}</p>
             </div>
           </div>

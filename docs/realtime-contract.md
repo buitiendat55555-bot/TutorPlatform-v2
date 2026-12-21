@@ -142,7 +142,12 @@ ghi nhớ **kết nối này** đang ở phòng nào; mọi phương thức khá
 | `UndoStroke` | `sessionId: Guid`, `strokeId: string` | — | Gỡ nét (của bất kỳ ai — bảng dùng chung); kết nối khác nhận `StrokeUndone` |
 | `ClearBoard` | `sessionId: Guid` | — | Lưu ảnh chụp `Cleared` (nếu bảng có nét) rồi xoá sạch; kết nối khác nhận `BoardCleared` |
 | `SaveSnapshot` | `sessionId: Guid` | `WhiteboardSnapshotDto` | Lưu ảnh chụp `Manual` trạng thái hiện tại; bảng chưa đổi từ lần lưu gần nhất ⇒ trả ảnh chụp gần nhất, không ghi CSDL |
-| `SendSignal` | `sessionId: Guid`, `signal: SignalRequest` | — | Chuyển tín hiệu WebRTC **chỉ tới các kết nối của đối phương** đang trong phòng (đối phương chưa vào ⇒ không gửi tới ai) |
+| `SetBreakTimer` | `sessionId: Guid`, `{ studyMinutes: 1..120, breakMinutes: 1..60 }` | `BreakTimerDto` | **Chỉ gia sư** (`classroom.tutor_only`). Đặt/đặt lại đồng hồ giải lao, chu kỳ bắt đầu lại từ "học" ngay lúc gọi; mọi kết nối nhận `BreakTimerChanged`. Trạng thái chỉ trong bộ nhớ, `JoinSession` trả trong `breakTimer`. ≤ 2 lần/giây |
+| `StopBreakTimer` | `sessionId: Guid` | `BreakTimerDto` (`running = false`) | Chỉ gia sư; dừng đồng hồ, mọi kết nối nhận `BreakTimerChanged` |
+| `SendReaction` | `sessionId: Guid`, `kind: string` | — | Thả cảm xúc nhanh; học viên gửi mọi loại, gia sư chỉ `lower_hand` (`classroom.reaction_not_allowed`). ≤ 3 lần/giây (`classroom.rate_limited`); kết nối khác nhận `ReactionReceived` |
+| `LowerHandOf` | `sessionId: Guid`, `studentId: Guid` | — | Lớp học nhóm (Đợt 3): gia sư hạ tay **một** học viên; kết nối khác nhận `ReactionReceived` kind `lower_hand` + `targetUserId`. Học viên gọi ⇒ `classroom.reaction_not_allowed` |
+| `SetLectureRecording` | `sessionId: Guid`, `recording: bool` | `{ sessionId, recording }` | **Chỉ gia sư** (`classroom.lecture_tutor_only`). Bật/tắt ghi lời giảng; mọi kết nối nhận `LectureRecordingChanged`. Khúc âm thanh tải qua REST `POST /api/classroom/sessions/{id}/lecture/chunks` (WAV 16 kHz mono ≤ 30 s, ≤ 1 khúc/3 s), đọc lại qua `GET …/lecture` |
+| `SendSignal` | `sessionId: Guid`, `signal: SignalRequest` | — | Chuyển tín hiệu WebRTC **chỉ giữa các kết nối giữ video**. Lớp nhóm (Đợt 3, mesh): `signal.toUserId` ⇒ chỉ tới kết nối giữ video của người đó (người ngoài phòng/chính mình ⇒ không ai nhận); bỏ trống ⇒ tới mọi người khác như 1-1. Đổi thiết bị ở lớp nhóm: máy bị thay nhận `hangup(displaced)` từ từng người: mỗi người một kết nối giữ video = kết nối vào phòng gần nhất. Tín hiệu từ thiết bị cũ của cùng người bị bỏ (không lỗi); đối phương chưa vào ⇒ không gửi tới ai. Đổi thiết bị giữ video (vào thêm máy, hoặc máy giữ video rời khi còn máy khác) ⇒ server gửi `SignalReceived(hangup)` "từ" người đổi tới đối phương, `hangup` "từ" đối phương tới máy bị thay, và khi video trả về máy cũ thì gửi thêm `PeerJoined` cho đối phương để họ gọi lại (2026-11-28) |
 
 ```ts
 type StrokeDto = {
@@ -178,6 +183,10 @@ theo `stroke.id`.
 | `StrokeUndone` | `{ sessionId: Guid, userId: Guid, strokeId: string }` |
 | `BoardCleared` | `{ sessionId: Guid, userId: Guid }` |
 | `SignalReceived` | `{ sessionId: Guid, fromUserId: Guid, type: "offer" \| "answer" \| "ice" \| "hangup", payload: unknown \| null }` |
+| `BreakTimerChanged` | `BreakTimerDto { sessionId, running: bool, studyMinutes: int, breakMinutes: int, startedAt: DateTimeOffset \| null, setByUserId: Guid \| null, serverNow: DateTimeOffset }` — tới **mọi** kết nối trong phòng (kể cả người gọi). Client tự tính pha: `elapsed = (giờ máy + (serverNow − giờ máy lúc nhận)) − startedAt`; chu kỳ = học + nghỉ, bắt đầu bằng học (2026-11-28) |
+| `ReactionReceived` | `{ sessionId, fromUserId, kind: "understood" | "slow_down" | "raise_hand" | "lower_hand", at, targetUserId? }` — tới các kết nối khác trong phòng (2026-11-28); `targetUserId` = học viên bị gia sư hạ tay ở lớp nhóm (Đợt 3)\| "slow_down" \| "raise_hand" \| "lower_hand", at }` — tới các kết nối khác trong phòng (2026-11-28) |
+| `LectureRecordingChanged` | `{ sessionId, recording: bool }` — gia sư bật/tắt ghi lời giảng, tới mọi kết nối; `JoinSession` trả `lectureRecording` (Đợt 2) |
+| `LectureSegmentAdded` | `{ id, sessionId, startedAt, endedAt, text }` — đoạn lời giảng vừa chép xong bằng Whisper cục bộ (phát sau khi lưu CSDL) |
 
 ### Mã lỗi
 
@@ -215,6 +224,55 @@ thay đổi chưa lưu. Trạng thái trực tiếp chỉ nằm trong bộ nhớ
 payload. Web dùng *perfect negotiation* (học viên `polite`, gia sư `impolite`) nên **cả hai bên** có thể gửi offer
 (không chỉ người vào sau); tín hiệu được xử lý tuần tự theo thứ tự nhận. Bên không có camera/micro vẫn thêm
 transceiver `recvonly` để nhận video đối phương.
+
+### Kiểm tra nhanh trong lớp (Đợt 4)
+
+- **Bắt đầu (REST):** `POST /api/classroom/sessions/{id}/live-quiz` — chỉ gia sư, trong cửa sổ giờ. AI cục bộ soạn **3 câu** từ
+  lời giảng 10 phút gần nhất (`source: "lecture"`), chưa có thì từ tài liệu + bảng trắng + lời giảng cả buổi (`"materials"`);
+  không có gì ⇒ 400 `classroom.live_quiz_no_source`; đang soạn/đang chạy ⇒ 409 `classroom.live_quiz_active`. Trả `LiveQuizDto`
+  **kèm đáp án** (chỉ gia sư); cả phòng nhận `LiveQuizStarted` **không** kèm đáp án. Quiz được lưu thành học liệu của gia sư.
+- **Lịch cố định** (client tự tính từ `startsAt` + `serverNow`): đếm ngược 5 s ⇒ mỗi câu 20 s trả lời + 6 s xem đáp án;
+  `questions[i].opensAt/closesAt` có sẵn. `endsAt` sớm hơn nếu gia sư dừng.
+- **Hub:** `AnswerLiveQuiz(sessionId, quizId, questionIndex, choice)` (học viên, 1 lần/câu, trong `[opensAt, closesAt)`) ⇒
+  `{ correct, points, totalScore }` — điểm theo luật Quiz Battle (đúng 100 + thưởng tốc độ ≤ 50); cả phòng nhận
+  `LiveQuizScoresChanged { leaderboard[{userId,name,score,correctCount,rank}], answeredCounts[] }`.
+  `GetLiveQuiz(sessionId)` ⇒ trạng thái gần nhất (giữ 30 phút) hoặc `null`; đáp án + giải thích chỉ có ở câu **đã đóng**.
+  `StopLiveQuiz(sessionId)` (gia sư) ⇒ cả phòng nhận `LiveQuizEnded { quizId, endedAt }`.
+- Mã lỗi: `classroom.live_quiz_tutor_only`, `live_quiz_students_only`, `live_quiz_not_found`, `live_quiz_not_open`,
+  `live_quiz_already_answered`, `live_quiz_invalid_choice`. Trạng thái chỉ trong bộ nhớ (khởi động lại API thì mất).
+
+### Khách vào lớp bằng mã QR (Đợt 16, ADR 0028) — `/hubs/classroom-guest?guest=<token>`
+
+- **REST (gia sư của buổi, trong cửa sổ giờ):** `POST|GET|DELETE /api/classroom/sessions/{id}/guest-invite`.
+  - `POST {minutes?, maxGuests?}` trả `{code, joinPath, joinUrl, expiresAt, maxGuests, guests[]}`.
+  - Học viên gọi thì nhận 403 `classroom.guest_tutor_only`; người ngoài nhận 404.
+- **REST ẩn danh:** `POST /api/classroom/guest/join {code, name}` trả `{token, guestId, name, sessionId, title, subjectName, tutorName, expiresAt}`.
+  - Mã sai, hết hạn hay đã thu hồi: 404 `classroom.guest_invite_not_found`.
+  - Đủ khách: 409 `classroom.guest_invite_full`.
+  - Tên hoặc mã sai dạng: 400. Quá nhanh: 429.
+- **Hub khách — phương thức:**
+  - `Join()` trả thông tin lớp và `liveQuiz`.
+  - `GetLiveQuiz()`.
+  - `SendReaction(kind)`, với `kind` là `understood` hoặc `slow_down`. Phòng học nhận `GuestReactionReceived {guestId, name, kind, at}`.
+  - `AnswerLiveQuiz(quizId, questionIndex, choice)`. Phòng học nhận `LiveQuizScoresChanged`, khách nhận `GuestLiveQuizScoresChanged`.
+- **Hub khách — sự kiện:** `GuestLiveQuizStarted`, `GuestLiveQuizScoresChanged`, `GuestLiveQuizEnded`, `GuestSessionEnded`.
+  - Token sai hoặc hết hạn: server cắt kết nối, hoặc lời gọi lỗi `classroom.guest_unauthorized`.
+
+### Hỏi đáp ẩn danh + máy chiếu (Đợt 17)
+
+- **Phòng học — phương thức:** `AskQuestion(sessionId, text)` (học viên; gia sư ⇒ `classroom.qna_students_only`), `LikeQuestion(sessionId, questionId, like)` trả `{qna, liked[]}`, `ModerateQuestion(sessionId, questionId, "answered"|"unanswered"|"hidden")` (chỉ gia sư ⇒ `classroom.qna_tutor_only`), `GetQna(sessionId)`.
+- **Hub khách — phương thức:** `AskQuestion(text)`, `LikeQuestion(questionId, like)`; `Join()` trả thêm `qna: {qna, liked[]}` và `presenter`.
+- **Sự kiện:** phòng học nhận `QnaChanged {sessionId, questions[]}`, khách + máy chiếu nhận `GuestQnaChanged`. Mỗi câu `{id, text, likes, answered, fromGuest, createdAt}` — **không có tên người hỏi**. Thứ tự: chưa trả lời → nhiều thích → cũ trước.
+- **Giới hạn:** câu 3–200 ký tự, lọc từ ngữ không phù hợp (`classroom.qna_question_invalid`), mỗi người 1 câu / 10 giây (`classroom.qna_too_fast`), tối đa 100 câu mỗi buổi (`classroom.qna_full`), 4 thao tác/giây.
+- **Máy chiếu:** `POST /api/classroom/guest/present {code}` (ẩn danh, rate limit như join) trả `{token, sessionId, code, title, subjectName, tutorName, expiresAt}`. Vé nối hub khách ở chế độ chỉ xem: không tính vào số khách, không lên bảng xếp hạng, gọi `AskQuestion`/`LikeQuestion`/`SendReaction`/`AnswerLiveQuiz` ⇒ `classroom.guest_unauthorized`. Tối đa 3 vé mỗi lời mời; thu hồi lời mời là vé hết. Vé không lưu DB — trang trình chiếu tự lấy vé mới bằng mã.
+
+### Bình chọn nhanh (Đợt 17)
+
+- **Phòng học — phương thức:** `StartPoll(sessionId, question, options[])` (chỉ gia sư ⇒ `classroom.poll_tutor_only`; mở mới thay bình chọn đang có), `VotePoll(sessionId, pollId, index)` (học viên; gia sư ⇒ `classroom.poll_students_only`; đổi được khi còn mở), `ClosePoll(sessionId, pollId)` (gia sư), `GetPoll(sessionId)`. Mọi phương thức trả `PollStateDto {sessionId, poll, myVote}` (`poll` = `null` khi chưa mở).
+- **Hub khách — phương thức:** `VotePoll(pollId, index)`; `Join()` trả thêm `poll: PollStateDto`. Vé máy chiếu gọi `VotePoll` ⇒ `classroom.guest_unauthorized`.
+- **Sự kiện:** phòng học nhận `PollChanged`, khách + máy chiếu nhận `GuestPollChanged`, cùng `PollDto {sessionId, pollId, question, options[{index, text, votes}], totalVotes, closed, createdAt}` — **không có ai chọn gì**. Client giữ `myVote` của mình từ kết quả `VotePoll`/`GetPoll`; `pollId` đổi ⇒ bỏ `myVote` cũ.
+- **Giới hạn:** câu hỏi 3–120 ký tự, 2–4 lựa chọn khác nhau (không phân biệt hoa thường), mỗi lựa chọn ≤ 60 ký tự, lọc từ ngữ không phù hợp (`classroom.poll_invalid`); sai `pollId`/chỉ số ⇒ `classroom.poll_not_found`; đã đóng ⇒ `classroom.poll_closed`; chung giới hạn 4 thao tác/giây với hỏi đáp. Nằm trong bộ nhớ, dọn sau 6 giờ không hoạt động.
+- **Máy chiếu:** cột giữa hiện hoạt động mới nhất — bình chọn mở sau kiểm tra nhanh thì hiện kết quả bình chọn, kiểm tra nhanh mới hơn thì hiện bảng xếp hạng.
 
 ---
 

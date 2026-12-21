@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Token màu khớp lib/core/theme (sáng). -->
+    <color name="tp_surface">#FFFFFF</color>
+    <color name="tp_border">#E8E1D6</color>
+    <color name="tp_foreground">#1B1F23</color>
+    <color name="tp_muted">#6B6560</color>
+    <color name="tp_primary">#0F5C4D</color>
+
+    <string name="next_session_heading">Buổi học tới</string>
+    <string name="next_session_empty_title">Đăng nhập để xem lịch học</string>
+    <string name="next_session_empty_detail">Chạm để mở Gia Sư Việt</string>
+    <string name="next_session_stale_title">Buổi học đã qua — mở app để cập nhật</string>
+    <string name="next_session_description">Buổi học hoặc buổi dạy sắp tới của bạn</string>
+</resources>

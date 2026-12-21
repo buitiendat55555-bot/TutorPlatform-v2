@@ -142,7 +142,7 @@ function JoinByCode({ onJoined }: { onJoined: (ticket: MatchTicket) => void }) {
     join.isError && !(isApiError(join.error) && join.error.code && CODE_ERRORS.has(join.error.code))
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-3" aria-labelledby="qb-join">
-      <h2 id="qb-join" className="font-serif text-xl font-semibold text-foreground">
+      <h2 id="qb-join" className="font-display text-xl font-extrabold text-foreground">
         {l.joinTitle}
       </h2>
       {generic && <InlineAlert>{getErrorMessage(join.error)}</InlineAlert>}

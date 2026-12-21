@@ -127,3 +127,12 @@ export function buildPagesHeaders(options: PagesHeadersOptions): string {
     throw new Error(`_headers line exceeds ${PAGES_LINE_LIMIT} chars: ${tooLong.slice(0, 60)}…`)
   return lines.join('\n')
 }
+
+/**
+ * `VITE_API_BASE_URL` có `{host}` (stack demo LAN, Đợt 16: API cùng máy với trang đang mở) là bản build chạy bằng
+ * nginx trong Docker, không lên Cloudflare Pages ⇒ không sinh `_headers` (Đợt 17: trước đây kiểm tra https làm hỏng
+ * build image web của `demo-local.sh`).
+ */
+export function isLanHostTemplate(apiBaseUrl: string): boolean {
+  return apiBaseUrl.includes('{host}')
+}

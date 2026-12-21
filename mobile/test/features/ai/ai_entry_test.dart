@@ -46,6 +46,14 @@ void main() {
   ) async {
     final b = TestBackend();
     await pumpApp(tester, backend: b, location: '/');
+    // Đợt 11: thẻ trợ giảng nằm dưới hàng môn học.
+    await tester.scrollUntilVisible(
+      find.text('Trợ giảng AI'),
+      300,
+      scrollable: find
+          .byWidgetPredicate((w) => w is Scrollable && w.axis == Axis.vertical)
+          .first,
+    );
     await tester.ensureVisible(find.text('Trợ giảng AI'));
     await tester.tap(find.text('Trợ giảng AI'));
     await tester.pumpAndSettle();

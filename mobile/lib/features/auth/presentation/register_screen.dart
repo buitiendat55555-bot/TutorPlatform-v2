@@ -7,6 +7,7 @@ import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/illustration.dart';
 import 'package:tutorplatform/features/auth/presentation/auth_validators.dart';
 import 'package:tutorplatform/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:tutorplatform/features/auth/presentation/widgets/google_sign_in_button.dart';
@@ -100,6 +101,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       title: l10n.registerTitle,
       description: l10n.registerDescription,
       showBack: true,
+      handNote: l10n.authNoteRegister,
+      illustration: IllustrationKind.book,
       children: [
         Form(
           key: _formKey,

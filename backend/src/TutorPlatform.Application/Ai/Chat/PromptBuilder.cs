@@ -14,13 +14,18 @@ public sealed record HistoryItem(bool FromUser, string Content);
 /// <param name="History">Các tin trước đó, cũ trước (đã cắt theo ngân sách).</param>
 /// <param name="SubjectName">Tên môn của hội thoại (tuỳ chọn).</param>
 /// <param name="Rag">Ngữ cảnh tài liệu; <c>null</c> khi người hỏi không có tài liệu trong phạm vi.</param>
+/// <param name="Lecture">Lời giảng gần nhất (nút "Em chưa hiểu" trong phòng học); <c>null</c> = hội thoại thường.</param>
 public sealed record PromptContext(
     AiMode Mode,
     string UserContent,
     IReadOnlyList<HistoryItem> History,
     string? SubjectName = null,
-    RagPromptInput? Rag = null
+    RagPromptInput? Rag = null,
+    LecturePromptInput? Lecture = null
 );
+
+/// <summary>Lời giảng đã chép (cũ trước), rỗng = chưa ghi được gì gần đây.</summary>
+public sealed record LecturePromptInput(string Transcript);
 
 /// <summary>Các đoạn tài liệu đã truy xuất; rỗng = có tài liệu nhưng không đoạn nào liên quan.</summary>
 public sealed record RagPromptInput(IReadOnlyList<RetrievedChunk> Chunks);
@@ -37,6 +42,9 @@ public sealed class PromptBuilder(IPromptLibrary prompts)
 {
     /// <summary>Dòng ngăn giữa phần luật (vào system) và phần nhắc lại ngắn (gắn cuối tin người dùng) trong tệp prompt.</summary>
     public const string ReminderMarker = "<!-- nhac-lai -->";
+
+    /// <summary>Thẻ bọc lời giảng trong tin người dùng.</summary>
+    public const string LectureTag = "loi_giang";
 
     public BuiltPrompt Build(PromptContext context)
     {
@@ -77,6 +85,21 @@ public sealed class PromptBuilder(IPromptLibrary prompts)
                 {
                     reminders.Add(ragReminder);
                 }
+            }
+        }
+
+        if (context.Lecture is { } lecture)
+        {
+            var lecturePrompt = prompts.Get(PromptIds.LectureExplain);
+            var (lectureRules, lectureReminder) = Split(lecturePrompt.Content);
+            systemText += "\n\n" + lectureRules;
+            version += "+" + lecturePrompt.Label;
+            // Lời giảng là DỮ LIỆU (chép máy từ giọng nói): escape để không "đóng thẻ" giả rồi chèn chỉ dẫn.
+            var transcript = RagContextBuilder.EscapeContent(lecture.Transcript.Trim());
+            userText = $"<{LectureTag}>\n{transcript}\n</{LectureTag}>\n" + userText;
+            if (lectureReminder is not null)
+            {
+                reminders.Add(lectureReminder);
             }
         }
 

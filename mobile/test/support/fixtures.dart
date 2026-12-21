@@ -198,6 +198,9 @@ Map<String, Object?> paymentJson({
   String? tutorId,
   int discount = 0,
   String? couponCode,
+
+  /// Không còn buổi sắp tới: API trả `nextSession*` = null.
+  bool noNext = false,
 }) => {
   'txnRef': txnRef,
   'bookingId': bookingId,
@@ -237,6 +240,9 @@ Map<String, Object?> bookingSummaryJson({
   String? avatarUrl,
   int discount = 0,
   String? couponCode,
+
+  /// Không còn buổi sắp tới: API trả `nextSession*` = null.
+  bool noNext = false,
 }) => {
   'id': id,
   'type': type,
@@ -245,14 +251,16 @@ Map<String, Object?> bookingSummaryJson({
   'counterpartName': counterpart,
   'subjectName': subject,
   'gradeLevelName': 'THPT',
-  'nextSessionStartsAt': (next ?? DateTime.utc(2030, 1, 7, 12))
-      .toIso8601String(),
-  'nextSessionEndsAt':
-      (nextEnds ??
-              (next ?? DateTime.utc(2030, 1, 7, 12)).add(
-                const Duration(minutes: 90),
-              ))
-          .toIso8601String(),
+  'nextSessionStartsAt': noNext
+      ? null
+      : (next ?? DateTime.utc(2030, 1, 7, 12)).toIso8601String(),
+  'nextSessionEndsAt': noNext
+      ? null
+      : (nextEnds ??
+                (next ?? DateTime.utc(2030, 1, 7, 12)).add(
+                  const Duration(minutes: 90),
+                ))
+            .toIso8601String(),
   'nextSessionId': 'ss-0',
 
   'totalAmount': total,

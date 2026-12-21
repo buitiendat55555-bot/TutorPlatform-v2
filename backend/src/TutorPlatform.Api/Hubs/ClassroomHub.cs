@@ -15,8 +15,12 @@ namespace TutorPlatform.Api.Hubs;
 /// <see cref="HubException"/> chỉ mang mã (<c>classroom.*</c>, <c>validation_failed</c>). Hợp đồng: <c>docs/realtime-contract.md</c>.
 /// </summary>
 [Authorize]
-public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, CurrentUser currentUser)
-    : PresenceHub<IClassroomHubClient>(presence, RealtimeHub.Classroom)
+public sealed class ClassroomHub(
+    IPresenceTracker presence,
+    ISender sender,
+    CurrentUser currentUser,
+    GuestBroadcaster guests
+) : PresenceHub<IClassroomHubClient>(presence, RealtimeHub.Classroom)
 {
     public const string Path = RealtimeHubPaths.Classroom;
 
@@ -39,6 +43,10 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         if (joined.PeerJoined is { } peer)
         {
             await Clients.OthersInGroup(group).PeerJoined(peer);
+        }
+        else if (joined.Handoff is { } handoff)
+        {
+            await HandOffMediaAsync(handoff);
         }
 
         return Unwrap(
@@ -124,7 +132,13 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         BindCaller();
         var delivery = Unwrap(
             await sender.Send(
-                new SendSignalCommand(sessionId, Context.ConnectionId, signal.Type, signal.Payload),
+                new SendSignalCommand(
+                    sessionId,
+                    Context.ConnectionId,
+                    signal.Type,
+                    signal.Payload,
+                    signal.ToUserId
+                ),
                 Context.ConnectionAborted
             )
         );
@@ -132,6 +146,250 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         {
             await Clients.Clients(delivery.RecipientConnectionIds).SignalReceived(delivery.Signal);
         }
+    }
+
+    /// <summary>Gia sư đặt đồng hồ giải lao (chu kỳ học/nghỉ); mọi kết nối trong phòng (kể cả người gọi) nhận <c>BreakTimerChanged</c>.</summary>
+    public async Task<BreakTimerDto> SetBreakTimer(Guid sessionId, BreakTimerRequest request)
+    {
+        BindCaller();
+        // Thiếu tham số không được hiểu nhầm thành "dừng đồng hồ" (lệnh dùng Request = null để dừng).
+        if (request is null)
+        {
+            throw new HubException("validation_failed");
+        }
+
+        var timer = Unwrap(
+            await sender.Send(
+                new SetBreakTimerCommand(sessionId, Context.ConnectionId, request),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients.Group(RealtimeGroups.ClassroomSession(sessionId)).BreakTimerChanged(timer);
+        return timer;
+    }
+
+    /// <summary>Gia sư dừng đồng hồ giải lao; mọi kết nối nhận <c>BreakTimerChanged</c> với <c>running = false</c>.</summary>
+    public async Task<BreakTimerDto> StopBreakTimer(Guid sessionId)
+    {
+        BindCaller();
+        var timer = Unwrap(
+            await sender.Send(
+                new SetBreakTimerCommand(sessionId, Context.ConnectionId, null),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients.Group(RealtimeGroups.ClassroomSession(sessionId)).BreakTimerChanged(timer);
+        return timer;
+    }
+
+    /// <summary>Thả cảm xúc nhanh (<c>understood|slow_down|raise_hand|lower_hand</c>); các kết nối khác nhận <c>ReactionReceived</c>.</summary>
+    public async Task SendReaction(Guid sessionId, string kind)
+    {
+        BindCaller();
+        var reaction = Unwrap(
+            await sender.Send(
+                new SendReactionCommand(sessionId, Context.ConnectionId, kind),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients
+            .OthersInGroup(RealtimeGroups.ClassroomSession(sessionId))
+            .ReactionReceived(reaction);
+    }
+
+    /// <summary>
+    /// Lớp nhóm: gia sư hạ tay một học viên (<c>ReactionReceived</c> kind <c>lower_hand</c>, <c>targetUserId</c> = học
+    /// viên). Học viên gọi ⇒ <c>classroom.reaction_not_allowed</c>.
+    /// </summary>
+    public async Task LowerHandOf(Guid sessionId, Guid studentId)
+    {
+        BindCaller();
+        var reaction = Unwrap(
+            await sender.Send(
+                new SendReactionCommand(
+                    sessionId,
+                    Context.ConnectionId,
+                    ClassroomReactionKinds.LowerHand,
+                    studentId
+                ),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients
+            .OthersInGroup(RealtimeGroups.ClassroomSession(sessionId))
+            .ReactionReceived(reaction);
+    }
+
+    /// <summary>Gia sư bật/tắt ghi lời giảng; mọi kết nối trong phòng nhận <c>LectureRecordingChanged</c>.</summary>
+    public async Task<LectureRecordingDto> SetLectureRecording(Guid sessionId, bool recording)
+    {
+        BindCaller();
+        var state = Unwrap(
+            await sender.Send(
+                new SetLectureRecordingCommand(sessionId, Context.ConnectionId, recording),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients
+            .Group(RealtimeGroups.ClassroomSession(sessionId))
+            .LectureRecordingChanged(state);
+        return state;
+    }
+
+    /// <summary>
+    /// Học viên trả lời câu đang mở của kiểm tra nhanh (bắt đầu qua REST <c>POST .../live-quiz</c>); trả kết quả cho người gọi,
+    /// mọi kết nối trong phòng nhận <c>LiveQuizScoresChanged</c>.
+    /// </summary>
+    public async Task<LiveQuizAnswerResultDto> AnswerLiveQuiz(
+        Guid sessionId,
+        Guid quizId,
+        int questionIndex,
+        int choice
+    )
+    {
+        BindCaller();
+        var outcome = Unwrap(
+            await sender.Send(
+                new AnswerLiveQuizCommand(
+                    sessionId,
+                    Context.ConnectionId,
+                    quizId,
+                    questionIndex,
+                    choice
+                ),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients
+            .Group(RealtimeGroups.ClassroomSession(sessionId))
+            .LiveQuizScoresChanged(outcome.Scores!);
+        // Đợt 16: khách xem lớp cũng thấy bảng xếp hạng trực tiếp.
+        await guests.ScoresChanged(outcome.Scores!);
+        return outcome.Result!;
+    }
+
+    /// <summary>Trạng thái kiểm tra nhanh gần nhất của phòng (đáp án chỉ lộ cho câu đã đóng); không có ⇒ <c>null</c>.</summary>
+    public async Task<LiveQuizDto?> GetLiveQuiz(Guid sessionId)
+    {
+        BindCaller();
+        return Unwrap(
+            await sender.Send(
+                new GetLiveQuizQuery(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+    }
+
+    /// <summary>Đợt 17: học viên gửi câu hỏi ẩn danh; phòng + khách + máy chiếu nhận danh sách mới.</summary>
+    public async Task<QnaDto> AskQuestion(Guid sessionId, string? text)
+    {
+        BindCaller();
+        var qna = Unwrap(
+            await sender.Send(
+                new AskQnaCommand(sessionId, Context.ConnectionId, text),
+                Context.ConnectionAborted
+            )
+        );
+        await BroadcastQnaAsync(qna);
+        return qna;
+    }
+
+    /// <summary>Thích/bỏ thích câu hỏi (trả kèm các câu mình đã thích).</summary>
+    public async Task<QnaStateDto> LikeQuestion(Guid sessionId, Guid questionId, bool like)
+    {
+        BindCaller();
+        var state = Unwrap(
+            await sender.Send(
+                new LikeQnaCommand(sessionId, Context.ConnectionId, questionId, like),
+                Context.ConnectionAborted
+            )
+        );
+        await BroadcastQnaAsync(state.Qna);
+        return state;
+    }
+
+    /// <summary>Gia sư: <c>answered|unanswered|hidden</c>.</summary>
+    public async Task<QnaDto> ModerateQuestion(Guid sessionId, Guid questionId, string action)
+    {
+        BindCaller();
+        var qna = Unwrap(
+            await sender.Send(
+                new ModerateQnaCommand(sessionId, Context.ConnectionId, questionId, action),
+                Context.ConnectionAborted
+            )
+        );
+        await BroadcastQnaAsync(qna);
+        return qna;
+    }
+
+    /// <summary>Danh sách hỏi đáp + câu mình đã thích (vào muộn/nối lại).</summary>
+    public async Task<QnaStateDto> GetQna(Guid sessionId)
+    {
+        BindCaller();
+        return Unwrap(
+            await sender.Send(
+                new GetQnaQuery(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+    }
+
+    /// <summary>Đợt 17: gia sư mở bình chọn nhanh 2–4 lựa chọn (thay bình chọn đang có).</summary>
+    public Task<PollStateDto> StartPoll(Guid sessionId, string? question, string?[]? options) =>
+        PollAsync(new StartPollCommand(sessionId, Context.ConnectionId, question, options));
+
+    /// <summary>Học viên chọn/đổi lựa chọn.</summary>
+    public Task<PollStateDto> VotePoll(Guid sessionId, Guid pollId, int index) =>
+        PollAsync(new VotePollCommand(sessionId, Context.ConnectionId, pollId, index));
+
+    /// <summary>Gia sư đóng bình chọn (giữ kết quả trên màn).</summary>
+    public Task<PollStateDto> ClosePoll(Guid sessionId, Guid pollId) =>
+        PollAsync(new ClosePollCommand(sessionId, Context.ConnectionId, pollId));
+
+    /// <summary>Bình chọn hiện hành + lựa chọn của mình (vào muộn/nối lại).</summary>
+    public async Task<PollStateDto> GetPoll(Guid sessionId)
+    {
+        BindCaller();
+        return Unwrap(
+            await sender.Send(
+                new GetPollQuery(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+    }
+
+    private async Task<PollStateDto> PollAsync(ICommand<Result<PollStateDto>> command)
+    {
+        BindCaller();
+        var state = Unwrap(await sender.Send(command, Context.ConnectionAborted));
+        if (state.Poll is { } poll)
+        {
+            await Clients.Group(RealtimeGroups.ClassroomSession(poll.SessionId)).PollChanged(poll);
+            await guests.PollChanged(poll);
+        }
+
+        return state;
+    }
+
+    private async Task BroadcastQnaAsync(QnaDto qna)
+    {
+        await Clients.Group(RealtimeGroups.ClassroomSession(qna.SessionId)).QnaChanged(qna);
+        await guests.QnaChanged(qna);
+    }
+
+    /// <summary>Gia sư dừng kiểm tra nhanh sớm; mọi kết nối nhận <c>LiveQuizEnded</c>.</summary>
+    public async Task<LiveQuizEndedDto> StopLiveQuiz(Guid sessionId)
+    {
+        BindCaller();
+        var ended = Unwrap(
+            await sender.Send(
+                new StopLiveQuizCommand(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients.Group(RealtimeGroups.ClassroomSession(sessionId)).LiveQuizEnded(ended);
+        await guests.LiveQuizEnded(sessionId, ended);
+        return ended;
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)
@@ -172,7 +430,64 @@ public sealed class ClassroomHub(IPresenceTracker presence, ISender sender, Curr
         {
             await Clients.OthersInGroup(group).PeerLeft(peer);
         }
+        else if (left.MediaMoved is { } moved)
+        {
+            await HandOffMediaAsync(moved);
+        }
     }
+
+    /// <summary>
+    /// Video chuyển sang kết nối khác của cùng một người (xem <see cref="MediaHandoff"/>): đối phương bỏ phiên WebRTC cũ (nhận
+    /// <c>hangup</c>), thiết bị bị thay đóng phiên của nó; khi cần, đối phương nhận <c>PeerJoined</c> để chủ động gọi lại.
+    /// </summary>
+    private async Task HandOffMediaAsync(MediaHandoff handoff)
+    {
+        var peer = handoff.Peer;
+        if (handoff.CounterpartConnectionIds.Count > 0)
+        {
+            await Clients
+                .Clients(handoff.CounterpartConnectionIds)
+                .SignalReceived(
+                    new SignalReceivedDto(
+                        peer.SessionId,
+                        peer.UserId,
+                        "hangup",
+                        HandoffReason("moved")
+                    )
+                );
+        }
+
+        if (handoff is { DisplacedConnectionId: { } displaced, DisplacedPeerIds: { } peers })
+        {
+            // Thiết bị cũ đóng phiên WebRTC với từng người trong phòng (lớp nhóm: mỗi người một phiên mesh) — bảng trắng
+            // vẫn dùng được.
+            foreach (var counterpart in peers)
+            {
+                await Clients
+                    .Client(displaced)
+                    .SignalReceived(
+                        new SignalReceivedDto(
+                            peer.SessionId,
+                            counterpart,
+                            "hangup",
+                            HandoffReason("displaced")
+                        )
+                    );
+            }
+        }
+
+        if (handoff.AnnounceRejoin && handoff.CounterpartConnectionIds.Count > 0)
+        {
+            await Clients.Clients(handoff.CounterpartConnectionIds).PeerJoined(peer);
+        }
+    }
+
+    /// <summary>
+    /// Lý do của <c>hangup</c> tổng hợp khi đổi thiết bị giữ video: <c>displaced</c> (máy này bị thiết bị khác của chính mình thay
+    /// ⇒ hiện "Video đang mở ở thiết bị khác"), <c>moved</c> (đối phương đổi thiết bị ⇒ chờ offer mới, không báo gì).
+    /// </summary>
+    private static System.Text.Json.JsonElement HandoffReason(string reason) =>
+        System.Text.Json.JsonSerializer.SerializeToElement(new { reason });
 
     private void BindCaller() =>
         currentUser.UsePrincipal(Context.User ?? throw new HubException("unauthorized"));

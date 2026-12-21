@@ -166,6 +166,13 @@ const ResetPasswordRoute = page(async () => ({
   Component: (await import('@/features/auth/pages/ResetPasswordPage')).ResetPasswordPage,
 }))
 
+const GuestRoute = page(async () => ({
+  Component: (await import('@/features/guest/GuestPage')).GuestPage,
+}))
+const PresentRoute = page(async () => ({
+  Component: (await import('@/features/guest/PresentPage')).PresentPage,
+}))
+
 /** Trang chỉ có ở môi trường phát triển (W15). */
 const devRoutes: RouteObject[] = import.meta.env.DEV
   ? [
@@ -317,6 +324,15 @@ export const routes: RouteObject[] = [
         // Phòng học toàn màn hình, không shell (W10).
         Component: FullscreenLayout,
         children: [
+          {
+            // Khách quét mã QR vào lớp học thử (Đợt 16): công khai, không cần đăng nhập.
+            ErrorBoundary: RouteError,
+            children: [
+              { path: '/khach/:code?', lazy: GuestRoute },
+              // Màn trình chiếu cho máy chiếu (Đợt 17): QR, bảng xếp hạng, hỏi đáp nổi bật.
+              { path: '/trinh-chieu/:code?', lazy: PresentRoute },
+            ],
+          },
           {
             ErrorBoundary: RouteError,
             element: <RequireAuth roles={['Student', 'Tutor']} />,

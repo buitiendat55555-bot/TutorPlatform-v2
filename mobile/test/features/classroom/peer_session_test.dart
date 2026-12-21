@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
@@ -20,7 +21,10 @@ void main() {
   late List<PeerState> states;
   late List<MediaStreamHandle?> remotes;
 
-  PeerSession make({required bool polite}) {
+  PeerSession make({
+    required bool polite,
+    Duration iceRestartAfter = const Duration(seconds: 4),
+  }) {
     port = FakePeerPort();
     sent = [];
     states = [];
@@ -31,6 +35,7 @@ void main() {
       send: sent.add,
       onRemoteStream: remotes.add,
       onState: states.add,
+      iceRestartAfter: iceRestartAfter,
     );
   }
 
@@ -181,6 +186,34 @@ void main() {
       expect(sent.single.type, SignalType.ice);
       expect(sent.single.payload, {
         'candidate': {'candidate': 'c1', 'sdpMid': '0', 'sdpMLineIndex': 1},
+      });
+    });
+
+    test(
+      'Đợt 10: disconnected quá lâu ⇒ restartIce; tự hồi trước đó thì không',
+      () {
+        fakeAsync((async) {
+          make(polite: true);
+          port.onConnectionState!(PeerState.disconnected);
+          async.elapse(const Duration(seconds: 3));
+          port.onConnectionState!(PeerState.connected);
+          async.elapse(const Duration(seconds: 10));
+          expect(port.log, isNot(contains('restartIce')));
+
+          port.onConnectionState!(PeerState.disconnected);
+          async.elapse(const Duration(seconds: 4));
+          expect(port.log.where((l) => l == 'restartIce'), hasLength(1));
+        });
+      },
+    );
+
+    test('đóng phiên khi đang chờ ⇒ không restartIce', () {
+      fakeAsync((async) {
+        final s = make(polite: true);
+        port.onConnectionState!(PeerState.disconnected);
+        unawaited(s.hangup());
+        async.elapse(const Duration(seconds: 10));
+        expect(port.log, isNot(contains('restartIce')));
       });
     });
 

@@ -215,13 +215,44 @@ const Map<String, String> errorCodeMessages = {
   'classroom.session_unavailable': 'Buổi học đã kết thúc hoặc không còn mở.',
   'classroom.session_not_found': 'Không tìm thấy buổi học.',
   'classroom.outside_window': 'Chưa tới giờ vào lớp hoặc buổi học đã qua.',
+  'classroom.guest_tutor_only': 'Chỉ gia sư của buổi học mới mời được khách.',
+  'classroom.qna_question_invalid':
+      'Câu hỏi cần 3–200 ký tự và không chứa từ ngữ không phù hợp.',
+  'classroom.qna_too_fast': 'Đợi vài giây rồi gửi câu hỏi tiếp nhé.',
+  'classroom.qna_full': 'Buổi học đã đủ 100 câu hỏi.',
+  'classroom.qna_question_not_found': 'Không tìm thấy câu hỏi.',
+  'classroom.qna_tutor_only':
+      'Chỉ gia sư của buổi được đánh dấu hoặc ẩn câu hỏi.',
+  'classroom.qna_students_only': 'Gia sư không gửi câu hỏi vào hỏi đáp.',
+  'classroom.poll_invalid':
+      'Bình chọn cần câu hỏi 3–120 ký tự và 2–4 lựa chọn khác nhau.',
+  'classroom.poll_not_found': 'Bình chọn không còn. Kéo xuống để tải lại.',
+  'classroom.poll_closed': 'Bình chọn đã đóng.',
+  'classroom.poll_tutor_only': 'Chỉ gia sư được mở hoặc đóng bình chọn.',
+  'classroom.poll_students_only': 'Gia sư không tham gia bình chọn.',
   'classroom.already_in_session':
       'Bạn đang ở trong lớp trên một thiết bị khác.',
   'classroom.too_many_connections':
       'Bạn đang mở quá nhiều kết nối. Đóng bớt tab rồi thử lại.',
-  'classroom.rate_limited': 'Thao tác quá nhanh trên bảng trắng.',
+  'classroom.rate_limited':
+      'Thao tác quá nhanh trong phòng học. Chờ một chút nhé.',
+  'classroom.tutor_only': 'Chỉ gia sư mới đặt được đồng hồ giải lao.',
+  'classroom.reaction_not_allowed': 'Bạn không gửi được cảm xúc này.',
   'classroom.board_full': 'Bảng trắng đã đầy. Xoá bớt nét rồi vẽ tiếp.',
   'classroom.not_joined': 'Bạn chưa vào lớp.',
+  'classroom.live_quiz_tutor_only':
+      'Chỉ gia sư mới bắt đầu hoặc dừng kiểm tra nhanh.',
+  'classroom.live_quiz_students_only': 'Gia sư không trả lời kiểm tra nhanh.',
+  'classroom.live_quiz_active':
+      'Lớp đang có một bài kiểm tra nhanh, chờ bài này kết thúc nhé.',
+  'classroom.live_quiz_no_source':
+      'Chưa có lời giảng 10 phút gần đây hay tài liệu buổi học để soạn '
+      'câu hỏi. Hãy bật ghi lời giảng hoặc tải tài liệu lên.',
+  'classroom.live_quiz_not_found':
+      'Không có bài kiểm tra nhanh nào đang diễn ra.',
+  'classroom.live_quiz_not_open': 'Câu này đã hết giờ.',
+  'classroom.live_quiz_already_answered': 'Bạn đã trả lời câu này rồi.',
+  'classroom.live_quiz_invalid_choice': 'Lựa chọn không hợp lệ.',
   'classroom.duplicate_stroke': 'Nét vẽ đã tồn tại.',
   'classroom.stroke_not_found': 'Không tìm thấy nét vẽ.',
   'classroom.invalid_snapshot': 'Ảnh bảng trắng không hợp lệ.',
@@ -263,9 +294,33 @@ const Map<String, String> errorCodeMessages = {
       'Chưa có nguồn để tạo nội dung. Chọn tài liệu hoặc nhập chủ đề.',
   'ai.study_share_not_allowed': 'Bạn không thể chia sẻ nội dung này.',
   'ai.study_not_a_quiz': 'Nội dung này không phải bài trắc nghiệm.',
+  'ai.review_not_ended':
+      'Buổi học chưa kết thúc. Hết giờ học rồi mới tạo bài ôn được.',
+  'classroom.lecture_empty':
+      'Chưa có lời giảng nào trong 3 phút gần đây: gia sư chưa bật "Ghi lời '
+      'giảng" hoặc micro chưa thu được tiếng. Bạn vẫn có thể gõ câu hỏi.',
+  // Đợt 10 (#17 Đợt 9): hàng đợi bài ôn nằm trong bộ nhớ máy chủ.
+  'ai.review_job_not_found':
+      'Máy chủ vừa khởi động lại nên việc soạn bài ôn bị dừng giữa chừng. '
+      'Bấm "Tạo bài ôn" để soạn lại.',
+  'ai.review_no_lecture':
+      'Buổi này chưa có lời giảng được ghi lại nên trợ giảng chưa có gì '
+      'để soạn bài ôn.',
   'ai.quiz_answers_invalid': 'Câu trả lời chưa hợp lệ.',
   'ai.audio_invalid_format': 'Bản ghi âm không đúng định dạng.',
   'ai.audio_too_long': 'Bản ghi âm dài quá 60 giây.',
+  'focus.not_found': 'Không tìm thấy phiên tập trung.',
+  'focus.not_running': 'Phiên tập trung đã kết thúc.',
+  'focus.too_early': 'Chưa đủ 25 phút tập trung.',
+  'focus.expired': 'Phiên đã quá hạn xác nhận nên cây đã héo.',
+  'focus.already_running': 'Bạn đang có một phiên tập trung khác.',
+  'ai.image_invalid':
+      'Ảnh không hợp lệ. Hãy chụp lại (JPG, PNG hoặc WebP, tối đa 6 MB).',
+  'ai.vision_unavailable':
+      'Máy chủ chưa đọc được ảnh. Bạn gõ đề bài để nhận gợi ý nhé.',
+  'ai.homework_no_problem':
+      'Không thấy đề bài trong ảnh. Hãy chụp rõ hơn, đủ sáng, hoặc gõ đề bài.',
+  'ai.homework_problem_invalid': 'Đề bài cần từ 8 đến 2000 ký tự.',
   'ai.speech_unavailable':
       'Chức năng chuyển giọng nói thành chữ chưa sẵn sàng. Bạn gõ câu hỏi nhé.',
   'quiz_battle.match_not_found': 'Không tìm thấy phòng với mã này.',

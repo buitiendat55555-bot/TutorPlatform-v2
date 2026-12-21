@@ -93,6 +93,22 @@ public static class AiErrors
     public static Error StudyNoSource { get; } =
         Error.Validation("ai.study_no_source", Messages.AiStudyNoSource);
 
+    /// <summary>Đợt 7: tạo bài ôn khi buổi học chưa hết giờ.</summary>
+    public static Error ReviewNotEnded { get; } =
+        Error.Conflict("ai.review_not_ended", Messages.AiReviewNotEnded);
+
+    /// <summary>Đợt 7: buổi chưa có lời giảng chép lại lẫn bản tóm tắt.</summary>
+    public static Error ReviewNoLecture { get; } =
+        Error.Validation("ai.review_no_lecture", Messages.AiReviewNoLecture);
+
+    /// <summary>Đợt 8: việc soạn bài ôn không có (của người khác hoặc đã hết hạn giữ).</summary>
+    public static Error ReviewJobNotFound { get; } =
+        Error.NotFound("ai.review_job_not_found", Messages.AiReviewJobNotFound);
+
+    /// <summary>Đợt 10: không có tiến trình gợi ý bài tập này (của người khác hoặc đã hết hạn giữ).</summary>
+    public static Error HomeworkProgressNotFound { get; } =
+        Error.NotFound("ai.homework_progress_not_found", Messages.AiHomeworkProgressNotFound);
+
     public static Error StudyShareNotAllowed { get; } =
         Error.Forbidden("ai.study_share_not_allowed", Messages.AiStudyShareNotAllowed);
 
@@ -112,6 +128,22 @@ public static class AiErrors
     public static Error AudioTooLong(int maxSeconds) =>
         Error.Validation("ai.audio_too_long", AiText.Format(Messages.AiAudioTooLong, maxSeconds));
 
+    public static Error ImageInvalid(int maxMb) =>
+        Error.Validation("ai.image_invalid", AiText.Format(Messages.AiImageInvalid, maxMb));
+
+    /// <summary>Không có model đọc ảnh (vd. chưa <c>ollama pull</c>): client chuyển sang cho người dùng gõ đề.</summary>
+    public static Error VisionUnavailable { get; } =
+        Error.ServiceUnavailable("ai.vision_unavailable", Messages.AiVisionUnavailable);
+
+    public static Error HomeworkNoProblem { get; } =
+        Error.Validation("ai.homework_no_problem", Messages.AiHomeworkNoProblem);
+
+    public static Error HomeworkProblemInvalid(int min, int max) =>
+        Error.Validation(
+            "ai.homework_problem_invalid",
+            AiText.Format(Messages.AiHomeworkProblemInvalid, min, max)
+        );
+
     /// <summary>
     /// Lỗi do máy chạy mô hình (mất kết nối, quá hạn, bận, thiếu model giọng nói): người dùng không có lỗi nên được hoàn lượt
     /// hạn mức. Client tự huỷ hoặc dữ liệu sai thì KHÔNG hoàn (tài nguyên đã tiêu tốn).
@@ -123,6 +155,7 @@ public static class AiErrors
             is "ai.unavailable"
                 or "ai.timeout"
                 or "ai.busy"
-                or "ai.speech_unavailable";
+                or "ai.speech_unavailable"
+                or "ai.vision_unavailable";
     }
 }

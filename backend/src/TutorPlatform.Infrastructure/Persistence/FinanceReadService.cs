@@ -137,6 +137,52 @@ public sealed class FinanceReadService(
         );
     }
 
+    public async Task<IReadOnlyList<FinanceMovement>> ListMovementsAsync(
+        DateTimeOffset fromUtc,
+        DateTimeOffset toUtc,
+        CancellationToken cancellationToken = default
+    )
+    {
+        // Chỉ ba cặp (loại journal, loại tài khoản) của biểu đồ, mỗi dòng một bút toán (khoảng ≤ 90 ngày nên số dòng
+        // nhỏ). Không gom theo giờ trong SQL: Npgsql 10 chưa dịch date_trunc cho DateTimeOffset; Application gom theo ngày.
+        var rows = await (
+            from e in db.LedgerEntries.AsNoTracking()
+            join j in db.Journals on e.JournalId equals j.Id
+            join a in db.LedgerAccounts on e.AccountId equals a.Id
+            where j.CreatedAt >= fromUtc && j.CreatedAt < toUtc
+            where
+                (
+                    a.Type == LedgerAccountType.GatewayClearing
+                    && (j.Type == JournalType.Deposit || j.Type == JournalType.DepositToWallet)
+                )
+                || (
+                    j.Type == JournalType.Release
+                    && (
+                        a.Type == LedgerAccountType.Available
+                        || a.Type == LedgerAccountType.PlatformRevenue
+                    )
+                )
+            select new
+            {
+                At = j.CreatedAt,
+                AccountType = a.Type,
+                Total = e.Amount,
+            }
+        ).ToListAsync(cancellationToken);
+
+        return rows.Select(r => new FinanceMovement(
+                r.At,
+                r.AccountType switch
+                {
+                    LedgerAccountType.GatewayClearing => FinanceMovementKind.GatewayInflow,
+                    LedgerAccountType.Available => FinanceMovementKind.ReleasedToTutors,
+                    _ => FinanceMovementKind.PlatformFees,
+                },
+                Math.Abs(r.Total)
+            ))
+            .ToList();
+    }
+
     /// <summary>
     /// Mọi truy vấn chạy trong MỘT giao dịch <c>REPEATABLE READ READ ONLY</c>: cùng một ảnh chụp CSDL, nên giao dịch tiền
     /// commit giữa hai truy vấn không tạo "lệch" giả (vd. tổng số dư đọc trước, bút toán đọc sau). Đối chiếu số dư/bút

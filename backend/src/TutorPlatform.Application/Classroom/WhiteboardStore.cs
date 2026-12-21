@@ -41,6 +41,8 @@ public enum AddStrokeStatus
 
 /// <summary>
 /// Kết quả rời phòng: <see cref="UserStillPresent"/> (người này còn kết nối khác trong phòng ⇒ không báo <c>PeerLeft</c>),
+/// <see cref="MediaMovedFor"/> khác <c>null</c> ⇒ kết nối rời là kết nối giữ video của người này và họ còn kết nối khác (video
+/// chuyển sang kết nối vào gần nhất còn lại — đối phương cần dựng lại phiên WebRTC);
 /// <see cref="RoomEmpty"/>; phòng trống mà có thay đổi chưa lưu thì <see cref="UnsavedStrokes"/> khác <c>null</c> (cần lưu
 /// ảnh chụp ở phiên bản <see cref="Version"/> rồi gọi <see cref="IWhiteboardStore.MarkSaved"/> + <see cref="IWhiteboardStore.TryRemoveIdle"/>).
 /// </summary>
@@ -49,7 +51,19 @@ public sealed record LeaveRoomResult(
     bool UserStillPresent,
     bool RoomEmpty,
     IReadOnlyList<StrokeDto>? UnsavedStrokes,
-    long Version
+    long Version,
+    ClassroomParticipantDto? MediaMovedFor = null
+);
+
+/// <summary>
+/// Tuyến video của một kết nối giữ video: kết nối giữ video của các người khác (<see cref="CounterpartConnections"/>) và
+/// kết nối giữ video trước đó của chính người này (<see cref="PreviousConnection"/>, <c>null</c> nếu không có).
+/// </summary>
+public sealed record MediaRoute(
+    string MediaConnection,
+    IReadOnlyList<string> CounterpartConnections,
+    string? PreviousConnection,
+    IReadOnlyList<Guid>? CounterpartUserIds = null
 );
 
 /// <summary>
@@ -78,6 +92,9 @@ public sealed record ExpiredRoom(
 public interface IWhiteboardStore
 {
     bool HasRoom(Guid sessionId);
+
+    /// <summary>Người dùng còn ít nhất một kết nối trong phòng (chặn huỷ chỗ lớp nhóm khi đang ngồi trong lớp — Đợt 9).</summary>
+    bool IsPresent(Guid sessionId, Guid userId);
 
     /// <summary>
     /// Vào phòng (tạo phòng nếu chưa có, nạp <paramref name="initialStrokes"/> — thường từ ảnh chụp mới nhất — chỉ khi
@@ -122,8 +139,64 @@ public interface IWhiteboardStore
     /// <summary>Kết nối đối phương (người dùng khác <paramref name="exceptUserId"/>) trong phòng.</summary>
     IReadOnlyList<string> PeerConnections(Guid sessionId, Guid exceptUserId);
 
+    /// <summary>
+    /// Kết nối "giữ video" của <paramref name="userId"/>: kết nối vào phòng gần nhất (bỏ qua <paramref name="excludingConnectionId"/>);
+    /// <c>null</c> nếu người đó không có kết nối nào khác trong phòng.
+    /// </summary>
+    string? MediaConnection(Guid sessionId, Guid userId, string? excludingConnectionId = null);
+
+    /// <summary>
+    /// Người nhận tín hiệu WebRTC gửi từ <paramref name="fromConnectionId"/>: rỗng nếu kết nối gửi không phải kết nối giữ video của
+    /// người gửi (thiết bị cũ đã bị thiết bị vào sau thay thế); ngược lại là kết nối giữ video của từng người khác trong phòng.
+    /// </summary>
+    IReadOnlyList<string> SignalRecipients(Guid sessionId, string fromConnectionId);
+
+    /// <summary>
+    /// Như <see cref="SignalRecipients"/> nhưng chỉ tới kết nối giữ video của <paramref name="toUserId"/> (WebRTC mesh của lớp
+    /// nhóm: mỗi cặp người một phiên). Người nhận không trong phòng hoặc là chính người gửi ⇒ rỗng.
+    /// </summary>
+    IReadOnlyList<string> SignalRecipientsTo(
+        Guid sessionId,
+        string fromConnectionId,
+        Guid toUserId
+    );
+
+    /// <summary>
+    /// Tuyến video của kết nối <paramref name="connectionId"/> tính trong MỘT lần giữ khoá phòng: <c>null</c> nếu kết nối không
+    /// (còn) là kết nối giữ video của chủ nó — tránh hai thiết bị vào gần như đồng thời cùng tính handoff trên trạng thái lệch.
+    /// </summary>
+    MediaRoute? MediaRouteOf(Guid sessionId, string connectionId);
+
+    /// <summary>Như <see cref="MediaRouteOf(Guid, string)"/> nhưng cho kết nối giữ video hiện tại của <paramref name="userId"/>.</summary>
+    MediaRoute? MediaRouteOfUser(Guid sessionId, Guid userId);
+
     /// <summary>Rời phòng; <c>null</c> nếu kết nối không ở phòng nào.</summary>
     LeaveRoomResult? Leave(string connectionId);
+
+    /// <summary>Ghi nhớ gia sư của phòng (gọi khi vào phòng; dùng để kiểm quyền điều khiển lớp mà không truy vấn CSDL).</summary>
+    void RememberTutor(Guid sessionId, Guid tutorUserId);
+
+    /// <summary>Gia sư của phòng đã ghi nhớ; <c>null</c> nếu phòng không còn.</summary>
+    Guid? TutorOf(Guid sessionId);
+
+    /// <summary>
+    /// Đặt (<paramref name="state"/> khác <c>null</c>) hoặc dừng đồng hồ giải lao của phòng.
+    /// Trạng thái mất khi phòng bị gỡ (mọi người rời) — như bảng trắng chưa lưu.
+    /// </summary>
+    /// Trả số hiệu (revision) tăng dần của lần đặt này để client bỏ sự kiện đến trễ; <c>null</c> nếu kết nối không ở phòng.
+    long? SetBreakTimer(string connectionId, Guid sessionId, BreakTimerState? state);
+
+    /// <summary>Đồng hồ giải lao đang chạy của phòng; <c>null</c> nếu chưa đặt/đã dừng.</summary>
+    BreakTimerState? BreakTimerOf(Guid sessionId);
+
+    /// <summary>Số hiệu lần đặt/dừng đồng hồ gần nhất của phòng (0 nếu chưa đặt).</summary>
+    long BreakTimerRevisionOf(Guid sessionId);
+
+    /// <summary>Bật/tắt ghi lời giảng của phòng; <c>false</c> nếu kết nối không ở phòng này.</summary>
+    bool SetLectureRecording(string connectionId, Guid sessionId, bool recording);
+
+    /// <summary>Phòng đang bật ghi lời giảng (phòng không còn ⇒ <c>false</c>).</summary>
+    bool LectureRecordingOf(Guid sessionId);
 
     /// <summary>Ghi nhận đã lưu ảnh chụp tới phiên bản <paramref name="version"/>.</summary>
     void MarkSaved(Guid sessionId, long version);
@@ -152,6 +225,19 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
     public int MaxBoardBytes => _settings.MaxSnapshotBytes - SnapshotEnvelopeBytes;
 
     public bool HasRoom(Guid sessionId) => _rooms.ContainsKey(sessionId);
+
+    public bool IsPresent(Guid sessionId, Guid userId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return false;
+        }
+
+        lock (room.Gate)
+        {
+            return room.Participants.Values.Any(p => p.UserId == userId);
+        }
+    }
 
     public JoinRoomResult Join(
         Guid sessionId,
@@ -210,6 +296,7 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
                 }
 
                 room.Participants[connectionId] = participant;
+                room.JoinOrder[connectionId] = ++room.JoinCounter;
                 room.LastUserId = participant.UserId;
                 return new JoinRoomResult(JoinRoomStatus.Joined, ofUser == 0, room.NeedsSeed);
             }
@@ -386,6 +473,136 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
         }
     }
 
+    public string? MediaConnection(
+        Guid sessionId,
+        Guid userId,
+        string? excludingConnectionId = null
+    )
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return null;
+        }
+
+        lock (room.Gate)
+        {
+            return room.Closed ? null : MediaOf(room, userId, excludingConnectionId);
+        }
+    }
+
+    public IReadOnlyList<string> SignalRecipients(Guid sessionId, string fromConnectionId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return [];
+        }
+
+        lock (room.Gate)
+        {
+            if (
+                room.Closed
+                || !room.Participants.TryGetValue(fromConnectionId, out var sender)
+                || MediaOf(room, sender.UserId) != fromConnectionId
+            )
+            {
+                return [];
+            }
+
+            return
+            [
+                .. room
+                    .Participants.Values.Select(p => p.UserId)
+                    .Where(u => u != sender.UserId)
+                    .Distinct()
+                    .Select(u => MediaOf(room, u)!),
+            ];
+        }
+    }
+
+    public MediaRoute? MediaRouteOf(Guid sessionId, string connectionId) =>
+        WithRoom(
+            sessionId,
+            room =>
+                room.Participants.TryGetValue(connectionId, out var p)
+                    ? RouteOf(room, p.UserId, connectionId)
+                    : null
+        );
+
+    public MediaRoute? MediaRouteOfUser(Guid sessionId, Guid userId) =>
+        WithRoom(
+            sessionId,
+            room => MediaOf(room, userId) is { } media ? RouteOf(room, userId, media) : null
+        );
+
+    private T? WithRoom<T>(Guid sessionId, Func<Room, T?> action)
+        where T : class
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return null;
+        }
+
+        lock (room.Gate)
+        {
+            return room.Closed ? null : action(room);
+        }
+    }
+
+    private static MediaRoute? RouteOf(Room room, Guid userId, string connectionId) =>
+        MediaOf(room, userId) != connectionId ? null : RouteFor(room, userId, connectionId);
+
+    private static MediaRoute RouteFor(Room room, Guid userId, string connectionId)
+    {
+        var others = room
+            .Participants.Values.Select(p => p.UserId)
+            .Where(u => u != userId)
+            .Distinct()
+            .ToList();
+        return new MediaRoute(
+            connectionId,
+            [.. others.Select(u => MediaOf(room, u)!)],
+            MediaOf(room, userId, connectionId),
+            others
+        );
+    }
+
+    public IReadOnlyList<string> SignalRecipientsTo(
+        Guid sessionId,
+        string fromConnectionId,
+        Guid toUserId
+    )
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return [];
+        }
+
+        lock (room.Gate)
+        {
+            if (
+                room.Closed
+                || !room.Participants.TryGetValue(fromConnectionId, out var sender)
+                || sender.UserId == toUserId
+                || MediaOf(room, sender.UserId) != fromConnectionId
+            )
+            {
+                return [];
+            }
+
+            return MediaOf(room, toUserId) is { } target ? [target] : [];
+        }
+    }
+
+    /// <summary>Kết nối vào gần nhất của <paramref name="userId"/> (gọi trong khoá phòng).</summary>
+    private static string? MediaOf(Room room, Guid? userId, string? excluding = null) =>
+        userId is not { } id
+            ? null
+            : room
+                .Participants.Where(p => p.Value.UserId == id && p.Key != excluding)
+                .OrderByDescending(p => room.JoinOrder.GetValueOrDefault(p.Key))
+                .Select(p => p.Key)
+                .FirstOrDefault();
+
     public LeaveRoomResult? Leave(string connectionId)
     {
         if (
@@ -398,10 +615,15 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
 
         lock (room.Gate)
         {
+            var wasMedia =
+                MediaOf(room, room.Participants.GetValueOrDefault(connectionId)?.UserId)
+                == connectionId;
             if (!room.Participants.Remove(connectionId, out var participant))
             {
                 return null;
             }
+
+            room.JoinOrder.Remove(connectionId);
 
             var membership = new ClassroomMembership(sessionId, participant.UserId, room.JoinUntil);
             var stillPresent = room.Participants.Values.Any(p => p.UserId == participant.UserId);
@@ -410,7 +632,14 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
                 empty && room.Version != room.SavedVersion
                     ? (IReadOnlyList<StrokeDto>)[.. room.Strokes.Values]
                     : null;
-            return new LeaveRoomResult(membership, stillPresent, empty, unsaved, room.Version);
+            return new LeaveRoomResult(
+                membership,
+                stillPresent,
+                empty,
+                unsaved,
+                room.Version,
+                wasMedia && stillPresent ? participant : null
+            );
         }
     }
 
@@ -479,6 +708,93 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
         return expired;
     }
 
+    public void RememberTutor(Guid sessionId, Guid tutorUserId)
+    {
+        if (_rooms.TryGetValue(sessionId, out var room))
+        {
+            lock (room.Gate)
+            {
+                room.TutorUserId = tutorUserId;
+            }
+        }
+    }
+
+    public Guid? TutorOf(Guid sessionId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return null;
+        }
+
+        lock (room.Gate)
+        {
+            return room.Closed ? null : room.TutorUserId;
+        }
+    }
+
+    public long? SetBreakTimer(string connectionId, Guid sessionId, BreakTimerState? state) =>
+        WithMember<long?>(
+            connectionId,
+            sessionId,
+            room =>
+            {
+                room.BreakTimer = state;
+                return ++room.BreakTimerRevision;
+            },
+            null
+        );
+
+    public bool SetLectureRecording(string connectionId, Guid sessionId, bool recording) =>
+        WithMember(
+            connectionId,
+            sessionId,
+            room =>
+            {
+                room.LectureRecording = recording;
+                return true;
+            },
+            false
+        );
+
+    public bool LectureRecordingOf(Guid sessionId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return false;
+        }
+
+        lock (room.Gate)
+        {
+            return !room.Closed && room.LectureRecording;
+        }
+    }
+
+    public long BreakTimerRevisionOf(Guid sessionId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return 0;
+        }
+
+        lock (room.Gate)
+        {
+            return room.BreakTimerRevision;
+        }
+    }
+
+    public BreakTimerState? BreakTimerOf(Guid sessionId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return null;
+        }
+
+        lock (room.Gate)
+        {
+            return room.Closed ? null : room.BreakTimer;
+        }
+    }
+
     private T WithMember<T>(string connectionId, Guid sessionId, Func<Room, T> action, T notJoined)
     {
         if (
@@ -529,6 +845,19 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
 
         public Dictionary<string, ClassroomParticipantDto> Participants { get; } =
             new(StringComparer.Ordinal);
+
+        /// <summary>Thứ tự vào phòng của từng kết nối (tăng dần) — kết nối lớn nhất của một người giữ video.</summary>
+        public Dictionary<string, long> JoinOrder { get; } = new(StringComparer.Ordinal);
+
+        public long JoinCounter { get; set; }
+
+        public Guid? TutorUserId { get; set; }
+
+        public BreakTimerState? BreakTimer { get; set; }
+
+        public long BreakTimerRevision { get; set; }
+
+        public bool LectureRecording { get; set; }
 
         public int TotalPoints { get; set; }
 

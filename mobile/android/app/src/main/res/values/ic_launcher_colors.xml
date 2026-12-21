@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Màu logo Đợt 16 (docs/brand/): xanh bảng nền icon, nền màn khởi động theo giấy vở / bảng đen. -->
+    <color name="ic_launcher_background">#1E8A6E</color>
+    <color name="splash_background">#F4F6F3</color>
+</resources>

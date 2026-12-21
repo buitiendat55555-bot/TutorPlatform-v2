@@ -7,6 +7,7 @@ import 'package:tutorplatform/core/error/error_messages.dart';
 import 'package:tutorplatform/core/network/api_exception.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/illustration.dart';
 import 'package:tutorplatform/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
@@ -54,6 +55,7 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
     if (widget.confirmed) {
       return AuthLayout(
         title: l10n.accountReadyTitle,
+        illustration: IllustrationKind.trophy,
         children: [
           Text(
             l10n.accountReadyBody(widget.email),

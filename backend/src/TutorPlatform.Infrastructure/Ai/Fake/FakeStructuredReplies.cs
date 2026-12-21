@@ -73,6 +73,73 @@ internal static partial class FakeStructuredReplies
                     citations = Array.Empty<int>(),
                 }
             ),
+            // Lượt lập mô hình (Đợt 6): khớp đề mẫu $2x^2 - 7x + 3 = 0$ của "homework_hints" (nghiệm 3 và 1/2) để máy giải được.
+            "homework_plan" => Serialize(
+                new
+                {
+                    kind = "equations",
+                    unknowns = new[]
+                    {
+                        new
+                        {
+                            name = "x",
+                            meaning = "nghiệm của phương trình",
+                            condition = "any",
+                        },
+                    },
+                    equations = new[] { "2*x^2 - 7*x + 3 = 0" },
+                    results = new[]
+                    {
+                        new
+                        {
+                            label = "Nghiệm của phương trình",
+                            expression = "x",
+                            unit = "",
+                        },
+                    },
+                }
+            ),
+            // Lượt đối chiếu đề (Đợt 7): thế hai nghiệm của đề mẫu vào phương trình (máy chấm đúng).
+            "homework_verify" => Serialize(
+                new
+                {
+                    checks = new[]
+                    {
+                        new { fact = "2x^2 - 7x + 3 = 0 với x = 3", check = "2*3^2 - 7*3 + 3 = 0" },
+                        new
+                        {
+                            fact = "2x^2 - 7x + 3 = 0 với x = 1/2",
+                            check = "2*(1/2)^2 - 7*(1/2) + 3 = 0",
+                        },
+                    },
+                    asked_matches = true,
+                }
+            ),
+            "homework_hints" => Serialize(
+                new
+                {
+                    requirements = new[] { "Giải phương trình", "Tính tổng hai nghiệm" },
+                    steps = new[]
+                    {
+                        new
+                        {
+                            title = "Xác định hệ số",
+                            hint = @"Phương trình có dạng $ax^2 + bx + c = 0$. Bạn thử chỉ ra $a$, $b$, $c$ nhé?",
+                        },
+                        new
+                        {
+                            title = "Tính biệt thức",
+                            hint = @"Dùng $\Delta = b^2 - 4ac$. Bạn được $\Delta$ bằng bao nhiêu?",
+                        },
+                        new
+                        {
+                            title = "Tìm nghiệm",
+                            hint = @"Áp dụng $x = \frac{-b \pm \sqrt{\Delta}}{2a}$ cho từng dấu.",
+                        },
+                    },
+                    answer = @"$x_1 = 3$, $x_2 = \frac{1}{2}$. Thay lại: $2 \cdot 9 - 21 + 3 = 0$.",
+                }
+            ),
             "study_plan" => Serialize(
                 new
                 {

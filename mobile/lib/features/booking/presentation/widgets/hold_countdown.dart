@@ -61,19 +61,37 @@ class _HoldCountdownState extends ConsumerState<HoldCountdown> {
     final minutes = _left.inMinutes.toString().padLeft(2, '0');
     final seconds = (_left.inSeconds % 60).toString().padLeft(2, '0');
     final urgent = _left < const Duration(minutes: 3);
-    final color = urgent ? theme.colorScheme.error : context.appColors.muted;
-    return Row(
-      children: [
-        Icon(AppIcons.clock, size: 18, color: color),
-        const SizedBox(width: AppSpacing.xs),
-        Text(
-          context.l10n.checkoutHold('$minutes:$seconds'),
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: color,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+    final color = urgent ? theme.colorScheme.error : context.appColors.warning;
+    // Viên "đồng hồ cát": nền nhạt theo tông, gấp (< 3 phút) chuyển đỏ.
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: AnimatedContainer(
+        duration: AppMotion.medium,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs + 2,
         ),
-      ],
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(AppIcons.hourglass, size: 18, color: color),
+            const SizedBox(width: AppSpacing.xs),
+            Flexible(
+              child: Text(
+                context.l10n.checkoutHold('$minutes:$seconds'),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: color,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,0 +1,10 @@
+{
+  "name": "tutorplatform-video-tools",
+  "private": true,
+  "type": "module",
+  "description": "Đợt 19 — công cụ quay/dựng video giới thiệu (không phải mã ứng dụng).",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1"
+  }
+}

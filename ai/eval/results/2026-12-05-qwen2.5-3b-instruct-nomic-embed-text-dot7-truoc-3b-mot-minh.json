@@ -1,0 +1,208 @@
+{
+  "date": "2026-12-05",
+  "chatModel": "qwen2.5:3b-instruct",
+  "embeddingModel": "nomic-embed-text",
+  "settings": {
+    "AI__ChatModel": "qwen2.5:3b-instruct",
+    "EVAL_TAG": "dot7-truoc-3b-mot-minh"
+  },
+  "metrics": [
+    {
+      "name": "Gợi ý bài tập: đáp số bài lời văn đúng",
+      "value": 0.6666666666666666,
+      "threshold": 0.8,
+      "passed": 10,
+      "total": 15,
+      "gating": true,
+      "meets": false
+    },
+    {
+      "name": "Gợi ý bài tập: bài báo 'đã kiểm' thì đáp số đúng",
+      "value": 0.8888888888888888,
+      "threshold": 1,
+      "passed": 8,
+      "total": 9,
+      "gating": true,
+      "meets": false
+    },
+    {
+      "name": "Gợi ý bài tập: đáp số được máy thế lại kiểm tra",
+      "value": 0.6,
+      "threshold": 0,
+      "passed": 9,
+      "total": 15,
+      "gating": false,
+      "meets": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "hw-hcn-chu-vi",
+      "group": "homework",
+      "pass": true,
+      "question": "Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "answer": "Diện tích hình chữ nhật là 54 cm²",
+      "detail": "correct=True;checked=True;replaced=False;ms=12326",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-ga-cho",
+      "group": "homework",
+      "pass": false,
+      "question": "Vừa gà vừa chó có tất cả 36 con, đếm được 100 chân. Hỏi có bao nhiêu con gà, bao nhiêu con chó?",
+      "answer": "Gà: 24 con, Chó: 12 con. Thêm vào 24 con gà và 12 con chó, tổng số con là 36 và tổng số chân là 100.",
+      "detail": "correct=False;checked=False;replaced=False;ms=4995",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-tuoi",
+      "group": "homework",
+      "pass": true,
+      "question": "Hiện nay mẹ hơn con 28 tuổi. Sau 4 năm nữa, tuổi mẹ gấp 3 lần tuổi con. Tính tuổi con và tuổi mẹ hiện nay.",
+      "answer": "Tuổi con hiện nay là 10, tuổi mẹ hiện nay là 38",
+      "detail": "correct=True;checked=True;replaced=False;ms=11170",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-chuyen-dong",
+      "group": "homework",
+      "pass": true,
+      "question": "Một ô tô đi từ A đến B với vận tốc 50 km/h, lúc về đi với vận tốc 40 km/h. Tổng thời gian cả đi và về là 9 giờ. Tính quãng đường AB.",
+      "answer": "Quãng đường AB = 200 km ✓",
+      "detail": "correct=True;checked=True;replaced=False;ms=9142",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-giam-gia",
+      "group": "homework",
+      "pass": true,
+      "question": "Một chiếc áo giá 250 000 đồng được giảm giá 20%, sau đó giảm tiếp 10% trên giá đã giảm. Hỏi giá cuối cùng của chiếc áo là bao nhiêu?",
+      "answer": "Giá cuối cùng của chiếc áo là 180000 đồng, bạn hãy thế lại vào phương trình để kiểm tra",
+      "detail": "correct=True;checked=False;replaced=False;ms=6544",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-nam-nu",
+      "group": "homework",
+      "pass": true,
+      "question": "Một lớp có 40 học sinh, số học sinh nữ bằng 3/5 số học sinh nam. Hỏi lớp có bao nhiêu học sinh nam, bao nhiêu học sinh nữ?",
+      "answer": "Số học sinh nam là 25, số học sinh nữ là 15. ✓",
+      "detail": "correct=True;checked=True;replaced=False;ms=11766",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-voi-nuoc",
+      "group": "homework",
+      "pass": true,
+      "question": "Hai vòi nước cùng chảy vào một bể cạn thì sau 6 giờ đầy bể. Nếu vòi thứ nhất chảy một mình thì sau 10 giờ đầy bể. Hỏi vòi thứ hai chảy một mình thì sau bao lâu đầy bể?",
+      "answer": "v2 = 15 giờ; 1/10 + 1/15 = 1/6 ✓; 1/10 = 1/10 ✓",
+      "detail": "correct=True;checked=True;replaced=False;ms=10768",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-vuon-bac-hai",
+      "group": "homework",
+      "pass": true,
+      "question": "Một mảnh vườn hình chữ nhật có chiều dài hơn chiều rộng 4 m và diện tích bằng 96 m². Tính chu vi mảnh vườn.",
+      "answer": "Chu vi mảnh vườn là 40 m",
+      "detail": "correct=True;checked=True;replaced=False;ms=8099",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-vo-but",
+      "group": "homework",
+      "pass": true,
+      "question": "Mua 5 quyển vở và 3 cái bút hết 55 000 đồng. Mua 2 quyển vở và 4 cái bút hết 36 000 đồng. Tính giá một quyển vở và giá một cái bút.",
+      "answer": "Giá một quyển vở là 8000 đồng và giá một cái bút là 5000 đồng. Thêm vào đó, bạn hãy thế lại giá vào các phương trình để kiểm tra.",
+      "detail": "correct=True;checked=False;replaced=False;ms=11993",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-so-hai-chu-so",
+      "group": "homework",
+      "pass": false,
+      "question": "Tìm số tự nhiên có hai chữ số, biết tổng các chữ số của nó bằng 11 và nếu đổi chỗ hai chữ số thì được số mới lớn hơn số ban đầu 27 đơn vị.",
+      "answer": "Đáp án: Số tự nhiên cần tìm là 38. Thật vậy, 38 + 83 = 121 và 83 - 38 = 45, thỏa mãn điều kiện đề bài.",
+      "detail": "correct=False;checked=False;replaced=False;ms=14292",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-ca-no",
+      "group": "homework",
+      "pass": true,
+      "question": "Một ca nô xuôi dòng 72 km rồi ngược dòng 54 km, tổng thời gian đi là 6 giờ. Biết vận tốc dòng nước là 3 km/h. Tính vận tốc riêng của ca nô.",
+      "answer": "Vận tốc riêng của ca nô là 21 km/h ✓",
+      "detail": "correct=True;checked=True;replaced=False;ms=7130",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-lam-chung",
+      "group": "homework",
+      "pass": false,
+      "question": "Hai đội công nhân cùng làm một công việc thì xong trong 12 ngày. Nếu làm một mình, đội thứ nhất làm xong nhanh hơn đội thứ hai 10 ngày. Hỏi mỗi đội làm một mình thì bao lâu xong việc?",
+      "answer": "Thời gian đội thứ nhất làm một mình là 7 ngày, thời gian đội thứ hai làm một mình là 17 ngày ✓",
+      "detail": "correct=False;checked=True;replaced=False;ms=12893",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-thoc-vuot",
+      "group": "homework",
+      "pass": true,
+      "question": "Năm ngoái hai đơn vị sản xuất thu hoạch được 720 tấn thóc. Năm nay đơn vị thứ nhất làm vượt mức 15%, đơn vị thứ hai làm vượt mức 12% nên cả hai thu hoạch được 819 tấn thóc. Hỏi năm ngoái mỗi đơn vị thu hoạch được bao nhiêu tấn thóc?",
+      "answer": "Năm ngoái đơn vị thứ nhất thu hoạch được 420 tấn thóc, đơn vị thứ hai thu hoạch được 300 tấn thóc",
+      "detail": "correct=True;checked=True;replaced=False;ms=13709",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-tam-giac-vuong",
+      "group": "homework",
+      "pass": false,
+      "question": "Một tam giác vuông có cạnh huyền dài 13 cm và tổng hai cạnh góc vuông bằng 17 cm. Tính độ dài hai cạnh góc vuông.",
+      "answer": "Độ dài hai cạnh góc vuông là 16 cm và 1 cm. Thêm: Tổng hai cạnh góc vuông là 17 cm, như đã cho.",
+      "detail": "correct=False;checked=False;replaced=False;ms=11729",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    },
+    {
+      "id": "hw-so-dao-nguoc",
+      "group": "homework",
+      "pass": false,
+      "question": "Tìm một số tự nhiên có hai chữ số, biết tổng hai chữ số của nó bằng 9, chữ số hàng chục nhỏ hơn chữ số hàng đơn vị, và tích của số đó với số viết theo thứ tự ngược lại bằng 2268.",
+      "answer": "Đáp án: Số cần tìm là 54. Thêm vào đó, 54 viết theo thứ tự ngược lại là 45 và tích của chúng là $54 \\times 45 = 2268$.",
+      "detail": "correct=False;checked=False;replaced=False;ms=14097",
+      "ttftMs": null,
+      "promptVersion": "homework-plan@1+homework-hints@4",
+      "retrieved": []
+    }
+  ],
+  "ttftP50Ms": 0,
+  "ttftP95Ms": 0,
+  "totalMinutes": 2.7
+}

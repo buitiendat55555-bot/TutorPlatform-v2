@@ -758,6 +758,120 @@
   <data name="NotificationNotFound" xml:space="preserve">
     <value>Không tìm thấy thông báo.</value>
   </data>
+  <data name="ClassroomLectureTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư của buổi học mới ghi được lời giảng.</value>
+  </data>
+  <data name="ClassroomLectureNotRecording" xml:space="preserve">
+    <value>Gia sư chưa bật ghi lời giảng trong phòng học.</value>
+  </data>
+  <data name="ClassroomLectureEmpty" xml:space="preserve">
+    <value>Chưa có lời giảng nào trong 3 phút gần đây: gia sư chưa bật "Ghi lời giảng" hoặc micro chưa thu được tiếng. Bạn vẫn có thể gõ câu hỏi cho trợ giảng.</value>
+  </data>
+  <data name="ClassroomLiveQuizTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư của buổi học mới được bắt đầu hoặc dừng kiểm tra nhanh.</value>
+  </data>
+  <data name="ClassroomLiveQuizStudentsOnly" xml:space="preserve">
+    <value>Chỉ học viên trả lời kiểm tra nhanh.</value>
+  </data>
+  <data name="ClassroomLiveQuizActive" xml:space="preserve">
+    <value>Lớp đang có một bài kiểm tra nhanh, chờ bài này kết thúc nhé.</value>
+  </data>
+  <data name="ClassroomLiveQuizNoSource" xml:space="preserve">
+    <value>Chưa có lời giảng 10 phút gần đây, tài liệu buổi học hay chữ trên bảng trắng để soạn câu hỏi. Hãy bật ghi lời giảng hoặc tải tài liệu lên.</value>
+  </data>
+  <data name="ClassroomLiveQuizNotFound" xml:space="preserve">
+    <value>Không có bài kiểm tra nhanh nào đang diễn ra.</value>
+  </data>
+  <data name="ClassroomLiveQuizNotOpen" xml:space="preserve">
+    <value>Câu hỏi này chưa mở hoặc đã hết giờ.</value>
+  </data>
+  <data name="ClassroomLiveQuizAlreadyAnswered" xml:space="preserve">
+    <value>Bạn đã trả lời câu này rồi.</value>
+  </data>
+  <data name="ClassroomLiveQuizInvalidChoice" xml:space="preserve">
+    <value>Lựa chọn không hợp lệ.</value>
+  </data>
+  <data name="ClassroomLiveQuizTitle" xml:space="preserve">
+    <value>Kiểm tra nhanh trong lớp</value>
+  </data>
+  <data name="ClassroomTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư của buổi học mới được đặt đồng hồ giải lao.</value>
+  </data>
+  <data name="ClassroomReactionNotAllowed" xml:space="preserve">
+    <value>Bạn không gửi được cảm xúc này trong phòng học.</value>
+  </data>
+  <data name="ClassroomReactionKindInvalid" xml:space="preserve">
+    <value>Loại cảm xúc không hợp lệ.</value>
+  </data>
+  <data name="ClassroomBreakTimerStudyRange" xml:space="preserve">
+    <value>Thời gian học mỗi chu kỳ phải từ 1 đến 120 phút.</value>
+  </data>
+  <data name="ClassroomBreakTimerBreakRange" xml:space="preserve">
+    <value>Thời gian nghỉ mỗi chu kỳ phải từ 1 đến 60 phút.</value>
+  </data>
+  <data name="GroupClassNotFound" xml:space="preserve">
+    <value>Không tìm thấy lớp học nhóm.</value>
+  </data>
+  <data name="GroupClassTutorNotApproved" xml:space="preserve">
+    <value>Chỉ gia sư có hồ sơ đã duyệt mới mở được lớp học nhóm.</value>
+  </data>
+  <data name="GroupClassSlotTaken" xml:space="preserve">
+    <value>Giờ này bạn đã có buổi dạy khác.</value>
+  </data>
+  <data name="GroupClassFull" xml:space="preserve">
+    <value>Lớp đã đủ học viên.</value>
+  </data>
+  <data name="GroupClassClosed" xml:space="preserve">
+    <value>Lớp đã huỷ hoặc đã kết thúc.</value>
+  </data>
+  <data name="GroupClassLeaveInRoom" xml:space="preserve">
+    <value>Bạn đang ở trong phòng học của lớp này. Hãy rời phòng rồi mới huỷ chỗ.</value>
+  </data>
+  <data name="GroupClassStarted" xml:space="preserve">
+    <value>Lớp đã bắt đầu, không thể đặt hoặc huỷ chỗ nữa.</value>
+  </data>
+  <data name="GroupClassAlreadyEnrolled" xml:space="preserve">
+    <value>Bạn đã có chỗ trong lớp này.</value>
+  </data>
+  <data name="GroupClassNotEnrolled" xml:space="preserve">
+    <value>Bạn chưa đặt chỗ trong lớp này.</value>
+  </data>
+  <data name="GroupClassOwnClass" xml:space="preserve">
+    <value>Bạn là gia sư của lớp này.</value>
+  </data>
+  <data name="GroupClassStudentConflict" xml:space="preserve">
+    <value>Giờ này bạn đã có buổi học khác.</value>
+  </data>
+  <data name="GroupClassTitleInvalid" xml:space="preserve">
+    <value>Tên lớp không được trống và tối đa 120 ký tự.</value>
+  </data>
+  <data name="GroupClassDescriptionTooLong" xml:space="preserve">
+    <value>Mô tả tối đa 1000 ký tự.</value>
+  </data>
+  <data name="GroupClassSubjectRequired" xml:space="preserve">
+    <value>Chọn môn học của lớp.</value>
+  </data>
+  <data name="GroupClassDurationInvalid" xml:space="preserve">
+    <value>Thời lượng lớp từ 30 đến 180 phút.</value>
+  </data>
+  <data name="GroupClassCapacityInvalid" xml:space="preserve">
+    <value>Lớp nhóm có từ 2 đến 4 học viên.</value>
+  </data>
+  <data name="GroupClassPriceInvalid" xml:space="preserve">
+    <value>Học phí là số nguyên đồng, từ 0 đến 5.000.000.</value>
+  </data>
+  <data name="GroupClassSubjectNotTaught" xml:space="preserve">
+    <value>Bạn chưa đăng ký dạy môn này trong hồ sơ.</value>
+  </data>
+  <data name="GroupClassStartInPast" xml:space="preserve">
+    <value>Giờ bắt đầu phải ở tương lai.</value>
+  </data>
+  <data name="NotificationGroupClassCancelledTitle" xml:space="preserve">
+    <value>Lớp học nhóm bị huỷ</value>
+  </data>
+  <data name="NotificationGroupClassCancelledBody" xml:space="preserve">
+    <value>Gia sư đã huỷ lớp {0} lúc {1}.</value>
+  </data>
   <data name="ClassroomSessionNotFound" xml:space="preserve">
     <value>Không tìm thấy buổi học.</value>
   </data>
@@ -935,6 +1049,15 @@
     <value>Tệp gốc của tài liệu không còn.</value>
     <comment>ai.document_file_missing</comment>
   </data>
+  <data name="NotificationLectureSummaryTitle" xml:space="preserve">
+    <value>Đã có tóm tắt buổi học</value>
+  </data>
+  <data name="NotificationLectureSummaryBody" xml:space="preserve">
+    <value>Tóm tắt buổi {0} (từ lời giảng và tài liệu) đã sẵn sàng trong mục Trợ giảng.</value>
+  </data>
+  <data name="AiLectureSourceTitle" xml:space="preserve">
+    <value>Lời giảng của gia sư (chép tự động)</value>
+  </data>
   <data name="NotificationDocumentProcessedTitle" xml:space="preserve">
     <value>Tài liệu đã sẵn sàng</value>
   </data>
@@ -958,6 +1081,24 @@
   </data>
   <data name="AiStudyItemNotFound" xml:space="preserve">
     <value>Không tìm thấy nội dung học tập này.</value>
+  </data>
+  <data name="AiReviewSessionRequired" xml:space="preserve">
+    <value>Thiếu buổi học cần tạo bài ôn.</value>
+  </data>
+  <data name="AiReviewNotEnded" xml:space="preserve">
+    <value>Buổi học chưa kết thúc. Hết giờ học rồi mới tạo bài ôn được.</value>
+  </data>
+  <data name="AiReviewNoLecture" xml:space="preserve">
+    <value>Buổi này chưa có lời giảng được ghi lại nên trợ giảng chưa có gì để soạn bài ôn.</value>
+  </data>
+  <data name="AiReviewSummarySourceTitle" xml:space="preserve">
+    <value>Tóm tắt buổi học (tự động)</value>
+  </data>
+  <data name="AiReviewTitleFlashcards" xml:space="preserve">
+    <value>Thẻ ôn buổi học</value>
+  </data>
+  <data name="AiReviewTitleQuiz" xml:space="preserve">
+    <value>Quiz ôn buổi học</value>
   </data>
   <data name="AiStudyNoSource" xml:space="preserve">
     <value>Hãy chọn tài liệu, buổi học có tài liệu/ghi chú hoặc nhập chủ đề để trợ giảng có cơ sở tạo nội dung.</value>
@@ -1034,6 +1175,18 @@
   </data>
   <data name="AiTutorReasonSimilar" xml:space="preserve">
     <value>Phần giới thiệu gần với mô tả nhu cầu của bạn</value>
+  </data>
+  <data name="AiImageInvalid" xml:space="preserve">
+    <value>Ảnh không hợp lệ. Hãy chụp lại bằng ảnh JPG, PNG hoặc WebP, tối đa {0} MB.</value>
+  </data>
+  <data name="AiVisionUnavailable" xml:space="preserve">
+    <value>Máy chủ chưa đọc được ảnh (chưa có model đọc ảnh). Bạn hãy gõ đề bài vào ô bên dưới để nhận gợi ý.</value>
+  </data>
+  <data name="AiHomeworkNoProblem" xml:space="preserve">
+    <value>Không tìm thấy đề bài trong ảnh. Hãy chụp rõ hơn, đủ sáng, hoặc gõ đề bài.</value>
+  </data>
+  <data name="AiHomeworkProblemInvalid" xml:space="preserve">
+    <value>Đề bài cần từ {0} đến {1} ký tự.</value>
   </data>
   <data name="AiSpeechUnavailable" xml:space="preserve">
     <value>Tính năng ghi âm đang tạm nghỉ (chưa có model chuyển giọng nói trên máy chủ). Bạn vẫn có thể gõ câu hỏi.</value>
@@ -1281,6 +1434,21 @@
   <data name="QuizBattleOptionsInvalid" xml:space="preserve">
     <value>Cần đúng 4 lựa chọn.</value>
   </data>
+  <data name="FocusNotFound" xml:space="preserve">
+    <value>Không tìm thấy phiên tập trung.</value>
+  </data>
+  <data name="FocusNotRunning" xml:space="preserve">
+    <value>Phiên tập trung đã kết thúc.</value>
+  </data>
+  <data name="FocusTooEarly" xml:space="preserve">
+    <value>Chưa đủ 25 phút tập trung.</value>
+  </data>
+  <data name="FocusExpired" xml:space="preserve">
+    <value>Phiên tập trung đã quá hạn xác nhận nên cây đã héo.</value>
+  </data>
+  <data name="FocusAlreadyRunning" xml:space="preserve">
+    <value>Bạn đang có một phiên tập trung khác.</value>
+  </data>
   <data name="EmailTestSubject" xml:space="preserve">
     <value>[Gia Sư Việt] Email kiểm tra cấu hình</value>
   </data>
@@ -1295,5 +1463,84 @@
   </data>
   <data name="PushPlatformInvalid" xml:space="preserve">
     <value>Nền tảng phải là android hoặc ios.</value>
+  </data>
+  <data name="AiReviewJobNotFound" xml:space="preserve">
+    <value>Không tìm thấy việc soạn bài ôn này (có thể đã hết hạn).</value>
+    <comment>ai.review_job_not_found</comment>
+  </data>
+  <data name="AiHomeworkProgressNotFound" xml:space="preserve">
+    <value>Không tìm thấy tiến trình gợi ý này (có thể đã hết hạn).</value>
+    <comment>ai.homework_progress_not_found</comment>
+  </data>
+  <data name="NotificationSessionReviewReadyTitle" xml:space="preserve">
+    <value>Bài ôn đã sẵn sàng</value>
+  </data>
+  <data name="NotificationSessionReviewReadyBody" xml:space="preserve">
+    <value>Thẻ ghi nhớ và câu hỏi ôn buổi {0} đã soạn xong. Bấm để ôn ngay.</value>
+    <comment>{0}: môn/tên lớp</comment>
+  </data>
+  <data name="NotificationSessionReviewFailedTitle" xml:space="preserve">
+    <value>Chưa soạn được bài ôn</value>
+  </data>
+  <data name="NotificationSessionReviewFailedBody" xml:space="preserve">
+    <value>Bài ôn buổi {0} chưa soạn được: {1} Bạn có thể thử lại.</value>
+    <comment>{0}: môn/tên lớp; {1}: lý do</comment>
+  </data>
+  <data name="ClassroomGuestTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư của buổi học mới mời được khách.</value>
+  </data>
+  <data name="ClassroomGuestInviteNotFound" xml:space="preserve">
+    <value>Mã vào lớp không đúng hoặc đã hết hạn. Hỏi lại gia sư mã mới.</value>
+  </data>
+  <data name="ClassroomGuestInviteFull" xml:space="preserve">
+    <value>Lớp học thử đã đủ khách.</value>
+  </data>
+  <data name="ClassroomGuestUnauthorized" xml:space="preserve">
+    <value>Phiên khách đã hết hạn. Quét lại mã QR để vào lớp.</value>
+  </data>
+  <data name="ClassroomGuestReactionNotAllowed" xml:space="preserve">
+    <value>Khách chỉ thả được &quot;Đã hiểu&quot; hoặc &quot;Chậm lại&quot;.</value>
+  </data>
+  <data name="ClassroomGuestCodeInvalid" xml:space="preserve">
+    <value>Mã vào lớp gồm 6 chữ số.</value>
+  </data>
+  <data name="ClassroomGuestPresenterKeyInvalid" xml:space="preserve">
+    <value>Hãy mở màn trình chiếu bằng đường dẫn trên thẻ mời khách của gia sư.</value>
+  </data>
+  <data name="ClassroomGuestNameInvalid" xml:space="preserve">
+    <value>Tên hiển thị cần 1–40 ký tự.</value>
+  </data>
+  <data name="ClassroomQnaQuestionInvalid" xml:space="preserve">
+    <value>Câu hỏi cần 3–200 ký tự và không chứa từ ngữ không phù hợp.</value>
+  </data>
+  <data name="ClassroomQnaTooFast" xml:space="preserve">
+    <value>Đợi vài giây rồi gửi câu hỏi tiếp nhé.</value>
+  </data>
+  <data name="ClassroomQnaFull" xml:space="preserve">
+    <value>Buổi học đã đủ 100 câu hỏi.</value>
+  </data>
+  <data name="ClassroomQnaQuestionNotFound" xml:space="preserve">
+    <value>Không tìm thấy câu hỏi.</value>
+  </data>
+  <data name="ClassroomQnaTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư của buổi được đánh dấu hoặc ẩn câu hỏi.</value>
+  </data>
+  <data name="ClassroomQnaStudentsOnly" xml:space="preserve">
+    <value>Gia sư không gửi câu hỏi vào hỏi đáp.</value>
+  </data>
+  <data name="ClassroomPollInvalid" xml:space="preserve">
+    <value>Bình chọn cần câu hỏi 3–120 ký tự và 2–4 lựa chọn khác nhau, mỗi lựa chọn tối đa 60 ký tự.</value>
+  </data>
+  <data name="ClassroomPollNotFound" xml:space="preserve">
+    <value>Bình chọn không còn hoặc lựa chọn không hợp lệ.</value>
+  </data>
+  <data name="ClassroomPollClosed" xml:space="preserve">
+    <value>Bình chọn đã đóng.</value>
+  </data>
+  <data name="ClassroomPollTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư được mở hoặc đóng bình chọn.</value>
+  </data>
+  <data name="ClassroomPollStudentsOnly" xml:space="preserve">
+    <value>Gia sư không tham gia bình chọn.</value>
   </data>
 </root>

@@ -82,6 +82,12 @@ void main() {
         backend: _backend(next: DateTime.utc(2030, 11, 10, 12)),
         extra: extra,
       );
+      // Đợt 11: gia sư nổi bật nằm dưới thẻ trợ giảng và lối tắt.
+      await tester.scrollUntilVisible(
+        find.text('Trống hôm nay 19:00'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Trống hôm nay 19:00'), findsOneWidget);
     });
 
@@ -89,6 +95,11 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester, backend: _backend(), extra: extra);
+      await tester.scrollUntilVisible(
+        find.byType(TutorCard),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.byType(TutorCard), findsOneWidget);
       expect(find.textContaining('Trống'), findsNothing);
     });

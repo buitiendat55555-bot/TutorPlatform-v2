@@ -72,6 +72,34 @@ public sealed record AiSettings
     public AiRagSettings Rag { get; init; } = new();
 
     public AiSpeechSettings Speech { get; init; } = new();
+
+    public AiVisionSettings Vision { get; init; } = new();
+
+    /// <summary>Model riêng cho gợi ý bài tập chụp ảnh; <c>null</c> = dùng <see cref="ChatModel"/>.</summary>
+    public string? HomeworkHintsModel { get; init; }
+
+    /// <summary>Model riêng cho "Tạo bài ôn từ buổi này" (Đợt 8, chế độ demo nhanh 3B); <c>null</c> = dùng <see cref="ChatModel"/>.</summary>
+    public string? SessionReviewModel { get; init; }
+
+    /// <summary>
+    /// Model riêng cho kiểm tra nhanh trong lớp (Đợt 19, chế độ demo nhanh 3B: 7B soạn câu mất 98–150 s trên GPU 4 GB,
+    /// app gia sư bỏ chờ ở 150 s); <c>null</c> = dùng <see cref="ChatModel"/>.
+    /// </summary>
+    public string? LiveQuizModel { get; init; }
+}
+
+/// <summary>Đọc ảnh đề bài bằng model thị giác cục bộ (Đợt 4: chụp bài tập → gợi ý từng bước).</summary>
+public sealed record AiVisionSettings
+{
+    /// <summary>Model thị giác của Ollama (mặc định <c>qwen2.5vl:3b</c>, ~3,2 GB).</summary>
+    public string Model { get; init; } = "qwen2.5vl:3b";
+
+    public int MaxBytes { get; init; } = 6 * 1024 * 1024;
+
+    public int MaxOutputTokens { get; init; } = 600;
+
+    /// <summary>Thời gian Ollama giữ model thị giác sau khi đọc (<c>"0"</c> = dỡ ngay, nhường GPU cho model soạn gợi ý).</summary>
+    public string KeepAlive { get; init; } = "0";
 }
 
 /// <summary>Hạn mức mỗi ngày (giờ Việt Nam) cho mỗi người dùng.</summary>

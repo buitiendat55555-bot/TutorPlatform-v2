@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/error/error_messages.dart';
+import 'package:tutorplatform/core/haptics.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/bookings/presentation/bookings_controllers.dart';
 import 'package:tutorplatform/features/tutor_home/presentation/widgets/reject_sheet.dart';
@@ -34,6 +35,7 @@ class _DecisionButtonsState extends ConsumerState<DecisionButtons> {
   bool _busy = false;
 
   Future<void> _confirm() async {
+    AppHaptics.important();
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     setState(() => _busy = true);

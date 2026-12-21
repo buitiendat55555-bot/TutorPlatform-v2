@@ -99,6 +99,7 @@ public class StrokeDtoValidatorTests
     [InlineData("answer", true)]
     [InlineData("ice", true)]
     [InlineData("hangup", true)]
+    [InlineData("media", true)] // Đợt 15: báo bật/tắt camera trong lớp nhóm
     [InlineData("OFFER", false)]
     [InlineData("bye", false)]
     [InlineData(null, false)]
@@ -153,6 +154,77 @@ public class WhiteboardStoreTests
             .Participants.Select(p => p.UserId)
             .ShouldBe([_a.UserId, _b.UserId], ignoreOrder: true);
         _store.PeerConnections(_session, _a.UserId).ShouldBe(["b1"]);
+    }
+
+    [Fact]
+    public void TargetedSignals_Mesh_OnlyToLatestConnectionOfTarget()
+    {
+        var c = new ClassroomParticipantDto(Guid.NewGuid(), "Chi");
+        Join("a1", _a);
+        Join("b1", _b);
+        _store.Join(_session, Until, "c1", c, null);
+
+        _store.SignalRecipientsTo(_session, "a1", _b.UserId).ShouldBe(["b1"]);
+        _store.SignalRecipientsTo(_session, "a1", c.UserId).ShouldBe(["c1"]);
+        // Gửi cho chính mình, người ngoài phòng, hoặc từ kết nối lạ ⇒ không ai nhận.
+        _store.SignalRecipientsTo(_session, "a1", _a.UserId).ShouldBeEmpty();
+        _store.SignalRecipientsTo(_session, "a1", Guid.NewGuid()).ShouldBeEmpty();
+        _store.SignalRecipientsTo(_session, "x", _b.UserId).ShouldBeEmpty();
+
+        // Thiết bị mới của Bình giữ video: tín hiệu tới b2; thiết bị cũ không gửi được nữa.
+        Join("b2", _b);
+        _store.SignalRecipientsTo(_session, "a1", _b.UserId).ShouldBe(["b2"]);
+        _store.SignalRecipientsTo(_session, "b1", c.UserId).ShouldBeEmpty();
+        _store
+            .MediaRouteOf(_session, "b2")!
+            .CounterpartUserIds!.ShouldBe([_a.UserId, c.UserId], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void Signals_RouteOnlyBetweenLatestConnectionOfEachUser()
+    {
+        Join("a1", _a);
+        Join("b1", _b);
+        _store.SignalRecipients(_session, "a1").ShouldBe(["b1"]);
+        _store.SignalRecipients(_session, "b1").ShouldBe(["a1"]);
+
+        // Học viên mở thêm thiết bị: thiết bị mới giữ video, thiết bị cũ không gửi/nhận tín hiệu nữa.
+        Join("a2", _a);
+        _store.MediaConnection(_session, _a.UserId).ShouldBe("a2");
+        _store.MediaConnection(_session, _a.UserId, "a2").ShouldBe("a1");
+        _store.SignalRecipients(_session, "b1").ShouldBe(["a2"]);
+        _store.SignalRecipients(_session, "a2").ShouldBe(["b1"]);
+        _store.SignalRecipients(_session, "a1").ShouldBeEmpty();
+        _store.SignalRecipients(_session, "x").ShouldBeEmpty();
+
+        // Thiết bị cũ rời: video không đổi chủ.
+        _store.Leave("a1")!.MediaMovedFor.ShouldBeNull();
+        Join("a3", _a);
+        // Thiết bị giữ video rời mà còn thiết bị khác ⇒ video chuyển về thiết bị vào gần nhất còn lại.
+        var left = _store.Leave("a3")!;
+        left.UserStillPresent.ShouldBeTrue();
+        left.MediaMovedFor.ShouldBe(_a);
+        _store.SignalRecipients(_session, "b1").ShouldBe(["a2"]);
+        // Rời hẳn ⇒ không có chuyển video.
+        _store.Leave("a2")!.MediaMovedFor.ShouldBeNull();
+        _store.SignalRecipients(_session, "b1").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void MediaRoute_ComputedAtomically_OnlyLatestDeviceHandsOff()
+    {
+        Join("a1", _a);
+        Join("b1", _b);
+        // Hai thiết bị mới của học viên vào gần như đồng thời: handoff của a2 tính sau khi a3 đã vào.
+        Join("a2", _a);
+        Join("a3", _a);
+        _store.MediaRouteOf(_session, "a2").ShouldBeNull();
+        var route = _store.MediaRouteOf(_session, "a3")!;
+        route.CounterpartConnections.ShouldBe(["b1"]);
+        route.PreviousConnection.ShouldBe("a2");
+        _store.MediaRouteOf(_session, "x").ShouldBeNull();
+        _store.MediaRouteOfUser(_session, _a.UserId)!.MediaConnection.ShouldBe("a3");
+        _store.MediaRouteOfUser(_session, Guid.NewGuid()).ShouldBeNull();
     }
 
     [Fact]

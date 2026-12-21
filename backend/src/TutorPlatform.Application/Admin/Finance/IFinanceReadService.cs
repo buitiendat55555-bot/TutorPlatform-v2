@@ -25,6 +25,16 @@ public interface IFinanceReadService
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>
+    /// Dòng tiền cho biểu đồ xu hướng (mỗi bút toán một dòng) trong [<paramref name="fromUtc"/>,
+    /// <paramref name="toUtc"/>): tiền vào qua cổng, giải ngân cho gia sư, phí nền tảng. Số tiền luôn dương.
+    /// </summary>
+    Task<IReadOnlyList<FinanceMovement>> ListMovementsAsync(
+        DateTimeOffset fromUtc,
+        DateTimeOffset toUtc,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>Dữ kiện các bất biến sổ cái trên dữ liệu hiện tại.</summary>
     Task<IntegrityFacts> GetIntegrityFactsAsync(CancellationToken cancellationToken = default);
 }

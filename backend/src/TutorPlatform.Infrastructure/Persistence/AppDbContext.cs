@@ -13,7 +13,9 @@ using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Common;
 using TutorPlatform.Domain.Coupons;
 using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Focus;
 using TutorPlatform.Domain.Gamification;
+using TutorPlatform.Domain.GroupClasses;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
@@ -88,6 +90,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
 
     public DbSet<WhiteboardSnapshot> WhiteboardSnapshots => Set<WhiteboardSnapshot>();
+    public DbSet<GuestInvite> GuestInvites => Set<GuestInvite>();
+    public DbSet<GuestInviteGuest> GuestInviteGuests => Set<GuestInviteGuest>();
+
+    public DbSet<LectureSegment> LectureSegments => Set<LectureSegment>();
+
+    public DbSet<GroupClass> GroupClasses => Set<GroupClass>();
 
     public DbSet<AiConversation> AiConversations => Set<AiConversation>();
 
@@ -106,6 +114,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<XpEvent> XpEvents => Set<XpEvent>();
 
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
+
+    public DbSet<FocusSession> FocusSessions => Set<FocusSession>();
 
     public DbSet<QuizBattleQuestion> QuizBattleQuestions => Set<QuizBattleQuestion>();
 
@@ -180,6 +190,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 
     IQueryable<WhiteboardSnapshot> IAppDbContext.WhiteboardSnapshots => WhiteboardSnapshots;
 
+    IQueryable<LectureSegment> IAppDbContext.LectureSegments => LectureSegments;
+
+    IQueryable<GroupClass> IAppDbContext.GroupClasses => GroupClasses;
+
     IQueryable<AiConversation> IAppDbContext.AiConversations => AiConversations;
 
     IQueryable<AiMessage> IAppDbContext.AiMessages => AiMessages;
@@ -195,6 +209,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     IQueryable<XpEvent> IAppDbContext.XpEvents => XpEvents;
 
     IQueryable<UserBadge> IAppDbContext.UserBadges => UserBadges;
+
+    IQueryable<FocusSession> IAppDbContext.FocusSessions => FocusSessions;
 
     IQueryable<QuizBattleQuestion> IAppDbContext.QuizBattleQuestions => QuizBattleQuestions;
 
@@ -292,6 +308,34 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         ChangeTracker.DetectChanges();
         TouchModifiedBookings();
         TouchModifiedTutorProfiles();
+        TouchModifiedGroupClasses();
+    }
+
+    /// <summary>
+    /// <see cref="GroupClass"/> là aggregate: thêm/đổi một chỗ cũng là sửa lớp. Đánh dấu lớp đã sửa để UPDATE
+    /// <c>group_classes</c> chạy kèm kiểm tra <c>xmin</c> — hai học viên tranh chỗ cuối cùng thì bên đến sau nhận 409 thay vì
+    /// vượt sức chứa.
+    /// </summary>
+    private void TouchModifiedGroupClasses()
+    {
+        var ids = ChangeTracker
+            .Entries<GroupClassEnrollment>()
+            .Where(e => e.State is EntityState.Added or EntityState.Modified)
+            .Select(e => e.Entity.GroupClassId)
+            .ToHashSet();
+        if (ids.Count == 0)
+        {
+            return;
+        }
+
+        foreach (
+            var entry in ChangeTracker
+                .Entries<GroupClass>()
+                .Where(e => e.State == EntityState.Unchanged && ids.Contains(e.Entity.Id))
+        )
+        {
+            entry.Property(g => g.UpdatedAt).IsModified = true;
+        }
     }
 
     /// <summary>

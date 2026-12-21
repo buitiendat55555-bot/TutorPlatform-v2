@@ -54,6 +54,36 @@ public sealed record FinanceSummaryDto(
     decimal PromotionsFunded = 0m
 );
 
+/// <summary>Một ngày (giờ Việt Nam) của biểu đồ xu hướng; ngày không có giao dịch vẫn có mặt với số 0.</summary>
+/// <param name="Date">Ngày theo giờ Việt Nam.</param>
+/// <param name="GatewayInflow">Tiền vào qua cổng trong ngày.</param>
+/// <param name="ReleasedToTutors">Đã giải ngân cho gia sư (sau phí) trong ngày.</param>
+/// <param name="PlatformFees">Phí nền tảng thu trong ngày.</param>
+public sealed record FinanceTrendPointDto(
+    DateOnly Date,
+    decimal GatewayInflow,
+    decimal ReleasedToTutors,
+    decimal PlatformFees
+);
+
+/// <summary>Xu hướng tài chính theo ngày cho trang tổng quan admin.</summary>
+public sealed record FinanceTrendDto(
+    DateOnly From,
+    DateOnly To,
+    IReadOnlyList<FinanceTrendPointDto> Days
+);
+
+/// <summary>Loại dòng tiền vẽ trên biểu đồ xu hướng.</summary>
+public enum FinanceMovementKind
+{
+    GatewayInflow,
+    ReleasedToTutors,
+    PlatformFees,
+}
+
+/// <summary>Một bút toán thô (thời điểm UTC của journal, số tiền dương) để Application gom theo ngày giờ VN.</summary>
+public sealed record FinanceMovement(DateTimeOffset At, FinanceMovementKind Kind, decimal Amount);
+
 /// <summary>Kết quả kiểm tra toàn vẹn sổ cái: <see cref="Ok"/> khi mọi kiểm tra đạt.</summary>
 public sealed record IntegrityReportDto(
     bool Ok,

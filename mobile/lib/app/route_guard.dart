@@ -35,10 +35,24 @@ abstract final class AppRoutes {
   ).toString();
 
   static const aiStudy = '/tro-giang/on-tap';
+  static const aiHomework = '/tro-giang/chup-bai';
+  static const aiVoice = '/tro-giang/hoi-bang-giong';
+
+  /// Bài ôn từ một buổi học đã xong (Đợt 7): `sessionId` là buổi 1-1 hoặc
+  /// lớp nhóm; `title` chỉ để hiển thị (môn · ngày).
+  static const sessionReview = '/on-buoi-hoc';
+
+  static String sessionReviewOf(String sessionId, {String? title}) => Uri(
+    path: '$sessionReview/$sessionId',
+    // Không có tiêu đề ⇒ không để đuôi '?' rỗng (đường dẫn từ thông báo).
+    queryParameters: title == null ? null : {'title': title},
+  ).toString();
   static const aiTutorMatch = '/tim-gia-su/goi-y';
   static const account = '/tai-khoan';
   static const achievements = '/thanh-tich';
+  static const focus = '/tap-trung';
   static const assignments = '/bai-tap';
+  static const groupClasses = '/lop-nhom';
   static const blog = '/blog';
   static const quizBattle = '/dau-tri';
 
@@ -67,7 +81,9 @@ AppRole? _requiredRole(String path) {
       path.startsWith('/dat-lich/') ||
       path == AppRoutes.quizBattle ||
       path.startsWith('${AppRoutes.quizBattle}/') ||
-      path == AppRoutes.aiTutorMatch) {
+      path == AppRoutes.aiTutorMatch ||
+      path.startsWith('${AppRoutes.sessionReview}/') ||
+      path == AppRoutes.focus) {
     return AppRole.student;
   }
   if (path == AppRoutes.tutorHome ||
@@ -101,9 +117,16 @@ String? computeRedirect(AuthState auth, Uri location) {
     case AuthAuthenticated(:final user, :final activeRole):
       if (path == AppRoutes.splash || AppRoutes.authPages.contains(path)) {
         final next = safeNext(location.queryParameters['next']);
-        return next == null || next == AppRoutes.home
-            ? activeRole.homePath
-            : next;
+        // Đợt 12: `next` còn lại từ tài khoản trước (vd. trang gia sư) mà vai
+        // trò mới không mở được ⇒ về trang chủ của vai trò, không dừng ở
+        // "Bạn không có quyền xem trang này".
+        final allowed =
+            next != null &&
+            switch (_requiredRole(Uri.tryParse(next)?.path ?? next)) {
+              null => true,
+              final r => user.roles.contains(r.wireName),
+            };
+        return !allowed || next == AppRoutes.home ? activeRole.homePath : next;
       }
       // Quản trị chỉ có một màn trên mobile.
       if (activeRole == AppRole.admin && path != AppRoutes.admin) {

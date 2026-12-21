@@ -161,7 +161,7 @@ public class AiStudyTests(ApiFactory factory) : AiTestBase(factory)
 
         created.GetProperty("kind").GetString().ShouldBe("Quiz");
         created.GetProperty("isMine").GetBoolean().ShouldBeTrue();
-        created.GetProperty("promptVersion").GetString().ShouldBe("quiz@2");
+        created.GetProperty("promptVersion").GetString().ShouldBe("quiz@4");
         created.GetProperty("sourceDocumentIds").GetArrayLength().ShouldBe(1);
         var questions = created.GetProperty("quiz").GetProperty("questions");
         questions.GetArrayLength().ShouldBe(5);
@@ -200,7 +200,7 @@ public class AiStudyTests(ApiFactory factory) : AiTestBase(factory)
             new { topic = "Đạo hàm", count = 6 }
         );
         cards.GetProperty("flashcards").GetProperty("cards").GetArrayLength().ShouldBe(6);
-        cards.GetProperty("promptVersion").GetString().ShouldBe("flashcards@2");
+        cards.GetProperty("promptVersion").GetString().ShouldBe("flashcards@3");
 
         var summary = await CreateOkAsync(
             student,
@@ -258,6 +258,25 @@ public class AiStudyTests(ApiFactory factory) : AiTestBase(factory)
         var last = string.Join("\n", Factory.FakeAi.LastMessages!.Select(m => m.Text));
         last.ShouldContain("KHÔNG hợp lệ");
         last.ShouldContain("không được trùng nhau");
+    }
+
+    [Fact]
+    public async Task OneQuestionWithDuplicateOptions_IsDropped_SetAccepted_WithoutRetry()
+    {
+        using var user = await NewUserAsync();
+        // Đợt 8: model nhỏ hay lặp lựa chọn ở 1 câu — bỏ câu đó, 4/5 câu vẫn đủ ⇒ nhận ngay, không gọi lại model.
+        var json = ValidQuizJson(5);
+        var at = json.IndexOf("\"0\"", StringComparison.Ordinal);
+        Factory.FakeAi.Reply = string.Concat(json.AsSpan(0, at), "\"1\"", json.AsSpan(at + 3));
+
+        var created = await CreateOkAsync(
+            user.Client,
+            "/api/ai/quizzes",
+            new { topic = "Đạo hàm", count = 5 }
+        );
+
+        created.GetProperty("quiz").GetProperty("questions").GetArrayLength().ShouldBe(4);
+        Factory.FakeAi.CallCount.ShouldBe(1);
     }
 
     [Fact]

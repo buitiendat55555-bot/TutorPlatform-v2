@@ -4,12 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:tutorplatform/app/route_guard.dart';
 import 'package:tutorplatform/core/auth/auth_controller.dart';
 import 'package:tutorplatform/core/auth/auth_state.dart';
+import 'package:tutorplatform/core/format/name_initial.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
+import 'package:tutorplatform/core/widgets/ds/motion.dart';
+import 'package:tutorplatform/core/widgets/ds/notebook.dart';
+import 'package:tutorplatform/core/widgets/ds/paper_card.dart';
 import 'package:tutorplatform/core/widgets/error_state.dart';
 import 'package:tutorplatform/core/widgets/money.dart';
 import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/core/widgets/status_badge.dart';
+import 'package:tutorplatform/core/widgets/status_bar_scrim.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/booking/data/dto/booking.dart';
 import 'package:tutorplatform/features/bookings/data/dto/booking_summary.dart';
@@ -48,37 +53,64 @@ class TutorHomeScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final auth = ref.watch(authControllerProvider);
-    final name = auth is AuthAuthenticated ? auth.user.fullName : '';
+    final name = auth is AuthAuthenticated ? givenName(auth.user.fullName) : '';
+    const page = EdgeInsets.symmetric(horizontal: AppSpacing.page);
 
+    // Đợt 11: cùng ngôn ngữ với trang chủ học viên — dải ô li có lời chào +
+    // lời nhắn viết tay, thẻ số dư kiểu "sổ" nền xanh bảng.
     return Scaffold(
-      body: SafeArea(
+      body: StatusBarScrim(
         child: RefreshIndicator(
           onRefresh: () => _refresh(ref),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.tutorHomeGreeting(name),
-                      style: theme.textTheme.headlineSmall,
+            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+            children: <Widget>[
+              NotebookBackground(
+                margin: 12,
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.page,
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name.isEmpty
+                                    ? l10n.tutorHomeGreetingNoName
+                                    : l10n.tutorHomeGreeting(name),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.headlineMedium,
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              HandNote(l10n.tutorHomeNote, size: 26),
+                            ],
+                          ),
+                        ),
+                        const NotificationBell(),
+                      ],
                     ),
                   ),
-                  const NotificationBell(),
-                ],
+                ),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              const _ProfileCard(),
-              const SizedBox(height: AppSpacing.lg),
-              const _BalanceCard(),
+              const Padding(padding: page, child: _BalanceCard()),
+              const SizedBox(height: AppSpacing.md),
+              const Padding(padding: page, child: _ProfileCard()),
               const SizedBox(height: AppSpacing.xl),
-              const _PendingSection(),
+              const Padding(padding: page, child: _PendingSection()),
               const SizedBox(height: AppSpacing.xl),
-              const _UpcomingSection(),
-            ],
+              const Padding(padding: page, child: _UpcomingSection()),
+            ].staggered(),
           ),
         ),
       ),
@@ -94,55 +126,52 @@ class _ProfileCard extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final profile = ref.watch(myTutorProfileProvider);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: profile.when(
-          loading: () => const Skeleton(height: 56),
-          error: (e, _) => ErrorState(
-            error: e,
-            onRetry: () => ref.invalidate(myTutorProfileProvider),
-          ),
-          data: (p) {
-            final (label, tone) = switch (p?.status) {
-              TutorApproval.approved => (
-                l10n.tutorHomeProfileApproved,
-                BadgeTone.success,
-              ),
-              TutorApproval.pending => (
-                l10n.tutorHomeProfilePending,
-                BadgeTone.warning,
-              ),
-              TutorApproval.rejected => (
-                l10n.tutorHomeProfileRejected,
-                BadgeTone.danger,
-              ),
-              _ => (l10n.tutorHomeProfileNone, BadgeTone.neutral),
-            };
-            final reason = p?.rejectionReason;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                StatusBadge(label: label, tone: tone),
-                if (reason != null && reason.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  // Nội dung người dùng: chữ thuần.
-                  Text(
-                    l10n.tutorHomeProfileReason(reason),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ],
+    return PaperCard(
+      child: profile.when(
+        loading: () => const Skeleton(height: 56),
+        error: (e, _) => ErrorState(
+          error: e,
+          onRetry: () => ref.invalidate(myTutorProfileProvider),
+        ),
+        data: (p) {
+          final (label, tone) = switch (p?.status) {
+            TutorApproval.approved => (
+              l10n.tutorHomeProfileApproved,
+              BadgeTone.success,
+            ),
+            TutorApproval.pending => (
+              l10n.tutorHomeProfilePending,
+              BadgeTone.warning,
+            ),
+            TutorApproval.rejected => (
+              l10n.tutorHomeProfileRejected,
+              BadgeTone.danger,
+            ),
+            _ => (l10n.tutorHomeProfileNone, BadgeTone.neutral),
+          };
+          final reason = p?.rejectionReason;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              StatusBadge(label: label, tone: tone),
+              if (reason != null && reason.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.sm),
+                // Nội dung người dùng: chữ thuần.
                 Text(
-                  l10n.tutorHomeProfileWebNote,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: context.appColors.muted,
-                  ),
+                  l10n.tutorHomeProfileReason(reason),
+                  style: theme.textTheme.bodyMedium,
                 ),
               ],
-            );
-          },
-        ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                l10n.tutorHomeProfileWebNote,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: context.appColors.muted,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -156,51 +185,57 @@ class _BalanceCard extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final balance = ref.watch(walletBalanceProvider);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(height: 4, color: theme.colorScheme.primary),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: balance.when(
-              loading: () => const Skeleton(height: 72),
-              error: (e, _) => ErrorState(
-                error: e,
-                onRetry: () => ref.invalidate(walletBalanceProvider),
-              ),
-              data: (w) => Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.tutorHomeBalanceTitle.toUpperCase(),
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: context.appColors.muted,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Money(
-                          w.available,
-                          style: moneyDisplayStyle(
-                            theme.textTheme.headlineMedium,
-                          ),
-                        ),
-                      ],
-                    ),
+    final on = context.appColors.heroForeground;
+    return PaperCard(
+      tone: PaperTone.primary,
+      radius: AppRadius.hero,
+      padding: const EdgeInsets.all(AppSpacing.page),
+      child: balance.when(
+        loading: () => const Skeleton(height: 72),
+        error: (e, _) => ErrorState(
+          error: e,
+          onRetry: () => ref.invalidate(walletBalanceProvider),
+        ),
+        data: (w) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(AppIcons.wallet, size: 18, color: on),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    l10n.tutorHomeBalanceTitle,
+                    style: theme.textTheme.labelMedium?.copyWith(color: on),
                   ),
-                  OutlinedButton(
-                    onPressed: () => context.push(AppRoutes.withdrawals),
-                    child: Text(l10n.tutorHomeWithdraw),
-                  ),
-                ],
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Money(
+                w.available,
+                style: moneyDisplayStyle(theme.textTheme.displaySmall)
+                    ?.copyWith(color: on),
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.lg),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: theme.colorScheme.surface,
+                foregroundColor: theme.colorScheme.primary,
+                side: BorderSide.none,
+                shape: const StadiumBorder(),
+                minimumSize: const Size(0, 44),
+              ),
+              onPressed: () => context.push(AppRoutes.withdrawals),
+              icon: const Icon(AppIcons.bank, size: 18),
+              label: Text(l10n.tutorHomeWithdraw),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -216,7 +251,7 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
       ),
       if (onSeeAll != null)
         TextButton(

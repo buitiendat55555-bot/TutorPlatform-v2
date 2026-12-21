@@ -10,6 +10,9 @@ IconData? _icon(NotificationType t) => switch (t) {
   NotificationType.assignmentAssigned ||
   NotificationType.assignmentSubmitted ||
   NotificationType.assignmentGraded => AppIcons.clipboardText,
+  NotificationType.lectureSummaryReady => AppIcons.sparkle,
+  NotificationType.sessionReviewReady => AppIcons.cards,
+  NotificationType.sessionReviewFailed => AppIcons.warningCircle,
   _ => null,
 };
 

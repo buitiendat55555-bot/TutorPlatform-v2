@@ -15,6 +15,12 @@ public interface IBookingRepository
     /// lịch song song cho cùng gia sư/học viên kiểm trùng và lưu tuần tự. Luôn khoá theo thứ tự gia sư → học viên nên
     /// không tạo vòng chờ. Phải gọi trong <c>IUnitOfWork.ExecuteInTransactionAsync</c>.
     /// </summary>
+    /// <summary>
+    /// Chỉ khoá lịch của gia sư (cùng khoá với <see cref="LockSchedulesAsync"/>) — dùng khi mở lớp học nhóm để không chen giờ
+    /// với một lệnh đặt lịch 1-1 song song. Phải gọi trong <c>IUnitOfWork.ExecuteInTransactionAsync</c>.
+    /// </summary>
+    Task LockTutorScheduleAsync(Guid tutorProfileId, CancellationToken cancellationToken = default);
+
     Task LockSchedulesAsync(
         Guid tutorProfileId,
         Guid studentId,

@@ -97,7 +97,7 @@ function ListSkeleton() {
 
 /**
  * Blog công khai `/blog`: danh sách bài đã xuất bản (mới nhất trước) kiểu mục lục tạp chí — ngày,
- * tác giả, tiêu đề serif, tóm tắt, chủ đề; ảnh bìa bên phải nếu có. Tìm theo `q`, lọc `chu-de`,
+ * tác giả, tiêu đề đậm `font-display`, tóm tắt, chủ đề; ảnh bìa bên phải nếu có. Tìm theo `q`, lọc `chu-de`,
  * phân trang `trang` trên URL.
  */
 export function BlogListPage() {
@@ -187,7 +187,7 @@ export function BlogListPage() {
             <span aria-hidden="true" className="h-px w-8 bg-highlight" />
             {t.eyebrow}
           </p>
-          <h1 className="md:text-5xl mt-4 text-4xl font-semibold text-foreground">{t.title}</h1>
+          <h1 className="mt-4 text-4xl font-extrabold text-foreground md:text-5xl">{t.title}</h1>
           <p className="mt-4 max-w-[55ch] text-lg text-muted-foreground">{t.description}</p>
         </div>
         <form role="search" onSubmit={onSearch} className="flex gap-2 md:col-span-5">

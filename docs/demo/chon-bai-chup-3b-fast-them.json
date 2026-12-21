@@ -1,0 +1,151 @@
+{
+  "api": "http://localhost:5081",
+  "runs": 4,
+  "at": "2026-12-20T07:17:04.618Z",
+  "results": [
+    {
+      "id": "pt-x2-5x-6",
+      "run": 1,
+      "note": "bài làm nóng của demo-preflight",
+      "problem": "Giải phương trình x^2 - 5x + 6 = 0",
+      "status": 200,
+      "hintsMs": 12694,
+      "totalMs": 12694,
+      "checked": false,
+      "answer": "Giải phương trình $x^2 - 5x + 6 = 0$ cho ra nghiệm $x = 2$ và $x = 3$. Thêm vào đó, nghiệm này đúng vì khi thế vào phương trình ban đầu, cả hai nghiệm đều đúng.",
+      "steps": 6
+    },
+    {
+      "id": "chuyen-dong",
+      "run": 1,
+      "note": "bài lời văn chuyển động lớp 8 (kịch bản mục 5)",
+      "problem": "Một ô tô đi từ A đến B với vận tốc 50 km/h, lúc về đi với vận tốc 40 km/h. Tổng thời gian cả đi và về là 9 giờ. Tính quãng đường AB.",
+      "status": 200,
+      "hintsMs": 17326,
+      "totalMs": 17326,
+      "checked": false,
+      "answer": "Quãng đường AB = 200 km ✓",
+      "steps": 5
+    },
+    {
+      "id": "hcn-chu-vi",
+      "run": 1,
+      "note": "bài lời văn lớp 8",
+      "problem": "Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "status": 200,
+      "hintsMs": 10240,
+      "totalMs": 10240,
+      "checked": true,
+      "answer": "Diện tích hình chữ nhật là 54 cm²",
+      "steps": 4
+    },
+    {
+      "id": "pt-x2-5x-6",
+      "run": 2,
+      "note": "bài làm nóng của demo-preflight",
+      "problem": "Giải phương trình x^2 - 5x + 6 = 0",
+      "status": 200,
+      "hintsMs": 12257,
+      "totalMs": 12257,
+      "checked": false,
+      "answer": "Đáp án: $x = 2$ hoặc $x = 3$. Thêm vào đó, tổng hai nghiệm là $2 + 3 = 5$.",
+      "steps": 5
+    },
+    {
+      "id": "chuyen-dong",
+      "run": 2,
+      "note": "bài lời văn chuyển động lớp 8 (kịch bản mục 5)",
+      "problem": "Một ô tô đi từ A đến B với vận tốc 50 km/h, lúc về đi với vận tốc 40 km/h. Tổng thời gian cả đi và về là 9 giờ. Tính quãng đường AB.",
+      "status": 200,
+      "hintsMs": 15078,
+      "totalMs": 15078,
+      "checked": true,
+      "answer": "Quãng đường AB = 200 km ✓",
+      "steps": 5
+    },
+    {
+      "id": "hcn-chu-vi",
+      "run": 2,
+      "note": "bài lời văn lớp 8",
+      "problem": "Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "status": 200,
+      "hintsMs": 10823,
+      "totalMs": 10823,
+      "checked": true,
+      "answer": "Diện tích hình chữ nhật là 54 cm²",
+      "steps": 4
+    },
+    {
+      "id": "pt-x2-5x-6",
+      "run": 3,
+      "note": "bài làm nóng của demo-preflight",
+      "problem": "Giải phương trình x^2 - 5x + 6 = 0",
+      "status": 200,
+      "hintsMs": 15174,
+      "totalMs": 15174,
+      "checked": false,
+      "answer": "Các nghiệm của phương trình là x = 2 và x = 3. Tổng hai nghiệm là 5.",
+      "steps": 5
+    },
+    {
+      "id": "chuyen-dong",
+      "run": 3,
+      "note": "bài lời văn chuyển động lớp 8 (kịch bản mục 5)",
+      "problem": "Một ô tô đi từ A đến B với vận tốc 50 km/h, lúc về đi với vận tốc 40 km/h. Tổng thời gian cả đi và về là 9 giờ. Tính quãng đường AB.",
+      "status": 200,
+      "hintsMs": 17075,
+      "totalMs": 17075,
+      "checked": false,
+      "answer": "Quãng đường AB = 200 km ✓",
+      "steps": 4
+    },
+    {
+      "id": "hcn-chu-vi",
+      "run": 3,
+      "note": "bài lời văn lớp 8",
+      "problem": "Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "status": 200,
+      "hintsMs": 10139,
+      "totalMs": 10139,
+      "checked": true,
+      "answer": "Diện tích hình chữ nhật = 54 cm²",
+      "steps": 3
+    },
+    {
+      "id": "pt-x2-5x-6",
+      "run": 4,
+      "note": "bài làm nóng của demo-preflight",
+      "problem": "Giải phương trình x^2 - 5x + 6 = 0",
+      "status": 200,
+      "hintsMs": 11795,
+      "totalMs": 11795,
+      "checked": false,
+      "answer": "Phương trình bậc hai: $0$. Kiểm tra (thay nghiệm vào phương trình): $2^2 - 5 \\cdot 2 + 6 = 0$ ✓; $3^2 - 5 \\cdot 3 + 6 = 0$ ✓.",
+      "steps": 6
+    },
+    {
+      "id": "chuyen-dong",
+      "run": 4,
+      "note": "bài lời văn chuyển động lớp 8 (kịch bản mục 5)",
+      "problem": "Một ô tô đi từ A đến B với vận tốc 50 km/h, lúc về đi với vận tốc 40 km/h. Tổng thời gian cả đi và về là 9 giờ. Tính quãng đường AB.",
+      "status": 200,
+      "hintsMs": 18239,
+      "totalMs": 18239,
+      "checked": false,
+      "answer": "Quãng đường AB là 200 km ✓",
+      "steps": 5
+    },
+    {
+      "id": "hcn-chu-vi",
+      "run": 4,
+      "note": "bài lời văn lớp 8",
+      "problem": "Một hình chữ nhật có chu vi 30 cm, chiều dài hơn chiều rộng 3 cm. Tính diện tích hình chữ nhật.",
+      "status": 429,
+      "hintsMs": 21,
+      "totalMs": 21,
+      "checked": null,
+      "answer": "ai.quota_exceeded",
+      "steps": 0
+    }
+  ]
+}

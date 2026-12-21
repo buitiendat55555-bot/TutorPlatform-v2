@@ -1,0 +1,17 @@
+{
+  "name": "xuat-word-bao-cao",
+  "private": true,
+  "type": "module",
+  "description": "Gộp các chương docs/bao-cao-do-an/*.md thành một tệp Word theo định dạng đồ án HUTECH",
+  "scripts": {
+    "so-do": "node ve-so-do.mjs",
+    "build": "node xuat-word.mjs",
+    "bia": "python -I ghep-bia.py"
+  },
+  "dependencies": {
+    "docx": "^9.5.1",
+    "marked": "^16.0.0",
+    "mermaid": "^11.9.0",
+    "image-size": "^2.0.2"
+  }
+}

@@ -46,7 +46,7 @@ function PostSkeleton() {
 }
 
 /**
- * Bài blog `/blog/:slug`: cột đọc ~65 ký tự/dòng, tiêu đề serif, tóm tắt làm đoạn mở đầu, nội
+ * Bài blog `/blog/:slug`: cột đọc ~65 ký tự/dòng, tiêu đề đậm `font-display`, tóm tắt làm đoạn mở đầu, nội
  * dung Markdown render an toàn. Bài nháp/không có (404 `blog.not_found`) ⇒ trang 404 riêng.
  */
 export function BlogPostPage() {
@@ -87,7 +87,7 @@ export function BlogPostPage() {
                 <span aria-hidden="true"> · </span>
                 {format(t.by, { author: post!.authorName })}
               </p>
-              <h1 className="md:text-5xl mt-4 text-[2rem] leading-[1.15] font-semibold text-foreground">
+              <h1 className="mt-4 text-[2rem] leading-[1.15] font-semibold text-foreground md:text-5xl">
                 {post!.title}
               </h1>
               <p className="mt-5 text-lg leading-relaxed text-muted-foreground md:text-xl">

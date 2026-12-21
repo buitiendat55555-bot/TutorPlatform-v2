@@ -62,7 +62,7 @@ function Countdown({ target, offsetMs }: { target: string | null; offsetMs: numb
       <p
         key={seconds}
         aria-hidden="true"
-        className="text-8xl font-serif leading-none font-semibold text-primary tabular-nums motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:zoom-in-90"
+        className="font-display text-8xl leading-none font-extrabold text-primary tabular-nums motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:zoom-in-90"
       >
         {seconds}
       </p>

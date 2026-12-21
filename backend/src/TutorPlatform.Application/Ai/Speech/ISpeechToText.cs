@@ -15,11 +15,13 @@ public interface ISpeechToText
     bool IsAvailable { get; }
 
     /// <summary>
-    /// Chuyển <paramref name="pcm16"/> (little-endian, 16 kHz, mono) thành văn bản. Lỗi: <c>ai.speech_unavailable</c> (không nạp
-    /// được model/thư viện), <c>ai.busy</c> (hàng đợi đầy), <c>ai.timeout</c>; client huỷ thì ném <see cref="OperationCanceledException"/>.
+    /// Chuyển <paramref name="pcm16"/> (little-endian, 16 kHz, mono) thành văn bản. <paramref name="prompt"/> là câu mồi chính tả
+    /// (<see cref="WhisperPrompts"/>, Đợt 15), <c>null</c> nếu không có. Lỗi: <c>ai.speech_unavailable</c> (không nạp được
+    /// model/thư viện), <c>ai.busy</c> (hàng đợi đầy), <c>ai.timeout</c>; client huỷ thì ném <see cref="OperationCanceledException"/>.
     /// </summary>
     Task<Result<string>> TranscribeAsync(
         ReadOnlyMemory<byte> pcm16,
+        string? prompt,
         CancellationToken cancellationToken
     );
 }

@@ -9,8 +9,8 @@ interface MoneyProps {
 }
 
 /**
- * Số tiền VND, `tabular-nums` để thẳng cột. Khi dùng serif cỡ lớn (ví, thẻ gia sư), ký hiệu `₫`
- * tự lấy glyph sans qua font `TP Dong` (unicode-range U+20AB, xem `styles/index.css`).
+ * Số tiền VND, `tabular-nums` để thẳng cột. Ký hiệu `₫` dùng glyph Be Vietnam Pro
+ * như phần số (Đợt 11 đã bỏ chữ serif và font phụ `TP Dong`).
  */
 export function Money({ value, signed = false, className }: MoneyProps) {
   const n = toMoney(value)

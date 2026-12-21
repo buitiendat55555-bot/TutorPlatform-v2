@@ -13,9 +13,12 @@ import 'package:tutorplatform/features/ai/presentation/ai_assistant_screen.dart'
 import 'package:tutorplatform/features/ai/presentation/ai_thread_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/document_viewer_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/documents_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/homework_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/session_review_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_item_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/study_items_screen.dart';
 import 'package:tutorplatform/features/ai/presentation/tutor_match_screen.dart';
+import 'package:tutorplatform/features/ai/presentation/voice_ask_screen.dart';
 import 'package:tutorplatform/features/assignments/presentation/assignment_detail_screen.dart';
 import 'package:tutorplatform/features/assignments/presentation/assignments_screen.dart';
 import 'package:tutorplatform/features/auth/presentation/check_email_screen.dart';
@@ -31,7 +34,9 @@ import 'package:tutorplatform/features/bookings/presentation/my_bookings_screen.
 import 'package:tutorplatform/features/chat/presentation/chat_screen.dart';
 import 'package:tutorplatform/features/chat/presentation/conversations_screen.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_screen.dart';
+import 'package:tutorplatform/features/focus/presentation/focus_screen.dart';
 import 'package:tutorplatform/features/gamification/presentation/achievements_screen.dart';
+import 'package:tutorplatform/features/group_classes/presentation/group_classes_screen.dart';
 import 'package:tutorplatform/features/home/home_screen.dart';
 import 'package:tutorplatform/features/notifications/presentation/notifications_screen.dart';
 import 'package:tutorplatform/features/payments/presentation/payment_result_screen.dart';
@@ -148,6 +153,25 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: AppRoutes.focus,
+        builder: (context, state) => const FocusScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.aiVoice,
+        builder: (context, state) => const VoiceAskScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.aiHomework,
+        builder: (context, state) => const HomeworkScreen(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.sessionReview}/:sessionId',
+        builder: (context, state) => SessionReviewScreen(
+          sessionId: state.pathParameters['sessionId']!,
+          title: state.uri.queryParameters['title'],
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.aiStudy,
         builder: (context, state) => const StudyItemsScreen(),
       ),
@@ -200,6 +224,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/dau-tri/tran/:matchId',
         builder: (context, state) =>
             BattleScreen(matchId: state.pathParameters['matchId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.groupClasses,
+        builder: (context, state) => const GroupClassesScreen(),
       ),
       GoRoute(
         path: AppRoutes.assignments,

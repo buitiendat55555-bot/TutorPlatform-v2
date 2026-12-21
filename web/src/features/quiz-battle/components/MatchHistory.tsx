@@ -88,7 +88,7 @@ export function MatchHistory({ subjectName }: { subjectName: (key: string | null
                     </Link>
                   </Button>
                 ) : m.outcome === null ? null : (
-                  <span className="font-serif text-lg font-semibold text-foreground tabular-nums">
+                  <span className="font-display text-lg font-bold text-foreground tabular-nums">
                     {theirs === null
                       ? format(t.scoreAlone, { mine: formatNumber(Number(m.myScore)) })
                       : format(t.score, {
@@ -115,7 +115,7 @@ export function MatchHistory({ subjectName }: { subjectName: (key: string | null
       aria-labelledby="qb-history"
       className="rounded-card border border-border bg-surface p-5"
     >
-      <h2 id="qb-history" className="font-serif text-xl font-semibold text-foreground">
+      <h2 id="qb-history" className="font-display text-xl font-extrabold text-foreground">
         {t.title}
       </h2>
       <div className="mt-2">{body}</div>

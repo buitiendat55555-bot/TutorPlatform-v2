@@ -45,6 +45,7 @@ public static class GamificationRules
                 : AssignmentGradedStudentPoints,
             XpKind.QuizBattlePlayed => QuizBattlePlayedPoints,
             XpKind.QuizBattleWon => QuizBattleWonPoints,
+            XpKind.FocusCompleted => Focus.FocusRules.CompletedPoints,
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
 

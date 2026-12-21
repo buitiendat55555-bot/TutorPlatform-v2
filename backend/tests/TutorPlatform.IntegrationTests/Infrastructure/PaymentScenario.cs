@@ -40,6 +40,9 @@ public sealed class PaymentScenario(ApiFactory factory)
 
     public TutorProfile Tutor { get; private set; } = null!;
 
+    /// <summary>Môn Toán mặc định (lớp nhóm cần môn gia sư dạy).</summary>
+    public Guid MathId => _math.Id;
+
     /// <summary>Tạo môn, cấp học và gia sư mặc định (gọi sau khi reset CSDL).</summary>
     public async Task InitializeAsync()
     {

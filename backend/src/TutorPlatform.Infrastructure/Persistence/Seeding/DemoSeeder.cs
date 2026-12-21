@@ -40,6 +40,7 @@ public sealed partial class DemoSeeder(
     PayoutSettings payoutSettings,
     BookingSettings bookingSettings,
     IGamificationService gamification,
+    IFileStorage fileStorage,
     ILogger<DemoSeeder> logger
 )
 {
@@ -124,6 +125,8 @@ public sealed partial class DemoSeeder(
 
         await db.SaveChangesAsync(cancellationToken);
         LogSeeded(students, tutors);
+        var avatars = await SeedTutorAvatarsAsync(cancellationToken);
+        LogAvatarsSeeded(avatars);
 
         await SeedBookingDataAsync(cancellationToken);
     }
@@ -203,8 +206,10 @@ public sealed partial class DemoSeeder(
         await RecalculateRatingsAsync(tutors.Values, cancellationToken);
         await SeedRealtimeDataAsync(userIds, cancellationToken);
         await SeedAssignmentsAsync(userIds, cancellationToken);
+        await SeedGroupClassesAsync(userIds, cancellationToken);
         await SeedGamificationAsync(userIds, cancellationToken);
         await SeedAiAsync(userIds, cancellationToken);
+        await SeedLessonDataAsync(userIds, cancellationToken);
     }
 
     /// <summary>
@@ -224,32 +229,62 @@ public sealed partial class DemoSeeder(
         CancellationToken cancellationToken
     )
     {
-        var bookingIds = await db
-            .Bookings.Where(b =>
+        var now = timeProvider.GetUtcNow();
+        var bookings = await db
+            .Bookings.AsNoTracking()
+            .Include(b => b.Sessions)
+            .Where(b =>
                 studentUserIds.Contains(b.StudentId)
                 && tutorProfileIds.Contains(b.TutorProfileId)
                 && b.PaidAt != null
             )
-            .OrderBy(b => b.CreatedAt)
-            .Select(b => b.Id)
             .ToListAsync(cancellationToken);
+        var fundedBookingIds = await db
+            .Journals.Where(j =>
+                j.BookingId != null
+                && (j.Type == JournalType.Deposit || j.Type == JournalType.WalletPayment)
+            )
+            .Select(j => j.BookingId!.Value)
+            .ToListAsync(cancellationToken);
+        var disputedSessionIds = await db
+            .SessionDisputes.Where(d => d.Status == DisputeStatus.Open)
+            .Select(d => d.SessionId)
+            .ToListAsync(cancellationToken);
+
+        // Đợt 12: ghi sổ theo đúng thứ tự thời gian (trả tiền lúc PaidAt, giải ngân lúc ReleaseAfter) rồi ghi ngày đó
+        // vào journal — lịch sử ví sắp theo ngày journal, "số dư sau" mới khớp; trước đây mọi dòng mang giờ chạy seed.
+        var events = new List<(DateTimeOffset At, Guid BookingId, Guid? SessionId)>();
+        foreach (var booking in bookings)
+        {
+            var held = booking
+                .Sessions.Where(s => s.PayoutStatus != PayoutStatus.Unpaid)
+                .Sum(s => s.Amount);
+            if (!fundedBookingIds.Contains(booking.Id) && held > 0)
+            {
+                events.Add((booking.PaidAt!.Value, booking.Id, null));
+            }
+
+            events.AddRange(
+                booking
+                    .Sessions.Where(s =>
+                        s.PayoutStatus == PayoutStatus.ReleasePending
+                        && s.ReleaseAfter <= now
+                        && !disputedSessionIds.Contains(s.Id)
+                    )
+                    .Select(s => (s.ReleaseAfter!.Value, booking.Id, (Guid?)s.Id))
+            );
+        }
 
         int deposits = 0,
             releases = 0;
-        foreach (var bookingId in bookingIds)
+        foreach (
+            var (at, bookingId, sessionId) in events
+                .OrderBy(e => e.At)
+                .ThenBy(e => e.SessionId is not null)
+        )
         {
             var result = await unitOfWork.ExecuteInTransactionAsync(
-                async ct =>
-                {
-                    var outcome = await SeedBookingLedgerAsync(bookingId, ct);
-                    if (outcome.IsSuccess)
-                    {
-                        deposits += outcome.Value.Deposited ? 1 : 0;
-                        releases += outcome.Value.Released;
-                    }
-
-                    return outcome;
-                },
+                ct => SeedLedgerEventAsync(bookingId, sessionId, at < now ? at : now, ct),
                 cancellationToken
             );
             if (result.IsFailure)
@@ -258,13 +293,29 @@ public sealed partial class DemoSeeder(
                     $"Seed demo: không ghi sổ được lịch {bookingId} ({result.Error!.Code})."
                 );
             }
+
+            if (sessionId is null)
+            {
+                deposits++;
+            }
+            else
+            {
+                releases++;
+            }
         }
 
         LogLedgerSeeded(deposits, releases);
     }
 
-    private async Task<Result<(bool Deposited, int Released)>> SeedBookingLedgerAsync(
+    /// <summary>
+    /// Một sự kiện sổ cái của lịch mẫu: <paramref name="sessionId"/> null ⇒ nạp tiền (payment cổng giả lập
+    /// <c>Succeeded</c> + journal Deposit GatewayClearing → Escrow học viên bằng tổng tiền các buổi đã giữ), có ⇒ giải
+    /// ngân buổi đó như job giải ngân. Journal vừa ghi được đặt ngày <paramref name="at"/>.
+    /// </summary>
+    private async Task<Result> SeedLedgerEventAsync(
         Guid bookingId,
+        Guid? sessionId,
+        DateTimeOffset at,
         CancellationToken cancellationToken
     )
     {
@@ -273,18 +324,11 @@ public sealed partial class DemoSeeder(
             .Bookings.Include(b => b.Sessions)
             .SingleAsync(b => b.Id == bookingId, cancellationToken);
 
-        var deposited = false;
-        var hasFunding = await db.Journals.AnyAsync(
-            j =>
-                j.BookingId == bookingId
-                && (j.Type == JournalType.Deposit || j.Type == JournalType.WalletPayment),
-            cancellationToken
-        );
-        var held = booking
-            .Sessions.Where(s => s.PayoutStatus != PayoutStatus.Unpaid)
-            .Sum(s => s.Amount);
-        if (!hasFunding && held > 0)
+        if (sessionId is null)
         {
+            var held = booking
+                .Sessions.Where(s => s.PayoutStatus != PayoutStatus.Unpaid)
+                .Sum(s => s.Amount);
             var paidAt = booking.PaidAt!.Value;
             var payment = Payment.Create(
                 booking.Id,
@@ -307,37 +351,48 @@ public sealed partial class DemoSeeder(
             );
             if (posted.IsFailure)
             {
-                return Result<(bool, int)>.Failure(posted.Error!);
+                return Result.Failure(posted.Error!);
             }
 
-            deposited = true;
+            await BackdateJournalAsync(posted.Value, at, cancellationToken);
+            return Result.Success();
         }
 
-        var openDisputes = await db
-            .SessionDisputes.Where(d => d.BookingId == bookingId && d.Status == DisputeStatus.Open)
-            .Select(d => d.SessionId)
-            .ToListAsync(cancellationToken);
-        var due = booking
-            .Sessions.Where(s =>
-                s.PayoutStatus == PayoutStatus.ReleasePending
-                && s.ReleaseAfter <= now
-                && !openDisputes.Contains(s.Id)
-            )
-            .OrderBy(s => s.StartsAt)
-            .ToList();
-        foreach (var session in due)
+        var session = booking.Sessions.Single(s => s.Id == sessionId);
+        var postedFrom = now.AddSeconds(-1);
+        booking.ReleaseSessionPayout(session.Id, now);
+        await db.SaveChangesAsync(cancellationToken);
+        var released = await escrow.ReleaseAsync(booking, session, cancellationToken);
+        if (released.IsFailure)
         {
-            booking.ReleaseSessionPayout(session.Id, now);
-            await db.SaveChangesAsync(cancellationToken);
-            var released = await escrow.ReleaseAsync(booking, session, cancellationToken);
-            if (released.IsFailure)
-            {
-                return Result<(bool, int)>.Failure(released.Error!);
-            }
+            return released;
         }
 
-        return (deposited, due.Count);
+        // Journal giải ngân vừa ghi: journal cùng lịch đã ghi trước đó đều đã được lùi ngày về trước giờ seed.
+        var journalId = await db
+            .Journals.Where(j =>
+                j.BookingId == booking.Id
+                && j.Type == JournalType.Release
+                && j.CreatedAt >= postedFrom
+            )
+            .OrderByDescending(j => j.CreatedAt)
+            .Select(j => j.Id)
+            .FirstAsync(cancellationToken);
+        await BackdateJournalAsync(journalId, at, cancellationToken);
+        return Result.Success();
     }
+
+    private Task<int> BackdateJournalAsync(
+        Guid journalId,
+        DateTimeOffset at,
+        CancellationToken cancellationToken
+    ) =>
+        db
+            .Journals.Where(j => j.Id == journalId)
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(j => j.CreatedAt, at.ToUniversalTime()),
+                cancellationToken
+            );
 
     /// <summary>
     /// Yêu cầu rút tiền <c>Requested</c> của gia sư demo (<see cref="SeedData.Withdrawal"/>) như handler tạo yêu cầu rút:
@@ -418,6 +473,13 @@ public sealed partial class DemoSeeder(
         );
 
         var created = 0;
+        // Lịch đã diễn ra: ngày đặt thật (trước buổi đầu). AuditableEntityInterceptor ghi CreatedAt = giờ seed khi
+        // thêm, nên cập nhật lại sau khi lưu (Đợt 12: chi tiết lịch từng hiện "Đặt lúc" sau ngày học).
+        var pastBookedAt = new List<(Booking Booking, DateTimeOffset BookedAt)>();
+        var pastReviewedAt = new List<(Review Review, DateTimeOffset ReviewedAt)>();
+        // Đợt 17: buổi 1-1 "sắp diễn ra" bắt đầu ĐÚNG sau Seed:SoonStartInMinutes phút (như lớp nhóm). Domain chỉ cho đặt
+        // ở mốc 30 phút (quy tắc đặt lịch của người dùng thật) nên seed tạo ở mốc rồi dời giờ buổi sau khi lưu.
+        var soonExact = new List<(Booking Booking, DateTimeOffset StartsAt)>();
         var reviews = 0;
         foreach (var seed in SeedData.Bookings)
         {
@@ -432,10 +494,17 @@ public sealed partial class DemoSeeder(
                 continue;
             }
 
-            // Idempotent theo cặp học viên–gia sư: mỗi cặp trong SeedData chỉ có một lịch mẫu.
+            // Idempotent theo (học viên, gia sư, môn, cấp, hình thức): mỗi bộ này trong SeedData chỉ có một lịch mẫu.
+            var subjectId = subjects[seed.Teaching.SubjectSlug];
+            var gradeId = grades[seed.Teaching.GradeLevelSlug];
             if (
                 await db.Bookings.AnyAsync(
-                    b => b.StudentId == studentId && b.TutorProfileId == tutor.Id,
+                    b =>
+                        b.StudentId == studentId
+                        && b.TutorProfileId == tutor.Id
+                        && b.SubjectId == subjectId
+                        && b.GradeLevelId == gradeId
+                        && b.Mode == seed.Mode,
                     cancellationToken
                 )
             )
@@ -444,21 +513,31 @@ public sealed partial class DemoSeeder(
             }
 
             DateTimeOffset firstStart;
-            if (seed.StartInMinutes is { } soon)
+            if (seed.StartInMinutes is { } seedSoon)
             {
-                var step = TimeSpan.FromMinutes(30).Ticks;
-                var raw = now.AddMinutes(soon).UtcTicks;
-                firstStart = new DateTimeOffset((raw + step - 1) / step * step, TimeSpan.Zero);
-                var local = TimeZoneInfo.ConvertTime(firstStart, timeZone);
-                var end = firstStart.AddMinutes(seed.DurationMinutes);
-                if (!tutor.IsAvailable(firstStart, end, timeZone))
+                var exactStart = SoonExactStart(now, options.Value.SoonStartInMinutes);
+                var slot = SoonBookingStart(
+                    now,
+                    options.Value.SoonStartInMinutes ?? seedSoon,
+                    exactStart,
+                    seed.DurationMinutes,
+                    timeZone,
+                    (from, to) => tutor.IsAvailable(from, to, timeZone)
+                );
+                if (slot is not { } soonStart)
                 {
+                    var local = TimeZoneInfo.ConvertTime(
+                        exactStart ?? now.AddMinutes(options.Value.SoonStartInMinutes ?? seedSoon),
+                        timeZone
+                    );
                     LogSoonBookingSkipped(
                         seed.TutorEmail,
                         local.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)
                     );
                     continue;
                 }
+
+                firstStart = soonStart;
             }
             else
             {
@@ -478,8 +557,8 @@ public sealed partial class DemoSeeder(
             var booking = Booking.Create(
                 studentId,
                 tutor,
-                subjects[seed.Teaching.SubjectSlug],
-                grades[seed.Teaching.GradeLevelSlug],
+                subjectId,
+                gradeId,
                 seed.Mode,
                 firstStart,
                 seed.DurationMinutes,
@@ -506,6 +585,17 @@ public sealed partial class DemoSeeder(
 
             db.Bookings.Add(booking);
             created++;
+            if (
+                seed.StartInMinutes is not null
+                && SoonExactStart(now, options.Value.SoonStartInMinutes) is { } exactSoon
+            )
+            {
+                soonExact.Add((booking, exactSoon));
+            }
+            if (firstStart < now)
+            {
+                pastBookedAt.Add((booking, bookedAt));
+            }
 
             if (seed.Outcome == DemoBookingOutcome.Disputed)
             {
@@ -520,14 +610,112 @@ public sealed partial class DemoSeeder(
 
             if (seed.Outcome == DemoBookingOutcome.Completed && seed.Rating is { } rating)
             {
-                db.Reviews.Add(Review.Create(booking, studentId, rating, seed.Comment));
+                var review = Review.Create(booking, studentId, rating, seed.Comment);
+                db.Reviews.Add(review);
+                // Đánh giá viết một giờ sau buổi cuối (interceptor cũng ghi đè CreatedAt thành giờ seed).
+                pastReviewedAt.Add((review, booking.Sessions.Max(s => s.EndsAt).AddHours(1)));
                 reviews++;
             }
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        foreach (var (past, bookedAt) in pastBookedAt)
+        {
+            await db
+                .Bookings.Where(b => b.Id == past.Id)
+                .ExecuteUpdateAsync(
+                    s => s.SetProperty(b => b.CreatedAt, bookedAt),
+                    cancellationToken
+                );
+            // Booking có khoá đồng thời: nạp lại để các bước seed sau không lưu bằng phiên bản cũ.
+            await db.Entry(past).ReloadAsync(cancellationToken);
+        }
+
+        foreach (var (review, reviewedAt) in pastReviewedAt)
+        {
+            await db
+                .Reviews.Where(r => r.Id == review.Id)
+                .ExecuteUpdateAsync(
+                    s => s.SetProperty(r => r.CreatedAt, reviewedAt),
+                    cancellationToken
+                );
+            await db.Entry(review).ReloadAsync(cancellationToken);
+        }
+
+        foreach (var (soonBooking, startsAt) in soonExact)
+        {
+            var session = soonBooking.Sessions.Single();
+            var duration = session.EndsAt - session.StartsAt;
+            await db
+                .BookingSessions.Where(x => x.Id == session.Id)
+                .ExecuteUpdateAsync(
+                    s =>
+                        s.SetProperty(x => x.StartsAt, startsAt)
+                            .SetProperty(x => x.EndsAt, startsAt + duration),
+                    cancellationToken
+                );
+            await db.Entry(session).ReloadAsync(cancellationToken);
+        }
+
         LogBookingsSeeded(created, reviews);
     }
+
+    /// <summary>
+    /// Mốc 30 phút để tạo lịch 1-1 "sắp diễn ra" qua domain (quy tắc đặt lịch chỉ nhận mốc 30 phút), hoặc <c>null</c>
+    /// khi không xếp được. Không có giờ chính xác: mốc làm tròn lên của <c>now + soonMinutes</c>, phải nằm trong lịch
+    /// rảnh. Có giờ chính xác (<c>Seed:SoonStartInMinutes</c>): thử mốc ngay sau rồi mốc ngay trước giờ đó (buổi sau
+    /// khi lưu được dời sang giờ chính xác, lệch dưới 30 phút); hai mốc đó đều không hợp lệ thì lùi dần từng mốc 30 phút
+    /// (tối đa một ngày) tới mốc đầu tiên còn rảnh — buổi vẫn được dời sang giờ chính xác sau khi lưu.
+    /// Đợt 18: trước đây chỉ thử mốc làm tròn lên và đòi giờ chính xác cũng nằm trong lịch rảnh, nên
+    /// <c>--reset</c> sau khoảng 22:00 (giáo viên rảnh tới 23:30) mất buổi 1-1 — kịch bản demo buổi tối hỏng ở bước
+    /// "Vào lớp". Đợt 19: buổi ở giờ chính xác được phép vắt qua nửa đêm (kéo sang ngày hôm sau) — chỉ seed demo dời
+    /// giờ sau khi lưu, quy tắc đặt lịch của người dùng thật không đổi — nên <c>--reset</c> giờ nào cũng có buổi 1-1.
+    /// </summary>
+    public static DateTimeOffset? SoonBookingStart(
+        DateTimeOffset now,
+        int soonMinutes,
+        DateTimeOffset? exactStart,
+        int durationMinutes,
+        TimeZoneInfo timeZone,
+        Func<DateTimeOffset, DateTimeOffset, bool> isAvailable
+    )
+    {
+        ArgumentNullException.ThrowIfNull(timeZone);
+        ArgumentNullException.ThrowIfNull(isAvailable);
+        var step = TimeSpan.FromMinutes(30).Ticks;
+        var duration = TimeSpan.FromMinutes(durationMinutes);
+        var target = exactStart ?? now.AddMinutes(soonMinutes);
+        var ceiling = new DateTimeOffset((target.UtcTicks + step - 1) / step * step, TimeSpan.Zero);
+        if (exactStart is not { } exact)
+        {
+            return isAvailable(ceiling, ceiling + duration) ? ceiling : null;
+        }
+
+        var floor = new DateTimeOffset(exact.UtcTicks / step * step, TimeSpan.Zero);
+        if (isAvailable(ceiling, ceiling + duration))
+        {
+            return ceiling;
+        }
+
+        // Lùi từ mốc ngay trước giờ chính xác, tối đa 48 mốc (một ngày): lịch rảnh hằng tuần nào có chỗ cũng gặp.
+        for (var i = 0; i < 48; i++)
+        {
+            var candidate = floor.AddMinutes(-30 * i);
+            if (isAvailable(candidate, candidate + duration))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Giờ bắt đầu chính xác của buổi 1-1 "sắp diễn ra" khi có <c>Seed:SoonStartInMinutes</c> (làm tròn lên phút, như
+    /// lớp nhóm); không có thì <c>null</c> (giữ mốc 30 phút).
+    /// </summary>
+    public static DateTimeOffset? SoonExactStart(DateTimeOffset now, int? overrideMinutes) =>
+        overrideMinutes is { } minutes ? DemoGroupClassStart(now, minutes) : null;
 
     /// <summary>Điểm trung bình + số đánh giá tính lại bằng aggregate trên bảng đánh giá (như handler đánh giá — D8).</summary>
     private async Task RecalculateRatingsAsync(

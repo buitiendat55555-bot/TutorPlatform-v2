@@ -211,6 +211,34 @@ void main() {
       expect(find.text('Đã đánh giá'), findsOneWidget);
     });
 
+    testApp('Đợt 12: lịch đã xong không ghi "Không còn buổi sắp tới"', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        _backend(
+          byStatus: {
+            'Confirmed': [bookingSummaryJson(noNext: true)],
+            'Completed': [
+              bookingSummaryJson(
+                id: 'b-2',
+                status: 'Completed',
+                type: 'Recurring',
+                sessions: 2,
+                noNext: true,
+              ),
+            ],
+          },
+        ),
+      );
+      // Lịch còn hiệu lực mà hết buổi: vẫn báo cho người học.
+      expect(find.textContaining('Không còn buổi sắp tới'), findsOneWidget);
+      await _tapTab(tester, 'Đã xong');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Không còn buổi sắp tới'), findsNothing);
+      expect(find.textContaining('Online · Định kỳ hằng tuần'), findsOneWidget);
+    });
+
     testApp('tab Chờ xác nhận: lịch giữ chỗ hiện ở đầu kèm nút Thanh toán', (
       tester,
     ) async {

@@ -28,6 +28,13 @@ enum NotificationType {
   assignmentAssigned,
   assignmentSubmitted,
   assignmentGraded,
+
+  /// Tóm tắt buổi học tự động từ lời giảng đã sẵn sàng (Đợt 2).
+  lectureSummaryReady,
+
+  /// Bài ôn từ buổi học (soạn nền) đã xong / không soạn được (Đợt 8).
+  sessionReviewReady,
+  sessionReviewFailed,
   unknown,
 }
 

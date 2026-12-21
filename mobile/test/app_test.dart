@@ -11,11 +11,11 @@ void main() {
   ) async {
     await pumpApp(tester, backend: TestBackend());
 
-    expect(find.text('Bạn muốn học gì hôm nay?'), findsOneWidget);
+    expect(find.text('Hôm nay học gì?'), findsOneWidget);
   });
 
   test('màu primary của theme khớp token web', () {
-    expect(buildLightTheme().colorScheme.primary, const Color(0xFF0F5C4D));
-    expect(buildDarkTheme().colorScheme.primary, const Color(0xFF3FB59A));
+    expect(buildLightTheme().colorScheme.primary, const Color(0xFF0B6B55));
+    expect(buildDarkTheme().colorScheme.primary, const Color(0xFF4CCFA5));
   });
 }

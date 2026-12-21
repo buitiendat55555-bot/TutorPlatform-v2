@@ -10,6 +10,31 @@ Nền tảng kết nối gia sư trực tuyến, kèm ứng dụng di động v�
 - Hướng dẫn chạy chi tiết (dev, Docker, offline, APK, sự cố): [docs/HUONG-DAN-CHAY.md](docs/HUONG-DAN-CHAY.md)
 - Việc cần tài khoản/khoá để triển khai bản demo công khai: [docs/DEPLOY-CHECKLIST.md](docs/DEPLOY-CHECKLIST.md); việc còn lại của người dùng: [docs/VIEC-CUA-TOI.md](docs/VIEC-CUA-TOI.md)
 
+## Tính năng chính
+
+| Nhóm | Tính năng | Web | App | Ghi chú / tài liệu |
+|---|---|---|---|---|
+| Tài khoản | Đăng ký, xác nhận email, đăng nhập (mật khẩu, Google), JWT + refresh token xoay vòng, 3 vai trò | ☑ | ☑ | |
+| Gia sư | Hồ sơ, bằng cấp, admin duyệt, tìm kiếm/lọc, lịch rảnh | ☑ | ☑ | |
+| Đặt lịch | Buổi lẻ và định kỳ, xác nhận/huỷ theo chính sách, nhắc lịch, đánh giá | ☑ | ☑ | |
+| Thanh toán | VNPay sandbox, ví escrow, giải ngân, hoàn tiền, rút tiền, mã giảm giá | ☑ | ☑ (WebView) | |
+| Realtime | Chat 1-1, thông báo, bảng trắng (SignalR) | ☑ | ☑ | |
+| Lớp học | Phòng học video 1-1, **lớp nhóm 1 gia sư + 4 học viên** (WebRTC mesh), giải lao đồng bộ, thả cảm xúc, kiểm tra nhanh xếp hạng realtime | cơ bản | ☑ | ADR 0023 |
+| Trợ giảng AI (Ollama, chạy trên máy) | Hỏi đáp streaming, chế độ gợi ý, RAG có trích dẫn, quiz/flashcard/tóm tắt/kế hoạch học, gợi ý gia sư bằng embedding | ☑ | ☑ | ADR 0012–0014 |
+| AI + lớp học | Lời giảng chép bằng Whisper, nút "Em chưa hiểu", tóm tắt tự động sau buổi | | ☑ | ADR 0022 |
+| AI + lớp học | **Tạo bài ôn từ buổi này**: 8 thẻ + 4 câu trắc nghiệm từ lời giảng và tóm tắt (Đợt 7) | | ☑ | [Báo cáo Đợt 7](docs/BAO-CAO-DOT-7.md) |
+| Bài tập | Chụp/gõ đề, gợi ý từng bước; bài lời văn: model lập phương trình, **máy giải và đối chiếu lại đề** trước khi ghi "đã kiểm" | | ☑ | ADR 0024, 0025 |
+| Học tập | Hỏi bằng giọng nói (đọc to), học tập trung 25 phút, thẻ ôn vuốt + Leitner, XP/huy hiệu, widget "Buổi học tới" | | ☑ | |
+| Quản trị | Duyệt gia sư, người dùng, giao dịch, khiếu nại, doanh thu, tổng quan AI | ☑ | | |
+
+Giao diện app theo nhận diện **"Vở ô li"** (Đợt 11–12, [ADR 0026](docs/adr/0026-nhan-dien-vo-o-li.md)): giấy kẻ ô + lề đỏ, lời nhắn mực tím viết tay, chế độ tối là "bảng đen", thẻ ôn lật 3D, con dấu "lời phê". Ảnh chụp trên máy ảo Android, Đợt 12 ([đủ 94 ảnh học viên + gia sư, sáng/tối](docs/screenshots/dot-12/may-ao/)):
+
+| Trang chủ học viên | Trang chủ (tối) | Lớp học nhóm | Trợ giảng AI | Bài ôn từ buổi học | Học tập trung |
+|---|---|---|---|---|---|
+| <img src="docs/screenshots/dot-12/may-ao/hs-01-trang-chu-sang-sau.png" width="140"> | <img src="docs/screenshots/dot-12/may-ao/hs-01-trang-chu-toi-sau.png" width="140"> | <img src="docs/screenshots/dot-12/may-ao/gs-10-lop-nhom-trong-phong-sang-sau.png" width="140"> | <img src="docs/screenshots/dot-12/may-ao/hs-14-tro-giang-sang-sau.png" width="140"> | <img src="docs/screenshots/dot-12/may-ao/hs-07-bai-on-sang-sau.png" width="140"> | <img src="docs/screenshots/dot-12/may-ao/hs-13-tap-trung-sang-sau.png" width="140"> |
+
+Kịch bản demo cho hội đồng: [docs/KICH-BAN-DEMO-HOI-DONG.md](docs/KICH-BAN-DEMO-HOI-DONG.md) (có kiểm thử tự động trên máy ảo, xem mục Kiểm thử). Bản nháp báo cáo đồ án và slide bảo vệ: [docs/bao-cao-do-an/](docs/bao-cao-do-an/).
+
 ## Bản demo công khai (đã triển khai, miễn phí)
 
 | Thành phần | Địa chỉ / dịch vụ | Ghi chú |
@@ -24,7 +49,7 @@ Nền tảng kết nối gia sư trực tuyến, kèm ứng dụng di động v�
 | Tệp tải lên | Cloudinary | đã kiểm tải lên/đọc/xoá trên cloud |
 | Push (FCM) | Firebase Cloud Messaging | server đã bật, app đã code; chưa thử nhận push trên máy thật |
 | Gọi video (TURN) | Metered (credential tĩnh) | đã cấu hình; chưa thử relay thật trong phòng học |
-| APK Android | build cục bộ `mobile/scripts/build-release-apk.sh` | ký bằng keystore ngoài repo; chưa phát hành qua GitHub Releases |
+| APK Android | build cục bộ `mobile/scripts/build-release-apk.sh`; bản thử LAN `mobile/scripts/build-lan-release-apk.sh <IP>` | ký bằng keystore ngoài repo. R8 + nén thư viện native cho mọi bản; bản LAN tách theo ABI: arm64-v8a 19,6 MB (trước khi giảm: release gộp 3 ABI 109,7 MB, debug 208,6 MB; số đo Đợt 13, `docs/BAO-CAO-DOT-13.md`). Chưa phát hành qua GitHub Releases |
 - Sơ đồ (Mermaid): [docs/diagrams/](docs/diagrams/) gồm [use case](docs/diagrams/use-case.md), [ERD](docs/diagrams/erd.md), [kiến trúc](docs/diagrams/kien-truc.md), [triển khai](docs/diagrams/trien-khai.md), [đặt lịch](docs/diagrams/seq-dat-lich.md), [IPN thanh toán](docs/diagrams/seq-thanh-toan-ipn.md), [trợ giảng RAG](docs/diagrams/seq-tro-giang-rag.md), [chat SignalR](docs/diagrams/seq-signalr-chat.md), [trạng thái lịch đặt](docs/diagrams/state-booking.md)
 - Tài liệu bảo vệ: [kịch bản demo](docs/bao-ve/kich-ban-demo.md), [câu hỏi dự kiến](docs/bao-ve/cau-hoi-du-kien.md)
 
@@ -428,12 +453,24 @@ Số đo thật (máy dev RTX 3050 4 GB, 16 GB RAM): bộ đánh giá RAG với 
 ```bash
 dotnet test backend/TutorPlatform.slnx --filter "Category!=AI"
 cd web && npm run lint && npm run test -- --run
-cd mobile && flutter analyze && flutter test
+cd mobile && flutter analyze && scripts/test.sh            # flutter test có timeout chống treo
+cd mobile && flutter test --run-skipped --tags screenshots test/screenshots   # ảnh golden 360dp sáng/tối
 ```
 
 Test tích hợp backend dùng Testcontainers (PostgreSQL + pgvector) nên cần Docker đang chạy.
 
 CI (GitHub Actions, `.github/workflows/ci.yml`) chạy các bước trên cho cả ba phần, kèm kiểm tra định dạng (CSharpier, Prettier, `dart format`) và cú pháp Docker Compose.
+
+### Kịch bản demo trên máy ảo Android (integration_test, Đợt 13)
+
+`mobile/integration_test/demo_flow_test.dart` chạy app thật trên máy ảo theo [kịch bản demo hội đồng](docs/KICH-BAN-DEMO-HOI-DONG.md): đăng nhập học viên → gợi ý gia sư → đặt lịch + thanh toán → phòng học → trợ giảng → chụp bài → bài ôn → học tập trung → đăng nhập gia sư → lớp nhóm → giải lao → kiểm tra nhanh.
+
+```bash
+infra/scripts/demo-local.sh --reset --start-in 16 --fast   # stack demo, phòng học mở sau ~1–15 phút
+mobile/scripts/demo-e2e.sh                                # một lệnh; mật khẩu demo đọc từ tệp env cục bộ, không in/ghi log
+```
+
+Chi tiết, tham số và các lỗi kịch bản đã tìm ra: [docs/KIEM-THU-DEMO-E2E.md](docs/KIEM-THU-DEMO-E2E.md).
 
 ### Chạy E2E (Playwright)
 

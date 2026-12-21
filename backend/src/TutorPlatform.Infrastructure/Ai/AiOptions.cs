@@ -79,6 +79,12 @@ public sealed class AiOptions
     [Required]
     public string KeepAlive { get; set; } = "30m";
 
+    /// <summary>
+    /// Đợt 10: chỉ giữ một model chat trong bộ nhớ Ollama — đổi model (7B ↔ 3B chế độ nhanh ↔ model thị giác) thì dỡ model cũ
+    /// trước. Máy GPU nhỏ (4 GB) cần bật; máy GPU lớn có thể tắt để đổi model nhanh hơn.
+    /// </summary>
+    public bool SingleChatModel { get; set; } = true;
+
     [Range(1, 3650)]
     public int RetentionDays { get; set; } = 180;
 
@@ -99,6 +105,14 @@ public sealed class AiOptions
     public AiTutorEmbeddingOptions TutorEmbeddings { get; set; } = new();
 
     public AiSpeechOptions Speech { get; set; } = new();
+
+    public AiVisionOptions Vision { get; set; } = new();
+
+    public AiHomeworkOptions Homework { get; set; } = new();
+
+    public AiReviewOptions Review { get; set; } = new();
+
+    public AiLiveQuizOptions LiveQuiz { get; set; } = new();
 
     public AiFakeOptions Fake { get; set; } = new();
 
@@ -127,6 +141,18 @@ public sealed class AiOptions
             QueueLimit = QueueLimit,
             RetentionDays = RetentionDays,
             EmbeddingDimensions = EmbeddingDimensions,
+            HomeworkHintsModel =
+                Homework.FastDemo && GetProviderKind() == AiProviderKind.Ollama
+                    ? Homework.FastModel
+                    : null,
+            SessionReviewModel =
+                Review.FastDemo && GetProviderKind() == AiProviderKind.Ollama
+                    ? Review.FastModel
+                    : null,
+            LiveQuizModel =
+                LiveQuiz.FastDemo && GetProviderKind() == AiProviderKind.Ollama
+                    ? LiveQuiz.FastModel
+                    : null,
             Documents = new AiDocumentSettings
             {
                 MaxBytes = Documents.MaxBytes,
@@ -141,6 +167,13 @@ public sealed class AiOptions
             {
                 MaxSeconds = Speech.MaxSeconds,
                 MaxBytes = Speech.MaxBytes,
+            },
+            Vision = new AiVisionSettings
+            {
+                Model = Vision.Model,
+                MaxBytes = Vision.MaxBytes,
+                MaxOutputTokens = Vision.MaxOutputTokens,
+                KeepAlive = Vision.KeepAlive,
             },
             Rag = new AiRagSettings
             {
@@ -223,6 +256,28 @@ public sealed class AiOptionsValidator : IValidateOptions<AiOptions>
         if (kind != AiProviderKind.Ollama)
         {
             return ValidateOptionsResult.Success;
+        }
+
+        // [Required] của lớp lồng nhau không được ValidateDataAnnotations duyệt tới: tên model rỗng sẽ tới Ollama lúc gọi.
+        if (options.Homework.FastDemo && string.IsNullOrWhiteSpace(options.Homework.FastModel))
+        {
+            return ValidateOptionsResult.Fail(
+                "AI:Homework:FastModel là bắt buộc khi AI:Homework:FastDemo=true."
+            );
+        }
+
+        if (options.Review.FastDemo && string.IsNullOrWhiteSpace(options.Review.FastModel))
+        {
+            return ValidateOptionsResult.Fail(
+                "AI:Review:FastModel là bắt buộc khi AI:Review:FastDemo=true."
+            );
+        }
+
+        if (options.LiveQuiz.FastDemo && string.IsNullOrWhiteSpace(options.LiveQuiz.FastModel))
+        {
+            return ValidateOptionsResult.Fail(
+                "AI:LiveQuiz:FastModel là bắt buộc khi AI:LiveQuiz:FastDemo=true."
+            );
         }
 
         if (
@@ -362,13 +417,64 @@ public sealed class AiTutorEmbeddingOptions
 /// Chuyển giọng nói thành chữ cục bộ bằng Whisper.net (<c>AI:Speech</c>, A16). Thiếu model hoặc không nạp được thư viện native
 /// thì tính năng tự tắt (503 <c>ai.speech_unavailable</c>), trợ giảng vẫn chạy.
 /// </summary>
+/// <summary>Đọc ảnh đề bài (<c>AI:Vision</c>): model thị giác của Ollama, trần kích thước ảnh và token đầu ra.</summary>
+public sealed class AiVisionOptions
+{
+    [Required]
+    public string Model { get; set; } = "qwen2.5vl:3b";
+
+    [Range(64 * 1024, 10 * 1024 * 1024)]
+    public int MaxBytes { get; set; } = 6 * 1024 * 1024;
+
+    [Range(64, 4096)]
+    public int MaxOutputTokens { get; set; } = 600;
+
+    /// <summary>
+    /// <c>keep_alive</c> của model thị giác (Đợt 10). Mặc định <c>"0"</c>: dỡ ngay sau khi đọc ảnh — đo trên GPU 4 GB, model 3B
+    /// soạn gợi ý chỉ còn 6 tok/s khi <c>qwen2.5vl:3b</c> còn trong bộ nhớ (một mình 50–65 tok/s), làm màn Chụp bài tập chờ
+    /// 108 s ở chế độ nhanh. Máy GPU lớn có thể đặt <c>"5m"</c>.
+    /// </summary>
+    [Required]
+    public string KeepAlive { get; set; } = "0";
+}
+
 public sealed class AiSpeechOptions
 {
     public bool Enabled { get; set; } = true;
 
-    /// <summary>Tệp model ggml (tải bằng <c>ai/scripts/pull-whisper</c>); tương đối thì tính từ thư mục chạy hoặc gốc repo.</summary>
+    /// <summary>
+    /// Tệp model ggml (tải bằng <c>ai/scripts/pull-whisper</c>); tương đối thì tính từ thư mục chạy hoặc gốc repo. Mặc định
+    /// <c>base</c> (nhanh); máy đủ RAM/CPU đặt model lớn hơn như <c>ggml-large-v3-turbo-q5_0.bin</c> (Đợt 15, chính xác hơn
+    /// nhưng chậm hơn — số đo ở <c>docs/BAO-CAO-DOT-15.md</c>). <c>infra/scripts/demo-local.sh</c> tự chọn model lớn khi không
+    /// chạy <c>--fast</c> và tệp đã có.
+    /// </summary>
     [Required]
     public string ModelPath { get; set; } = "ai/models/ggml-base.bin";
+
+    /// <summary>
+    /// Model Silero VAD dạng ggml (Đợt 15, <c>ai/scripts/pull-whisper --vad</c>): chỉ đưa các đoạn có tiếng người cho Whisper,
+    /// bỏ khoảng lặng và tiếng ồn nền (Whisper hay "bịa" câu trên đoạn không có lời). Thiếu tệp hoặc nạp lỗi thì bỏ qua bước
+    /// này (vẫn còn bộ lọc im lặng theo RMS), không tắt chuyển giọng nói.
+    /// </summary>
+    public string VadModelPath { get; set; } = "ai/models/ggml-silero-v6.2.0.bin";
+
+    /// <summary>Bật lọc VAD khi có model (mặc định bật).</summary>
+    public bool VadEnabled { get; set; } = true;
+
+    /// <summary>Ngưỡng xác suất có tiếng nói của Silero VAD (0–1); cao hơn thì lọc ồn mạnh hơn nhưng dễ cắt mất tiếng nhỏ.</summary>
+    [Range(0.05, 0.95)]
+    public float VadThreshold { get; set; } = 0.5f;
+
+    /// <summary>Đệm thêm trước/sau mỗi đoạn có tiếng (mili giây) để không cụt âm đầu/cuối từ.</summary>
+    [Range(0, 1000)]
+    public int VadPaddingMs { get; set; } = 250;
+
+    /// <summary>Đưa câu mồi thuật ngữ theo môn (<c>WhisperPrompts</c>) vào Whisper (mặc định bật, Đợt 15).</summary>
+    public bool PromptEnabled { get; set; } = true;
+
+    /// <summary>Số luồng CPU cho Whisper; 0 = mặc định của whisper.cpp (tối đa 4). Model lớn chạy nhanh hơn khi cho nhiều luồng.</summary>
+    [Range(0, 64)]
+    public int Threads { get; set; }
 
     /// <summary>Mã ngôn ngữ ISO của câu nói (Whisper không tự đoán đúng với đoạn ngắn).</summary>
     [Required]
@@ -404,4 +510,41 @@ public sealed class AiGeminiOptions
     /// <summary>Model chat dự phòng, thử lần lượt khi model chính quá tải/hết hạn mức (<c>AI__Gemini__FallbackChatModels__0</c>...).</summary>
     public List<string> FallbackChatModels { get; set; } =
     ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"];
+}
+
+/// <summary>
+/// Gợi ý bài tập chụp ảnh (<c>AI:Homework</c>). <see cref="FastDemo"/> = true ⇒ gợi ý dùng <see cref="FastModel"/> (3B, nhanh
+/// hơn nhiều trên GPU 4 GB nhưng dễ sai bước hơn) thay cho <c>AI:ChatModel</c> (7B). Mặc định tắt; chỉ có tác dụng với Ollama.
+/// </summary>
+public sealed class AiHomeworkOptions
+{
+    public bool FastDemo { get; set; }
+
+    [Required]
+    public string FastModel { get; set; } = "qwen2.5:3b-instruct";
+}
+
+/// <summary>
+/// "Tạo bài ôn từ buổi này" (<c>AI:Review</c>, Đợt 8). <see cref="FastDemo"/> = true ⇒ soạn bằng <see cref="FastModel"/>
+/// (3B) thay cho <c>AI:ChatModel</c> (7B): nhanh hơn nhiều trên GPU 4 GB, đổi lại thẻ/câu hỏi kém hơn. Chỉ có tác dụng với Ollama.
+/// </summary>
+public sealed class AiReviewOptions
+{
+    public bool FastDemo { get; set; }
+
+    [Required]
+    public string FastModel { get; set; } = "qwen2.5:3b-instruct";
+}
+
+/// <summary>
+/// Kiểm tra nhanh trong lớp (<c>AI:LiveQuiz</c>, Đợt 19). <see cref="FastDemo"/> = true ⇒ AI soạn câu hỏi bằng
+/// <see cref="FastModel"/> (3B) thay cho <c>AI:ChatModel</c> (7B): nhanh hơn nhiều trên GPU 4 GB, câu hỏi kém hơn.
+/// Chỉ có tác dụng với Ollama; chỉ bật ở stack demo local (<c>demo-local.sh --fast-quiz</c>).
+/// </summary>
+public sealed class AiLiveQuizOptions
+{
+    public bool FastDemo { get; set; }
+
+    [Required]
+    public string FastModel { get; set; } = "qwen2.5:3b-instruct";
 }

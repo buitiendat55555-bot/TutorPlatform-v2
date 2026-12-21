@@ -103,7 +103,7 @@ describe('Tổng quan trợ giảng AI (admin)', () => {
     expect(within(tiles).getByText('120')).toBeInTheDocument()
     expect(within(tiles).getByText('65.400 token đầu ra')).toBeInTheDocument()
     expect(within(tiles).getByText('92% số lượt')).toBeInTheDocument()
-    // Số TTFT p50 serif, đơn vị tách thành chữ nhỏ.
+    // Số TTFT p50 đậm `font-display`, đơn vị tách thành chữ nhỏ.
     expect(tiles).toHaveTextContent('Thời gian tới chữ đầu2,1s')
     expect(within(tiles).getByText('p50 2,1 s · p95 6,4 s · 118 mẫu')).toBeInTheDocument()
     expect(within(tiles).getByText('3 lọc · 2 lỗi · 1 quá giờ · 4 dừng')).toBeInTheDocument()

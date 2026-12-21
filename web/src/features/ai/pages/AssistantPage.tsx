@@ -297,7 +297,7 @@ export function AssistantPage() {
         )}
       >
         <div className="flex flex-col gap-3 px-4 pt-5">
-          <h1 className="text-2xl font-semibold text-foreground md:text-3xl">{t.title}</h1>
+          <h1 className="text-2xl font-extrabold text-foreground md:text-3xl">{t.title}</h1>
           <LocalBadge />
           <Button asChild variant="secondary" className="justify-start">
             <Link to="/tro-giang/moi">
@@ -346,7 +346,7 @@ export function AssistantPage() {
               </Link>
             </Button>
             <div className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-center md:gap-3">
-              <h2 className="truncate font-serif text-lg font-semibold text-foreground">{title}</h2>
+              <h2 className="truncate font-display text-lg font-bold text-foreground">{title}</h2>
               {/* < 768px cột trái bị ẩn khi mở hội thoại ⇒ nhãn "chạy trên máy" phải có ngay ở đây */}
               <LocalBadge className="md:hidden" />
               {(open?.bookingId ?? bookingParam) && (

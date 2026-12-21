@@ -151,6 +151,7 @@ describe('AdminHomePage', () => {
   it('4 ô số liệu từ finance/summary + đếm việc cần làm', async () => {
     server.use(
       http.get(apiUrl('/api/admin/finance/summary'), () => HttpResponse.json(summary())),
+      http.get(apiUrl('/api/admin/finance/trend'), () => HttpResponse.json(trend())),
       http.get(apiUrl('/api/admin/tutors'), () => HttpResponse.json(paged([], 1, 1, 2))),
       http.get(apiUrl('/api/admin/disputes'), () => HttpResponse.json(paged([], 1, 1, 1))),
       http.get(apiUrl('/api/admin/withdrawals'), () => HttpResponse.json(paged([], 1, 1, 3))),
@@ -166,6 +167,81 @@ describe('AdminHomePage', () => {
       'href',
       '/quan-tri/gia-su',
     )
+  })
+})
+
+function trend(values: [number, number, number][] = []) {
+  const days = Array.from({ length: 30 }, (_, i) => {
+    const d = new Date(Date.UTC(2026, 10, 7 + i))
+    const [g, r, f] = values[i] ?? [0, 0, 0]
+    return {
+      date: d.toISOString().slice(0, 10),
+      gatewayInflow: g,
+      releasedToTutors: r,
+      platformFees: f,
+    }
+  })
+  return { from: days[0]!.date, to: days[29]!.date, days }
+}
+
+describe('FinanceTrendChart (trang tổng quan)', () => {
+  function useHome(data: ReturnType<typeof trend>) {
+    server.use(
+      http.get(apiUrl('/api/admin/finance/summary'), () => HttpResponse.json(summary())),
+      http.get(apiUrl('/api/admin/finance/trend'), () => HttpResponse.json(data)),
+      http.get(apiUrl('/api/admin/tutors'), () => HttpResponse.json(paged([], 1, 1, 0))),
+      http.get(apiUrl('/api/admin/disputes'), () => HttpResponse.json(paged([], 1, 1, 0))),
+      http.get(apiUrl('/api/admin/withdrawals'), () => HttpResponse.json(paged([], 1, 1, 0))),
+    )
+  }
+
+  it('vẽ cột theo ngày, đổi số liệu bằng nút, có tooltip khi trỏ và bảng thay thế', async () => {
+    const values: [number, number, number][] = []
+    values[3] = [500_000, 0, 0]
+    values[10] = [1_500_000, 270_000, 30_000]
+    useHome(trend(values))
+    renderRoute('/quan-tri')
+
+    const chart = await screen.findByRole('group', {
+      name: /Tiền vào cổng theo ngày, cộng 2\.000\.000/,
+    })
+    const region = screen.getByRole('region', { name: 'Dòng tiền 30 ngày' })
+    expect(within(region).getByText('2.000.000 ₫')).toBeInTheDocument()
+
+    // Trỏ/Tab vào một ngày → tooltip số tiền đầy đủ.
+    const user = userEvent.setup()
+    await user.hover(within(chart).getByLabelText(/1\.500\.000/))
+    expect(within(region).getByRole('status')).toHaveTextContent('1.500.000 ₫')
+
+    await user.click(within(region).getByRole('radio', { name: 'Phí nền tảng' }))
+    expect(
+      await within(region).findByRole('group', { name: /Phí nền tảng theo ngày, cộng 30\.000/ }),
+    ).toBeInTheDocument()
+
+    await user.click(within(region).getByRole('button', { name: 'Xem dạng bảng' }))
+    const table = within(region).getByRole('table')
+    expect(within(table).getAllByRole('row')).toHaveLength(31)
+  })
+
+  it('mỗi cột có role + nhãn đọc được và Tab tới được (axe aria-prohibited-attr)', async () => {
+    const values: [number, number, number][] = []
+    values[10] = [1_500_000, 270_000, 30_000]
+    useHome(trend(values))
+    renderRoute('/quan-tri')
+
+    const chart = await screen.findByRole('group', { name: /Tiền vào cổng theo ngày/ })
+    const bars = within(chart).getAllByRole('img', { name: /₫/ })
+    expect(bars).toHaveLength(30)
+    for (const bar of bars) expect(bar).toHaveAttribute('tabindex', '0')
+    // Không còn phần tử nào có nhãn mà thiếu role.
+    expect(chart.querySelectorAll('[aria-label]:not([role])')).toHaveLength(0)
+  })
+
+  it('30 ngày không có giao dịch → lời nhắn rỗng, không vẽ biểu đồ', async () => {
+    useHome(trend())
+    renderRoute('/quan-tri')
+    expect(await screen.findByText('Chưa có giao dịch trong 30 ngày gần nhất.')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: /theo ngày/ })).not.toBeInTheDocument()
   })
 })
 

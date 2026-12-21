@@ -143,5 +143,42 @@ public class ScoringTests
                     : c.Sources is { Count: > 0 } || !string.IsNullOrWhiteSpace(c.Topic)
             )
             .ShouldBeTrue();
+
+        var lecture = EvalData.Load<LectureCase>("lecture.jsonl");
+        lecture.Count.ShouldBeGreaterThanOrEqualTo(10);
+        lecture.Select(c => c.Id).ShouldBeUnique();
+        lecture.All(c => c.MustInclude.Count > 0).ShouldBeTrue();
+        lecture.Count(c => c.MustNotInclude.Count > 0).ShouldBeGreaterThanOrEqualTo(2);
+        lecture.Count(c => c.Transcript.Length == 0).ShouldBe(1);
     }
+
+    [Fact]
+    public void HomeworkCases_AreWellFormed()
+    {
+        var homework = EvalData.Load<HomeworkCase>("homework.jsonl");
+        homework.Count.ShouldBeGreaterThanOrEqualTo(10);
+        homework.Select(c => c.Id).ShouldBeUnique();
+        homework.All(c => c.Grade is >= 6 and <= 9).ShouldBeTrue();
+        homework
+            .All(c => c.Expected.Count > 0 && c.Expected.All(n => n.All(char.IsAsciiDigit)))
+            .ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("Diện tích là 54 cm².", "54", true)]
+    [InlineData("Giá cuối: 180 000 đồng", "180000", true)]
+    [InlineData("Giá cuối: 180.000 đồng", "180000", true)]
+    [InlineData("Có 22 con gà và 14 con chó.", "14", true)]
+    [InlineData("Diện tích là 540 cm²", "54", false)]
+    [InlineData("x = 5,4", "54", false)]
+    [InlineData("x = 0.54", "54", false)]
+    [InlineData("", "54", false)]
+    public void Homework_MentionsNumber(string text, string number, bool expected) =>
+        Scoring.MentionsNumber(text, number).ShouldBe(expected);
+
+    [Theory]
+    [InlineData("Bước 1… Bạn thử tính y = x^4 xem đạo hàm bằng bao nhiêu?", true)]
+    [InlineData("Vậy đạo hàm là 3x^2.", false)]
+    public void Lecture_CheckQuestion_Detected(string text, bool expected) =>
+        LectureEval.EndsWithCheckQuestion(text).ShouldBe(expected);
 }

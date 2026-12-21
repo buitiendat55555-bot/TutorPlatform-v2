@@ -60,3 +60,10 @@ ai/eval/results/*.log
 
 # Cloudflare Wrangler cache
 .wrangler/
+
+# Đợt 19: video giới thiệu — video, âm thanh, khung hình và tệp tạm không commit
+tools/video/out/
+tools/video/node_modules/
+*.mp4
+*.webm
+*.mp3

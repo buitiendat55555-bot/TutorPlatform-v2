@@ -58,6 +58,7 @@ public sealed class TranscribeAudioCommandHandler(
         // Client huỷ (OperationCanceledException) không được hoàn lượt; chỉ lỗi do máy (model, quá hạn, bận) mới hoàn.
         var text = await speech.TranscribeAsync(
             command.Audio.Slice(wav.Value.DataOffset, wav.Value.DataLength),
+            WhisperPrompts.ForQuestion(),
             cancellationToken
         );
         if (text.IsFailure)

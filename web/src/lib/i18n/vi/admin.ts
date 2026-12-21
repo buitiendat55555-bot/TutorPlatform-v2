@@ -126,6 +126,23 @@ export const admin = {
     todoPending: 'Đang chờ bạn xử lý',
     todoClear: 'Đã xử lý hết',
   },
+  trend: {
+    title: 'Dòng tiền 30 ngày',
+    metricLabel: 'Chọn số liệu',
+    metrics: {
+      gatewayInflow: 'Tiền vào cổng',
+      releasedToTutors: 'Đã giải ngân',
+      platformFees: 'Phí nền tảng',
+    },
+    total: 'Cộng 30 ngày',
+    empty: 'Chưa có giao dịch trong 30 ngày gần nhất.',
+    errorTitle: 'Chưa tải được biểu đồ',
+    showTable: 'Xem dạng bảng',
+    hideTable: 'Ẩn bảng',
+    date: 'Ngày',
+    amount: 'Số tiền',
+    chartLabel: (metric: string, total: string) => `Biểu đồ cột ${metric} theo ngày, cộng ${total}`,
+  },
   stats: {
     label: 'Số liệu chính',
     gatewayInflow: 'Tiền vào cổng',

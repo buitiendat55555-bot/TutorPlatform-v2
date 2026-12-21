@@ -65,7 +65,7 @@ export function BalanceSkeleton() {
 }
 
 /**
- * Thẻ số dư kiểu sổ ngân hàng (thiết kế §4.8): vạch trên 4px `primary`, số dư dùng được serif
+ * Thẻ số dư kiểu sổ ngân hàng (thiết kế §4.8): vạch trên 4px `primary`, số dư dùng được đậm `font-display`
  * lớn, hai số phụ (đang giữ escrow, chờ rút) bên dưới. Không gradient.
  */
 export function BalanceCard({ wallet, action }: { wallet: Wallet; action?: ReactNode }) {
@@ -83,7 +83,7 @@ export function BalanceCard({ wallet, action }: { wallet: Wallet; action?: React
           </p>
           <p
             aria-live="polite"
-            className="mt-2 font-serif text-3xl font-semibold text-foreground md:text-4xl"
+            className="mt-2 font-display text-3xl font-extrabold text-foreground md:text-4xl"
           >
             <Money value={available} />
           </p>

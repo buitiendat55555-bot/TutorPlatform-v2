@@ -42,5 +42,45 @@ void main() {
         throwsA(isA<StateError>()),
       );
     });
+
+    group('bản release thử LAN (Đợt 13)', () {
+      test('http tới IP nội bộ được chấp nhận', () {
+        for (final ok in [
+          'http://192.168.1.7:5081',
+          'http://10.12.95.67:5081',
+          'http://172.20.0.5:5081',
+          'http://10.0.2.2:5081',
+        ]) {
+          expect(
+            validateApiBaseUrl(ok, release: true, lanTest: true),
+            ok,
+            reason: ok,
+          );
+        }
+      });
+
+      test('http tới host công khai vẫn bị chặn dù bật LAN_TEST', () {
+        for (final bad in [
+          'http://api.vidu.vn',
+          'http://8.8.8.8:5081',
+          'http://172.32.0.1',
+          'http://192.169.1.1',
+          'http://192.168.1.7.evil.vn',
+        ]) {
+          expect(
+            () => validateApiBaseUrl(bad, release: true, lanTest: true),
+            throwsA(isA<StateError>()),
+            reason: bad,
+          );
+        }
+      });
+
+      test('không bật LAN_TEST thì release vẫn bắt buộc https', () {
+        expect(
+          () => validateApiBaseUrl('http://192.168.1.7:5081', release: true),
+          throwsA(isA<StateError>()),
+        );
+      });
+    });
   });
 }

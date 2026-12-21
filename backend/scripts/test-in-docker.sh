@@ -32,8 +32,11 @@ quoted_args="$(printf '%q ' "${test_args[@]}")"
 # Git Bash trên Windows: tắt đổi đường dẫn kiểu POSIX -> Windows cho tham số docker.
 export MSYS_NO_PATHCONV=1
 
-docker run --rm \
-  -v "$repo_root:/src:ro" \
+# Mã nguồn đưa vào container qua stdin (tar), không bind mount thư mục repo: Docker Desktop đôi khi lỗi mount ổ C
+# ("mkdir /run/desktop/mnt/host/c: file exists").
+tar -C "$repo_root" --exclude='*/bin' --exclude='*/obj' --exclude='ai/models' \
+  -cf - backend ai .config global.json .editorconfig |
+docker run --rm -i \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v tutorplatform-nuget:/root/.nuget/packages \
   --add-host host.docker.internal:host-gateway \
@@ -42,8 +45,7 @@ docker run --rm \
   -e DOTNET_CLI_TELEMETRY_OPTOUT=true \
   "$image" \
   bash -c "set -euo pipefail
-    mkdir /w && cd /src
-    tar --exclude='*/bin' --exclude='*/obj' --exclude='ai/models' -cf - backend ai .config global.json .editorconfig | tar -xf - -C /w
+    mkdir /w && tar -xf - -C /w
     cd /w
     dotnet tool restore
     dotnet test backend/TutorPlatform.slnx $quoted_args"

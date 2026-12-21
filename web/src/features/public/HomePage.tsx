@@ -115,7 +115,7 @@ function HeroTutor({ tutor }: { tutor: TutorSummary }) {
     >
       <Avatar id={tutor.id} src={tutor.avatarUrl} size="sm" className="size-14" />
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate font-serif text-base font-semibold text-foreground">
+        <span className="truncate font-display text-base font-bold text-foreground">
           {tutor.fullName}
         </span>
         {subject && (
@@ -144,7 +144,7 @@ export function HomePage() {
         aria-labelledby="home-title"
         className="mx-auto grid max-w-6xl gap-10 px-4 pt-10 pb-16 sm:px-6 md:pt-16 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:pt-20 lg:pb-24"
       >
-        <div className="flex flex-col gap-8 lg:col-span-7">
+        <div className="stagger-in flex flex-col gap-8 lg:col-span-7">
           <div>
             <p className="flex items-center gap-3 text-sm font-medium text-muted-foreground">
               <span aria-hidden="true" className="h-px w-8 bg-highlight" />
@@ -152,10 +152,10 @@ export function HomePage() {
             </p>
             <h1
               id="home-title"
-              className="mt-5 max-w-[20ch] text-3xl font-semibold text-foreground sm:text-4xl lg:text-[3.5rem]"
+              className="mt-5 max-w-[20ch] text-3xl font-extrabold text-foreground sm:text-4xl lg:text-[3.5rem]"
             >
               {t.titleParts.lead}
-              <em className="font-normal text-primary">{t.titleParts.accent}</em>
+              <em className="text-primary not-italic">{t.titleParts.accent}</em>
               {t.titleParts.rest}
             </h1>
             <p className="mt-6 max-w-[58ch] text-lg text-muted-foreground">{t.description}</p>
@@ -192,7 +192,7 @@ export function HomePage() {
       <section aria-labelledby="featured-title" className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 id="featured-title" className="text-2xl font-semibold text-foreground">
+            <h2 id="featured-title" className="text-2xl font-extrabold text-foreground">
               {t.featuredTitle}
             </h2>
             <Link
@@ -214,7 +214,7 @@ export function HomePage() {
           ) : tutors.length === 0 ? (
             <p className="text-muted-foreground">{t.featuredEmpty}</p>
           ) : (
-            <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+            <ul className="stagger-in -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
               {tutors.map((tutor) => (
                 <li key={tutor.id} className="w-72 shrink-0 snap-start lg:w-auto">
                   <TutorCard tutor={tutor} variant="tile" />
@@ -229,7 +229,7 @@ export function HomePage() {
       <section aria-labelledby="escrow-title" className="border-t border-border">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-24">
           <div className="lg:col-span-5">
-            <h2 id="escrow-title" className="text-2xl font-semibold text-foreground sm:text-3xl">
+            <h2 id="escrow-title" className="text-2xl font-extrabold text-foreground sm:text-3xl">
               {t.escrowTitle}
             </h2>
             <p className="mt-4 max-w-[52ch] text-muted-foreground">{t.escrowBody}</p>
@@ -239,7 +239,7 @@ export function HomePage() {
               <li key={step.title} className="grid grid-cols-[3rem_1fr] gap-x-3 py-6">
                 <span
                   aria-hidden="true"
-                  className="font-serif text-3xl leading-none text-primary tabular-nums"
+                  className="font-display text-3xl leading-none font-extrabold text-primary tabular-nums"
                 >
                   {index + 1}
                 </span>
@@ -265,7 +265,7 @@ export function HomePage() {
               <CpuIcon size={16} aria-hidden="true" className="text-primary" />
               {t.aiNote}
             </p>
-            <h2 id="ai-title" className="mt-5 text-2xl font-semibold text-foreground sm:text-3xl">
+            <h2 id="ai-title" className="mt-5 text-2xl font-extrabold text-foreground sm:text-3xl">
               {t.aiTitle}
             </h2>
             <p className="mt-4 max-w-[56ch] text-foreground">{t.aiBody}</p>
@@ -274,7 +274,7 @@ export function HomePage() {
                 <li key={point} className="grid grid-cols-[2rem_1fr] items-baseline gap-x-2">
                   <span
                     aria-hidden="true"
-                    className="font-serif text-xl leading-none text-primary tabular-nums"
+                    className="font-display text-xl leading-none font-extrabold text-primary tabular-nums"
                   >
                     {index + 1}
                   </span>

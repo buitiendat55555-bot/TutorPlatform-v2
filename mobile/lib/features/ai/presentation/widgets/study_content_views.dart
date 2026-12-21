@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/ai/data/dto/study_item.dart';
+import 'package:tutorplatform/features/ai/presentation/widgets/markdown_text.dart';
 import 'package:tutorplatform/l10n/l10n.dart';
 
 class _Section extends StatelessWidget {
@@ -35,7 +36,7 @@ Widget _bullet(BuildContext context, String text) => Padding(
     children: [
       const SizedBox(width: 20, child: Text('•')),
       Expanded(
-        child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+        child: MathText(text, style: Theme.of(context).textTheme.bodyMedium),
       ),
     ],
   ),
@@ -65,16 +66,9 @@ class SummaryView extends StatelessWidget {
               for (final t in summary.terms)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: '${t.term}: ',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        TextSpan(text: t.meaning),
-                      ],
-                    ),
+                  // Thuật ngữ in đậm; nghĩa có thể chứa công thức.
+                  child: MathText(
+                    '**${t.term}:** ${t.meaning}',
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),
@@ -114,7 +108,10 @@ class StudyPlanView extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(t.title, style: theme.textTheme.bodyMedium),
+                        child: MathText(
+                          t.title,
+                          style: theme.textTheme.bodyMedium,
+                        ),
                       ),
                       Text(
                         l10n.aiPlanMinutes('${t.minutes}'),

@@ -165,6 +165,9 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
   AiMode lastMode = AiMode.hint;
   List<String> lastDocumentIds = const [];
 
+  /// Buổi học của lần hỏi "Em chưa hiểu" gần nhất (để Thử lại gửi lại đúng).
+  String? lastLectureSessionId;
+
   @override
   Future<ThreadState> build() async {
     ref.watch(currentUserIdProvider);
@@ -234,6 +237,7 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
     String text, {
     required AiMode mode,
     List<String> documentIds = const [],
+    String? lectureSessionId,
   }) async {
     final current = state.value;
     final question = text.trim();
@@ -241,6 +245,7 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
     lastQuestion = question;
     lastMode = mode;
     lastDocumentIds = documentIds;
+    lastLectureSessionId = lectureSessionId;
     _userStopped = false;
     _refetch?.cancel();
     final id = ++_seq;
@@ -269,7 +274,15 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
       ),
     );
     final done = _done = Completer<void>();
-    _listen(aKey, question, mode, documentIds, done, retried: false);
+    _listen(
+      aKey,
+      question,
+      mode,
+      documentIds,
+      done,
+      retried: false,
+      lectureSessionId: lectureSessionId,
+    );
     await done.future;
   }
 
@@ -280,6 +293,7 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
     List<String> documentIds,
     Completer<void> done, {
     required bool retried,
+    String? lectureSessionId,
   }) {
     final token = CancelToken();
     _token = token;
@@ -290,6 +304,7 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
           question: question,
           mode: mode,
           documentIds: documentIds,
+          lectureSessionId: lectureSessionId,
           cancelToken: token,
         )
         .listen(
@@ -317,6 +332,7 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
                     documentIds,
                     done,
                     retried: true,
+                    lectureSessionId: lectureSessionId,
                   );
                 }),
               );
@@ -440,7 +456,12 @@ class AiThreadController extends AsyncNotifier<ThreadState> {
   Future<void> retry() {
     final q = lastQuestion;
     if (q == null) return Future<void>.value();
-    return send(q, mode: lastMode, documentIds: lastDocumentIds);
+    return send(
+      q,
+      mode: lastMode,
+      documentIds: lastDocumentIds,
+      lectureSessionId: lastLectureSessionId,
+    );
   }
 }
 

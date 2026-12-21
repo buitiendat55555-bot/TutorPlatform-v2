@@ -7,7 +7,9 @@ using TutorPlatform.Domain.Chat;
 using TutorPlatform.Domain.Classroom;
 using TutorPlatform.Domain.Coupons;
 using TutorPlatform.Domain.Disputes;
+using TutorPlatform.Domain.Focus;
 using TutorPlatform.Domain.Gamification;
+using TutorPlatform.Domain.GroupClasses;
 using TutorPlatform.Domain.Ledger;
 using TutorPlatform.Domain.Notifications;
 using TutorPlatform.Domain.Payments;
@@ -92,6 +94,12 @@ public interface IAppDbContext
 
     IQueryable<WhiteboardSnapshot> WhiteboardSnapshots { get; }
 
+    /// <summary>Buổi học nhóm (Đợt 3).</summary>
+    IQueryable<GroupClass> GroupClasses { get; }
+
+    /// <summary>Lời giảng đã chép thành chữ (Đợt 2).</summary>
+    IQueryable<LectureSegment> LectureSegments { get; }
+
     /// <summary>Cuộc trò chuyện với trợ giảng AI; chỉ chủ sở hữu truy cập (use case luôn lọc theo owner).</summary>
     IQueryable<AiConversation> AiConversations { get; }
 
@@ -113,6 +121,9 @@ public interface IAppDbContext
 
     /// <summary>Chỉ để truy vấn; ghi qua <c>IGamificationStore</c>.</summary>
     IQueryable<UserBadge> UserBadges { get; }
+
+    /// <summary>Phiên tập trung 25 phút (Pomodoro + cây) của học viên.</summary>
+    IQueryable<FocusSession> FocusSessions { get; }
 
     /// <summary>Ngân hàng câu hỏi Quiz Battle (admin CRUD; trận chọn câu từ các câu IsActive).</summary>
     IQueryable<QuizBattleQuestion> QuizBattleQuestions { get; }

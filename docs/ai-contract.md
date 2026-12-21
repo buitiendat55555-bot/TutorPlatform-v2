@@ -35,6 +35,8 @@ Kiểm duyệt: câu hỏi chứa cụm trong danh sách chặn ⇒ `400 ai.cont
 ## 3. Luồng trả lời (SSE)
 Gửi câu hỏi: `POST /api/ai/conversations/{id}/messages`, body `{ "content": "...", "mode": "Hint" | "Explain" | "Answer", "documentIds": ["..."] }` (`documentIds` tuỳ chọn: giới hạn RAG trong các tài liệu này; id không đọc được => `404 ai.document_not_found`) (`mode` bỏ trống: học viên `Hint`, gia sư `Explain`; `content` 1–2000 ký tự). Giới hạn tần suất 6 lượt/phút/người.
 
+"Em chưa hiểu" (Đợt 2, phòng học): thêm `"lectureSessionId": "<id buổi>"` vào body. Hội thoại phải gắn đúng `bookingId` của buổi và người gửi là học viên/gia sư của buổi (khác ⇒ `404 classroom.session_not_found`). Server lấy lời giảng đã chép (Whisper cục bộ) kết thúc trong 3 phút gần nhất (≤ 2 400 ký tự, giữ phần mới nhất), bọc thẻ `<loi_giang>` đã escape trong tin người dùng (dữ liệu, không phải chỉ dẫn) và thêm luật `ai/prompts/lecture-explain.md`; nhãn phiên bản prompt có thêm `+lecture-explain@1`. Tin người dùng lưu vào lịch sử chỉ là câu học viên gõ, không lưu lời giảng.
+
 ### 3.1 Kiểm tra trước khi mở luồng
 Mọi lỗi dưới đây trả **ProblemDetails** với mã HTTP đúng nghĩa (client không phải đọc luồng để biết):
 
@@ -171,3 +173,18 @@ Chỉ vai trò **Admin** (policy `Admin`; Student/Tutor 403, chưa đăng nhập
   "documents": { "pending": 0, "processing": 0, "ready": 12, "failed": 1 } }
 ```
 `ttft.p50Ms/p95Ms` là `null` khi chưa có mẫu (nearest-rank trên các tin có TTFT > 0). `documents` đếm toàn hệ thống theo trạng thái xử lý.
+
+## 11. Chụp bài tập — gợi ý từng bước (Đợt 4)
+Chỉ `Student`. Không lưu CSDL: ảnh và đề chỉ nằm trong bộ nhớ khi xử lý.
+
+**`POST /api/ai/homework/read`** (multipart, trường `image`; JPG/PNG/WebP, nhận dạng theo byte đầu; ≤ `AI:Vision:MaxBytes` = 6 MB; chính sách `AiTranscribe`, dùng chung hạn mức với Whisper)
+→ `200 { problem, durationMs }`. Model thị giác cục bộ `AI:Vision:Model` (mặc định `qwen2.5vl:3b` qua Ollama, nhiệt độ 0, prompt `ai/prompts/homework-read.md`) chép lại đề, công thức viết LaTeX, **không giải**. Đợt 10: Ollama dỡ model thị giác ngay sau khi đọc (`AI:Vision:KeepAlive`, mặc định `"0"`) — đo trên GPU 4 GB, model 3B soạn gợi ý chỉ còn 6 tok/s khi model thị giác còn trong bộ nhớ (một mình 50–65 tok/s).
+
+**`POST /api/ai/homework/hints`** `{ problem, progressId? }` (8–2000 ký tự, qua bộ lọc nội dung; chính sách `AiGenerate`)
+→ `200 { problem, requirements[], steps[{title, hint}], answer, durationMs }`. Sinh bằng model chat (7B) theo JSON schema `homework_hints` (prompt `ai/prompts/homework-hints.md`), tối đa 1200 token ra. Gợi ý không chứa kết quả cuối; app mở từng bước, chỉ hiện `answer` sau khi đã mở hết.
+
+**`GET /api/ai/homework/hints/progress/{progressId}`** (Đợt 10) → `200 { stage, elapsedMs, stageElapsedMs, fastMode }`, `stage` ∈ `Queued | Planning | Verifying | Writing | Done | Failed`. App sinh `progressId` (GUID) gửi kèm POST rồi đọc mỗi 1,5 s để hiện tiến trình thật và ước lượng đúng chế độ (`fastMode` = model 3B). Chỉ chủ yêu cầu đọc được; người khác/hết hạn (10 phút) ⇒ `404 ai.homework_progress_not_found`. Lưu trong bộ nhớ (một instance API).
+
+Mã lỗi: `400 ai.image_invalid`, `400 ai.homework_no_problem` (ảnh không có đề), `400 ai.homework_problem_invalid`, `503 ai.vision_unavailable` (thiếu model thị giác → app chuyển sang gõ đề), `503 ai.unavailable`/`ai.busy`/`ai.timeout`, `429`, `413`.
+
+Sửa chung cho mọi đầu ra JSON có LaTeX: `JsonLatexRepair` nhân đôi dấu `\` của lệnh LaTeX mà model quên thoát (ví dụ `\frac` bị đọc thành ký tự form-feed).

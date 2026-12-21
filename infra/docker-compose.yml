@@ -79,18 +79,39 @@ services:
       Seed__Demo: "true"
       Seed__AdminPassword: ${APP_ADMIN_PASSWORD:-}
       Seed__DemoPassword: ${APP_DEMO_PASSWORD:-}
+      # demo-local.sh --start-in <phút>: buổi 1-1 + lớp nhóm demo bắt đầu sớm (trống = mặc định 60 phút).
+      Seed__SoonStartInMinutes: ${APP_SEED_SOON_MINUTES:-}
       AI__Provider: Ollama
       AI__Endpoint: ${APP_AI_ENDPOINT:-http://host.docker.internal:11434}
+      AI__ChatModel: ${APP_AI_CHAT_MODEL:-qwen2.5:7b-instruct}
+      # Whisper (lời giảng, hỏi bằng giọng nói): thư mục model gắn chỉ-đọc bên dưới; thiếu tệp thì tính năng tự tắt.
+      AI__Speech__ModelPath: /app/ai/models/${APP_WHISPER_MODEL_FILE:-ggml-base.bin}
+      # Đợt 15: lọc đoạn không có tiếng người (Silero VAD, ai/scripts/pull-whisper --vad); thiếu tệp thì bỏ qua bước này.
+      AI__Speech__VadModelPath: /app/ai/models/ggml-silero-v6.2.0.bin
+      # Số luồng CPU cho Whisper (0 = mặc định whisper.cpp, tối đa 4); demo-local.sh đặt theo model.
+      AI__Speech__Threads: ${APP_WHISPER_THREADS:-0}
       AI__WarmupOnStartup: "false"
+      # demo-local.sh --fast-hints: gợi ý bài tập chụp ảnh dùng 3B (nhanh, dễ sai bước hơn); mặc định 7B.
+      AI__Homework__FastDemo: ${APP_AI_HOMEWORK_FAST:-false}
+      # demo-local.sh --fast-review: "Tạo bài ôn từ buổi này" dùng 3B (nhanh hơn, chất lượng kém hơn); mặc định 7B.
+      AI__Review__FastDemo: ${APP_AI_REVIEW_FAST:-false}
+      # demo-local.sh --fast-quiz: kiểm tra nhanh trong lớp soạn câu bằng 3B (7B mất 98–150 s trên GPU 4 GB); mặc định 7B.
+      AI__LiveQuiz__FastDemo: ${APP_AI_LIVEQUIZ_FAST:-false}
+      # demo-local.sh --short-focus: phiên tập trung 60 giây thay vì 25 phút (chỉ stack local; Production bật thì API dừng).
+      Focus__DemoMode: ${APP_FOCUS_DEMO:-false}
       Smtp__Host: mailpit
       Smtp__Port: "1025"
-      App__WebBaseUrl: http://localhost:${WEB_PORT:-5173}
+      # Link trong mã QR mời khách (Đợt 16): demo-local.sh --lan đặt APP_PUBLIC_HOST = IP LAN để điện thoại mở được.
+      App__WebBaseUrl: http://${APP_PUBLIC_HOST:-localhost}:${WEB_PORT:-5173}
       Cors__AllowedOrigins__0: http://localhost:${WEB_PORT:-5173}
-      Payments__Simulator__BaseUrl: http://localhost:${API_PORT:-5080}
+      Cors__AllowedOrigins__1: http://${APP_PUBLIC_HOST:-127.0.0.1}:${WEB_PORT:-5173}
+      Payments__Simulator__BaseUrl: http://${APP_PUBLIC_HOST:-localhost}:${API_PORT:-5080}
     volumes:
       - api_uploads:/app/uploads
+      - ${APP_WHISPER_MODELS_DIR:-../ai/models}:/app/ai/models:ro
     ports:
-      - "127.0.0.1:${API_PORT:-5080}:8080"
+      # Mặc định chỉ máy này; demo-local.sh --lan đặt API_BIND=0.0.0.0 để điện thoại cùng Wi-Fi gọi được.
+      - "${API_BIND:-127.0.0.1}:${API_PORT:-5080}:8080"
 
   web:
     profiles: ["app"]
@@ -98,11 +119,13 @@ services:
       context: ..
       dockerfile: infra/Dockerfile.web
       args:
-        VITE_API_BASE_URL: http://localhost:${API_PORT:-5080}
+        # {host} = máy đang mở trang (web/src/api/baseUrl.ts): máy này ⇒ localhost, điện thoại quét QR ⇒ IP LAN.
+        VITE_API_BASE_URL: http://{host}:${API_PORT:-5080}
     restart: unless-stopped
     depends_on: [api]
     ports:
-      - "127.0.0.1:${WEB_PORT:-5173}:8080"
+      # demo-local.sh --lan đặt WEB_BIND=0.0.0.0 để khách quét QR mở được trang /khach trên điện thoại.
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-5173}:8080"
 
 volumes:
   pgdata:

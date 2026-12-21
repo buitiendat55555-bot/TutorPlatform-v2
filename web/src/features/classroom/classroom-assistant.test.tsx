@@ -34,6 +34,8 @@ function classroom(): Session {
     canJoinFrom: new Date(now - 10 * 60_000).toISOString(),
     canJoinUntil: new Date(now + 125 * 60_000).toISOString(),
     canJoinNow: true,
+    isGroup: false,
+    capacity: 1,
   }
 }
 
@@ -184,5 +186,72 @@ describe('Phòng học — ngăn trợ giảng', () => {
     await userEvent.click(within(panel).getByRole('button', { name: 'Đóng trợ giảng' }))
     expect(screen.queryByRole('complementary', { name: 'Trợ giảng · Buổi này' })).toBeNull()
     expect(open).toHaveFocus()
+  })
+
+  it('trả lời xong trước khi lần tải lịch sử đầu tiên về ⇒ mở lại ngăn vẫn thấy câu vừa hỏi', async () => {
+    wideScreen()
+    signInStudent()
+    mockAiBasics({ conversations: [conversation({ bookingId: BOOKING_ID })] })
+    const sse = controlledSse()
+    const question = 'Đạo hàm của x² là gì?'
+    let saved = false
+    let reads = 0
+    let releaseFirst = () => {}
+    const firstRead = new Promise<void>((resolve) => (releaseFirst = resolve))
+    const message = (id: string, role: 'User' | 'Assistant', content: string) => ({
+      id,
+      role,
+      mode: 'Hint',
+      content,
+      status: 'Completed',
+      citations: [],
+      promptVersion: null,
+      model: null,
+      ttftMs: null,
+      createdAt: role === 'User' ? '2026-11-10T10:00:00Z' : '2026-11-10T10:00:01Z',
+    })
+    server.use(
+      http.get(apiUrl(`/api/ai/conversations/${CONV_ID}/messages`), async () => {
+        // Máy chủ đọc CSDL trước khi có câu hỏi, nhưng phản hồi về trễ.
+        const items = saved
+          ? [message('u1', 'User', question), message('a1', 'Assistant', 'Bằng 2x.')]
+          : []
+        if (++reads === 1) await firstRead
+        return HttpResponse.json({ items, nextBefore: null })
+      }),
+      http.post(apiUrl(`/api/ai/conversations/${CONV_ID}/messages`), () => sse.response()),
+    )
+    await enterRoom()
+    const open = screen.getByRole('button', { name: 'Mở trợ giảng của buổi này' })
+    await userEvent.click(open)
+    const panel = await screen.findByRole('complementary', { name: 'Trợ giảng · Buổi này' })
+    await waitFor(() => expect(reads).toBe(1))
+
+    await userEvent.type(
+      within(panel).getByRole('textbox', { name: 'Câu hỏi cho trợ giảng' }),
+      question,
+    )
+    await userEvent.click(within(panel).getByRole('button', { name: 'Gửi' }))
+    await within(panel).findByRole('button', { name: 'Dừng' })
+    saved = true
+    act(() => {
+      sse.send('meta', {
+        mode: 'Hint',
+        grounded: false,
+        userMessageId: 'u1',
+        assistantMessageId: 'a1',
+      })
+      sse.send('delta', { text: 'Bằng 2x.' })
+      sse.send('done', { status: 'Completed', citationsUsed: [] })
+      sse.close()
+    })
+    await within(panel).findByRole('button', { name: 'Gửi' })
+    releaseFirst()
+    expect(await within(panel).findByText(question)).toBeInTheDocument()
+
+    await userEvent.click(within(panel).getByRole('button', { name: 'Đóng trợ giảng' }))
+    await userEvent.click(open)
+    const reopened = await screen.findByRole('complementary', { name: 'Trợ giảng · Buổi này' })
+    expect(await within(reopened).findByText(question)).toBeInTheDocument()
   })
 })

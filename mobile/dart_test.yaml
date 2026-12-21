@@ -6,3 +6,9 @@ tags:
     skip: "Chạy riêng với --run-skipped --tags screenshots (render lệch giữa OS)"
   contract:
     skip: "Chạy riêng với --run-skipped --tags contract (cần backend thật)"
+  tool:
+    skip: "Công cụ sinh tệp (icon launcher): flutter test --run-skipped --tags tool test/tools"
+
+# Đợt 8: mỗi test tối đa 60 giây (test chậm nhất hiện ~4 giây). Test treo sẽ hỏng kèm TÊN thay vì treo cả bộ.
+# Treo ở pha biên dịch (trước khi có flutter_tester) không thuộc phạm vi này — dùng scripts/test.sh (giới hạn tổng).
+timeout: 60s

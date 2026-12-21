@@ -115,6 +115,121 @@ public class ChatEdgeCaseTests(ApiFactory factory) : DatabaseTest(factory)
         (await MessageIdsAsync(conversation)).ShouldBe([winner]);
     }
 
+    /// <summary>
+    /// Đợt 10 (rà luồng cũ #1): gửi lại sau lỗi mơ hồ (server đã lưu, client mất phản hồi) với cùng <c>clientMessageId</c> ⇒
+    /// trả đúng tin cũ, không lưu bản thứ hai; tin có tệp không còn bị báo nhầm <c>chat.invalid_attachment</c>. Mã chỉ
+    /// trùng theo người gửi: đối phương dùng cùng mã vẫn là tin mới.
+    /// </summary>
+    [Fact]
+    public async Task Resend_WithSameClientMessageId_ReturnsSameMessage_NoDuplicate()
+    {
+        var (student, conversation) = await StudentConversationAsync();
+        var token = _s.StudentToken(student);
+        var url = $"{Base}/{conversation}/messages";
+        var text = new
+        {
+            type = "Text",
+            content = "Em chào thầy",
+            clientMessageId = "c-1",
+        };
+
+        var first = await _s.SendOkAsync(HttpMethod.Post, url, token, text, HttpStatusCode.Created);
+        var again = await _s.SendOkAsync(HttpMethod.Post, url, token, text, HttpStatusCode.Created);
+        again.GetProperty("id").GetGuid().ShouldBe(first.GetProperty("id").GetGuid());
+        again.GetProperty("clientMessageId").GetString().ShouldBe("c-1");
+        await using (var hub = await ChatClientAsync(token))
+        {
+            (await SendViaHubAsync(hub, conversation, text))
+                .GetProperty("id")
+                .GetGuid()
+                .ShouldBe(first.GetProperty("id").GetGuid());
+        }
+
+        var attachmentId = (await UploadOkAsync(conversation, token, PngBytes, "bai.png"))
+            .GetProperty("id")
+            .GetGuid();
+        var image = new
+        {
+            type = "Image",
+            attachmentId,
+            clientMessageId = "c-2",
+        };
+        var withFile = await _s.SendOkAsync(
+            HttpMethod.Post,
+            url,
+            token,
+            image,
+            HttpStatusCode.Created
+        );
+        var withFileAgain = await _s.SendOkAsync(
+            HttpMethod.Post,
+            url,
+            token,
+            image,
+            HttpStatusCode.Created
+        );
+        withFileAgain.GetProperty("id").GetGuid().ShouldBe(withFile.GetProperty("id").GetGuid());
+        withFileAgain.GetProperty("attachment").GetProperty("id").GetGuid().ShouldBe(attachmentId);
+
+        var fromTutor = await _s.SendOkAsync(
+            HttpMethod.Post,
+            url,
+            _s.TutorToken(),
+            text,
+            HttpStatusCode.Created
+        );
+        fromTutor.GetProperty("id").GetGuid().ShouldNotBe(first.GetProperty("id").GetGuid());
+        (await MessageIdsAsync(conversation)).Count.ShouldBe(3);
+
+        // Lịch sử trả lại mã client để app khớp bong bóng đang chờ.
+        var history = await _s.SendOkAsync(HttpMethod.Get, url, token);
+        history
+            .GetProperty("items")
+            .EnumerateArray()
+            .Count(m => m.GetProperty("clientMessageId").GetString() == "c-1")
+            .ShouldBe(2);
+    }
+
+    /// <summary>Bốn lần gửi lại song song cùng mã client ⇒ một dòng, mọi request nhận cùng tin (không 500, không lỗi).</summary>
+    [Fact]
+    public async Task ParallelResends_WithSameClientMessageId_AllGetTheSingleStoredMessage()
+    {
+        var (student, conversation) = await StudentConversationAsync();
+        var token = _s.StudentToken(student);
+        var responses = await Task.WhenAll(
+            Enumerable
+                .Range(0, 4)
+                .Select(_ =>
+                    _s.SendAsync(
+                        HttpMethod.Post,
+                        $"{Base}/{conversation}/messages",
+                        token,
+                        new
+                        {
+                            type = "Text",
+                            content = "Gửi lại",
+                            clientMessageId = "song-song",
+                        }
+                    )
+                )
+        );
+        var ids = new List<Guid>();
+        foreach (var response in responses)
+        {
+            using (response)
+            {
+                response.StatusCode.ShouldBe(
+                    HttpStatusCode.Created,
+                    await PaymentScenario.TextAsync(response)
+                );
+                ids.Add((await ReadAsync(response)).GetProperty("id").GetGuid());
+            }
+        }
+
+        ids.Distinct().ShouldHaveSingleItem();
+        (await MessageIdsAsync(conversation)).ShouldBe([ids[0]]);
+    }
+
     /// <summary>Tin bị chặn bởi rate limit/kiểm hợp lệ không được lưu, không đẩy, không tạo thông báo.</summary>
     [Fact]
     public async Task RejectedMessages_AreNotSaved_NotPushed_NotNotified()

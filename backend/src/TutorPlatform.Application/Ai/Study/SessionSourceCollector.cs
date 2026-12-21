@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using TutorPlatform.Application.Ai.Documents;
 using TutorPlatform.Application.Ai.Rag;
+using TutorPlatform.Application.Ai.Text;
 using TutorPlatform.Application.Bookings;
 using TutorPlatform.Application.Common.Abstractions;
 using TutorPlatform.Application.Common.Results;
@@ -67,6 +68,9 @@ public sealed class SessionSourceCollector(
     public const int MaxDocuments = 10;
 
     private const int MaxWhiteboardChars = 1200;
+
+    /// <summary>Trần chữ lời giảng đưa vào tóm tắt (vừa ngân sách ngữ cảnh model cục bộ cùng tài liệu).</summary>
+    public const int MaxLectureChars = 3000;
     private const int MaxChunksRead = 400;
 
     public async Task<Result<StudySources>> CollectAsync(
@@ -157,6 +161,82 @@ public sealed class SessionSourceCollector(
                     )
                 );
             }
+        }
+
+        if (includeWhiteboard && bookingId is { } lectureBooking)
+        {
+            var lecture = await LectureTextAsync(lectureBooking, sessionId, cancellationToken);
+            if (lecture.Length > 0)
+            {
+                blocks.Add(
+                    new StudySourceBlock(
+                        0,
+                        null,
+                        Messages.AiLectureSourceTitle,
+                        null,
+                        lecture,
+                        InjectionHeuristics.IsSuspicious(lecture)
+                    )
+                );
+            }
+        }
+
+        return new StudySources([.. blocks.Select((b, i) => b with { Index = i + 1 })]);
+    }
+
+    /// <summary>
+    /// Nguồn của buổi học nhóm (Đợt 3): chữ trên bảng trắng mới nhất + lời giảng đã chép. Lớp nhóm chưa có tài liệu buổi
+    /// học. Người gọi đã kiểm quyền thành viên.
+    /// </summary>
+    public async Task<StudySources> CollectGroupClassAsync(
+        Guid groupClassId,
+        CancellationToken cancellationToken
+    )
+    {
+        var blocks = new List<StudySourceBlock>();
+        var board = await executor.FirstOrDefaultAsync(
+            db.WhiteboardSnapshots.Where(s => s.GroupClassId == groupClassId)
+                .OrderByDescending(s => s.CreatedAt)
+                .ThenByDescending(s => s.Id)
+                .Select(s => s.Data),
+            cancellationToken
+        );
+        var text = board is null ? string.Empty : ExtractText(board);
+        if (text.Length > 0)
+        {
+            blocks.Add(
+                new StudySourceBlock(
+                    0,
+                    null,
+                    Messages.AiWhiteboardSourceTitle,
+                    null,
+                    text,
+                    InjectionHeuristics.IsSuspicious(text)
+                )
+            );
+        }
+
+        var lecture = SampleLecture(
+            await executor.ToListAsync(
+                db.LectureSegments.Where(l => l.GroupClassId == groupClassId)
+                    .OrderBy(l => l.StartedAt)
+                    .ThenBy(l => l.Id)
+                    .Select(l => l.Text),
+                cancellationToken
+            )
+        );
+        if (lecture.Length > 0)
+        {
+            blocks.Add(
+                new StudySourceBlock(
+                    0,
+                    null,
+                    Messages.AiLectureSourceTitle,
+                    null,
+                    lecture,
+                    InjectionHeuristics.IsSuspicious(lecture)
+                )
+            );
         }
 
         return new StudySources([.. blocks.Select((b, i) => b with { Index = i + 1 })]);
@@ -272,6 +352,51 @@ public sealed class SessionSourceCollector(
         }
 
         return [.. picked.Order().Select(i => items[i])];
+    }
+
+    /// <summary>
+    /// Lời giảng đã chép (Đợt 2) của buổi (hoặc mọi buổi của booking), theo thứ tự nói. Dài hơn <see cref="MaxLectureChars"/>
+    /// ⇒ lấy mẫu đều các đoạn trên cả buổi (giữ đầu, giữa, cuối) thay vì chỉ cắt đầu.
+    /// </summary>
+    private async Task<string> LectureTextAsync(
+        Guid bookingId,
+        Guid? sessionId,
+        CancellationToken cancellationToken
+    )
+    {
+        var segments =
+            from l in db.LectureSegments
+            join bs in db.BookingSessions on l.BookingSessionId equals bs.Id
+            where bs.BookingId == bookingId && (sessionId == null || bs.Id == sessionId)
+            orderby l.StartedAt, l.Id
+            select l.Text;
+        return SampleLecture(await executor.ToListAsync(segments, cancellationToken));
+    }
+
+    /// <summary>Ghép các đoạn; vượt trần thì lấy mẫu đều theo bước (luôn giữ đoạn cuối).</summary>
+    public static string SampleLecture(IReadOnlyList<string> segments)
+    {
+        ArgumentNullException.ThrowIfNull(segments);
+        // Đoạn cũ (lưu trước Đợt 8) chưa chuẩn hoá thuật ngữ toán ⇒ chuẩn hoá lúc đọc (idempotent).
+        segments = [.. segments.Select(MathTerms.Normalize)];
+        var joined = string.Join(' ', segments);
+        if (joined.Length <= MaxLectureChars || segments.Count == 0)
+        {
+            return joined;
+        }
+
+        var average = Math.Max(1, joined.Length / segments.Count);
+        const string separator = " … ";
+        var keep = Math.Max(2, MaxLectureChars / (average + separator.Length + 1));
+        var picked = new List<string>(keep);
+        for (var i = 0; i < keep; i++)
+        {
+            var index = (int)((long)i * (segments.Count - 1) / Math.Max(1, keep - 1));
+            picked.Add(segments[index]);
+        }
+
+        var sampled = string.Join(separator, picked.Distinct());
+        return sampled.Length <= MaxLectureChars ? sampled : sampled[..MaxLectureChars];
     }
 
     /// <summary>Chữ (nét <c>text</c>) trên ảnh chụp bảng trắng mới nhất của buổi (hoặc của booking nếu không chỉ định buổi).</summary>

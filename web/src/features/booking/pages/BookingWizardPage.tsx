@@ -166,7 +166,7 @@ function SubjectStep({
       className="flex flex-col gap-8"
     >
       <fieldset aria-describedby={errors.subjectKey ? `${id}-subject-error` : undefined}>
-        <legend className="mb-3 font-serif text-xl font-semibold text-foreground">
+        <legend className="mb-3 font-display text-xl font-extrabold text-foreground">
           {t.subjectLegend}
         </legend>
         <Controller
@@ -204,7 +204,7 @@ function SubjectStep({
       </fieldset>
 
       <fieldset aria-describedby={errors.mode ? `${id}-mode-error` : undefined}>
-        <legend className="mb-3 font-serif text-xl font-semibold text-foreground">
+        <legend className="mb-3 font-display text-xl font-extrabold text-foreground">
           {t.modeLegend}
         </legend>
         <Controller

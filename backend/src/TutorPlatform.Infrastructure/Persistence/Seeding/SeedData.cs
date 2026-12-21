@@ -123,7 +123,7 @@ public sealed record DemoAssignmentSeed(
 /// <summary>
 /// Toàn bộ dữ liệu seed (chuỗi tiếng Việt tập trung ở đây). Danh mục so khớp theo slug, tài khoản demo theo email.
 /// </summary>
-public static class SeedData
+public static partial class SeedData
 {
     public const string DemoEmailDomain = "demo.tutorplatform.local";
 
@@ -160,6 +160,7 @@ public static class SeedData
         new(Demo("minhanh.nguyen"), "Nguyễn Minh Anh"),
         new(Demo("giabao.tran"), "Trần Gia Bảo"),
         new(Demo("khanhlinh.le"), "Lê Khánh Linh"),
+        .. HistoryStudents,
     ];
 
     public static IReadOnlyList<DemoTutorSeed> Tutors { get; } =
@@ -171,7 +172,7 @@ public static class SeedData
             TeachingMode.Both,
             "Hà Nội",
             6,
-            "Giáo viên Toán THPT, 6 năm luyện thi đại học, chú trọng phương pháp tư duy.",
+            "Giáo viên Toán với 6 năm dạy THCS, THPT và luyện thi đại học. Mình chú trọng hiểu bản chất công thức rồi mới làm bài, nên em nào mất gốc hàm số, phương trình hay hình học không gian đều có lộ trình ôn lại từng bước.",
             Approved: true,
             [new("toan", "thcs"), new("toan", "thpt"), new("toan", "luyen-thi-dai-hoc")],
             Evenings(18, 21, weekendMorning: true),
@@ -184,7 +185,7 @@ public static class SeedData
             TeachingMode.Online,
             null,
             5,
-            "IELTS 8.0, kinh nghiệm luyện thi IELTS và tiếng Anh giao tiếp cho người đi làm.",
+            "IELTS 8.0, 5 năm luyện thi IELTS cho học sinh THPT và người đi làm, kèm tiếng Anh giao tiếp công sở. Buổi học tập trung sửa lỗi Writing và Speaking từ bài làm thật của bạn.",
             Approved: true,
             [new("ielts", "thpt"), new("ielts", "nguoi-di-lam"), new("tieng-anh", "nguoi-di-lam")],
             Evenings(19, 22, weekendMorning: true),
@@ -197,7 +198,7 @@ public static class SeedData
             TeachingMode.Offline,
             "TP. Hồ Chí Minh",
             4,
-            "Thạc sĩ Vật lý, dạy Lý và Hoá THPT, nhiều học sinh đạt giải cấp thành phố.",
+            "Thạc sĩ Vật lý, 4 năm dạy Vật lý và Hoá học THPT. Thầy giảng từ hiện tượng thực tế đến công thức, nhiều học sinh đã đạt giải học sinh giỏi cấp thành phố.",
             Approved: true,
             [new("vat-ly", "thpt"), new("hoa-hoc", "thpt")],
             Evenings(17, 21, weekendMorning: false),
@@ -210,7 +211,7 @@ public static class SeedData
             TeachingMode.Both,
             "Đà Nẵng",
             3,
-            "Sinh viên năm cuối sư phạm Ngữ văn, kiên nhẫn, dạy chắc kiến thức nền.",
+            "Sinh viên năm cuối sư phạm Ngữ văn, 3 năm kèm học sinh tiểu học và THCS. Mình kiên nhẫn, hướng dẫn tập đọc hiểu, viết đoạn và làm văn từ nền tảng.",
             Approved: true,
             [new("ngu-van", "tieu-hoc"), new("ngu-van", "thcs")],
             Evenings(18, 20, weekendMorning: true),
@@ -223,7 +224,7 @@ public static class SeedData
             TeachingMode.Online,
             null,
             8,
-            "Kỹ sư phần mềm 8 năm, hướng dẫn lập trình C#, Python cho sinh viên và người đi làm.",
+            "Kỹ sư phần mềm 8 năm kinh nghiệm, hướng dẫn lập trình C# và Python cho sinh viên đại học và người đi làm muốn chuyển nghề, học qua dự án nhỏ có thể chạy được.",
             Approved: false,
             [new("lap-trinh", "dai-hoc"), new("lap-trinh", "nguoi-di-lam")],
             Evenings(20, 22, weekendMorning: true),
@@ -236,7 +237,7 @@ public static class SeedData
             TeachingMode.Offline,
             "Hà Nội",
             2,
-            "Dạy tiếng Anh cho học sinh tiểu học qua trò chơi và bài hát.",
+            "Dạy tiếng Anh cho học sinh tiểu học qua trò chơi, thẻ hình và bài hát, giúp các em quen phát âm và tự tin nói từ những buổi đầu. Đã có 2 năm kinh nghiệm.",
             Approved: false,
             [new("tieng-anh", "tieu-hoc")],
             Evenings(17, 19, weekendMorning: true),
@@ -250,7 +251,7 @@ public static class SeedData
             TeachingMode.Both,
             "TP. Hồ Chí Minh",
             4,
-            "Dạy Toán tiểu học và THCS, giải thích bằng hình vẽ trực quan; lịch linh hoạt cả ngày.",
+            "Dạy Toán tiểu học và THCS với 4 năm kinh nghiệm, giải thích bằng hình vẽ và ví dụ đời thường để các em hiểu chứ không học vẹt. Lịch linh hoạt cả ngày.",
             Approved: true,
             [new("toan", "tieu-hoc"), new("toan", "thcs")],
             AllDay(),
@@ -263,7 +264,7 @@ public static class SeedData
             TeachingMode.Both,
             "Hà Nội",
             7,
-            "Cử nhân Hoá học, luyện thi đại học khối A, B với hệ thống bài tập phân loại theo mức độ.",
+            "Cử nhân Hoá học, 7 năm dạy Hoá THPT và luyện thi đại học khối A, B. Bài tập được phân loại theo mức độ, từ nền tảng đến vận dụng cao.",
             Approved: true,
             [new("hoa-hoc", "thpt"), new("hoa-hoc", "luyen-thi-dai-hoc")],
             Evenings(18, 21, weekendMorning: true),
@@ -276,7 +277,7 @@ public static class SeedData
             TeachingMode.Online,
             null,
             5,
-            "Giảng viên Sinh học, ôn thi THPT quốc gia và học sinh giỏi, chú trọng sơ đồ tư duy.",
+            "Giảng viên Sinh học, 5 năm ôn thi tốt nghiệp THPT và luyện thi đại học môn Sinh, chú trọng sơ đồ tư duy để nhớ di truyền và sinh thái lâu hơn.",
             Approved: true,
             [new("sinh-hoc", "thpt"), new("sinh-hoc", "luyen-thi-dai-hoc")],
             Evenings(19, 22, weekendMorning: false),
@@ -289,7 +290,7 @@ public static class SeedData
             TeachingMode.Online,
             null,
             6,
-            "TOEIC 950, luyện thi TOEIC và tiếng Anh công sở cho người đi làm.",
+            "TOEIC 950, 6 năm luyện thi TOEIC và tiếng Anh công sở cho người đi làm: mẹo làm bài Part 5, 6, 7 và cách viết email, thuyết trình bằng tiếng Anh.",
             Approved: true,
             [new("toeic", "nguoi-di-lam"), new("tieng-anh", "nguoi-di-lam")],
             Evenings(19, 22, weekendMorning: true),
@@ -302,7 +303,7 @@ public static class SeedData
             TeachingMode.Online,
             null,
             9,
-            "Lập trình viên backend, dạy C#, Python và tư duy giải thuật cho sinh viên mới bắt đầu.",
+            "Lập trình viên backend 9 năm kinh nghiệm, dạy C#, Python và tư duy giải thuật cho sinh viên và người đi làm mới bắt đầu, kèm Tin học THPT cho học sinh muốn nền tảng vững.",
             Approved: true,
             [new("lap-trinh", "dai-hoc"), new("lap-trinh", "nguoi-di-lam"), new("tin-hoc", "thpt")],
             Evenings(20, 23, weekendMorning: true),
@@ -315,7 +316,7 @@ public static class SeedData
             TeachingMode.Offline,
             "TP. Hồ Chí Minh",
             3,
-            "Dạy tiếng Anh cho học sinh tiểu học và THCS bằng trò chơi, phát âm chuẩn.",
+            "Dạy tiếng Anh cho học sinh tiểu học và THCS với 3 năm kinh nghiệm, dùng trò chơi và hội thoại ngắn, chú trọng phát âm chuẩn và vốn từ theo chương trình trên lớp.",
             Approved: true,
             [new("tieng-anh", "tieu-hoc"), new("tieng-anh", "thcs")],
             Evenings(17, 20, weekendMorning: true),
@@ -328,7 +329,7 @@ public static class SeedData
             TeachingMode.Both,
             "Huế",
             4,
-            "Giáo viên Sử – Địa, kể chuyện lịch sử và dùng bản đồ tư duy để học nhớ lâu.",
+            "Giáo viên Lịch sử và Địa lý THPT, 4 năm kinh nghiệm. Mình kể lịch sử thành chuỗi sự kiện và dùng bản đồ, bản đồ tư duy để học Địa lý nhớ lâu.",
             Approved: true,
             [new("lich-su", "thpt"), new("dia-ly", "thpt")],
             Evenings(18, 21, weekendMorning: true),
@@ -341,7 +342,7 @@ public static class SeedData
             TeachingMode.Online,
             null,
             10,
-            "IELTS 8.5, chuyên Writing và Speaking, đã đưa hơn 80 học viên đạt 7.0 trở lên.",
+            "IELTS 8.5, 10 năm luyện thi, chuyên Writing và Speaking cho học sinh THPT và sinh viên; đã đưa hơn 80 học viên đạt 7.0 trở lên.",
             Approved: true,
             [new("ielts", "thpt"), new("ielts", "dai-hoc")],
             Evenings(20, 23, weekendMorning: true),
@@ -351,7 +352,7 @@ public static class SeedData
 
     /// <summary>
     /// Lịch đặt mẫu, tất cả đã trả qua cổng giả lập (tiền vào escrow): 3 lịch đã hoàn thành có đánh giá và đã giải
-    /// ngân (gia sư Lan 2, Quân 1), 1 lịch định kỳ đã xác nhận ở tương lai, 2 lịch chờ xác nhận, 1 lịch hôm qua đang bị
+    /// ngân (gia sư Lan 2, Quân 1), 1 lịch định kỳ đã xác nhận ở tương lai, 3 lịch chờ xác nhận, 1 lịch hôm qua đang bị
     /// khiếu nại. Không trùng giờ của cùng gia sư hay cùng học viên.
     /// </summary>
     public static IReadOnlyList<DemoBookingSeed> Bookings { get; } =
@@ -433,6 +434,28 @@ public static class SeedData
             DemoBookingOutcome.Disputed,
             Comment: "Gia sư đến muộn 30 phút và kết thúc sớm, em đề nghị xem xét hoàn tiền buổi này."
         ),
+        // Trang chủ gia sư Lan không trống: một lịch định kỳ đã xác nhận, buổi đầu NGÀY MAI (Khánh Linh, khác cấp/hình
+        // thức với lịch đã học), và một yêu cầu định kỳ đang chờ cô xác nhận (Gia Bảo).
+        new(
+            Demo("khanhlinh.le"),
+            Demo("lan.nguyen"),
+            new("toan", "thpt"),
+            BookingMode.Online,
+            StartDayOffset: 1,
+            DurationMinutes: 60,
+            Weeks: 2,
+            DemoBookingOutcome.Confirmed
+        ),
+        new(
+            Demo("giabao.tran"),
+            Demo("lan.nguyen"),
+            new("toan", "thpt"),
+            BookingMode.Online,
+            StartDayOffset: 2,
+            DurationMinutes: 60,
+            Weeks: 2,
+            DemoBookingOutcome.Pending
+        ),
         // GĐ8: buổi sắp diễn ra trong ~1 giờ (đã xác nhận) và thêm 3 lịch đã hoàn thành có đánh giá, mỗi cặp học viên-gia sư là duy nhất.
         new(
             Demo("minhanh.nguyen"),
@@ -481,6 +504,7 @@ public static class SeedData
             Rating: 3,
             Comment: "Nội dung ổn nhưng thầy giảng hơi nhanh, em mong có thêm bài tập sau buổi học."
         ),
+        .. HistoryBookings,
     ];
 
     /// <summary>Yêu cầu rút tiền đang chờ duyệt của gia sư Lan (trích từ tiền đã giải ngân).</summary>

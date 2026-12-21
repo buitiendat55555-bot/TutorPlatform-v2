@@ -100,6 +100,30 @@ abstract class AppStrings {
   /// **'Gia Sư Việt'**
   String get appName;
 
+  /// No description provided for @brandSlogan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học đâu, hiểu đó!'**
+  String get brandSlogan;
+
+  /// No description provided for @authNoteLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào học thôi!'**
+  String get authNoteLogin;
+
+  /// No description provided for @authNoteRegister.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào bạn mới!'**
+  String get authNoteRegister;
+
+  /// No description provided for @splashNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở vở ra nào…'**
+  String get splashNote;
+
   /// No description provided for @homeTagline.
   ///
   /// In vi, this message translates to:
@@ -225,6 +249,12 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Đang kiểm tra phiên đăng nhập…'**
   String get sessionChecking;
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư, học trực tuyến và hỏi trợ giảng AI chạy cục bộ — không gửi dữ liệu ra ngoài.'**
+  String get splashTagline;
 
   /// No description provided for @sessionOfflineTitle.
   ///
@@ -709,8 +739,80 @@ abstract class AppStrings {
   /// No description provided for @discoverGreeting.
   ///
   /// In vi, this message translates to:
-  /// **'Bạn muốn học gì hôm nay?'**
+  /// **'Hôm nay học gì?'**
   String get discoverGreeting;
+
+  /// No description provided for @homeHello.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào {name},'**
+  String homeHello(String name);
+
+  /// No description provided for @homeHelloGuest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào bạn,'**
+  String get homeHelloGuest;
+
+  /// No description provided for @homeQuickTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học cùng trợ giảng'**
+  String get homeQuickTitle;
+
+  /// No description provided for @homeQuickHomework.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp bài'**
+  String get homeQuickHomework;
+
+  /// No description provided for @homeQuickHomeworkHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý từng bước'**
+  String get homeQuickHomeworkHint;
+
+  /// No description provided for @homeQuickVoice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bằng giọng'**
+  String get homeQuickVoice;
+
+  /// No description provided for @homeQuickVoiceHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nói là hiểu'**
+  String get homeQuickVoiceHint;
+
+  /// No description provided for @homeQuickStudy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ ôn'**
+  String get homeQuickStudy;
+
+  /// No description provided for @homeQuickStudyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quiz, flashcard'**
+  String get homeQuickStudyHint;
+
+  /// No description provided for @homeQuickFocus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tập trung'**
+  String get homeQuickFocus;
+
+  /// No description provided for @homeQuickFocusHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'25 phút trồng cây'**
+  String get homeQuickFocusHint;
+
+  /// No description provided for @aiCardBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạy ngay trên máy, không cần mạng'**
+  String get aiCardBadge;
 
   /// No description provided for @discoverSearchHint.
   ///
@@ -1981,7 +2083,7 @@ abstract class AppStrings {
   /// No description provided for @bookingsWithStudent.
   ///
   /// In vi, this message translates to:
-  /// **'học viên {name}'**
+  /// **'Học viên {name}'**
   String bookingsWithStudent(String name);
 
   /// No description provided for @bookingsSessionCount.
@@ -2872,6 +2974,36 @@ abstract class AppStrings {
   /// **'Hãy hỏi gia sư về lịch và cách học trước khi đặt.'**
   String get chatEmptyBody;
 
+  /// No description provided for @aiMatchExamplesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử kể như thế này:'**
+  String get aiMatchExamplesTitle;
+
+  /// No description provided for @aiMatchExample1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em lớp 9 yếu phương trình, muốn học buổi tối, dưới 300 nghìn'**
+  String get aiMatchExample1;
+
+  /// No description provided for @aiMatchExample2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Con lớp 3 cần gia sư Toán dạy tại nhà ở Hà Nội'**
+  String get aiMatchExample2;
+
+  /// No description provided for @aiMatchExample3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Luyện IELTS Speaking online cho người đi làm'**
+  String get aiMatchExample3;
+
+  /// No description provided for @chatEmptyBodyTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên nhắn hỏi lịch hoặc bài học sẽ hiện ở đây. Bạn cũng có thể nhắn từ chi tiết một buổi dạy.'**
+  String get chatEmptyBodyTutor;
+
   /// No description provided for @chatFindTutor.
   ///
   /// In vi, this message translates to:
@@ -3184,6 +3316,12 @@ abstract class AppStrings {
   /// **'Phòng học đã mở'**
   String get classroomLobbyOpenTitle;
 
+  /// No description provided for @classroomLobbyOpenBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đến giờ học. Bấm Vào lớp khi bạn sẵn sàng.'**
+  String get classroomLobbyOpenBody;
+
   /// No description provided for @classroomOpensAt.
   ///
   /// In vi, this message translates to:
@@ -3454,6 +3592,30 @@ abstract class AppStrings {
   /// **'Đang kết nối video…'**
   String get classroomVideoConnecting;
 
+  /// No description provided for @classroomReconnectingBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mạng chập chờn — đang tự kết nối lại. Bảng trắng, lời giảng và kiểm tra nhanh sẽ tự đồng bộ khi có mạng.'**
+  String get classroomReconnectingBanner;
+
+  /// No description provided for @classroomDisconnectedBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mất kết nối tới máy chủ. App vẫn đang thử lại — kiểm tra Wi-Fi hoặc bấm Thử lại.'**
+  String get classroomDisconnectedBanner;
+
+  /// No description provided for @classroomVideoReconnecting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình và tiếng đang gián đoạn — đang nối lại video…'**
+  String get classroomVideoReconnecting;
+
+  /// No description provided for @classroomReconnected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết nối lại lớp học.'**
+  String get classroomReconnected;
+
   /// No description provided for @classroomVideoLost.
   ///
   /// In vi, this message translates to:
@@ -3483,6 +3645,12 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Thiết bị không hỗ trợ video. Bạn vẫn dùng được bảng trắng.'**
   String get classroomVideoUnsupported;
+
+  /// No description provided for @classroomVideoElsewhere.
+  ///
+  /// In vi, this message translates to:
+  /// **'Video đang mở ở thiết bị khác. Máy này vẫn dùng được bảng trắng.'**
+  String get classroomVideoElsewhere;
 
   /// No description provided for @classroomYou.
   ///
@@ -3703,8 +3871,20 @@ abstract class AppStrings {
   /// No description provided for @tutorHomeGreeting.
   ///
   /// In vi, this message translates to:
-  /// **'Chào {name}'**
+  /// **'Chào {name},'**
   String tutorHomeGreeting(String name);
+
+  /// No description provided for @tutorHomeGreetingNoName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào thầy cô,'**
+  String get tutorHomeGreetingNoName;
+
+  /// No description provided for @tutorHomeNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay dạy gì nào?'**
+  String get tutorHomeNote;
 
   /// No description provided for @tutorHomeProfileApproved.
   ///
@@ -4360,6 +4540,30 @@ abstract class AppStrings {
   /// **'Bắt đầu hỏi'**
   String get aiStartChat;
 
+  /// No description provided for @aiToolsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công cụ học'**
+  String get aiToolsTitle;
+
+  /// No description provided for @aiChatsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cuộc trò chuyện'**
+  String get aiChatsTitle;
+
+  /// No description provided for @focusStamp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong!'**
+  String get focusStamp;
+
+  /// No description provided for @focusNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cất điện thoại, mở vở ra!'**
+  String get focusNote;
+
   /// No description provided for @aiEntryDocuments.
   ///
   /// In vi, this message translates to:
@@ -4419,6 +4623,12 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Trợ giảng đang tạm nghỉ'**
   String get aiBannerOffTitle;
+
+  /// No description provided for @aiSlowFirstToken.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang chậm hơn thường lệ (máy chạy mô hình đang bận hoặc vừa nạp model). Bạn chờ thêm chút, hoặc bấm Dừng rồi hỏi ngắn hơn.'**
+  String get aiSlowFirstToken;
 
   /// No description provided for @aiBannerOffBody.
   ///
@@ -6992,6 +7202,2538 @@ abstract class AppStrings {
   /// In vi, this message translates to:
   /// **'Rời trận'**
   String get battleLeaveConfirm;
+
+  /// No description provided for @breakTimerOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng hồ giải lao'**
+  String get breakTimerOpen;
+
+  /// No description provided for @breakTimerSetupHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả lớp cùng thấy đồng hồ. Hết giờ học, mọi máy reo, rung và hiện bài tập mắt.'**
+  String get breakTimerSetupHint;
+
+  /// No description provided for @breakTimerStudy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học'**
+  String get breakTimerStudy;
+
+  /// No description provided for @breakTimerRest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghỉ'**
+  String get breakTimerRest;
+
+  /// No description provided for @breakTimerMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút'**
+  String breakTimerMinutes(int minutes);
+
+  /// No description provided for @breakTimerPresets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chu kỳ gợi ý'**
+  String get breakTimerPresets;
+
+  /// No description provided for @breakTimerPresetQuick.
+  ///
+  /// In vi, this message translates to:
+  /// **'1 / 1 · thử nhanh'**
+  String get breakTimerPresetQuick;
+
+  /// No description provided for @breakTimerDecrease.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm {label}'**
+  String breakTimerDecrease(String label);
+
+  /// No description provided for @breakTimerIncrease.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tăng {label}'**
+  String breakTimerIncrease(String label);
+
+  /// No description provided for @breakTimerStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu'**
+  String get breakTimerStart;
+
+  /// No description provided for @breakTimerRestart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại từ đầu'**
+  String get breakTimerRestart;
+
+  /// No description provided for @breakTimerStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng đồng hồ'**
+  String get breakTimerStop;
+
+  /// No description provided for @breakTimerPhaseStudy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang học'**
+  String get breakTimerPhaseStudy;
+
+  /// No description provided for @breakTimerPhaseRest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải lao'**
+  String get breakTimerPhaseRest;
+
+  /// No description provided for @breakTimerChipSemantics.
+  ///
+  /// In vi, this message translates to:
+  /// **'{phase}, còn {time}. Chạm để xem, kéo để di chuyển.'**
+  String breakTimerChipSemantics(String phase, String time);
+
+  /// No description provided for @breakTimerStudentInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư đặt {study} phút học, {rest} phút nghỉ. Máy bạn sẽ reo và rung khi đổi giờ, kể cả khi app ở nền.'**
+  String breakTimerStudentInfo(int study, int rest);
+
+  /// No description provided for @breakTimerStarted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bật đồng hồ giải lao cho cả lớp'**
+  String get breakTimerStarted;
+
+  /// No description provided for @breakTimerStopped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã dừng đồng hồ giải lao'**
+  String get breakTimerStopped;
+
+  /// No description provided for @breakAlertIssuesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuông hết giờ có thể không reo khi bạn rời app'**
+  String get breakAlertIssuesTitle;
+
+  /// No description provided for @breakAlertIssuesHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn hướng dẫn'**
+  String get breakAlertIssuesHide;
+
+  /// No description provided for @breakAlertIssueNotifications.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa cho phép thông báo: rời app hoặc tắt màn hình sẽ không có chuông.'**
+  String get breakAlertIssueNotifications;
+
+  /// No description provided for @breakAlertIssueExact.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa cho phép báo thức chính xác: máy ngủ có thể reo trễ vài phút.'**
+  String get breakAlertIssueExact;
+
+  /// No description provided for @breakAlertIssueFullScreen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa cho phép hiện toàn màn hình: tắt màn hình chỉ có chuông, không bật màn nghỉ.'**
+  String get breakAlertIssueFullScreen;
+
+  /// No description provided for @breakAlertIssueFix.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép'**
+  String get breakAlertIssueFix;
+
+  /// No description provided for @breakNotifChannel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng hồ giải lao'**
+  String get breakNotifChannel;
+
+  /// No description provided for @breakNotifChannelDesc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo giờ nghỉ và giờ học lại trong phòng học'**
+  String get breakNotifChannelDesc;
+
+  /// No description provided for @breakNotifRestTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến giờ giải lao'**
+  String get breakNotifRestTitle;
+
+  /// No description provided for @breakNotifRestBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời mắt khỏi màn hình và làm vài bài tập mắt nhé.'**
+  String get breakNotifRestBody;
+
+  /// No description provided for @breakNotifStudyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết giờ nghỉ'**
+  String get breakNotifStudyTitle;
+
+  /// No description provided for @breakNotifStudyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại lớp học tiếp nào.'**
+  String get breakNotifStudyBody;
+
+  /// No description provided for @breakScreenTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải lao'**
+  String get breakScreenTitle;
+
+  /// No description provided for @breakScreenRemaining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {time} rồi học tiếp'**
+  String breakScreenRemaining(String time);
+
+  /// No description provided for @breakScreenStep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài {current}/{total}'**
+  String breakScreenStep(int current, int total);
+
+  /// No description provided for @breakScreenBack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại lớp'**
+  String get breakScreenBack;
+
+  /// No description provided for @breakScreenNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài tiếp'**
+  String get breakScreenNext;
+
+  /// No description provided for @eyeFarTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhìn xa'**
+  String get eyeFarTitle;
+
+  /// No description provided for @eyeFarBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhìn một vật cách bạn khoảng 6 mét trong 20 giây.'**
+  String get eyeFarBody;
+
+  /// No description provided for @eyeBlinkTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chớp mắt chậm'**
+  String get eyeBlinkTitle;
+
+  /// No description provided for @eyeBlinkBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chớp mắt thật chậm 10 lần cho mắt đỡ khô.'**
+  String get eyeBlinkBody;
+
+  /// No description provided for @eyeFollowTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dõi theo chấm'**
+  String get eyeFollowTitle;
+
+  /// No description provided for @eyeFollowBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ đầu yên, chỉ đưa mắt theo chấm tròn.'**
+  String get eyeFollowBody;
+
+  /// No description provided for @eyePalmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ủ ấm mắt'**
+  String get eyePalmTitle;
+
+  /// No description provided for @eyePalmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoa hai lòng bàn tay cho ấm rồi áp nhẹ lên mắt đang nhắm.'**
+  String get eyePalmBody;
+
+  /// No description provided for @reactUnderstood.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hiểu'**
+  String get reactUnderstood;
+
+  /// No description provided for @reactSlowDown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chậm lại'**
+  String get reactSlowDown;
+
+  /// No description provided for @reactRaiseHand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giơ tay'**
+  String get reactRaiseHand;
+
+  /// No description provided for @reactLowerHand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạ tay'**
+  String get reactLowerHand;
+
+  /// No description provided for @reactBarLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phản hồi nhanh cho gia sư'**
+  String get reactBarLabel;
+
+  /// No description provided for @meterTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức hiểu bài'**
+  String get meterTitle;
+
+  /// No description provided for @meterNoSignal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tín hiệu'**
+  String get meterNoSignal;
+
+  /// No description provided for @meterValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'{percent}%'**
+  String meterValue(int percent);
+
+  /// No description provided for @meterCounts.
+  ///
+  /// In vi, this message translates to:
+  /// **'{understood} đã hiểu · {slow} chậm lại (5 phút gần nhất)'**
+  String meterCounts(int understood, int slow);
+
+  /// No description provided for @handRaisedBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đang giơ tay'**
+  String handRaisedBanner(String name);
+
+  /// No description provided for @handRaisedMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang giơ tay — gia sư đã thấy.'**
+  String get handRaisedMine;
+
+  /// No description provided for @accountThemeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao diện'**
+  String get accountThemeTitle;
+
+  /// No description provided for @accountThemeSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo máy'**
+  String get accountThemeSystem;
+
+  /// No description provided for @accountThemeLight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get accountThemeLight;
+
+  /// No description provided for @accountThemeDark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get accountThemeDark;
+
+  /// No description provided for @classToolsMenu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công cụ lớp'**
+  String get classToolsMenu;
+
+  /// No description provided for @lectureConsentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư đang ghi lời giảng'**
+  String get lectureConsentTitle;
+
+  /// No description provided for @lectureConsentBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giọng của gia sư được chép thành chữ trên máy chủ của lớp để bạn bấm \"Em chưa hiểu\" và nhận tóm tắt buổi học. Giọng của bạn không được ghi, âm thanh không được lưu; phần chữ được giữ 30 ngày rồi tự xoá.'**
+  String get lectureConsentBody;
+
+  /// No description provided for @lectureConsentAccept.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hiểu, vào học'**
+  String get lectureConsentAccept;
+
+  /// No description provided for @lectureConsentLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời lớp'**
+  String get lectureConsentLeave;
+
+  /// No description provided for @lectureRecordStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi lời giảng'**
+  String get lectureRecordStart;
+
+  /// No description provided for @lectureRecordStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng ghi lời giảng'**
+  String get lectureRecordStop;
+
+  /// No description provided for @liveTranscriptTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ghi lời giảng'**
+  String get liveTranscriptTitle;
+
+  /// No description provided for @liveTranscriptWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ câu đầu tiên… (máy chủ chép mỗi khúc ~15 giây)'**
+  String get liveTranscriptWaiting;
+
+  /// No description provided for @liveTranscriptExpand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lời giảng trực tiếp'**
+  String get liveTranscriptExpand;
+
+  /// No description provided for @liveTranscriptCollapse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu gọn lời giảng'**
+  String get liveTranscriptCollapse;
+
+  /// No description provided for @lectureRecordingBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ghi lời giảng — chỉ giọng gia sư, chép thành chữ trên máy chủ của lớp, không lưu âm thanh.'**
+  String get lectureRecordingBanner;
+
+  /// No description provided for @lectureRetrying.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mạng chập chờn, đang gửi lại đoạn lời giảng…'**
+  String get lectureRetrying;
+
+  /// No description provided for @lectureMicFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy này không mở được micro để ghi lời giảng trong lúc gọi video.'**
+  String get lectureMicFailed;
+
+  /// No description provided for @lectureStopped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã dừng ghi lời giảng.'**
+  String get lectureStopped;
+
+  /// No description provided for @notUnderstoodButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em chưa hiểu — nhờ trợ giảng giảng lại'**
+  String get notUnderstoodButton;
+
+  /// No description provided for @notUnderstoodQuestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em chưa hiểu phần thầy/cô vừa giảng. Giải thích lại giúp em từng bước nhé.'**
+  String get notUnderstoodQuestion;
+
+  /// No description provided for @notUnderstoodNoLecture.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư chưa bật \"Ghi lời giảng\" nên trợ giảng chưa biết thầy/cô vừa giảng gì. Gia sư đã nhận tín hiệu \"Chậm lại\".'**
+  String get notUnderstoodNoLecture;
+
+  /// No description provided for @notUnderstoodWaitingLecture.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lời giảng đang được chép (đoạn đầu cần khoảng 15–30 giây). Gia sư đã nhận tín hiệu \"Chậm lại\" — thử lại sau ít giây nhé.'**
+  String get notUnderstoodWaitingLecture;
+
+  /// No description provided for @notUnderstoodAskAnyway.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự hỏi'**
+  String get notUnderstoodAskAnyway;
+
+  /// No description provided for @lectureMicSilent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Micro không thu được tiếng. Máy ảo Android: Extended controls › Microphone › bật \"Virtual microphone uses host audio input\".'**
+  String get lectureMicSilent;
+
+  /// No description provided for @lectureMicSilentWithSample.
+  ///
+  /// In vi, this message translates to:
+  /// **'Micro không thu được tiếng (máy ảo?). Dùng lời giảng ghi sẵn để demo.'**
+  String get lectureMicSilentWithSample;
+
+  /// No description provided for @lectureUseSample.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng lời giảng mẫu'**
+  String get lectureUseSample;
+
+  /// No description provided for @lectureSampleOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang phát lời giảng mẫu thay micro — vẫn chép bằng Whisper như thật.'**
+  String get lectureSampleOn;
+
+  /// No description provided for @lectureSampleBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng lời giảng mẫu (bản ghi sẵn) thay micro.'**
+  String get lectureSampleBanner;
+
+  /// No description provided for @groupMemberUnknown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên lớp'**
+  String get groupMemberUnknown;
+
+  /// No description provided for @groupRoomPeople.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} người'**
+  String groupRoomPeople(int count);
+
+  /// No description provided for @groupTileCameraOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa bật camera'**
+  String get groupTileCameraOff;
+
+  /// No description provided for @groupTileAbsent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa vào lớp'**
+  String get groupTileAbsent;
+
+  /// No description provided for @groupTileTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư'**
+  String get groupTileTutor;
+
+  /// No description provided for @groupTileHand.
+  ///
+  /// In vi, this message translates to:
+  /// **'đang giơ tay'**
+  String get groupTileHand;
+
+  /// No description provided for @groupClassesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp học nhóm'**
+  String get groupClassesTitle;
+
+  /// No description provided for @groupClassesIntroStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học cùng 2–4 bạn với một gia sư. Đặt chỗ trước giờ học, đến giờ vào phòng như buổi 1-1.'**
+  String get groupClassesIntroStudent;
+
+  /// No description provided for @groupClassesIntroTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lớp cho 2–4 học viên cùng lúc. Học viên đặt chỗ, bạn dạy tất cả trong một phòng chung.'**
+  String get groupClassesIntroTutor;
+
+  /// No description provided for @groupClassesTabOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mở'**
+  String get groupClassesTabOpen;
+
+  /// No description provided for @groupClassesTabMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp của tôi'**
+  String get groupClassesTabMine;
+
+  /// No description provided for @groupClassesEmptyOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lớp nhóm nào sắp diễn ra.'**
+  String get groupClassesEmptyOpen;
+
+  /// No description provided for @groupClassesEmptyMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa có lớp nhóm nào.'**
+  String get groupClassesEmptyMine;
+
+  /// No description provided for @groupClassSeats.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {left}/{capacity} chỗ'**
+  String groupClassSeats(int left, int capacity);
+
+  /// No description provided for @groupClassFull.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đủ chỗ'**
+  String get groupClassFull;
+
+  /// No description provided for @groupClassPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'{price} / học viên'**
+  String groupClassPrice(String price);
+
+  /// No description provided for @groupClassFree.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miễn phí'**
+  String get groupClassFree;
+
+  /// No description provided for @groupClassBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư {name}'**
+  String groupClassBy(String name);
+
+  /// No description provided for @groupClassEnroll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt chỗ'**
+  String get groupClassEnroll;
+
+  /// No description provided for @groupClassLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ chỗ'**
+  String get groupClassLeave;
+
+  /// No description provided for @groupClassJoin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào lớp'**
+  String get groupClassJoin;
+
+  /// No description provided for @groupClassCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ lớp'**
+  String get groupClassCancel;
+
+  /// No description provided for @groupClassCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get groupClassCancelled;
+
+  /// No description provided for @groupClassEnrolled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đặt chỗ. Bạn vào lớp được từ 15 phút trước giờ học.'**
+  String get groupClassEnrolled;
+
+  /// No description provided for @groupClassLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ chỗ.'**
+  String get groupClassLeft;
+
+  /// No description provided for @groupClassCancelTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ lớp nhóm?'**
+  String get groupClassCancelTitle;
+
+  /// No description provided for @groupClassCancelBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên đã đặt chỗ sẽ nhận thông báo lớp bị huỷ.'**
+  String get groupClassCancelBody;
+
+  /// No description provided for @groupClassKeep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ lớp'**
+  String get groupClassKeep;
+
+  /// No description provided for @groupClassStudents.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên: {names}'**
+  String groupClassStudents(String names);
+
+  /// No description provided for @groupClassNoStudents.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có học viên đặt chỗ.'**
+  String get groupClassNoStudents;
+
+  /// No description provided for @groupClassCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lớp'**
+  String get groupClassCreate;
+
+  /// No description provided for @groupClassCreateTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở lớp học nhóm'**
+  String get groupClassCreateTitle;
+
+  /// No description provided for @groupClassFieldTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên lớp'**
+  String get groupClassFieldTitle;
+
+  /// No description provided for @groupClassFieldDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả (không bắt buộc)'**
+  String get groupClassFieldDescription;
+
+  /// No description provided for @groupClassFieldSubject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Môn học'**
+  String get groupClassFieldSubject;
+
+  /// No description provided for @groupClassFieldDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày học'**
+  String get groupClassFieldDate;
+
+  /// No description provided for @groupClassFieldTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ bắt đầu'**
+  String get groupClassFieldTime;
+
+  /// No description provided for @groupClassFieldDuration.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời lượng'**
+  String get groupClassFieldDuration;
+
+  /// No description provided for @groupClassMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút'**
+  String groupClassMinutes(int minutes);
+
+  /// No description provided for @groupClassFieldCapacity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số học viên tối đa'**
+  String get groupClassFieldCapacity;
+
+  /// No description provided for @groupClassFieldPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học phí mỗi học viên (đồng)'**
+  String get groupClassFieldPrice;
+
+  /// No description provided for @groupClassPriceNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đợt này ứng dụng chỉ hiển thị học phí, chưa thu tiền lớp nhóm.'**
+  String get groupClassPriceNote;
+
+  /// No description provided for @groupClassTitleRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên lớp (tối đa 120 ký tự).'**
+  String get groupClassTitleRequired;
+
+  /// No description provided for @groupClassPriceInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học phí là số nguyên từ 0 đến 5.000.000 đồng.'**
+  String get groupClassPriceInvalid;
+
+  /// No description provided for @groupClassCreated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã mở lớp.'**
+  String get groupClassCreated;
+
+  /// No description provided for @groupAssistantTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp nhóm: {title}'**
+  String groupAssistantTitle(String title);
+
+  /// No description provided for @liveQuizMenu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra nhanh'**
+  String get liveQuizMenu;
+
+  /// No description provided for @liveQuizTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra nhanh'**
+  String get liveQuizTitle;
+
+  /// No description provided for @liveQuizGenerating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang soạn 3 câu hỏi…'**
+  String get liveQuizGenerating;
+
+  /// No description provided for @liveQuizGeneratingHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lấy từ khoảng 10 phút lời giảng gần nhất (chưa ghi thì từ tài liệu buổi học). Thường mất 20–60 giây.'**
+  String get liveQuizGeneratingHint;
+
+  /// No description provided for @liveQuizGetReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuẩn bị!'**
+  String get liveQuizGetReady;
+
+  /// No description provided for @liveQuizGetReadyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'3 câu, mỗi câu 20 giây. Trả lời nhanh được thêm điểm.'**
+  String get liveQuizGetReadyHint;
+
+  /// No description provided for @liveQuizQuestionOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu {current}/{total}'**
+  String liveQuizQuestionOf(int current, int total);
+
+  /// No description provided for @liveQuizSourceLecture.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ lời giảng vừa rồi'**
+  String get liveQuizSourceLecture;
+
+  /// No description provided for @liveQuizSourceMaterials.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ tài liệu buổi học'**
+  String get liveQuizSourceMaterials;
+
+  /// No description provided for @liveQuizAnswered.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count}/{total} bạn đã trả lời'**
+  String liveQuizAnswered(int count, int total);
+
+  /// No description provided for @liveQuizWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn. Chờ hết giờ để xem đáp án…'**
+  String get liveQuizWaiting;
+
+  /// No description provided for @liveQuizCorrect.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính xác! +{points} điểm'**
+  String liveQuizCorrect(int points);
+
+  /// No description provided for @liveQuizWrong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đúng — xem giải thích nhé'**
+  String get liveQuizWrong;
+
+  /// No description provided for @liveQuizMissed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa kịp trả lời câu này'**
+  String get liveQuizMissed;
+
+  /// No description provided for @liveQuizNextIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu tiếp theo sau {seconds} giây'**
+  String liveQuizNextIn(int seconds);
+
+  /// No description provided for @liveQuizResultIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem kết quả sau {seconds} giây'**
+  String liveQuizResultIn(int seconds);
+
+  /// No description provided for @liveQuizSecondsLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'{seconds} giây'**
+  String liveQuizSecondsLeft(int seconds);
+
+  /// No description provided for @liveQuizLeaderboard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng xếp hạng'**
+  String get liveQuizLeaderboard;
+
+  /// No description provided for @liveQuizFinished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả kiểm tra nhanh'**
+  String get liveQuizFinished;
+
+  /// No description provided for @liveQuizWinnerYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đứng đầu lớp!'**
+  String get liveQuizWinnerYou;
+
+  /// No description provided for @liveQuizWinner.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đứng đầu lớp!'**
+  String liveQuizWinner(String name);
+
+  /// No description provided for @liveQuizNoWinner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ai ghi điểm lần này.'**
+  String get liveQuizNoWinner;
+
+  /// No description provided for @liveQuizPoints.
+  ///
+  /// In vi, this message translates to:
+  /// **'{points} điểm'**
+  String liveQuizPoints(int points);
+
+  /// No description provided for @liveQuizCorrectCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu đúng'**
+  String liveQuizCorrectCount(int count);
+
+  /// No description provided for @liveQuizYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn'**
+  String get liveQuizYou;
+
+  /// No description provided for @liveQuizClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại lớp'**
+  String get liveQuizClose;
+
+  /// No description provided for @liveQuizStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng'**
+  String get liveQuizStop;
+
+  /// No description provided for @liveQuizStopped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư đã dừng bài kiểm tra.'**
+  String get liveQuizStopped;
+
+  /// No description provided for @liveQuizAnswerKey.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án đúng'**
+  String get liveQuizAnswerKey;
+
+  /// No description provided for @liveQuizErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa soạn được câu hỏi'**
+  String get liveQuizErrorTitle;
+
+  /// No description provided for @liveQuizRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get liveQuizRetry;
+
+  /// No description provided for @liveQuizOptionLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án {letter}: {text}'**
+  String liveQuizOptionLabel(String letter, String text);
+
+  /// No description provided for @aiEntryHomework.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp bài tập'**
+  String get aiEntryHomework;
+
+  /// No description provided for @aiEntryHomeworkHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp đề bài, nhận gợi ý từng bước — không đưa đáp án ngay'**
+  String get aiEntryHomeworkHint;
+
+  /// No description provided for @hwTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp bài tập'**
+  String get hwTitle;
+
+  /// No description provided for @hwHeadline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bí bài nào, chụp lên đây'**
+  String get hwHeadline;
+
+  /// No description provided for @hwIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đọc đề trong ảnh rồi gợi ý từng bước để bạn tự giải. Đáp án chỉ hiện khi bạn đã xem hết gợi ý.'**
+  String get hwIntro;
+
+  /// No description provided for @hwHow1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp rõ đề bài, đủ sáng, không bị nghiêng nhiều.'**
+  String get hwHow1;
+
+  /// No description provided for @hwHow2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại đề máy đọc được, sửa chỗ sai.'**
+  String get hwHow2;
+
+  /// No description provided for @hwHow3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở từng gợi ý, thử làm trước khi xem bước tiếp.'**
+  String get hwHow3;
+
+  /// No description provided for @hwCamera.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh đề bài'**
+  String get hwCamera;
+
+  /// No description provided for @hwGallery.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh có sẵn'**
+  String get hwGallery;
+
+  /// No description provided for @hwTypeInstead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoặc gõ đề bài'**
+  String get hwTypeInstead;
+
+  /// No description provided for @hwPhotoLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh đề bài vừa chụp'**
+  String get hwPhotoLabel;
+
+  /// No description provided for @hwReading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc đề trong ảnh…'**
+  String get hwReading;
+
+  /// No description provided for @hwReadingHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc ảnh chạy trên máy chủ của lớp, không gửi ra ngoài. Lần đầu có thể mất 20–30 giây.'**
+  String get hwReadingHint;
+
+  /// No description provided for @hwVisionUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chủ chưa đọc được ảnh. Bạn gõ đề bài vào ô dưới đây để nhận gợi ý nhé.'**
+  String get hwVisionUnavailable;
+
+  /// No description provided for @hwProblemLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề bài'**
+  String get hwProblemLabel;
+
+  /// No description provided for @hwProblemCheck.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy đọc trong {seconds} giây. Kiểm tra lại và sửa chỗ sai trước khi xin gợi ý.'**
+  String hwProblemCheck(String seconds);
+
+  /// No description provided for @hwProblemTypeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ đề bài, công thức có thể viết thường (x^2) hoặc trong dấu \$…\$.'**
+  String get hwProblemTypeHint;
+
+  /// No description provided for @hwProblemPlaceholder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Giải phương trình 2x^2 - 7x + 3 = 0'**
+  String get hwProblemPlaceholder;
+
+  /// No description provided for @hwPreview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước công thức'**
+  String get hwPreview;
+
+  /// No description provided for @hwSolve.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xin gợi ý từng bước'**
+  String get hwSolve;
+
+  /// No description provided for @hwRetake.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp lại'**
+  String get hwRetake;
+
+  /// No description provided for @hwPhotoInstead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh đề thay vì gõ'**
+  String get hwPhotoInstead;
+
+  /// No description provided for @hwSolving.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang nghĩ các bước…'**
+  String get hwSolving;
+
+  /// No description provided for @hwSolvingHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng lập phương trình, máy giải và thế lại kiểm tra, rồi mới viết gợi ý.'**
+  String get hwSolvingHint;
+
+  /// No description provided for @hwSolvingHintFast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ nhanh (model 3B): thường 10–30 giây.'**
+  String get hwSolvingHintFast;
+
+  /// No description provided for @hwSolvingHintFull.
+  ///
+  /// In vi, this message translates to:
+  /// **'Model 7B giải kỹ: thường 60–120 giây trên máy chủ của lớp.'**
+  String get hwSolvingHintFull;
+
+  /// No description provided for @hwSolvingSlow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lâu hơn thường lệ — máy chủ AI có thể đang bận. Bạn cứ chờ, hoặc quay lại thử sau.'**
+  String get hwSolvingSlow;
+
+  /// No description provided for @hwPhaseQueued.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ tới lượt máy AI…'**
+  String get hwPhaseQueued;
+
+  /// No description provided for @hwPhasePlanning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lập phương trình, máy giải và thế lại'**
+  String get hwPhasePlanning;
+
+  /// No description provided for @hwPhaseVerifying.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối chiếu với từng câu của đề'**
+  String get hwPhaseVerifying;
+
+  /// No description provided for @hwPhaseWriting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Viết các bước gợi ý'**
+  String get hwPhaseWriting;
+
+  /// No description provided for @hwPhaseDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'đã xong'**
+  String get hwPhaseDone;
+
+  /// No description provided for @hwPhaseActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'đang làm'**
+  String get hwPhaseActive;
+
+  /// No description provided for @hwPhasePending.
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa tới'**
+  String get hwPhasePending;
+
+  /// No description provided for @hwPhaseSeconds.
+  ///
+  /// In vi, this message translates to:
+  /// **'{seconds} giây'**
+  String hwPhaseSeconds(int seconds);
+
+  /// No description provided for @hwSolvingElapsed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chờ {seconds} giây'**
+  String hwSolvingElapsed(int seconds);
+
+  /// No description provided for @hwRequirements.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề yêu cầu'**
+  String get hwRequirements;
+
+  /// No description provided for @hwLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước {number} · mở khi bạn cần'**
+  String hwLocked(int number);
+
+  /// No description provided for @hwNextHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý tiếp ({current}/{total})'**
+  String hwNextHint(int current, int total);
+
+  /// No description provided for @hwTryFirst.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã xem hết gợi ý. Thử tự làm ra kết quả rồi hãy đối chiếu nhé.'**
+  String get hwTryFirst;
+
+  /// No description provided for @hwShowAnswer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem đáp án'**
+  String get hwShowAnswer;
+
+  /// No description provided for @hwAnswer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đáp án'**
+  String get hwAnswer;
+
+  /// No description provided for @hwAnswerChecked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy đã giải lại, thế số vào từng câu của đề và kiểm tra đáp số này.'**
+  String get hwAnswerChecked;
+
+  /// No description provided for @hwAnswerUnchecked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em hãy tự kiểm tra lại: thế đáp số vào từng câu của đề xem có khớp không. Máy chưa chắc cách lập này đúng đề.'**
+  String get hwAnswerUnchecked;
+
+  /// No description provided for @hwTook.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng soạn trong {seconds} giây · chạy trên máy'**
+  String hwTook(String seconds);
+
+  /// No description provided for @hwEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa đề'**
+  String get hwEdit;
+
+  /// No description provided for @hwAnother.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài khác'**
+  String get hwAnother;
+
+  /// No description provided for @aiEntryVoice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bằng giọng nói'**
+  String get aiEntryVoice;
+
+  /// No description provided for @aiEntryVoiceHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nút, nói câu hỏi; trợ giảng trả lời và đọc to'**
+  String get aiEntryVoiceHint;
+
+  /// No description provided for @voiceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bằng giọng nói'**
+  String get voiceTitle;
+
+  /// No description provided for @voiceHeadline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cứ nói, trợ giảng nghe'**
+  String get voiceHeadline;
+
+  /// No description provided for @voiceIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nút micro và nói câu hỏi bằng tiếng Việt, thả tay để gửi. Trợ giảng trả lời bằng chữ và đọc to từng câu. Lời nói được chép trên máy chủ của lớp, không gửi ra ngoài.'**
+  String get voiceIntro;
+
+  /// No description provided for @voiceModeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách trả lời'**
+  String get voiceModeLabel;
+
+  /// No description provided for @voiceModeExplain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải thích'**
+  String get voiceModeExplain;
+
+  /// No description provided for @voiceModeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ gợi ý'**
+  String get voiceModeHint;
+
+  /// No description provided for @voiceTryLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử hỏi'**
+  String get voiceTryLabel;
+
+  /// No description provided for @voiceExample1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đạo hàm của x bình phương là gì, giải thích giúp em'**
+  String get voiceExample1;
+
+  /// No description provided for @voiceExample2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi nào dùng thì hiện tại hoàn thành'**
+  String get voiceExample2;
+
+  /// No description provided for @voiceMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa có giọng đọc tiếng Việt nên chỉ hiện chữ. Cài thêm trong Cài đặt › Chuyển văn bản thành giọng nói.'**
+  String get voiceMissing;
+
+  /// No description provided for @voiceMute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt đọc to'**
+  String get voiceMute;
+
+  /// No description provided for @voiceUnmute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật đọc to'**
+  String get voiceUnmute;
+
+  /// No description provided for @voiceYouAsked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn hỏi'**
+  String get voiceYouAsked;
+
+  /// No description provided for @voiceThinking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang nghĩ…'**
+  String get voiceThinking;
+
+  /// No description provided for @voiceAnswering.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang trả lời · giữ nút để hỏi chen'**
+  String get voiceAnswering;
+
+  /// No description provided for @voiceTranscribing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chép lời bạn nói…'**
+  String get voiceTranscribing;
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang nghe {time} · thả tay để gửi'**
+  String voiceListening(String time);
+
+  /// No description provided for @voiceReleaseToCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thả tay để huỷ'**
+  String get voiceReleaseToCancel;
+
+  /// No description provided for @voiceHold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nút để nói'**
+  String get voiceHold;
+
+  /// No description provided for @voiceHoldButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ để nói câu hỏi'**
+  String get voiceHoldButton;
+
+  /// No description provided for @voiceTooShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nút trong lúc nói nhé, thả tay khi nói xong.'**
+  String get voiceTooShort;
+
+  /// No description provided for @voiceNotHeard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nghe rõ. Bạn nói gần micro hơn rồi thử lại nhé.'**
+  String get voiceNotHeard;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng'**
+  String get voiceStop;
+
+  /// No description provided for @voiceStopped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã dừng.'**
+  String get voiceStopped;
+
+  /// No description provided for @voiceStopReading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng đọc'**
+  String get voiceStopReading;
+
+  /// No description provided for @voiceReadAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc lại'**
+  String get voiceReadAgain;
+
+  /// No description provided for @voiceHeard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nói {seconds} giây'**
+  String voiceHeard(String seconds);
+
+  /// No description provided for @voiceTranscribed.
+  ///
+  /// In vi, this message translates to:
+  /// **'chép {seconds} giây'**
+  String voiceTranscribed(String seconds);
+
+  /// No description provided for @voiceFirstWord.
+  ///
+  /// In vi, this message translates to:
+  /// **'chữ đầu sau {seconds} giây'**
+  String voiceFirstWord(String seconds);
+
+  /// No description provided for @voiceMicWhy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng cần micro để nghe câu hỏi. Lời nói chỉ được chép thành chữ trên máy chủ của lớp và không lưu lại.'**
+  String get voiceMicWhy;
+
+  /// No description provided for @voiceMicBlocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Micro đang bị chặn. Bật lại trong cài đặt của ứng dụng để hỏi bằng giọng nói.'**
+  String get voiceMicBlocked;
+
+  /// No description provided for @voiceAllowMic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép micro'**
+  String get voiceAllowMic;
+
+  /// No description provided for @voiceOpenSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở cài đặt'**
+  String get voiceOpenSettings;
+
+  /// No description provided for @voiceLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get voiceLater;
+
+  /// No description provided for @voiceConversationTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bằng giọng nói'**
+  String get voiceConversationTitle;
+
+  /// Cách đọc ký hiệu toán cho giọng đọc (khoá=cách đọc;...). %a %b %n %e là chỗ điền.
+  ///
+  /// In vi, this message translates to:
+  /// **'Delta=đen ta;delta=đen ta;alpha=an pha;beta=bê ta;gamma=gam ma;lambda=lam đa;theta=tê ta;pi=pi;pm=cộng trừ;mp=trừ cộng;cdot=nhân;times=nhân;mul=nhân;div=chia;leq=nhỏ hơn hoặc bằng;le=nhỏ hơn hoặc bằng;geq=lớn hơn hoặc bằng;ge=lớn hơn hoặc bằng;neq=khác;ne=khác;approx=xấp xỉ;infty=vô cùng;Rightarrow=suy ra;rightarrow=tiến tới;to=tiến tới;Leftrightarrow=tương đương;in=thuộc;sin=sin;cos=cos;tan=tang;cot=cotang;log=lốc;ln=lốc nê pe;lim=giới hạn;int=tích phân;sum=tổng;circ=độ;angle=góc;perp=vuông góc;parallel=song song;eq=bằng;plus=cộng;minus=trừ;lt=nhỏ hơn;gt=lớn hơn;frac=%a phần %b;sqrt=căn của %a;root=căn bậc %n của %a;pow=mũ %e;pow2=bình phương;pow3=lập phương'**
+  String get speechLexicon;
+
+  /// No description provided for @aiEntryFocus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học tập trung'**
+  String get aiEntryFocus;
+
+  /// No description provided for @aiEntryFocusHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học là cây lớn dần — rời ứng dụng là cây héo'**
+  String get aiEntryFocusHint;
+
+  /// No description provided for @gamificationKindFocusCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn thành phiên tập trung'**
+  String get gamificationKindFocusCompleted;
+
+  /// No description provided for @focusTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học tập trung'**
+  String get focusTitle;
+
+  /// Số phút lấy từ máy chủ (25; 1 khi stack demo bật --short-focus).
+  ///
+  /// In vi, this message translates to:
+  /// **'Trồng một cây trong {minutes} phút'**
+  String focusHeadline(int minutes);
+
+  /// No description provided for @focusIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm bắt đầu rồi học. Cây lớn dần theo thời gian. Rời ứng dụng quá 10 giây thì cây sẽ héo; màn hình được giữ sáng suốt phiên.'**
+  String get focusIntro;
+
+  /// No description provided for @focusStatToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'phiên hôm nay'**
+  String get focusStatToday;
+
+  /// No description provided for @focusStatMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'phút tập trung'**
+  String get focusStatMinutes;
+
+  /// No description provided for @focusStatXp.
+  ///
+  /// In vi, this message translates to:
+  /// **'XP từ tập trung'**
+  String get focusStatXp;
+
+  /// No description provided for @focusStatXpToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'XP hôm nay'**
+  String get focusStatXpToday;
+
+  /// No description provided for @focusStatStreak.
+  ///
+  /// In vi, this message translates to:
+  /// **'ngày liên tiếp'**
+  String get focusStatStreak;
+
+  /// No description provided for @focusTotals.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng cộng {minutes} phút · {xp} XP'**
+  String focusTotals(int minutes, int xp);
+
+  /// No description provided for @focusGardenCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} cây đã trồng'**
+  String focusGardenCount(int count);
+
+  /// No description provided for @focusStageSprout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mầm vừa nhú…'**
+  String get focusStageSprout;
+
+  /// No description provided for @focusStageYoung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây non đang lớn!'**
+  String get focusStageYoung;
+
+  /// No description provided for @focusStageAlmost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp thành cây rồi!'**
+  String get focusStageAlmost;
+
+  /// No description provided for @focusTodayLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'{xp} XP hôm nay · chuỗi {days} ngày'**
+  String focusTodayLine(int xp, int days);
+
+  /// No description provided for @focusXpLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay còn {count} phiên được cộng XP.'**
+  String focusXpLeft(int count);
+
+  /// No description provided for @focusXpNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay đã đủ phiên tính XP; bạn vẫn trồng cây được.'**
+  String get focusXpNone;
+
+  /// No description provided for @focusStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu {minutes} phút'**
+  String focusStart(int minutes);
+
+  /// No description provided for @focusGarden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu vườn của bạn'**
+  String get focusGarden;
+
+  /// No description provided for @focusGardenEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có cây nào. Phiên đầu tiên sẽ ở đây.'**
+  String get focusGardenEmpty;
+
+  /// No description provided for @focusTreeCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây đã lớn, {time}'**
+  String focusTreeCompleted(String time);
+
+  /// No description provided for @focusTreeWilted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây héo, {time}'**
+  String focusTreeWilted(String time);
+
+  /// No description provided for @focusTimeLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {time}'**
+  String focusTimeLeft(String time);
+
+  /// No description provided for @focusGrowing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây đang lớn · đừng rời ứng dụng nhé'**
+  String get focusGrowing;
+
+  /// No description provided for @focusSaving.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ghi nhận…'**
+  String get focusSaving;
+
+  /// No description provided for @focusGiveUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ cuộc'**
+  String get focusGiveUp;
+
+  /// No description provided for @focusGiveUpTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ cuộc?'**
+  String get focusGiveUpTitle;
+
+  /// No description provided for @focusGiveUpBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây đang trồng sẽ héo và không được cộng XP.'**
+  String get focusGiveUpBody;
+
+  /// No description provided for @focusGiveUpConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ cuộc'**
+  String get focusGiveUpConfirm;
+
+  /// No description provided for @focusKeepGoing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học tiếp'**
+  String get focusKeepGoing;
+
+  /// No description provided for @focusWiltedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây đã héo'**
+  String get focusWiltedTitle;
+
+  /// No description provided for @focusWiltedLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn rời ứng dụng {seconds} giây nên cây không chịu nổi.'**
+  String focusWiltedLeft(int seconds);
+
+  /// No description provided for @focusWiltedGaveUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã dừng giữa chừng. Lần sau cố thêm chút nữa nhé.'**
+  String get focusWiltedGaveUp;
+
+  /// No description provided for @focusWiltedInterrupted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bị gián đoạn nên cây không lớn tiếp được.'**
+  String get focusWiltedInterrupted;
+
+  /// No description provided for @focusDoneTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một cây mới trong vườn'**
+  String get focusDoneTitle;
+
+  /// No description provided for @focusDoneXp.
+  ///
+  /// In vi, this message translates to:
+  /// **'+{xp} XP'**
+  String focusDoneXp(int xp);
+
+  /// No description provided for @focusDoneCapped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay đã đủ 4 phiên tính XP, nhưng cây vẫn được trồng.'**
+  String get focusDoneCapped;
+
+  /// No description provided for @focusDoneToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên thứ {count} hôm nay. Nghỉ 5 phút rồi học tiếp nhé.'**
+  String focusDoneToday(int count);
+
+  /// No description provided for @focusAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trồng cây mới'**
+  String get focusAgain;
+
+  /// No description provided for @focusLoadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được khu vườn.'**
+  String get focusLoadFailed;
+
+  /// No description provided for @focusRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get focusRetry;
+
+  /// No description provided for @aiCardSwipeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vuốt phải: nhớ · trái: chưa'**
+  String get aiCardSwipeHint;
+
+  /// No description provided for @aiCardStampKnown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhớ rồi'**
+  String get aiCardStampKnown;
+
+  /// No description provided for @aiCardStampAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn lại'**
+  String get aiCardStampAgain;
+
+  /// No description provided for @aiCardLevel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức nhớ {level}/{max}'**
+  String aiCardLevel(int level, int max);
+
+  /// No description provided for @aiCardLevelNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ mới'**
+  String get aiCardLevelNew;
+
+  /// No description provided for @aiCardNothingDue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ thẻ này chưa đến hạn ôn'**
+  String get aiCardNothingDue;
+
+  /// No description provided for @aiCardNextToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các thẻ chưa nhớ sẽ chờ bạn ở lần mở sau.'**
+  String get aiCardNextToday;
+
+  /// No description provided for @aiCardNextTomorrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần ôn tới: ngày mai.'**
+  String get aiCardNextTomorrow;
+
+  /// No description provided for @aiCardNextIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần ôn tới: sau {days} ngày ({date}).'**
+  String aiCardNextIn(int days, String date);
+
+  /// No description provided for @aiCardReviewAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn tất cả {count} thẻ'**
+  String aiCardReviewAll(int count);
+
+  /// No description provided for @aiCardRetryMissed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn lại {count} thẻ chưa nhớ'**
+  String aiCardRetryMissed(int count);
+
+  /// No description provided for @widgetHeading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi học tới'**
+  String get widgetHeading;
+
+  /// No description provided for @widgetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'{subject} · {counterpart}'**
+  String widgetTitle(String subject, String counterpart);
+
+  /// No description provided for @widgetLiveUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang diễn ra · đến {time}'**
+  String widgetLiveUntil(String time);
+
+  /// No description provided for @widgetToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay · {time}'**
+  String widgetToday(String time);
+
+  /// No description provided for @widgetTomorrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày mai · {time}'**
+  String widgetTomorrow(String time);
+
+  /// No description provided for @widgetOnDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day} · {time}'**
+  String widgetOnDay(String day, String time);
+
+  /// No description provided for @widgetNoneTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có buổi nào sắp tới'**
+  String get widgetNoneTitle;
+
+  /// No description provided for @widgetNoneDetail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm để xem lịch học'**
+  String get widgetNoneDetail;
+
+  /// No description provided for @widgetSignedOutTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để xem lịch học'**
+  String get widgetSignedOutTitle;
+
+  /// No description provided for @widgetSignedOutDetail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia Sư Việt'**
+  String get widgetSignedOutDetail;
+
+  /// No description provided for @lessonReviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn lại buổi học'**
+  String get lessonReviewTitle;
+
+  /// No description provided for @lessonReviewHeadline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ôn lại buổi học này'**
+  String get lessonReviewHeadline;
+
+  /// No description provided for @lessonReviewIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đọc lời giảng đã ghi trong buổi (chép bằng Whisper) và bản tóm tắt, rồi soạn thẻ ghi nhớ và vài câu trắc nghiệm để bạn ôn trong năm phút.'**
+  String get lessonReviewIntro;
+
+  /// No description provided for @lessonReviewGetCards.
+  ///
+  /// In vi, this message translates to:
+  /// **'5–10 thẻ ghi nhớ'**
+  String get lessonReviewGetCards;
+
+  /// No description provided for @lessonReviewGetQuiz.
+  ///
+  /// In vi, this message translates to:
+  /// **'3–5 câu trắc nghiệm'**
+  String get lessonReviewGetQuiz;
+
+  /// No description provided for @lessonReviewPrivacy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ dùng nội dung của buổi học này, chạy trên máy chủ của lớp, không gửi ra ngoài.'**
+  String get lessonReviewPrivacy;
+
+  /// No description provided for @lessonReviewCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bài ôn từ buổi này'**
+  String get lessonReviewCreate;
+
+  /// No description provided for @lessonReviewGenerating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng đang soạn bài ôn…'**
+  String get lessonReviewGenerating;
+
+  /// No description provided for @lessonReviewGeneratingHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thường mất 1–3 phút. Bạn có thể rời màn này — trợ giảng vẫn soạn và sẽ báo khi xong.'**
+  String get lessonReviewGeneratingHint;
+
+  /// No description provided for @lessonReviewGeneratingHintFast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ nhanh (model 3B): thường 10–40 giây. Bạn có thể rời màn này — trợ giảng vẫn soạn và sẽ báo khi xong.'**
+  String get lessonReviewGeneratingHintFast;
+
+  /// No description provided for @lessonReviewQueued.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ lượt: còn {count} bài ôn trước bạn'**
+  String lessonReviewQueued(int count);
+
+  /// No description provided for @lessonReviewStepRead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc lời giảng và tóm tắt buổi học'**
+  String get lessonReviewStepRead;
+
+  /// No description provided for @lessonReviewStepCards.
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn thẻ ghi nhớ'**
+  String get lessonReviewStepCards;
+
+  /// No description provided for @lessonReviewStepQuiz.
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn câu hỏi trắc nghiệm'**
+  String get lessonReviewStepQuiz;
+
+  /// No description provided for @lessonReviewReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài ôn đã sẵn sàng'**
+  String get lessonReviewReady;
+
+  /// No description provided for @lessonReviewReadyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Soạn trong {seconds} giây từ chính buổi học của bạn.'**
+  String lessonReviewReadyBody(int seconds);
+
+  /// No description provided for @lessonReviewCards.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} thẻ ghi nhớ'**
+  String lessonReviewCards(int count);
+
+  /// No description provided for @lessonReviewCardsAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lật thẻ ôn ngay'**
+  String get lessonReviewCardsAction;
+
+  /// No description provided for @lessonReviewQuiz.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu trắc nghiệm'**
+  String lessonReviewQuiz(int count);
+
+  /// No description provided for @lessonReviewQuizAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm bài'**
+  String get lessonReviewQuizAction;
+
+  /// No description provided for @lessonReviewQuizMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần này trợ giảng chưa soạn được câu hỏi đạt yêu cầu. Bạn vẫn ôn được bằng thẻ ghi nhớ.'**
+  String get lessonReviewQuizMissing;
+
+  /// No description provided for @lessonReviewSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả hai đã lưu trong Nội dung ôn tập.'**
+  String get lessonReviewSaved;
+
+  /// No description provided for @lessonReviewOpenStudy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem nội dung ôn tập'**
+  String get lessonReviewOpenStudy;
+
+  /// No description provided for @lessonReviewEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bài ôn từ buổi này'**
+  String get lessonReviewEntry;
+
+  /// No description provided for @errorWidgetFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần này tạm không hiển thị được. Hãy quay lại rồi mở lại màn hình.'**
+  String get errorWidgetFallback;
+
+  /// No description provided for @breakScreenHandNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghỉ một chút rồi học tiếp nhé!'**
+  String get breakScreenHandNote;
+
+  /// No description provided for @liveQuizStampWin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giỏi lắm!'**
+  String get liveQuizStampWin;
+
+  /// No description provided for @liveQuizStampTop3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Top 3!'**
+  String get liveQuizStampTop3;
+
+  /// No description provided for @liveQuizTop3You.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn vào top 3! {name} đứng đầu.'**
+  String liveQuizTop3You(String name);
+
+  /// No description provided for @gamificationLevelUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lên cấp {level}! Giỏi lắm.'**
+  String gamificationLevelUp(String level);
+
+  /// No description provided for @guestInviteMenu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời khách (mã QR)'**
+  String get guestInviteMenu;
+
+  /// No description provided for @guestInviteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời khách xem lớp'**
+  String get guestInviteTitle;
+
+  /// No description provided for @guestInviteLead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách quét mã bằng điện thoại, ghi tên là vào xem lớp, thả cảm xúc và trả lời kiểm tra nhanh. Không cần tài khoản, không có camera hay micro.'**
+  String get guestInviteLead;
+
+  /// No description provided for @guestInviteCodeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã vào lớp'**
+  String get guestInviteCodeLabel;
+
+  /// No description provided for @guestInviteQrLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã QR vào lớp học thử, mã {code}'**
+  String guestInviteQrLabel(String code);
+
+  /// No description provided for @guestInviteExpires.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn lúc {time}'**
+  String guestInviteExpires(String time);
+
+  /// No description provided for @guestInviteCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count}/{max} khách đã vào'**
+  String guestInviteCount(int count, int max);
+
+  /// No description provided for @guestInviteNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có khách nào. Danh sách tự cập nhật.'**
+  String get guestInviteNone;
+
+  /// No description provided for @guestInviteRenew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi mã'**
+  String get guestInviteRenew;
+
+  /// No description provided for @guestInviteRevoke.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc mời'**
+  String get guestInviteRevoke;
+
+  /// No description provided for @guestInviteRevoked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết thúc mời khách.'**
+  String get guestInviteRevoked;
+
+  /// No description provided for @guestInviteHandNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'quét là vào!'**
+  String get guestInviteHandNote;
+
+  /// No description provided for @guestReactionUnderstood.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} (khách): Đã hiểu'**
+  String guestReactionUnderstood(String name);
+
+  /// No description provided for @guestReactionSlowDown.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} (khách): Chậm lại'**
+  String guestReactionSlowDown(String name);
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu học'**
+  String get onboardingDone;
+
+  /// No description provided for @onboardingStep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước {current}/{total}'**
+  String onboardingStep(int current, int total);
+
+  /// No description provided for @onboarding1Title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gia sư hợp với em'**
+  String get onboarding1Title;
+
+  /// No description provided for @onboarding1Note.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kể nhu cầu, AI gợi ý!'**
+  String get onboarding1Note;
+
+  /// No description provided for @onboarding1Body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc theo môn, cấp học, học phí và lịch rảnh — hoặc kể bằng lời, trợ giảng AI gợi ý gia sư phù hợp.'**
+  String get onboarding1Body;
+
+  /// No description provided for @onboarding2Title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học trực tuyến như ngồi cạnh nhau'**
+  String get onboarding2Title;
+
+  /// No description provided for @onboarding2Note.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có bảng trắng, có kiểm tra nhanh'**
+  String get onboarding2Note;
+
+  /// No description provided for @onboarding2Body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phòng học video 1-1 hoặc nhóm tới 4 bạn, bảng trắng chung, lời giảng tự chép thành chữ, bấm \"Em chưa hiểu\" là được giải thích lại.'**
+  String get onboarding2Body;
+
+  /// No description provided for @onboarding3Title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giảng AI ngay trên máy của lớp'**
+  String get onboarding3Title;
+
+  /// No description provided for @onboarding3Note.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không gửi dữ liệu ra ngoài'**
+  String get onboarding3Note;
+
+  /// No description provided for @onboarding3Body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bài theo từng bước, chụp bài tập để nhận gợi ý, ôn bằng thẻ ghi nhớ — AI chạy cục bộ, bài làm của em ở lại trong lớp.'**
+  String get onboarding3Body;
+
+  /// No description provided for @qnaOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi đáp'**
+  String get qnaOpen;
+
+  /// No description provided for @qnaTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi đáp ẩn danh'**
+  String get qnaTitle;
+
+  /// No description provided for @qnaLead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ai thấy tên em, kể cả gia sư. Thả tim câu em cũng muốn hỏi để đẩy lên đầu.'**
+  String get qnaLead;
+
+  /// No description provided for @qnaLeadTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi ẩn danh của học viên và khách. Nhiều tim nằm trên; trả lời xong thì đánh dấu để câu xuống cuối.'**
+  String get qnaLeadTutor;
+
+  /// No description provided for @qnaLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi của em'**
+  String get qnaLabel;
+
+  /// No description provided for @qnaHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: Vì sao Δ < 0 thì vô nghiệm?'**
+  String get qnaHint;
+
+  /// No description provided for @qnaSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi câu hỏi'**
+  String get qnaSend;
+
+  /// No description provided for @qnaSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi câu hỏi ẩn danh'**
+  String get qnaSent;
+
+  /// No description provided for @qnaInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi cần từ 3 đến 200 ký tự.'**
+  String get qnaInvalid;
+
+  /// No description provided for @qnaEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có câu nào. Em hỏi trước nhé!'**
+  String get qnaEmpty;
+
+  /// No description provided for @qnaEmptyTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi của lớp sẽ hiện ở đây'**
+  String get qnaEmptyTutor;
+
+  /// No description provided for @qnaAnswered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trả lời'**
+  String get qnaAnswered;
+
+  /// No description provided for @qnaFromGuest.
+  ///
+  /// In vi, this message translates to:
+  /// **'khách'**
+  String get qnaFromGuest;
+
+  /// No description provided for @qnaCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} câu'**
+  String qnaCount(int count);
+
+  /// No description provided for @qnaLike.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thả tim, đang có {count} tim'**
+  String qnaLike(int count);
+
+  /// No description provided for @qnaUnlike.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ tim, đang có {count} tim'**
+  String qnaUnlike(int count);
+
+  /// No description provided for @qnaLikes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} tim'**
+  String qnaLikes(int count);
+
+  /// No description provided for @qnaMarkAnswered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu đã trả lời'**
+  String get qnaMarkAnswered;
+
+  /// No description provided for @qnaMarkOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ đánh dấu đã trả lời'**
+  String get qnaMarkOpen;
+
+  /// No description provided for @qnaHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn câu hỏi'**
+  String get qnaHide;
+
+  /// No description provided for @qnaBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi đáp, {count} câu chưa trả lời'**
+  String qnaBadge(int count);
+
+  /// No description provided for @pollOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình chọn'**
+  String get pollOpen;
+
+  /// No description provided for @pollTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình chọn nhanh'**
+  String get pollTitle;
+
+  /// No description provided for @pollBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình chọn, có câu chờ em chọn'**
+  String get pollBadge;
+
+  /// No description provided for @pollLeadStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một đáp án. Em đổi được tới khi gia sư đóng bình chọn. Không ai biết em chọn gì.'**
+  String get pollLeadStudent;
+
+  /// No description provided for @pollLeadTutor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi nhanh cả lớp và khách (trang web). Kết quả hiện ngay trên máy chiếu.'**
+  String get pollLeadTutor;
+
+  /// No description provided for @pollQuestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu hỏi'**
+  String get pollQuestion;
+
+  /// No description provided for @pollQuestionHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: Phương trình x² + 1 = 0 có mấy nghiệm?'**
+  String get pollQuestionHint;
+
+  /// No description provided for @pollOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lựa chọn {n}'**
+  String pollOption(int n);
+
+  /// No description provided for @pollAddOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm lựa chọn'**
+  String get pollAddOption;
+
+  /// No description provided for @pollRemoveOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ lựa chọn {n}'**
+  String pollRemoveOption(int n);
+
+  /// No description provided for @pollStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bình chọn'**
+  String get pollStart;
+
+  /// No description provided for @pollStartNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình chọn mới'**
+  String get pollStartNew;
+
+  /// No description provided for @pollClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng bình chọn'**
+  String get pollClose;
+
+  /// No description provided for @pollClosed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đóng'**
+  String get pollClosed;
+
+  /// No description provided for @pollInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần câu hỏi 3–120 ký tự và 2–4 lựa chọn khác nhau.'**
+  String get pollInvalid;
+
+  /// No description provided for @pollVotes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lượt chọn'**
+  String pollVotes(int count);
+
+  /// No description provided for @pollChoose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn {text}'**
+  String pollChoose(String text);
+
+  /// No description provided for @pollResult.
+  ///
+  /// In vi, this message translates to:
+  /// **'{text}: {percent}%, {votes} lượt chọn'**
+  String pollResult(String text, int percent, int votes);
+
+  /// No description provided for @pollMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em chọn'**
+  String get pollMine;
+
+  /// No description provided for @pollEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư chưa mở bình chọn nào'**
+  String get pollEmpty;
+
+  /// No description provided for @guestInvitePresent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Màn trình chiếu (mở trên máy tính nối máy chiếu):'**
+  String get guestInvitePresent;
+
+  /// No description provided for @badgeUnlockTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá huy hiệu mới!'**
+  String get badgeUnlockTitle;
+
+  /// No description provided for @badgeUnlockMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'và {count} huy hiệu khác — xem trong lưới bên dưới.'**
+  String badgeUnlockMore(int count);
+
+  /// No description provided for @badgeUnlockOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuyệt!'**
+  String get badgeUnlockOk;
+
+  /// No description provided for @badgeUnlockSemantics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá huy hiệu {name}'**
+  String badgeUnlockSemantics(String name);
+
+  /// No description provided for @focusStreakUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuỗi {days} ngày học!'**
+  String focusStreakUp(int days);
+
+  /// No description provided for @focusStreakMilestone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mốc mới!'**
+  String get focusStreakMilestone;
+
+  /// No description provided for @focusStreakStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày đầu của chuỗi mới'**
+  String get focusStreakStart;
+
+  /// No description provided for @focusStreakNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mai học tiếp để giữ lửa nhé.'**
+  String get focusStreakNext;
+
+  /// No description provided for @classroomMathSymbols.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ký hiệu toán'**
+  String get classroomMathSymbols;
+
+  /// No description provided for @classroomMathInsert.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chèn {symbol}'**
+  String classroomMathInsert(String symbol);
+
+  /// No description provided for @classroomMathHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ x^2 thành x², x1 thành x₁'**
+  String get classroomMathHint;
+
+  /// No description provided for @classroomMathPreview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lên bảng: {text}'**
+  String classroomMathPreview(String text);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

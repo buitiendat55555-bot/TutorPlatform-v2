@@ -5,7 +5,7 @@ import { aiStatus, document } from '@/test/fixtures/ai'
 import { checkDocumentFile, parseAssistantEvent } from './api'
 import { encodeWav, mixToMono } from './audio/wav'
 import { pageLabel, usedIndices } from './citations'
-import { parseBlocks, parseInline } from './markdown'
+import { parseBlocks, parseInline, prettyTimes } from './markdown'
 import { failedReason, quotaState } from './rules'
 import { pairTurns } from './thread'
 
@@ -40,6 +40,37 @@ describe('markdown tối giản', () => {
     ])
     expect(parseInline('javascript:alert(1)')).toEqual([
       { kind: 'text', text: 'javascript:alert(1)' },
+    ])
+  })
+
+  it('Đợt 21: dấu * làm phép nhân hiện thành ×, chỉ lúc hiển thị', () => {
+    expect(prettyTimes('Điều kiện: (x + y) * 2 = 30')).toBe('Điều kiện: (x + y) × 2 = 30')
+    expect(prettyTimes('6 * 9 = 54, a * b, x² * 3, 2 * -3')).toBe(
+      '6 × 9 = 54, a × b, x² × 3, 2 × -3',
+    )
+    expect(prettyTimes('2*3 và 3*x và (a+b)*(a-b)')).toBe('2×3 và 3×x và (a+b)×(a-b)')
+    for (const s of [
+      '* gạch đầu dòng',
+      '**in đậm**',
+      'a**b',
+      'Lưu ý *',
+      'mật khẩu a*b',
+      'ghi chú (*) ở dưới',
+      '5 ** 2',
+    ])
+      expect(prettyTimes(s)).toBe(s)
+  })
+
+  it('Đợt 21: trong câu trả lời, × chỉ ở phần chữ; đậm, mã, URL, công thức giữ nguyên', () => {
+    expect(
+      parseInline('**Chu vi:** (x + y) * 2 = 30, mã `a * b`, $2 * 3$, https://x.vn/1*2'),
+    ).toEqual([
+      { kind: 'strong', children: [{ kind: 'text', text: 'Chu vi:' }] },
+      { kind: 'text', text: ' (x + y) × 2 = 30, mã ' },
+      { kind: 'code', text: 'a * b' },
+      { kind: 'text', text: ', ' },
+      { kind: 'math', tex: '2 * 3' },
+      { kind: 'text', text: ', https://x.vn/1*2' },
     ])
   })
 })

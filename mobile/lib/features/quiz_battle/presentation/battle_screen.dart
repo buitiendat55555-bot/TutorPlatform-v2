@@ -11,6 +11,7 @@ import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/widgets/empty_state.dart';
+import 'package:tutorplatform/core/widgets/skeleton.dart';
 import 'package:tutorplatform/core/widgets/ticking_now.dart';
 import 'package:tutorplatform/features/quiz_battle/presentation/battle_controller.dart';
 import 'package:tutorplatform/features/quiz_battle/presentation/widgets/battle_widgets.dart';
@@ -400,13 +401,29 @@ class _CountdownView extends StatelessWidget {
         child: Semantics(
           liveRegion: true,
           label: l10n.battleNextQuestion,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: AppSpacing.lg),
-              Text(l10n.battleNextQuestion),
-            ],
+          // Khung xương đúng hình câu hỏi + 4 đáp án sắp tới.
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.battleNextQuestion,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: context.appColors.muted),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const Skeleton(height: 20),
+                const SizedBox(height: AppSpacing.sm),
+                const Skeleton(width: 220, height: 20),
+                const SizedBox(height: AppSpacing.xl),
+                for (var i = 0; i < 4; i++) ...[
+                  const Skeleton(height: 52),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+              ],
+            ),
           ),
         ),
       );

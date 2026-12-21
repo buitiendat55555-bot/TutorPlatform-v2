@@ -73,6 +73,10 @@ public static class AiServiceCollectionExtensions
                 ));
                 services.TryAddSingleton<IAiProbe, FakeAiProbe>();
                 services.TryAddSingleton<Application.Ai.Speech.ISpeechToText, FakeSpeechToText>();
+                services.TryAddSingleton<
+                    Application.Ai.Homework.IImageTextReader,
+                    FakeImageTextReader
+                >();
                 break;
             default:
                 services.TryAddSingleton<
@@ -86,6 +90,7 @@ public static class AiServiceCollectionExtensions
         }
 
         services.TryAddSingleton<IAiAvailability, AiAvailability>();
+        services.TryAddSingleton<Application.Ai.Homework.IImageTextReader, ChatImageTextReader>();
         services.TryAddSingleton<IAiConcurrencyGate, AiConcurrencyGate>();
         services.TryAddSingleton<IPromptLibrary, FileSystemPromptLibrary>();
         services.TryAddSingleton<
@@ -198,6 +203,11 @@ public static class AiServiceCollectionExtensions
 
         // Không UseFunctionInvocation (không cấp tool cho model ⇒ prompt injection không có gì để "gọi") và không UseLogging
         // (LoggingChatClient ghi nội dung ở mức Trace) — xem ADR 0012.
+        services.TryAddSingleton(sp => new OllamaModelSwitcher(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName),
+            sp.GetRequiredService<IOptions<AiOptions>>().Value.EmbeddingModel,
+            sp.GetRequiredService<ILogger<OllamaModelSwitcher>>()
+        ));
         services.AddChatClient(sp =>
         {
             var options = sp.GetRequiredService<IOptions<AiOptions>>().Value;
@@ -206,7 +216,8 @@ public static class AiServiceCollectionExtensions
                 new OllamaApiClient(http, options.ChatModel),
                 options.ChatModel,
                 options.ContextTokens,
-                options.KeepAlive
+                options.KeepAlive,
+                options.SingleChatModel ? sp.GetRequiredService<OllamaModelSwitcher>() : null
             );
         });
         services.AddEmbeddingGenerator(sp =>

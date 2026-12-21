@@ -73,32 +73,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 AppSpacing.lg,
                 AppSpacing.sm,
                 AppSpacing.lg,
-                AppSpacing.md,
+                AppSpacing.xs,
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _query,
-                      textInputAction: TextInputAction.search,
-                      onSubmitted: _submit,
-                      decoration: InputDecoration(
-                        hintText: l10n.searchHintShort,
-                        prefixIcon: const Icon(AppIcons.magnifyingGlass),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  OutlinedButton.icon(
-                    onPressed: _openFilters,
-                    icon: const Icon(AppIcons.slidersHorizontal, size: 20),
-                    label: Text(
-                      active == 0
-                          ? l10n.searchFilters
-                          : l10n.searchFiltersCount('$active'),
-                    ),
-                  ),
-                ],
+              child: TextField(
+                controller: _query,
+                textInputAction: TextInputAction.search,
+                onSubmitted: _submit,
+                decoration: InputDecoration(
+                  hintText: l10n.searchHintShort,
+                  prefixIcon: const Icon(AppIcons.magnifyingGlass),
+                ),
+              ),
+            ),
+            _ResultBar(
+              // Giữ số cũ khi đang tải lại để hàng không nhảy.
+              total: result.value?.totalCount,
+              // Rỗng thì trạng thái rỗng đã có nút "Xoá bộ lọc" riêng.
+              onClear:
+                  (active > 0 || _filters.q != null) &&
+                      !(result.value?.items.isEmpty ?? false)
+                  ? _clearAll
+                  : null,
+              filterButton: _FilterButton(
+                active: active,
+                onPressed: _openFilters,
               ),
             ),
             Expanded(
@@ -118,12 +116,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       onAction: _clearAll,
                     );
                   }
-                  final filtering = active > 0 || _filters.q != null;
-                  return _Results(
-                    state: state,
-                    provider: provider,
-                    onClear: filtering ? _clearAll : null,
-                  );
+                  return _Results(state: state, provider: provider);
                 },
               ),
             ),
@@ -135,12 +128,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 }
 
 class _Results extends ConsumerWidget {
-  const new({required this.state, required this.provider, this.onClear});
+  const new({required this.state, required this.provider});
 
   final PagedState<TutorSummary> state;
-
-  /// Có bộ lọc/từ khoá đang bật: hiện "Xoá bộ lọc" cạnh số kết quả.
-  final VoidCallback? onClear;
   final AsyncNotifierProvider<TutorSearchController, PagedState<TutorSummary>>
   provider;
 
@@ -148,54 +138,75 @@ class _Results extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final notifier = ref.read(provider.notifier);
+    return PagedListView<TutorSummary>(
+      items: state.items,
+      hasMore: state.hasMore && state.loadMoreError == null,
+      onLoadMore: notifier.loadMore,
+      onRefresh: notifier.refresh,
+      footer: state.loadMoreError == null
+          ? null
+          : TextButton(
+              onPressed: notifier.loadMore,
+              child: Text(l10n.searchLoadMoreError),
+            ),
+      itemBuilder: (context, tutor) => TutorCard(tutor: tutor),
+    );
+  }
+}
+
+/// Hàng dưới ô tìm: số kết quả | Xoá bộ lọc | Bộ lọc. Luôn hiện (cả khi đang
+/// tải, rỗng hay lỗi) để người dùng chỉnh lọc được ngay.
+class _ResultBar extends StatelessWidget {
+  const new({required this.total, required this.filterButton, this.onClear});
+
+  final int? total;
+  final Widget filterButton;
+
+  /// Có bộ lọc/từ khoá đang bật: hiện "Xoá bộ lọc".
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.xs,
-            AppSpacing.lg,
-            AppSpacing.xs,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.searchResultCount('${state.totalCount}'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: context.appColors.muted,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.xs,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: total == null
+                ? const SizedBox.shrink()
+                : Text(
+                    l10n.searchResultCount('$total'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: context.appColors.muted,
+                    ),
                   ),
+          ),
+          if (onClear != null)
+            Flexible(
+              child: TextButton(
+                onPressed: onClear,
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  textStyle: theme.textTheme.labelMedium,
+                ),
+                child: Text(
+                  l10n.searchClearFilters,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (onClear != null)
-                TextButton(
-                  onPressed: onClear,
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    textStyle: theme.textTheme.labelMedium,
-                  ),
-                  child: Text(l10n.searchClearFilters),
-                ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: PagedListView<TutorSummary>(
-            items: state.items,
-            hasMore: state.hasMore && state.loadMoreError == null,
-            onLoadMore: notifier.loadMore,
-            onRefresh: notifier.refresh,
-            footer: state.loadMoreError == null
-                ? null
-                : TextButton(
-                    onPressed: notifier.loadMore,
-                    child: Text(l10n.searchLoadMoreError),
-                  ),
-            itemBuilder: (context, tutor) => TutorCard(tutor: tutor),
-          ),
-        ),
-      ],
+            ),
+          const SizedBox(width: AppSpacing.xs),
+          filterButton,
+        ],
+      ),
     );
   }
 }
@@ -217,6 +228,30 @@ class _SkeletonList extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (_, _) => const TutorCardSkeleton(),
       ),
+    );
+  }
+}
+
+/// Nút mở bộ lọc: viên bo tròn, đang lọc thì nền `primarySoft` và hiện số.
+class _FilterButton extends StatelessWidget {
+  const new({required this.active, required this.onPressed});
+
+  final int active;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final on = active > 0;
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        shape: const StadiumBorder(),
+        visualDensity: VisualDensity.compact,
+        backgroundColor: on ? context.appColors.primarySoft : null,
+      ),
+      icon: const Icon(AppIcons.slidersHorizontal, size: 18),
+      label: Text(on ? l10n.searchFiltersCount('$active') : l10n.searchFilters),
     );
   }
 }

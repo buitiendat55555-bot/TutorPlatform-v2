@@ -100,6 +100,58 @@ public class StudyTests
     }
 
     [Fact]
+    public async Task Generate_AllAttemptsHaveABadQuestion_SalvagesGoodOnesFromAttempts()
+    {
+        // Đợt 20: 3B mỗi lần soạn lại sai một câu khác nhau; sau 3 lần, gom đủ 3 câu đạt thay vì báo lỗi.
+        static string Q(string question, string option0 = "Δ < 0") =>
+            JsonSerializer.Serialize(
+                new
+                {
+                    question,
+                    options = new[] { option0, "Δ = 0", "Δ > 0", "Δ ≥ 0" },
+                    correctIndex = 0,
+                    explanation = "Theo lời giảng.",
+                }
+            );
+        var bad = Q("Phương trình bậc hai có nghiệm khi Δ ≥");
+        string Quiz(params string[] qs) => "{\"questions\":[" + string.Join(',', qs) + "]}";
+        var (generator, _) = Create();
+        _behavior.EnqueueReplies(
+            Quiz(Q("Phương trình bậc hai vô nghiệm khi nào?"), bad, bad),
+            Quiz(Q("Khi nào phương trình bậc hai vô nghiệm?"), bad, bad),
+            Quiz(Q("Điều kiện để phương trình bậc hai vô nghiệm là gì?"), bad, bad)
+        );
+
+        var result = await generator.GenerateAsync(Prompt, StudyJobs.QuizSpec(0, 3), Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Attempts.ShouldBe(3);
+        result.Value.Value.Questions.Count.ShouldBe(3);
+        result
+            .Value.Value.Questions[0]
+            .Question.ShouldBe("Điều kiện để phương trình bậc hai vô nghiệm là gì?");
+        JsonDocument
+            .Parse(result.Value.Json)
+            .RootElement.GetProperty("questions")
+            .GetArrayLength()
+            .ShouldBe(3);
+        _behavior.CallCount.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task Generate_SalvageNotEnough_StillInvalidOutput()
+    {
+        var (generator, _) = Create();
+        var bad = Question(["a", "a", "b", "c"]);
+        _behavior.Reply = QuizJson(3, bad);
+
+        var result = await generator.GenerateAsync(Prompt, StudyJobs.QuizSpec(0, 3), Ct);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("ai.invalid_output");
+    }
+
+    [Fact]
     public async Task Generate_BrokenJson_RetriesWithConcreteErrors_ThenSucceeds()
     {
         var (generator, _) = Create();

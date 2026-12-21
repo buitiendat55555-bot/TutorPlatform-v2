@@ -1,0 +1,423 @@
+{
+  "mode": "before",
+  "chatModel": "qwen2.5:3b-instruct",
+  "prompt": "quiz@4",
+  "runs": 20,
+  "succeeded": 20,
+  "failed": 0,
+  "questions": 60,
+  "defectiveQuestions": 22,
+  "defectiveRate": 0.367,
+  "runsWithDefect": 10,
+  "labeledQuestions": 27,
+  "regenerated": 0,
+  "medianMs": 6665,
+  "results": [
+    {
+      "no": 1,
+      "case": "lq-video-dot19",
+      "ok": true,
+      "attempts": 1,
+      "ms": 7396,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 3,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [
+        "Phương trình bậc hai 2x² + 3x + 1 = 0 có nghiệm khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0",
+        "Phương trình bậc hai x² - 4x + 4 = 0 có nghiệm khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0",
+        "Phương trình bậc hai 3x² - 5x + 2 = 0 có nghiệm khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 2,
+      "case": "lq-dk-co-nghiem",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6129,
+      "defectiveQuestions": 1,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[2]: đáp án sai: Δ = 1 nên phương trình có hai nghiệm phân biệt, nhưng correctIndex chọn lựa chọn khác. Sửa correctIndex."
+      ],
+      "questions": [
+        "Phương trình x² − 4x + 4 = 0 có bao nhiêu nghiệm? || 0 nghiệm | 1 nghiệm | 2 nghiệm kép | 2 nghiệm phân biệt || đúng=2",
+        "Phương trình 2x² + 3x + 1 = 0 có bao nhiêu nghiệm? || 0 nghiệm | 1 nghiệm | 2 nghiệm kép | 2 nghiệm phân biệt || đúng=3",
+        "Phương trình x² − 5x + 6 = 0 có bao nhiêu nghiệm? || 0 nghiệm | 1 nghiệm | 2 nghiệm kép | 2 nghiệm phân biệt || đúng=1"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 3,
+      "case": "lq-vi-du-so",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6037,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình x² − 7x + 3 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=2",
+        "Phương trình 2x² + x + 5 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=3",
+        "Phương trình x² + 4x + 4 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=1"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 4,
+      "case": "lq-video-dot19",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6829,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 3,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [
+        "Phương trình bậc hai x² - 3x + 2 = 0 có nghiệm khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0",
+        "Phương trình bậc hai 2x² + 3x - 2 = 0 có nghiệm khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0",
+        "Phương trình bậc hai x² - 4x + 4 = 0 có nghiệm khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 5,
+      "case": "lq-dk-co-nghiem",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6710,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 3,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [
+        "Phương trình x² − 4x + 4 = 0 có nghiệm kép khi nào? || A. Δ = 0 | B. Δ > 0 | C. Δ < 0 | D. Δ ≥ 0 || đúng=0",
+        "Phương trình x² + 2x + 1 = 0 có nghiệm kép khi nào? || A. Δ = 0 | B. Δ > 0 | C. Δ < 0 | D. Δ ≥ 0 || đúng=0",
+        "Phương trình x² − 5x + 6 = 0 có nghiệm kép khi nào? || A. Δ = 0 | B. Δ > 0 | C. Δ < 0 | D. Δ ≥ 0 || đúng=0"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 6,
+      "case": "lq-vi-du-so",
+      "ok": true,
+      "attempts": 1,
+      "ms": 5669,
+      "defectiveQuestions": 1,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[2]: đáp án sai: Δ = 12 nên phương trình có hai nghiệm phân biệt, nhưng correctIndex chọn lựa chọn khác. Sửa correctIndex."
+      ],
+      "questions": [
+        "Phương trình x² − 7x + 3 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=2",
+        "Phương trình 2x² + x + 5 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=3",
+        "Phương trình 3x² − 12x + 11 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=0"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 7,
+      "case": "lq-video-dot19",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6665,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 3,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [
+        "Phương trình bậc hai x² − 3x + 2 = 0 có nghiệm khi Δ ≥ không? || {0} Δ ≥ 0 | {1} Δ < 0 | {2} Δ = 0 | {3} Δ > 0 || đúng=0",
+        "Phương trình bậc hai 2x² + 5x + 2 = 0 có nghiệm khi Δ ≥ không? || {0} Δ ≥ 0 | {1} Δ < 0 | {2} Δ = 0 | {3} Δ > 0 || đúng=0",
+        "Phương trình bậc hai x² + 4x + 4 = 0 có nghiệm khi Δ ≥ không? || {0} Δ ≥ 0 | {1} Δ < 0 | {2} Δ = 0 | {3} Δ > 0 || đúng=2"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 8,
+      "case": "lq-dk-co-nghiem",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6645,
+      "defectiveQuestions": 1,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[1]: lời giải thích nói đáp án là options[3] nhưng correctIndex là 2. Sửa correctIndex hoặc sửa lựa chọn để đáp án đúng có trong 4 lựa chọn."
+      ],
+      "questions": [
+        "Phương trình x² − 4x + 4 = 0 có bao nhiêu nghiệm? || 0 nghiệm | 1 nghiệm | 2 nghiệm kép | 2 nghiệm phân biệt || đúng=2",
+        "Phương trình 2x² + 3x + 1 = 0 có nghiệm không? || Có nghiệm kép | Có nghiệm phân biệt | Vô nghiệm | Có hai nghiệm phân biệt || đúng=2",
+        "Phương trình 3x² − 5x + 2 = 0 có bao nhiêu nghiệm? || 0 nghiệm | 1 nghiệm | 2 nghiệm kép | 2 nghiệm phân biệt || đúng=3"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 9,
+      "case": "lq-vi-du-so",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6095,
+      "defectiveQuestions": 3,
+      "labeledQuestions": 3,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[0].options: hai lựa chọn có cùng nội dung. 4 lựa chọn phải khác nhau.",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: hai lựa chọn có cùng nội dung. 4 lựa chọn phải khác nhau.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].options: hai lựa chọn có cùng nội dung. 4 lựa chọn phải khác nhau."
+      ],
+      "questions": [
+        "Phương trình x² − 7x + 3 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || {0} nghiệm | {1} nghiệm | {2} nghiệm | {3} nghiệm || đúng=2",
+        "Phương trình 2x² + x + 5 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || {0} nghiệm | {1} nghiệm | {2} nghiệm | {3} nghiệm || đúng=3",
+        "Phương trình 3x² − 6x + 3 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || {0} nghiệm | {1} nghiệm | {2} nghiệm | {3} nghiệm || đúng=0"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 10,
+      "case": "lq-video-dot19",
+      "ok": true,
+      "attempts": 1,
+      "ms": 7138,
+      "defectiveQuestions": 3,
+      "labeledQuestions": 3,
+      "defects": [
+        "questions[0].question: câu hỏi bị cụt (\"…c hai x² − 3x + 2 = 0 có nghiệm khi Δ ≥?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].question: câu hỏi bị cụt (\"… hai 2x² + 5x + 2 = 0 có nghiệm khi Δ ≥?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].question: câu hỏi bị cụt (\"…c hai x² + 4x + 4 = 0 có nghiệm khi Δ ≥?\"). Viết lại thành câu hỏi trọn vẹn, đủ vế, kết thúc bằng dấu chấm hỏi.",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [
+        "Phương trình bậc hai x² − 3x + 2 = 0 có nghiệm khi Δ ≥? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0",
+        "Phương trình bậc hai 2x² + 5x + 2 = 0 có nghiệm khi Δ ≥? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0",
+        "Phương trình bậc hai x² + 4x + 4 = 0 có nghiệm khi Δ ≥? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 11,
+      "case": "lq-dk-co-nghiem",
+      "ok": true,
+      "attempts": 1,
+      "ms": 8059,
+      "defectiveQuestions": 3,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[0].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời.",
+        "questions[1].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời.",
+        "questions[2].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời."
+      ],
+      "questions": [
+        "Phương trình x² − 4x + 4 = 0 có nghiệm kép hay không? Các lựa chọn: {A} A: Có nghiệm kép, {B} B: Có hai nghiệm phân biệt, {C} C: Vô nghiệm, {D} D: Δ không xác định || {A} | {B} | {C} | {D} || đúng=0",
+        "Phương trình 2x² + 3x + 1 = 0 có nghiệm kép hay không? Các lựa chọn: {A} A: Có nghiệm kép, {B} B: Có hai nghiệm phân biệt, {C} C: Vô nghiệm, {D} D: Δ không xác định || {A} | {B} | {C} | {D} || đúng=0",
+        "Phương trình 3x² − 5x + 2 = 0 có nghiệm kép hay không? Các lựa chọn: {A} A: Có nghiệm kép, {B} B: Có hai nghiệm phân biệt, {C} C: Vô nghiệm, {D} D: Δ không xác định || {A} | {B} | {C} | {D} || đúng=1"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 12,
+      "case": "lq-vi-du-so",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6590,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình x² − 7x + 3 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=2",
+        "Phương trình 2x² + x + 5 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=3",
+        "Phương trình x² − 5x + 6 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | Vô nghiệm || đúng=2"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 13,
+      "case": "lq-video-dot19",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6930,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 3,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [
+        "Phương trình bậc hai x² − 3x + 2 = 0 có nghiệm khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0",
+        "Phương trình bậc hai 2x² + 3x + 1 = 0 có nghiệm khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0",
+        "Phương trình bậc hai x² − 4x + 4 = 0 có nghiệm kép khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 14,
+      "case": "lq-dk-co-nghiem",
+      "ok": true,
+      "attempts": 1,
+      "ms": 7939,
+      "defectiveQuestions": 3,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[0].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời.",
+        "questions[1].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời.",
+        "questions[2].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời."
+      ],
+      "questions": [
+        "Phương trình x² − 4x + 4 = 0 có nghiệm kép hay không? Các lựa chọn: {A} A: Có nghiệm kép, {B} B: Có hai nghiệm phân biệt, {C} C: Vô nghiệm, {D} D: Δ không xác định. || {A} | {B} | {C} | {D} || đúng=0",
+        "Phương trình 2x² + 3x − 2 = 0 có nghiệm kép khi nào? Các lựa chọn: {A} A: Δ > 0, {B} B: Δ = 0, {C} C: Δ < 0, {D} D: Δ không xác định. || {A} | {B} | {C} | {D} || đúng=1",
+        "Phương trình x² + 5x + 6 = 0 có nghiệm kép hay không? Các lựa chọn: {A} A: Có nghiệm kép, {B} B: Có hai nghiệm phân biệt, {C} C: Vô nghiệm, {D} D: Δ không xác định. || {A} | {B} | {C} | {D} || đúng=2"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 15,
+      "case": "lq-vi-du-so",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6366,
+      "defectiveQuestions": 3,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[0].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời.",
+        "questions[1].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời.",
+        "questions[2].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời."
+      ],
+      "questions": [
+        "Phương trình x² - 7x + 3 = 0 có bao nhiêu nghiệm? {A} có nghiệm kép; {B} có hai nghiệm phân biệt; {C} vô nghiệm; {D} || A | B | C | D || đúng=1",
+        "Phương trình 2x² + x + 5 = 0 có bao nhiêu nghiệm? {A} có nghiệm kép; {B} có hai nghiệm phân biệt; {C} vô nghiệm; {D} || A | B | C | D || đúng=3",
+        "Phương trình x² - 3x + 2 = 0 có bao nhiêu nghiệm? {A} có nghiệm kép; {B} có hai nghiệm phân biệt; {C} vô nghiệm; {D} || A | B | C | D || đúng=1"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 16,
+      "case": "lq-video-dot19",
+      "ok": true,
+      "attempts": 1,
+      "ms": 7254,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 3,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [
+        "Phương trình bậc hai x² − 3x + 2 = 0 có nghiệm khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0",
+        "Phương trình bậc hai 2x² + 5x + 2 = 0 có nghiệm khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0",
+        "Phương trình bậc hai x² − 4x + 4 = 0 có nghiệm kép khi Δ ≥ bao nhiêu? || {0} Δ ≥ 0 | {1} Δ ≥ 1 | {2} Δ ≥ 2 | {3} Δ ≥ 3 || đúng=0"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 17,
+      "case": "lq-dk-co-nghiem",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6350,
+      "defectiveQuestions": 1,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[1]: lời giải thích nói đáp án là options[1] nhưng correctIndex là 3. Sửa correctIndex hoặc sửa lựa chọn để đáp án đúng có trong 4 lựa chọn."
+      ],
+      "questions": [
+        "Phương trình x² − 4x + 4 = 0 có bao nhiêu nghiệm? || 0 nghiệm | 1 nghiệm | 2 nghiệm kép | 2 nghiệm phân biệt || đúng=2",
+        "Phương trình 2x² + 3x + 1 = 0 có nghiệm không? || Có nghiệm kép | Có hai nghiệm phân biệt | Có một nghiệm | Không có nghiệm || đúng=3",
+        "Phương trình x² + 4x + 5 = 0 có nghiệm không? || Có nghiệm kép | Có hai nghiệm phân biệt | Có một nghiệm | Không có nghiệm || đúng=3"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 18,
+      "case": "lq-vi-du-so",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6419,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 0,
+      "defects": [],
+      "questions": [
+        "Phương trình x² − 7x + 3 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | 3 nghiệm || đúng=2",
+        "Phương trình 2x² + x + 5 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | 3 nghiệm || đúng=0",
+        "Phương trình x² + 4x + 4 = 0 có bao nhiêu nghiệm? Hãy chọn đáp án. || 0 nghiệm | 1 nghiệm | 2 nghiệm | 3 nghiệm || đúng=1"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 19,
+      "case": "lq-video-dot19",
+      "ok": true,
+      "attempts": 1,
+      "ms": 6511,
+      "defectiveQuestions": 0,
+      "labeledQuestions": 3,
+      "defects": [
+        "questions[0].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[1].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn).",
+        "questions[2].options: không ghi nhãn A/B/C/D trong lựa chọn (ứng dụng tự đánh nhãn)."
+      ],
+      "questions": [
+        "Phương trình bậc hai x² - 3x + 2 = 0 có nghiệm khi Δ ≥ không? || {0} Δ ≥ 0 | {1} Δ = 0 | {2} Δ < 0 | {3} Δ > 0 || đúng=0",
+        "Phương trình bậc hai 2x² + 3x + 1 = 0 có nghiệm khi Δ ≥ không? || {0} Δ ≥ 0 | {1} Δ = 0 | {2} Δ < 0 | {3} Δ > 0 || đúng=0",
+        "Phương trình bậc hai x² - 4x + 4 = 0 có nghiệm khi Δ ≥ không? || {0} Δ ≥ 0 | {1} Δ = 0 | {2} Δ < 0 | {3} Δ > 0 || đúng=1"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    },
+    {
+      "no": 20,
+      "case": "lq-dk-co-nghiem",
+      "ok": true,
+      "attempts": 1,
+      "ms": 7501,
+      "defectiveQuestions": 3,
+      "labeledQuestions": 0,
+      "defects": [
+        "questions[0].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời.",
+        "questions[1].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời.",
+        "questions[2].options: lựa chọn chỉ là nhãn (\"A\", \"B\"…). Mỗi lựa chọn phải là một nội dung trả lời."
+      ],
+      "questions": [
+        "Phương trình x² − 4x + 4 = 0 có nghiệm kép hay không? Các lựa chọn: {A} Có nghiệm kép {B} Có hai nghiệm phân biệt {C} Vô nghiệm {D} Δ không xác định || {A} | {B} | {C} | {D} || đúng=0",
+        "Phương trình 2x² + 3x + 1 = 0 có nghiệm kép hay không? Các lựa chọn: {A} Có nghiệm kép {B} Có hai nghiệm phân biệt {C} Vô nghiệm {D} Δ không xác định || {A} | {B} | {C} | {D} || đúng=0",
+        "Phương trình x² − 5x + 6 = 0 có nghiệm kép hay không? Các lựa chọn: {A} Có nghiệm kép {B} Có hai nghiệm phân biệt {C} Vô nghiệm {D} Δ không xác định || {A} | {B} | {C} | {D} || đúng=1"
+      ],
+      "lastRejected": null,
+      "lastRejectedErrors": null
+    }
+  ]
+}

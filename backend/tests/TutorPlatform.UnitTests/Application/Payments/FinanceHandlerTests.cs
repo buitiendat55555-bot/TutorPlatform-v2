@@ -113,6 +113,101 @@ public class FinanceHandlerTests
         byName[IntegrityReport.EscrowMatchesHeldSessions].Ok.ShouldBeTrue();
     }
 
+    [Fact]
+    public async Task FinanceTrend_GroupsByVietnamDay_FillsEmptyDaysWithZero()
+    {
+        var finance = Substitute.For<IFinanceReadService>();
+        // 2026-11-05 18:30 UTC = 2026-11-06 01:30 giờ VN → thuộc ngày 06 dù UTC còn ngày 05.
+        finance
+            .ListMovementsAsync(
+                Arg.Any<DateTimeOffset>(),
+                Arg.Any<DateTimeOffset>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns([
+                new FinanceMovement(
+                    new DateTimeOffset(2026, 11, 5, 18, 30, 0, TimeSpan.Zero),
+                    FinanceMovementKind.GatewayInflow,
+                    300_000m
+                ),
+                new FinanceMovement(
+                    new DateTimeOffset(2026, 11, 5, 16, 59, 0, TimeSpan.Zero),
+                    FinanceMovementKind.GatewayInflow,
+                    200_000m
+                ),
+                new FinanceMovement(
+                    new DateTimeOffset(2026, 11, 6, 2, 0, 0, TimeSpan.Zero),
+                    FinanceMovementKind.PlatformFees,
+                    30_000m
+                ),
+                new FinanceMovement(
+                    new DateTimeOffset(2026, 11, 6, 2, 0, 0, TimeSpan.Zero),
+                    FinanceMovementKind.ReleasedToTutors,
+                    270_000m
+                ),
+            ]);
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 6, 3, 0, 0, TimeSpan.Zero));
+
+        var result = await new GetFinanceTrendQueryHandler(
+            finance,
+            BookingSettings.CreateDefault(),
+            time
+        ).Handle(
+            new GetFinanceTrendQuery(new DateOnly(2026, 11, 3), new DateOnly(2026, 11, 7)),
+            Ct
+        );
+
+        var days = result.Value.Days;
+        days.Select(d => d.Date.Day).ShouldBe([3, 4, 5, 6, 7]);
+        days[2].GatewayInflow.ShouldBe(200_000m); // 23:59 giờ VN ngày 05
+        days[3].GatewayInflow.ShouldBe(300_000m);
+        days[3].PlatformFees.ShouldBe(30_000m);
+        days[3].ReleasedToTutors.ShouldBe(270_000m);
+        days[0].ShouldBe(new FinanceTrendPointDto(new DateOnly(2026, 11, 3), 0m, 0m, 0m));
+        days[4].GatewayInflow.ShouldBe(0m);
+        await finance
+            .Received(1)
+            .ListMovementsAsync(
+                new DateTimeOffset(2026, 11, 2, 17, 0, 0, TimeSpan.Zero),
+                new DateTimeOffset(2026, 11, 7, 17, 0, 0, TimeSpan.Zero),
+                Arg.Any<CancellationToken>()
+            );
+    }
+
+    [Fact]
+    public async Task FinanceTrend_DefaultIs30Days_AndRangeOver90DaysIsRejected()
+    {
+        var finance = Substitute.For<IFinanceReadService>();
+        finance
+            .ListMovementsAsync(
+                Arg.Any<DateTimeOffset>(),
+                Arg.Any<DateTimeOffset>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns([]);
+        var handler = new GetFinanceTrendQueryHandler(
+            finance,
+            BookingSettings.CreateDefault(),
+            new FakeTimeProvider(new DateTimeOffset(2026, 11, 5, 20, 0, 0, TimeSpan.Zero))
+        );
+
+        var def = await handler.Handle(new GetFinanceTrendQuery(), Ct);
+        def.Value.Days.Count.ShouldBe(30);
+        def.Value.To.ShouldBe(new DateOnly(2026, 11, 6));
+
+        var tooLong = await handler.Handle(
+            new GetFinanceTrendQuery(To: new DateOnly(2026, 11, 6), From: new DateOnly(2026, 8, 7)),
+            Ct
+        );
+        tooLong.IsFailure.ShouldBeTrue();
+        new GetFinanceTrendQueryValidator()
+            .Validate(new GetFinanceTrendQuery(new DateOnly(2026, 8, 8), new DateOnly(2026, 11, 5)))
+            .IsValid.ShouldBeTrue();
+        new GetFinanceTrendQueryValidator()
+            .Validate(new GetFinanceTrendQuery(new DateOnly(2026, 8, 7), new DateOnly(2026, 11, 5)))
+            .IsValid.ShouldBeFalse();
+    }
+
     private static IntegrityFacts CleanFacts() =>
         new(0m, 0, [], 0, [], 0, [], 0, [], 300_000m, 300_000m);
 }

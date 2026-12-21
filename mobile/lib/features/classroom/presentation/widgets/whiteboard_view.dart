@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:tutorplatform/core/format/pretty_math.dart';
 import 'package:tutorplatform/core/theme/app_icons.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_room_controller.dart';
@@ -43,33 +47,10 @@ class WhiteboardView extends StatelessWidget {
   final ClassroomRoomController room;
 
   Future<void> _askText(BuildContext context, BoardPoint at) async {
-    final l10n = context.l10n;
-    final controller = TextEditingController();
     final value = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.classroomTextPrompt),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: maxTextLength,
-          minLines: 1,
-          maxLines: 4,
-          textInputAction: TextInputAction.done,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text),
-            child: Text(l10n.classroomTextAdd),
-          ),
-        ],
-      ),
+      builder: (_) => const BoardTextDialog(),
     );
-    controller.dispose();
     if (value != null) room.board.placeText(at, value);
   }
 
@@ -406,6 +387,135 @@ class _ActionButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Hộp thoại nhập chữ lên bảng. Controller thuộc State của hộp thoại và chỉ
+/// được huỷ khi hộp thoại rời cây widget — sau cả hiệu ứng đóng. (Đợt 13: bản
+/// cũ huỷ controller ngay khi `showDialog` trả về, lúc TextField vẫn còn dựng
+/// trong hiệu ứng đóng ⇒ "TextEditingController was used after being disposed",
+/// màn đỏ khi gia sư bấm "Thêm".)
+class BoardTextDialog extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<BoardTextDialog> createState() => _BoardTextDialogState();
+}
+
+/// Ký hiệu toán chèn nhanh vào chữ trên bảng (Đợt 17): Unicode thường nên
+/// app, web và khách đều vẽ được, không đổi giao thức bảng trắng.
+const boardMathSymbols = [
+  '²', '³', '√', 'π', 'Δ', //
+  '±', '×', '÷', '≤', '≥', //
+  '≠', '≈', '∞', '°', '→', //
+  'α', 'β', 'x₁', 'x₂', '½', //
+];
+
+/// `x^2` → `x²`, `x1` → `x₁` (như nội dung AI), giữ dấu cách thường để
+/// chữ trên bảng giống hệt chữ đã gõ.
+String boardMath(String text) => prettyMath(text).replaceAll('\u00A0', ' ');
+
+class _BoardTextDialogState extends State<BoardTextDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Chèn tại con trỏ (thay vùng đang chọn), giữ giới hạn độ dài.
+  void _insert(String symbol) {
+    final v = _controller.value;
+    final sel = v.selection;
+    final start = sel.isValid ? sel.start : v.text.length;
+    final end = sel.isValid ? sel.end : v.text.length;
+    final text = v.text.replaceRange(start, end, symbol);
+    if (text.length > maxTextLength) return;
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: start + symbol.length),
+    );
+    unawaited(HapticFeedback.selectionClick());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final shown = boardMath(_controller.text);
+    return AlertDialog(
+      title: Text(l10n.classroomTextPrompt),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            maxLength: maxTextLength,
+            minLines: 1,
+            maxLines: 4,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              helperText: l10n.classroomMathHint,
+              helperMaxLines: 2,
+            ),
+          ),
+          if (shown != _controller.text) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.classroomMathPreview(shown),
+              style: theme.textTheme.bodyMedium,
+            ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.classroomMathSymbols, style: theme.textTheme.labelLarge),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final symbol in boardMathSymbols)
+                Semantics(
+                  button: true,
+                  label: l10n.classroomMathInsert(symbol),
+                  excludeSemantics: true,
+                  child: SizedBox(
+                    width: 48,
+                    height: 44,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(48, 44),
+                      ),
+                      onPressed: () => _insert(symbol),
+                      child: Text(symbol, style: theme.textTheme.titleMedium),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, boardMath(_controller.text)),
+          child: Text(l10n.classroomTextAdd),
+        ),
+      ],
     );
   }
 }

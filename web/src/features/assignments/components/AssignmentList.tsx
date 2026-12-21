@@ -43,7 +43,7 @@ function ScoreCell({ a }: { a: AssignmentSummary }) {
     return (
       <div className="text-right">
         <p className="text-xs text-muted-foreground">{t.finalScoreLabel}</p>
-        <p className="font-serif text-xl font-semibold text-foreground tabular-nums">
+        <p className="font-display text-xl font-extrabold text-foreground tabular-nums">
           {format(t.score, { score: formatDecimal(final), max: MAX_SCORE })}
         </p>
       </div>

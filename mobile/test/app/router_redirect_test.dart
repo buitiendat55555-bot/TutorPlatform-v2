@@ -117,6 +117,38 @@ void main() {
   });
 
   group('đã đăng nhập', () {
+    test('Đợt 12: next của tài khoản trước, vai trò mới không mở được => '
+        'trang chủ vai trò', () {
+      expect(
+        _redirect(
+          _user(['Student']),
+          '/dang-nhap?next=%2Fgia-su-cua-toi%2Ftai-khoan',
+        ),
+        '/',
+      );
+      expect(
+        _redirect(_user(['Tutor']), '/dang-nhap?next=%2Fhoc-vien%2Flich-hoc'),
+        '/gia-su-cua-toi',
+      );
+      // Vai trò mở được thì vẫn giữ next.
+      expect(
+        _redirect(
+          _user(['Tutor']),
+          '/dang-nhap?next=%2Fgia-su-cua-toi%2Flich-day',
+        ),
+        '/gia-su-cua-toi/lich-day',
+      );
+    });
+
+    test('next có mã % lạ vẫn chuyển hướng bình thường', () {
+      // Phòng vệ: route guard đọc next bằng Uri.tryParse, chuỗi lạ không làm
+      // router ném lỗi ("/%zz" hiện được Dart tự mã hoá lại).
+      expect(
+        () => _redirect(_user(['Student']), '/dang-nhap?next=%2F%25zz'),
+        returnsNormally,
+      );
+    });
+
     test('vào trang khách => trang chủ theo vai trò', () {
       expect(_redirect(_user(['Student']), '/dang-nhap'), '/');
       expect(_redirect(_user(['Tutor']), '/dang-ky'), '/gia-su-cua-toi');

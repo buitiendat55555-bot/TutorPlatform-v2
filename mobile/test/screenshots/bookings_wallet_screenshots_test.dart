@@ -39,7 +39,12 @@ Map<String, Object?> _session(
 
 Map<String, Object?> _detail() {
   final week1 = DateTime.utc(2029, 12, 31, 12);
-  return bookingJson(status: 'Confirmed', sessions: 3)
+  // Giờ đặt cố định: ô "Đặt lúc" không đổi theo giờ máy.
+  return bookingJson(
+      status: 'Confirmed',
+      sessions: 3,
+      createdAt: DateTime.utc(2029, 12, 20, 10),
+    )
     ..['studentId'] = testUserId
     ..['totalAmount'] = 1125000.0
     ..['sessions'] = [

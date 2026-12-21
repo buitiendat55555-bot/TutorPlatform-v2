@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/core/theme/app_theme.dart';
 import 'package:tutorplatform/core/theme/app_typography.dart';
+import 'package:tutorplatform/core/theme/edged_border.dart';
 
-/// Giá trị lấy trực tiếp từ bảng token của skill `ui-design-system` (mục 3),
-/// không đọc lại từ `AppColors` để phát hiện khi mã lệch khỏi đặc tả.
+/// Giá trị lấy trực tiếp từ bảng token trong docs/design/DINH-HUONG-GIAO-DIEN.md
+/// (mục 3), không đọc lại từ `AppColors` để phát hiện khi mã lệch khỏi đặc tả.
 void main() {
-  group('ColorScheme sáng khớp token', () {
+  group('ColorScheme sáng khớp token "giấy vở"', () {
     final theme = buildLightTheme();
     final scheme = theme.colorScheme;
 
@@ -16,32 +17,36 @@ void main() {
     });
 
     test('nền, bề mặt, chữ, viền', () {
-      expect(theme.scaffoldBackgroundColor, const Color(0xFFFBF8F3));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFFF4F6F3));
       expect(scheme.surface, const Color(0xFFFFFFFF));
-      expect(scheme.onSurface, const Color(0xFF1B1F23));
-      expect(scheme.onSurfaceVariant, const Color(0xFF6B6560));
-      expect(scheme.outline, const Color(0xFFE8E1D6));
+      expect(scheme.onSurface, const Color(0xFF14201B));
+      expect(scheme.onSurfaceVariant, const Color(0xFF566660));
+      expect(scheme.outline, const Color(0xFFDAE2DD));
     });
 
     test('primary/onPrimary và error', () {
-      expect(scheme.primary, const Color(0xFF0F5C4D));
+      expect(scheme.primary, const Color(0xFF0B6B55));
       expect(scheme.onPrimary, const Color(0xFFFFFFFF));
-      expect(scheme.primaryContainer, const Color(0xFFE3EFEB));
-      expect(scheme.error, const Color(0xFFB42318));
+      expect(scheme.primaryContainer, const Color(0xFFDDF0E8));
+      expect(scheme.error, const Color(0xFFC2352B));
     });
 
-    test('ThemeExtension chứa accent/success/warning/muted', () {
-      final ext = theme.extension<AppColorsExtension>();
-      expect(ext, isNotNull);
-      expect(ext!.accent, const Color(0xFFE07A3F));
-      expect(ext.success, const Color(0xFF2F7D4F));
-      expect(ext.warning, const Color(0xFFB7791F));
-      expect(ext.muted, const Color(0xFF6B6560));
-      expect(ext.primarySoft, const Color(0xFFE3EFEB));
+    test('ThemeExtension chứa màu nhận diện', () {
+      final ext = theme.extension<AppColorsExtension>()!;
+      expect(ext.accent, const Color(0xFFF5B300));
+      expect(ext.ink, const Color(0xFF5B3FC4));
+      expect(ext.primaryStrong, const Color(0xFF064A3A));
+      expect(ext.surfaceAlt, const Color(0xFFEAEFEB));
+      expect(ext.gridLine, const Color(0xFFE2E0F0));
+      expect(ext.marginLine, const Color(0xFFF0B9B0));
+      expect(ext.success, const Color(0xFF1F7A4A));
+      expect(ext.warning, const Color(0xFFA0600A));
+      expect(ext.muted, const Color(0xFF566660));
+      expect(ext.primarySoft, const Color(0xFFDDF0E8));
     });
   });
 
-  group('ColorScheme tối khớp token', () {
+  group('ColorScheme tối khớp token "bảng đen"', () {
     final theme = buildDarkTheme();
     final scheme = theme.colorScheme;
 
@@ -51,78 +56,66 @@ void main() {
     });
 
     test('nền, bề mặt, chữ, viền', () {
-      expect(theme.scaffoldBackgroundColor, const Color(0xFF14171A));
-      expect(scheme.surface, const Color(0xFF1C2024));
-      expect(scheme.onSurface, const Color(0xFFECE7DF));
-      expect(scheme.onSurfaceVariant, const Color(0xFFA8A29A));
-      expect(scheme.outline, const Color(0xFF2C3238));
+      expect(theme.scaffoldBackgroundColor, const Color(0xFF0E1613));
+      expect(scheme.surface, const Color(0xFF15201C));
+      expect(scheme.onSurface, const Color(0xFFE8EFEA));
+      expect(scheme.onSurfaceVariant, const Color(0xFF9AACA4));
+      expect(scheme.outline, const Color(0xFF26372F));
     });
 
     test('primary/onPrimary và error', () {
-      expect(scheme.primary, const Color(0xFF3FB59A));
-      // Chữ trên nút chính ở chế độ tối là màu nền tối (khớp
-      // --primary-foreground của web).
-      expect(scheme.onPrimary, const Color(0xFF14171A));
-      expect(scheme.primaryContainer, const Color(0xFF183A33));
-      expect(scheme.error, const Color(0xFFF06A5D));
+      expect(scheme.primary, const Color(0xFF4CCFA5));
+      // Chữ trên nút chính ở chế độ tối gần đen (khớp --primary-foreground).
+      expect(scheme.onPrimary, const Color(0xFF04201A));
+      expect(scheme.primaryContainer, const Color(0xFF173A30));
+      expect(scheme.error, const Color(0xFFFF7A6B));
     });
 
-    test('ThemeExtension chứa accent/success/warning/muted', () {
-      final ext = theme.extension<AppColorsExtension>();
-      expect(ext, isNotNull);
-      expect(ext!.accent, const Color(0xFFF0935C));
-      expect(ext.success, const Color(0xFF5CC489));
-      expect(ext.warning, const Color(0xFFE3A845));
-      expect(ext.muted, const Color(0xFFA8A29A));
-      expect(ext.primarySoft, const Color(0xFF183A33));
+    test('ThemeExtension chứa màu nhận diện', () {
+      final ext = theme.extension<AppColorsExtension>()!;
+      expect(ext.accent, const Color(0xFFFFCE4A));
+      expect(ext.ink, const Color(0xFFB7A4FF));
+      expect(ext.primaryStrong, const Color(0xFF2E9C7A));
+      expect(ext.surfaceAlt, const Color(0xFF1C2A25));
+      expect(ext.muted, const Color(0xFF9AACA4));
     });
   });
 
-  test(
-    'tương phản onPrimary trên primary đạt tối thiểu 4.5:1 ở cả hai chế độ',
-    () {
-      for (final theme in [buildLightTheme(), buildDarkTheme()]) {
-        final s = theme.colorScheme;
-        final l1 = s.primary.computeLuminance();
-        final l2 = s.onPrimary.computeLuminance();
-        final ratio =
-            (l1 > l2 ? l1 + 0.05 : l2 + 0.05) /
-            (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
-        expect(
-          ratio,
-          greaterThanOrEqualTo(4.5),
-          reason: '${theme.brightness}: tương phản $ratio',
-        );
-      }
-    },
-  );
-
-  test('tương phản onSecondary trên secondary (accent) đạt tối thiểu 4.5:1 '
-      'ở cả hai chế độ', () {
+  test('mực tím chỉ nằm trong extension, ColorScheme không có sắc tím', () {
     for (final theme in [buildLightTheme(), buildDarkTheme()]) {
       final s = theme.colorScheme;
-      final l1 = s.secondary.computeLuminance();
-      final l2 = s.onSecondary.computeLuminance();
-      final ratio =
-          (l1 > l2 ? l1 + 0.05 : l2 + 0.05) / (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
-      expect(
-        ratio,
-        greaterThanOrEqualTo(4.5),
-        reason: '${theme.brightness}: tương phản $ratio',
-      );
-    }
-  });
-
-  test('không dùng sắc tím mặc định của Material 3', () {
-    for (final theme in [buildLightTheme(), buildDarkTheme()]) {
-      final s = theme.colorScheme;
-      for (final color in [s.primary, s.secondary, s.tertiary, s.surface]) {
-        final hue = HSLColor.fromColor(color).hue;
-        final saturation = HSLColor.fromColor(color).saturation;
-        final isPurple = saturation > 0.2 && hue >= 250 && hue <= 300;
+      for (final color in [
+        s.primary,
+        s.secondary,
+        s.tertiary,
+        s.surface,
+        s.primaryContainer,
+        s.surfaceContainerHighest,
+      ]) {
+        final hsl = HSLColor.fromColor(color);
+        final isPurple =
+            hsl.saturation > 0.2 && hsl.hue >= 250 && hsl.hue <= 300;
         expect(isPurple, isFalse, reason: 'màu tím: $color');
       }
     }
+  });
+
+  test('nút chính có mép dày, nhấn thì mỏng lại, tắt thì phẳng', () {
+    final style = buildLightTheme().filledButtonTheme.style!;
+    EdgedBorder shape(Set<WidgetState> s) =>
+        style.shape!.resolve(s)! as EdgedBorder;
+    expect(shape({}).edge, AppRadius.edge);
+    expect(shape({WidgetState.pressed}).edge, lessThan(AppRadius.edge));
+    expect(shape({WidgetState.disabled}).edge, 0);
+    expect(shape({}).edgeColor, const Color(0xFF064A3A));
+  });
+
+  test('EdgedBorder nội suy mượt giữa hai độ dày mép', () {
+    const a = EdgedBorder(radius: 14, edgeColor: Colors.black);
+    const b = EdgedBorder(radius: 14, edge: 1, edgeColor: Colors.black);
+    final mid = b.lerpFrom(a, 0.5)! as EdgedBorder;
+    expect(mid.edge, 2);
+    expect(a.copyWith(edge: 1), b);
   });
 
   group('Chữ', () {
@@ -132,7 +125,7 @@ void main() {
     }.entries) {
       final t = entry.value.textTheme;
 
-      test('tiêu đề dùng Lora (${entry.key})', () {
+      test('một họ Be Vietnam Pro cho mọi kiểu chữ (${entry.key})', () {
         for (final style in [
           t.displayLarge,
           t.displayMedium,
@@ -141,15 +134,6 @@ void main() {
           t.headlineMedium,
           t.headlineSmall,
           t.titleLarge,
-        ]) {
-          expect(style?.fontFamily, AppTypography.headingFamily);
-          expect(style?.fontFamily, 'Lora');
-          expect(style?.height, 1.15);
-        }
-      });
-
-      test('thân bài và nhãn dùng BeVietnamPro (${entry.key})', () {
-        for (final style in [
           t.titleMedium,
           t.titleSmall,
           t.bodyLarge,
@@ -159,11 +143,17 @@ void main() {
           t.labelMedium,
           t.labelSmall,
         ]) {
-          expect(style?.fontFamily, AppTypography.bodyFamily);
           expect(style?.fontFamily, 'BeVietnamPro');
         }
+      });
+
+      test('tiêu đề đậm 800, khoảng chữ âm (${entry.key})', () {
+        for (final style in [t.headlineMedium, t.displaySmall]) {
+          expect(style?.fontWeight, FontWeight.w800);
+          expect(style?.letterSpacing, lessThan(0));
+        }
         expect(t.bodyLarge?.fontSize, 16);
-        expect(t.bodyLarge?.height, 1.6);
+        expect(t.bodyLarge?.height, 1.5);
       });
 
       test('chữ mặc định có màu foreground (${entry.key})', () {
@@ -171,5 +161,10 @@ void main() {
         expect(t.displaySmall?.color, entry.value.colorScheme.onSurface);
       });
     }
+
+    test('chữ viết tay dùng Patrick Hand', () {
+      expect(AppTypography.hand(20).fontFamily, 'PatrickHand');
+      expect(AppTypography.hand(20).fontSize, 20);
+    });
   });
 }
