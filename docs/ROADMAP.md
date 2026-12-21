@@ -151,3 +151,5 @@ Ghi chú **Đợt 21** (2026-12-20, nhánh `feat/lop-hoc-tuong-tac`, sửa video
 - **Test xanh:** Unit 2247, Integration 1151, AiEval 49, mobile 1238, web 696. Báo cáo Word v2 xuất lại với số test mới.
 
 Chi tiết ở `docs/BAO-CAO-DOT-21.md`.
+
+Ghi chú **Deploy cloud 21/12/2026** (deploy tay): đã gộp PR #43 vào `main` (`9542881`), áp 5 migration lên Neon (31), deploy Render + Cloudflare Pages, smoke test cloud 14/14, APK `C:\DoAn\GiaSuViet-cloud.apk`. Whisper và Ollama chỉ chạy bản local; cloud dùng Gemini. Chưa thử trên điện thoại thật, chưa trả tiền thử VNPay. Chi tiết ở `docs/BAO-CAO-DEPLOY-2112.md`.

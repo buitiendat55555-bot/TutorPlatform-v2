@@ -1,6 +1,6 @@
 # Kế hoạch gộp nhánh `feat/lop-hoc-tuong-tac` vào `main`
 
-> Tài liệu chuẩn bị (Đợt 7, 2026-12-05). **Chưa gộp, chưa deploy.** Người gộp làm theo thứ tự dưới đây. Mọi lệnh đụng
+> **Đã gộp và deploy ngày 21/12/2026**, xem `BAO-CAO-DEPLOY-2112.md`. Phần dưới là tài liệu chuẩn bị (Đợt 7, 2026-12-05). Người gộp làm theo thứ tự dưới đây. Mọi lệnh đụng
 > Neon/Render chạy tay bởi chủ dự án, không chạy tự động.
 
 ## 1. Hiện trạng nhánh
