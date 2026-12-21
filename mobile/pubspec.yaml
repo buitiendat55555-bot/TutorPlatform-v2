@@ -11,7 +11,7 @@ dependencies:
   animations: ^3.0.0
   confetti: ^0.8.0
   dio: ^5.11.1
-  file_picker: ^13.3.2
+  file_picker: ^13.6.3
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
   flutter:
