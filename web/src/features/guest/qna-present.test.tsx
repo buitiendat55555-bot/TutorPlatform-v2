@@ -202,7 +202,8 @@ describe('Trang trình chiếu /trinh-chieu/:code', () => {
 
     expect(await screen.findByRole('heading', { name: 'Toán 9 — Vi-ét' })).toBeInTheDocument()
     expect(body).toEqual({ code: '123456', key: PRESENT_KEY })
-    expect(hubUrl).toContain('guest=present-1')
+    // Hub mở trong effect, chạy sau khi tiêu đề đã hiện ⇒ chờ thay vì đọc ngay.
+    await waitFor(() => expect(hubUrl).toContain('guest=present-1'))
     expect(screen.getByTestId('present-code')).toHaveTextContent('123456')
     expect(document.querySelector('svg title')?.textContent).toBe(
       `${window.location.origin}/khach/123456`,
