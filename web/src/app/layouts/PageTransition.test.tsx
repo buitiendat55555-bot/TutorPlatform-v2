@@ -16,8 +16,15 @@ function Nav() {
 
 function setup(reduce = false) {
   const animate = vi.fn(() => ({ cancel: vi.fn() }))
-  Object.defineProperty(HTMLElement.prototype, 'animate', { value: animate, configurable: true, writable: true })
-  vi.stubGlobal('matchMedia', (q: string) => ({ matches: reduce && q.includes('reduce'), media: q }) as MediaQueryList)
+  Object.defineProperty(HTMLElement.prototype, 'animate', {
+    value: animate,
+    configurable: true,
+    writable: true,
+  })
+  vi.stubGlobal(
+    'matchMedia',
+    (q: string) => ({ matches: reduce && q.includes('reduce'), media: q }) as MediaQueryList,
+  )
   const view = render(
     <MemoryRouter initialEntries={['/a']}>
       <Nav />

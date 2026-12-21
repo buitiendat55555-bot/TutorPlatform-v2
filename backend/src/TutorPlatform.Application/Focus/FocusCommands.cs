@@ -95,7 +95,9 @@ public static class FocusStreak
     public static int Count(IEnumerable<DateTimeOffset> completedAt, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(completedAt);
-        var days = completedAt.Select(t => DateOnly.FromDateTime(t.ToOffset(VietnamOffset).DateTime)).ToHashSet();
+        var days = completedAt
+            .Select(t => DateOnly.FromDateTime(t.ToOffset(VietnamOffset).DateTime))
+            .ToHashSet();
         var day = DateOnly.FromDateTime(now.ToOffset(VietnamOffset).DateTime);
         if (!days.Contains(day))
         {

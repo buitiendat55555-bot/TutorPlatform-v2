@@ -24,10 +24,12 @@ public class FocusStreakTests
         FocusStreak.Count([VnAt(11, 21), VnAt(10, 7)], Now).ShouldBe(2);
 
     [Fact]
-    public void LastSessionTwoDaysAgo_Broken() => FocusStreak.Count([VnAt(10, 7), VnAt(9, 7)], Now).ShouldBe(0);
+    public void LastSessionTwoDaysAgo_Broken() =>
+        FocusStreak.Count([VnAt(10, 7), VnAt(9, 7)], Now).ShouldBe(0);
 
     [Fact]
-    public void GapStopsTheStreak() => FocusStreak.Count([VnAt(12, 8), VnAt(11, 8), VnAt(9, 8)], Now).ShouldBe(2);
+    public void GapStopsTheStreak() =>
+        FocusStreak.Count([VnAt(12, 8), VnAt(11, 8), VnAt(9, 8)], Now).ShouldBe(2);
 
     [Fact]
     public void VietnamMidnight_NotUtcMidnight()

@@ -21,8 +21,14 @@ public class MathTextTests
     [InlineData("đạo hàm y phẩy bằng ba x bình phương", "đạo hàm y' bằng ba x²")]
     [InlineData("lực một niu tơn", "lực một Niu-tơn")]
     [InlineData("delta bằng 25 trừ 24", "Δ bằng 25 trừ 24")]
-    [InlineData("phương trình có nghiệm khi đen ta lớn hơn hoặc bằng không.", "phương trình có nghiệm khi Δ ≥ 0.")] // Đợt 21
-    [InlineData("Vậy phương trình có nghiệm khi Δ ≥ không?", "Vậy phương trình có nghiệm khi Δ ≥ 0?")] // lời giảng thật Đợt 21
+    [InlineData(
+        "phương trình có nghiệm khi đen ta lớn hơn hoặc bằng không.",
+        "phương trình có nghiệm khi Δ ≥ 0."
+    )] // Đợt 21
+    [InlineData(
+        "Vậy phương trình có nghiệm khi Δ ≥ không?",
+        "Vậy phương trình có nghiệm khi Δ ≥ 0?"
+    )] // lời giảng thật Đợt 21
     [InlineData("đen ta nhỏ hơn hoặc bằng khong", "Δ ≤ 0")]
     public void Normalize_RewritesSpokenMath(string spoken, string expected) =>
         Assert.Equal(expected, MathTerms.Normalize(spoken));

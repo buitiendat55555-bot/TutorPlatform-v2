@@ -14,7 +14,9 @@ describe('BrandMark', () => {
     expect(svg.getAttribute('width')).toBe('48')
     // Hai trang vở + bóng nói = 3 path tô màu, ba chấm "đang trả lời".
     expect(container.querySelectorAll('circle')).toHaveLength(3)
-    const fills = Array.from(container.querySelectorAll('[fill]')).map((n) => n.getAttribute('fill'))
+    const fills = Array.from(container.querySelectorAll('[fill]')).map((n) =>
+      n.getAttribute('fill'),
+    )
     expect(fills).toContain('var(--brand-sun)')
     expect(fills).toContain('var(--brand-page)')
   })

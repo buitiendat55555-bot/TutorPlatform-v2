@@ -28,7 +28,8 @@ public sealed class GuestBroadcaster(
         For(poll.SessionId)?.GuestPollChanged(poll) ?? Task.CompletedTask;
 
     public Task ScoresChanged(LiveQuizScoresDto scores) =>
-        For(scores.SessionId)?.GuestLiveQuizScoresChanged(GuestLeaderboard.ForGuests(scores)) ?? Task.CompletedTask;
+        For(scores.SessionId)?.GuestLiveQuizScoresChanged(GuestLeaderboard.ForGuests(scores))
+        ?? Task.CompletedTask;
 
     public Task LiveQuizEnded(Guid sessionId, LiveQuizEndedDto ended) =>
         For(sessionId)?.GuestLiveQuizEnded(ended) ?? Task.CompletedTask;

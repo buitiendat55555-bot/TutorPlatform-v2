@@ -244,7 +244,10 @@ public class FocusTests(ApiFactory factory) : DatabaseTest(factory)
     {
         // 23:20 giờ VN: phiên 25 phút xong lúc 23:45, vẫn thuộc "hôm nay" giờ VN (UTC đã sang 16:45).
         var now = Factory.Time.GetUtcNow();
-        var lateEvening = new DateTimeOffset(now.ToOffset(TimeSpan.FromHours(7)).Date, TimeSpan.FromHours(7))
+        var lateEvening = new DateTimeOffset(
+            now.ToOffset(TimeSpan.FromHours(7)).Date,
+            TimeSpan.FromHours(7)
+        )
             .AddDays(1)
             .AddHours(23)
             .AddMinutes(20);

@@ -115,9 +115,7 @@ describe('Hỏi đáp ẩn danh (khách)', () => {
     expect(within(section).getByLabelText('Câu hỏi của bạn')).toHaveValue('')
     expect(within(section).getByText('khách')).toBeInTheDocument()
 
-    await user.click(
-      within(section).getByRole('button', { name: 'Thích câu hỏi: Câu của khách?' }),
-    )
+    await user.click(within(section).getByRole('button', { name: 'Thích câu hỏi: Câu của khách?' }))
     expect(hub.calls('LikeQuestion')[0]?.args).toEqual(['q2', true])
     const liked = await within(section).findByRole('button', {
       name: 'Bỏ thích câu hỏi: Câu của khách?',

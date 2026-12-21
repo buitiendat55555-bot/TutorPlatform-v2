@@ -145,7 +145,9 @@ public sealed class GuestClassroomHub(
         );
         if (state.Poll is { } poll)
         {
-            await classroom.Clients.Group(RealtimeGroups.ClassroomSession(poll.SessionId)).PollChanged(poll);
+            await classroom
+                .Clients.Group(RealtimeGroups.ClassroomSession(poll.SessionId))
+                .PollChanged(poll);
             await guests.PollChanged(poll);
         }
 
@@ -154,7 +156,9 @@ public sealed class GuestClassroomHub(
 
     private async Task BroadcastQnaAsync(QnaDto qna)
     {
-        await classroom.Clients.Group(RealtimeGroups.ClassroomSession(qna.SessionId)).QnaChanged(qna);
+        await classroom
+            .Clients.Group(RealtimeGroups.ClassroomSession(qna.SessionId))
+            .QnaChanged(qna);
         await guests.QnaChanged(qna);
     }
 

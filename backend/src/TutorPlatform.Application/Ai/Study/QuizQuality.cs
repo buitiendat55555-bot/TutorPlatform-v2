@@ -374,7 +374,11 @@ public static partial class QuizQuality
         return fixedText == q.Question ? q : q with { Question = fixedText };
     }
 
-    [GeneratedRegex(@"khi\s+\S{1,8}\s*[=<>≥≤≠]\s*không\s*\?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(
+        @"khi\s+\S{1,8}\s*[=<>≥≤≠]\s*không\s*\?\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+        200
+    )]
     private static partial Regex DanglingWhen();
 
     [GeneratedRegex(@"[=<>≥≤≠]\s*-?\d", RegexOptions.CultureInvariant, 200)]

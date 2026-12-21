@@ -287,10 +287,11 @@ public sealed class GuestInviteStore : IGuestInviteStore
         public List<string> Presenters { get; } = [];
 
         /// <summary>Đợt 19: khoá máy chiếu (chỉ trong bộ nhớ; API khởi động lại ⇒ khoá mới, gia sư mở lại thẻ mời).</summary>
-        public string PresenterKey { get; } = RandomNumberGenerator.GetString(
-            GuestRules.PresenterKeyAlphabet,
-            GuestRules.PresenterKeyLength
-        );
+        public string PresenterKey { get; } =
+            RandomNumberGenerator.GetString(
+                GuestRules.PresenterKeyAlphabet,
+                GuestRules.PresenterKeyLength
+            );
     }
 
     public GuestInviteDto Create(
@@ -389,7 +390,9 @@ public sealed class GuestInviteStore : IGuestInviteStore
             if (
                 !_byCode.TryGetValue(code, out var invite)
                 || !CryptographicOperations.FixedTimeEquals(
-                    Encoding.UTF8.GetBytes(Hash(GuestRules.NormalizePresenterKey(presenterKey) ?? string.Empty)),
+                    Encoding.UTF8.GetBytes(
+                        Hash(GuestRules.NormalizePresenterKey(presenterKey) ?? string.Empty)
+                    ),
                     Encoding.UTF8.GetBytes(Hash(invite.PresenterKey))
                 )
             )
@@ -1000,7 +1003,12 @@ public sealed class PresentGuestInviteCommandHandler(IGuestInviteStore store, Ti
     )
     {
         ArgumentNullException.ThrowIfNull(command);
-        Result<GuestPresenterDto> result = store.Present(command.Code!, command.Key!, time.GetUtcNow()) is { } dto
+        Result<GuestPresenterDto> result = store.Present(
+            command.Code!,
+            command.Key!,
+            time.GetUtcNow()
+        )
+            is { } dto
             ? dto
             : ClassroomErrors.GuestInviteNotFound;
         return ValueTask.FromResult(result);

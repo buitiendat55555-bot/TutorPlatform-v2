@@ -68,7 +68,7 @@ export function GuestQuiz({
         <p className="text-muted-foreground">{t.startsIn}</p>
         <span
           role="timer"
-          className="text-6xl flex size-28 items-center justify-center rounded-full border-4 border-primary bg-primary-soft font-display font-extrabold text-primary tabular-nums"
+          className="flex size-28 items-center justify-center rounded-full border-4 border-primary bg-primary-soft font-display text-6xl font-extrabold text-primary tabular-nums"
         >
           {secondsLeft(phase.msLeft)}
         </span>

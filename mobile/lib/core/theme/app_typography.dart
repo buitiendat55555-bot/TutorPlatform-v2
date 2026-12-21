@@ -51,8 +51,7 @@ abstract final class AppTypography {
       );
 
   /// Chữ viết tay (Patrick Hand). Màu đặt ở nơi dùng (thường là `ink`).
-  static TextStyle hand(double size) =>
-      TextStyle(
+  static TextStyle hand(double size) => TextStyle(
     fontFamily: handFamily,
     fontFamilyFallback: fallback,
     fontSize: size,

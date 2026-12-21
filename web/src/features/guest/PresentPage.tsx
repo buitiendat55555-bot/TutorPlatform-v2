@@ -1,4 +1,9 @@
-import { ArrowsOutIcon, ChartBarHorizontalIcon, ChatCircleTextIcon, TrophyIcon } from '@phosphor-icons/react'
+import {
+  ArrowsOutIcon,
+  ChartBarHorizontalIcon,
+  ChatCircleTextIcon,
+  TrophyIcon,
+} from '@phosphor-icons/react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
@@ -17,7 +22,6 @@ import type { GuestPresenter, LiveQuizLeader } from './types'
 import { useGuestRoom } from './useGuestRoom'
 
 const t = strings.guest.present
-
 
 function Panel({
   icon,
@@ -97,7 +101,9 @@ function Stage({ presenter, onExpired }: { presenter: GuestPresenter; onExpired:
       <header className="flex items-center gap-3 border-b-2 border-margin-line bg-surface px-4 py-3 sm:gap-4 sm:px-8 sm:py-4">
         <BrandMark size={44} />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-2xl sm:text-3xl font-extrabold text-foreground">{title}</h1>
+          <h1 className="truncate font-display text-2xl font-extrabold text-foreground sm:text-3xl">
+            {title}
+          </h1>
           <p className="truncate text-lg text-muted-foreground">
             {format(strings.guest.room.tutor, { name: tutor })}
           </p>
@@ -150,7 +156,7 @@ function Stage({ presenter, onExpired }: { presenter: GuestPresenter; onExpired:
             <p className="text-lg text-muted-foreground">{t.code}</p>
             <p
               data-testid="present-code"
-              className="text-6xl xl:text-7xl font-display font-extrabold tracking-[0.12em] text-foreground tabular-nums"
+              className="font-display text-6xl font-extrabold tracking-[0.12em] text-foreground tabular-nums xl:text-7xl"
             >
               {presenter.code}
             </p>
@@ -165,7 +171,9 @@ function Stage({ presenter, onExpired }: { presenter: GuestPresenter; onExpired:
 
         {showPoll && poll ? (
           <Panel icon={<ChartBarHorizontalIcon size={32} weight="fill" />} title={t.poll}>
-            <p className="text-3xl leading-snug font-semibold break-words text-foreground">{poll.question}</p>
+            <p className="text-3xl leading-snug font-semibold break-words text-foreground">
+              {poll.question}
+            </p>
             <PollBars poll={poll} large />
             <p className="text-xl text-muted-foreground">
               {poll.closed
@@ -256,8 +264,8 @@ export function PresentPage() {
             : !key
               ? t.noKey
               : state === 'notFound'
-              ? t.notFound
-              : strings.errors.network}
+                ? t.notFound
+                : strings.errors.network}
       </p>
       {code && key && state !== 'loading' && (
         <Button size="lg" onClick={renew}>

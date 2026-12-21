@@ -67,7 +67,11 @@ public sealed record FinanceTrendPointDto(
 );
 
 /// <summary>Xu hướng tài chính theo ngày cho trang tổng quan admin.</summary>
-public sealed record FinanceTrendDto(DateOnly From, DateOnly To, IReadOnlyList<FinanceTrendPointDto> Days);
+public sealed record FinanceTrendDto(
+    DateOnly From,
+    DateOnly To,
+    IReadOnlyList<FinanceTrendPointDto> Days
+);
 
 /// <summary>Loại dòng tiền vẽ trên biểu đồ xu hướng.</summary>
 public enum FinanceMovementKind

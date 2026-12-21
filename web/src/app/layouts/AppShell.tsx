@@ -185,7 +185,11 @@ export function AppShell({
           )}
         >
           {/* Màn "dính đáy" (flush: hội thoại) giữ nguyên bố cục chiều cao, không bọc hiệu ứng. */}
-          {flush ? (children ?? <Outlet />) : <PageTransition>{children ?? <Outlet />}</PageTransition>}
+          {flush ? (
+            (children ?? <Outlet />)
+          ) : (
+            <PageTransition>{children ?? <Outlet />}</PageTransition>
+          )}
         </main>
       </div>
 

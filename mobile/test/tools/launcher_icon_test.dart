@@ -32,10 +32,7 @@ void main() {
         theme: buildLightTheme(),
         debugShowCheckedModeBanner: false,
         home: Center(
-          child: RepaintBoundary(
-            key: key,
-            child: const BrandMark(size: 192),
-          ),
+          child: RepaintBoundary(key: key, child: const BrandMark(size: 192)),
         ),
       ),
     );
@@ -46,9 +43,8 @@ void main() {
       for (final MapEntry(key: density, value: px) in _densities.entries) {
         final image = await boundary.toImage(pixelRatio: px / 192);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        File(
-          'android/app/src/main/res/mipmap-$density/ic_launcher.png',
-        ).writeAsBytesSync(bytes!.buffer.asUint8List());
+        File('android/app/src/main/res/mipmap-$density/ic_launcher.png')
+            .writeAsBytesSync(bytes!.buffer.asUint8List());
         image.dispose();
       }
     });

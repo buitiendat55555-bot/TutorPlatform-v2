@@ -56,7 +56,12 @@ public sealed class GuestInvite : Entity
 
     public void Revoke(DateTimeOffset now) => RevokedAt ??= now;
 
-    public GuestInviteGuest AddGuest(Guid guestId, string name, string tokenHash, DateTimeOffset now)
+    public GuestInviteGuest AddGuest(
+        Guid guestId,
+        string name,
+        string tokenHash,
+        DateTimeOffset now
+    )
     {
         var guest = new GuestInviteGuest(guestId, Id, name, tokenHash, now);
         _guests.Add(guest);

@@ -61,7 +61,8 @@ describe('Bình chọn nhanh (khách)', () => {
   it('chọn rồi đổi ý, kết quả cập nhật trực tiếp, bình chọn mới bỏ lựa chọn cũ, đóng thì hết nút', async () => {
     localStorage.setItem('tp.guest.123456', JSON.stringify(joined))
     hub.invokeImpl = (method, ...args) => {
-      if (method === 'Join') return room({ poll: { sessionId: 's1', poll: poll([1, 0, 0]), myVote: null } })
+      if (method === 'Join')
+        return room({ poll: { sessionId: 's1', poll: poll([1, 0, 0]), myVote: null } })
       if (method === 'VotePoll') {
         const i = args[1] as number
         const votes = [1, 0, 0]
@@ -79,18 +80,29 @@ describe('Bình chọn nhanh (khách)', () => {
 
     await user.click(within(section).getByRole('radio', { name: 'Chọn: 2' }))
     await waitFor(() => expect(hub.calls('VotePoll')[0]?.args).toEqual(['p1', 2]))
-    expect(within(section).getByRole('radio', { name: 'Chọn: 2' })).toHaveAttribute('aria-checked', 'true')
+    expect(within(section).getByRole('radio', { name: 'Chọn: 2' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
     expect(within(section).getByLabelText('2: 50%, 1 lượt chọn')).toBeInTheDocument()
 
     // Người khác chọn ⇒ phần trăm đổi ngay; lựa chọn của mình giữ nguyên.
     act(() => hub.emit('GuestPollChanged', poll([1, 0, 3])))
     expect(within(section).getByLabelText('2: 75%, 3 lượt chọn')).toBeInTheDocument()
-    expect(within(section).getByRole('radio', { name: 'Chọn: 2' })).toHaveAttribute('aria-checked', 'true')
+    expect(within(section).getByRole('radio', { name: 'Chọn: 2' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
 
     // Gia sư mở bình chọn mới ⇒ chưa chọn gì.
-    act(() => hub.emit('GuestPollChanged', poll([0, 0, 0], { pollId: 'p2', question: 'Hiểu bài chưa?' })))
+    act(() =>
+      hub.emit('GuestPollChanged', poll([0, 0, 0], { pollId: 'p2', question: 'Hiểu bài chưa?' })),
+    )
     expect(within(section).getByText('Hiểu bài chưa?')).toBeInTheDocument()
-    expect(within(section).getByRole('radio', { name: 'Chọn: 2' })).toHaveAttribute('aria-checked', 'false')
+    expect(within(section).getByRole('radio', { name: 'Chọn: 2' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    )
 
     act(() => hub.emit('GuestPollChanged', poll([0, 2, 0], { pollId: 'p2', closed: true })))
     expect(within(section).getByText('Đã đóng')).toBeInTheDocument()
@@ -131,7 +143,9 @@ describe('Bình chọn trên màn trình chiếu', () => {
   })
 
   it('cột giữa hiện hoạt động mới nhất: bình chọn mở sau kiểm tra nhanh thì thay bảng xếp hạng', async () => {
-    server.use(http.post(apiUrl('/api/classroom/guest/present'), () => HttpResponse.json(presenter)))
+    server.use(
+      http.post(apiUrl('/api/classroom/guest/present'), () => HttpResponse.json(presenter)),
+    )
     hub.invokeImpl = (method) =>
       method === 'Join' ? room({ presenter: true, liveQuiz: quiz(iso(-60_000)) }) : undefined
     renderRoute('/trinh-chieu/123456#k=K7QM2XDP')

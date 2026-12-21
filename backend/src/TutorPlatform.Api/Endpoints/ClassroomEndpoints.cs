@@ -100,7 +100,9 @@ public sealed class ClassroomEndpoints : IEndpointGroup
                             .GuestSessionEnded(new GuestSessionEndedDto(sessionId));
                     }
 
-                    return created.ToHttpResult(dto => Results.Ok(WithJoinUrl(dto, appOptions.Value)));
+                    return created.ToHttpResult(dto =>
+                        Results.Ok(WithJoinUrl(dto, appOptions.Value))
+                    );
                 }
             )
             .WithName("CreateGuestInvite")
@@ -198,7 +200,9 @@ public sealed class ClassroomEndpoints : IEndpointGroup
         app.MapPost(
                 GroupPath + "/guest/present",
                 async (PresentGuestRequest? body, ISender sender, CancellationToken ct) =>
-                    (await sender.Send(new PresentGuestInviteCommand(body?.Code, body?.Key), ct)).ToHttpResult()
+                    (
+                        await sender.Send(new PresentGuestInviteCommand(body?.Code, body?.Key), ct)
+                    ).ToHttpResult()
             )
             .WithTags("Classroom")
             .AllowAnonymous()
@@ -219,7 +223,9 @@ public sealed class ClassroomEndpoints : IEndpointGroup
         dto with
         {
             JoinUrl = app.WebBaseUrl.TrimEnd('/') + dto.JoinPath,
-            PresentUrl = dto.PresentPath is null ? null : app.WebBaseUrl.TrimEnd('/') + dto.PresentPath,
+            PresentUrl = dto.PresentPath is null
+                ? null
+                : app.WebBaseUrl.TrimEnd('/') + dto.PresentPath,
         };
 
     private static void MapLecture(RouteGroupBuilder group)

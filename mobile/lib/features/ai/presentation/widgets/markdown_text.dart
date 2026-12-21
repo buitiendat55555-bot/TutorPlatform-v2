@@ -322,6 +322,7 @@ class MathText extends StatelessWidget {
   });
 
   final String text;
+
   /// Ép chiều cao dòng (vd. chữ nằm đúng dòng kẻ của thẻ ghi nhớ, Đợt 12).
   final StrutStyle? strutStyle;
   final TextStyle? style;

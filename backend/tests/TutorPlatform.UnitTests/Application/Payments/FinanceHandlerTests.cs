@@ -124,37 +124,38 @@ public class FinanceHandlerTests
                 Arg.Any<DateTimeOffset>(),
                 Arg.Any<CancellationToken>()
             )
-            .Returns(
-                [
-                    new FinanceMovement(
-                        new DateTimeOffset(2026, 11, 5, 18, 30, 0, TimeSpan.Zero),
-                        FinanceMovementKind.GatewayInflow,
-                        300_000m
-                    ),
-                    new FinanceMovement(
-                        new DateTimeOffset(2026, 11, 5, 16, 59, 0, TimeSpan.Zero),
-                        FinanceMovementKind.GatewayInflow,
-                        200_000m
-                    ),
-                    new FinanceMovement(
-                        new DateTimeOffset(2026, 11, 6, 2, 0, 0, TimeSpan.Zero),
-                        FinanceMovementKind.PlatformFees,
-                        30_000m
-                    ),
-                    new FinanceMovement(
-                        new DateTimeOffset(2026, 11, 6, 2, 0, 0, TimeSpan.Zero),
-                        FinanceMovementKind.ReleasedToTutors,
-                        270_000m
-                    ),
-                ]
-            );
+            .Returns([
+                new FinanceMovement(
+                    new DateTimeOffset(2026, 11, 5, 18, 30, 0, TimeSpan.Zero),
+                    FinanceMovementKind.GatewayInflow,
+                    300_000m
+                ),
+                new FinanceMovement(
+                    new DateTimeOffset(2026, 11, 5, 16, 59, 0, TimeSpan.Zero),
+                    FinanceMovementKind.GatewayInflow,
+                    200_000m
+                ),
+                new FinanceMovement(
+                    new DateTimeOffset(2026, 11, 6, 2, 0, 0, TimeSpan.Zero),
+                    FinanceMovementKind.PlatformFees,
+                    30_000m
+                ),
+                new FinanceMovement(
+                    new DateTimeOffset(2026, 11, 6, 2, 0, 0, TimeSpan.Zero),
+                    FinanceMovementKind.ReleasedToTutors,
+                    270_000m
+                ),
+            ]);
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 6, 3, 0, 0, TimeSpan.Zero));
 
         var result = await new GetFinanceTrendQueryHandler(
             finance,
             BookingSettings.CreateDefault(),
             time
-        ).Handle(new GetFinanceTrendQuery(new DateOnly(2026, 11, 3), new DateOnly(2026, 11, 7)), Ct);
+        ).Handle(
+            new GetFinanceTrendQuery(new DateOnly(2026, 11, 3), new DateOnly(2026, 11, 7)),
+            Ct
+        );
 
         var days = result.Value.Days;
         days.Select(d => d.Date.Day).ShouldBe([3, 4, 5, 6, 7]);

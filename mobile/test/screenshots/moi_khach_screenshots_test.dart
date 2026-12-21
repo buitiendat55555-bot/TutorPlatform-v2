@@ -36,8 +36,7 @@ void main() {
           'code': '482913',
           'joinPath': '/khach/482913',
           'joinUrl': 'http://192.168.1.5:5173/khach/482913',
-          'presentUrl':
-              'http://192.168.1.5:5173/trinh-chieu/482913#k=K7QM2XDP',
+          'presentUrl': 'http://192.168.1.5:5173/trinh-chieu/482913#k=K7QM2XDP',
           'expiresAt': DateTime.utc(2030, 1, 7, 5, 30).toIso8601String(),
           'maxGuests': 10,
           'guests': ['Cô Lan', 'Thầy Minh', 'Chị Hà'],

@@ -52,7 +52,9 @@ public static class PollRules
             ' ',
             text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
         );
-        return collapsed.Length < min || collapsed.Length > max
+        return
+            collapsed.Length < min
+            || collapsed.Length > max
             || collapsed.Any(c =>
                 char.IsControl(c)
                 || char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.Format
@@ -81,7 +83,12 @@ public sealed record PollStateDto(Guid SessionId, PollDto? Poll, int? MyVote);
 /// <summary>Kho bình chọn (singleton, trong bộ nhớ).</summary>
 public interface IClassroomPollStore
 {
-    PollDto Start(Guid sessionId, string question, IReadOnlyList<string> options, DateTimeOffset now);
+    PollDto Start(
+        Guid sessionId,
+        string question,
+        IReadOnlyList<string> options,
+        DateTimeOffset now
+    );
 
     /// <summary>Chọn (đổi được khi còn mở). Sai id/đã đóng/sai chỉ số ⇒ lỗi tương ứng.</summary>
     PollVoteStatus Vote(Guid sessionId, Guid pollId, Guid voterKey, int index, DateTimeOffset now);
@@ -244,7 +251,11 @@ public sealed class ClassroomPollService(
     TimeProvider time
 )
 {
-    public Result<PollStateDto> Start(QnaActor actor, string? question, IReadOnlyList<string?>? options)
+    public Result<PollStateDto> Start(
+        QnaActor actor,
+        string? question,
+        IReadOnlyList<string?>? options
+    )
     {
         ArgumentNullException.ThrowIfNull(actor);
         if (!actor.IsTutor)
@@ -382,7 +393,8 @@ public sealed class ClosePollCommandHandler(
     }
 }
 
-public sealed record GetPollQuery(Guid SessionId, string ConnectionId) : IQuery<Result<PollStateDto>>;
+public sealed record GetPollQuery(Guid SessionId, string ConnectionId)
+    : IQuery<Result<PollStateDto>>;
 
 public sealed class GetPollQueryHandler(
     ClassroomQnaActorResolver resolver,

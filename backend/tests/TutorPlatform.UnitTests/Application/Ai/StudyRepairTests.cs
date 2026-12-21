@@ -97,16 +97,32 @@ public class StudyRepairTests
         QuizQuestionDto Q(string text, params string[] options) =>
             new(text, options, 0, "Phương trình có nghiệm khi Δ ≥ 0.");
         var quiz = new QuizDto([
-            Q("Phương trình bậc hai x² + 2x + 1 = 0 có nghiệm khi Δ ≥ không?", "Δ ≥ 0", "Δ > 0", "Δ = 0", "Δ < 0"),
-            Q("Phương trình x² − 4 = 0 có nghiệm khi Δ ≥ không?", "Có", "Không", "Chưa biết", "Tuỳ a"),
+            Q(
+                "Phương trình bậc hai x² + 2x + 1 = 0 có nghiệm khi Δ ≥ không?",
+                "Δ ≥ 0",
+                "Δ > 0",
+                "Δ = 0",
+                "Δ < 0"
+            ),
+            Q(
+                "Phương trình x² − 4 = 0 có nghiệm khi Δ ≥ không?",
+                "Có",
+                "Không",
+                "Chưa biết",
+                "Tuỳ a"
+            ),
             Q("Phương trình có nghiệm kép khi nào?", "Δ ≥ 0", "Δ > 0", "Δ = 0", "Δ < 0"),
         ]);
 
         var repaired = StudyRepair.Quiz(quiz);
 
-        repaired.Questions[0].Question.ShouldBe("Phương trình bậc hai x² + 2x + 1 = 0 có nghiệm khi nào?");
+        repaired
+            .Questions[0]
+            .Question.ShouldBe("Phương trình bậc hai x² + 2x + 1 = 0 có nghiệm khi nào?");
         // Lựa chọn không phải điều kiện so sánh: không đoán, giữ nguyên để bước kiểm chặn.
-        repaired.Questions[1].Question.ShouldBe("Phương trình x² − 4 = 0 có nghiệm khi Δ ≥ không?");
+        repaired
+            .Questions[1]
+            .Question.ShouldBe("Phương trình x² − 4 = 0 có nghiệm khi Δ ≥ không?");
         QuizQuality.IsTruncated(repaired.Questions[0].Question).ShouldBeFalse();
         QuizQuality.IsTruncated(repaired.Questions[1].Question).ShouldBeTrue();
     }

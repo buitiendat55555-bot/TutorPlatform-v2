@@ -39,7 +39,11 @@ internal sealed class GuestInviteRepository(AppDbContext db) : IGuestInviteRepos
         await db.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task RevokeAsync(Guid sessionId, DateTimeOffset now, CancellationToken cancellationToken)
+    public async Task RevokeAsync(
+        Guid sessionId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken
+    )
     {
         await RevokeTrackedAsync(sessionId, now, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
@@ -54,7 +58,9 @@ internal sealed class GuestInviteRepository(AppDbContext db) : IGuestInviteRepos
     {
         ArgumentNullException.ThrowIfNull(guest);
         var invite = await db
-            .GuestInvites.Where(i => i.SessionId == sessionId && i.RevokedAt == null && i.ExpiresAt > now)
+            .GuestInvites.Where(i =>
+                i.SessionId == sessionId && i.RevokedAt == null && i.ExpiresAt > now
+            )
             .OrderByDescending(i => i.CreatedAt)
             .FirstOrDefaultAsync(cancellationToken);
         if (invite is null)
@@ -87,12 +93,20 @@ internal sealed class GuestInviteRepository(AppDbContext db) : IGuestInviteRepos
                 i.TutorName,
                 i.ExpiresAt,
                 i.MaxGuests,
-                [.. i.Guests.OrderBy(g => g.JoinedAt).Select(g => new GuestSnapshot(g.Id, g.Name, g.TokenHash))]
+                [
+                    .. i
+                        .Guests.OrderBy(g => g.JoinedAt)
+                        .Select(g => new GuestSnapshot(g.Id, g.Name, g.TokenHash)),
+                ]
             )),
         ];
     }
 
-    private async Task RevokeTrackedAsync(Guid sessionId, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task RevokeTrackedAsync(
+        Guid sessionId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken
+    )
     {
         var active = await db
             .GuestInvites.Where(i => i.SessionId == sessionId && i.RevokedAt == null)
@@ -138,7 +152,10 @@ internal sealed partial class GuestInviteRestorer(
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Nạp lại {Count} lời mời khách còn hạn.")]
+    [LoggerMessage(
+        Level = LogLevel.Information,
+        Message = "Nạp lại {Count} lời mời khách còn hạn."
+    )]
     private partial void LogRestored(int count);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Không nạp được lời mời khách đã lưu.")]

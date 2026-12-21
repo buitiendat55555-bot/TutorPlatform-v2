@@ -22,7 +22,10 @@
   <ItemGroup>
     <EmbeddedResource Include="Email\Templates\*.html" />
     <EmbeddedResource Include="Email\Templates\*.txt" />
-    <EmbeddedResource Include="Persistence\Seeding\Avatars\*.png" LogicalName="DemoAvatars.%(Filename).png" />
+    <EmbeddedResource
+      Include="Persistence\Seeding\Avatars\*.png"
+      LogicalName="DemoAvatars.%(Filename).png"
+    />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TutorPlatform.Application\TutorPlatform.Application.csproj" />

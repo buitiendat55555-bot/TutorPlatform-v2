@@ -53,7 +53,10 @@ public class ClassroomQnaTests
 
         store.Like(Session, fresh, An, true, T0).ShouldBeTrue();
         store.Like(Session, fresh, An, true, T0).ShouldBeTrue();
-        store.Snapshot(Session, T0).Questions.Select(q => (q.Id, q.Likes)).ShouldBe([(fresh, 1), (old, 0)]);
+        store
+            .Snapshot(Session, T0)
+            .Questions.Select(q => (q.Id, q.Likes))
+            .ShouldBe([(fresh, 1), (old, 0)]);
         store.State(Session, An, T0).Liked.ShouldBe([fresh]);
 
         store.Moderate(Session, fresh, QnaModeration.Answered, T0).ShouldBeTrue();

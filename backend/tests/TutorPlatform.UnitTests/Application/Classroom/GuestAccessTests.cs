@@ -205,7 +205,9 @@ public class GuestAccessTests
     {
         invite.PresentPath.ShouldNotBeNull();
         invite.PresentPath.ShouldStartWith($"/trinh-chieu/{invite.Code}#k=");
-        return invite.PresentPath[(invite.PresentPath.IndexOf("#k=", StringComparison.Ordinal) + 3)..];
+        return invite.PresentPath[
+            (invite.PresentPath.IndexOf("#k=", StringComparison.Ordinal) + 3)..
+        ];
     }
 
     [Fact]
@@ -224,7 +226,9 @@ public class GuestAccessTests
         for (var i = 0; i < GuestRules.MaxPresenters + 2; i++)
         {
             store.Present(invite.Code, "", T0).ShouldBeNull();
-            store.Present(invite.Code, key == "AAAAAAAA" ? "BBBBBBBB" : "AAAAAAAA", T0).ShouldBeNull();
+            store
+                .Present(invite.Code, key == "AAAAAAAA" ? "BBBBBBBB" : "AAAAAAAA", T0)
+                .ShouldBeNull();
         }
         store.Authenticate(real, T0)!.Presenter.ShouldBeTrue();
 

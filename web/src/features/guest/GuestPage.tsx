@@ -124,8 +124,22 @@ function JoinForm({
 }
 
 function Room({ joined, onLeave }: { joined: GuestJoined; onLeave: () => void }) {
-  const { status, room, quiz, offsetMs, answer, react, refresh, qna, liked, ask, like, poll, myVote, vote } =
-    useGuestRoom(joined)
+  const {
+    status,
+    room,
+    quiz,
+    offsetMs,
+    answer,
+    react,
+    refresh,
+    qna,
+    liked,
+    ask,
+    like,
+    poll,
+    myVote,
+    vote,
+  } = useGuestRoom(joined)
   const title = room?.title ?? joined.title
   const subtitle = format(t.room.tutor, { name: room?.tutorName ?? joined.tutorName })
 

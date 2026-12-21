@@ -13,22 +13,48 @@ const percent = (votes: number, total: number) => (total ? Math.round((votes / t
  * Kết quả bình chọn dạng thanh ngang (một chuỗi, màu chính): mỗi lựa chọn ghi rõ chữ + phần trăm + số lượt, nên không
  * cần chú giải. Thanh rộng ra mượt khi có phiếu mới (tắt khi giảm chuyển động). Dùng chung cho trang khách và máy chiếu.
  */
-export function PollBars({ poll, myVote, large = false }: { poll: Poll; myVote?: number | null; large?: boolean }) {
+export function PollBars({
+  poll,
+  myVote,
+  large = false,
+}: {
+  poll: Poll
+  myVote?: number | null
+  large?: boolean
+}) {
   return (
     <ul className="flex flex-col gap-3">
       {poll.options.map((o) => {
         const p = percent(o.votes, poll.totalVotes)
         const mine = myVote === o.index
         return (
-          <li key={o.index} aria-label={format(t.option, { text: o.text, percent: p, votes: o.votes })}>
-            <div className={cn('flex items-baseline justify-between gap-3', large ? 'text-2xl' : 'text-base')}>
+          <li
+            key={o.index}
+            aria-label={format(t.option, { text: o.text, percent: p, votes: o.votes })}
+          >
+            <div
+              className={cn(
+                'flex items-baseline justify-between gap-3',
+                large ? 'text-2xl' : 'text-base',
+              )}
+            >
               <span className="flex min-w-0 items-center gap-2 font-semibold break-words text-foreground">
-                {mine && <CheckCircleIcon weight="fill" aria-label={t.mine} className="shrink-0 text-primary" />}
+                {mine && (
+                  <CheckCircleIcon
+                    weight="fill"
+                    aria-label={t.mine}
+                    className="shrink-0 text-primary"
+                  />
+                )}
                 {o.text}
               </span>
-              <span className="shrink-0 font-display font-extrabold text-foreground tabular-nums">{p}%</span>
+              <span className="shrink-0 font-display font-extrabold text-foreground tabular-nums">
+                {p}%
+              </span>
             </div>
-            <div className={cn('mt-1.5 overflow-hidden rounded-full bg-muted', large ? 'h-5' : 'h-3')}>
+            <div
+              className={cn('mt-1.5 overflow-hidden rounded-full bg-muted', large ? 'h-5' : 'h-3')}
+            >
               <div
                 className="h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-out"
                 style={{ width: `${p}%` }}
@@ -54,7 +80,10 @@ export function GuestPoll({
   return (
     <section aria-labelledby="guest-poll-title" className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="guest-poll-title" className="flex items-center gap-2 text-xl font-semibold text-foreground">
+        <h2
+          id="guest-poll-title"
+          className="flex items-center gap-2 text-xl font-semibold text-foreground"
+        >
           <ChartBarHorizontalIcon aria-hidden="true" className="text-primary" />
           {t.title}
         </h2>

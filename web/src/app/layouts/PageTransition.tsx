@@ -3,7 +3,10 @@ import { useLocation } from 'react-router'
 
 /** Giảm chuyển động (hệ điều hành) ⇒ không chạy hiệu ứng. */
 function reducedMotion(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
 }
 
 /**
@@ -11,7 +14,13 @@ function reducedMotion(): boolean {
  * Dùng Web Animations API trên chính khối bọc ⇒ không gắn lại cây con (giữ trạng thái form, cache),
  * đổi `?query` (lọc, phân trang) không chạy lại. Giảm chuyển động hoặc trình duyệt thiếu `animate` ⇒ bỏ qua.
  */
-export function PageTransition({ children, className }: { children: ReactNode; className?: string }) {
+export function PageTransition({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
   const { pathname } = useLocation()
   const ref = useRef<HTMLDivElement>(null)
   const first = useRef(true)

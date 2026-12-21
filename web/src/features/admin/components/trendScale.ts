@@ -1,7 +1,9 @@
 /** 1 250 000 → "1,3 tr"; 45 000 → "45 N". Nhãn trục gọn, giá trị đầy đủ nằm ở tooltip và bảng. */
 export function compactVnd(n: number): string {
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tỷ`
-  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tr`
+  if (n >= 1_000_000_000)
+    return `${(n / 1_000_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tỷ`
+  if (n >= 1_000_000)
+    return `${(n / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tr`
   if (n >= 1_000) return `${Math.round(n / 1_000).toLocaleString('vi-VN')} N`
   return n.toLocaleString('vi-VN')
 }

@@ -115,7 +115,10 @@ public static class DependencyInjection
             QuizBattleSettingsFactory.Create(sp.GetRequiredService<IConfiguration>())
         );
         services.AddHostedService<ClassroomSettingsCheck>();
-        services.AddScoped<TutorPlatform.Application.Classroom.IGuestInviteRepository, GuestInviteRepository>();
+        services.AddScoped<
+            TutorPlatform.Application.Classroom.IGuestInviteRepository,
+            GuestInviteRepository
+        >();
         services.AddHostedService<GuestInviteRestorer>();
         services.AddHostedService<FocusSettingsCheck>();
         services.TryAddSingleton(sp =>

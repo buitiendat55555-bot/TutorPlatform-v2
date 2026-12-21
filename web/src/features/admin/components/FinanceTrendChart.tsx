@@ -32,85 +32,98 @@ function Chart({ data, metric }: { data: FinanceTrend; metric: Metric }) {
   const total = values.reduce((a, b) => a + b, 0)
   const ticks = [0, 1, 2, 3, 4].map((i) => (top / 4) * i)
   const labelEvery = Math.ceil(days.length / 6)
-  const a = active === null ? null : { day: days[active]!, value: values[active]!, x: PAD.left + slot * active + slot / 2 }
+  const a =
+    active === null
+      ? null
+      : { day: days[active]!, value: values[active]!, x: PAD.left + slot * active + slot / 2 }
 
   return (
     // Màn hẹp: giữ bề rộng tối thiểu để chữ trục đọc được, cuộn ngang thay vì co nhỏ.
     <div className="-mx-1 overflow-x-auto px-1">
-    <div className="relative min-w-[560px]">
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label={t.chartLabel(t.metrics[metric], formatVnd(total))}
-        className="h-auto w-full"
-        onMouseLeave={() => setActive(null)}
-      >
-        {ticks.map((v) => (
-          <g key={v}>
-            <line
-              x1={PAD.left}
-              x2={W - PAD.right}
-              y1={y(v)}
-              y2={y(v)}
-              className={v === 0 ? 'stroke-muted-foreground/60' : 'stroke-border'}
-              strokeWidth={1}
-            />
-            <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground text-[11px] tabular-nums">
-              {compactVnd(v)}
-            </text>
-          </g>
-        ))}
-        {days.map((d, i) => {
-          const v = values[i]!
-          const h = Math.max(0, y(0) - y(v))
-          const x = PAD.left + slot * i + (slot - barW) / 2
-          return (
-            <g key={d.date}>
-              {v > 0 && (
-                <path
-                  // Cột bo 4px ở đầu, chân vuông bám trục.
-                  d={roundedTop(x, y(v), barW, h, Math.min(4, barW / 2, h))}
-                  className={cn(
-                    'fill-primary origin-bottom transition-opacity duration-150 motion-safe:animate-[bar-grow_480ms_cubic-bezier(0.2,0,0,1)_both]',
-                    active !== null && active !== i && 'opacity-45',
-                  )}
-                  style={{ animationDelay: `${i * 12}ms`, transformBox: 'fill-box' }}
-                />
-              )}
-              {i % labelEvery === 0 && (
-                <text x={PAD.left + slot * i + slot / 2} y={H - 8} textAnchor="middle" className="fill-muted-foreground text-[11px]">
-                  {`${d.date.slice(8, 10)}/${d.date.slice(5, 7)}`}
-                </text>
-              )}
-              {/* Vùng chạm cao hết khung, rộng hết khe: dễ trỏ hơn chính cột. */}
-              <rect
-                x={PAD.left + slot * i}
-                y={PAD.top}
-                width={slot}
-                height={plotH}
-                fill="transparent"
-                onMouseEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                onBlur={() => setActive(null)}
-                tabIndex={0}
-                aria-label={`${formatShortDay(d.date)}: ${formatVnd(v)}`}
-                className="outline-none focus-visible:stroke-ring focus-visible:stroke-2"
-              />
-            </g>
-          )
-        })}
-      </svg>
-      {a && (
-        <div
-          role="status"
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-md border border-border bg-surface px-3 py-2 text-sm shadow-md"
-          style={{ left: `${(a.x / W) * 100}%` }}
+      <div className="relative min-w-[560px]">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={t.chartLabel(t.metrics[metric], formatVnd(total))}
+          className="h-auto w-full"
+          onMouseLeave={() => setActive(null)}
         >
-          <div className="text-xs text-muted-foreground">{formatShortDay(a.day.date)}</div>
-          <div className="font-semibold text-foreground tabular-nums">{formatVnd(a.value)}</div>
-        </div>
-      )}
-    </div>
+          {ticks.map((v) => (
+            <g key={v}>
+              <line
+                x1={PAD.left}
+                x2={W - PAD.right}
+                y1={y(v)}
+                y2={y(v)}
+                className={v === 0 ? 'stroke-muted-foreground/60' : 'stroke-border'}
+                strokeWidth={1}
+              />
+              <text
+                x={PAD.left - 8}
+                y={y(v) + 4}
+                textAnchor="end"
+                className="fill-muted-foreground text-[11px] tabular-nums"
+              >
+                {compactVnd(v)}
+              </text>
+            </g>
+          ))}
+          {days.map((d, i) => {
+            const v = values[i]!
+            const h = Math.max(0, y(0) - y(v))
+            const x = PAD.left + slot * i + (slot - barW) / 2
+            return (
+              <g key={d.date}>
+                {v > 0 && (
+                  <path
+                    // Cột bo 4px ở đầu, chân vuông bám trục.
+                    d={roundedTop(x, y(v), barW, h, Math.min(4, barW / 2, h))}
+                    className={cn(
+                      'origin-bottom fill-primary transition-opacity duration-150 motion-safe:animate-[bar-grow_480ms_cubic-bezier(0.2,0,0,1)_both]',
+                      active !== null && active !== i && 'opacity-45',
+                    )}
+                    style={{ animationDelay: `${i * 12}ms`, transformBox: 'fill-box' }}
+                  />
+                )}
+                {i % labelEvery === 0 && (
+                  <text
+                    x={PAD.left + slot * i + slot / 2}
+                    y={H - 8}
+                    textAnchor="middle"
+                    className="fill-muted-foreground text-[11px]"
+                  >
+                    {`${d.date.slice(8, 10)}/${d.date.slice(5, 7)}`}
+                  </text>
+                )}
+                {/* Vùng chạm cao hết khung, rộng hết khe: dễ trỏ hơn chính cột. */}
+                <rect
+                  x={PAD.left + slot * i}
+                  y={PAD.top}
+                  width={slot}
+                  height={plotH}
+                  fill="transparent"
+                  onMouseEnter={() => setActive(i)}
+                  onFocus={() => setActive(i)}
+                  onBlur={() => setActive(null)}
+                  tabIndex={0}
+                  aria-label={`${formatShortDay(d.date)}: ${formatVnd(v)}`}
+                  className="outline-none focus-visible:stroke-ring focus-visible:stroke-2"
+                />
+              </g>
+            )
+          })}
+        </svg>
+        {a && (
+          <div
+            role="status"
+            className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-md border border-border bg-surface px-3 py-2 text-sm shadow-md"
+            style={{ left: `${(a.x / W) * 100}%` }}
+          >
+            <div className="text-xs text-muted-foreground">{formatShortDay(a.day.date)}</div>
+            <div className="font-semibold text-foreground tabular-nums">{formatVnd(a.value)}</div>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -131,7 +144,10 @@ export function FinanceTrendChart() {
   const total = values.reduce((a, b) => a + b, 0)
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4 sm:p-5">
+    <section
+      aria-labelledby={titleId}
+      className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4 sm:p-5"
+    >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 id={titleId} className="text-xl font-semibold text-foreground">
@@ -144,7 +160,11 @@ export function FinanceTrendChart() {
             </span>
           </p>
         </div>
-        <div role="radiogroup" aria-label={t.metricLabel} className="grid w-full grid-cols-3 gap-1 rounded-full border border-border p-1 sm:w-auto">
+        <div
+          role="radiogroup"
+          aria-label={t.metricLabel}
+          className="grid w-full grid-cols-3 gap-1 rounded-full border border-border p-1 sm:w-auto"
+        >
           {METRICS.map((m) => (
             <button
               key={m}
@@ -153,8 +173,10 @@ export function FinanceTrendChart() {
               aria-checked={metric === m}
               onClick={() => setMetric(m)}
               className={cn(
-                'min-h-9 rounded-full px-2 text-xs font-medium whitespace-nowrap sm:px-3 sm:text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                metric === m ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+                'min-h-9 rounded-full px-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-3 sm:text-sm',
+                metric === m
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
             >
               {t.metrics[m]}
@@ -196,7 +218,9 @@ export function FinanceTrendChart() {
                   {trend.data.days.map((d, i) => (
                     <tr key={d.date} className="border-b border-border last:border-b-0">
                       <td className="px-3 py-1.5">{formatShortDay(d.date)}</td>
-                      <td className="px-3 py-1.5 text-right tabular-nums">{formatVnd(values[i])}</td>
+                      <td className="px-3 py-1.5 text-right tabular-nums">
+                        {formatVnd(values[i])}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

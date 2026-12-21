@@ -22,8 +22,14 @@ export function BrandMark({ size = 32, className }: { size?: number; className?:
     >
       <rect width="48" height="48" rx="12" fill="var(--brand-edge)" />
       <rect width="48" height="45" rx="12" fill="var(--brand-bg)" />
-      <path d="M23.2 26C19.5 23.6 14 23.2 9 24.4V38.4C14 37.2 19.5 37.6 23.2 40Z" fill="var(--brand-page)" />
-      <path d="M24.8 26C28.5 23.6 34 23.2 39 24.4V38.4C34 37.2 28.5 37.6 24.8 40Z" fill="var(--brand-page)" />
+      <path
+        d="M23.2 26C19.5 23.6 14 23.2 9 24.4V38.4C14 37.2 19.5 37.6 23.2 40Z"
+        fill="var(--brand-page)"
+      />
+      <path
+        d="M24.8 26C28.5 23.6 34 23.2 39 24.4V38.4C34 37.2 28.5 37.6 24.8 40Z"
+        fill="var(--brand-page)"
+      />
       <path
         d="M12 29.2C15.2 28.6 18.6 28.9 21 30.2M12 33.4C15.2 32.8 18.6 33.1 21 34.4M36 29.2C32.8 28.6 29.4 28.9 27 30.2M36 33.4C32.8 32.8 29.4 33.1 27 34.4"
         fill="none"

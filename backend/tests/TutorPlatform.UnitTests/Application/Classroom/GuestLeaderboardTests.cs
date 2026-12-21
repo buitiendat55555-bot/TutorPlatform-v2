@@ -39,7 +39,10 @@ public class GuestLeaderboardTests
         masked.Leaderboard[1].ShouldBe(scores.Leaderboard[1]);
         masked.AnsweredCounts.ShouldBe(scores.AnsweredCounts);
         // Cùng lượt kiểm tra ⇒ cùng bí danh (web dùng làm khoá dòng); lượt khác ⇒ bí danh khác.
-        GuestLeaderboard.ForGuests(scores).Leaderboard[0].UserId.ShouldBe(masked.Leaderboard[0].UserId);
+        GuestLeaderboard
+            .ForGuests(scores)
+            .Leaderboard[0]
+            .UserId.ShouldBe(masked.Leaderboard[0].UserId);
         GuestLeaderboard
             .ForGuests(scores with { QuizId = Guid.NewGuid() })
             .Leaderboard[0]

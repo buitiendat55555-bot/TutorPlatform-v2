@@ -40,7 +40,12 @@ export function QnaItem({
         >
           {question.text}
         </p>
-        <p className={cn('mt-1 flex flex-wrap gap-2 text-muted-foreground', large ? 'text-base' : 'text-xs')}>
+        <p
+          className={cn(
+            'mt-1 flex flex-wrap gap-2 text-muted-foreground',
+            large ? 'text-base' : 'text-xs',
+          )}
+        >
           {question.answered && (
             <span className="inline-flex items-center gap-1 font-semibold text-success">
               <CheckCircleIcon aria-hidden="true" weight="fill" />

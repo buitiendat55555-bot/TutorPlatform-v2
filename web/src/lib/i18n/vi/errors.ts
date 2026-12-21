@@ -261,8 +261,7 @@ export const errors = {
     'classroom.guest_unauthorized': 'Phiên khách đã hết hạn. Quét lại mã QR để vào lớp.',
     'classroom.guest_reaction_not_allowed': 'Khách chỉ thả được "Đã hiểu" hoặc "Chậm lại".',
     'classroom.guest_tutor_only': 'Chỉ gia sư của buổi học mới mời được khách.',
-    'classroom.qna_question_invalid':
-      'Câu hỏi cần 3–200 ký tự và không chứa từ ngữ không phù hợp.',
+    'classroom.qna_question_invalid': 'Câu hỏi cần 3–200 ký tự và không chứa từ ngữ không phù hợp.',
     'classroom.qna_too_fast': 'Đợi vài giây rồi gửi câu hỏi tiếp nhé.',
     'classroom.qna_full': 'Buổi học đã đủ 100 câu hỏi.',
     'classroom.qna_question_not_found': 'Không tìm thấy câu hỏi.',

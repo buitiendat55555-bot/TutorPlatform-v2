@@ -157,7 +157,15 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         await Factory.SeedReferenceDataAsync();
         // Đồng hồ giả chỉ chạy tới: tiến tới 23:52 giờ Việt Nam kế tiếp (16:52Z).
         var current = Factory.Time.GetUtcNow();
-        var target = new DateTimeOffset(current.Year, current.Month, current.Day, 16, 52, 0, TimeSpan.Zero);
+        var target = new DateTimeOffset(
+            current.Year,
+            current.Month,
+            current.Day,
+            16,
+            52,
+            0,
+            TimeSpan.Zero
+        );
         if (target <= current)
         {
             target = target.AddDays(1);
@@ -188,8 +196,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         session.StartsAt.ShouldBe(exact);
         session.EndsAt.ShouldBe(exact.AddMinutes(60));
         // 23:57 → 00:57 hôm sau: vắt qua nửa đêm.
-        TimeZoneInfo.ConvertTime(session.EndsAt, zone).Date
-            .ShouldBe(TimeZoneInfo.ConvertTime(session.StartsAt, zone).Date.AddDays(1));
+        TimeZoneInfo
+            .ConvertTime(session.EndsAt, zone)
+            .Date.ShouldBe(TimeZoneInfo.ConvertTime(session.StartsAt, zone).Date.AddDays(1));
     }
 
     [Fact]
@@ -399,7 +408,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         var completed = bookings.Where(b => b.Status == BookingStatus.Completed).ToList();
         // 6 lịch đã học xong + đã giải ngân, 1 lịch hôm qua đang bị khiếu nại (cũng đã hoàn thành).
         completed.Count.ShouldBe(
-            SeedData.Bookings.Count(b => b.Outcome is DemoBookingOutcome.Completed or DemoBookingOutcome.Disputed)
+            SeedData.Bookings.Count(b =>
+                b.Outcome is DemoBookingOutcome.Completed or DemoBookingOutcome.Disputed
+            )
         );
         completed
             .SelectMany(b => b.Sessions)
@@ -550,7 +561,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         first.Deposits.ShouldBe(paidBookings);
         // Lịch hoàn thành: Lan 3 buổi, Quân 1 buổi, Hương/Duyên/Khoa mỗi người 1 buổi.
         first.Releases.ShouldBe(
-            SeedData.Bookings.Where(b => b.Outcome == DemoBookingOutcome.Completed).Sum(b => b.Weeks)
+            SeedData
+                .Bookings.Where(b => b.Outcome == DemoBookingOutcome.Completed)
+                .Sum(b => b.Weeks)
         );
         first.OpenDisputes.ShouldBe(1);
         first.RequestedWithdrawals.ShouldBe(1);
@@ -621,7 +634,9 @@ public class SeedingTests(ApiFactory factory) : DatabaseTest(factory)
         // đã giải ngân (đã đọc) + 3 buổi hoàn thành mới (đã đọc) + 2 thông báo của buổi sắp diễn ra (đã đọc, nếu không bị bỏ qua) + 1 khiếu nại đang mở (chưa đọc) + 1 tin nhắn gia sư chưa đọc.
         // Đợt 8: + 1 thông báo "đã có tóm tắt" của buổi Toán đã xong (chưa đọc).
         // Đợt 18: + 1 thông báo giải ngân (đã đọc) cho mỗi buổi lịch sử.
-        first.Notifications.ShouldBe(17 + (2 * (1 - SoonSkipped())) + SeedData.HistoryBookings.Count);
+        first.Notifications.ShouldBe(
+            17 + (2 * (1 - SoonSkipped())) + SeedData.HistoryBookings.Count
+        );
         first.Unread.ShouldBe(6);
 
         await using (var scope = Factory.CreateScope())

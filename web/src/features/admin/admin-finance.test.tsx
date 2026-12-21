@@ -202,7 +202,9 @@ describe('FinanceTrendChart (trang tổng quan)', () => {
     useHome(trend(values))
     renderRoute('/quan-tri')
 
-    const chart = await screen.findByRole('img', { name: /Tiền vào cổng theo ngày, cộng 2\.000\.000/ })
+    const chart = await screen.findByRole('img', {
+      name: /Tiền vào cổng theo ngày, cộng 2\.000\.000/,
+    })
     const region = screen.getByRole('region', { name: 'Dòng tiền 30 ngày' })
     expect(within(region).getByText('2.000.000 ₫')).toBeInTheDocument()
 
