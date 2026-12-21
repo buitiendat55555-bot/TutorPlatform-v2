@@ -202,7 +202,7 @@ describe('FinanceTrendChart (trang tổng quan)', () => {
     useHome(trend(values))
     renderRoute('/quan-tri')
 
-    const chart = await screen.findByRole('img', {
+    const chart = await screen.findByRole('group', {
       name: /Tiền vào cổng theo ngày, cộng 2\.000\.000/,
     })
     const region = screen.getByRole('region', { name: 'Dòng tiền 30 ngày' })
@@ -215,7 +215,7 @@ describe('FinanceTrendChart (trang tổng quan)', () => {
 
     await user.click(within(region).getByRole('radio', { name: 'Phí nền tảng' }))
     expect(
-      await within(region).findByRole('img', { name: /Phí nền tảng theo ngày, cộng 30\.000/ }),
+      await within(region).findByRole('group', { name: /Phí nền tảng theo ngày, cộng 30\.000/ }),
     ).toBeInTheDocument()
 
     await user.click(within(region).getByRole('button', { name: 'Xem dạng bảng' }))
@@ -223,11 +223,25 @@ describe('FinanceTrendChart (trang tổng quan)', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(31)
   })
 
+  it('mỗi cột có role + nhãn đọc được và Tab tới được (axe aria-prohibited-attr)', async () => {
+    const values: [number, number, number][] = []
+    values[10] = [1_500_000, 270_000, 30_000]
+    useHome(trend(values))
+    renderRoute('/quan-tri')
+
+    const chart = await screen.findByRole('group', { name: /Tiền vào cổng theo ngày/ })
+    const bars = within(chart).getAllByRole('img', { name: /₫/ })
+    expect(bars).toHaveLength(30)
+    for (const bar of bars) expect(bar).toHaveAttribute('tabindex', '0')
+    // Không còn phần tử nào có nhãn mà thiếu role.
+    expect(chart.querySelectorAll('[aria-label]:not([role])')).toHaveLength(0)
+  })
+
   it('30 ngày không có giao dịch → lời nhắn rỗng, không vẽ biểu đồ', async () => {
     useHome(trend())
     renderRoute('/quan-tri')
     expect(await screen.findByText('Chưa có giao dịch trong 30 ngày gần nhất.')).toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: /theo ngày/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: /theo ngày/ })).not.toBeInTheDocument()
   })
 })
 

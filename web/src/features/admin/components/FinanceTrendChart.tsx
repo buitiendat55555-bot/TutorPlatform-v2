@@ -43,7 +43,8 @@ function Chart({ data, metric }: { data: FinanceTrend; metric: Metric }) {
       <div className="relative min-w-[560px]">
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          role="img"
+          // group (không phải img): img ẩn phần tử con khỏi trình đọc màn hình, mà từng cột cần đọc được.
+          role="group"
           aria-label={t.chartLabel(t.metrics[metric], formatVnd(total))}
           className="h-auto w-full"
           onMouseLeave={() => setActive(null)}
@@ -97,6 +98,7 @@ function Chart({ data, metric }: { data: FinanceTrend; metric: Metric }) {
                 )}
                 {/* Vùng chạm cao hết khung, rộng hết khe: dễ trỏ hơn chính cột. */}
                 <rect
+                  role="img"
                   x={PAD.left + slot * i}
                   y={PAD.top}
                   width={slot}
