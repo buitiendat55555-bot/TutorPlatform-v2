@@ -82,7 +82,7 @@ Phân loại chức năng theo MoSCoW lấy từ `docs/YEU-CAU.md`:
 ## 1.4. Phương pháp thực hiện
 
 - **Phát triển theo giai đoạn và theo đợt.** Có 9 giai đoạn nền tảng (GĐ 0–8, `docs/ROADMAP.md`). Sau đó là 22 đợt cải tiến (Đợt 0–21), theo góp ý của giảng viên, đã gộp vào nhánh `main` ngày 21/12/2026. Mỗi đợt có tiêu chí xong và ghi lại trung thực cả phần chưa đạt (tóm tắt trong `docs/ROADMAP.md`).
-- **Ghi quyết định kiến trúc.** 29 ADR trong `docs/adr/`, mỗi bản nêu bối cảnh, quyết định và hệ quả.
+- **Ghi quyết định kiến trúc.** 30 ADR trong `docs/adr/`, mỗi bản nêu bối cảnh, quyết định và hệ quả.
 - **Kiểm thử đi kèm tính năng.** Handler có unit test. Endpoint có integration test chạy trên PostgreSQL thật (Testcontainers). Màn hình quan trọng có widget test và ảnh golden. Mỗi lỗi sửa đều có test tái hiện.
 - **Đo lường thay vì ước đoán.** Chất lượng AI đo bằng bộ đánh giá `ai/eval` chạy trên Ollama thật. Độ trễ token đầu tiên đo bằng script. Hiệu năng API đo bằng k6. Báo cáo chỉ trích các số đã đo và ghi rõ cấu hình máy đo.
 - **Rà soát độc lập.** Cuối mỗi giai đoạn hoặc đợt lớn có rà soát mã và rà soát bảo mật theo OWASP (Open Worldwide Application Security Project) Top 10 (`docs/KIEM-TRA-TOAN-BO.md`).

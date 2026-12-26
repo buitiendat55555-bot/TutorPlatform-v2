@@ -76,7 +76,7 @@ Gia sư bấm "Mời khách (mã QR)" trong lớp. Người xem (ví dụ thành
 
 ### 4.2.5. Cảnh báo học viên treo máy
 
-Theo yêu cầu của giảng viên hướng dẫn, ngày 25/12/2026 nhóm bổ sung tính năng cảnh báo khi học viên vào lớp nhưng không thật sự theo dõi buổi học. Gia sư mở "Công cụ lớp", chọn "Nhắc treo máy" và bật riêng từng mục:
+Theo yêu cầu của giảng viên hướng dẫn, ngày 25/12/2026 nhóm bổ sung tính năng cảnh báo khi học viên vào lớp nhưng không thật sự theo dõi buổi học (ADR 0030). Gia sư mở "Công cụ lớp", chọn "Nhắc treo máy" và bật riêng từng mục:
 
 - **Không có mặt trước camera**: cảnh báo khi không thấy khuôn mặt học viên liên tục quá số phút gia sư đặt (1–60 phút, gợi ý sẵn 15 phút), kể cả khi học viên tắt camera.
 - **Không chạm vào màn hình**: cảnh báo khi học viên không thao tác quá số phút gia sư đặt (gợi ý sẵn 10 phút).
@@ -90,7 +90,7 @@ Theo yêu cầu của giảng viên hướng dẫn, ngày 25/12/2026 nhóm bổ 
 
 Học viên luôn biết gia sư đang bật mục nào và được nhắc trước tối đa một phút với hai mục đầu; giờ giải lao không tính. Khuôn mặt được nhận diện ngay trên máy học viên bằng thư viện ML Kit của Google; ứng dụng không gửi và không lưu ảnh, chỉ báo kết quả cho gia sư. Thư viện này có gửi số liệu sử dụng, không kèm ảnh, về Google.
 
-Lần chạy test sau khi thêm tính năng đều đạt: Unit 2295, Integration 1157, mobile 1262. Tính năng cũng đã được chạy thử với đủ thời gian thật (15 phút, 5 phút và 10 giây) trên bản ứng dụng chạy trong trình duyệt, nối với backend thật và dùng đoạn quay sẵn thay cho camera; cả ba cảnh báo đều hiện đúng. Phần còn hạn chế nêu ở mục 4.7.
+Lần chạy test ngày 25/12/2026 trên bản phát triển ở máy của nhóm đều đạt: Unit 2295, Integration 1157, mobile 1262. Bản này có thêm một số sửa đổi chưa đưa lên GitHub, nên mã nguồn trên GitHub có ít test hơn (Unit 2266, đều đạt). Tính năng cũng đã được chạy thử với đủ thời gian thật (15 phút, 5 phút và 10 giây) trên bản ứng dụng chạy trong trình duyệt, nối với backend thật và dùng đoạn quay sẵn thay cho camera; cả ba cảnh báo đều hiện đúng. Phần còn hạn chế nêu ở mục 4.7.
 
 ## 4.3. Kiểm thử phần mềm
 
