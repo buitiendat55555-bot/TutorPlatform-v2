@@ -14,6 +14,7 @@ import {
   AlignmentType,
   BorderStyle,
   Document,
+  ExternalHyperlink,
   Footer,
   HeadingLevel,
   ImageRun,
@@ -168,7 +169,7 @@ const diagramCaptions = {
     ["so-do-3-2b.png", "Sơ đồ thực thể – liên kết (rút gọn): sổ cái của ví escrow"],
   ],
   "3-3": [["so-do-3-3.png", "Kiến trúc tổng thể của hệ thống", 470]],
-  "3-4": [["so-do-3-4.png", "Sơ đồ tuần tự: lớp học (lời giảng, “Em chưa hiểu”, giải lao, kiểm tra nhanh)", 590]],
+  "3-4": [["so-do-3-4.png", "Sơ đồ tuần tự: lớp học (lời giảng, “Em chưa hiểu”, kiểm tra nhanh)", 590]],
   "3-5": [["so-do-3-5.png", "Sơ đồ tuần tự: hỏi trợ giảng có RAG và gợi ý bài tập có máy kiểm"]],
 };
 
@@ -218,7 +219,9 @@ function inlineRuns(tokens, style = {}) {
         runs.push(new TextRun({ text: decode(t.text), ...style, font: MONO, size: style.size ? style.size - 2 : 22 }));
         break;
       case "link":
-        runs.push(...inlineRuns(t.tokens, style));
+        // Địa chỉ web bấm được trong Word và PDF.
+        if (/^https?:\/\//.test(t.href ?? "")) runs.push(new ExternalHyperlink({ link: t.href, children: inlineRuns(t.tokens, style) }));
+        else runs.push(...inlineRuns(t.tokens, style));
         break;
       case "br":
         runs.push(new TextRun({ break: 1 }));
@@ -335,6 +338,19 @@ function screenshotGrid(items) {
   });
 }
 
+function singleImage(path) {
+  const img = readImage(path);
+  const scale = Math.min(590 / img.width, 520 / img.height);
+  return new Paragraph({
+    alignment: AlignmentType.CENTER,
+    keepNext: true,
+    spacing: { before: 120, after: 60 },
+    children: [
+      new ImageRun({ type: "png", data: img.data, transformation: { width: Math.round(img.width * scale), height: Math.round(img.height * scale) } }),
+    ],
+  });
+}
+
 const cellText = (cell) => cell.text.replace(/[*`]/g, "");
 
 /** Bảng dữ liệu: độ rộng cột theo độ dài chữ, hàng đầu in đậm nền xám, cỡ chữ 12. */
@@ -348,7 +364,19 @@ function dataTable(token) {
   }
   const weights = lens.map((l) => Math.max(8, l));
   const sum = weights.reduce((a, b) => a + b, 0);
-  const widths = weights.map((w) => Math.floor((w / sum) * TEXT_WIDTH));
+  // Mỗi cột ít nhất đủ chỗ cho từ dài nhất (cỡ 12), để "Preply" hay "Integration" không bị cắt giữa từ.
+  const minW = lens.map((_, i) =>
+    Math.max(
+      ...[token.header, ...token.rows].map((row) =>
+        Math.max(...cellText(row[i]).split(/[\s/]+/).map((x) => Math.min(17, x.length) * (row[i].text.includes("`") ? 145 : 130) + 200)),
+      ),
+    ),
+  );
+  let widths = weights.map((w, i) => Math.max(minW[i], Math.floor((w / sum) * TEXT_WIDTH)));
+  const slack = widths.map((w, i) => w - minW[i]);
+  const over = widths.reduce((a, b) => a + b, 0) - TEXT_WIDTH;
+  const totalSlack = slack.reduce((a, b) => a + b, 0);
+  if (over > 0 && totalSlack > 0) widths = widths.map((w, i) => Math.floor(w - (slack[i] / totalSlack) * Math.min(over, totalSlack)));
   widths[cols - 1] += TEXT_WIDTH - widths.reduce((a, b) => a + b, 0);
   const border = { style: BorderStyle.SINGLE, size: 4, color: "000000" };
   const borders = { top: border, bottom: border, left: border, right: border };
@@ -517,7 +545,8 @@ function convert(md, { chapter, tables, appendix = false }) {
           const capText = capTok?.type === "blockquote" ? (capTok.tokens.find((t) => t.type === "paragraph")?.text ?? "") : "";
           const capShort = capText.replace(/^Hình (?:\d+|[A-Z])\.\d+\.\s*/, "").split(/\.\s/)[0].replace(/`/g, "");
           refer([nextLabel("Hình")], "Hình", capShort || items.map(([, l]) => l).join(", "));
-          pendingGrid = screenshotGrid(items);
+          // Một ảnh thì dùng đoạn văn thường (không phải bảng) để ảnh luôn đi liền với tên hình.
+          pendingGrid = items.length === 1 ? singleImage(items[0][0]) : screenshotGrid(items);
           out.push(pendingGrid);
         } else {
           const caption = tables[tableIdx++];
@@ -532,7 +561,10 @@ function convert(md, { chapter, tables, appendix = false }) {
         const first = inner[0];
         const capMatch = first?.type === "paragraph" && first.text.match(/^Hình (?:\d+|[A-Z])\.\d+\.\s*(.*)$/s);
         if (pendingGrid && capMatch) {
-          out.push(figureCaption(capMatch[1]));
+          // Tên hình chỉ lấy câu đầu (danh mục hình gọn), phần giải thích để thành đoạn văn dưới hình.
+          const [, name, note] = capMatch[1].replace(/`/g, "").match(/^(.*?)(?:\.\s+(?=\p{Lu})(.*))?$/su);
+          out.push(figureCaption(name.replace(/\.\s*$/, "")));
+          if (note) out.push(bodyParagraph(textRuns(markCanDien(note))));
           for (const t of inner.slice(1)) {
             if (t.type === "list") out.push(...listParagraphs(t));
             else out.push(bodyParagraph(inlineRuns(markTokens(t.tokens))));
@@ -721,17 +753,19 @@ const rightLine = (text, o = {}) =>
 
 /** Ba ô ký tên ngang hàng: chừa khoảng trống để ký, họ tên ở dưới. */
 function signatureTable(names) {
-  const w = Math.floor(TEXT_WIDTH / names.length);
+  // Cột theo độ dài họ tên để tên dài không bị xuống dòng.
+  const total = names.reduce((a, n) => a + n.length + 6, 0);
+  const ws = names.map((n) => Math.floor((TEXT_WIDTH * (n.length + 6)) / total));
   return new Table({
-    width: { size: w * names.length, type: WidthType.DXA },
-    columnWidths: names.map(() => w),
+    width: { size: ws.reduce((a, b) => a + b, 0), type: WidthType.DXA },
+    columnWidths: ws,
     borders: noBorders,
     rows: [
       new TableRow({
         children: names.map(
-          (n) =>
+          (n, i) =>
             new TableCell({
-              width: { size: w, type: WidthType.DXA },
+              width: { size: ws[i], type: WidthType.DXA },
               borders: noBorders,
               children: [
                 new Paragraph({ spacing: { before: 1200, after: 0, ...LINE_15 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: n, bold: true })] }),
@@ -794,7 +828,7 @@ function frontMatter() {
 
 /** Mục lục và các danh mục: theo mẫu bố cục của khoa, đánh số trang Ả Rập từ 1 bắt đầu ở Mục lục, liền mạch tới hết. */
 function listsMatter() {
-  const pb = () => new Paragraph({ children: [new PageBreak()] });
+  // Tiêu đề các danh mục tự sang trang mới (Heading 1), không chèn thêm ngắt trang để khỏi sinh trang trắng.
   return [
     frontHeading("MỤC LỤC"),
     // Word không nhận các style tiêu đề do thư viện docx sinh là "heading 1–3" dựng sẵn khi chỉ dùng \\o, nên chỉ rõ tên style (\\t).
@@ -802,13 +836,10 @@ function listsMatter() {
       hyperlink: true,
       stylesWithLevels: [new StyleLevel("Heading 1", 1), new StyleLevel("Heading 2", 2), new StyleLevel("Heading 3", 3)],
     }),
-    pb(),
     frontHeadingToc("DANH MỤC CHỮ VIẾT TẮT"),
     abbreviationTable(),
-    pb(),
     frontHeadingToc("DANH MỤC BẢNG"),
     new TableOfContents("Danh mục bảng", { hyperlink: true, stylesWithLevels: [new StyleLevel("CaptionBang", 1)] }),
-    pb(),
     frontHeadingToc("DANH MỤC HÌNH"),
     new TableOfContents("Danh mục hình", { hyperlink: true, stylesWithLevels: [new StyleLevel("CaptionHinh", 1)] }),
   ];

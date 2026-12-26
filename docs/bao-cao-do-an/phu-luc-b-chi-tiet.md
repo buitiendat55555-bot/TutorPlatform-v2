@@ -2,7 +2,7 @@
 
 Phụ lục này giữ nguyên các mô tả chi tiết, bảng số liệu và ảnh chụp đã được rút gọn trong Chương 3 và Chương 4, để phần chính tập trung vào kết quả.
 
-## B.1. Lớp học mở cho khách: mã QR, hỏi đáp ẩn danh, bình chọn và màn trình chiếu (Đợt 16–17)
+## B.1. Lớp học mở cho khách, hỏi đáp ẩn danh và bình chọn (Đợt 16–17)
 
 Gia sư bấm "Mời khách (mã QR)" trong lớp. Người xem (ví dụ thành viên hội đồng) quét mã bằng điện thoại, ghi tên rồi vào trang web `/khach/<mã>`, không cần tài khoản. Khách không có camera hay micro. Khách làm được bốn việc: thả cảm xúc, trả lời kiểm tra nhanh kiểu Kahoot, gửi câu hỏi ẩn danh và bình chọn.
 
@@ -28,7 +28,7 @@ Từ Đợt 17, lời mời và danh sách khách lưu trong CSDL (chỉ giữ b
 |---|
 | ![](../screenshots/dot-17/web/trinh-chieu-1920-sang.png) |
 
-> Hình B.2. Màn trình chiếu cho máy chiếu (1920 × 1080): mã QR và mã vào lớp, bảng xếp hạng kiểm tra nhanh, câu hỏi nổi bật. Ảnh chụp trên bộ demo thật; bản tối và bản màn hẹp ở docs/screenshots/dot-17/web/.
+> Hình B.2. Màn trình chiếu cho máy chiếu (1920 × 1080): mã QR và mã vào lớp, bảng xếp hạng kiểm tra nhanh, câu hỏi nổi bật. Ảnh chụp trên bộ demo thật; xem thêm bản tối và bản màn hẹp trong thư mục docs/screenshots/dot-17/web/.
 
 | Bình chọn (gia sư, app) | Bình chọn (học viên, app) | Khách chọn (web) |
 |---|---|---|
@@ -59,7 +59,7 @@ Lần đầu mở app có hướng dẫn nhanh 3 trang (Đợt 17); các nút qu
 
 ## B.3. Số lượng test tự động qua từng đợt
 
-Bản đầy đủ của Bảng 4.3, lấy từ ghi chú từng đợt trong `docs/ROADMAP.md` và `docs/BAO-CAO-DOT-N.md`. Số in đậm là số thay đổi so với đợt trước. Lần chạy Đợt 12 và lần chạy cuối Đợt 13 (2026-12-13) đều xanh toàn bộ; mobile Đợt 13 tăng 18 test, đều là test chặn hồi quy cho các lỗi do kịch bản demo tìm ra.
+Bản đầy đủ của Bảng 4.3, lấy từ ghi chú từng đợt trong `docs/ROADMAP.md`. Số in đậm là số thay đổi so với đợt trước. Lần chạy Đợt 12 và lần chạy cuối Đợt 13 (2026-12-13) đều xanh toàn bộ; mobile Đợt 13 tăng 18 test, đều là test chặn hồi quy cho các lỗi do kịch bản demo tìm ra.
 
 | Thời điểm | Unit | Integration | AiEval | Mobile (test + golden) | Web |
 |---|---|---|---|---|---|
@@ -78,11 +78,9 @@ Bản đầy đủ của Bảng 4.3, lấy từ ghi chú từng đợt trong `do
 | Đợt 20 | **2236** | **1151** | **49** | **1235** + 350 | **694** |
 | Đợt 21 (lần chạy cuối) | **2247** | 1151 | 49 | **1238** + 350³ | **696** |
 
-³ Đợt 21 không sửa giao diện nên không chạy lại ảnh golden (tag `screenshots` chạy riêng); số giữ từ Đợt 20. Test mới của Đợt 21: chuẩn hoá "≥ không" của Whisper và chặn câu quiz so sánh thiếu vế (backend), hiển thị phép nhân `*` thành `×` trong gợi ý AI (app + web).
+¹ Đợt 14 không sửa backend và giao diện mobile nên không chạy lại backend và ảnh golden; số giữ từ Đợt 13. Mobile tăng 30 test nhờ đợt tăng độ phủ: phủ dòng của `lib` từ 89,5% lên 90,2%, nhóm tệp sửa ở Đợt 10–13 từ 89,9% lên 91,2%.
 
 ² Đợt 19 không sửa web nên không chạy lại; số giữ từ Đợt 18.
-
-¹ Đợt 14 không sửa backend và giao diện mobile nên không chạy lại backend và ảnh golden; số giữ từ Đợt 13. Mobile tăng 30 test nhờ đợt tăng độ phủ: phủ dòng của `lib` từ 89,5% lên 90,2%, nhóm tệp sửa ở Đợt 10–13 từ 89,9% lên 91,2% (`docs/BAO-CAO-DOT-14.md`).
 
 ³ Đợt 21 không sửa giao diện nên không chạy lại ảnh golden (tag `screenshots` chạy riêng); số giữ từ Đợt 20. Test mới của Đợt 21: chuẩn hoá "≥ không" của Whisper và chặn câu quiz so sánh thiếu vế (backend), hiển thị phép nhân `*` thành `×` trong gợi ý AI (app + web).
 
@@ -101,7 +99,7 @@ Kịch bản cũng cho thấy một giới hạn của môi trường thử. Má
 
 ## B.5. Bản release Android và dung lượng APK (Đợt 13)
 
-Bản release được thử trên máy ảo. Bản này trỏ IP LAN, có package riêng `vn.edu.tutorplatform.lan`, và chỉ cho HTTP thường tới đúng IP nội bộ được khai báo. Không build bản trỏ cloud. Các luồng đã thử trên bản release:
+Bản release được thử trên máy ảo. Bản này trỏ IP LAN, có package riêng `vn.edu.tutorplatform.lan`, và chỉ cho HTTP thường tới đúng IP nội bộ được khai báo. Bản trỏ cloud được build riêng ngày 21/12/2026 (mục A.7). Các luồng đã thử trên bản release:
 
 - đăng nhập;
 - trợ giảng streaming, công thức được hiển thị đẹp;

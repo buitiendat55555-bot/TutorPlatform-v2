@@ -13,14 +13,16 @@ Mọi số liệu trong chương lấy từ lần chạy thật, có ghi nguồn
 | Web | React 19 + TypeScript + Vite |
 | Demo local | `infra/scripts/demo-local.sh --reset --start-in 16 [--fast] [--lan]`: dựng API (cổng 5081), web (5174), CSDL có seed, hẹn giờ mở phòng học sau 16 phút |
 
+Mã nguồn công khai: https://github.com/buitiendat55555-bot/TutorPlatform-v2
+
 Mã nguồn tổ chức theo monorepo (mục 3.4): `backend/`, `mobile/`, `web/`, `ai/` (prompt, script tải mô hình, bộ đánh giá), `infra/` (Docker Compose), `docs/`.
 
 Có hai môi trường triển khai, đều miễn phí (ADR 0015):
 
 1. **Local đầy đủ**: Docker Compose + Ollama trên máy. AI chạy hoàn toàn offline.
-2. **Cloud demo**: Neon (PostgreSQL + pgvector), Render (API, Docker) và Cloudflare Pages (web). AI dùng Gemini qua cờ tường minh.
+2. **Cloud demo**: Neon (PostgreSQL + pgvector), Render (API, Docker) và Cloudflare Pages (web). AI dùng Gemini qua cờ tường minh. Địa chỉ web: https://tutorplatform-1ex.pages.dev
 
-Nhánh `feat/lop-hoc-tuong-tac` (Đợt 1–13) **chưa** triển khai lên cloud. Cloud đang chạy bản `main`.
+Ngày 21/12/2026, toàn bộ Đợt 0–21 đã được gộp vào nhánh `main` và triển khai lên cloud; CSDL trên Neon đã áp đủ 31 migration và 14/14 bước thử nhanh trên cloud đều qua. Bản cloud không chạy Whisper, nên chép lời giảng, hỏi bằng giọng nói và các tính năng dựa trên lời giảng chỉ có ở bản local.
 
 ## 4.2. Kết quả cài đặt: các màn hình chính
 
@@ -64,13 +66,31 @@ Nhánh `feat/lop-hoc-tuong-tac` (Đợt 1–13) **chưa** triển khai lên clou
 > - Bài ôn gồm 8 thẻ và 4 câu, sinh từ lời giảng Whisper và tóm tắt buổi học.
 > - Học tập trung có XP hôm nay, chuỗi ngày liên tiếp và khu vườn.
 
-Ảnh chế độ tối (bảng đen) dùng hậu tố `-toi-sau`. Ảnh trước/sau từng màn ở `docs/BAO-CAO-DOT-11.md` và `docs/BAO-CAO-DOT-12.md`.
+Ảnh chế độ tối (bảng đen) dùng hậu tố `-toi-sau`. Ảnh từng màn ở `docs/screenshots/`.
 
 ### 4.2.4. Lớp học mở cho khách và hoàn thiện giao diện (Đợt 16–17)
 
 Gia sư bấm "Mời khách (mã QR)" trong lớp. Người xem (ví dụ thành viên hội đồng) quét mã, ghi tên và vào trang web `/khach/<mã>`, không cần tài khoản. Khách không có camera hay micro, chỉ thả cảm xúc, trả lời kiểm tra nhanh kiểu Kahoot, gửi câu hỏi ẩn danh kiểu Slido và bình chọn. Màn trình chiếu `/trinh-chieu/<mã>` cho máy chiếu hiện mã QR, bảng xếp hạng, kết quả bình chọn và câu hỏi nổi bật, cập nhật trực tiếp qua SignalR bằng vé chỉ đọc. Từ Đợt 17, lời mời lưu trong CSDL (chỉ giữ băm SHA-256 của vé) nên khởi động lại API không làm khách mất kết nối.
 
 Đợt 17 hoàn thiện thêm hiệu ứng mở khoá huy hiệu và chuỗi ngày học, hộp ký hiệu toán trên bảng trắng (app), biểu đồ dòng tiền 30 ngày ở trang quản trị và hiệu ứng chuyển trang (web). Mô tả chi tiết và ảnh chụp các màn này ở Phụ lục B, mục B.1 và B.2.
+
+### 4.2.5. Cảnh báo học viên treo máy
+
+Theo yêu cầu của giảng viên hướng dẫn, ngày 25/12/2026 nhóm bổ sung tính năng cảnh báo khi học viên vào lớp nhưng không thật sự theo dõi buổi học. Gia sư mở "Công cụ lớp", chọn "Nhắc treo máy" và bật riêng từng mục:
+
+- **Không có mặt trước camera**: cảnh báo khi không thấy khuôn mặt học viên liên tục quá số phút gia sư đặt (1–60 phút, gợi ý sẵn 15 phút), kể cả khi học viên tắt camera.
+- **Không chạm vào màn hình**: cảnh báo khi học viên không thao tác quá số phút gia sư đặt (gợi ý sẵn 10 phút).
+- **Rời khỏi ứng dụng**: cảnh báo khi học viên chuyển sang ứng dụng khác hoặc tắt màn hình quá 10 giây.
+
+| Gia sư đặt mức nhắc | Gia sư nhận cảnh báo | Học viên được báo trước | Học viên được nhắc |
+|---|---|---|---|
+| ![](../screenshots/nhac-treo-may/gs1.png) | ![](../screenshots/nhac-treo-may/gs2.png) | ![](../screenshots/nhac-treo-may/hv1.png) | ![](../screenshots/nhac-treo-may/hv3.png) |
+
+> Hình 4.5. Cảnh báo học viên treo máy trên ứng dụng gia sư và học viên.
+
+Học viên luôn biết gia sư đang bật mục nào và được nhắc trước tối đa một phút với hai mục đầu; giờ giải lao không tính. Khuôn mặt được nhận diện ngay trên máy học viên bằng thư viện ML Kit của Google; ứng dụng không gửi và không lưu ảnh, chỉ báo kết quả cho gia sư. Thư viện này có gửi số liệu sử dụng, không kèm ảnh, về Google.
+
+Lần chạy test sau khi thêm tính năng đều đạt: Unit 2295, Integration 1157, mobile 1262. Tính năng cũng đã được chạy thử với đủ thời gian thật (15 phút, 5 phút và 10 giây) trên bản ứng dụng chạy trong trình duyệt, nối với backend thật và dùng đoạn quay sẵn thay cho camera; cả ba cảnh báo đều hiện đúng. Phần còn hạn chế nêu ở mục 4.7.
 
 ## 4.3. Kiểm thử phần mềm
 
@@ -98,12 +118,12 @@ Quy tắc dự án: mỗi tính năng có test; mỗi lỗi sửa có test tái 
 | Đợt 17 | 2159 | 1147 | 49 | 1226 + 350 | 690 |
 | Đợt 21 (lần chạy cuối) | **2247** | **1151** | **49** | **1238** + 350 | **696** |
 
-Bảng đủ 14 đợt kèm chú thích từng lần không chạy lại ở Phụ lục B (mục B.3).
+Bảng đủ 14 mốc kèm chú thích từng lần không chạy lại ở Phụ lục B (mục B.3).
 
-Nguồn: ghi chú từng đợt trong `docs/ROADMAP.md` và `docs/BAO-CAO-DOT-N.md`. Cách chạy trên máy dev:
+Nguồn: ghi chú từng đợt trong `docs/ROADMAP.md`. Cách chạy trên máy dev:
 
 - **Backend** chạy test trong Docker (`backend/scripts/test-in-docker.sh`), vì Smart App Control của Windows chặn thư viện liên kết động (Dynamic-Link Library, DLL) của test trên máy dev.
-- **Mobile** chạy bằng `mobile/scripts/test.sh`, có timeout chống treo. 32 test ảnh golden được tách riêng và chạy bằng `--tags screenshots`.
+- **Mobile** chạy bằng `mobile/scripts/test.sh`, có timeout chống treo. Các test ảnh golden (350 ảnh) được tách riêng và chạy bằng `--tags screenshots`.
 
 ### 4.3.3. Kiểm thử tự động kịch bản demo trên máy ảo (Đợt 13)
 
@@ -114,7 +134,7 @@ Nguồn: ghi chú từng đợt trong `docs/ROADMAP.md` và `docs/BAO-CAO-DOT-N.
 ### 4.3.4. Diễn tập demo và video giới thiệu (Đợt 18–20)
 
 - **Đợt 18.** Kịch bản demo tự động thêm bước hỏi đáp ẩn danh và bắt buộc vào lớp 1-1. Chạy **3/3 lần liên tiếp sau `--reset` đều qua** (440–503 s).
-- **Đợt 19.** Quay tự động video giới thiệu 10 phút (1080p, lời đọc tiếng Việt, phụ đề) trên máy ảo, hai màn gia sư và học viên cạnh nhau. Khi quay tìm ra **4 lỗi thật**, đã sửa và có test:
+- **Đợt 19.** Quay tự động video giới thiệu khoảng 10 phút (bản dựng lại ở Đợt 21 dài 10 phút 50 giây) (1080p, lời đọc tiếng Việt, phụ đề) trên máy ảo, hai màn gia sư và học viên cạnh nhau. Khi quay tìm ra **4 lỗi thật**, đã sửa và có test:
   - `--reset` buổi tối (qua nửa đêm) làm mất buổi 1-1;
   - vé màn trình chiếu chỉ cần mã QR công khai;
   - buổi 1-1 hiện khung đen khi đối phương tắt camera;
@@ -129,8 +149,8 @@ Bản release trỏ IP LAN (package riêng `vn.edu.tutorplatform.lan`) được 
 
 ### 4.3.6. Rà soát mã và bảo mật
 
-- **Đợt 9.** Chạy `/security-review` toàn nhánh: không có lỗ hổng mức cao hoặc trung bình. Rà soát mã mức cao cùng rà trường hợp biên và hiệu năng ra 18 mục: 0 nghiêm trọng, 6 trung bình (đã sửa), 5 nhỏ (đã sửa), 7 nhỏ (ghi lại). Chi tiết ở `docs/KIEM-TRA-TOAN-BO.md`.
-- **Đợt 18.** `/security-review` trên phần khác với `main`: không có lỗ hổng mức cao hoặc trung bình. `/code-review high` tìm ra 3 lỗi ở API khách. Hai lỗi quan trọng đã sửa ngay, có test: khách của lời mời cũ hoặc hết hạn vẫn nhận sự kiện lớp, và mỗi lần quét lại mã QR chiếm thêm một chỗ khách. Rà bảo mật có thêm một ghi chú mức thấp, cũng đã sửa: bảng xếp hạng gửi cho khách lộ id và họ tên học viên. Lỗi nhỏ còn lại (ai có mã cũng xin được vé màn trình chiếu) sửa ở Đợt 19: vé cần khoá riêng của gia sư.
+- **Đợt 9.** Rà soát bảo mật toàn nhánh bằng lệnh `/security-review` của Claude Code: không có lỗ hổng mức cao hoặc trung bình. Rà soát mã mức cao cùng rà trường hợp biên và hiệu năng ra 18 mục: 0 nghiêm trọng, 6 trung bình (đã sửa), 5 nhỏ (đã sửa), 7 nhỏ (ghi lại). Chi tiết ở `docs/KIEM-TRA-TOAN-BO.md`.
+- **Đợt 18.** Chạy lại `/security-review` trên phần khác với `main`: không có lỗ hổng mức cao hoặc trung bình. `/code-review high` tìm ra 3 lỗi ở API khách. Hai lỗi quan trọng đã sửa ngay, có test: khách của lời mời cũ hoặc hết hạn vẫn nhận sự kiện lớp, và mỗi lần quét lại mã QR chiếm thêm một chỗ khách. Rà bảo mật có thêm một ghi chú mức thấp, cũng đã sửa: bảng xếp hạng gửi cho khách lộ id và họ tên học viên. Lỗi nhỏ còn lại (ai có mã cũng xin được vé màn trình chiếu) sửa ở Đợt 19: vé cần khoá riêng của gia sư.
 - **Đợt 10.** Rà từng dòng mã chỉ có trên `main`. Sửa lỗi chat gửi lại tạo tin trùng (migration `AddMessageClientId`) và lỗi mã giảm giá chặn nhầm. Nâng hai gói NuGet có lỗ hổng đã công bố.
 
 ## 4.4. Đánh giá trợ giảng AI
@@ -143,11 +163,11 @@ Bản release trỏ IP LAN (package riêng `vn.edu.tutorplatform.lan`) được 
 |---|---|---|---|
 | RAG 30 câu | 7B | Recall@5 0,97; câu trả lời đạt 0,97; trích dẫn hợp lệ 1,00; chống chèn lệnh 1,00; từ chối ngoài phạm vi 1,00; không bịa nguồn 1,00. **Mọi ngưỡng đạt** | ADR 0013, 0014, 0020 |
 | RAG 30 câu | 3B | Không đạt (câu trả lời 0,70). Vì vậy không dùng 3B cho RAG | ADR 0013 |
-| Gợi ý gia sư, 5 nhu cầu | 7B | 5/5 | `PROGRESS.md` |
+| Gợi ý gia sư, 5 nhu cầu | 7B | 5/5 | ADR 0014 |
 | "Em chưa hiểu" | 7B / 3B | 0,89 / 0,78 (ngưỡng 0,80: **3B chưa đạt**) | `ai/eval/README.md` |
-| Bài lời văn 15 bài (Đợt 7) | 7B | Đúng 14/15; 13 nhãn "đã kiểm" đều đúng; trung vị 81 s | `BAO-CAO-DOT-7` |
-| Bài lời văn 15 bài (Đợt 10) | 3B (nhanh) | Đúng 9/15; **6 nhãn "đã kiểm" đều đúng**; 5–18,5 s mỗi bài | `BAO-CAO-DOT-10` |
-| Bài ôn từ buổi học, 10 ca | 7B / 3B | Đủ bộ 9/10 (120 s) / 8/10 (20 s) | `BAO-CAO-DOT-8` |
+| Bài lời văn 15 bài (Đợt 7) | 7B | Đúng 14/15; 13 nhãn "đã kiểm" đều đúng; trung vị 81 s | `docs/BAO-CAO-DOT-7.md` |
+| Bài lời văn 15 bài (Đợt 10) | 3B (nhanh) | Đúng 9/15; **6 nhãn "đã kiểm" đều đúng**; 5–18,5 s mỗi bài | `docs/BAO-CAO-DOT-10.md` |
+| Bài ôn từ buổi học, 10 ca | 7B / 3B | Đủ bộ 9/10 (120 s) / 8/10 (20 s) | `docs/BAO-CAO-DOT-8.md` |
 | Câu kiểm tra nhanh, 20 lần soạn × 3 câu (Đợt 20) | 3B | Câu lỗi (cụt, trùng, sai hoặc thiếu đáp án đúng) **14/54 → 0/57**; lần hỏng hẳn 2/20 → 1/20; trung vị 6,5 s | ADR 0029 |
 | Chụp bài: 5 bài của kịch bản demo + 1 ảnh mới (Đợt 20) | 3B / 7B | Bài hình chữ nhật gõ đề: "đã kiểm" 4/4 trong 10–12 s (3B); 4 bài gõ đề với 7B đều "đã kiểm" (56–83 s); ảnh phương trình bậc hai luôn "chưa chắc" | `KICH-BAN-DEMO` mục 5 |
 
@@ -187,8 +207,8 @@ Còn ba việc **chưa đo**:
 `.github/workflows/ci.yml` chạy trên mỗi push và pull request với 6 job: Backend (.NET), Web (React), E2E (Playwright), Mobile (Flutter), Infra và Docker images; nội dung từng job ở Phụ lục B (mục B.6). Ngoài ra có `deploy.yml` (triển khai Render và Cloudflare Pages) và `release-apk.yml` (phát hành APK qua GitHub Releases).
 
 **Trạng thái thật:**
-- Yêu cầu hợp nhất (pull request, PR) nháp #43 của nhánh dùng để CI chạy, không merge.
-- Lần CI xanh gần nhất là run 48954611848 (commit `4198837`, giữa Đợt 12).
+- Yêu cầu hợp nhất (pull request, PR) #43 đã gộp Đợt 0–21 vào `main` ngày 21/12/2026 (commit `9542881`). Vì hết phút GitHub Actions, bản này được triển khai lên cloud bằng tay.
+- Trước khi hết phút, lần CI chạy đủ và xanh gần nhất là run 48954611848 (commit `4198837`, giữa Đợt 12).
 - Từ chiều 12/12/2026, tài khoản đã dùng hết số phút GitHub Actions của gói Free. GitHub không khởi động job nào: mỗi job đỏ sau 2–5 giây, chưa chạy dòng mã nào. Số phút được cấp lại ngày 1/1/2027.
 - Trong thời gian đó, mọi thay đổi được kiểm bằng các lệnh test giống các job CI, chạy trên máy dev. Kết quả lần chạy cuối:
 
@@ -196,9 +216,10 @@ Còn ba việc **chưa đo**:
 |---|---|---|
 | Backend (.NET), 20/12/2026 | `backend/scripts/test-in-docker.sh` (chạy trong Docker vì Smart App Control chặn DLL test trên Windows) | Unit **2247/2247**, Integration **1151/1151** (PostgreSQL thật qua Testcontainers), AiEval **49/49**; 0 lỗi |
 | Mobile (Flutter), 21/12/2026 | `mobile/scripts/test.sh`; `flutter analyze` trên các tệp sửa | **1238 qua**, 0 lỗi; 35 test bỏ qua theo cấu hình như CI (tag `screenshots` ảnh golden, `contract` cần backend thật, `tool`); analyze sạch |
-| Web (React), 21/12/2026 | `npx vitest run`, `npm run lint` | **696/696**, eslint sạch |
+| Web (React), 21/12/2026 | `npx vitest run`, `npm run lint` | **698/698**, eslint sạch |
+| E2E (Playwright), 21/12/2026 | `npx playwright test` | **110/110**; kiểm CSP trên bản build 5/5 |
 
-Các job E2E (Playwright), Infra và Docker images không chạy lại trên máy trong lần này. Khi có lại phút CI, cần đẩy lại nhánh để CI chạy đủ 6 job.
+Số test web tăng từ 696 (Bảng 4.3) lên 698 vì bổ sung test cho các lỗi tìm ra khi chạy lại E2E trước lúc gộp. Hai job Infra và Docker images không chạy lại trên máy trong lần này.
 
 ## 4.7. Hạn chế đã biết
 
@@ -208,4 +229,5 @@ Các job E2E (Playwright), Infra và Docker images không chạy lại trên má
 4. Trạng thái tạm (kiểm tra nhanh, hỏi đáp ẩn danh, hàng đợi bài ôn, Quiz Battle) nằm trong bộ nhớ, nên chỉ đúng với một instance API và mất khi khởi động lại. Riêng lời mời khách đã lưu CSDL (Đợt 17).
 5. Lớp nhóm dùng mesh, không mở rộng quá 5 người.
 6. Whisper: từ Đợt 15 dùng large-v3-turbo + câu mồi theo môn, WER trên 20 câu giọng thật (bộ dữ liệu FLEURS – Few-shot Learning Evaluation of Universal Representations of Speech) giảm 58,8% → 7,1%; đổi lại mỗi khúc 15 s cần ~15 s để chép. Chưa đo trên lời giảng toán thật. Bảng chuẩn hoá thuật ngữ mới phủ môn Toán.
-7. Bản cloud: Render Free ngủ sau 15 phút; chưa khai IPN VNPay thật; chưa có Cloudflare Tunnel tới Ollama.
+7. Bản cloud: Render Free ngủ sau 15 phút; chưa khai IPN VNPay thật; chưa có Cloudflare Tunnel tới Ollama; chưa thử gọi video giữa hai máy.
+8. Cảnh báo treo máy: chưa thử bằng camera của điện thoại thật; chưa theo dõi được học viên học trên web; ảnh chân dung đặt trước camera vẫn được tính là có mặt.

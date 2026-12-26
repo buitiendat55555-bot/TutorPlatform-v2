@@ -1,6 +1,6 @@
 # Phụ lục A. Hướng dẫn cài đặt và chạy
 
-Tóm tắt từ `docs/HUONG-DAN-CHAY.md` (bản đầy đủ, gồm cả xử lý sự cố). Mọi lệnh chạy từ gốc kho mã. Không có bí mật thật trong tài liệu: mật khẩu và khoá do người chạy tự sinh ngẫu nhiên.
+Tóm tắt từ `docs/HUONG-DAN-CHAY.md` (bản đầy đủ, gồm cả xử lý sự cố). Mã nguồn: https://github.com/buitiendat55555-bot/TutorPlatform-v2. Mọi lệnh chạy từ gốc kho mã. Không có bí mật thật trong tài liệu: mật khẩu và khoá do người chạy tự sinh ngẫu nhiên.
 
 ## A.1. Công cụ cần có
 
@@ -74,7 +74,13 @@ bash infra/scripts/demo-local.sh                 # các lần sau; --reset để
 
 > Hình A.1. Đầu ra của infra/scripts/demo-local.sh khi dựng xong (chụp ngày 21/12/2026) và trang chủ web trên cổng 5174. Script chỉ in đường dẫn tới tệp bí mật, không in mật khẩu.
 
-Web http://localhost:5174, API http://localhost:5081, Mailpit http://localhost:8126. Bí mật sinh ngẫu nhiên một lần và lưu ngoài repo (`C:\DoAn\keys\demo-local.env`); thanh toán dùng cổng giả lập. Trên máy GPU 4 GB nên dùng model 3B (xem ADR 0014).
+Khi dựng xong, các dịch vụ mở ở:
+
+- web: http://localhost:5174
+- API: http://localhost:5081
+- Mailpit: http://localhost:8126
+
+Bí mật sinh ngẫu nhiên một lần và lưu ngoài repo (`C:\DoAn\keys\demo-local.env`); thanh toán dùng cổng giả lập. Trên máy GPU 4 GB nên dùng model 3B (xem ADR 0014).
 
 ## A.7. Build APK release ký bằng keystore riêng
 
@@ -91,7 +97,7 @@ API_BASE_URL=https://<api-cua-ban> GOOGLE_SERVER_CLIENT_ID=<client-id-web-tuy-ch
 
 > Hình A.2. Kết quả apksigner verify -v --print-certs của APK release TutorPlatform.apk (build ngày 24/11/2026), ký bằng keystore riêng của nhóm (`CN=TutorPlatform`), lược đồ chữ ký v2. Chỉ in chứng chỉ công khai, không in mật khẩu.
 
-Trạng thái: keystore đã tạo và kiểm bằng `keytool`; **chưa build lại APK ký sau các tính năng mới** và chưa phát hành qua GitHub Releases.
+Trạng thái: keystore đã tạo và kiểm bằng `keytool`; APK trỏ API cloud đã build lại và ký ngày 21/12/2026 (50 MB), chưa thử trên điện thoại thật và chưa phát hành qua GitHub Releases.
 
 ## A.8. Chạy offline (chứng minh AI cục bộ)
 

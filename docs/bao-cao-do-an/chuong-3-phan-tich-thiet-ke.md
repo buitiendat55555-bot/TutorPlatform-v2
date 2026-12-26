@@ -1,6 +1,6 @@
 # Chương 3. Phân tích và thiết kế hệ thống
 
-Chương này trình bày tác nhân và use case, mô hình dữ liệu, kiến trúc và các luồng xử lý chính. Mọi sơ đồ viết bằng Mermaid; tên bảng, lớp, phương thức hub và endpoint lấy đúng từ mã nguồn tại nhánh `feat/lop-hoc-tuong-tac`.
+Chương này trình bày tác nhân và use case, mô hình dữ liệu, kiến trúc và các luồng xử lý chính. Mọi sơ đồ viết bằng Mermaid; tên bảng, lớp, phương thức hub và endpoint lấy đúng từ mã nguồn trong kho mã của đề tài (mục 4.1).
 
 Bản phân tích đầy đủ hơn của giai đoạn nền tảng, gồm đặc tả từng use case, ERD đủ cột và 12 luồng nghiệp vụ, nằm ở `docs/bao-cao/chuong-3-phan-tich-thiet-ke.md`, `docs/diagrams/` và `docs/erd.md`. Chương này tập trung vào phần trọng tâm theo góp ý của giảng viên: **ứng dụng di động, lớp học và trợ giảng AI**.
 
@@ -28,7 +28,7 @@ Danh sách đầy đủ theo MoSCoW ở `docs/YEU-CAU.md`. Bảng dưới gom th
 | Đặt lịch | Đơn lẻ và định kỳ, chống trùng ở CSDL, huỷ theo chính sách, đánh giá, nhắc lịch | Đã làm |
 | Thanh toán | VNPay sandbox và cổng giả lập, ví escrow sổ kép, giải ngân, hoàn tiền, rút tiền, mã giảm giá | Đã làm; VNPay thật chưa khai IPN |
 | Thời gian thực | Chat 1-1 (văn bản, ảnh, tệp), thông báo, bảng trắng | Đã làm |
-| Lớp học | Video 1-1; lớp nhóm tối đa 5 người; giải lao đồng bộ; cảm xúc và mức hiểu bài; lời giảng Whisper; "Em chưa hiểu"; kiểm tra nhanh; tóm tắt và bài ôn | Đã làm |
+| Lớp học | Video 1-1; lớp nhóm tối đa 5 người; giải lao đồng bộ; cảm xúc và mức hiểu bài; lời giảng Whisper; "Em chưa hiểu"; kiểm tra nhanh; tóm tắt và bài ôn; cảnh báo học viên treo máy (mục 4.2.5) | Đã làm |
 | Lớp mở cho khách | Khách vào lớp học thử bằng mã QR (Quick Response), không cần tài khoản; kiểm tra nhanh kiểu Kahoot; hỏi đáp ẩn danh kiểu Slido (thả tim, gia sư đánh dấu đã trả lời hoặc ẩn); màn trình chiếu `/trinh-chieu/<mã>` cho máy chiếu | Đã làm (Đợt 16–17) |
 | Trợ giảng AI | Hỏi đáp streaming 3 chế độ; RAG có trích dẫn; quiz/flashcard/kế hoạch; gợi ý gia sư; chụp bài tập + gợi ý từng bước có máy kiểm; hỏi bằng giọng nói | Đã làm |
 | Tự học | Thẻ ôn Leitner, học tập trung 25 phút, XP, huy hiệu, Quiz Battle | Đã làm |
@@ -100,7 +100,7 @@ flowchart LR
     U14 -.-> AI
 ```
 
-**Đặc tả rút gọn use case "Bấm 'Em chưa hiểu'" (U8).**
+Bảng dưới đặc tả rút gọn use case "Bấm 'Em chưa hiểu'" (U8), một use case tiêu biểu có trợ giảng AI tham gia.
 
 | Mục | Nội dung |
 |---|---|
@@ -294,7 +294,7 @@ Nhận diện **"Vở ô li"** (ADR 0026, Đợt 11–12) lấy cảm hứng t�
 - thẻ và nút có "mép dày" thay cho bóng mờ;
 - đồ vật giấy làm điểm nhớ: lịch bloc, vé học có đường xé, thẻ ghi nhớ lật 3D, con dấu "lời phê" và pháo giấy.
 
-Mọi token màu, chữ và khoảng cách nằm ở `mobile/lib/core/theme/`. Font và minh hoạ đóng gói offline. Giao diện được kiểm bằng 332 ảnh golden (360 dp, sáng/tối, chữ phóng 1.3). Web chỉ đồng bộ màu, font và logo.
+Mọi token màu, chữ và khoảng cách nằm ở `mobile/lib/core/theme/`. Font và minh hoạ đóng gói offline. Giao diện được kiểm bằng 350 ảnh golden (360 dp, sáng/tối, chữ phóng 1.3). Web chỉ đồng bộ màu, font và logo.
 
 ## 3.6. Thiết kế bảo mật
 
@@ -305,7 +305,10 @@ Mọi token màu, chữ và khoảng cách nằm ở `mobile/lib/core/theme/`. F
 | A03 Injection | EF Core tham số hoá; prompt bọc dữ liệu người dùng trong thẻ; `AiInputGuard` |
 | A04 Thiết kế | Exclusion constraint, sổ kép, IPN idempotent |
 | A05 Cấu hình | Bí mật qua user-secrets và biến môi trường, không commit; chính sách chia sẻ tài nguyên khác nguồn (Cross-Origin Resource Sharing, CORS) chặt; Production chặn cờ demo |
+| A06 Thành phần lỗi thời | Dependabot theo dõi thư viện của backend, web, mobile, Docker và GitHub Actions; quét gói có lỗ hổng đã công bố khi rà soát |
 | A07 Xác thực | JWT 15 phút, refresh xoay vòng phát hiện dùng lại; thu hồi khi khoá tài khoản |
+| A08 Toàn vẹn dữ liệu | Kiểm chữ ký HMAC-SHA512 của IPN và return URL; action trong CI ghim theo mã băm commit |
+| A09 Ghi nhật ký | Serilog ghi mỗi yêu cầu (phương thức, đường dẫn, mã trạng thái, thời gian) |
 | A10 SSRF (Server-Side Request Forgery) | `LocalOnlyGuardHandler` chỉ cho AI gọi endpoint đã cấu hình |
 | Ứng dụng di động | Token trong kho khoá hệ điều hành; WebView thanh toán chỉ mở host cho phép; bản release bắt buộc HTTPS (HTTP Secure). Ngoại lệ duy nhất là bản thử trong mạng nội bộ (Local Area Network, LAN) (cờ `LAN_TEST`, package `.lan`): chỉ cho HTTP thường tới IPv4 nội bộ đã khai báo lúc build (Đợt 13) |
 

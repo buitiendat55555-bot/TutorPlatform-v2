@@ -176,7 +176,7 @@ với N là số tham số và b là số bit mỗi trọng số. Mô hình 7 t�
 | `qwen2.5vl:3b` | Đọc ảnh bài tập |
 | `nomic-embed-text` [25] | Embedding 768 chiều |
 
-Phía .NET, tầng Application chỉ phụ thuộc `Microsoft.Extensions.AI.Abstractions` [22], gồm `IChatClient` và `IEmbeddingGenerator`. Cờ `AI:Provider` chọn `Ollama` (mặc định), `Fake` (cho test và CI), `Disabled` hoặc `Gemini` (mục 2.5.6). `LocalOnlyGuardHandler` chặn mọi yêu cầu HTTP tới địa chỉ khác endpoint AI đã cấu hình (ADR 0012). Trên GPU nhỏ, hệ thống chỉ giữ một mô hình chat trong bộ nhớ và dỡ mô hình thị giác ngay sau khi đọc ảnh (Đợt 10).
+Ở phía .NET, tầng Application chỉ biết tới bộ giao diện lập trình chung về AI của Microsoft (thư viện `Microsoft.Extensions.AI.Abstractions` [22]), gồm `IChatClient` và `IEmbeddingGenerator`. Cờ `AI:Provider` chọn `Ollama` (mặc định), `Fake` (cho test và CI), `Disabled` hoặc `Gemini` (mục 2.5.6). `LocalOnlyGuardHandler` chặn mọi yêu cầu HTTP tới địa chỉ khác endpoint AI đã cấu hình (ADR 0012). Trên GPU nhỏ, hệ thống chỉ giữ một mô hình chat trong bộ nhớ và dỡ mô hình thị giác ngay sau khi đọc ảnh (Đợt 10).
 
 ### 2.5.3. Retrieval-Augmented Generation (RAG)
 
