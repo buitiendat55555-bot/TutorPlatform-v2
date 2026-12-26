@@ -21,7 +21,7 @@ Bản cũ của đồ án là một dự án ASP.NET MVC đơn khối: logic ngh
    - cài trực tiếp trên máy (khuyến nghị trên Windows vì dùng GPU dễ hơn);
    - service Docker sau profile `ollama`; dùng GPU thì thêm override `infra/docker-compose.gpu.yml`.
 6. **Hạ tầng dev không cần `.env`.** Compose có giá trị mặc định cho dev, mọi cổng chỉ bind `127.0.0.1`. Extension `vector` sẽ được tạo bằng EF Core migration ở giai đoạn 1, không dùng script khởi tạo.
-7. **Giao diện dùng chung token thiết kế** (skill `ui-design-system`) cho web (`web/src/styles/tokens.css` + Tailwind v4 `@theme`) và mobile (`mobile/lib/core/theme/`, `ColorScheme` đặt tay). Font được tự host hoặc đóng gói để chạy offline. Tên biến CSS trên web theo quy ước shadcn/ui, để ghi đè trực tiếp các component về sau:
+7. **Giao diện dùng chung token thiết kế** (`docs/design/HE-THONG-THIET-KE.md`) cho web (`web/src/styles/tokens.css` + Tailwind v4 `@theme`) và mobile (`mobile/lib/core/theme/`, `ColorScheme` đặt tay). Font được tự host hoặc đóng gói để chạy offline. Tên biến CSS trên web theo quy ước shadcn/ui, để ghi đè trực tiếp các component về sau:
    - màu chữ phụ là `--muted-foreground`, còn `--muted` là nền nhạt;
    - màu nhấn cam của thương hiệu là `--highlight`, còn `--accent` là nền hover.
 

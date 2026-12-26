@@ -242,7 +242,7 @@ Số liệu lần chạy cuối Đợt 17:
 **14. Phần nào nhóm tự làm, phần nào dùng thư viện? Có dùng AI để lập trình không?**
 - Dùng thư viện mã nguồn mở cho hạ tầng: EF Core, SignalR, Flutter WebRTC, Ollama, Whisper.net.
 - Nhóm tự thiết kế phần nghiệp vụ: escrow sổ kép, chống trùng lịch, IPN, lớp học tương tác, RAG có cổng từ khoá, bộ giải và đối chiếu đề, giao diện "Vở ô li".
-- Có dùng trợ lý lập trình AI (Claude Code) theo quy tắc trong `CLAUDE.md`, và nhóm xem xét mọi thay đổi. **[Nhóm điều chỉnh cho đúng thực tế phân công]**
+- Có dùng trợ lý lập trình AI (Claude Code) theo quy tắc trong `docs/QUY-UOC.md` (trước là `CLAUDE.md`), và nhóm xem xét mọi thay đổi. **[Nhóm điều chỉnh cho đúng thực tế phân công]**
 
 **15. Nếu triển khai thật cho một trung tâm thì cần thêm gì?**
 - Máy chủ có GPU 8 GB trở lên.

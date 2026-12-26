@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 const tokensCss = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8')
 
 /**
- * Bảng màu nhận diện "Vở ô li" (ADR 0026, skill `ui-design-system` mục 3), theo tên token web (quy ước
+ * Bảng màu nhận diện "Vở ô li" (ADR 0026, hệ thống thiết kế mục 3), theo tên token web (quy ước
  * shadcn/ui). Nguồn sự thật: mobile/lib/core/theme/app_colors.dart — "muted" của app (chữ phụ) là
  * `muted-foreground`, "surfaceAlt" là `muted`, "accent" (vàng mai) là `highlight`.
  */
@@ -80,7 +80,7 @@ const systemDarkVars = colorVars(
 const forcedDarkVars = colorVars(blockAfter(':root.dark'))
 
 describe('tokens.css', () => {
-  it('chế độ sáng khớp bảng màu của skill ui-design-system', () => {
+  it('chế độ sáng khớp bảng màu của hệ thống thiết kế', () => {
     expect(lightVars).toMatchObject(SKILL_LIGHT)
   })
 

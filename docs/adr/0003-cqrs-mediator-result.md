@@ -22,5 +22,5 @@ CLAUDE.md yêu cầu endpoint không chứa logic nghiệp vụ (chỉ nhận re
 
 ## Hệ quả
 - Unit test handler dùng danh sách trong bộ nhớ (`EfQueryExecutor` chạy đồng bộ với `IQueryable` không phải EF) và NSubstitute cho interface.
-- Mỗi use case mới tốn thêm vài file nhỏ; skill `dotnet-api-feature` mô tả thứ tự thực hiện.
+- Mỗi use case mới tốn thêm vài file nhỏ; `docs/QUY-UOC.md` mô tả thứ tự thực hiện.
 - Truy vấn phức tạp cần `Include`/hàm riêng của EF phải đưa vào interface đọc ở Infrastructure.

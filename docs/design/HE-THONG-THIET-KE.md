@@ -1,14 +1,11 @@
----
-name: ui-design-system
-description: Hệ thống thiết kế riêng của TutorPlatform (màu, font, khoảng cách, component, chuyển động) cho web React và app Flutter. Dùng TRƯỚC khi tạo hoặc sửa bất kỳ trang, màn hình, component giao diện nào, và khi review UI.
----
-# Hệ thống thiết kế TutorPlatform — "đẹp, có cá tính, không nhìn ra AI"
+# Hệ thống thiết kế TutorPlatform
 
-Mục tiêu: giao diện trông như do một đội thiết kế sản phẩm làm, không phải template AI. Đọc hết file này trước khi code UI. Kết hợp với plugin `frontend-design` (tư duy thẩm mỹ) nhưng **token và quy tắc ở đây là bắt buộc**.
+Chuẩn bắt buộc về màu, chữ, khoảng cách, component và chuyển động cho web React và app Flutter. Đọc trước khi tạo hoặc sửa giao diện.
+Các tài liệu cũ trong `docs/` gọi tệp này là skill `ui-design-system`.
 
 ## 1. Cá tính thương hiệu — nhận diện "Vở ô li" (Đợt 11, ADR 0026)
 - Ẩn dụ chủ đạo: **cuốn vở ô li của học sinh Việt Nam** — giấy kẻ ô có lề đỏ (sáng), "bảng đen" xanh thẫm (tối), chữ viết tay mực tím, con dấu "lời phê" bút đỏ khi hoàn thành. Cảm giác: thân quen, vui, tin cậy. Không "startup tím neon".
-- Chi tiết đầy đủ (bảng màu, thang chữ, chuyển động, danh sách component): `docs/design/DINH-HUONG-GIAO-DIEN.md`. Khi file đó và skill này khác nhau, file đó thắng.
+- Chi tiết đầy đủ (bảng màu, thang chữ, chuyển động, danh sách component): `docs/design/DINH-HUONG-GIAO-DIEN.md`. Khi file đó và tệp này khác nhau, file đó thắng.
 - Giọng văn tiếng Việt tự nhiên, ngắn, xưng "bạn". Không dùng câu sáo rỗng ("Mở khoá tiềm năng", "Trải nghiệm học tập tuyệt vời", "Revolutionize").
 
 ## 2. Dấu hiệu "nhìn AI" — CẤM
@@ -90,17 +87,8 @@ Mục tiêu: giao diện trông như do một đội thiết kế sản phẩm l
 - Tuỳ biến `FilledButtonTheme`, `InputDecorationTheme`, `CardTheme`, `NavigationBarTheme` cho khớp web. Không dùng màu tím mặc định của Material.
 - Haptic nhẹ khi đặt lịch/thanh toán thành công.
 
-## 9b. Quan hệ với skill `ui-ux-pro-max`
-- **`ui-design-system` (file này) là chuẩn BẮT BUỘC** về màu, font, phong cách, icon, hình khối và danh sách CẤM (mục 2). Không skill nào được thay đổi bản sắc này.
-- **`ui-ux-pro-max` chỉ dùng để rà soát**: khả năng truy cập (tương phản, focus, nhãn, bàn phím), cảm ứng và kích thước chạm, trạng thái tương tác (hover/focus/active/disabled/loading), chuyển động (thời lượng, `prefers-reduced-motion`), biểu mẫu, điều hướng, biểu đồ (chú giải, tooltip, không chỉ dựa vào màu).
-- **Không dùng** `ui-ux-pro-max` để chọn bảng màu, cặp font, style (glassmorphism, neon, gradient…) hay sinh lại hệ thống thiết kế (`--design-system`, `--persist`). Cũng không thêm font, icon set hoặc màu từ dữ liệu của nó.
-- Khi lời khuyên của `ui-ux-pro-max` mâu thuẫn với skill này (ví dụ gợi ý style hoặc màu khác), giữ skill này; chỉ nhận phần không đổi bản sắc (ví dụ tăng tương phản nhưng vẫn dùng token hiện có, thêm trạng thái focus, nới vùng chạm lên 44px).
-- Cách dùng khi rà soát: `python .claude/skills/ui-ux-pro-max/scripts/search.py "<một ý, 2–5 từ>" --domain ux|chart|icons` hoặc `--stack react|flutter`. Máy dev không có Python trong PATH: chạy qua Docker, ví dụ `docker run --rm -v "$PWD:/w:ro" -w /w python:3-slim python .claude/skills/ui-ux-pro-max/scripts/search.py "focus modal" --domain ux`. Đọc `references/quick-reference.md` và checklist trong `references/pro-rules.md` để đối chiếu.
-
-## 10. Quy trình bắt buộc khi làm UI
-1. Đọc skill này (và dùng `frontend-design` để lên ý tưởng bố cục cho trang mới).
-2. Dựng UI với token; không có mã màu hex hay font lạ trong component.
-3. **Tự kiểm tra bằng mắt**: web dùng MCP `playwright` mở trang ở 1440px và 390px, sáng và tối, chụp màn hình, tự soi theo mục 2 (danh sách CẤM) và sửa. Flutter: chạy trên emulator, chụp màn hình (`flutter screenshot`).
-4. Lưu ảnh chụp vào `docs/screenshots/<tinh-nang>/` (dùng cho báo cáo).
-5. Rà soát bằng `ui-ux-pro-max` theo mục 9b (truy cập, trạng thái tương tác, chuyển động, biểu đồ) sau khi đã đúng token; ghi những gì đã sửa.
-6. Báo cáo: đã kiểm tra những gì, còn điểm nào chưa ưng.
+## 10. Quy trình khi làm giao diện
+1. Dựng giao diện với token; không có mã màu hex hay font lạ trong component.
+2. Tự kiểm tra bằng mắt: web ở 1440px và 390px, sáng và tối, đối chiếu mục 2 (danh sách CẤM); Flutter trên emulator (`flutter screenshot`).
+3. Rà khả năng truy cập (tương phản, focus, nhãn, bàn phím), vùng chạm, trạng thái tương tác, chuyển động và biểu đồ.
+4. Lưu ảnh chụp vào `docs/screenshots/<tinh-nang>/`.

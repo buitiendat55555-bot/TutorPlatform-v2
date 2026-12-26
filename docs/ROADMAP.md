@@ -1,6 +1,6 @@
 # Roadmap
 
-Mỗi giai đoạn chạy bằng `/phase <số>`. Claude cập nhật cột Trạng thái khi xong (☐ chưa, ◐ đang làm, ☑ xong).
+Mỗi giai đoạn từng chạy bằng lệnh `/phase <số>` của Claude Code (cấu hình lệnh đã gỡ khỏi repo). Cột Trạng thái cập nhật khi xong (☐ chưa, ◐ đang làm, ☑ xong).
 
 | # | Giai đoạn | Nội dung chính | Tiêu chí xong | Trạng thái |
 |---|---|---|---|---|

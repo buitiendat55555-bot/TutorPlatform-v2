@@ -39,7 +39,7 @@ void main() {
       _host(const AppAvatar(size: 64, semanticLabel: 'Nguyễn Thị Lan')),
     );
     expect(find.byType(SketchAvatar), findsOneWidget);
-    // Luật ui-design-system: không phải chữ viết tắt.
+    // Luật hệ thống thiết kế: không phải chữ viết tắt.
     expect(find.byType(Text), findsNothing);
     expect(find.bySemanticsLabel('Nguyễn Thị Lan'), findsOneWidget);
   });

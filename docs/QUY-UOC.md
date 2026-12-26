@@ -1,7 +1,7 @@
-# TutorPlatform — Nền tảng kết nối gia sư trực tuyến + ứng dụng di động + trợ giảng AI chạy cục bộ
+# Quy ước kỹ thuật của dự án TutorPlatform
 
-Đồ án chuyên ngành. Xây lại từ đầu (bản cũ: ASP.NET MVC, AI gọi Groq cloud, chưa có mobile/API).
-Đọc thêm: @docs/YEU-CAU.md (yêu cầu chức năng) và @docs/ROADMAP.md (các giai đoạn, trạng thái).
+Nội dung này trước đây nằm trong các tệp `CLAUDE.md`, là tệp hướng dẫn cho trợ lý lập trình AI (Claude Code) mà nhóm có dùng khi phát triển. Tài liệu cũ nhắc tới "CLAUDE.md" hay "quy tắc số N" là nói tới các quy tắc dưới đây.
+Đọc thêm: [yêu cầu chức năng](YEU-CAU.md), [lộ trình](ROADMAP.md), [hệ thống thiết kế](design/HE-THONG-THIET-KE.md).
 
 ## Ngôn ngữ
 - Trao đổi với người dùng, commit message, tài liệu trong `docs/`: **tiếng Việt**.
@@ -40,7 +40,7 @@ docs/      yêu cầu, roadmap, ADR, sơ đồ, báo cáo đồ án
 | Thanh toán | VNPay sandbox | VNPay sandbox |
 | CI/CD | — | GitHub Actions; APK phát hành qua GitHub Releases |
 | Giám sát lỗi | log console | Sentry Developer (free) |
-Mọi dịch vụ ngoài phải sau một interface (`IFileStorage`, `IEmailSender`, `IPushSender`...) có bản cài cục bộ, để `docker compose up` chạy được khi không có tài khoản cloud nào. Hướng dẫn triển khai: skill `deploy-mien-phi`.
+Mọi dịch vụ ngoài phải sau một interface (`IFileStorage`, `IEmailSender`, `IPushSender`...) có bản cài cục bộ, để `docker compose up` chạy được khi không có tài khoản cloud nào. Hướng dẫn triển khai: [DEPLOY-CHECKLIST.md](DEPLOY-CHECKLIST.md).
 
 ## Lệnh thường dùng
 ```bash
@@ -62,13 +62,31 @@ cd mobile && flutter pub get && flutter analyze && flutter test && dart run buil
 6. Lỗi trả về dạng `ProblemDetails`. Phân trang dạng `?page=&pageSize=` trả `PagedResult<T>`.
 7. Tiền tệ: kiểu `decimal` (C#) / số nguyên VND, không dùng `double`.
 8. Thời gian lưu UTC (`DateTimeOffset`), hiển thị theo `Asia/Ho_Chi_Minh`.
-9. Trước khi báo “xong”: chạy build + test + lint của phần đã sửa (hoặc `/check`) và báo kết quả thật.
-10. Giao diện web và mobile phải theo skill `ui-design-system`; tự chụp màn hình kiểm tra trước khi báo xong.
-11. Khi thêm thư viện: tra tài liệu mới nhất qua MCP `context7` hoặc `microsoft-learn` trước, không đoán API.
+9. Trước khi báo “xong”: chạy build + test + lint của phần đã sửa và báo kết quả thật.
+10. Giao diện web và mobile phải theo `docs/design/HE-THONG-THIET-KE.md`; tự chụp màn hình kiểm tra trước khi báo xong.
+11. Khi thêm thư viện: tra tài liệu chính thức mới nhất trước, không đoán API.
 
 ## Cách làm việc
-- Việc lớn: lập kế hoạch trước (skill `superpowers:brainstorming` → `superpowers:writing-plans`), lưu ở `docs/plans/`, rồi mới code.
-- Giao việc chuyên môn cho subagent: `backend-dotnet`, `web-react`, `mobile-flutter`, `ai-local`, `qa-tester`, `code-reviewer`, `security-auditor`.
+- Việc lớn: lập kế hoạch trước, lưu ở `docs/plans/`, rồi mới code.
 - Cập nhật trạng thái trong `docs/ROADMAP.md` sau mỗi giai đoạn.
 - Commit nhỏ, theo Conventional Commits, tiếng Việt: `feat(booking): thêm API đặt lịch định kỳ`.
-- Quyết định kiến trúc quan trọng → ghi ADR ngắn vào `docs/adr/NNNN-ten.md` (phục vụ viết báo cáo).
+- Quyết định kiến trúc quan trọng → ghi ADR ngắn vào `docs/adr/NNNN-ten.md`.
+- Thứ tự thêm một tính năng backend: Domain → Application (Command/Query, Handler, Validator, DTO) → Infrastructure (cấu hình EF, migration) → Api endpoint → unit test và integration test.
+
+## Quy ước riêng từng phần
+
+### Backend (ASP.NET Core 10)
+- Solution: `TutorPlatform.slnx`. Package quản lý tập trung ở `Directory.Packages.props`; cấu hình chung ở `Directory.Build.props` (Nullable, TreatWarningsAsErrors, ImplicitUsings).
+- Phụ thuộc: Domain ← Application ← Infrastructure, Api. Domain/Application không tham chiếu EF Core hay ASP.NET.
+- Mediator: thư viện mã nguồn mở có giấy phép miễn phí hoặc tự viết; không dùng MediatR bản thương mại. Mapping thủ công hoặc Mapperly; không dùng AutoMapper.
+- Cấu hình bí mật: `dotnet user-secrets` cho project Api. Mẫu khoá trong `appsettings.json` để trống.
+- Integration test dùng Testcontainers, cần Docker đang chạy. Test AI gắn `[Trait("Category","AI")]`.
+
+### Web (React 19 + TypeScript + Vite)
+- Thư mục: `src/app` (router, providers), `src/features/<feature>`, `src/components/ui` (shadcn), `src/lib`. Không sửa tay tệp trong `src/api/generated/`.
+- Access token trong bộ nhớ, refresh token trong `localStorage` (`tp.rt`) (ADR 0002, ADR 0010). Route bảo vệ theo vai trò.
+
+### Mobile (Flutter)
+- Package id: `vn.edu.tutorplatform`. Android minSdk 24.
+- State: Riverpod (riverpod_generator). Điều hướng: go_router. HTTP: dio. Lưu token: flutter_secure_storage.
+- Tệp sinh tự động (`*.g.dart`, `*.freezed.dart`) không sửa tay. Lint nghiêm ngặt, không để warning.

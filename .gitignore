@@ -25,8 +25,10 @@
 mobile/android/key.properties
 mobile/android/app/google-services.json
 mobile/ios/Runner/GoogleService-Info.plist
-# Claude Code (cá nhân)
-.claude/settings.local.json
+# Cấu hình công cụ lập trình AI (chỉ để trên máy cá nhân)
+.claude/
+.mcp.json
+CLAUDE.md
 CLAUDE.local.md
 # .NET
 bin/

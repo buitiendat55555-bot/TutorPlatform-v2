@@ -5,7 +5,7 @@ import * as React from 'react'
 import { cn } from '@/lib/cn'
 
 /**
- * Nút theo skill `ui-design-system`: bo `rounded-control` 8px, không bóng, focus vòng primary/40,
+ * Nút theo docs/design/HE-THONG-THIET-KE.md: bo `rounded-control` 8px, không bóng, focus vòng primary/40,
  * cao tối thiểu 44px trên mobile (40px từ `md`). Mỗi vùng tối đa một nút `primary`.
  */
 const buttonVariants = cva(

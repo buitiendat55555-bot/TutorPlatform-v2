@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:tutorplatform/core/theme/app_transitions.dart';
 
 /// Chuyển giữa các bước của một màn (đang tải → sẵn sàng → đang chạy → kết
-/// quả) theo skill `ui-design-system` mục 7: mờ dần + nâng lên [rise] px,
+/// quả) theo hệ thống thiết kế mục 7: mờ dần + nâng lên [rise] px,
 /// [duration], easing thương hiệu. Bước mới phải có [stageKey] khác bước cũ.
 /// Bước đang rời đi không nhận chạm. Khi hệ điều hành bật "giảm chuyển động"
 /// thì đổi ngay, không hiệu ứng.

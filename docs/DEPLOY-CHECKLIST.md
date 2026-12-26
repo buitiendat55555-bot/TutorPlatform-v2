@@ -2,7 +2,7 @@
 
 Repo đã ở trạng thái "chỉ còn điền khoá là deploy được": đủ `render.yaml`, `infra/Dockerfile.api` (target `production`, `migrate`, `offline`), `infra/.env.production.example`, `infra/tunnel/`, `.github/workflows/{ci,deploy,release-apk}.yml`, `web/public/_redirects` và `dist/_headers` sinh lúc build. Việc còn lại cần **tài khoản và khoá của bạn**, nên tài liệu này liệt kê từng thứ phải tạo, khoá nào cần lấy, và dán vào đâu. Bản thân việc điền khoá chưa được làm và chưa được kiểm trên cloud thật.
 
-Nguyên tắc: buổi bảo vệ chạy hoàn toàn trên máy ([HUONG-DAN-CHAY.md](HUONG-DAN-CHAY.md)); bản cloud chỉ là bản xem thử công khai. Không dán khoá thật vào repo, vào tài liệu hay vào chat. Mọi tên biến dưới đây lấy từ `appsettings.json`, `appsettings.Production.json`, `render.yaml`, `infra/.env.production.example`, `.github/workflows/*.yml`; tên có dấu `__` là cách .NET viết dấu `:` trong biến môi trường. Số liệu về hạn mức gói miễn phí (1 GB Neon, 750 giờ Render...) lấy từ skill `deploy-mien-phi`, **chưa kiểm lại trên trang giá**: hãy xem trang giá chính thức và ghi ngày kiểm vào ADR trước khi dựa vào.
+Nguyên tắc: buổi bảo vệ chạy hoàn toàn trên máy ([HUONG-DAN-CHAY.md](HUONG-DAN-CHAY.md)); bản cloud chỉ là bản xem thử công khai. Không dán khoá thật vào repo, vào tài liệu hay vào chat. Mọi tên biến dưới đây lấy từ `appsettings.json`, `appsettings.Production.json`, `render.yaml`, `infra/.env.production.example`, `.github/workflows/*.yml`; tên có dấu `__` là cách .NET viết dấu `:` trong biến môi trường. Số liệu về hạn mức gói miễn phí (1 GB Neon, 750 giờ Render...) lấy từ hướng dẫn triển khai cũ (skill `deploy-mien-phi`, đã gỡ), **chưa kiểm lại trên trang giá**: hãy xem trang giá chính thức và ghi ngày kiểm vào ADR trước khi dựa vào.
 
 ## Giới hạn của bản cloud (nói thẳng khi bảo vệ)
 
@@ -176,16 +176,16 @@ Biến môi trường, cách lấy khoá và cách tự kiểm của Cloudinary,
 | TURN | có phát credential ngắn hạn trong `GET /api/classroom/sessions/{id}` (`Classroom__Turn__*`); web đã dùng `iceServers` của API | dựng coturn với `use-auth-secret` (hoặc để tắt, còn STUN + link Jitsi) |
 | Sentry | chưa tích hợp; `SENTRY_DSN` chưa được đọc | tạo project Sentry, lấy DSN, thêm SDK vào backend và Flutter |
 
-## 11. Chỗ sai trong skill `deploy-mien-phi` (bạn tự sửa; agent không được sửa `.claude/`)
+## 11. Chỗ dễ cấu hình sai theo hướng dẫn cũ
 
-Skill nằm ở `.claude/skills/deploy-mien-phi/SKILL.md`. Các chỗ lệch so với mã và tệp cấu hình thật:
+Hướng dẫn triển khai cũ (skill `deploy-mien-phi`, đã gỡ) lệch với mã và tệp cấu hình thật ở các chỗ sau:
 
-| Trong skill | Đúng là | Ghi chú |
+| Hướng dẫn cũ | Đúng là | Ghi chú |
 |---|---|---|
 | `ConnectionStrings__DefaultConnection` | `ConnectionStrings__Default` | khoá trong `appsettings.json` là `ConnectionStrings:Default` |
 | Deploy từ `backend/Dockerfile` | `infra/Dockerfile.api` | `render.yaml` đặt `dockerfilePath: ./infra/Dockerfile.api`, `dockerContext: .` (gốc repo) |
 | "Backend đọc header bí mật qua `AI:ApiKeyHeader`" | `AI__EndpointHeaders__X-Tunnel-Key`, kèm `AI__AllowRemoteEndpoint=true` | không có khoá `AI:ApiKeyHeader` trong mã |
-| `cloudflared tunnel --url http://localhost:11434` | Caddy đứng trước Ollama (`infra/tunnel/`) | lệnh trong skill đưa Ollama ra thẳng Internet, trái với thiết kế |
+| `cloudflared tunnel --url http://localhost:11434` | Caddy đứng trước Ollama (`infra/tunnel/`) | lệnh cũ đưa Ollama ra thẳng Internet, trái với thiết kế |
 | `_redirects` với `/* /index.html 200` | **không** có catch-all | theo tài liệu Pages quy tắc `_redirects` áp cả khi có tệp tĩnh khớp, có thể trả `index.html` thay cho `/assets/*.js`; Pages tự fallback SPA khi không có `404.html` (xem `web/public/_redirects`) |
 | "Migration bundle trong CI hoặc `MigrateOnStartup=true`" | bundle chạy ở `deploy.yml`, production để `Database__MigrateOnStartup=false` | dùng `infra/Dockerfile.api --target migrate` |
 | "Brevo Free cho email" (ngầm hiểu API key) | SMTP: `Smtp__Host/Port/User/Password/From` | `BREVO_API_KEY` chưa được dùng |

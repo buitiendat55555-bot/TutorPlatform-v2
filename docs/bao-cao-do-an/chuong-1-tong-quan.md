@@ -86,7 +86,7 @@ Phân loại chức năng theo MoSCoW lấy từ `docs/YEU-CAU.md`:
 - **Kiểm thử đi kèm tính năng.** Handler có unit test. Endpoint có integration test chạy trên PostgreSQL thật (Testcontainers). Màn hình quan trọng có widget test và ảnh golden. Mỗi lỗi sửa đều có test tái hiện.
 - **Đo lường thay vì ước đoán.** Chất lượng AI đo bằng bộ đánh giá `ai/eval` chạy trên Ollama thật. Độ trễ token đầu tiên đo bằng script. Hiệu năng API đo bằng k6. Báo cáo chỉ trích các số đã đo và ghi rõ cấu hình máy đo.
 - **Rà soát độc lập.** Cuối mỗi giai đoạn hoặc đợt lớn có rà soát mã và rà soát bảo mật theo OWASP (Open Worldwide Application Security Project) Top 10 (`docs/KIEM-TRA-TOAN-BO.md`).
-- **Công cụ.** Phát triển có hỗ trợ của trợ lý lập trình AI (Claude Code), theo quy tắc trong `CLAUDE.md`: không commit bí mật, schema chỉ đổi bằng migration, mỗi tính năng có test. Nhóm thực hiện xem xét mọi thay đổi.
+- **Công cụ.** Phát triển có hỗ trợ của trợ lý lập trình AI (Claude Code), theo quy tắc trong `docs/QUY-UOC.md` (trước là `CLAUDE.md`): không commit bí mật, schema chỉ đổi bằng migration, mỗi tính năng có test. Nhóm thực hiện xem xét mọi thay đổi.
 
 ## 1.5. Khảo sát các hệ thống tương tự
 

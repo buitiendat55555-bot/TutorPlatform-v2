@@ -6,7 +6,7 @@ import 'package:tutorplatform/core/theme/app_theme.dart';
 /// Chân dung vẽ tay trên ô giấy vở (Đợt 12) — dùng khi chưa có ảnh đại diện.
 ///
 /// Không phải ảnh thật (không bản quyền, không giả người thật) và không phải
-/// chữ cái trên nền gradient (luật `ui-design-system`): đầu, tóc, áo vẽ bằng
+/// chữ cái trên nền gradient (luật hệ thống thiết kế): đầu, tóc, áo vẽ bằng
 /// nét mực; kiểu tóc + màu áo + màu tóc chọn ổn định theo [seed] (thường là
 /// họ tên) nên cùng một người luôn ra cùng một hình.
 class SketchAvatar extends StatelessWidget {

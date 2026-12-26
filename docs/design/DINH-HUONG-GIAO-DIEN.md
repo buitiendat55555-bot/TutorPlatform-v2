@@ -2,7 +2,7 @@
 
 > Thầy hướng dẫn nhận xét (12/2026): giao diện app "còn đơn giản, chưa đẹp". Tài liệu này ghi lại ý tưởng nhận diện mới,
 > token và nguyên tắc dùng cho app Flutter (làm lại toàn bộ) và web (chỉ đồng bộ màu, font, logo).
-> Thay cho phần màu/chữ/hình khối cũ trong skill `ui-design-system` (skill đã cập nhật theo tài liệu này). ADR: `docs/adr/0026-nhan-dien-vo-o-li.md`.
+> Thay cho phần màu/chữ/hình khối cũ trong `docs/design/HE-THONG-THIET-KE.md` (tệp đó đã cập nhật theo tài liệu này). ADR: `docs/adr/0026-nhan-dien-vo-o-li.md`.
 
 ## 1. Vì sao phải đổi
 

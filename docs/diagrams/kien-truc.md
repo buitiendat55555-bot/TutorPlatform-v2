@@ -1,6 +1,6 @@
 # Sơ đồ kiến trúc
 
-Nguồn: [CLAUDE.md](../../CLAUDE.md), [ADR 0001](../adr/0001-monorepo-clean-architecture.md), [ADR 0003](../adr/0003-cqrs-mediator-result.md), [ADR 0008](../adr/0008-realtime-signalr-va-phat-sau-commit.md), [ADR 0012](../adr/0012-tro-giang-ai-cuc-bo.md).
+Nguồn: [Quy ước kỹ thuật](../QUY-UOC.md), [ADR 0001](../adr/0001-monorepo-clean-architecture.md), [ADR 0003](../adr/0003-cqrs-mediator-result.md), [ADR 0008](../adr/0008-realtime-signalr-va-phat-sau-commit.md), [ADR 0012](../adr/0012-tro-giang-ai-cuc-bo.md).
 
 ## 1. Tổng thể hệ thống
 

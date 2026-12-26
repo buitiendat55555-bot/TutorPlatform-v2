@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget "Buổi học tới": nền giấy ngà, viền 1px, chữ theo token ui-design-system.
+<!-- Widget "Buổi học tới": nền giấy ngà, viền 1px, chữ theo token hệ thống thiết kế.
      Đợt 19: mặc định cao 2 ô (110dp) — 1 ô (~80dp) cắt mất dòng giờ học. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"

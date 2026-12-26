@@ -9,7 +9,7 @@ import '../support/pump_app.dart';
 import '../support/test_backend.dart';
 
 /// Thanh điều hướng dưới: 5 nhãn phải hiện đủ, không tràn, ở màn hẹp 360dp
-/// với chữ phóng to 1,3× (ui-design-system: responsive từ 360, chạm ≥ 48dp).
+/// với chữ phóng to 1,3× (hệ thống thiết kế: responsive từ 360, chạm ≥ 48dp).
 void main() {
   // Font thật: font Ahem mặc định của test vẽ mỗi ký tự thành ô vuông nên
   // bề rộng không phản ánh thực tế.

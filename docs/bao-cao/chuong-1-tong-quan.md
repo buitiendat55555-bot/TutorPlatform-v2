@@ -50,7 +50,7 @@ Ngoài phạm vi của đồ án: triển khai thương mại, thanh toán tiề
 - **Kiểm thử đi kèm tính năng**: handler có unit test, endpoint có integration test chạy trên PostgreSQL thật (Testcontainers), màn hình quan trọng có widget test hoặc E2E Playwright.
 - **Rà soát độc lập**: cuối mỗi giai đoạn chạy rà soát mã (code review) và rà soát bảo mật theo OWASP Top 10; các mục phát hiện và cách sửa được ghi trong `docs/PROGRESS.md`.
 - **Đo lường thay vì ước đoán**: chất lượng RAG đo bằng bộ đánh giá `ai/eval`, độ trễ AI đo bằng `ai/scripts/bench-ttft.ps1`, hiệu năng API đo bằng k6 (`perf/`). Báo cáo này chỉ trích các số đó và ghi rõ cấu hình máy đo.
-- **Công cụ**: phát triển có hỗ trợ trợ lý lập trình AI (Claude Code) theo quy trình định nghĩa trong `CLAUDE.md`; mọi thay đổi được người thực hiện đồ án xem xét.
+- **Công cụ**: phát triển có hỗ trợ trợ lý lập trình AI (Claude Code) theo quy trình định nghĩa trong `docs/QUY-UOC.md` (trước là `CLAUDE.md`); mọi thay đổi được người thực hiện đồ án xem xét.
 
 ## 1.5. Khảo sát các hệ thống tương tự
 

@@ -1,7 +1,7 @@
 /*
  * Token thiết kế TutorPlatform — nguồn duy nhất của màu, chữ, bo góc, bóng, chuyển động.
  * Nhận diện "Vở ô li" (ADR 0026): giá trị màu khớp mobile/lib/core/theme/app_colors.dart.
- * Theo skill `ui-design-system` (mục 3–7), đặt tên theo quy ước shadcn/ui để component shadcn
+ * Theo docs/design/HE-THONG-THIET-KE.md (mục 3–7), đặt tên theo quy ước shadcn/ui để component shadcn
  * dùng thẳng được. Component chỉ dùng qua tiện ích Tailwind (`bg-background`, `text-primary`,
  * `text-muted-foreground`...) hoặc var(--token); không hard-code mã màu.
  *

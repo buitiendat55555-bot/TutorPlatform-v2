@@ -1,6 +1,6 @@
 # Thiết kế màn hình web — Giai đoạn 5
 
-Bổ sung cho skill `ui-design-system` (nguồn sự thật về token, chữ, CẤM). Tài liệu này chỉ quy định **bố cục**: khung trang, điều hướng theo vai trò, mẫu bảng dữ liệu, form nhiều bước, chat, phòng học và wireframe từng màn hình chính. Mọi màu/cỡ/bo góc dưới đây là **tên token** trong `web/src/styles/tokens.css` (tiện ích Tailwind: `bg-background`, `bg-surface`, `text-muted-foreground`, `border-border`, `bg-primary`, `bg-primary-soft`, `text-highlight`, `rounded-control` 8px, `rounded-card` 12px, `rounded-avatar` 16px, `shadow-soft`). Không thêm token mới nếu không cập nhật skill.
+Bổ sung cho `docs/design/HE-THONG-THIET-KE.md` (nguồn sự thật về token, chữ, CẤM). Tài liệu này chỉ quy định **bố cục**: khung trang, điều hướng theo vai trò, mẫu bảng dữ liệu, form nhiều bước, chat, phòng học và wireframe từng màn hình chính. Mọi màu/cỡ/bo góc dưới đây là **tên token** trong `web/src/styles/tokens.css` (tiện ích Tailwind: `bg-background`, `bg-surface`, `text-muted-foreground`, `border-border`, `bg-primary`, `bg-primary-soft`, `text-highlight`, `rounded-control` 8px, `rounded-card` 12px, `rounded-avatar` 16px, `shadow-soft`). Không thêm token mới nếu không cập nhật tệp đó.
 
 Ký hiệu wireframe: `[Nút]` nút chính (`bg-primary`), `(Nút)` nút phụ/viền, `{…}` input, `‹…›` select, `▢` ô lịch trống (viền đứt nét), `▣` ô đã chọn (`bg-primary`), `░` skeleton, `★` sao màu `highlight`.
 
