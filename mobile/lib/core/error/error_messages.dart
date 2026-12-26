@@ -230,6 +230,9 @@ const Map<String, String> errorCodeMessages = {
   'classroom.poll_closed': 'Bình chọn đã đóng.',
   'classroom.poll_tutor_only': 'Chỉ gia sư được mở hoặc đóng bình chọn.',
   'classroom.poll_students_only': 'Gia sư không tham gia bình chọn.',
+  'classroom.attendance_tutor_only': 'Chỉ gia sư mới bật được nhắc treo máy.',
+  'classroom.attendance_students_only':
+      'Nhắc treo máy chỉ áp dụng cho học viên.',
   'classroom.already_in_session':
       'Bạn đang ở trong lớp trên một thiết bị khác.',
   'classroom.too_many_connections':

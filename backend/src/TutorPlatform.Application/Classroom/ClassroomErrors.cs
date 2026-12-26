@@ -47,6 +47,17 @@ public static class ClassroomErrors
     public static Error TutorOnly { get; } =
         Error.Forbidden("classroom.tutor_only", Messages.ClassroomTutorOnly);
 
+    /// <summary>Chỉ gia sư của buổi được đặt ngưỡng nhắc treo máy.</summary>
+    public static Error AttendanceTutorOnly { get; } =
+        Error.Forbidden("classroom.attendance_tutor_only", Messages.ClassroomAttendanceTutorOnly);
+
+    /// <summary>Gia sư không gửi báo cáo treo máy.</summary>
+    public static Error AttendanceStudentsOnly { get; } =
+        Error.Forbidden(
+            "classroom.attendance_students_only",
+            Messages.ClassroomAttendanceStudentsOnly
+        );
+
     /// <summary>Chỉ gia sư của booking được bật/tắt và tải lời giảng.</summary>
     public static Error LectureTutorOnly { get; } =
         Error.Forbidden("classroom.lecture_tutor_only", Messages.ClassroomLectureTutorOnly);

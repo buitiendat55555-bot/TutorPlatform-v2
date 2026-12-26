@@ -82,6 +82,12 @@ public interface IClassroomHubClient
 
     /// <summary><see cref="RealtimeEventNames.PollChanged"/>: bình chọn nhanh mới/đổi số phiếu/đóng (Đợt 17).</summary>
     Task PollChanged(PollDto poll);
+
+    /// <summary><see cref="RealtimeEventNames.AttendanceWatchChanged"/>: gia sư bật/đổi/tắt nhắc treo máy (tới mọi kết nối).</summary>
+    Task AttendanceWatchChanged(AttendanceWatchDto watch);
+
+    /// <summary><see cref="RealtimeEventNames.StudentAttendanceChanged"/>: báo cáo treo máy của một học viên (chỉ tới gia sư).</summary>
+    Task StudentAttendanceChanged(StudentAttendanceDto student);
 }
 
 /// <summary>Client của <see cref="QuizBattleHub"/>.</summary>

@@ -30,6 +30,8 @@ dependencies:
   flutter_webrtc: ^1.6.3
   freezed_annotation: ^3.1.0
   go_router: ^18.1.2
+  # Nhắc treo máy (ADR 0030): tìm khuôn mặt ngay trên máy, mô hình nằm sẵn trong APK, không gửi ảnh.
+  google_mlkit_face_detection: ^1.0.3
   # Chỉ dùng để bundle font icon: bản 2.1.0 không biên dịch được với
   # Flutter 3.44+ (IconData là final class), nên không import code của nó.
   # IconData tự tạo ở lib/core/theme/app_icons.dart.
@@ -40,6 +42,8 @@ dependencies:
   json_annotation: ^4.12.0
   lottie: ^3.8.2
   markdown: ^7.3.1
+  # Nhắc treo máy: biết đường dẫn khung hình tạm của flutter_webrtc để xoá ngay.
+  path_provider: ^2.1.6
   permission_handler: 12.0.1
   phosphor_flutter: ^2.1.0
   qr_flutter: ^4.1.0

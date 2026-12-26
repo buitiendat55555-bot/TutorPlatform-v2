@@ -5532,6 +5532,174 @@ class AppStringsVi extends AppStrings {
   String get pollEmpty => 'Gia sư chưa mở bình chọn nào';
 
   @override
+  String get attendanceTitle => 'Nhắc treo máy';
+
+  @override
+  String get attendanceLead =>
+      'App báo cho bạn khi học viên vắng mặt quá lâu. Học viên được nhắc trước và biết bạn đang bật.';
+
+  @override
+  String get attendanceCameraItem => 'Không có mặt trước camera';
+
+  @override
+  String get attendanceIdleItem => 'Không chạm vào màn hình';
+
+  @override
+  String get attendanceCameraHint => 'Tính cả khi học viên tắt camera';
+
+  @override
+  String get attendanceIdleHint =>
+      'Học viên chỉ ngồi nghe giảng cũng có thể bị nhắc';
+
+  @override
+  String get attendanceExitItem => 'Rời khỏi app';
+
+  @override
+  String get attendanceExitHint => 'Mở app khác hoặc tắt màn hình quá 10 giây';
+
+  @override
+  String attendanceMinutes(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String attendanceDecrease(String item) {
+    return 'Giảm số phút: $item';
+  }
+
+  @override
+  String attendanceIncrease(String item) {
+    return 'Tăng số phút: $item';
+  }
+
+  @override
+  String get attendanceStart => 'Bật nhắc';
+
+  @override
+  String get attendanceUpdate => 'Lưu thay đổi';
+
+  @override
+  String get attendanceStop => 'Tắt nhắc';
+
+  @override
+  String get attendanceStudents => 'Học viên lúc này';
+
+  @override
+  String get attendanceStatusOk => 'Đang học';
+
+  @override
+  String attendanceStatusAway(int minutes) {
+    return 'Không thấy trước camera $minutes phút';
+  }
+
+  @override
+  String attendanceStatusCamOff(int minutes) {
+    return 'Đang tắt camera, không thấy $minutes phút';
+  }
+
+  @override
+  String attendanceStatusIdle(int minutes) {
+    return 'Không chạm màn hình $minutes phút';
+  }
+
+  @override
+  String get attendanceStatusLeftNow => 'Vừa rời khỏi app';
+
+  @override
+  String attendanceStatusLeft(int minutes) {
+    return 'Rời khỏi app $minutes phút';
+  }
+
+  @override
+  String get attendanceStatusUnavailable =>
+      'Máy học viên không nhận diện được khuôn mặt';
+
+  @override
+  String get attendanceStatusWaiting => 'Chưa nhận được tín hiệu';
+
+  @override
+  String get attendanceStatusStale => 'Mất tín hiệu từ máy học viên';
+
+  @override
+  String get attendanceStatusAbsent => 'Không có trong lớp';
+
+  @override
+  String get attendanceWebNote =>
+      'Học viên học trên trang web chưa gửi được tín hiệu này.';
+
+  @override
+  String attendanceAlertOne(String name) {
+    return '$name có thể đang treo máy';
+  }
+
+  @override
+  String attendanceAlertMany(int count) {
+    return '$count học viên có thể đang treo máy';
+  }
+
+  @override
+  String get attendanceAlertView => 'Xem';
+
+  @override
+  String get attendanceAlertHide => 'Ẩn cảnh báo treo máy';
+
+  @override
+  String get attendanceNoticeTitle => 'Gia sư đã bật nhắc treo máy';
+
+  @override
+  String attendanceNoticeBoth(int camera, int idle) {
+    return 'Vắng mặt trước camera $camera phút hoặc không chạm màn hình $idle phút thì gia sư được báo.';
+  }
+
+  @override
+  String attendanceNoticeCamera(int camera) {
+    return 'Vắng mặt trước camera $camera phút thì gia sư được báo.';
+  }
+
+  @override
+  String attendanceNoticeIdle(int idle) {
+    return 'Không chạm màn hình $idle phút thì gia sư được báo.';
+  }
+
+  @override
+  String get attendanceNoticeExit =>
+      'Rời khỏi app quá 10 giây thì gia sư cũng được báo.';
+
+  @override
+  String get attendanceNoticePrivacy =>
+      'App nhận diện khuôn mặt ngay trên máy em, không gửi hay lưu ảnh.';
+
+  @override
+  String get attendanceNoticeOk => 'Em biết rồi';
+
+  @override
+  String get attendancePromptIdleTitle => 'Em còn ở đó không?';
+
+  @override
+  String get attendancePromptIdleBody =>
+      'Chạm vào màn hình để gia sư biết em vẫn đang học.';
+
+  @override
+  String get attendancePromptIdleAction => 'Em vẫn đang học';
+
+  @override
+  String get attendancePromptAwayTitle => 'Không thấy em trong khung hình';
+
+  @override
+  String get attendancePromptAwayBody =>
+      'Ngồi lại trước camera nhé, lời nhắc sẽ tự tắt.';
+
+  @override
+  String get attendancePromptCamOffTitle => 'Camera của em đang tắt';
+
+  @override
+  String get attendancePromptCamOffBody =>
+      'Bật camera để gia sư biết em vẫn đang học.';
+
+  @override
+  String get attendancePromptCamOffAction => 'Bật camera';
+
+  @override
   String get guestInvitePresent =>
       'Màn trình chiếu (mở trên máy tính nối máy chiếu):';
 

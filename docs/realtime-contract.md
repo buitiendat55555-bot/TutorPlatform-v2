@@ -274,6 +274,17 @@ transceiver `recvonly` để nhận video đối phương.
 - **Giới hạn:** câu hỏi 3–120 ký tự, 2–4 lựa chọn khác nhau (không phân biệt hoa thường), mỗi lựa chọn ≤ 60 ký tự, lọc từ ngữ không phù hợp (`classroom.poll_invalid`); sai `pollId`/chỉ số ⇒ `classroom.poll_not_found`; đã đóng ⇒ `classroom.poll_closed`; chung giới hạn 4 thao tác/giây với hỏi đáp. Nằm trong bộ nhớ, dọn sau 6 giờ không hoạt động.
 - **Máy chiếu:** cột giữa hiện hoạt động mới nhất — bình chọn mở sau kiểm tra nhanh thì hiện kết quả bình chọn, kiểm tra nhanh mới hơn thì hiện bảng xếp hạng.
 
+### Nhắc treo máy (ADR 0030)
+
+- **Phương thức:**
+  - `SetAttendanceWatch(sessionId, {cameraMinutes?, idleMinutes?, appExit?})`: chỉ gia sư (`classroom.attendance_tutor_only`). Mỗi mục 1–60 phút, `null` = không theo dõi mục đó; `appExit` (mặc định `false`) = báo khi học viên rời app. Không chọn mục nào = tắt. Trả `AttendanceWatchDto`. Đổi ngưỡng ⇒ xoá báo cáo cũ, máy học viên đếm lại từ đầu. Chung giới hạn 2 lần/giây với `SetBreakTimer`.
+  - `ReportAttendance(sessionId, {camera, cameraSeconds, idle, idleSeconds, leftApp?, leftSeconds?})`: chỉ học viên, về chính mình (`classroom.attendance_students_only`). `camera` là `ok`, `away` (bật camera nhưng không thấy khuôn mặt quá ngưỡng), `off` (quá ngưỡng và camera đang tắt) hoặc `unavailable` (máy không nhận diện được). `*Seconds` = đã kéo dài bao lâu, 0–86400. `leftApp` gửi **ngay** khi app ra nền; khoảng chờ 10 giây trước khi cảnh báo do máy gia sư tính, vì hệ điều hành có thể dừng app ở nền. Gửi khi đổi trạng thái và nhắc lại mỗi 60 giây. Báo cáo khi gia sư đã tắt theo dõi, hoặc từ thiết bị không còn giữ video, bị bỏ qua êm. ≤ 3 lần/giây.
+  - `GetAttendance(sessionId)` trả `{watch: AttendanceWatchDto, students: StudentAttendanceDto[]}`; `students` luôn rỗng với học viên. Gọi sau `JoinSession` và mỗi lần nối lại.
+- **Sự kiện:**
+  - `AttendanceWatchChanged`: `AttendanceWatchDto {sessionId, enabled, cameraMinutes|null, idleMinutes|null, appExit, revision}`, tới **mọi** kết nối trong phòng (học viên phải biết mình đang được theo dõi). `revision` tăng dần: bỏ gói có số nhỏ hơn hoặc bằng số đang giữ.
+  - `StudentAttendanceChanged`: `StudentAttendanceDto {sessionId, userId, camera, cameraSeconds, idle, idleSeconds, leftApp, leftSeconds, ageSeconds}`, **chỉ tới gia sư**. `ageSeconds` = báo cáo đã cũ bao lâu lúc server gửi; quá 150 giây không có báo cáo mới thì coi là mất tín hiệu, trừ khi báo cáo cuối là `leftApp`.
+- Không có ảnh nào đi qua server. Trạng thái chỉ trong bộ nhớ phòng; học viên rời hẳn phòng thì xoá báo cáo của họ, **trừ** báo cáo `leftApp` (app ở nền quá 30 giây tự ngắt kết nối) — báo cáo đó xoá khi họ vào lại. Client web chưa hỗ trợ.
+
 ---
 
 ## 4. Quiz Battle — `/hubs/quiz-battle`

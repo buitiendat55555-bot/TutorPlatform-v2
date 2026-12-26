@@ -8,8 +8,10 @@ import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/permissions/media_permissions.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
 import 'package:tutorplatform/features/classroom/data/lecture_consent_store.dart';
+import 'package:tutorplatform/features/classroom/domain/attendance_monitor.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/lecture_recorder.dart';
+import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
 
 import 'fake_http.dart';
@@ -75,6 +77,7 @@ class ClassroomHarness {
     String role = 'Student',
     bool group = false,
     this.now,
+    this.clock,
     this.videoView,
   }) : gateway = FakePermissionGateway(
          camera: camera,
@@ -106,6 +109,10 @@ class ClassroomHarness {
   bool multiPort = false;
   final List<FakePeerPort> ports = [];
   final DateTime? now;
+
+  /// Đồng hồ chạy được (test đếm giờ); thắng [now].
+  final DateTime Function()? clock;
+  final FakeFaceDetector faces = FakeFaceDetector();
 
   /// Thay khung video (ảnh chụp dùng nền màu thay vì chữ).
   final VideoViewBuilder? videoView;
@@ -141,8 +148,9 @@ class ClassroomHarness {
     pcmStreamSourceFactoryProvider.overrideWithValue(() => mic),
     lectureUploaderProvider.overrideWithValue(uploader),
     lectureConsentStoreProvider.overrideWithValue(consent),
+    facePresenceDetectorFactoryProvider.overrideWithValue(() => faces),
     nowProvider.overrideWithValue(
-      () => now ?? classroomStart.subtract(const Duration(minutes: 5)),
+      clock ?? () => now ?? classroomStart.subtract(const Duration(minutes: 5)),
     ),
   ];
 }
@@ -258,4 +266,24 @@ class MemoryLectureConsent implements LectureConsentStore {
 
   @override
   Future<void> acknowledge(String sessionId) async => ids.add(sessionId);
+}
+
+/// Bộ tìm khuôn mặt giả: trả [visible] (`null` = kiểm hỏng).
+class FakeFaceDetector implements FacePresenceDetector {
+  bool? visible = true;
+  int calls = 0;
+  bool disposed = false;
+
+  /// Nếu đặt: chờ completer này trước khi trả lời.
+  Completer<void>? gate;
+
+  @override
+  Future<bool?> faceVisible(MediaTrackHandle camera) async {
+    calls++;
+    if (gate != null) await gate!.future;
+    return visible;
+  }
+
+  @override
+  Future<void> dispose() async => disposed = true;
 }

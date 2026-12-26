@@ -9657,6 +9657,276 @@ abstract class AppStrings {
   /// **'Gia sư chưa mở bình chọn nào'**
   String get pollEmpty;
 
+  /// No description provided for @attendanceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc treo máy'**
+  String get attendanceTitle;
+
+  /// No description provided for @attendanceLead.
+  ///
+  /// In vi, this message translates to:
+  /// **'App báo cho bạn khi học viên vắng mặt quá lâu. Học viên được nhắc trước và biết bạn đang bật.'**
+  String get attendanceLead;
+
+  /// No description provided for @attendanceCameraItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có mặt trước camera'**
+  String get attendanceCameraItem;
+
+  /// No description provided for @attendanceIdleItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chạm vào màn hình'**
+  String get attendanceIdleItem;
+
+  /// No description provided for @attendanceCameraHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính cả khi học viên tắt camera'**
+  String get attendanceCameraHint;
+
+  /// No description provided for @attendanceIdleHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên chỉ ngồi nghe giảng cũng có thể bị nhắc'**
+  String get attendanceIdleHint;
+
+  /// No description provided for @attendanceExitItem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời khỏi app'**
+  String get attendanceExitItem;
+
+  /// No description provided for @attendanceExitHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở app khác hoặc tắt màn hình quá 10 giây'**
+  String get attendanceExitHint;
+
+  /// No description provided for @attendanceMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút'**
+  String attendanceMinutes(int minutes);
+
+  /// No description provided for @attendanceDecrease.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm số phút: {item}'**
+  String attendanceDecrease(String item);
+
+  /// No description provided for @attendanceIncrease.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tăng số phút: {item}'**
+  String attendanceIncrease(String item);
+
+  /// No description provided for @attendanceStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật nhắc'**
+  String get attendanceStart;
+
+  /// No description provided for @attendanceUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu thay đổi'**
+  String get attendanceUpdate;
+
+  /// No description provided for @attendanceStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt nhắc'**
+  String get attendanceStop;
+
+  /// No description provided for @attendanceStudents.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên lúc này'**
+  String get attendanceStudents;
+
+  /// No description provided for @attendanceStatusOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang học'**
+  String get attendanceStatusOk;
+
+  /// No description provided for @attendanceStatusAway.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thấy trước camera {minutes} phút'**
+  String attendanceStatusAway(int minutes);
+
+  /// No description provided for @attendanceStatusCamOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tắt camera, không thấy {minutes} phút'**
+  String attendanceStatusCamOff(int minutes);
+
+  /// No description provided for @attendanceStatusIdle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chạm màn hình {minutes} phút'**
+  String attendanceStatusIdle(int minutes);
+
+  /// No description provided for @attendanceStatusLeftNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa rời khỏi app'**
+  String get attendanceStatusLeftNow;
+
+  /// No description provided for @attendanceStatusLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời khỏi app {minutes} phút'**
+  String attendanceStatusLeft(int minutes);
+
+  /// No description provided for @attendanceStatusUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy học viên không nhận diện được khuôn mặt'**
+  String get attendanceStatusUnavailable;
+
+  /// No description provided for @attendanceStatusWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhận được tín hiệu'**
+  String get attendanceStatusWaiting;
+
+  /// No description provided for @attendanceStatusStale.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mất tín hiệu từ máy học viên'**
+  String get attendanceStatusStale;
+
+  /// No description provided for @attendanceStatusAbsent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có trong lớp'**
+  String get attendanceStatusAbsent;
+
+  /// No description provided for @attendanceWebNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học viên học trên trang web chưa gửi được tín hiệu này.'**
+  String get attendanceWebNote;
+
+  /// No description provided for @attendanceAlertOne.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} có thể đang treo máy'**
+  String attendanceAlertOne(String name);
+
+  /// No description provided for @attendanceAlertMany.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} học viên có thể đang treo máy'**
+  String attendanceAlertMany(int count);
+
+  /// No description provided for @attendanceAlertView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem'**
+  String get attendanceAlertView;
+
+  /// No description provided for @attendanceAlertHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn cảnh báo treo máy'**
+  String get attendanceAlertHide;
+
+  /// No description provided for @attendanceNoticeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia sư đã bật nhắc treo máy'**
+  String get attendanceNoticeTitle;
+
+  /// No description provided for @attendanceNoticeBoth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vắng mặt trước camera {camera} phút hoặc không chạm màn hình {idle} phút thì gia sư được báo.'**
+  String attendanceNoticeBoth(int camera, int idle);
+
+  /// No description provided for @attendanceNoticeCamera.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vắng mặt trước camera {camera} phút thì gia sư được báo.'**
+  String attendanceNoticeCamera(int camera);
+
+  /// No description provided for @attendanceNoticeIdle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chạm màn hình {idle} phút thì gia sư được báo.'**
+  String attendanceNoticeIdle(int idle);
+
+  /// No description provided for @attendanceNoticeExit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời khỏi app quá 10 giây thì gia sư cũng được báo.'**
+  String get attendanceNoticeExit;
+
+  /// No description provided for @attendanceNoticePrivacy.
+  ///
+  /// In vi, this message translates to:
+  /// **'App nhận diện khuôn mặt ngay trên máy em, không gửi hay lưu ảnh.'**
+  String get attendanceNoticePrivacy;
+
+  /// No description provided for @attendanceNoticeOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em biết rồi'**
+  String get attendanceNoticeOk;
+
+  /// No description provided for @attendancePromptIdleTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em còn ở đó không?'**
+  String get attendancePromptIdleTitle;
+
+  /// No description provided for @attendancePromptIdleBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm vào màn hình để gia sư biết em vẫn đang học.'**
+  String get attendancePromptIdleBody;
+
+  /// No description provided for @attendancePromptIdleAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Em vẫn đang học'**
+  String get attendancePromptIdleAction;
+
+  /// No description provided for @attendancePromptAwayTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thấy em trong khung hình'**
+  String get attendancePromptAwayTitle;
+
+  /// No description provided for @attendancePromptAwayBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngồi lại trước camera nhé, lời nhắc sẽ tự tắt.'**
+  String get attendancePromptAwayBody;
+
+  /// No description provided for @attendancePromptCamOffTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Camera của em đang tắt'**
+  String get attendancePromptCamOffTitle;
+
+  /// No description provided for @attendancePromptCamOffBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật camera để gia sư biết em vẫn đang học.'**
+  String get attendancePromptCamOffBody;
+
+  /// No description provided for @attendancePromptCamOffAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật camera'**
+  String get attendancePromptCamOffAction;
+
   /// No description provided for @guestInvitePresent.
   ///
   /// In vi, this message translates to:

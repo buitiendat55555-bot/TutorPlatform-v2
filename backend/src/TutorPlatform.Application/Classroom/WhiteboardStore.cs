@@ -198,6 +198,27 @@ public interface IWhiteboardStore
     /// <summary>Phòng đang bật ghi lời giảng (phòng không còn ⇒ <c>false</c>).</summary>
     bool LectureRecordingOf(Guid sessionId);
 
+    /// <summary>
+    /// Đặt/tắt (<c>null</c>) ngưỡng nhắc treo máy và xoá báo cáo cũ; trả số hiệu tăng dần, <c>null</c> nếu kết nối không ở phòng.
+    /// </summary>
+    long? SetAttendanceWatch(string connectionId, Guid sessionId, AttendanceWatchState? state);
+
+    /// <summary>
+    /// Ghi báo cáo treo máy của chủ kết nối; <c>false</c> nếu phòng không theo dõi, kết nối không ở phòng, hoặc không phải
+    /// kết nối giữ video của người đó.
+    /// </summary>
+    bool ReportAttendance(string connectionId, Guid sessionId, StudentAttendanceState state);
+
+    /// <summary>Ngưỡng, số hiệu và báo cáo gần nhất theo học viên.</summary>
+    (
+        AttendanceWatchState? Watch,
+        long Revision,
+        IReadOnlyDictionary<Guid, StudentAttendanceState> Reports
+    ) AttendanceOf(Guid sessionId);
+
+    /// <summary>Mọi kết nối của một người trong phòng.</summary>
+    IReadOnlyList<string> ConnectionsOf(Guid sessionId, Guid userId);
+
     /// <summary>Ghi nhận đã lưu ảnh chụp tới phiên bản <paramref name="version"/>.</summary>
     void MarkSaved(Guid sessionId, long version);
 
@@ -298,6 +319,12 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
                 room.Participants[connectionId] = participant;
                 room.JoinOrder[connectionId] = ++room.JoinCounter;
                 room.LastUserId = participant.UserId;
+                if (ofUser == 0)
+                {
+                    // Đã quay lại: báo cáo "rời app" giữ từ lần trước không còn đúng.
+                    room.Attendance.Remove(participant.UserId);
+                }
+
                 return new JoinRoomResult(JoinRoomStatus.Joined, ofUser == 0, room.NeedsSeed);
             }
         }
@@ -627,6 +654,18 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
 
             var membership = new ClassroomMembership(sessionId, participant.UserId, room.JoinUntil);
             var stillPresent = room.Participants.Values.Any(p => p.UserId == participant.UserId);
+            // App ở nền quá 30 giây thì tự ngắt kết nối: vẫn giữ báo cáo "rời app" để gia sư còn thấy cảnh báo.
+            if (
+                !stillPresent
+                && !(
+                    room.Attendance.TryGetValue(participant.UserId, out var last)
+                    && last.Report.LeftApp
+                )
+            )
+            {
+                room.Attendance.Remove(participant.UserId);
+            }
+
             var empty = room.Participants.Count == 0;
             var unsaved =
                 empty && room.Version != room.SavedVersion
@@ -795,6 +834,79 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
         }
     }
 
+    public long? SetAttendanceWatch(
+        string connectionId,
+        Guid sessionId,
+        AttendanceWatchState? state
+    ) =>
+        WithMember<long?>(
+            connectionId,
+            sessionId,
+            room =>
+            {
+                room.AttendanceWatch = state;
+                room.Attendance.Clear();
+                return ++room.AttendanceRevision;
+            },
+            null
+        );
+
+    public bool ReportAttendance(
+        string connectionId,
+        Guid sessionId,
+        StudentAttendanceState state
+    ) =>
+        WithMember(
+            connectionId,
+            sessionId,
+            room =>
+            {
+                var userId = room.Participants[connectionId].UserId;
+                if (room.AttendanceWatch is null || MediaOf(room, userId) != connectionId)
+                {
+                    return false;
+                }
+
+                room.Attendance[userId] = state;
+                return true;
+            },
+            false
+        );
+
+    public (
+        AttendanceWatchState? Watch,
+        long Revision,
+        IReadOnlyDictionary<Guid, StudentAttendanceState> Reports
+    ) AttendanceOf(Guid sessionId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return (null, 0, new Dictionary<Guid, StudentAttendanceState>());
+        }
+
+        lock (room.Gate)
+        {
+            return (
+                room.Closed ? null : room.AttendanceWatch,
+                room.AttendanceRevision,
+                new Dictionary<Guid, StudentAttendanceState>(room.Attendance)
+            );
+        }
+    }
+
+    public IReadOnlyList<string> ConnectionsOf(Guid sessionId, Guid userId)
+    {
+        if (!_rooms.TryGetValue(sessionId, out var room))
+        {
+            return [];
+        }
+
+        lock (room.Gate)
+        {
+            return [.. room.Participants.Where(p => p.Value.UserId == userId).Select(p => p.Key)];
+        }
+    }
+
     private T WithMember<T>(string connectionId, Guid sessionId, Func<Room, T> action, T notJoined)
     {
         if (
@@ -858,6 +970,13 @@ public sealed class WhiteboardStore(ClassroomSettings? settings = null) : IWhite
         public long BreakTimerRevision { get; set; }
 
         public bool LectureRecording { get; set; }
+
+        public AttendanceWatchState? AttendanceWatch { get; set; }
+
+        public long AttendanceRevision { get; set; }
+
+        /// <summary>Báo cáo treo máy gần nhất theo học viên; gỡ khi người đó rời hẳn phòng (trừ khi đang rời app).</summary>
+        public Dictionary<Guid, StudentAttendanceState> Attendance { get; } = [];
 
         public int TotalPoints { get; set; }
 

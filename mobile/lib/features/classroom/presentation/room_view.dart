@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tutorplatform/core/clock/now.dart';
 import 'package:tutorplatform/core/format/vn_time.dart';
+import 'package:tutorplatform/core/haptics.dart';
 import 'package:tutorplatform/core/permissions/media_permissions.dart';
 import 'package:tutorplatform/core/platform/url_opener.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
@@ -17,6 +19,7 @@ import 'package:tutorplatform/features/classroom/data/break_alerts_plugin.dart';
 import 'package:tutorplatform/features/classroom/data/classroom_api.dart';
 import 'package:tutorplatform/features/classroom/data/lecture_adapters.dart';
 import 'package:tutorplatform/features/classroom/data/live_quiz_port.dart';
+import 'package:tutorplatform/features/classroom/domain/attendance_monitor.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_assistant_controller.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
@@ -29,6 +32,7 @@ import 'package:tutorplatform/features/classroom/domain/media_ports.dart';
 import 'package:tutorplatform/features/classroom/domain/reactions.dart';
 import 'package:tutorplatform/features/classroom/domain/video_call_controller.dart';
 import 'package:tutorplatform/features/classroom/presentation/classroom_providers.dart';
+import 'package:tutorplatform/features/classroom/presentation/widgets/attendance_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/break_timer_widgets.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/classroom_assistant_sheet.dart';
 import 'package:tutorplatform/features/classroom/presentation/widgets/group_video_grid.dart';
@@ -88,6 +92,9 @@ class _RoomViewState extends ConsumerState<RoomView>
 
   /// Ghi lời giảng (chỉ gia sư, Đợt 2).
   LectureRecorderController? _lecture;
+
+  /// Nhắc treo máy (chỉ học viên, ADR 0030).
+  AttendanceMonitor? _attendance;
   BreakAlertTexts? _alertTexts;
   late final ScreenWakelock _wakelock;
   StreamSubscription<RoomNotice>? _notices;
@@ -192,16 +199,79 @@ class _RoomViewState extends ConsumerState<RoomView>
         _ => _liveQuiz.applyEnded(payload),
       },
       // Vào muộn / nối lại: lấy bài kiểm tra đang chạy (nếu có).
-      onJoined: () => unawaited(_liveQuiz.refresh()),
+      onJoined: () {
+        unawaited(_liveQuiz.refresh());
+        _attendance?.resend();
+      },
       onGuestReaction: _showGuestReaction,
       now: now,
     );
     _notices = _room.notices.listen(_showNotice);
-    if (!_isTutor) _room.addListener(_checkLectureConsent);
+    if (!_isTutor) {
+      _room.addListener(_checkLectureConsent);
+      _attendance = AttendanceMonitor(
+        now: now,
+        detector: ref.read(facePresenceDetectorFactoryProvider)(),
+        camera: _liveCamera,
+        // Giải lao thì được rời máy. Máy đã nhường cuộc gọi cho thiết bị khác
+        // của chính học viên thì để không là bình thường.
+        paused: () =>
+            _breakTimer.status.phase == BreakPhase.rest || _call.displaced,
+        send: _room.reportAttendance,
+      )..addListener(_onAttendancePrompt);
+      _room.addListener(_applyAttendanceWatch);
+      // Mọi chạm trong app đều tính, kể cả trong hộp thoại và ngăn kéo.
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    }
     _room.addListener(_watchReconnect);
     WidgetsBinding.instance.addObserver(this);
     _room.start();
   }
+
+  void _onPointer(PointerEvent event) {
+    if (event is PointerDownEvent || event is PointerMoveEvent) {
+      _attendance?.activity();
+    }
+  }
+
+  void _applyAttendanceWatch() => _attendance?.apply(_room.attendanceWatch);
+
+  void _onAttendancePrompt() {
+    if (_attendance?.prompt != AttendancePrompt.none) AppHaptics.important();
+  }
+
+  /// Camera đang phát tới lớp; `null` nếu tắt, không có hoặc đã gác máy.
+  MediaTrackHandle? _liveCamera() => _call.camOn && !_call.hungUp
+      ? _call.localStream?.firstTrack(MediaKind.video)
+      : null;
+
+  /// Bật camera từ lời nhắc: đang có thì mở lại, chưa có thì xin quyền.
+  void _turnOnCamera() {
+    if (_call.hungUp) {
+      _call.callAgain().ignore();
+    } else if (_call.hasLocalVideo) {
+      if (!_call.camOn) _call.toggleCamera();
+    } else {
+      unawaited(_enableDevices());
+    }
+  }
+
+  /// Học viên của buổi để hiện trong bảng nhắc treo máy.
+  List<Participant> get _students {
+    final info = widget.info;
+    if (info.isGroup) {
+      return [
+        for (final m in info.members)
+          if (m.userId != widget.myId) m,
+      ];
+    }
+    return [
+      Participant(userId: info.counterpartId, fullName: info.counterpartName),
+    ];
+  }
+
+  void _openAttendance() =>
+      unawaited(showAttendanceSheet(context, room: _room, students: _students));
 
   /// Đợt 10: đã rớt mạng (hub nối lại/mất) ⇒ khi vào lại phòng thì báo ngắn
   /// "Đã kết nối lại" để người dùng biết lớp đã đồng bộ.
@@ -255,8 +325,10 @@ class _RoomViewState extends ConsumerState<RoomView>
     switch (state) {
       case AppLifecycleState.resumed:
         _breakTimer.setForeground(foreground: true);
+        _attendance?.setForeground(foreground: true);
       case AppLifecycleState.paused || AppLifecycleState.hidden:
         _breakTimer.setForeground(foreground: false);
+        _attendance?.setForeground(foreground: false);
       case AppLifecycleState.inactive || AppLifecycleState.detached:
         break;
     }
@@ -503,8 +575,13 @@ class _RoomViewState extends ConsumerState<RoomView>
     // Rời trang không qua nút "Rời lớp" (vd. đăng xuất): vẫn dọn sạch.
     if (!_leaving) unawaited(_room.leave());
     WidgetsBinding.instance.removeObserver(this);
+    if (_attendance case final attendance?) {
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+      attendance.dispose();
+    }
     _room
       ..removeListener(_checkLectureConsent)
+      ..removeListener(_applyAttendanceWatch)
       ..removeListener(_watchReconnect)
       ..dispose();
     _call.dispose();
@@ -686,6 +763,7 @@ class _RoomViewState extends ConsumerState<RoomView>
               onOpenPoll: () => unawaited(
                 showPollSheet(context, room: _room, isTutor: _isTutor),
               ),
+              onOpenAttendance: _openAttendance,
             ),
           // Học viên: nút bình chọn chỉ hiện khi gia sư đã mở bình chọn; chấm
           // xanh khi còn mở mà em chưa chọn.
@@ -751,6 +829,14 @@ class _RoomViewState extends ConsumerState<RoomView>
                   info: info,
                   lecture: _lecture,
                   usingSample: _usingSample,
+                  attendance: _isTutor
+                      ? AttendanceAlertBanner(
+                          room: _room,
+                          nameOf: (id) =>
+                              info.isGroup ? _nameOf(id) : info.counterpartName,
+                          onOpen: _openAttendance,
+                        )
+                      : AttendanceNoticeBanner(watch: _room.attendanceWatch),
                   onUseSample: _sampleAvailable && !_usingSample
                       ? () => unawaited(_useSampleLecture())
                       : null,
@@ -887,6 +973,17 @@ class _RoomViewState extends ConsumerState<RoomView>
                 ),
               ),
             ),
+            if (_attendance case final attendance?)
+              Positioned.fill(
+                child: ListenableBuilder(
+                  listenable: attendance,
+                  builder: (context, _) => AttendancePromptCard(
+                    prompt: attendance.prompt,
+                    onStillHere: attendance.activity,
+                    onTurnOnCamera: _turnOnCamera,
+                  ),
+                ),
+              ),
             // Kiểm tra nhanh phủ lên mọi thứ (kể cả màn giải lao).
             Positioned.fill(
               child: ListenableBuilder(
@@ -1053,6 +1150,7 @@ class _Banners extends ConsumerWidget {
     required this.room,
     required this.call,
     required this.info,
+    required this.attendance,
     this.lecture,
     this.usingSample = false,
     this.onUseSample,
@@ -1061,6 +1159,10 @@ class _Banners extends ConsumerWidget {
   final ClassroomRoomController room;
   final ClassCall call;
   final ClassroomSessionInfo info;
+
+  /// Dải nhắc treo máy, đứng đầu để không bị cuộn khuất. Tự ẩn khi không có gì
+  /// để báo.
+  final Widget attendance;
   final LectureRecorderController? lecture;
 
   /// Đang phát lời giảng mẫu thay micro.
@@ -1211,7 +1313,6 @@ class _Banners extends ConsumerWidget {
         ),
       );
     }
-    if (items.isEmpty) return const SizedBox.shrink();
     // Nhiều dải cùng lúc (mất mạng + đang ghi + micro im lặng…) không được đẩy
     // video/bảng ra khỏi màn: tối đa ~1/3 chiều cao, phần dư cuộn được.
     return ConstrainedBox(
@@ -1219,7 +1320,10 @@ class _Banners extends ConsumerWidget {
         maxHeight: MediaQuery.sizeOf(context).height * 0.34,
       ),
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: items),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [attendance, ...items],
+        ),
       ),
     );
   }
@@ -1457,6 +1561,7 @@ class _ClassToolsMenu extends StatelessWidget {
     required this.onStartQuiz,
     required this.onInviteGuests,
     required this.onOpenPoll,
+    required this.onOpenAttendance,
   });
 
   final LectureRecorderController lecture;
@@ -1465,6 +1570,7 @@ class _ClassToolsMenu extends StatelessWidget {
   final VoidCallback onStartQuiz;
   final VoidCallback onInviteGuests;
   final VoidCallback onOpenPoll;
+  final VoidCallback onOpenAttendance;
 
   @override
   Widget build(BuildContext context) {
@@ -1488,6 +1594,7 @@ class _ClassToolsMenu extends StatelessWidget {
             _ClassTool.quiz => onStartQuiz(),
             _ClassTool.guests => onInviteGuests(),
             _ClassTool.poll => onOpenPoll(),
+            _ClassTool.attendance => onOpenAttendance(),
           },
           itemBuilder: (context) => [
             PopupMenuItem(
@@ -1528,6 +1635,14 @@ class _ClassToolsMenu extends StatelessWidget {
               ),
             ),
             PopupMenuItem(
+              value: _ClassTool.attendance,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(AppIcons.eye),
+                title: Text(l10n.attendanceTitle),
+              ),
+            ),
+            PopupMenuItem(
               value: _ClassTool.guests,
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -1542,7 +1657,7 @@ class _ClassToolsMenu extends StatelessWidget {
   }
 }
 
-enum _ClassTool { lecture, breakTimer, quiz, poll, guests }
+enum _ClassTool { lecture, breakTimer, quiz, poll, attendance, guests }
 
 /// Chấm đỏ "đang ghi" nhấp nháy; giảm chuyển động ⇒ đứng yên.
 class _RecDot extends StatefulWidget {

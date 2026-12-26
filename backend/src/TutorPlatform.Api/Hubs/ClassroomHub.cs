@@ -358,6 +358,64 @@ public sealed class ClassroomHub(
         );
     }
 
+    /// <summary>Gia sư bật/đổi/tắt nhắc treo máy; mọi kết nối trong phòng nhận <c>AttendanceWatchChanged</c>.</summary>
+    public async Task<AttendanceWatchDto> SetAttendanceWatch(
+        Guid sessionId,
+        AttendanceWatchRequest request
+    )
+    {
+        BindCaller();
+        // Thiếu tham số không được hiểu nhầm thành "tắt" (tắt = cả hai ngưỡng null).
+        if (request is null)
+        {
+            throw new HubException("validation_failed");
+        }
+
+        var watch = Unwrap(
+            await sender.Send(
+                new SetAttendanceWatchCommand(sessionId, Context.ConnectionId, request),
+                Context.ConnectionAborted
+            )
+        );
+        await Clients
+            .Group(RealtimeGroups.ClassroomSession(sessionId))
+            .AttendanceWatchChanged(watch);
+        return watch;
+    }
+
+    /// <summary>Học viên báo trạng thái của mình; chỉ các kết nối của gia sư nhận <c>StudentAttendanceChanged</c>.</summary>
+    public async Task ReportAttendance(Guid sessionId, AttendanceReport report)
+    {
+        BindCaller();
+        if (report is null)
+        {
+            throw new HubException("validation_failed");
+        }
+
+        var delivery = Unwrap(
+            await sender.Send(
+                new ReportAttendanceCommand(sessionId, Context.ConnectionId, report),
+                Context.ConnectionAborted
+            )
+        );
+        if (delivery is { Student: { } student, TutorConnectionIds.Count: > 0 })
+        {
+            await Clients.Clients(delivery.TutorConnectionIds).StudentAttendanceChanged(student);
+        }
+    }
+
+    /// <summary>Ngưỡng nhắc treo máy hiện hành; gia sư nhận thêm báo cáo gần nhất của từng học viên.</summary>
+    public async Task<AttendanceStateDto> GetAttendance(Guid sessionId)
+    {
+        BindCaller();
+        return Unwrap(
+            await sender.Send(
+                new GetAttendanceQuery(sessionId, Context.ConnectionId),
+                Context.ConnectionAborted
+            )
+        );
+    }
+
     private async Task<PollStateDto> PollAsync(ICommand<Result<PollStateDto>> command)
     {
         BindCaller();

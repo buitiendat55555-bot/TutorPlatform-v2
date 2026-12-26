@@ -658,6 +658,90 @@ public class ClassroomTests(ApiFactory factory) : DatabaseTest(factory)
     }
 
     [Fact]
+    public async Task Attendance_TutorSets_StudentReports_OnlyTutorReceives_LateJoinerGetsState()
+    {
+        var lesson = await LessonAsync();
+        MoveTo(lesson.Session, TimeSpan.FromMinutes(1));
+        var id = lesson.Session.Id;
+        await using var tutor = await HubAsync(_s.TutorToken());
+        await using var student = await HubAsync(_s.StudentToken(lesson.Student));
+        await JoinAsync(tutor, id);
+        await JoinAsync(student, id);
+
+        await tutor.Connection.InvokeAsync<JsonElement>(
+            "SetAttendanceWatch",
+            id,
+            new
+            {
+                cameraMinutes = 15,
+                idleMinutes = (int?)null,
+                appExit = true,
+            },
+            Ct
+        );
+        var watch = await student.WaitForAsync(RealtimeEventNames.AttendanceWatchChanged);
+        watch.GetProperty("enabled").GetBoolean().ShouldBeTrue();
+        watch.GetProperty("cameraMinutes").GetInt32().ShouldBe(15);
+        watch.GetProperty("idleMinutes").ValueKind.ShouldBe(JsonValueKind.Null);
+        watch.GetProperty("appExit").GetBoolean().ShouldBeTrue();
+
+        await student.Connection.InvokeAsync(
+            "ReportAttendance",
+            id,
+            new
+            {
+                camera = "away",
+                cameraSeconds = 900,
+                idle = false,
+                idleSeconds = 0,
+                leftApp = true,
+                leftSeconds = 2,
+            },
+            Ct
+        );
+        var report = await tutor.WaitForAsync(RealtimeEventNames.StudentAttendanceChanged);
+        report.GetProperty("userId").GetGuid().ShouldBe(lesson.Student);
+        report.GetProperty("camera").GetString().ShouldBe("away");
+        report.GetProperty("leftApp").GetBoolean().ShouldBeTrue();
+        await student.ShouldNotReceiveAsync(RealtimeEventNames.StudentAttendanceChanged);
+
+        // Gia sư nối lại lấy được trạng thái; học viên chỉ thấy ngưỡng.
+        (await tutor.Connection.InvokeAsync<JsonElement>("GetAttendance", id, Ct))
+            .GetProperty("students")
+            .GetArrayLength()
+            .ShouldBe(1);
+        (await student.Connection.InvokeAsync<JsonElement>("GetAttendance", id, Ct))
+            .GetProperty("students")
+            .GetArrayLength()
+            .ShouldBe(0);
+
+        await ShouldFailAsync(
+            () =>
+                student.Connection.InvokeAsync(
+                    "SetAttendanceWatch",
+                    id,
+                    new { cameraMinutes = 1, idleMinutes = 1 },
+                    Ct
+                ),
+            "classroom.attendance_tutor_only"
+        );
+        await ShouldFailAsync(
+            () => tutor.Connection.InvokeAsync("SetAttendanceWatch", id, (object?)null, Ct),
+            "validation_failed"
+        );
+        await ShouldFailAsync(
+            () =>
+                tutor.Connection.InvokeAsync(
+                    "SetAttendanceWatch",
+                    id,
+                    new { cameraMinutes = 0, idleMinutes = 5 },
+                    Ct
+                ),
+            "validation_failed"
+        );
+    }
+
+    [Fact]
     public async Task Reaction_StudentToTutor_NotEchoed_TutorOnlyLowersHand()
     {
         var lesson = await LessonAsync();

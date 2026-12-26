@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:tutorplatform/core/realtime/hub_connection_facade.dart';
 import 'package:tutorplatform/core/realtime/hub_manager.dart';
 import 'package:tutorplatform/core/realtime/realtime_errors.dart';
+import 'package:tutorplatform/features/classroom/domain/attendance.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/poll.dart';
@@ -102,6 +103,15 @@ class ClassroomRoomController extends ChangeNotifier {
   Set<String> _qnaLiked = const {};
   ClassPoll? _poll;
   int? _myVote;
+  AttendanceWatch _attendanceWatch = AttendanceWatch.off;
+  final Map<String, StudentAttendance> _attendance = {};
+
+  /// Ngưỡng nhắc treo máy gia sư đang đặt (ADR 0030).
+  AttendanceWatch get attendanceWatch => _attendanceWatch;
+
+  /// Báo cáo treo máy gần nhất theo học viên (chỉ máy gia sư nhận được).
+  Map<String, StudentAttendance> get attendance =>
+      Map.unmodifiable(_attendance);
 
   /// Hỏi đáp ẩn danh (Đợt 17): chưa trả lời trước, nhiều thích trước.
   List<QnaQuestion> get qna => _qna;
@@ -197,6 +207,7 @@ class ClassroomRoomController extends ChangeNotifier {
         fullName: (e['fullName'] as String?) ?? '',
       );
       _peers[id] = p;
+      _attendance.remove(id);
       _emit(RoomNotice(RoomNoticeKind.peerJoined, name: p.fullName));
       _peersChanged();
       _notify();
@@ -206,6 +217,9 @@ class ClassroomRoomController extends ChangeNotifier {
       if (id == myId) return;
       final p = _peers.remove(id);
       if (p == null) return;
+      // App ở nền quá 30 giây thì tự ngắt kết nối: giữ báo cáo "rời app" để
+      // cảnh báo không biến mất đúng lúc cần.
+      if (!(_attendance[id]?.report.leftApp ?? false)) _attendance.remove(id);
       _emit(RoomNotice(RoomNoticeKind.peerLeft, name: p.fullName));
       _peersChanged();
       _notify();
@@ -263,6 +277,18 @@ class ClassroomRoomController extends ChangeNotifier {
       // Bình chọn mới ⇒ lựa chọn cũ không còn giá trị.
       if (_poll?.pollId != next.pollId) _myVote = null;
       _poll = next;
+      _notify();
+    });
+    on('AttendanceWatchChanged', (e) {
+      final next = AttendanceWatch.tryParse(e);
+      if (next == null || next.revision <= _attendanceWatch.revision) return;
+      _applyAttendanceWatch(next);
+      _notify();
+    });
+    on('StudentAttendanceChanged', (e) {
+      final s = StudentAttendance.tryParse(e, receivedAt: _now());
+      if (s == null || !_attendanceWatch.enabled) return;
+      _attendance[s.userId] = s;
       _notify();
     });
     on('GuestReactionReceived', (e) {
@@ -339,6 +365,7 @@ class ClassroomRoomController extends ChangeNotifier {
       _peersChanged();
       unawaited(refreshQna());
       unawaited(refreshPoll());
+      unawaited(refreshAttendance());
       _onJoined();
     } on Object catch (e) {
       if (_disposed) return;
@@ -618,6 +645,88 @@ class ClassroomRoomController extends ChangeNotifier {
       );
     } on Object catch (e) {
       _fail(e);
+    }
+  }
+
+  /// Đổi ngưỡng ⇒ báo cáo theo ngưỡng cũ không còn giá trị.
+  void _applyAttendanceWatch(AttendanceWatch next) {
+    if (next != _attendanceWatch) _attendance.clear();
+    _attendanceWatch = next;
+  }
+
+  /// Lấy lại ngưỡng và báo cáo (vào phòng/nối lại). Kết quả của server thắng
+  /// cả khi số hiệu nhỏ hơn (server khởi động lại thì đếm từ đầu), trừ khi có
+  /// thay đổi mới tới trong lúc chờ. Lỗi bỏ qua: gia sư đổi ngưỡng hoặc nối lại
+  /// thì có dữ liệu.
+  Future<void> refreshAttendance() async {
+    final before = _attendanceWatch;
+    final askedAt = _now().toUtc();
+    try {
+      final state = parseAttendanceState(
+        await _hub.invoke(HubName.classroom, 'GetAttendance', [sessionId]),
+        receivedAt: _now(),
+      );
+      if (state == null || _disposed) return;
+      if (_attendanceWatch != before &&
+          state.watch.revision < _attendanceWatch.revision) {
+        return;
+      }
+      _applyAttendanceWatch(state.watch);
+      // Server không còn giữ ⇒ bỏ, trừ báo cáo vừa tới trong lúc chờ.
+      final known = {for (final s in state.students) s.userId};
+      _attendance.removeWhere(
+        (id, s) => !known.contains(id) && s.reportedAt.isBefore(askedAt),
+      );
+      for (final s in state.students) {
+        final current = _attendance[s.userId];
+        if (current == null || !current.reportedAt.isAfter(s.reportedAt)) {
+          _attendance[s.userId] = s;
+        }
+      }
+      _notify();
+    } on Object catch (_) {}
+  }
+
+  /// Gia sư đặt ngưỡng nhắc treo máy (`null` = không theo dõi mục đó); trả câu
+  /// lỗi tiếng Việt (`null` nếu đặt được).
+  Future<String?> setAttendanceWatch({
+    required int? cameraMinutes,
+    required int? idleMinutes,
+    required bool appExit,
+  }) async {
+    try {
+      final next = AttendanceWatch.tryParse(
+        await _hub.invoke(HubName.classroom, 'SetAttendanceWatch', [
+          sessionId,
+          {
+            'cameraMinutes': cameraMinutes,
+            'idleMinutes': idleMinutes,
+            'appExit': appExit,
+          },
+        ]),
+      );
+      if (next != null && next.revision > _attendanceWatch.revision) {
+        _applyAttendanceWatch(next);
+        _notify();
+      }
+      return null;
+    } on Object catch (e) {
+      return realtimeErrorMessage(e);
+    }
+  }
+
+  /// Máy học viên báo tình trạng của chính mình. Chạy ngầm nên lỗi im lặng;
+  /// `false` ⇒ báo lại sau.
+  Future<bool> reportAttendance(AttendanceReport report) async {
+    if (!_joined) return false;
+    try {
+      await _hub.invoke(HubName.classroom, 'ReportAttendance', [
+        sessionId,
+        report.toJson(),
+      ]);
+      return true;
+    } on Object catch (_) {
+      return false;
     }
   }
 

@@ -47,6 +47,8 @@ public static class RealtimeEventNames
     public const string GuestReactionReceived = nameof(GuestReactionReceived);
     public const string QnaChanged = nameof(QnaChanged);
     public const string PollChanged = nameof(PollChanged);
+    public const string AttendanceWatchChanged = nameof(AttendanceWatchChanged);
+    public const string StudentAttendanceChanged = nameof(StudentAttendanceChanged);
 
     // Hub khách (Đợt 16): tên riêng để mỗi tên sự kiện thuộc đúng một hub.
     public const string GuestLiveQuizStarted = nameof(GuestLiveQuizStarted);
@@ -204,6 +206,18 @@ public static class RealtimeEvents
     public static readonly RealtimeEvent PollChanged = new(
         RealtimeHub.Classroom,
         RealtimeEventNames.PollChanged
+    );
+
+    /// <summary>Gia sư đổi ngưỡng nhắc treo máy — tới phòng học.</summary>
+    public static readonly RealtimeEvent AttendanceWatchChanged = new(
+        RealtimeHub.Classroom,
+        RealtimeEventNames.AttendanceWatchChanged
+    );
+
+    /// <summary>Trạng thái treo máy của một học viên — chỉ tới gia sư.</summary>
+    public static readonly RealtimeEvent StudentAttendanceChanged = new(
+        RealtimeHub.Classroom,
+        RealtimeEventNames.StudentAttendanceChanged
     );
 
     /// <summary>Bình chọn nhanh thay đổi — tới khách và máy chiếu.</summary>

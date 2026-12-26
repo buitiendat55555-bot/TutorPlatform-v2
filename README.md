@@ -20,6 +20,7 @@ Nền tảng kết nối gia sư trực tuyến, kèm ứng dụng di động v�
 | Thanh toán | VNPay sandbox, ví escrow, giải ngân, hoàn tiền, rút tiền, mã giảm giá | ☑ | ☑ (WebView) | |
 | Realtime | Chat 1-1, thông báo, bảng trắng (SignalR) | ☑ | ☑ | |
 | Lớp học | Phòng học video 1-1, **lớp nhóm 1 gia sư + 4 học viên** (WebRTC mesh), giải lao đồng bộ, thả cảm xúc, kiểm tra nhanh xếp hạng realtime | cơ bản | ☑ | ADR 0023 |
+| Lớp học | **Nhắc treo máy**: gia sư đặt số phút, app báo khi học viên không có mặt trước camera không chạm màn hình hoặc rời khỏi app; nhận diện khuôn mặt chạy trên máy học viên, không gửi ảnh | | ☑ | [ADR 0030](docs/adr/0030-nhac-hoc-vien-treo-may.md) |
 | Trợ giảng AI (Ollama, chạy trên máy) | Hỏi đáp streaming, chế độ gợi ý, RAG có trích dẫn, quiz/flashcard/tóm tắt/kế hoạch học, gợi ý gia sư bằng embedding | ☑ | ☑ | ADR 0012–0014 |
 | AI + lớp học | Lời giảng chép bằng Whisper, nút "Em chưa hiểu", tóm tắt tự động sau buổi | | ☑ | ADR 0022 |
 | AI + lớp học | **Tạo bài ôn từ buổi này**: 8 thẻ + 4 câu trắc nghiệm từ lời giảng và tóm tắt (Đợt 7) | | ☑ | [Báo cáo Đợt 7](docs/BAO-CAO-DOT-7.md) |
@@ -135,6 +136,8 @@ dotnet user-secrets list --project backend/src/TutorPlatform.Api   # xem lại m
 | Học viên | `minhanh.nguyen@`, `giabao.tran@`, `khanhlinh.le@demo.tutorplatform.local` | mật khẩu `Seed:DemoPassword` |
 | Gia sư đã duyệt (12) | `lan.nguyen@` (Toán THPT, Hà Nội), `quan.tran@` (IELTS, online), `phuc.le@` (Lý/Hoá, TP. HCM), `ha.pham@` (Ngữ văn, Đà Nẵng), `huy.bui@` (Toán tiểu học/THCS, rảnh cả ngày), `huong.ngo@` (Hoá, Hà Nội), `khoa.do@` (Sinh, online), `duyen.phan@` (TOEIC, online), `giahuy.hoang@` (Lập trình/Tin học, online), `tram.ly@` (Tiếng Anh tiểu học/THCS, TP. HCM), `chau.trinh@` (Sử/Địa, Huế), `dang.vu@` (IELTS 8.5, online) `demo.tutorplatform.local`; học phí 160.000–500.000 đ/giờ; video giới thiệu của gia sư bổ sung để trống | mật khẩu `Seed:DemoPassword` |
 | Gia sư chờ duyệt | `ducanh.vo@` (Lập trình), `mai.dang@` (Tiếng Anh tiểu học) `demo.tutorplatform.local` | mật khẩu `Seed:DemoPassword` |
+
+Riêng stack `infra/scripts/demo-local.sh` dùng ba email ngắn cho dễ gõ: `hv@gsv.test` (thay `minhanh.nguyen@…`), `gs@gsv.test` (thay `lan.nguyen@…`), `admin@gsv.test`, chung một mật khẩu trong `C:\DoAn\keys\demo-local.env` (xem [docs/CHAY-DEMO-LOCAL.md](docs/CHAY-DEMO-LOCAL.md)). Ngoài môi trường Development, API từ chối khởi động nếu cấu hình có các tài khoản này.
 
 **Mã giảm giá demo** (seed không cần mật khẩu, idempotent theo mã): `CHAOBAN10` giảm 10% tối đa 50.000 đ (mỗi người tối đa 3 lần), `GIAM50K` giảm cố định 50.000 đ cho đơn từ 300.000 đ (100 lượt, 1 lần/người), `HETHAN` đã hết hạn (để thử thông báo lỗi). Thử: đăng nhập học viên → `POST /api/coupons/validate` `{"code":"CHAOBAN10","amount":300000}` → `POST /api/bookings` kèm `couponCode`.
 

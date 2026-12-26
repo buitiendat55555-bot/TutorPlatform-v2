@@ -11,7 +11,9 @@ import 'package:tutorplatform/features/classroom/data/classroom_api.dart';
 import 'package:tutorplatform/features/classroom/data/lecture_adapters.dart';
 import 'package:tutorplatform/features/classroom/data/lecture_consent_store.dart';
 import 'package:tutorplatform/features/classroom/data/live_quiz_port.dart';
+import 'package:tutorplatform/features/classroom/data/mlkit_face_presence.dart';
 import 'package:tutorplatform/features/classroom/data/webrtc_adapters.dart';
+import 'package:tutorplatform/features/classroom/domain/attendance_monitor.dart';
 import 'package:tutorplatform/features/classroom/domain/break_timer.dart';
 import 'package:tutorplatform/features/classroom/domain/classroom_models.dart';
 import 'package:tutorplatform/features/classroom/domain/lecture_recorder.dart';
@@ -126,4 +128,11 @@ final lectureConsentStoreProvider = Provider<LectureConsentStore>(
 final liveQuizHapticProvider =
     Provider<Future<void> Function(LiveQuizHaptic kind)>(
       (ref) => liveQuizHaptic,
+    );
+
+/// Tìm khuôn mặt trên máy học viên (nhắc treo máy, ADR 0030); test thay bằng
+/// giả.
+final facePresenceDetectorFactoryProvider =
+    Provider<FacePresenceDetector Function()>(
+      (ref) => MlKitFacePresenceDetector.new,
     );

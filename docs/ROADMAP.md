@@ -151,3 +151,12 @@ Ghi chú **Đợt 21** (2026-12-20, nhánh `feat/lop-hoc-tuong-tac`, sửa video
 - **Test xanh:** Unit 2247, Integration 1151, AiEval 49, mobile 1238, web 696. Báo cáo Word v2 xuất lại với số test mới.
 
 Chi tiết ở `docs/BAO-CAO-DOT-21.md`.
+
+Ghi chú **Deploy cloud 21/12/2026** (deploy tay): đã gộp PR #43 vào `main` (`9542881`), áp 5 migration lên Neon (31), deploy Render + Cloudflare Pages, smoke test cloud 14/14, APK `C:\DoAn\GiaSuViet-cloud.apk`. Whisper và Ollama chỉ chạy bản local; cloud dùng Gemini. Chưa thử trên điện thoại thật, chưa trả tiền thử VNPay. Chi tiết ở `docs/BAO-CAO-DEPLOY-2112.md`.
+
+Ghi chú **Nhắc treo máy** (2026-12-25, nhánh `feat/lop-hoc-tuong-tac`, [ADR 0030](adr/0030-nhac-hoc-vien-treo-may.md)):
+
+- Gia sư đặt số phút (1–60) cho từng mục: không có mặt trước camera, không chạm màn hình; thêm công tắc báo khi học viên rời app quá 10 giây. Học viên được nhắc trước, quá ngưỡng thì gia sư nhận cảnh báo; có bảng xem từng học viên. Mặc định tắt, không đếm khi giải lao.
+- Nhận diện khuôn mặt bằng ML Kit ngay trên máy học viên, không gửi ảnh. Trạng thái trong bộ nhớ phòng, không có migration mới.
+- **Test xanh:** Unit 2295, Integration 1157, mobile 1262. AiEval và web không đổi nên không chạy lại.
+- **Chưa làm:** trang web chưa có tính năng này. **Chưa thử** nhận diện khuôn mặt với camera thật.

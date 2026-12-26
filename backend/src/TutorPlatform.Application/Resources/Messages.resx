@@ -1543,4 +1543,16 @@
   <data name="ClassroomPollStudentsOnly" xml:space="preserve">
     <value>Gia sư không tham gia bình chọn.</value>
   </data>
+  <data name="ClassroomAttendanceTutorOnly" xml:space="preserve">
+    <value>Chỉ gia sư của buổi học mới được bật nhắc treo máy.</value>
+  </data>
+  <data name="ClassroomAttendanceStudentsOnly" xml:space="preserve">
+    <value>Gia sư không cần báo trạng thái treo máy.</value>
+  </data>
+  <data name="ClassroomAttendanceMinutesRange" xml:space="preserve">
+    <value>Thời gian nhắc treo máy phải từ 1 đến 60 phút.</value>
+  </data>
+  <data name="ClassroomAttendanceReportInvalid" xml:space="preserve">
+    <value>Báo cáo trạng thái treo máy không hợp lệ.</value>
+  </data>
 </root>

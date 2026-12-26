@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutorplatform/app/router.dart';
 
+import '../../support/attendance_fixtures.dart';
 import '../../support/classroom_harness.dart';
 import '../../support/live_quiz_fixtures.dart';
 import '../../support/pump_app.dart';
@@ -55,6 +56,46 @@ void main() {
       testApp('lớp nhóm gia sư', (tester) async {
         await _open(tester, role: 'Tutor', group: true, brightness: brightness);
         expect(tester.takeException(), isNull);
+      });
+
+      testApp('nhắc treo máy: học viên', (tester) async {
+        final h = await _open(tester, brightness: brightness);
+        h.hub.emit('AttendanceWatchChanged', [
+          attendanceWatchJson(camera: 15, idle: 10, appExit: true),
+        ]);
+        await pumpFrames(tester);
+        expect(tester.takeException(), isNull);
+        expect(find.text('Em biết rồi'), findsOneWidget);
+      });
+
+      testApp('nhắc treo máy: cảnh báo và bảng cài đặt của gia sư', (
+        tester,
+      ) async {
+        final h = await _open(
+          tester,
+          role: 'Tutor',
+          group: true,
+          brightness: brightness,
+        );
+        h.hub
+          ..emit('AttendanceWatchChanged', [
+            attendanceWatchJson(camera: 15, idle: 10),
+          ])
+          ..emit('StudentAttendanceChanged', [
+            studentAttendanceJson(
+              'lan',
+              camera: 'off',
+              cameraSeconds: 900,
+              idle: true,
+              idleSeconds: 600,
+            ),
+          ]);
+        await pumpFrames(tester);
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text('Xem'));
+        await pumpFrames(tester);
+        expect(tester.takeException(), isNull);
+        expect(find.text('Tắt nhắc'), findsOneWidget);
       });
 
       testApp('giải lao + kiểm tra nhanh', (tester) async {
