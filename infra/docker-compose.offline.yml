@@ -14,7 +14,7 @@ name: tutorplatform-offline
 
 services:
   postgres:
-    image: pgvector/pgvector:0.8.7-pg17
+    image: pgvector/pgvector:1.0.0-pg17
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${OFFLINE_DB_PASSWORD:?đặt OFFLINE_DB_PASSWORD trong shell}
