@@ -29,7 +29,7 @@ dependencies:
   flutter_tts: ^4.2.5
   flutter_webrtc: ^1.6.3
   freezed_annotation: ^3.1.0
-  go_router: ^18.1.2
+  go_router: ^18.2.1
   # Chỉ dùng để bundle font icon: bản 2.1.0 không biên dịch được với
   # Flutter 3.44+ (IconData là final class), nên không import code của nó.
   # IconData tự tạo ở lib/core/theme/app_icons.dart.
